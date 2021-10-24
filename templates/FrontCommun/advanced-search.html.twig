@@ -1,0 +1,161 @@
+<!--start advanced search section-->
+<div class="modal fade" id="occupations" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <p style=" color: #fff; position: absolute; left: 15px; top: 20px; ">Chambres et occupations</p>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="vjs-advanced-search">
+                <template v-for="(room,index) in rooms">
+                    <h5 style=" margin-bottom: 0px; ">Chambre ${index + 1} <i v-if="rooms.length>1"
+                                                                              title="Supprimer chambre"
+                                                                              @click="removeRoom(index)"
+                                                                              class="fa fa-trash"></i></h5>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label>Adultes</label>
+                                <select class="selectpicker" v-model="room.Adult" ref="select"
+                                        data-live-search="false">
+                                    <option v-if="index == 0" v-for="item in 10">${item}</option>
+                                    <option v-if="index > 0" v-for="item in 11">${item-1}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Enfants</label>
+                                <select class="selectpicker" v-model="room.children" @change="editChildren(index)"
+                                        ref="select" data-live-search="false">
+                                    <option v-for="item in 5">${item-1}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div v-for="(item , index) in room.Child" class="col-sm-3">
+                                <div class="form-group">
+                                    <label style=" white-space: nowrap; ">Age ${index+1}</label>
+                                    <select class="selectpicker" ref="select" data-live-search="false"
+                                            v-model="room.Child[index]">
+                                        <option v-for="age in 17">${age}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <hr style=" margin-top: 0px;margin-bottom: 15px; ">
+                </template>
+
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <button class="btn btn-primary btn-block" @click="addRoom"
+                                style=" background: #fff; color: #00335a; border: solid 1px; ">+ Ajouter une chambre
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-primary btn-block" @click="Recap">Demander</button>
+                    </div>
+                </div>
+                <button hidden @click="callAvailability" id="callAvailability"></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="advanced-search advance-search-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-12">
+                <form>
+                    <div class="form-group search-long">
+                        <div class="search">
+                            <div class="input-search input-icon" id="the-basics">
+                                <input class="form-control typeahead destination" autocomplete="off" type="text" placeholder="Ville ou hôtel">
+                            </div>
+                            <div class="input-search input-icon">
+                                <input class="form-control" type="text" name="daterange">
+                            </div>
+                            <div class="input-search input-icon">
+                                <input class="form-control read-only" type="text" readonly="readonly"
+                                       data-toggle="modal" data-target="#occupations"
+                                       value="">
+                            </div>
+
+                        </div>
+                        <div class="search-btn">
+                            <button class="btn btn-secondary" type="button" onclick="$('button#callAvailability').click()">
+                                Recherche
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="advanced-search-mobile visible-xs visible-sm" style="">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-12">
+                <form>
+                    <div class="single-search-wrap">
+                        <div class="single-search-inner single-search"
+                             style="color: white;padding-top: 10px;padding-bottom:10px">
+                            <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; ">
+                                <span id="mobile-destination"></span>
+                            </p>
+                            <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; "><i
+                                        class="fa fa-calendar fa-1" aria-hidden="true" style=" margin-left: 1px;"></i>
+                                <span id="mobile-sejour"></span></p>
+                            <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; "><i
+                                        class="fa fa-users fa-1" aria-hidden="true" style=" margin-left: 1px;"></i>
+                                <span id="mobile-occupations"></span></p>
+                        </div>
+                        <div class="single-search-inner advance-btn">
+                            <a href="#" class="btn btn-primary"
+                               style=" background: #00335a; color: #ffffff; border: solid 1px; ">Modifier<i
+                                        class="fa fa-angle-right fa-right"></i></a>
+                        </div>
+                    </div>
+
+                    <div class="advance-fields">
+                        <div class="row">
+                            <div class="col-sm-6 col-xs-12">
+                                <div class="form-group">
+                                    <input class="form-control typeahead destination" type="text" placeholder="Ville ou hôtel"
+                                           style="border: none; ">
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-xs-12">
+                                <div class="form-group">
+                                    <input class="form-control" type="text" name="daterange"
+                                           style=" background-color: #fff; border: none; ">
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-xs-12">
+                                <div class="form-group">
+                                    <input class="form-control read-only" type="text" readonly="readonly"
+                                           data-toggle="modal" data-target="#occupations"
+                                           value=""
+                                           style=" background-color: #fff; border: none; ">
+
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-xs-12">
+                                <button type="button" onclick="$('button#callAvailability').click()" class="btn btn-secondary btn-block"><i
+                                            class="fa fa-search pull-left"></i> Lancer la recherche
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+<!--end advanced search section-->

@@ -1,0 +1,112 @@
+<aside id="sidebar" class="sidebar-white">
+    <div class="widget widget-range">
+        <div id="vjs-refine-result" class="widget-body">
+            <h2 id="availibility_hotel">Affinez vos résultats</h2>
+            <template v-if="hotel_loading>0">
+                <div class="ssc-head-line mb w-70"></div>
+                <div class="ssc-line mb"></div>
+                <div class="ssc-line mb"></div>
+                <div class="ssc-line mb"></div>
+                <div class="ssc-line mb"></div>
+                <br>
+                <div class="ssc-head-line mb w-70"></div>
+                <div class="ssc-line mb"></div>
+                <div class="ssc-line mb"></div>
+                <div class="ssc-line mb"></div>
+                <br>
+                <div class="ssc-head-line mb w-70"></div>
+                <div class="ssc-line mb"></div>
+                <div class="ssc-line mb"></div>
+                <div class="ssc-line mb"></div>
+                <br>
+                <div class="ssc-head-line mb w-70"></div>
+                <div class="ssc-line mb"></div>
+                <br>
+                <div class="ssc-head-line mb w-70"></div>
+                <div class="ssc-line mb"></div>
+                <div class="ssc-line mb"></div>
+                <div class="ssc-line mb"></div>
+                <br>
+                <div class="ssc-head-line mb w-70"></div>
+                <div class="ssc-line mb"></div>
+                <div class="ssc-line mb"></div>
+                <div class="ssc-line mb"></div>
+            </template>
+            <template v-else>
+                <h3 class="widget-title mb-0">Tarifs et disponibilités</h3>
+                <div class="checkbox"><label><input type="checkbox" v-model="filtre_promo">Tarifs en
+                        promotion</label><span
+                            class="float-right">(${nbr_promo})</span></div>
+                <div class="checkbox"><label><input type="checkbox" v-model="filtre_enfant_gratuit">Enfant
+                        gratuit</label><span
+                            class="float-right">(${nbr_enfant_gratuit})</span></div>
+                <div class="checkbox"><label><input type="checkbox" v-model="filtre_disponible">Disponible
+                        seulement</label><span
+                            class="float-right">(${nbr_disponible})</span></div>
+                <div class="checkbox"><label><input type="checkbox" v-model="filtre_rembourssable">Annulation
+                        gratuite</label><span
+                            class="float-right">(${nbr_rembourssable})</span></div>
+
+                <hr v-if="Object.keys(liste_zones).length>0"/>
+                <h3 class="widget-title mb-0" v-if="Object.keys(liste_zones).length>0">Zones</h3>
+                <div class="checkbox"
+                     v-for="(item , index) in liste_zones"><label><input
+                                type="checkbox" v-model="filtre_zones"
+                                :value="index">${index}</label><span
+                            class="float-right">(${item})</span></div>
+
+                <hr v-if="Object.keys(liste_arrangements).length>0"/>
+                <h3 class="widget-title mb-0" v-if="Object.keys(liste_arrangements).length>0">Arrangements</h3>
+                <div class="checkbox"
+                     v-for="(item , index) in liste_arrangements"><label><input
+                                type="checkbox" v-model="filtre_arrangements"
+                                :value="index">${index}</label><span
+                            class="float-right">(${item})</span></div>
+
+                <hr v-if="Object.keys(liste_etoiles).length>0"/>
+                <h3 class="widget-title mb-0" v-if="Object.keys(liste_etoiles).length>0">Catégorie</h3>
+                <div class="checkbox" v-for="(item , index) in liste_etoiles">
+                    <label><input type="checkbox" v-model="filtre_etoiles" :value="index">
+                        <span class="bottom-ratings"
+                              v-if="index > 0">
+                                                                        <span v-for="star in parseInt(index)"
+                                                                              class="fa fa-star-o"></span>
+																	<span style="width: 100%" class="top-ratings">
+                                                                            <span v-for="star in parseInt(index)"
+                                                                                  class="fa fa-star"></span>
+																	</span>
+																</span>
+                        <span v-else>${ index }</span>
+                    </label>
+                    <span class="float-right">(${item})</span>
+                </div>
+
+                <hr/>
+                <h3 class="widget-title mb-0">Budget</h3>
+                <vue-slider
+                        ref="slider"
+                        v-model="filre_prix"
+                        :min="min_prix"
+                        :max="max_prix"
+                        :interval="1"
+                        :tooltip-formatter="Tformatter"
+                        :tooltip="'always'"
+                >
+                </vue-slider>
+                <hr v-if="Object.keys(liste_chambres).length>0"/>
+                <h3 class="widget-title mb-0" v-if="Object.keys(liste_chambres).length>0">Type de chambres</h3>
+                <div class="checkbox" v-for="(item , index) in liste_chambres">
+                    <label><input type="checkbox" v-model="filtre_chambres"
+                                  :value="index">${index}</label><span
+                            class="float-right">(${item})</span></div>
+
+                <hr v-if="Object.keys(liste_tags).length>0"/>
+                <h3 class="widget-title mb-0" v-if="Object.keys(liste_tags).length>0">Service</h3>
+                <div class="checkbox" v-for="(item , index) in liste_tags">
+                    <label><input type="checkbox" v-model="filtre_tags"
+                                  :value="index">${index}</label><span
+                            class="float-right">(${item})</span></div>
+            </template>
+        </div>
+    </div>
+</aside>

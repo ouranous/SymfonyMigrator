@@ -1,0 +1,153 @@
+{% extends 'FrontCommun/base-commun.html.twig' %}
+{% block title %}Liste Hôtels!{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/choices.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/loading.css') }}"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-slider-component@latest/theme/antd.css">
+    <link rel="stylesheet" href="https://unpkg.com/vue-multiselect@2.1.0/dist/vue-multiselect.min.css">
+
+    <style>
+        ul.pagination li a {
+            cursor: pointer;
+        }
+
+        .info-row .tagcloud a {
+            margin-right: 5px;
+        }
+    </style>
+{% endblock %}
+
+{% block banner %}
+    {% include 'FrontCommun/advanced-search.html.twig' %}
+{% endblock %}
+
+
+{% block body %}
+    <div class="container" id="container">
+        <div class="page-title breadcrumb-top">
+            <div class="row">
+
+                <div class="col-sm-12" id="vjs-sort-hotels">
+
+                    <ol class="breadcrumb">
+                        <li><a href="index.html"><i class="fa fa-home"></i></a></li>
+                        <li class="active">Liste Hôtels</li>
+                    </ol>
+                    {#<div class="progress">
+                        <span class="progress-bar" style="width: 75%"></span>
+                    </div>#}
+                    <div class="ssc-head-line mb" v-if="hotel_loading>0"></div>
+                    <template v-else>
+                        <div class="page-title-left">
+                            <h1 class="title-head">${recapSearch}</h1>
+                        </div>
+                        <div class="list-tabs table-list full-width position-absolute">
+                            <div class="sort-tab table-cell text-right">
+                                Trier par:
+                                <select class="selectpicker bs-select-hidden" v-model="trie" ref="select"
+                                        @change="selectTrie">
+                                    <option data-sort="1" value="prix" selected
+                                            data-content="Prix ASC <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
+                                    <option data-sort="-1" value="prix"
+                                            data-content="Prix DESC <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
+                                    <option data-sort="1" value="etoiles"
+                                            data-content="Catégorie ASC <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
+                                    <option data-sort="-1" value="etoiles"
+                                            data-content="Catégorie DESC <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
+                                </select>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-9 col-md-9 col-sm-12 col-xs-12 list-grid-area">
+
+                <div id="content-area">
+                    <!--start property items-->
+                    <div class="row">
+                        <div class="col-sm-12 col-xs-12">
+                            <div class="form-group" id="vjs-search-noms-hotels">
+                                <div class="ssc-head-line mb" v-if="hotel_loading>0"></div>
+                                <template v-else>
+                                    <multiselect v-model="filtre_noms" :options="liste_noms" :searchable="true"
+                                                 :close-on-select="false" :show-labels="false" :multiple="true"
+                                                 placeholder="Recherchez un hôtel dans la liste"></multiselect>
+                                </template>
+
+                                {#<select v-else class="form-control search-hotel" id="choices-multiple-remove-button"
+                                        v-model="filtre_noms"
+                                        placeholder="Recherchez un hôtel dans la liste" multiple>
+                                    <option v-for="nom in liste_noms">${nom}</option>
+                                </select>#}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% include '/SejourHotel/list-hotels.html.twig' %}
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3">
+                {% include '/SejourHotel/filtre.html.twig' %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.ui.touch-punch.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/slick.min.js') }}"></script>
+    <script src="{{ asset('assets-commun/js/choices.min.js') }}"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue-slider-component@latest/dist/vue-slider-component.umd.min.js"></script>
+    <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
+
+    {% include 'FrontCommun/vuejs-advanced-search.html.twig' %}
+    {% include '/SejourHotel/vuejs-list-hotels.html.twig' %}
+    {% include '/SejourHotel/vuejs-filtre.html.twig' %}
+
+    <script>
+        var vjsSearchNomsHotels = new Vue({
+            el: "#vjs-search-noms-hotels",
+            data: {
+                liste_noms: [],
+                filtre_noms: [],
+                hotel_loading: 0
+            },
+            components: {
+                Multiselect: window.VueMultiselect.default
+            }
+        })
+
+        var vjsSortResult = new Vue({
+            el: "#vjs-sort-hotels",
+            data: {
+                trie: 'prix',
+                direction: '1',
+                recapSearch: '',
+                hotel_loading: 0
+            },
+            methods: {
+                selectTrie(event) {
+                    this.direction = event.target.options[event.target.selectedIndex].dataset.sort
+                }
+            },
+            mounted() {
+                $(this.$refs.select).selectpicker('refresh')
+            },
+            updated() {
+                $(this.$refs.select).selectpicker('refresh')
+            },
+            destroyed() {
+                $(this.$refs.select).off().selectpicker('destroy')
+            }
+        })
+
+        vjsAdvancedSearch.callAvailability()
+    </script>
+{% endblock %}

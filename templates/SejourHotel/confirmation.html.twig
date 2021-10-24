@@ -1,0 +1,120 @@
+{% extends 'FrontCommun/base-commun.html.twig' %}
+{% block title %}Succés{% endblock %}
+
+{% block body %}
+    <div class="container" id="vjs-confirm">
+        <div class="page-title breadcrumb-top">
+            <div class="row">
+
+                <div class="col-sm-12">
+
+                    <ol class="breadcrumb">
+                        <li><a href="#"><i class="fa fa-home"></i></a></li>
+                        <li><a href="#">Liste Hôtels</a></li>
+                        <li class="active">Succès Réservation ${ hotel }</li>
+                    </ol>
+
+
+
+                </div>
+            </div>
+        </div>
+
+        <div class="membership-content-area" style="box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);">
+            <div class="membership-done-block white-block">
+                <div class="done-block-inner">
+                    <div class="done-icon"><i class="fa fa-check"></i></div>
+                    <h2> Demande de réservation effectuée avec succès! </h2>
+                    <p> Cher(e) Mr/ Mme ${ client }</p>
+                    <p style=" margin-bottom: 0px; "> Nous avons bien pris en considération votre demande de réservation à l'hôtel ${ hotel }  du ${ sejour.checkin } au ${ sejour.checkout }  soit pour ${ sejour.nuitees } nuitée(s)  et ce comme suit:</p>
+
+                    <ul class="pkg-total-list">
+                        <template v-for="(chambre , index_chbr) in chambres">
+                            <li class="total-list-head" style=" padding-bottom: 0px; ">
+                                    <span class="pull-left">${ (index_chbr+1) }. ${ chambre.Name } en ${ chambre.Boarding.Code }</span>
+                            </li>
+                            <li>
+                                <div>
+                                    <span class="pull-left">Adultes</span>
+                                    <span class="pull-right"><strong>x${ chambre.Pax.Adult.length }</strong></span>
+                                </div>
+                                </br>
+                                <div>
+                                    <span class="pull-left">Enfants</span>
+                                    <span class="pull-right"><strong>x${ chambre.Pax.Child ? chambre.Pax.Child.length : 0 }</strong></span>
+                                </div>
+                            </li>
+                        </template>
+
+                        <li>
+                            <template v-if="sousTotal != total">
+                                <span class="pull-left">Sous Total:</span>
+                                <span class="pull-right"><strong>${ sousTotal } TND</strong></span>
+                                </br>
+                            </template>
+                            <template v-if="remise > 0">
+                                <span class="pull-left">Remise internet:</span>
+                                <span class="pull-right"><strong>- ${ remise } TND</strong></span>
+                                </br>
+                            </template>
+                            <template v-if="frais > 0">
+                                <span class="pull-left">Frais de dossier:</span>
+                                <span class="pull-right"><strong>${ frais } TND</strong></span>
+                                </br>
+                            </template>
+                            <template v-if="timbre > 0">
+                                <span class="pull-left">Timbre fiscal:</span>
+                                <span class="pull-right"><strong>${ timbre } TND</strong></span>
+                            </template>
+                        </li>
+                        <li>
+                            <span class="pull-left" style=" text-align: left; ">Total Réservation:</br>Modalité de paiement choisie:</span>
+                            <span class="pull-right" style=" text-align: right; ">${ total } TND</br>${ typePaiement }</span>
+                        </li>
+                    </ul>
+
+                    <p style=" margin-top: 25px; ">Un agent de Voyages Privés va prendre contact avec vous afin de finaliser votre choix. Pour plus d'informations vous pouvez nous contacter aux 71 90 56 56 ou au 58 341 886</p>
+
+                    <a href="/" class="btn btn-primary btn-long"> Revenir à la page d'accueil </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        BookingCreation ={{ BookingCreation|json_encode|raw }}
+
+        var vjsRecap = new Vue({
+            el: "#vjs-confirm",
+            data: {
+                chambres: BookingCreation.Rooms,
+                sousTotal: BookingCreation.SubTotal,
+                remise: BookingCreation.Discount,
+                frais: BookingCreation.Charge,
+                timbre: BookingCreation.Timbre,
+                total: BookingCreation.TotalPrice,
+                hotel: BookingCreation.Hotel.Name,
+                client: BookingCreation.Client.Name,
+                typePaiement: BookingCreation.TypePayment
+            },
+            computed: {
+                sejour: function () {
+                    var date1 = new Date(BookingCreation.CheckIn);
+                    var date2 = new Date(BookingCreation.CheckOut);
+
+                    var checkin = BookingCreation.CheckIn.split('-')
+                    var checkout = BookingCreation.CheckOut.split('-')
+
+                    return {
+                        checkin: `${checkin[2]}/${checkin[1]}/${checkin[0]}`,
+                        checkout: `${checkout[2]}/${checkout[1]}/${checkout[0]}`,
+                        nuitees: (date2.getTime() - date1.getTime()) / (1000 * 3600 * 24)
+                    }
+                }
+            }
+        })
+    </script>
+{% endblock %}

@@ -1,0 +1,204 @@
+{% set villes_hotels = getVillesHotels(app.request.get('destination')) %}
+{% set selected_destination = villes_hotels.selected_destination %}
+{% set villes_hotels = villes_hotels.destinations %}
+{% set nuitees = app.request.get('nuitees',1) %}
+{% set checkin = app.request.get('checkin',date('now')) %}
+{% set rooms = roomsToArray(app.request.get('rooms','2')) %}
+<script>
+    var vjsAdvancedSearch = new Vue({
+        el: '#vjs-advanced-search',
+        data: {
+            rooms: {{ rooms|json_encode|raw }},
+            checkin_fr: '{{ checkin|date('d/m/Y') }}',
+            checkout_fr: '{{ checkin|date_modify("+" ~ nuitees ~ " day")|date('d/m/Y') }}',
+            checkin_en: '{{ checkin|date('Y-m-d') }}',
+            checkout_en: '{{ checkin|date_modify("+" ~ nuitees ~ " day")|date('Y-m-d') }}',
+            nuitees: {{ nuitees }},
+            destination: '{{ selected_destination ? selected_destination.type ~ '-' ~ selected_destination.id : 'all' }}',
+            lbl_destination: '{{ selected_destination ? selected_destination.name : '' }}',
+            occupations: '',
+            recap_occupations: '',
+        },
+        methods: {
+            callAvailability() {
+                if ($('.typeahead.destination').val() == '') {
+                    viewAlert('Veuillez choisir une ville ou un hôtel', 'danger')
+                    return
+                }
+                $('#mobile-destination').html(`<i class="fa fa-${this.destination.split('-')[0] == 'v' ? 'map-marker' : 'hotel'} fa-1" aria-hidden="true" style=" margin-left: 1px;"></i> ` + this.lbl_destination);
+                $('#mobile-sejour').html(`Du ${this.checkin_fr.substr(0, 5)} au ${this.checkout_fr.substr(0, 5)} soit ${this.nuitees == 1 ? 'une' : this.nuitees} nuitée${this.nuitees > 1 ? 's' : ''}`);
+                $('#mobile-occupations').html(this.recap_occupations);
+
+                {% if app.request.get('_route') in ['accueil'] %}
+                window.location = Routing.generate('sejour_hotel_availability', {
+                    checkin: this.checkin_en,
+                    nuitees: this.nuitees,
+                    rooms: this.occupations,
+                    destination: this.destination
+                })
+                {% else %}
+                vjsListHotels.hotels = []
+                var hotel_loading = this.destination.split('-')[0] == 'v' ? 5 : 1
+                vjsListHotels.hotel_loading = hotel_loading
+                vjsSearchNomsHotels.hotel_loading = hotel_loading
+                vjsSortResult.hotel_loading = hotel_loading
+                vjsRefineResult.hotel_loading = hotel_loading
+                var ajaxTime = new Date().getTime();
+
+                var BookingDetails = {
+                    "CheckIn": this.checkin_en,
+                    "CheckOut": this.checkout_en
+                }
+                if (this.destination.split('-')[0] == 'v')
+                    BookingDetails['City'] = this.destination.split('-')[1]
+                else
+                    BookingDetails['Hotel'] = this.destination.split('-')[1]
+
+                axios
+                    .get('{{ path('sejour_hotel_ajax_availability') }}',
+                        {
+                            params: {
+                                HotelSearch:  utf8_to_b64(JSON.stringify({
+                                    SearchDetails: {
+                                        BookingDetails: BookingDetails,
+                                        Rooms: this.rooms,
+                                        GroupingHotel: true,
+                                        MinPrice: false,
+                                        Filters: {
+                                            //Source: 'local-2'
+                                        }
+                                    }
+                                }))
+                            }
+                        })
+                    .then(response => {
+                        vjsListHotels.hotel_loading = 0
+                        vjsSearchNomsHotels.hotel_loading = 0
+                        vjsSortResult.hotel_loading = 0
+                        vjsRefineResult.hotel_loading = 0
+
+                        vjsSearchNomsHotels.filtre_noms.length = 0
+                        vjsRefineResult.filtre_etoiles.length = 0
+                        vjsRefineResult.filtre_arrangements.length = 0
+                        vjsRefineResult.filtre_zones.length = 0
+                        vjsRefineResult.filtre_tags.length = 0
+                        vjsRefineResult.filtre_chambres.length = 0
+
+                        vjsSortResult.trie = 'prix'
+                        vjsSortResult.direction = 1
+
+                        if (response.data.Error !== undefined) {
+                            viewAlert('Erreur', 'danger')
+                            console.error(response.data.Error)
+                        } else {
+                            var hotels = response.data.HotelSearch
+                            var filtres = response.data.DataFiltre
+                            var duration = response.data.Timing.Duration
+
+                            vjsListHotels.hotels = hotels;
+                            vjsRefineResult.min_prix = parseInt(filtres.minPrix);
+                            vjsRefineResult.max_prix = parseInt(filtres.maxPrix) + 1;
+                            vjsRefineResult.filre_prix = [vjsRefineResult.min_prix, vjsRefineResult.max_prix]
+                            vjsRefineResult.nbr_enfant_gratuit = filtres.enfantGratuit;
+                            vjsRefineResult.nbr_promo = filtres.promo;
+                            vjsRefineResult.nbr_rembourssable = filtres.rembourssable;
+                            vjsRefineResult.nbr_disponible = filtres.disponible;
+                            vjsSearchNomsHotels.liste_noms = Object.values(filtres.noms);
+                            vjsRefineResult.liste_tags = filtres.tags;
+                            vjsRefineResult.liste_etoiles = filtres.etoiles;
+                            vjsRefineResult.liste_arrangements = filtres.arrangements;
+                            vjsRefineResult.liste_zones = filtres.zones;
+                            vjsRefineResult.liste_chambres = filtres.chambres;
+                            vjsSortResult.recapSearch = `${vjsListHotels.hotels.length} hôtels trouvés à ${this.lbl_destination} du ${this.checkin_fr}
+                                au ${this.checkout_fr} pour ${this.recap_occupations}`
+
+                            var totalTime = new Date().getTime() - ajaxTime;
+                            console.log(`first timing ${duration} second timing ${totalTime}`)
+                        }
+                    });
+                {% endif %}
+            },
+            Recap() {
+                let nbrR = this.rooms.length,
+                    nbrA = 0,
+                    nbrC = 0;
+                let rooms = []
+                this.rooms.map(x => {
+                    nbrA += parseInt(x['Adult']);
+                    nbrC += parseInt(x['children']);
+                    rooms.push(([x['Adult']].concat(x['Child'])).join(','))
+                });
+                let text = (nbrR == 1 ? 'une' : nbrR) + ' chambre' + (nbrR > 1 ? 's' : '') + ': ' + (nbrA == 1 ? 'un' : nbrA) + ' adulte' + (nbrA > 1 ? 's' : '') + ' et ' + (nbrC == 1 ? 'un' : nbrC) + ' enfant' + (nbrC > 1 ? 's' : '')
+
+                $('[data-target="#occupations"]').val(text);
+                this.occupations = rooms.join(';')
+                this.recap_occupations = text
+                $('#occupations').modal('hide')
+            },
+            editChildren(index) {
+                let old_child = this.rooms[index]['Child'].length;
+                let new_child = this.rooms[index]['children'];
+                if (old_child > new_child)
+                    this.rooms[index]['Child'].length = new_child;
+                else
+                    do
+                        this.rooms[index]['Child'].push(1)
+                    while (this.rooms[index]['Child'].length < new_child);
+            },
+            removeRoom(index) {
+                this.rooms.splice(index, 1);
+            },
+            addRoom() {
+                this.rooms.push({
+                    Adult: 2,
+                    children: 0,
+                    Child: []
+                })
+            },
+
+        },
+        mounted() {
+            $('.typeahead.destination').val(this.lbl_destination)
+            this.Recap()
+            $(this.$refs.select).selectpicker('refresh')
+        },
+        updated() {
+            $(this.$refs.select).selectpicker('refresh')
+        },
+        destroyed() {
+            $(this.$refs.select).off().selectpicker('destroy')
+        }
+    })
+
+    $('input[name="daterange"]').daterangepicker({
+            opens: 'left',
+            startDate: vjsAdvancedSearch.checkin_fr,
+            endDate: vjsAdvancedSearch.checkout_fr,
+            locale: {format: 'DD/MM/YYYY'}
+        },
+        function (start, end, label) {
+            vjsAdvancedSearch.checkin_en = start.format('YYYY-MM-DD')
+            vjsAdvancedSearch.checkout_en = end.format('YYYY-MM-DD')
+            vjsAdvancedSearch.checkin_fr = start.format('DD/MM/YYYY')
+            vjsAdvancedSearch.checkout_fr = end.format('DD/MM/YYYY')
+            vjsAdvancedSearch.nuitees = parseInt((end - start) / 1000 / 60 / 60 / 24)
+        });
+
+    var $input = $("input.typeahead.destination");
+    $input.typeahead({
+        limit: 20,
+        source: {{ villes_hotels|json_encode|raw }},
+        autoSelect: true,
+        displayText: function (item) {
+            return item.name
+        },
+        //highlighter: Object,
+        afterSelect: function (item) {
+            $input.val(item.name).change();
+            vjsAdvancedSearch.destination = `${item.type}-${item.id}`
+            vjsAdvancedSearch.lbl_destination = item.name
+        }
+
+    });
+
+</script>
