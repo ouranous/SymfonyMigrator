@@ -35,6 +35,7 @@ class GeneraleExtension extends AbstractExtension
         return [
             new TwigFunction('getVillesHotels', [$this, 'getVillesHotels']),
             new TwigFunction('roomsToArray', [$this, 'roomsToArray']),
+            new TwigFunction('file_exists', 'file_exists'),
         ];
     }
 
