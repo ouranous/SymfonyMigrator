@@ -196,7 +196,6 @@
 {% else %}
     {% include 'FrontCommun/footer.html.twig' %}
 {% endif %}
-{{ render(path('footer')) }}
 <!--end footer section-->
 
 <!--Start Scripts-->
@@ -223,29 +222,50 @@
     <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
     <script src="https://rawgit.com/TahaSh/vue-paginate/master/dist/vue-paginate.js"></script>
     <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
-{% endblock %}
-{% include 'FrontCommun/Generale/jquery-confirm.html.twig' %}
 
-<script>
-    //================== Forcer le submit du formulaire une seul fois ==============================================
-    $(document).on('submit', 'form', function () {
-        form = $(this);
-        form.addClass('form-submitted');
-        setTimeout(function () {
-            form.removeClass('form-submitted');
-        }, 500);
-    })
-    $(window).on('beforeunload', function () {
-        $('.form-submitted').each(function () {
-            $(this).find('input').blur();
-            $(this).css('pointer-events', 'none');
-            btn = $(this).find('[type=submit]')
-            btn.prop('disabled', true)
-            btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter ...')
+    {% include 'FrontCommun/Generale/jquery-confirm.html.twig' %}
+
+    <script>
+        //================== Forcer le submit du formulaire une seul fois ==============================================
+        $(document).on('submit', 'form', function () {
+            form = $(this);
+            form.addClass('form-submitted');
+            setTimeout(function () {
+                form.removeClass('form-submitted');
+            }, 500);
         })
-    });
-    //==============================================================================================================
-</script>
+        $(window).on('beforeunload', function () {
+            $('.form-submitted').each(function () {
+                $(this).find('input').blur();
+                $(this).css('pointer-events', 'none');
+                btn = $(this).find('[type=submit]')
+                btn.prop('disabled', true)
+                btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter ...')
+            })
+        });
+        //==============================================================================================================
+
+        function utf8_to_b64(str) {
+            return window.btoa(unescape(encodeURIComponent(str)));
+        }
+
+        function b64_to_utf8(str) {
+            return decodeURIComponent(escape(window.atob(str)));
+        }
+
+        Vue.options.delimiters = ['${', '}'];
+        Number.prototype.formatMoney = function (decimals = 3, decimal_separator = ".", thousands_separator = ",") {
+            var n = this,
+                decimals = isNaN(decimals = Math.abs(decimals)) ? 2 : decimals,
+                decimal_separator = decimal_separator == undefined ? "." : decimal_separator,
+                thousands_separator = thousands_separator == undefined ? "," : thousands_separator,
+                s = n < 0 ? "-" : "",
+                i = String(parseInt(n = Math.abs(Number(n) || 0).toFixed(decimals))),
+                j = (j = i.length) > 3 ? j % 3 : 0;
+            return s + (j ? i.substr(0, j) + thousands_separator : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + thousands_separator) + (decimals ? decimal_separator + Math.abs(n - i).toFixed(decimals).slice(2) : "");
+        };
+    </script>
+{% endblock %}
 
 {% block jquery %}{% endblock %}
 
