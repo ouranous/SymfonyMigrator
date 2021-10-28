@@ -1,0 +1,134 @@
+<div class="hotel-prices">
+
+    <div class="liste-pensions">
+        <ul class="nav nav-tabs">
+            <li :class="{ active: index_arr == 0 }"
+                v-for="(arrangement , index_arr) in hotel.arrangements"
+                :key="hotel.id + '-' + arrangement.Id">
+                <a data-toggle="tab" :href="'#' + hotel.id + '-' + arrangement.Id"
+                   @click="selectedArr(index_arr)"><b>${ arrangement.Name }</b></a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="tab-content room-select">
+        <div v-for="(arrangement , index_arr) in hotel.arrangements"
+             :id="hotel.id + '-' + arrangement.Id"
+             :key="hotel.id + '-' + arrangement.Id"
+             :class="{ 'in active': index_arr == 0 }" class="tab-pane fade">
+            <div class="row" v-for="(occupation , index_occp) in arrangement.Pax">
+                <div class="col-sm-10">
+                    <div class="form-group">
+                        <label for="property-type">
+                            Chambre ${ index_occp + 1 } : <span class="fs-11">${ result.Pax[index_occp].recapOcc }</span>
+                            <span class="label label-danger"
+                                  v-if="result.Pax[index_occp].Room.NotRefundable"><span class="room-info">NRF</span></span>
+                            <span class="label label-success"
+                                  v-if="result.Pax[index_occp].Room.CancellationDeadline"><span
+                                        class="room-info">Annulation gratuite avant ${ result.Pax[index_occp].Room.CancellationDeadline }</span></span>
+                            <span class="label label-warning" v-if="result.Pax[index_occp].Room.surDemande"><span
+                                        class="room-info">Sur Demande</span></span>
+                            <span class="label label-success"
+                                  v-else-if="result.Pax[index_occp].Room.disponible > 0"><span
+                                        class="room-info">${ result.Pax[index_occp].Room.disponible } Disponible</span></span>
+                            <span class="label label-warning" v-else><span
+                                        class="room-info">Non Disponible</span></span>
+                            {#<span class="label label-success"><span class="room-info">Remboursable</span></span>#}
+
+                            <span class="label label-info" v-if="result.Pax[index_occp].Room.infos" @click="popupInfosChbr(index_occp)"><i
+                                        class="fa fa-info room-info-badge"></i><a href="javascript:void(0);"
+                                                                                  class="room-info">Info</a></span>
+                        </label>
+                        <select ref="select" v-model="chambres[index_arr]['rooms'][index_occp]['chambre']"
+                                @change="updateResult(index_occp)">
+                            <option v-for="(chambre , index_chbr) in occupation.Rooms"
+                                    :key="hotel.id + '-' + arrangement.Code + '-' + chambre.Id"
+                                    :data-content="`<span style='display: inline-block;min-width:80px;'>${ chambre.Name } [${ chambre.Source }]</span>
+                                                                    ${ chambre.NotRefundable ? `<span class='label label-danger' style='margin-left: 15px;'>NRF</span>` : ''}
+
+                                                                    ${ chambre.CancellationDeadline ? `<span class='label label-success' style='margin-left: 15px;'>Annulation gratuite avant ${ chambre.CancellationDeadline }</span>` : ''}
+                                                                    ${ chambre.surDemande ?
+                                                                            `<span class='label label-warning' style='margin-left: 5px;'>Sur demande</span>` :
+                                                                             (chambre.disponible > 0 ?
+                                                                                      `<span class='label label-success' style='margin-left: 15px;'>${ chambre.disponible } Disponible</span>` :
+                                                                                      `<span class='label label-warning' style='margin-left: 15px;'>Non Disponible</span>`) }
+                                                                    <span style='margin-left: 5px;float: right;'>${ parseFloat(chambre.Price).formatMoney(3, ',', ' ') }</span>
+                                                                    `"
+                                    :value="chambre.Id">
+                            </option>
+                        </select>
+                        <div class="checkbox" v-for="(vue , index_vue) in result.Pax[index_occp].Room.View">
+                            <label>
+                                <input type="checkbox" :value="vue.Id" @change="updateResult()"
+                                       v-model="chambres[index_arr]['rooms'][index_occp]['vues']"
+                                       :disabled="vue.Required">
+                                ${vue.Name}: +${ parseFloat(vue.Price).formatMoney(3, ',', ' ') }
+                            </label>
+                        </div>
+                        <div class="checkbox"
+                             v-for="(supp , index_supp) in result.Pax[index_occp].Room.Supplement">
+                            <label>
+                                <input type="checkbox" :value="supp.Id" @change="updateResult()"
+                                       v-model="chambres[index_arr]['rooms'][index_occp]['supps']"
+                                       :disabled="supp.Required">
+                                ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="info-row price  pc-mt-25">
+                        <h3>${ result.Pax[index_occp].Room.Price.formatMoney(3, ',', ' ').split(',')[0] },
+                            <span style=" font-size: 12px; ">${ result.Pax[index_occp].Room.Price.formatMoney(3, ',', ' ').split(',')[1] }</span>
+
+                        </h3>
+                        <p class="rant old-price"
+                           v-if="result.Pax[index_occp].Room.Price != result.Pax[index_occp].Room.BasePrice">
+                            ${ result.Pax[index_occp].Room.BasePrice.formatMoney(3, ',', ' ') }</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-12">
+                    <hr class="list-hotels-separator">
+                    <span class="label label-danger" v-for="(stopSale , index) in result.StopSales"
+                          :key="index + '-' + hotel.id"><span
+                                class="room-info"><a href="#"
+                                                     class="room-info">${ stopSale }</a></span></span>
+
+                    <span class="label label-danger" v-if="result.MinStay"><span
+                                class="room-info"><a href="#"
+                                                     class="room-info">Min Stay de ${ result.MinStay } jours requis</a></span></span>
+                    <span class="label label-warning" v-if="hotel.retrocession > 0"><span
+                                class="room-info"><a href="#"
+                                                     class="room-info">${ hotel.retrocession } jours rétrocession</a></span></span>
+                    <span class="label label-warning" v-if="!result.allotement"><span
+                                class="room-info"><a href="#"
+                                                     class="room-info">Pas d'allotement</a></span></span>
+                    <span class="label label-warning" v-if="result.chambreSurDemande"><span
+                                class="room-info"><a href="#"
+                                                     class="room-info">Chambre sur demande</a></span></span>
+                    <form action="{{ path('tarif_dispo') }}" target="_blank" method="post">
+                        <textarea name="BookingCreation" hidden v-model="BookingCreation"></textarea>
+                        <button type="submit" v-if="result.btnReserver"
+                                class="btn btn-primary btn-reservation-liste">Réserver
+                            : <span> ${ result.Total.formatMoney(3, ',', ' ') } </span><sup
+                                    style=" font-size: 75%; ">DT</sup><i
+                                    class="fa fa-angle-right fa-right"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div id="menu1" class="tab-pane fade">
+            <h3>Menu 1</h3>
+            <p>Some content in menu 1.</p>
+        </div>
+        <div id="menu2" class="tab-pane fade">
+            <h3>Menu 2</h3>
+            <p>Some content in menu 2.</p>
+        </div>
+    </div>
+
+</div>
