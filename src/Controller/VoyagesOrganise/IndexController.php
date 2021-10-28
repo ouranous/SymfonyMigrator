@@ -44,37 +44,37 @@ class IndexController extends AbstractController
         foreach ($listeVoyages['Resultat'] as $voyage) {
             if ($voyage['type'] == 1) {
                 $_voyages = $voyage;
-                $_voyages['route'] = 'front_voyageorganise_details';
+                $_voyages['route'] = $this->get('router')->generate('front_voyageorganise_details', array('slug' => $voyage['slug']));
                 $voyages['Voyage'][] = $_voyages;
             }
             if ($voyage['type'] == 2) {
                 $_voyages = $voyage;
-                $_voyages['route'] = 'front_voyagecarte_details';
+                $_voyages['route'] = $this->get('router')->generate('front_voyagecarte_details', array('slug' => $voyage['slug']));
                 $voyages['Voyage'][] = $_voyages;
             }
             if ($voyage['type'] == 3) {
                 $_voyages = $voyage;
-                $_voyages['route'] = 'front_circuitorganise_details';
+                $_voyages['route'] = $this->get('router')->generate('front_circuitorganise_details', array('slug' => $voyage['slug']));
                 $voyages['Voyage'][] = $_voyages;
             }
             if ($voyage['type'] == 4) {
                 $_voyages = $voyage;
-                $_voyages['route'] = 'front_circuitcarte_details';
+                $_voyages['route'] = $this->get('router')->generate('front_circuitcarte_details', array('slug' => $voyage['slug']));
                 $voyages['Voyage'][] = $_voyages;
             }
             if ($voyage['type'] == 5) {
                 $_voyages = $voyage;
-                $_voyages['route'] = 'front_croisieres_details';
+                $_voyages['route'] = $this->get('router')->generate('front_croisieres_details', array('slug' => $voyage['slug']));
                 $voyages['Voyage'][] = $_voyages;
             }
             if ($voyage['type'] == 6) {
                 $_voyages = $voyage;
-                $_voyages['route'] = 'front_omraorganise_details';
+                $_voyages['route'] = $this->get('router')->generate('front_omraorganise_details', array('slug' => $voyage['slug']));
                 $voyages['Voyage'][] = $_voyages;
             }
             if ($voyage['type'] == 7) {
                 $_voyages = $voyage;
-                $_voyages['route'] = 'front_omracarte_details';
+                $_voyages['route'] = $this->get('router')->generate('front_omracarte_details', array('slug' => $voyage['slug']));
                 $voyages['Voyage'][] = $_voyages;
             }
 
