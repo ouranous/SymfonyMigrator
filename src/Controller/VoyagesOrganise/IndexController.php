@@ -24,84 +24,72 @@ class IndexController extends AbstractController
         7 => 'Liste Omra À La Carte',
     );
 
-    public function listvoyages(WSVoyagesOrganise $voyagesOrganise,$type,$themes): Response
-
+    public function listvoyages($type): Response
     {
-
-        $params=array(
-            "type"=>$type,
-            "themes"=>$themes
-        );
-        $listeVoyages=$voyagesOrganise->getListe($params);
-        $_voyages=array();
-        $voyages=array();
-        foreach ($listeVoyages['Resultat'] as $voyage){
-            if ($voyage['type'] == 1)
-            {
-                $_voyages=$voyage;
-                $_voyages['route']='front_voyageorganise_details';
-                $voyages[]=$_voyages;
-            }
-            if ($voyage['type'] == 2)
-            {
-                $_voyages=$voyage;
-                $_voyages['route']='front_voyagecarte_details';
-                $voyages[]=$_voyages;
-            }
-            if ($voyage['type'] == 3)
-            {
-                $_voyages=$voyage;
-                $_voyages['route']='front_circuitorganise_details';
-                $voyages[]=$_voyages;
-            }
-            if ($voyage['type'] == 4)
-            {
-                $_voyages=$voyage;
-                $_voyages['route']='front_circuitcarte_details';
-                $voyages[]=$_voyages;
-            }
-            if ($voyage['type'] == 5)
-            {
-                $_voyages=$voyage;
-                $_voyages['route']='front_croisieres_details';
-                $voyages[]=$_voyages;
-            }
-            if ($voyage['type'] == 6)
-            {
-                $_voyages=$voyage;
-                $_voyages['route']='front_omraorganise_details';
-                $voyages[]=$_voyages;
-            }
-            if ($voyage['type'] == 7)
-            {
-                $_voyages=$voyage;
-                $_voyages['route']='front_omracarte_details';
-                $voyages[]=$_voyages;
-            }
-
-
-
-
-        }
-//dump($voyages).die;
-        return $this->render('VoyagesOrganise/listvoyages.html.twig',[
-            'voyages'=>$voyages,
-            'filtre'=>$listeVoyages['filtre'],
-            'total'=>$listeVoyages['CountResults'],
-            'title'        => ($type == 1 )  ? 'Liste voyages organisés' : $this->typeVoyages[$type] ,
+        return $this->render('VoyagesOrganise/listvoyages.html.twig', [
+            'title' => $this->typeVoyages[$type],
+            'type' => $type,
         ]);
+
     }
 
 
-
-
-    public function detailsVoyages($slug,WSVoyagesOrganise $voyagesOrganise): Response
+    public function jsonVoyages($type, WSVoyagesOrganise $voyagesOrganise)
     {
-        $detailsVoyages=$voyagesOrganise->getDetails(['slug'=>$slug]);
+        $params = array(
+            "type" => $type,
+        );
+        $listeVoyages = $voyagesOrganise->getListe($params);
+        $voyages = array();
+        foreach ($listeVoyages['Resultat'] as $voyage) {
+            if ($voyage['type'] == 1) {
+                $_voyages = $voyage;
+                $_voyages['route'] = 'front_voyageorganise_details';
+                $voyages['Voyage'][] = $_voyages;
+            }
+            if ($voyage['type'] == 2) {
+                $_voyages = $voyage;
+                $_voyages['route'] = 'front_voyagecarte_details';
+                $voyages['Voyage'][] = $_voyages;
+            }
+            if ($voyage['type'] == 3) {
+                $_voyages = $voyage;
+                $_voyages['route'] = 'front_circuitorganise_details';
+                $voyages['Voyage'][] = $_voyages;
+            }
+            if ($voyage['type'] == 4) {
+                $_voyages = $voyage;
+                $_voyages['route'] = 'front_circuitcarte_details';
+                $voyages['Voyage'][] = $_voyages;
+            }
+            if ($voyage['type'] == 5) {
+                $_voyages = $voyage;
+                $_voyages['route'] = 'front_croisieres_details';
+                $voyages['Voyage'][] = $_voyages;
+            }
+            if ($voyage['type'] == 6) {
+                $_voyages = $voyage;
+                $_voyages['route'] = 'front_omraorganise_details';
+                $voyages['Voyage'][] = $_voyages;
+            }
+            if ($voyage['type'] == 7) {
+                $_voyages = $voyage;
+                $_voyages['route'] = 'front_omracarte_details';
+                $voyages['Voyage'][] = $_voyages;
+            }
+
+        }
+        $voyages['filtre']=$listeVoyages['filtre'];
+        return new JsonResponse($voyages);
+    }
+
+    public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise): Response
+    {
+        $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
         // dump($detailsVoyages).die;
         return $this->render('VoyagesOrganise/details/details.html.twig',
             [
-                'details'=>$detailsVoyages['Resultat'],
+                'details' => $detailsVoyages['Resultat'],
             ]);
     }
 
@@ -109,12 +97,11 @@ class IndexController extends AbstractController
     /**
      * @Route("/reservation/{slug}/{pack}",  name="reservation")
      */
-    public function reservationVoyages($slug,$pack): Response
+    public function reservationVoyages($slug, $pack): Response
     {
 
         return $this->render('VoyagesOrganise/reservation.html.twig');
     }
-
 
 
 }

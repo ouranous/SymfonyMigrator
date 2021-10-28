@@ -63,9 +63,9 @@ class WSVoyagesOrganise
     }
 
     public
-    function getListe()
+    function getListe($params)
     {
-        return $this->getService('getListe');
+        return $this->getService('getListe',$params);
     }
 
     public
