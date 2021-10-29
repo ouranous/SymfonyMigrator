@@ -1,6 +1,6 @@
 <template id="item-pension-room">
     <div class="hotel-prices">
-
+${idhotel}
         <div class="liste-pensions">
             <ul class="nav nav-tabs">
                 <li :class="{ active: index_arr == 0 }"
@@ -21,9 +21,11 @@
                     <div class="col-sm-10">
                         <div class="form-group">
                             <label for="property-type">
-                                Chambre ${ index_occp + 1 } : <span class="fs-11">${ result.Pax[index_occp].recapOcc }</span>
+                                Chambre ${ index_occp + 1 } : <span
+                                        class="fs-11">${ result.Pax[index_occp].recapOcc }</span>
                                 <span class="label label-danger"
-                                      v-if="result.Pax[index_occp].Room.NotRefundable"><span class="room-info">NRF</span></span>
+                                      v-if="result.Pax[index_occp].Room.NotRefundable"><span
+                                            class="room-info">NRF</span></span>
                                 <span class="label label-success"
                                       v-if="result.Pax[index_occp].Room.CancellationDeadline"><span
                                             class="room-info">Annulation gratuite avant ${ result.Pax[index_occp].Room.CancellationDeadline }</span></span>
@@ -36,7 +38,8 @@
                                             class="room-info">Non Disponible</span></span>
                                 {#<span class="label label-success"><span class="room-info">Remboursable</span></span>#}
 
-                                <span class="label label-info" v-if="result.Pax[index_occp].Room.infos" @click="popupInfosChbr(index_occp)"><i
+                                <span class="label label-info" v-if="result.Pax[index_occp].Room.infos"
+                                      @click="popupInfosChbr(index_occp)"><i
                                             class="fa fa-info room-info-badge"></i><a href="javascript:void(0);"
                                                                                       class="room-info">Info</a></span>
                             </label>
@@ -139,23 +142,18 @@
 <script>
     let itemPensionRoom = {
         template: "#item-pension-room",
-        props: ['minStay','stopSales','price','idHotel','arrangements','retrocession'],
+        props: ['minStay', 'stopSales', 'price', 'idHotel', 'arrangements', 'retrocession'],
         data: function () {
             return {
                 arrgSelected: [],
                 BookingCreation: '',
+                arrangement: null,
+                chambres:[]
             }
         },
         computed: {
-            result: function () {
-                this.updateResult(0)
-                return this.arrgSelected
-            },
-            arrangement: function () {
-              return 0;
-            },
-            chambres: function () {
-                var _chambres=[]
+            idhotel: function () {
+                this.arrangement=0
                 this.price.Boarding.map((arr, idx) => {
                     var rooms = []
                     arr.Pax.map((occp, idx) => {
@@ -165,13 +163,16 @@
                             'supps': []
                         })
                     })
-                    _chambres[idx] = {
+                    this.chambres[idx] = {
                         'arrangement': arr.Id,
                         'rooms': rooms
                     }
                 });
-
-                return _chambres;
+                return this.idHotel
+            },
+            result: function () {
+                this.updateResult(0)
+                return this.arrgSelected
             }
         },
         methods: {
@@ -182,115 +183,76 @@
                 this.arrangement = arr
             },
             updateResult: function (index_occp) {
-                try{
-                    var BookingRooms = []
-                    var total = 0
-                    var chambreSurDemande = false
-                    var allotement = true
-                    var StopSales = []
+                var BookingRooms = []
+                var total = 0
+                var chambreSurDemande = false
+                var allotement = true
+                var StopSales = []
 
-                    arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
+                arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
 
-                    if (this.minStay !== undefined)
-                        if (arrg.MinStay === undefined || arrg.MinStay < this.minStay)
-                            arrg.MinStay = this.minStay
+                if (this.minStay !== undefined)
+                    if (arrg.MinStay === undefined || arrg.MinStay < this.minStay)
+                        arrg.MinStay = this.minStay
 
-                    if (this.stopSales !== undefined && !StopSales.includes(this.stopSales.Title))
-                        StopSales.push(this.stopSales.Title)
+                if (this.stopSales !== undefined && !StopSales.includes(this.stopSales.Title))
+                    StopSales.push(this.stopSales.Title)
 
-                    if (arrg.StopSales !== undefined && !StopSales.includes(arrg.StopSales.Title))
-                        StopSales.push(arrg.StopSales.Title)
+                if (arrg.StopSales !== undefined && !StopSales.includes(arrg.StopSales.Title))
+                    StopSales.push(arrg.StopSales.Title)
 
-                    var KEY_ROOM = ''
-                    if (index_occp !== undefined)
-                        KEY_ROOM = this.chambres[this.arrangement]['rooms'][index_occp]['chambre'].split('_frontapi_').slice(1).join('+')
+                var KEY_ROOM = ''
+                if (index_occp !== undefined)
+                    KEY_ROOM = this.chambres[this.arrangement]['rooms'][index_occp]['chambre'].split('_frontapi_').slice(1).join('+')
 
-                    $.each(this.chambres[this.arrangement]['rooms'], function (index, room) {
+                $.each(this.chambres[this.arrangement]['rooms'], function (index, room) {
 
-                        var occp = arrg.Pax[index]
-                        var adlt = occp.Adult
-                        var recapOcc = (adlt == 1 ? 'un' : adlt) + ' adulte' + (adlt > 1 ? 's' : '')
-                        if (occp.Child !== undefined) {
-                            var chld = occp.Child.length
-                            recapOcc += ' et ' + (chld == 1 ? 'un' : chld) + ' enfant' + (chld > 1 ? 's' : '')
-                        }
-                        occp.recapOcc = recapOcc
+                    var occp = arrg.Pax[index]
+                    var adlt = occp.Adult
+                    var recapOcc = (adlt == 1 ? 'un' : adlt) + ' adulte' + (adlt > 1 ? 's' : '')
+                    if (occp.Child !== undefined) {
+                        var chld = occp.Child.length
+                        recapOcc += ' et ' + (chld == 1 ? 'un' : chld) + ' enfant' + (chld > 1 ? 's' : '')
+                    }
+                    occp.recapOcc = recapOcc
 
-                        var chbr = occp.Rooms.filter(function (chambre) {
+                    var chbr = occp.Rooms.filter(function (chambre) {
+                        key_room = chambre.Id.split('_frontapi_').slice(1).join('+')
+                        return chambre.Id == room['chambre'] && (KEY_ROOM == '' || key_room == KEY_ROOM)
+                    })
+
+                    if (chbr.length == 0)
+                        chbr = occp.Rooms.filter(function (chambre) {
                             key_room = chambre.Id.split('_frontapi_').slice(1).join('+')
-                            return chambre.Id == room['chambre'] && (KEY_ROOM == '' || key_room == KEY_ROOM)
+                            return key_room == KEY_ROOM
                         })
 
-                        if (chbr.length == 0)
-                            chbr = occp.Rooms.filter(function (chambre) {
-                                key_room = chambre.Id.split('_frontapi_').slice(1).join('+')
-                                return key_room == KEY_ROOM
-                            })
+                    chbr = chbr[0]
+                    room['chambre'] = chbr.Id
 
-                        chbr = chbr[0]
-                        room['chambre'] = chbr.Id
+                    {% if app.request.get('combin',0) == 1 %}
 
-                        {% if app.request.get('combin',0) == 1 %}
-
-                        chbr.Id.split('_combin_').map((idCh, idx) => {
-                            BookingRooms.push({
-                                Id: idCh,
-                                Boarding: arrg.Id,
-                                Pax: {Adult: []},
-                                View: [],
-                                Supplement: []
-                            })
-
-                            for (let i = 0; i < occp.Paxs[idx].Adult; i++)
-                                BookingRooms[idx].Pax.Adult.push({
-                                    Civility: "Ms",
-                                    Name: "",
-                                    Surname: "",
-                                    Holder: (i === 0 && idx === 0)
-                                })
-
-                            if (occp.Paxs[idx].Child !== undefined) {
-                                BookingRooms[idx].Pax.Child = []
-                                occp.Paxs[idx].Child.map(age => {
-                                    BookingRooms[idx].Pax.Child.push({
-                                        Name: "",
-                                        Surname: "",
-                                        Age: age
-                                    })
-                                })
-                            }
-
-                            room['vues'].map(vue => {
-                                vue = chbr.View.filter(i => i.Id === vue)[0];
-                                if ($.inArray(idx, vue.NumsPax) != -1)
-                                    BookingRooms[idx].View.push(vue.Id)
-                            })
-
-                            room['supps'].map(supp => {
-                                supp = chbr.Supplement.filter(i => i.Id === supp)[0];
-                                if ($.inArray(idx, supp.NumsPax) != -1)
-                                    BookingRooms[idx].Supplement.push(supp.Id)
-                            })
-                        })
-
-                        {% else %}
+                    chbr.Id.split('_combin_').map((idCh, idx) => {
                         BookingRooms.push({
-                            Id: chbr.Id.split('_frontapi_')[0],
+                            Id: idCh,
                             Boarding: arrg.Id,
-                            Pax: {Adult: []}
+                            Pax: {Adult: []},
+                            View: [],
+                            Supplement: []
                         })
-                        for (let i = 0; i < occp.Adult; i++)
-                            BookingRooms[index].Pax.Adult.push({
+
+                        for (let i = 0; i < occp.Paxs[idx].Adult; i++)
+                            BookingRooms[idx].Pax.Adult.push({
                                 Civility: "Ms",
                                 Name: "",
                                 Surname: "",
-                                Holder: (i === 0 && index === 0)
+                                Holder: (i === 0 && idx === 0)
                             })
 
-                        if (occp.Child !== undefined) {
-                            BookingRooms[index].Pax.Child = []
-                            occp.Child.map((age, idx) => {
-                                BookingRooms[index].Pax.Child.push({
+                        if (occp.Paxs[idx].Child !== undefined) {
+                            BookingRooms[idx].Pax.Child = []
+                            occp.Paxs[idx].Child.map(age => {
+                                BookingRooms[idx].Pax.Child.push({
                                     Name: "",
                                     Surname: "",
                                     Age: age
@@ -298,105 +260,139 @@
                             })
                         }
 
-                        BookingRooms[index].View = room['vues']
-                        BookingRooms[index].Supplement = room['supps']
-                        {% endif %}
-
-
-                        var infos = []
-                        if (chbr.CancellationPolicy)
-                            infos.push("<h3>Conditions d'annulation</h3>" + chbr.CancellationPolicy)
-                        if (chbr.Remarks)
-                            infos.push("<h3>Remarque</h3>" + chbr.Remarks)
-
-                        chbr.infos = infos.join('<br>')
-
-                        if (chbr.surDemande)
-                            chambreSurDemande = true
-
-                        if (chbr.StopSales !== undefined && !StopSales.includes(chbr.StopSales.Title))
-                            StopSales.push(chbr.StopSales.Title)
-
-                        if (chbr.MinStay !== undefined)
-                            if (arrg.MinStay === undefined || arrg.MinStay < chbr.MinStay)
-                                arrg.MinStay = chbr.MinStay
-
-                        chbr.Price = parseFloat(chbr.Price)
-                        chbr.BasePrice = parseFloat(chbr.BasePrice)
-
-                        if (chbr.View !== undefined)
-                            $.each(chbr.View, function (index, vue) {
-                                if ($.inArray(vue.Id, room['vues']) >= 0) {
-                                    vue.Price = parseFloat(vue.Price)
-                                    vue.BasePrice = parseFloat(vue.BasePrice)
-
-                                    chbr.Price += vue.Price
-                                    chbr.BasePrice += vue.BasePrice
-                                }
-                            })
-
-                        if (chbr.Supplement !== undefined)
-                            $.each(chbr.Supplement, function (index, supp) {
-                                if ($.inArray(supp.Id, room['supps']) >= 0) {
-                                    supp.Price = parseFloat(supp.Price)
-                                    supp.BasePrice = parseFloat(supp.BasePrice)
-
-                                    chbr.Price += supp.Price
-                                    chbr.BasePrice += supp.BasePrice
-                                }
-                            })
-
-                        delete occp.Rooms
-                        occp.Room = chbr
-                        total += chbr.Price
-                    })
-
-                    $.each(arrg.Pax, function (index, room) {
-                        var res = arrg.Pax.filter(function (_room) {
-                            return _room.Room.Id == room.Room.Id
+                        room['vues'].map(vue => {
+                            vue = chbr.View.filter(i => i.Id === vue)[0];
+                            if ($.inArray(idx, vue.NumsPax) != -1)
+                                BookingRooms[idx].View.push(vue.Id)
                         })
-                        if (room.Room.disponible < res.length)
-                            allotement = false
+
+                        room['supps'].map(supp => {
+                            supp = chbr.Supplement.filter(i => i.Id === supp)[0];
+                            if ($.inArray(idx, supp.NumsPax) != -1)
+                                BookingRooms[idx].Supplement.push(supp.Id)
+                        })
                     })
 
-                    this.BookingCreation = utf8_to_b64(JSON.stringify({
-                        //dev: true,
-                        HotelBooking: {
-                            PreBooking: true,
-                            Client: {
-                                Name: '',
-                                Email: '',
-                                GSM: '',
-                                Adresse: '',
-                                Comment: '',
-                            },
-                            City: this.$idCity,
-                            Hotel: this.$idHotel,
-                            Option: [],
-                            CheckIn: vjsAdvancedSearch.checkin_en,
-                            CheckOut: vjsAdvancedSearch.checkout_en,
-                            Source: arrg.Pax[0].Room.Source,
-                            MethodPayment: 1,
-                            AdrsLivraison: {
-                                Adresse: '',
-                                Ville: '',
-                                CodePostal: ''
-                            },
-                            PointVente: null,
-                            Rooms: BookingRooms
-                        }
-                    }))
+                    {% else %}
+                    BookingRooms.push({
+                        Id: chbr.Id.split('_frontapi_')[0],
+                        Boarding: arrg.Id,
+                        Pax: {Adult: []}
+                    })
+                    for (let i = 0; i < occp.Adult; i++)
+                        BookingRooms[index].Pax.Adult.push({
+                            Civility: "Ms",
+                            Name: "",
+                            Surname: "",
+                            Holder: (i === 0 && index === 0)
+                        })
 
-                    arrg.StopSales = StopSales
-                    arrg.Total = total
-                    arrg.chambreSurDemande = chambreSurDemande
-                    arrg.allotement = allotement
-                    arrg.btnReserver = (arrg.MinStay === undefined && arrg.StopSales.length == 0)
-                    this.arrgSelected = arrg
-                }catch (e) {
-                    console.log(e)
-                }
+                    if (occp.Child !== undefined) {
+                        BookingRooms[index].Pax.Child = []
+                        occp.Child.map((age, idx) => {
+                            BookingRooms[index].Pax.Child.push({
+                                Name: "",
+                                Surname: "",
+                                Age: age
+                            })
+                        })
+                    }
 
+                    BookingRooms[index].View = room['vues']
+                    BookingRooms[index].Supplement = room['supps']
+                    {% endif %}
+
+
+                    var infos = []
+                    if (chbr.CancellationPolicy)
+                        infos.push("<h3>Conditions d'annulation</h3>" + chbr.CancellationPolicy)
+                    if (chbr.Remarks)
+                        infos.push("<h3>Remarque</h3>" + chbr.Remarks)
+
+                    chbr.infos = infos.join('<br>')
+
+                    if (chbr.surDemande)
+                        chambreSurDemande = true
+
+                    if (chbr.StopSales !== undefined && !StopSales.includes(chbr.StopSales.Title))
+                        StopSales.push(chbr.StopSales.Title)
+
+                    if (chbr.MinStay !== undefined)
+                        if (arrg.MinStay === undefined || arrg.MinStay < chbr.MinStay)
+                            arrg.MinStay = chbr.MinStay
+
+                    chbr.Price = parseFloat(chbr.Price)
+                    chbr.BasePrice = parseFloat(chbr.BasePrice)
+
+                    if (chbr.View !== undefined)
+                        $.each(chbr.View, function (index, vue) {
+                            if ($.inArray(vue.Id, room['vues']) >= 0) {
+                                vue.Price = parseFloat(vue.Price)
+                                vue.BasePrice = parseFloat(vue.BasePrice)
+
+                                chbr.Price += vue.Price
+                                chbr.BasePrice += vue.BasePrice
+                            }
+                        })
+
+                    if (chbr.Supplement !== undefined)
+                        $.each(chbr.Supplement, function (index, supp) {
+                            if ($.inArray(supp.Id, room['supps']) >= 0) {
+                                supp.Price = parseFloat(supp.Price)
+                                supp.BasePrice = parseFloat(supp.BasePrice)
+
+                                chbr.Price += supp.Price
+                                chbr.BasePrice += supp.BasePrice
+                            }
+                        })
+
+                    delete occp.Rooms
+                    occp.Room = chbr
+                    total += chbr.Price
+                })
+
+                $.each(arrg.Pax, function (index, room) {
+                    var res = arrg.Pax.filter(function (_room) {
+                        return _room.Room.Id == room.Room.Id
+                    })
+                    if (room.Room.disponible < res.length)
+                        allotement = false
+                })
+
+                this.BookingCreation = utf8_to_b64(JSON.stringify({
+                    //dev: true,
+                    HotelBooking: {
+                        PreBooking: true,
+                        Client: {
+                            Name: '',
+                            Email: '',
+                            GSM: '',
+                            Adresse: '',
+                            Comment: '',
+                        },
+                        City: this.$idCity,
+                        Hotel: this.$idHotel,
+                        Option: [],
+                        CheckIn: vjsAdvancedSearch.checkin_en,
+                        CheckOut: vjsAdvancedSearch.checkout_en,
+                        Source: arrg.Pax[0].Room.Source,
+                        MethodPayment: 1,
+                        AdrsLivraison: {
+                            Adresse: '',
+                            Ville: '',
+                            CodePostal: ''
+                        },
+                        PointVente: null,
+                        Rooms: BookingRooms
+                    }
+                }))
+
+                arrg.StopSales = StopSales
+                arrg.Total = total
+                arrg.chambreSurDemande = chambreSurDemande
+                arrg.allotement = allotement
+                arrg.btnReserver = (arrg.MinStay === undefined && arrg.StopSales.length == 0)
+                this.arrgSelected = arrg
             },
         },
         mounted() {
