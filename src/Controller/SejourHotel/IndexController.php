@@ -21,7 +21,7 @@ class IndexController extends AbstractController
      */
     public function searchHotel(Request $request): Response
     {
-        return $this->render('SejourHotel/availability.html.twig');
+        return $this->render('SejourHotel/availability/availability.html.twig');
     }
 
     /**

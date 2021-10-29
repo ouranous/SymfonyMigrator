@@ -1,21 +1,19 @@
 <template id="item-pension-room">
     <div class="hotel-prices">
-${idhotel}
         <div class="liste-pensions">
             <ul class="nav nav-tabs">
                 <li :class="{ active: index_arr == 0 }"
                     v-for="(arrangement , index_arr) in arrangements"
-                    :key="idHotel + '-' + arrangement.Id">
-                    <a data-toggle="tab" :href="'#' + idHotel + '-' + arrangement.Id"
+                    :key="idhotel + '-' + arrangement.Id">
+                    <a data-toggle="tab" :href="'#' + idhotel + '-' + arrangement.Id"
                        @click="selectedArr(index_arr)"><b>${ arrangement.Name }</b></a>
                 </li>
             </ul>
         </div>
-
         <div class="tab-content room-select">
             <div v-for="(arrangement , index_arr) in arrangements"
-                 :id="idHotel + '-' + arrangement.Id"
-                 :key="idHotel + '-' + arrangement.Id"
+                 :id="idhotel + '-' + arrangement.Id"
+                 :key="idhotel + '-' + arrangement.Id"
                  :class="{ 'in active': index_arr == 0 }" class="tab-pane fade">
                 <div class="row" v-for="(occupation , index_occp) in arrangement.Pax">
                     <div class="col-sm-10">
@@ -44,9 +42,9 @@ ${idhotel}
                                                                                       class="room-info">Info</a></span>
                             </label>
                             <select ref="select" v-model="chambres[index_arr]['rooms'][index_occp]['chambre']"
-                                    @change="updateResult(index_occp)">
+                                    @change="selectedRoom(index_occp)">
                                 <option v-for="(chambre , index_chbr) in occupation.Rooms"
-                                        :key="idHotel + '-' + arrangement.Code + '-' + chambre.Id"
+                                        :key="idhotel + '-' + arrangement.Code + '-' + chambre.Id"
                                         :data-content="`<span style='display: inline-block;min-width:80px;'>${ chambre.Name } [${ chambre.Source }]</span>
                                                                     ${ chambre.NotRefundable ? `<span class='label label-danger' style='margin-left: 15px;'>NRF</span>` : ''}
 
@@ -63,7 +61,7 @@ ${idhotel}
                             </select>
                             <div class="checkbox" v-for="(vue , index_vue) in result.Pax[index_occp].Room.View">
                                 <label>
-                                    <input type="checkbox" :value="vue.Id" @change="updateResult()"
+                                    <input type="checkbox" :value="vue.Id" @change="selectedRoom(index_occp)"
                                            v-model="chambres[index_arr]['rooms'][index_occp]['vues']"
                                            :disabled="vue.Required">
                                     ${vue.Name}: +${ parseFloat(vue.Price).formatMoney(3, ',', ' ') }
@@ -72,7 +70,7 @@ ${idhotel}
                             <div class="checkbox"
                                  v-for="(supp , index_supp) in result.Pax[index_occp].Room.Supplement">
                                 <label>
-                                    <input type="checkbox" :value="supp.Id" @change="updateResult()"
+                                    <input type="checkbox" :value="supp.Id" @change="selectedRoom(index_occp)"
                                            v-model="chambres[index_arr]['rooms'][index_occp]['supps']"
                                            :disabled="supp.Required">
                                     ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
@@ -98,7 +96,7 @@ ${idhotel}
                     <div class="col-md-12">
                         <hr class="list-hotels-separator">
                         <span class="label label-danger" v-for="(stopSale , index) in result.StopSales"
-                              :key="index + '-' + idHotel"><span
+                              :key="index + '-' + idhotel"><span
                                     class="room-info"><a href="#"
                                                          class="room-info">${ stopSale }</a></span></span>
 
@@ -142,47 +140,36 @@ ${idhotel}
 <script>
     let itemPensionRoom = {
         template: "#item-pension-room",
-        props: ['minStay', 'stopSales', 'price', 'idHotel', 'arrangements', 'retrocession'],
+        props: ['minstay', 'stopsales', 'price', 'idhotel', 'retrocession'],
         data: function () {
+            //console.log('%c data itemPensionRoom', 'background: red; color: #fff');
+            var chambres=[]
+            this.price.Boarding.map((arr, idx) => {
+                var rooms = []
+                arr.Pax.map((occp, idx) => {
+                    rooms.push({
+                        'chambre': occp.Rooms[0].Id,
+                        'vues': [],
+                        'supps': []
+                    })
+                })
+                chambres[idx] = {
+                    'arrangement': arr.Id,
+                    'rooms': rooms
+                }
+            });
+
             return {
-                arrgSelected: [],
+                indexOccp: 0,
                 BookingCreation: '',
-                arrangement: null,
-                chambres:[]
+                arrangements:this.price.Boarding,
+                chambres: chambres,
+                arrangement: 0,
+                rooms: JSON.stringify(chambres[0]['rooms'])
             }
         },
         computed: {
-            idhotel: function () {
-                this.arrangement=0
-                this.price.Boarding.map((arr, idx) => {
-                    var rooms = []
-                    arr.Pax.map((occp, idx) => {
-                        rooms.push({
-                            'chambre': occp.Rooms[0].Id,
-                            'vues': [],
-                            'supps': []
-                        })
-                    })
-                    this.chambres[idx] = {
-                        'arrangement': arr.Id,
-                        'rooms': rooms
-                    }
-                });
-                return this.idHotel
-            },
-            result: function () {
-                this.updateResult(0)
-                return this.arrgSelected
-            }
-        },
-        methods: {
-            popupInfosChbr: function (index_occp) {
-                viewAlert(this.arrgSelected.Pax[index_occp].Room.infos, '')
-            },
-            selectedArr: function (arr) {
-                this.arrangement = arr
-            },
-            updateResult: function (index_occp) {
+             result: function () {
                 var BookingRooms = []
                 var total = 0
                 var chambreSurDemande = false
@@ -191,21 +178,20 @@ ${idhotel}
 
                 arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
 
-                if (this.minStay !== undefined)
-                    if (arrg.MinStay === undefined || arrg.MinStay < this.minStay)
-                        arrg.MinStay = this.minStay
+                if (this.minstay !== undefined)
+                    if (arrg.MinStay === undefined || arrg.MinStay < this.minstay)
+                        arrg.MinStay = this.minstay
 
-                if (this.stopSales !== undefined && !StopSales.includes(this.stopSales.Title))
-                    StopSales.push(this.stopSales.Title)
+                if (this.stopsales !== undefined && !StopSales.includes(this.stopsales.Title))
+                    StopSales.push(this.stopsales.Title)
 
                 if (arrg.StopSales !== undefined && !StopSales.includes(arrg.StopSales.Title))
                     StopSales.push(arrg.StopSales.Title)
 
-                var KEY_ROOM = ''
-                if (index_occp !== undefined)
-                    KEY_ROOM = this.chambres[this.arrangement]['rooms'][index_occp]['chambre'].split('_frontapi_').slice(1).join('+')
+                var chambres = JSON.parse(this.rooms)
+                var KEY_ROOM = chambres[this.indexOccp]['chambre'].split('_frontapi_').slice(1).join('+')
 
-                $.each(this.chambres[this.arrangement]['rooms'], function (index, room) {
+                $.each(chambres, function (index, room) {
 
                     var occp = arrg.Pax[index]
                     var adlt = occp.Adult
@@ -230,7 +216,7 @@ ${idhotel}
                     chbr = chbr[0]
                     room['chambre'] = chbr.Id
 
-                    {% if app.request.get('combin',0) == 1 %}
+                    {% if app.request.get('mod','pension-room') == 'pension-combin-room' %}
 
                     chbr.Id.split('_combin_').map((idCh, idx) => {
                         BookingRooms.push({
@@ -392,7 +378,20 @@ ${idhotel}
                 arrg.chambreSurDemande = chambreSurDemande
                 arrg.allotement = allotement
                 arrg.btnReserver = (arrg.MinStay === undefined && arrg.StopSales.length == 0)
-                this.arrgSelected = arrg
+                return arrg
+            }
+        },
+        methods: {
+            popupInfosChbr: function (index_occp) {
+                viewAlert(this.result.Pax[index_occp].Room.infos, '')
+            },
+            selectedArr: function (arr) {
+                this.arrangement = arr
+                this.selectedRoom(0)
+            },
+            selectedRoom: function (index_occp) {
+                this.indexOccp = index_occp
+                this.rooms = JSON.stringify(this.chambres[this.arrangement]['rooms'])
             },
         },
         mounted() {

@@ -155,17 +155,15 @@
                     </div>
                 </div>
             </div>
-            <item-pension-room :minStay="response.MinStay" :stopSales="response.StopSales" :idHotel="response.MinStay"
-                               :arrangements="hotel.arrangements" :retrocession="hotel.retrocession"
-                               :price="response.Price"></item-pension-room>
+            <item-pension-room :minstay="response.MinStay"
+                               :stopsales="response.StopSales"
+                               :idhotel="hotel.id"
+                               :price="response.Price"
+                               :retrocession="response.retrocession"></item-pension-room>
         </div>
     </div>
 </template>
-{% if app.request.get('combin',0) == 1 %}
-    {% include 'SejourHotel/pension-combin-room.html.twig' %}
-{% else %}
-    {% include 'SejourHotel/pension-room.html.twig' %}
-{% endif %}
+    {% include 'SejourHotel/availability/vuejs-components/item-pension-room/'~ app.request.get('mod','pension-room') ~'.html.twig' %}
 <script>
     let itemHotel = {
         template: "#item-hotel",
@@ -176,6 +174,7 @@
                 photo = photo.replace('{{ domaine }}/', '')
             return {
                 photoHtl: photo,
+                infosHotel: '',
             }
         },
         computed: {
@@ -193,6 +192,13 @@
                 this.$idHotel = this.response.Hotel.Id
                 this.$idCity = this.response.Hotel.City.Id
 
+                var infos=[]
+                if (this.response.CancellationPolicy)
+                    infos.push("<h3>Conditions d'annulation</h3>" + this.response.CancellationPolicy)
+                if (this.response.Hotel.Note && this.response.Hotel.Note.trim() !== '')
+                    infos.push("<h3>Remarque</h3>" + this.response.Hotel.Note)
+                this.infosHotel=infos.join('<br>')
+
                 return {
                     photo: photo,
                     minPrix: parseFloat(this.response.min_arrangement.min_prices).formatMoney(3, ',', ' '),
@@ -204,20 +210,10 @@
                     ville: ville,
                     minBasePrix: parseFloat(this.response.min_arrangement.price).formatMoney(3, ',', ' '),
                     minArrangement: this.response.min_arrangement.libelle,
-                    arrangements: this.response.Price.Boarding,
                     etiquettes: this.response.etiquettes,
                     etiquettesSaison: this.response.etiquettesSaison,
                     retrocession: this.response.retrocession,
                 }
-            },
-            infosHotel: function () {
-                var infos = []
-                if (this.response.CancellationPolicy)
-                    infos.push("<h3>Conditions d'annulation</h3>" + this.response.CancellationPolicy)
-                if (this.response.Hotel.Note && this.response.Hotel.Note.trim() !== '')
-                    infos.push("<h3>Remarque</h3>" + this.response.Hotel.Note)
-
-                return infos.join('<br>')
             }
         },
         methods: {
@@ -230,54 +226,4 @@
         },
         components: {itemPensionRoom}
     }
-
-    var vjsListHotels = new Vue({
-        el: "#vjs-list-hotels",
-        data: {
-            paginate: ['pagin_hotels'],
-            hotels: [],
-            hotel_loading: 0
-        },
-        computed: {
-            filteredHotels() {
-                return this.hotels
-                    .filter(htl => {
-                        return (
-                            (vjsSearchNomsHotels.filtre_noms.length == 0 || $.inArray(htl.Hotel.Name, vjsSearchNomsHotels.filtre_noms) != -1) &&
-                            (vjsRefineResult.filtre_etoiles.length == 0 || $.inArray(htl.DataFiltre.etoiles + '', vjsRefineResult.filtre_etoiles) != -1) &&
-
-                            (vjsRefineResult.filtre_arrangements.length == 0 || ($(htl.DataFiltre.arrangements).filter(vjsRefineResult.filtre_arrangements)).length > 0) &&
-                            (vjsRefineResult.filtre_zones.length == 0 || ($(htl.DataFiltre.zones).filter(vjsRefineResult.filtre_zones)).length > 0) &&
-                            (vjsRefineResult.filtre_tags.length == 0 || ($(htl.DataFiltre.tags).filter(vjsRefineResult.filtre_tags)).length > 0) &&
-                            (vjsRefineResult.filtre_chambres.length == 0 || ($(htl.DataFiltre.chambres).filter(vjsRefineResult.filtre_chambres)).length > 0) &&
-
-                            (!vjsRefineResult.filtre_promo || htl.DataFiltre.promo > 0) &&
-                            (!vjsRefineResult.filtre_enfant_gratuit || htl.DataFiltre.enfantGratuit) &&
-                            (!vjsRefineResult.filtre_rembourssable || htl.DataFiltre.rembourssable) &&
-                            (htl.min_arrangement.min_prices >= vjsRefineResult.filre_prix[0] && htl.min_arrangement.min_prices <= vjsRefineResult.filre_prix[1]) &&
-                            (!vjsRefineResult.filtre_disponible || htl.DataFiltre.disponible)
-                        )
-                    })
-                    .sort((a, b) => {
-                            var a1 = a.DataSort[vjsSortResult.trie], b1 = b.DataSort[vjsSortResult.trie];
-                            if (a1 == b1) return 0;
-                            return a1 > b1 ? 1 * vjsSortResult.direction : -1 * vjsSortResult.direction;
-                        }
-                    );
-            }
-        },
-        watch: {
-            filteredHotels(newVal, oldVal) {
-                if (newVal.length !== 0 && oldVal.length === 0) {
-                    setTimeout(() => {
-                        if (this.$refs.paginator) {
-                            this.$refs.paginator.goToPage(1)
-                        }
-                    }, 50)
-                }
-            }
-        },
-        methods: {},
-        components: {itemHotel}
-    })
 </script>
