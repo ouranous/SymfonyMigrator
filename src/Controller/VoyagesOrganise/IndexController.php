@@ -86,11 +86,23 @@ class IndexController extends AbstractController
     public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise): Response
     {
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
-        // dump($detailsVoyages).die;
-        return $this->render('VoyagesOrganise/details/details.html.twig',
-            [
-                'details' => $detailsVoyages['Resultat'],
-            ]);
+         //dump($detailsVoyages).die;
+
+        if(isset($detailsVoyages['Resultat'])){
+            $detailsVoyages=$detailsVoyages['Resultat'];
+            return $this->render('VoyagesOrganise/details/details.html.twig',
+                [
+                    'details' => $detailsVoyages,
+                ]);
+        }
+
+
+        else{
+            return $this->render('bundles/TwigBundle/Exception/error500.html.twig');
+        }
+
+
+
     }
 
 
