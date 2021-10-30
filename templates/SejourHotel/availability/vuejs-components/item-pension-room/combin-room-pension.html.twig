@@ -1,5 +1,5 @@
 <template id="item-pension-room">
-    <div class="row">
+    <div class="row" id="tarifs2">
         <div class="col-md-12">
             <table class="table table-general">
                 <thead class="tableFloatingHeader">
@@ -28,24 +28,17 @@
                                 <td class="td-boardtype">
 
                                     <p class="boardtype">
-                                        ${ room.Boarding[0].Name }
-
-                                        <span class="conditions"><i data-toggle="tooltip"
-                                                                    data-placement="right" title=""
-                                                                    class="fa fa-exclamation-circle"
-                                                                    data-original-title="Ce tarif
-                                                                                        réduit ne permet pas de changements
-                                                                                         ou de modifications. Si vous souhaitez e
-                                                                                         ffectuer une modification, vous devrez
-                                                                                          annuler la réservation et en faire une
-                                                                                          nouvelle."></i></span>
+                                        ${ room.Boarding[0].Name } <span class="conditions" v-if="room.Boarding[0].Remarks"><i data-toggle="tooltip" ref="tooltip"
+                                                                                               data-placement="right" title=""
+                                                                                               class="fa fa-exclamation-circle"
+                                                                                               :data-original-title=room.Boarding[0].Remarks></i></span>
                                     </p>
 
-                                    <p class="mo-com-upside-promos cancellation">
+                                    <p class="mo-com-upside-promos cancellation" v-if="room.Boarding[0].CancellationDeadline">
                                         Annulation flexible
-                                        <i data-toggle="tooltip" data-placement="top" data-html="true" title=""
+                                        <i data-toggle="tooltip" ref="tooltip" data-placement="top" data-html="true" title=""
                                            class="fa fa-info-circle"
-                                           data-original-title="<strong>Annulation</strong> <span>jusqu&amp;#39;au 22/10/2021</span>"></i>
+                                           :data-original-title="'<strong>Annulation</strong> <span>jusqu&amp;#39;au ' + room.Boarding[0].CancellationDeadline + '</span>'"></i>
                                     </p>
 
 
@@ -62,8 +55,8 @@
                                     <div class="media">
                                         <div class="media-left">
                                             <p class="box-price">
-                                                
-                                                
+
+
                                                 <span class="d-flex justify-content-end"><span
                                                             class="ico-price-up"></span> </span>
 
@@ -75,7 +68,7 @@
                                         <div class="media-body"></div>
                                         <div class="media-right">
 
-                                            <p rel="popover" data-trigger="hover" data-placement="left"
+                                            <p rel="popover" data-trigger="hover" data-placement="left" @click="$emit('tarifDispo',result)"
                                                data-popover-content="#mo-hotel-popover-details"
                                                class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
                                                 Réserver
@@ -108,16 +101,16 @@
                             <tr class="">
                                 <td class="td-boardtype">
                                     <p class="boardtype">
-                                        ${ arrangement.Name }<span class="conditions"><i
-                                                    data-toggle="tooltip" data-placement="right"
+                                        ${ arrangement.Name } <span class="conditions" v-if="room.Boarding[0].Remarks"><i
+                                                    data-toggle="tooltip" ref="tooltip" data-placement="right"
                                                     title="" class="fa fa-exclamation-circle"
-                                                    data-original-title="Ce tarif réduit ne permet pas de changements ou de modifications. Si vous souhaitez effectuer une modification, vous devrez annuler la réservation et en faire une nouvelle."></i></span>
+                                                    :data-original-title=arrangement.Remarks></i></span>
                                     </p>
-                                    <p class="mo-com-upside-promos cancellation">
+                                    <p class="mo-com-upside-promos cancellation" v-if="arrangement.CancellationDeadline">
                                         Annulation flexible
-                                        <i data-toggle="tooltip" data-placement="top" data-html="true" title=""
+                                        <i data-toggle="tooltip" ref="tooltip" data-placement="top" data-html="true" title=""
                                            class="fa fa-info-circle"
-                                           data-original-title="<strong>Annulation</strong> <span>jusqu&amp;#39;au 22/10/2021</span>"></i>
+                                           :data-original-title="`<strong>Annulation</strong> <span>jusqu&amp;#39;au ${arrangement.CancellationDeadline}</span>`"></i>
                                     </p>
                                 </td>
                                 <td class="td-promos">
@@ -136,7 +129,7 @@
                                         </div>
                                         <div class="media-body"></div>
                                         <div class="media-right">
-                                            <p rel="popover" data-trigger="hover" data-placement="left"
+                                            <p rel="popover" data-trigger="hover" data-placement="left" @click="$emit('tarifDispo',result)"
                                                data-popover-content="#mo-hotel-popover-details"
                                                class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
                                                 Réserver
@@ -195,14 +188,7 @@
         },
         mounted() {
             $('[type="checkbox"]:disabled').prop('checked', true)
-            $(this.$refs.select).selectpicker('refresh')
-        },
-        updated() {
-            $('[type="checkbox"]:disabled').prop('checked', true)
-            $(this.$refs.select).selectpicker('refresh')
-        },
-        destroyed() {
-            $(this.$refs.select).off().selectpicker('destroy')
+            $(this.$refs.tooltip).tooltip().css('width', 'auto');
         }
     }
 </script>

@@ -44,7 +44,7 @@
                             <select ref="select" v-model="chambres[index_arr]['rooms'][index_occp]['chambre']"
                                     @change="selectedRoom(index_occp)">
                                 <option v-for="(chambre , index_chbr) in occupation.Rooms"
-                                        :key="idhotel + '-' + arrangement.Code + '-' + chambre.Id"
+                                        :key="idhotel + '-' + arrangement.Code + '-' + index_occp + '-' + chambre.Id"
                                         :data-content="`<span style='display: inline-block;min-width:80px;'>${ chambre.Name } [${ chambre.Source }]</span>
                                                                     ${ chambre.NotRefundable ? `<span class='label label-danger' style='margin-left: 15px;'>NRF</span>` : ''}
 
@@ -59,20 +59,20 @@
                                         :value="chambre.Id">
                                 </option>
                             </select>
-                            <div class="checkbox" v-for="(vue , index_vue) in result.Pax[index_occp].Room.View">
+                            <div class="checkbox" v-for="(vue , index_vue) in result.Pax[index_occp].Room.View"
+                            :key="idhotel + '-' + arrangement.Code + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-' + vue.Id">
                                 <label>
                                     <input type="checkbox" :value="vue.Id" @change="selectedRoom(index_occp)"
-                                           v-model="chambres[index_arr]['rooms'][index_occp]['vues']"
-                                           :disabled="vue.Required">
+                                           v-model="chambres[index_arr]['rooms'][index_occp]['vues']" :ref="vue.Required ? 'required' : 'nrequired'">
                                     ${vue.Name}: +${ parseFloat(vue.Price).formatMoney(3, ',', ' ') }
                                 </label>
                             </div>
                             <div class="checkbox"
-                                 v-for="(supp , index_supp) in result.Pax[index_occp].Room.Supplement">
+                                 v-for="(supp , index_supp) in result.Pax[index_occp].Room.Supplement"
+                                 :key="idhotel + '-' + arrangement.Code + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-' + supp.Id">
                                 <label>
                                     <input type="checkbox" :value="supp.Id" @change="selectedRoom(index_occp)"
-                                           v-model="chambres[index_arr]['rooms'][index_occp]['supps']"
-                                           :disabled="supp.Required">
+                                           v-model="chambres[index_arr]['rooms'][index_occp]['supps']" :ref="supp.Required ? 'required' : 'nrequired'">
                                     ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
                                 </label>
                             </div>
@@ -143,7 +143,7 @@
         props: ['minstay', 'stopsales', 'price', 'idhotel', 'retrocession'],
         data: function () {
             //console.log('%c data itemPensionRoom', 'background: red; color: #fff');
-            var chambres=[]
+            var chambres = []
             this.price.Boarding.map((arr, idx) => {
                 var rooms = []
                 arr.Pax.map((occp, idx) => {
@@ -162,14 +162,14 @@
             return {
                 indexOccp: 0,
                 BookingCreation: '',
-                arrangements:this.price.Boarding,
+                arrangements: this.price.Boarding,
                 chambres: chambres,
                 arrangement: 0,
                 rooms: JSON.stringify(chambres[0]['rooms'])
             }
         },
         computed: {
-             result: function () {
+            result: function () {
                 var BookingRooms = []
                 var total = 0
                 var chambreSurDemande = false
@@ -337,6 +337,9 @@
                     total += chbr.Price
                 })
 
+                this.chambres[this.arrangement]['rooms'] = chambres
+                this.rooms = JSON.stringify(chambres)
+
                 $.each(arrg.Pax, function (index, room) {
                     var res = arrg.Pax.filter(function (_room) {
                         return _room.Room.Id == room.Room.Id
@@ -395,11 +398,11 @@
             },
         },
         mounted() {
-            $('[type="checkbox"]:disabled').prop('checked', true)
             $(this.$refs.select).selectpicker('refresh')
+            $(this.$refs.required).prop('checked', true).prop('disabled', true)
         },
         updated() {
-            $('[type="checkbox"]:disabled').prop('checked', true)
+            $(this.$refs.required).prop('checked', true).prop('disabled', true)
             $(this.$refs.select).selectpicker('refresh')
         },
         destroyed() {
