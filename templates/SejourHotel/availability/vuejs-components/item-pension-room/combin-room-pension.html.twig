@@ -11,7 +11,7 @@
                     </th>
                 </tr>
                 </thead>
-                <tbody v-for="room in rooms">
+                <tbody v-for="(room , idx_room) in rooms">
                 <tr class="empty">
                     <td colspan="4"></td>
                 </tr>
@@ -28,15 +28,19 @@
                                 <td class="td-boardtype">
 
                                     <p class="boardtype">
-                                        ${ room.Boarding[0].Name } <span class="conditions" v-if="room.Boarding[0].Remarks"><i data-toggle="tooltip" ref="tooltip"
-                                                                                               data-placement="right" title=""
-                                                                                               class="fa fa-exclamation-circle"
-                                                                                               :data-original-title=room.Boarding[0].Remarks></i></span>
+                                        ${ room.Boarding[0].Name } <span class="conditions"
+                                                                         v-if="room.Boarding[0].Remarks"><i
+                                                    data-toggle="tooltip" ref="tooltip"
+                                                    data-placement="right" title=""
+                                                    class="fa fa-exclamation-circle"
+                                                    :data-original-title=room.Boarding[0].Remarks></i></span>
                                     </p>
 
-                                    <p class="mo-com-upside-promos cancellation" v-if="room.Boarding[0].CancellationDeadline">
+                                    <p class="mo-com-upside-promos cancellation"
+                                       v-if="room.Boarding[0].CancellationDeadline">
                                         Annulation flexible
-                                        <i data-toggle="tooltip" ref="tooltip" data-placement="top" data-html="true" title=""
+                                        <i data-toggle="tooltip" ref="tooltip" data-placement="top" data-html="true"
+                                           title=""
                                            class="fa fa-info-circle"
                                            :data-original-title="'<strong>Annulation</strong> <span>jusqu&amp;#39;au ' + room.Boarding[0].CancellationDeadline + '</span>'"></i>
                                     </p>
@@ -67,13 +71,12 @@
                                         </div>
                                         <div class="media-body"></div>
                                         <div class="media-right">
-
-                                            <p rel="popover" data-trigger="hover" data-placement="left" @click="$emit('tarifDispo',result)"
-                                               data-popover-content="#mo-hotel-popover-details"
-                                               class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
-                                                Réserver
-                                            </p>
-
+                                            <button rel="popover" data-trigger="hover"
+                                                        data-placement="left" @click="tarifDispo(idx_room,0)"
+                                                        data-popover-content="#mo-hotel-popover-details"
+                                                        class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
+                                                    Réserver
+                                                </button>
                                             <div class="mo-hotel-popover-details hide"><span>Détails</span>
                                                 <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
                                                 </p>
@@ -94,21 +97,24 @@
                     </td>
                 </tr>
 
-                <tr class="tr-options " v-for="(arrangement , index_arr) in room.Boarding" v-if="index_arr != 0">
+                <tr class="tr-options " v-for="(arrangement , idx_arr) in room.Boarding" v-if="idx_arr != 0">
                     <td colspan="3" class="options">
                         <table>
                             <tbody>
                             <tr class="">
                                 <td class="td-boardtype">
                                     <p class="boardtype">
-                                        ${ arrangement.Name } <span class="conditions" v-if="room.Boarding[0].Remarks"><i
+                                        ${ arrangement.Name } <span class="conditions"
+                                                                    v-if="arrangement.Remarks"><i
                                                     data-toggle="tooltip" ref="tooltip" data-placement="right"
                                                     title="" class="fa fa-exclamation-circle"
                                                     :data-original-title=arrangement.Remarks></i></span>
                                     </p>
-                                    <p class="mo-com-upside-promos cancellation" v-if="arrangement.CancellationDeadline">
+                                    <p class="mo-com-upside-promos cancellation"
+                                       v-if="arrangement.CancellationDeadline">
                                         Annulation flexible
-                                        <i data-toggle="tooltip" ref="tooltip" data-placement="top" data-html="true" title=""
+                                        <i data-toggle="tooltip" ref="tooltip" data-placement="top" data-html="true"
+                                           title=""
                                            class="fa fa-info-circle"
                                            :data-original-title="`<strong>Annulation</strong> <span>jusqu&amp;#39;au ${arrangement.CancellationDeadline}</span>`"></i>
                                     </p>
@@ -129,12 +135,12 @@
                                         </div>
                                         <div class="media-body"></div>
                                         <div class="media-right">
-                                            <p rel="popover" data-trigger="hover" data-placement="left" @click="$emit('tarifDispo',result)"
-                                               data-popover-content="#mo-hotel-popover-details"
-                                               class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
-                                                Réserver
-                                            </p>
-
+                                            <button rel="popover" data-trigger="hover" data-placement="left"
+                                                        {#@click="$emit('tarifDispo',result)"#}@click="tarifDispo(idx_room,idx_arr)"
+                                                        data-popover-content="#mo-hotel-popover-details"
+                                                        class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
+                                                    Réserver
+                                                </button>
                                             <div class="mo-hotel-popover-details hide"><span>Détails</span>
                                                 <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
                                                 </p>
@@ -156,8 +162,6 @@
                 </tr>
                 </tbody>
             </table>
-
-
         </div>
     </div>
 </template>
@@ -165,11 +169,11 @@
 <script>
     let itemPensionRoom = {
         template: "#item-pension-room",
-        props: ['minstay', 'stopsales', 'price', 'idhotel', 'retrocession'],
+        props: ['minstay', 'stopsales', 'price', 'idhotel', 'idcity', 'retrocession'],
         data: function () {
             //console.log('%c data itemPensionRoom', 'background: red; color: #fff');
             return {
-                rooms:this.price.BoardingByRooms.Rooms
+                rooms: this.price.BoardingByRooms.Rooms
             }
         },
         computed: {},
@@ -177,13 +181,82 @@
             popupInfosChbr: function (index_occp) {
                 viewAlert(this.result.Pax[index_occp].Room.infos, '')
             },
-            selectedArr: function (arr) {
-                this.arrangement = arr
-                this.selectedRoom(0)
-            },
-            selectedRoom: function (index_occp) {
-                this.indexOccp = index_occp
-                this.rooms = JSON.stringify(this.chambres[this.arrangement]['rooms'])
+            tarifDispo: function (idx_room,idx_arr) {
+                var BookingRooms=[]
+                var chbr = this.price.BoardingByRooms.Rooms[idx_room].Id
+                var arrg = this.price.BoardingByRooms.Rooms[idx_room].Boarding[idx_arr]
+                var Paxs = this.price.BoardingByRooms.Paxs
+
+                chbr.split('_combin_').map((idCh, idx) => {
+                    BookingRooms.push({
+                        Id: idCh,
+                        Boarding: arrg.Id,
+                        Pax: {Adult: []},
+                        View: [],
+                        Supplement: []
+                    })
+
+                    for (let i = 0; i < Paxs[idx].Adult; i++)
+                        BookingRooms[idx].Pax.Adult.push({
+                            Civility: "Ms",
+                            Name: "",
+                            Surname: "",
+                            Holder: (i === 0 && idx === 0)
+                        })
+
+                    if (Paxs[idx].Child !== undefined) {
+                        BookingRooms[idx].Pax.Child = []
+                        Paxs[idx].Child.map(age => {
+                            BookingRooms[idx].Pax.Child.push({
+                                Name: "",
+                                Surname: "",
+                                Age: age
+                            })
+                        })
+                    }
+
+                    /*room['vues'].map(vue => {
+                        vue = chbr.View.filter(i => i.Id === vue)[0];
+                        if ($.inArray(idx, vue.NumsPax) != -1)
+                            BookingRooms[idx].View.push(vue.Id)
+                    })
+
+                    room['supps'].map(supp => {
+                        supp = chbr.Supplement.filter(i => i.Id === supp)[0];
+                        if ($.inArray(idx, supp.NumsPax) != -1)
+                            BookingRooms[idx].Supplement.push(supp.Id)
+                    })*/
+                })
+
+                var BookingCreation = utf8_to_b64(JSON.stringify({
+                    dev: true,
+                    HotelBooking: {
+                        PreBooking: true,
+                        Client: {
+                            Name: '',
+                            Email: '',
+                            GSM: '',
+                            Adresse: '',
+                            Comment: '',
+                        },
+                        City: this.idcity,
+                        Hotel: this.idhotel,
+                        Option: [],
+                        CheckIn: vjsAdvancedSearch.checkin_en,
+                        CheckOut: vjsAdvancedSearch.checkout_en,
+                        Source: arrg.Source,
+                        MethodPayment: 1,
+                        AdrsLivraison: {
+                            Adresse: '',
+                            Ville: '',
+                            CodePostal: ''
+                        },
+                        PointVente: null,
+                        Rooms: BookingRooms
+                    }
+                }))
+                $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
+                $(vjsListHotels.$refs.tarifDispo).submit()
             },
         },
         mounted() {
