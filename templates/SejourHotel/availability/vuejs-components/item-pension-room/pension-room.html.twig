@@ -4,7 +4,7 @@
             <ul class="nav nav-tabs">
                 <li :class="{ active: index_arr == 0 }"
                     v-for="(arrangement , index_arr) in arrangements"
-                    :key="idhotel + '-' + arrangement.Id">
+                    :key="arrangement.Id">
                     <a data-toggle="tab" :href="'#' + idhotel + '-' + arrangement.Id"
                        @click="selectedArr(index_arr)"><b>${ arrangement.Name }</b></a>
                 </li>
@@ -13,7 +13,7 @@
         <div class="tab-content room-select">
             <div v-for="(arrangement , index_arr) in arrangements"
                  :id="idhotel + '-' + arrangement.Id"
-                 :key="idhotel + '-' + arrangement.Id"
+                 :key="arrangement.Id"
                  :class="{ 'in active': index_arr == 0 }" class="tab-pane fade">
                 <div class="row" v-for="(occupation , index_occp) in arrangement.Pax">
                     <div class="col-sm-10">
@@ -44,7 +44,7 @@
                             <select ref="select" v-model="chambres[index_arr]['rooms'][index_occp]['chambre']"
                                     @change="selectedRoom(index_occp)">
                                 <option v-for="(chambre , index_chbr) in occupation.Rooms"
-                                        :key="idhotel + '-' + arrangement.Code + '-' + index_occp + '-' + chambre.Id"
+                                        :key="arrangement.Id + '-' + index_occp + '-' + chambre.Id"
                                         :data-content="`<span style='display: inline-block;min-width:80px;'>${ chambre.Name } [${ chambre.Source }]</span>
                                                                     ${ chambre.NotRefundable ? `<span class='label label-danger' style='margin-left: 15px;'>NRF</span>` : ''}
 
@@ -60,7 +60,7 @@
                                 </option>
                             </select>
                             <div class="checkbox" v-for="(vue , index_vue) in result.Pax[index_occp].Room.View"
-                            :key="idhotel + '-' + arrangement.Code + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-' + vue.Id">
+                            :key="arrangement.Id + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-v' + vue.Id">
                                 <label>
                                     <input type="checkbox" :value="vue.Id" @change="selectedRoom(index_occp)"
                                            v-model="chambres[index_arr]['rooms'][index_occp]['vues']" :ref="vue.Required ? 'required' : 'nrequired'">
@@ -69,7 +69,7 @@
                             </div>
                             <div class="checkbox"
                                  v-for="(supp , index_supp) in result.Pax[index_occp].Room.Supplement"
-                                 :key="idhotel + '-' + arrangement.Code + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-' + supp.Id">
+                                 :key="arrangement.Id + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-s' + supp.Id">
                                 <label>
                                     <input type="checkbox" :value="supp.Id" @change="selectedRoom(index_occp)"
                                            v-model="chambres[index_arr]['rooms'][index_occp]['supps']" :ref="supp.Required ? 'required' : 'nrequired'">
@@ -96,7 +96,7 @@
                     <div class="col-md-12">
                         <hr class="list-hotels-separator">
                         <span class="label label-danger" v-for="(stopSale , index) in result.StopSales"
-                              :key="index + '-' + idhotel"><span
+                              :key="index"><span
                                     class="room-info"><a href="#"
                                                          class="room-info">${ stopSale }</a></span></span>
 

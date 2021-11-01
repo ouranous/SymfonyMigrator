@@ -39,7 +39,7 @@ class IndexController extends AbstractController
     {
         $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
         $BookingCreation = $sejourHotel->BookingCreation($Request);
-
+dd($Request,$BookingCreation['Error']);
         if (!$Request['HotelBooking']['PreBooking'] and !isset($BookingCreation['Error'])) {
             $idbook = $BookingCreation['BookingCreation']['Id'];
             $route_confir = $this->redirectToRoute('confirmation', ['id' => $idbook]);
