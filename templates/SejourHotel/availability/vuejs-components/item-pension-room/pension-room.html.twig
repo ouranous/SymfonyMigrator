@@ -60,10 +60,11 @@
                                 </option>
                             </select>
                             <div class="checkbox" v-for="(vue , index_vue) in result.Pax[index_occp].Room.View"
-                            :key="arrangement.Id + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-v' + vue.Id">
+                                 :key="arrangement.Id + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-v' + vue.Id">
                                 <label>
                                     <input type="checkbox" :value="vue.Id" @change="selectedRoom(index_occp)"
-                                           v-model="chambres[index_arr]['rooms'][index_occp]['vues']" :ref="vue.Required ? 'required' : 'nrequired'">
+                                           v-model="chambres[index_arr]['rooms'][index_occp]['vues']"
+                                           :ref="vue.Required ? 'required' : 'nrequired'">
                                     ${vue.Name}: +${ parseFloat(vue.Price).formatMoney(3, ',', ' ') }
                                 </label>
                             </div>
@@ -72,7 +73,8 @@
                                  :key="arrangement.Id + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-s' + supp.Id">
                                 <label>
                                     <input type="checkbox" :value="supp.Id" @change="selectedRoom(index_occp)"
-                                           v-model="chambres[index_arr]['rooms'][index_occp]['supps']" :ref="supp.Required ? 'required' : 'nrequired'">
+                                           v-model="chambres[index_arr]['rooms'][index_occp]['supps']"
+                                           :ref="supp.Required ? 'required' : 'nrequired'">
                                     ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
                                 </label>
                             </div>
@@ -113,11 +115,11 @@
                                     class="room-info"><a href="#"
                                                          class="room-info">Chambre sur demande</a></span></span>
 
-                            <button type="button" v-if="result.btnReserver" @click="tarifDispo"
-                                    class="btn btn-primary btn-reservation-liste">Réserver
-                                : <span> ${ result.Total.formatMoney(3, ',', ' ') } </span><sup
-                                        style=" font-size: 75%; ">DT</sup><i
-                                        class="fa fa-angle-right fa-right"></i></button>
+                        <button type="button" v-if="result.btnReserver" @click="tarifDispo"
+                                class="btn btn-primary btn-reservation-liste">Réserver
+                            : <span> ${ result.Total.formatMoney(3, ',', ' ') } </span><sup
+                                    style=" font-size: 75%; ">DT</sup><i
+                                    class="fa fa-angle-right fa-right"></i></button>
                     </div>
                 </div>
             </div>
@@ -173,9 +175,8 @@
 
                 arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
 
-                if (this.minstay !== undefined)
-                    if (arrg.MinStay === undefined || arrg.MinStay < this.minstay)
-                        arrg.MinStay = this.minstay
+                if (this.minstay !== undefined && (arrg.MinStay === undefined || arrg.MinStay < this.minstay))
+                    arrg.MinStay = this.minstay
 
                 if (this.stopsales !== undefined && !StopSales.includes(this.stopsales.Title))
                     StopSales.push(this.stopsales.Title)
@@ -303,7 +304,7 @@
                         return chambre.Id == room['chambre']
                     })[0]
 
-                     {% if app.request.get('mod','pension-room') == 'pension-combin-room' %}
+                    {% if app.request.get('mod','pension-room') == 'pension-combin-room' %}
 
                     chbr.Id.split('_combin_').map((idCh, idx) => {
                         BookingRooms.push({

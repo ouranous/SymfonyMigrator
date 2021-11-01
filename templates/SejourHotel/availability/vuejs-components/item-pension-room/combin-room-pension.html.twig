@@ -16,18 +16,24 @@
                     <td colspan="4"></td>
                 </tr>
 
-                <tr class="tr-options" v-for="(arrangement , idx_arr) in room.Boarding" v-if="idx_arr == 0" :key="idhotel + '-' + arrangement.Id +  '-' + arrangement.IdRoom">
+                <tr class="tr-options" v-for="(arrangement , idx_arr) in room.Boarding" v-if="idx_arr == 0"
+                    :key="idhotel + '-' + arrangement.Id +  '-' + arrangement.IdRoom">
                     <template>
                         <td rowspan="3" class="name-room">
                             <p>${ room.Name }</p>
                         </td>
-                        <item-pension :arrangement="arrangement" :paxs="paxs" :idhotel="idhotel" :idcity="idcity" :vues_supps="vues_supps[idx_room][idx_arr]"></item-pension>
+                        <item-pension :minstay="minstay" :stopsales="stopsales" :arrangement="arrangement" :paxs="paxs"
+                                      :idhotel="idhotel" :idcity="idcity"
+                                      :vues_supps="vues_supps[idx_room][idx_arr]"></item-pension>
                     </template>
                 </tr>
 
-                <tr class="tr-options" v-for="(arrangement , idx_arr) in room.Boarding" v-if="idx_arr != 0" :key="idhotel + '-' + arrangement.Id + '-' + arrangement.IdRoom">
+                <tr class="tr-options" v-for="(arrangement , idx_arr) in room.Boarding" v-if="idx_arr != 0"
+                    :key="idhotel + '-' + arrangement.Id + '-' + arrangement.IdRoom">
                     <template>
-                        <item-pension :arrangement="arrangement" :paxs="paxs" :idhotel="idhotel" :idcity="idcity" :vues_supps="vues_supps[idx_room][idx_arr]"></item-pension>
+                        <item-pension :minstay="minstay" :stopsales="stopsales" :arrangement="arrangement" :paxs="paxs"
+                                      :idhotel="idhotel" :idcity="idcity"
+                                      :vues_supps="vues_supps[idx_room][idx_arr]"></item-pension>
                     </template>
                 </tr>
                 </tbody>
@@ -81,6 +87,42 @@
                             ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
                         </label>
                     </div>
+
+                    <span class="label label-danger"
+                          v-if="arrangement.NotRefundable"><span
+                                class="room-info">NRF</span></span>
+                    <span class="label label-success"
+                          v-if="arrangement.CancellationDeadline"><span
+                                class="room-info">Annulation gratuite avant ${ arrangement.CancellationDeadline }</span></span>
+                    <span class="label label-warning" v-if="arrangement.surDemande"><span
+                                class="room-info">Sur Demande</span></span>
+                    <span class="label label-success"
+                          v-else-if="arrangement.disponible > 0"><span
+                                class="room-info">${ arrangement.disponible } Disponible</span></span>
+                    <span class="label label-warning" v-else><span
+                                class="room-info">Non Disponible</span></span>
+                    <span class="label label-info" v-if="arrangement.infos"
+                          @click="popupInfosChbr(index_occp)"><i
+                                class="fa fa-info room-info-badge"></i><a href="javascript:void(0);"
+                                                                          class="room-info">Info</a></span>
+
+                    <span class="label label-danger" v-for="(stopSale , index) in arrangement.StopSales"
+                          :key="index"><span
+                                class="room-info"><a href="#"
+                                                     class="room-info">${ stopSale }</a></span></span>
+
+                    <span class="label label-danger" v-if="arrangement.MinStay"><span
+                                class="room-info"><a href="#"
+                                                     class="room-info">Min Stay de ${ arrangement.MinStay } jours requis</a></span></span>
+                    {#<span class="label label-warning" v-if="retrocession > 0"><span
+                                class="room-info"><a href="#"
+                                                     class="room-info">${retrocession } jours rétrocession</a></span></span>
+                    <span class="label label-warning" v-if="!arrangement.allotement"><span
+                                class="room-info"><a href="#"
+                                                     class="room-info">Pas d'allotement</a></span></span>#}
+                    <span class="label label-warning" v-if="arrangement.surDemande"><span
+                                class="room-info"><a href="#"
+                                                     class="room-info">Chambre sur demande</a></span></span>
                 </td>
                 <td class="td-promos">
                     <div class="wrap-mo-com-upside-promos hotel">
@@ -106,7 +148,7 @@
                         </div>
                         <div class="media-body"></div>
                         <div class="media-right">
-                            <button rel="popover" data-trigger="hover"
+                            <button rel="popover" data-trigger="hover" v-if="arrangement.btnReserver"
                                     data-placement="left" @click="tarifDispo"
                                     data-popover-content="#mo-hotel-popover-details"
                                     class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
@@ -135,13 +177,28 @@
 <script>
     let itemPension = {
         template: "#item-pension",
-        props: ['vues_supps','arrangement','paxs', 'idhotel', 'idcity'],
+        props: ['minstay', 'stopsales', 'vues_supps', 'arrangement', 'paxs', 'idhotel', 'idcity'],
         data: function () {
+            if (this.minstay !== undefined && (this.arrangement.MinStay === undefined || this.arrangement.MinStay < this.minstay))
+                this.arrangement.MinStay = this.minstay
+
+            var StopSales = []
+            if (this.stopsales !== undefined && !StopSales.includes(this.stopsales.Title))
+                StopSales.push(this.stopsales.Title)
+
+            if (this.arrangement.StopSales !== undefined)
+                this.arrangement.StopSales.map(stopsales => {
+                    if (!StopSales.includes(stopsales.Title))
+                        StopSales.push(stopsales.Title)
+                })
+
+            this.arrangement.StopSales = StopSales
+            this.arrangement.btnReserver = (this.arrangement.MinStay === undefined && this.arrangement.StopSales.length == 0)
             return {}
         },
         methods: {
             popupInfosChbr: function (index_occp) {
-                viewAlert(this.result.Pax[index_occp].Room.infos, '')
+                viewAlert(this.arrangement.infos, '')
             },
             updatePrice: function (event) {
                 var price = event.target.dataset.price
@@ -250,10 +307,10 @@
             return {
                 rooms: this.price.BoardingByRooms.Rooms,
                 vues_supps: vues_supps,
-                paxs:this.price.BoardingByRooms.Paxs
+                paxs: this.price.BoardingByRooms.Paxs
             }
         },
-        components:{itemPension}
+        components: {itemPension}
     }
 
 
