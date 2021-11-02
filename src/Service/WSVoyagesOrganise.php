@@ -75,6 +75,12 @@ class WSVoyagesOrganise
     }
 
 
+    public
+    function saveReservation($params)
+    {
+        return $this->getService('saveReservation',$params);
+    }
+
 
 
 
