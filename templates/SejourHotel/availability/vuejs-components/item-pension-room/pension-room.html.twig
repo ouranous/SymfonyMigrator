@@ -105,9 +105,9 @@
                         <span class="label label-danger" v-if="result.MinStay"><span
                                     class="room-info"><a href="#"
                                                          class="room-info">Min Stay de ${ result.MinStay } jours requis</a></span></span>
-                        <span class="label label-warning" v-if="retrocession > 0"><span
+                        <span class="label label-warning" v-if="result.retrocession > 0"><span
                                     class="room-info"><a href="#"
-                                                         class="room-info">${retrocession } jours rétrocession</a></span></span>
+                                                         class="room-info">${result.retrocession } jours rétrocession</a></span></span>
                         <span class="label label-warning" v-if="!result.allotement"><span
                                     class="room-info"><a href="#"
                                                          class="room-info">Pas d'allotement</a></span></span>
@@ -123,14 +123,6 @@
                     </div>
                 </div>
             </div>
-            <div id="menu1" class="tab-pane fade">
-                <h3>Menu 1</h3>
-                <p>Some content in menu 1.</p>
-            </div>
-            <div id="menu2" class="tab-pane fade">
-                <h3>Menu 2</h3>
-                <p>Some content in menu 2.</p>
-            </div>
         </div>
     </div>
 </template>
@@ -139,7 +131,7 @@
 <script>
     let itemPensionRoom = {
         template: "#item-pension-room",
-        props: ['minstay', 'stopsales', 'price', 'idhotel', 'idcity', 'retrocession'],
+        props: ['price', 'idhotel', 'idcity'],
         data: function () {
             //console.log('%c data itemPensionRoom', 'background: red; color: #fff');
             var chambres = []
@@ -174,15 +166,6 @@
                 var StopSales = []
 
                 arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
-
-                if (this.minstay !== undefined && (arrg.MinStay === undefined || arrg.MinStay < this.minstay))
-                    arrg.MinStay = this.minstay
-
-                if (this.stopsales !== undefined && !StopSales.includes(this.stopsales.Title))
-                    StopSales.push(this.stopsales.Title)
-
-                if (arrg.StopSales !== undefined && !StopSales.includes(arrg.StopSales.Title))
-                    StopSales.push(arrg.StopSales.Title)
 
                 var chambres = JSON.parse(this.rooms)
                 var KEY_ROOM = chambres[this.indexOccp]['chambre'].split('_frontapi_').slice(1).join('+')
