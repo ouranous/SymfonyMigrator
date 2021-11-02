@@ -49,6 +49,7 @@
             </ul>
         </div>
     </div>
+    {% if details|length>0 %}
     <!--end property menu-->
     <div class="detail-top">
         <div class="container">
@@ -65,6 +66,7 @@
                             <div>
 
                             </div>
+
                             <h1>
                                 {{ details.libelle }}
 
@@ -75,7 +77,7 @@
                         </div>
                         <div class="header-right price">
                             <p class="price-start">A partir de</p>
-                            <span class="item-price">{{ details.prix }}{#<span style=" font-size: 16px; ">000</span>#}<sup style=" font-size: 60%; ">DT</sup></span>
+                            <span class="item-price">{{ details.prix }}{#<span style=" font-size: 16px; ">000</span>#}<sup style=" font-size: 60%; ">{{ details.devise }}</sup></span>
 
                             <p class="rant">par personne</p>
                         </div>
@@ -152,6 +154,7 @@
 
                                             {% for image in details.photosAlbum %}
                                             <div>
+                                                {#<img src="{{image|replace({  domaine~'/' :'' }) }}" width="1170" height="654" alt="Slide show">#}
                                                 <img src="{{image }}" width="1170" height="654" alt="Slide show">
                                             </div>
                                             {% endfor %}
@@ -214,6 +217,7 @@
             </div>
         </div>
     </div>
+
 
 
 
@@ -313,7 +317,7 @@
                                 </div>
                                 <div class="header-right price">
                                     <p class="price-start">A partir de</p>
-                                    <span class="item-price">  {{ details.prix }}{#<span style=" font-size: 16px; ">000</span>#}<sup style=" font-size: 60%; ">DT</sup></span>
+                                    <span class="item-price">  {{ details.prix }}{#<span style=" font-size: 16px; ">000</span>#}<sup style=" font-size: 60%; ">{{ details.devise }}</sup></span>
 
                                     <p class="rant">par personne</p>
                                 </div>
@@ -323,10 +327,10 @@
                                 {% if details.themes|length>0 %}
                                     {% for theme in details.themes %}
                                         <div class="single-info">
-                                            <img src="{{ asset(theme.path) }}">
+                                            <img src="{{ theme.path }}">
                                             <div class="info-texts">
                                                 <strong>{{ theme.libelle }}</strong>
-                                                <p>{{ theme.libelle }}</p>
+                                                {#<p>{{ theme.libelle }}</p>#}
                                             </div>
                                         </div>
                                     {% endfor %}
@@ -426,8 +430,8 @@
 
     </section>
 
-{% if details.photosAlbum|length>0  %}
-    <div id="lightbox-popup-main" class="fade">
+    {% if details.photosAlbum|length>0  %}
+        <div id="lightbox-popup-main" class="fade">
         <div class="lightbox-popup">
             <div class="popup-inner">
                 <div class="lightbox-left">
@@ -465,6 +469,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
     {% endif %}
 {% endblock %}
 

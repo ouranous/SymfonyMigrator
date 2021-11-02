@@ -1,0 +1,59 @@
+<div class="property-listing list-view" id="vjs-list-hotels">
+    <template v-if="hotel_loading>0" v-for="item in hotel_loading">
+        <div class="ssc-card ssc-wrapper">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="ssc-square mb"></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="ssc-line mb"></div>
+                    <div class="ssc-line mb w-50"></div>
+                    <div class="ssc-square mb" style="height: 94px"></div>
+                </div>
+                <div class="col-md-2">
+                    <div class="ssc-square mb"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="ssc-line mb w-100"></div>
+                </div>
+                <div class="col-md-4">
+                    <div class="ssc-line mb w-100"></div>
+                </div>
+                <div class="col-md-4">
+                    <div class="ssc-line mb w-100"></div>
+                </div>
+            </div>
+            <br>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="ssc-square mb"></div>
+                </div>
+            </div>
+        </div>
+        <br>
+    </template>
+    <div class="row">
+        <paginate name="pagin_hotels" :list="filteredHotels" :per="5" tag="div"
+                  class="paginate-hotels" ref="paginator">
+            <template v-for="response in paginated('pagin_hotels')">
+                <item-hotel :key="'hotel-' + response.Hotel.Id" :response=response></item-hotel>
+            </template>
+        </paginate>
+    </div>
+    <!--end property items-->
+    <hr>
+    <!--start Pagination-->
+    <div class="pagination-main">
+        <paginate-links for="pagin_hotels" :show-step-links="true" :limit="4"
+                        :classes="{'ul': 'pagination'}"
+                        :hide-single-page="true">
+        </paginate-links>
+        <!--start Pagination-->
+    </div>
+
+    <form action="{{ path('tarif_dispo') }}" ref="tarifDispo" target="_blank" method="post">
+        <textarea name="BookingCreation" hidden ref="requestBookingCreation"></textarea>
+    </form>
+</div>

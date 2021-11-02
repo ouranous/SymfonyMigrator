@@ -157,7 +157,6 @@
             </div>
 
             <div class="hotel-prices">
-
                 <div class="liste-pensions">
                     <ul class="nav nav-tabs">
                         <li :class="{ active: index_arr == 0 }"
@@ -178,9 +177,11 @@
                             <div class="col-sm-10">
                                 <div class="form-group">
                                     <label for="property-type">
-                                        Chambre ${ index_occp + 1 } : <span class="fs-11">${ result.Pax[index_occp].recapOcc }</span>
+                                        Chambre ${ index_occp + 1 } : <span
+                                                class="fs-11">${ result.Pax[index_occp].recapOcc }</span>
                                         <span class="label label-danger"
-                                              v-if="result.Pax[index_occp].Room.NotRefundable"><span class="room-info">NRF</span></span>
+                                              v-if="result.Pax[index_occp].Room.NotRefundable"><span
+                                                    class="room-info">NRF</span></span>
                                         <span class="label label-success"
                                               v-if="result.Pax[index_occp].Room.CancellationDeadline"><span
                                                     class="room-info">Annulation gratuite avant ${ result.Pax[index_occp].Room.CancellationDeadline }</span></span>
@@ -193,7 +194,8 @@
                                                     class="room-info">Non Disponible</span></span>
                                         {#<span class="label label-success"><span class="room-info">Remboursable</span></span>#}
 
-                                        <span class="label label-info" v-if="result.Pax[index_occp].Room.infos" @click="popupInfosChbr(index_occp)"><i
+                                        <span class="label label-info" v-if="result.Pax[index_occp].Room.infos"
+                                              @click="popupInfosChbr(index_occp)"><i
                                                     class="fa fa-info room-info-badge"></i><a href="javascript:void(0);"
                                                                                               class="room-info">Info</a></span>
                                     </label>
@@ -289,7 +291,6 @@
                     </div>
                 </div>
 
-
             </div>
 
         </div>
@@ -368,7 +369,7 @@
                 var infos = []
                 if (this.response.CancellationPolicy)
                     infos.push("<h3>Conditions d'annulation</h3>" + this.response.CancellationPolicy)
-                if (this.response.Hotel.Note && this.response.Hotel.Note.trim()!=='')
+                if (this.response.Hotel.Note && this.response.Hotel.Note.trim() !== '')
                     infos.push("<h3>Remarque</h3>" + this.response.Hotel.Note)
 
                 return infos.join('<br>')
@@ -435,6 +436,50 @@
                     chbr = chbr[0]
                     room['chambre'] = chbr.Id
 
+                    {% if app.request.get('combin',0) == 1 %}
+
+                    chbr.Id.split('_combin_').map((idCh, idx) => {
+                        BookingRooms.push({
+                            Id: idCh,
+                            Boarding: arrg.Id,
+                            Pax: {Adult: []},
+                            View: [],
+                            Supplement: []
+                        })
+
+                        for (let i = 0; i < occp.Paxs[idx].Adult; i++)
+                            BookingRooms[idx].Pax.Adult.push({
+                                Civility: "Ms",
+                                Name: "",
+                                Surname: "",
+                                Holder: (i === 0 && idx === 0)
+                            })
+
+                        if (occp.Paxs[idx].Child !== undefined) {
+                            BookingRooms[idx].Pax.Child = []
+                            occp.Paxs[idx].Child.map(age => {
+                                BookingRooms[idx].Pax.Child.push({
+                                    Name: "",
+                                    Surname: "",
+                                    Age: age
+                                })
+                            })
+                        }
+
+                        room['vues'].map(vue => {
+                            vue = chbr.View.filter(i => i.Id === vue)[0];
+                            if ($.inArray(idx, vue.NumsPax) != -1)
+                                BookingRooms[idx].View.push(vue.Id)
+                        })
+
+                        room['supps'].map(supp => {
+                            supp = chbr.Supplement.filter(i => i.Id === supp)[0];
+                            if ($.inArray(idx, supp.NumsPax) != -1)
+                                BookingRooms[idx].Supplement.push(supp.Id)
+                        })
+                    })
+
+                    {% else %}
                     BookingRooms.push({
                         Id: chbr.Id.split('_frontapi_')[0],
                         Boarding: arrg.Id,
@@ -461,6 +506,8 @@
 
                     BookingRooms[index].View = room['vues']
                     BookingRooms[index].Supplement = room['supps']
+                    {% endif %}
+
 
                     var infos = []
                     if (chbr.CancellationPolicy)
@@ -574,7 +621,7 @@
 
             var params = {
                 City: this.idCity,
-                Hotel: this.idHotel,
+                Hotel: this.hotel.id,
                 CheckIn: vjsAdvancedSearch.checkin_en,
                 CheckOut: vjsAdvancedSearch.checkout_en,
                 Source: this.arrgSelected.Pax[0].Room.Source,
