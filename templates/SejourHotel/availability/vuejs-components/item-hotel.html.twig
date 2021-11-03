@@ -121,9 +121,6 @@
                                      v-for="etiquette in hotel.etiquettesSaison">${etiquette.libelle}
                                 </div>
                             </div>
-                            <div class="info-row date hide-on-grid" v-if="infosHotel != ''" @click="popupInfosHotel()">
-                                <p><i class="fa fa-info"></i> <a href="javascript:void(0);">Infos & Remarques</a></p>
-                            </div>
                         </div>
 
                     </div>
@@ -155,12 +152,9 @@
                     </div>
                 </div>
             </div>
-            <item-pension-room :minstay="response.MinStay"
-                               :stopsales="response.StopSales"
-                               :idhotel="hotel.id"
+            <item-pension-room :idhotel="hotel.id"
                                :idcity="hotel.idville"
-                               :price="response.Price"
-                               :retrocession="response.retrocession"></item-pension-room>
+                               :price="response.Price"></item-pension-room>
         </div>
     </div>
 </template>
@@ -174,8 +168,7 @@
             if (photo.indexOf('/http') > 0)
                 photo = photo.replace('{{ domaine }}/', '')
             return {
-                photoHtl: photo,
-                infosHotel: '',
+                photoHtl: photo
             }
         },
         computed: {
@@ -189,13 +182,6 @@
                     ville += ', ' + this.response.Hotel.City.Zone
 
                 var nombreEtoiles = parseInt(this.response.Hotel.Category.Star)
-
-                var infos=[]
-                if (this.response.CancellationPolicy)
-                    infos.push("<h3>Conditions d'annulation</h3>" + this.response.CancellationPolicy)
-                if (this.response.Hotel.Note && this.response.Hotel.Note.trim() !== '')
-                    infos.push("<h3>Remarque</h3>" + this.response.Hotel.Note)
-                this.infosHotel=infos.join('<br>')
 
                 return {
                     photo: photo,
@@ -216,9 +202,6 @@
             }
         },
         methods: {
-            popupInfosHotel: function () {
-                viewAlert(this.infosHotel)
-            },
             detailsHotel: function () {
                 window.open(Routing.generate('details_hotel'), '_blank');
             },

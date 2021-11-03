@@ -1,443 +1,64 @@
 <template id="item-pension-room">
-    <div class="row" id="tarifs2">
-        <div class="col-md-12">
-            <table class="table table-general">
-                <thead class="tableFloatingHeader">
-                <tr>
-                    <th class="th-room">Type de chambre</th>
-                    <th class="th-regime">Régime</th>
-                    <th class="th-price">
-                        Détails des prix
-                    </th>
-                </tr>
-                </thead>
-                <tbody v-for="(room , idx_room) in rooms">
-                <tr class="empty">
-                    <td colspan="4"></td>
-                </tr>
-
-                <tr class="tr-options" v-for="(arrangement , idx_arr) in room.Boarding" v-if="idx_arr == 0">
-                    <td rowspan="3" class="name-room">
-                        <p>${ room.Name }</p>
-
-                    </td>
-                    <td colspan="3" class="options">
-                        <table>
+    <div class="hotel-prices">
+        <div class="liste-pensions">
+            <ul class="nav nav-tabs">
+                <li :class="{ active: idx_arr == 0 }"
+                    v-for="(arrangement , idx_arr) in arrangements"
+                    :key="arrangement.Id">
+                    <a data-toggle="tab" :href="'#' + idhotel + '-' + arrangement.Id"><b>${ arrangement.Name }</b></a>
+                </li>
+            </ul>
+        </div>
+        <div class="tab-content room-select">
+            <div v-for="(arrangement , idx_arr) in arrangements"
+                 :id="idhotel + '-' + arrangement.Id"
+                 :key="arrangement.Id"
+                 :class="{ 'in active': idx_arr == 0 }" class="tab-pane fade">
+                <div class="row" id="tarifs2" v-for="(occupation , index_occp) in arrangement.Pax">
+                    <div class="col-md-12">
+                        <table class="table table-general">
                             <tbody>
-                            <tr class="">
-                                <td class="td-boardtype">
-
-                                    <p class="boardtype">
-                                        ${ arrangement.Name } <span class="conditions"
-                                                                    v-if="arrangement.Remarks"><i
-                                                    data-toggle="tooltip" ref="tooltip"
-                                                    data-placement="right" title=""
-                                                    class="fa fa-exclamation-circle"
-                                                    :data-original-title=arrangement.Remarks></i></span>
-                                    </p>
-
-                                    <p class="mo-com-upside-promos cancellation"
-                                       v-if="arrangement.CancellationDeadline">
-                                        Annulation flexible
-                                        <i data-toggle="tooltip" ref="tooltip" data-placement="top" data-html="true"
-                                           title=""
-                                           class="fa fa-info-circle"
-                                           :data-original-title="'<strong>Annulation</strong> <span>jusqu&amp;#39;au ' + arrangement.CancellationDeadline + '</span>'"></i>
-                                    </p>
-
-                                    <div class="checkbox" v-for="(vue , index_vue) in arrangement.View"
-                                         :key="arrangement.IdRoom + '-v' + vue.Id">
-                                        <label>
-                                            <input type="checkbox" :value="vue.Id"
-                                                   v-model="vues_supps[idx_room][idx_arr]['vues']"
-                                                   @change="updatePrice" :data-idxroom="idx_room" :data-idxarr="idx_arr" :data-price="vue.Price"
-                                                   :ref="vue.Required ? 'required' : 'nrequired'">
-                                            ${vue.Name}: +${ parseFloat(vue.Price).formatMoney(3, ',', ' ') }
-                                        </label>
-                                    </div>
-                                    <div class="checkbox" v-for="(supp , index_supp) in arrangement.Supplement"
-                                         :key="arrangement.IdRoom + '-s' + supp.Id">
-                                        <label>
-                                            <input type="checkbox" :value="supp.Id"
-                                                   v-model="vues_supps[idx_room][idx_arr]['supps']"
-                                                   @change="updatePrice" :data-idxroom="idx_room" :data-idxarr="idx_arr" :data-price="supp.Price"
-                                                   :ref="supp.Required ? 'required' : 'nrequired'">
-                                            ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
-                                        </label>
-                                    </div>
-                                </td>
-                                <td class="td-promos">
-                                    <div class="wrap-mo-com-upside-promos hotel">
-                                        <div>
-
-
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="td-price">
-                                    <div class="media">
-                                        <div class="media-left">
-                                            <p class="box-price">
-
-
-                                                <span class="d-flex justify-content-end"><span
-                                                            class="ico-price-up"></span> </span>
-
-                                                <span class="price">${ arrangement.Price.formatMoney(3, ',', ' ') } <small>DT</small></span>
-
-
-                                            </p>
-                                        </div>
-                                        <div class="media-body"></div>
-                                        <div class="media-right">
-                                            <button rel="popover" data-trigger="hover"
-                                                    data-placement="left" @click="tarifDispo(idx_room,0)"
-                                                    data-popover-content="#mo-hotel-popover-details"
-                                                    class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
-                                                Réserver
-                                            </button>
-                                            <div class="mo-hotel-popover-details hide"><span>Détails</span>
-                                                <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
-                                                </p>
-                                                <p><strong>Date de départ de
-                                                        l&amp;#39;hôtel:</strong> 28/10/2021</p>
-                                                <p><strong>Forfait:</strong> Petit-déjeuner</p>
-
-                                            </div>
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-
+                            <tr class="tr-options" v-for="(chambre , idx_room) in occupation.Rooms"
+                                :key="idhotel + '-' + arrangement.Id + '-' + chambre.Id">
+                                <template>
+                                    <item-combin :combinaison="chambre" :idcombin="chambre.Id" :paxs="paxs"
+                                                 :idhotel="idhotel" :idcity="idcity"
+                                                 :vues_supps="vues_supps[idx_arr][idx_room]"></item-combin>
+                                </template>
                             </tr>
                             </tbody>
                         </table>
-                    </td>
-                </tr>
-
-                <tr class="tr-options" v-for="(arrangement , idx_arr) in room.Boarding" v-if="idx_arr != 0">
-                    <td colspan="3" class="options">
-                        <table>
-                            <tbody>
-                            <tr class="">
-                                <td class="td-boardtype">
-                                    <p class="boardtype">
-                                        ${ arrangement.Name } <span class="conditions"
-                                                                    v-if="arrangement.Remarks"><i
-                                                    data-toggle="tooltip" ref="tooltip" data-placement="right"
-                                                    title="" class="fa fa-exclamation-circle"
-                                                    :data-original-title=arrangement.Remarks></i></span>
-                                    </p>
-                                    <p class="mo-com-upside-promos cancellation"
-                                       v-if="arrangement.CancellationDeadline">
-                                        Annulation flexible
-                                        <i data-toggle="tooltip" ref="tooltip" data-placement="top" data-html="true"
-                                           title=""
-                                           class="fa fa-info-circle"
-                                           :data-original-title="`<strong>Annulation</strong> <span>jusqu&amp;#39;au ${arrangement.CancellationDeadline}</span>`"></i>
-                                    </p>
-
-                                    <div class="checkbox" v-for="(vue , index_vue) in arrangement.View"
-                                         :key="arrangement.IdRoom + '-v' + vue.Id">
-                                        <label>
-                                            <input type="checkbox" :value="vue.Id"
-                                                   v-model="vues_supps[idx_room][idx_arr]['vues']"
-                                                   @change="updatePrice" :data-idxroom="idx_room" :data-idxarr="idx_arr" :data-price="vue.Price"
-                                                   :ref="vue.Required ? 'required' : 'nrequired'">
-                                            ${vue.Name}: +${ parseFloat(vue.Price).formatMoney(3, ',', ' ') }
-                                        </label>
-                                    </div>
-                                    <div class="checkbox" v-for="(supp , index_supp) in arrangement.Supplement"
-                                         :key="arrangement.IdRoom + '-s' + supp.Id">
-                                        <label>
-                                            <input type="checkbox" :value="supp.Id"
-                                                   v-model="vues_supps[idx_room][idx_arr]['supps']"
-                                                   @change="updatePrice" :data-idxroom="idx_room" :data-idxarr="idx_arr" :data-price="supp.Price"
-                                                   :ref="supp.Required ? 'required' : 'nrequired'">
-                                            ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
-                                        </label>
-                                    </div>
-                                </td>
-                                <td class="td-promos">
-                                    <div class="wrap-mo-com-upside-promos hotel">
-                                        <div></div>
-                                    </div>
-                                </td>
-                                <td class="td-price">
-                                    <div class="media">
-                                        <div class="media-left">
-                                            <p class="box-price">
-                                                <span class="d-flex justify-content-end"><span
-                                                            class="ico-price-up"></span></span>
-                                                <span class="price">${ arrangement.Price.formatMoney(3, ',', ' ') } <small>DT</small></span>
-                                            </p>
-                                        </div>
-                                        <div class="media-body"></div>
-                                        <div class="media-right">
-                                            <button rel="popover" data-trigger="hover" data-placement="left"
-                                                    {#@click="$emit('tarifDispo',result)"#}@click="tarifDispo(idx_room,idx_arr)"
-                                                    data-popover-content="#mo-hotel-popover-details"
-                                                    class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
-                                                Réserver
-                                            </button>
-                                            <div class="mo-hotel-popover-details hide"><span>Détails</span>
-                                                <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
-                                                </p>
-                                                <p><strong>Date de départ de
-                                                        l&amp;#39;hôtel:</strong> 28/10/2021</p>
-                                                <p><strong>Forfait:</strong> Demi pension</p>
-
-                                            </div>
-                                        </div>
-                                    </div>
-                                </td>
-
-                            </tr>
-                            <tr>
-                            </tr>
-                            </tbody>
-                        </table>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </template>
 
+{% include "SejourHotel/availability/vuejs-components/item-pension-room/item-combin.html.twig" %}
 <script>
     let itemPensionRoom = {
         template: "#item-pension-room",
-        props: ['minstay', 'stopsales', 'price', 'idhotel', 'idcity', 'retrocession'],
+        props: ['price', 'idhotel', 'idcity'],
         data: function () {
             var vues_supps = []
-            this.price.BoardingByRooms.Rooms.map((room, idx_room) => {
+            this.price.Boarding.map((arr, idx_arr) => {
                 var _vues_supps = []
-                room.Boarding.map((arr, idx_arr) => {
-                    _vues_supps[idx_arr] = {
+                arr.Pax[0].Rooms.map((room, idx_room) => {
+                    _vues_supps[idx_room] = {
                         'vues': [],
                         'supps': []
                     }
                 })
-                vues_supps[idx_room] = _vues_supps
+                vues_supps[idx_arr] = _vues_supps
             });
 
-            //console.log('%c data itemPensionRoom', 'background: red; color: #fff');
             return {
-                rooms: this.price.BoardingByRooms.Rooms,
                 vues_supps: vues_supps,
+                arrangements: this.price.Boarding,
+                paxs: this.price.Boarding[0].Pax[0]['Paxs']
             }
         },
-        computed: {},
-        methods: {
-            popupInfosChbr: function (index_occp) {
-                viewAlert(this.result.Pax[index_occp].Room.infos, '')
-            },
-            updatePrice: function (event) {
-                var idx_room = event.target.dataset.idxroom
-                var idx_arr = event.target.dataset.idxarr
-                var price = event.target.dataset.price
-                var arrg = this.price.BoardingByRooms.Rooms[idx_room].Boarding[idx_arr]
-                arrg.Price += price * (event.target.checked ? 1 : -1)
-            },
-            tarifDispo: function (idx_room, idx_arr) {
-                var BookingRooms = []
-                var arrg = this.price.BoardingByRooms.Rooms[idx_room].Boarding[idx_arr]
-                var Paxs = this.price.BoardingByRooms.Paxs
-
-                arrg.IdRoom.split('_combin_').map((idCh, idx) => {
-                    BookingRooms.push({
-                        Id: idCh,
-                        Boarding: arrg.Id,
-                        Pax: {Adult: []},
-                        View: [],
-                        Supplement: []
-                    })
-
-                    for (let i = 0; i < Paxs[idx].Adult; i++)
-                        BookingRooms[idx].Pax.Adult.push({
-                            Civility: "Ms",
-                            Name: "",
-                            Surname: "",
-                            Holder: (i === 0 && idx === 0)
-                        })
-
-                    if (Paxs[idx].Child !== undefined) {
-                        BookingRooms[idx].Pax.Child = []
-                        Paxs[idx].Child.map(age => {
-                            BookingRooms[idx].Pax.Child.push({
-                                Name: "",
-                                Surname: "",
-                                Age: age
-                            })
-                        })
-                    }
-
-                    this.vues_supps[idx_room][idx_arr]['vues'].map(vue => {
-                        vue = arrg.View.filter(i => i.Id === vue)[0];
-                        if ($.inArray(idx, vue.NumsPax) != -1)
-                            BookingRooms[idx].View.push(vue.Id)
-                    })
-
-                    this.vues_supps[idx_room][idx_arr]['supps'].map(supp => {
-                        supp = arrg.Supplement.filter(i => i.Id === supp)[0];
-                        if ($.inArray(idx, supp.NumsPax) != -1)
-                            BookingRooms[idx].Supplement.push(supp.Id)
-                    })
-                })
-
-                var BookingCreation = utf8_to_b64(JSON.stringify({
-                    dev: true,
-                    HotelBooking: {
-                        PreBooking: true,
-                        Client: {
-                            Name: '',
-                            Email: '',
-                            GSM: '',
-                            Adresse: '',
-                            Comment: '',
-                        },
-                        City: this.idcity,
-                        Hotel: this.idhotel,
-                        Option: [],
-                        CheckIn: vjsAdvancedSearch.checkin_en,
-                        CheckOut: vjsAdvancedSearch.checkout_en,
-                        Source: arrg.Source,
-                        MethodPayment: 1,
-                        AdrsLivraison: {
-                            Adresse: '',
-                            Ville: '',
-                            CodePostal: ''
-                        },
-                        PointVente: null,
-                        Rooms: BookingRooms
-                    }
-                }))
-                $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
-                $(vjsListHotels.$refs.tarifDispo).submit()
-            },
-        },
-        mounted() {
-            $('[type="checkbox"]:disabled').prop('checked', true)
-            $(this.$refs.tooltip).tooltip().css('width', 'auto');
-        }
-    }
-
-    let itemPension = {
-        template: "#item-pension-room",
-        props: ['minstay', 'stopsales', 'price', 'idhotel', 'idcity', 'retrocession'],
-        data: function () {
-            var vues_supps = []
-            this.price.BoardingByRooms.Rooms.map((room, idx_room) => {
-                var _vues_supps = []
-                room.Boarding.map((arr, idx_arr) => {
-                    _vues_supps[idx_arr] = {
-                        'vues': [],
-                        'supps': []
-                    }
-                })
-                vues_supps[idx_room] = _vues_supps
-            });
-
-            //console.log('%c data itemPensionRoom', 'background: red; color: #fff');
-            return {
-                rooms: this.price.BoardingByRooms.Rooms,
-                vues_supps: vues_supps,
-            }
-        },
-        computed: {},
-        methods: {
-            popupInfosChbr: function (index_occp) {
-                viewAlert(this.result.Pax[index_occp].Room.infos, '')
-            },
-            updatePrice: function (event) {
-                var idx_room = event.target.dataset.idxroom
-                var idx_arr = event.target.dataset.idxarr
-                var price = event.target.dataset.price
-                var arrg = this.price.BoardingByRooms.Rooms[idx_room].Boarding[idx_arr]
-                arrg.Price += price * (event.target.checked ? 1 : -1)
-            },
-            tarifDispo: function (idx_room, idx_arr) {
-                var BookingRooms = []
-                var arrg = this.price.BoardingByRooms.Rooms[idx_room].Boarding[idx_arr]
-                var Paxs = this.price.BoardingByRooms.Paxs
-
-                arrg.IdRoom.split('_combin_').map((idCh, idx) => {
-                    BookingRooms.push({
-                        Id: idCh,
-                        Boarding: arrg.Id,
-                        Pax: {Adult: []},
-                        View: [],
-                        Supplement: []
-                    })
-
-                    for (let i = 0; i < Paxs[idx].Adult; i++)
-                        BookingRooms[idx].Pax.Adult.push({
-                            Civility: "Ms",
-                            Name: "",
-                            Surname: "",
-                            Holder: (i === 0 && idx === 0)
-                        })
-
-                    if (Paxs[idx].Child !== undefined) {
-                        BookingRooms[idx].Pax.Child = []
-                        Paxs[idx].Child.map(age => {
-                            BookingRooms[idx].Pax.Child.push({
-                                Name: "",
-                                Surname: "",
-                                Age: age
-                            })
-                        })
-                    }
-
-                    this.vues_supps[idx_room][idx_arr]['vues'].map(vue => {
-                        vue = arrg.View.filter(i => i.Id === vue)[0];
-                        if ($.inArray(idx, vue.NumsPax) != -1)
-                            BookingRooms[idx].View.push(vue.Id)
-                    })
-
-                    this.vues_supps[idx_room][idx_arr]['supps'].map(supp => {
-                        supp = arrg.Supplement.filter(i => i.Id === supp)[0];
-                        if ($.inArray(idx, supp.NumsPax) != -1)
-                            BookingRooms[idx].Supplement.push(supp.Id)
-                    })
-                })
-
-                var BookingCreation = utf8_to_b64(JSON.stringify({
-                    dev: true,
-                    HotelBooking: {
-                        PreBooking: true,
-                        Client: {
-                            Name: '',
-                            Email: '',
-                            GSM: '',
-                            Adresse: '',
-                            Comment: '',
-                        },
-                        City: this.idcity,
-                        Hotel: this.idhotel,
-                        Option: [],
-                        CheckIn: vjsAdvancedSearch.checkin_en,
-                        CheckOut: vjsAdvancedSearch.checkout_en,
-                        Source: arrg.Source,
-                        MethodPayment: 1,
-                        AdrsLivraison: {
-                            Adresse: '',
-                            Ville: '',
-                            CodePostal: ''
-                        },
-                        PointVente: null,
-                        Rooms: BookingRooms
-                    }
-                }))
-                $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
-                $(vjsListHotels.$refs.tarifDispo).submit()
-            },
-        },
-        mounted() {
-            $('[type="checkbox"]:disabled').prop('checked', true)
-            $(this.$refs.tooltip).tooltip().css('width', 'auto');
-        }
+        components: {itemCombin}
     }
 </script>
