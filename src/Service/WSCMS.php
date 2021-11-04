@@ -4,7 +4,7 @@ namespace App\Service;
 
 use Symfony\Component\HttpFoundation\RequestStack;
 
-class WSSejourHotel
+class WSCMS
 {
     protected $login;
     protected $pwd;
