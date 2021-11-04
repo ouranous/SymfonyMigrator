@@ -2,6 +2,7 @@
 
 namespace App\Controller\Generale;
 
+use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,7 +13,7 @@ class IndexController extends AbstractController
     /**
      * @Route("/", name="accueil")
      */
-    public function accueil(): Response
+    public function accueil(WSCMS $WSCMS): Response
     {
         $twig_accueil = 'FrontCommun/accueil.html.twig';
         if (file_exists( '../templates/accueil.html.twig'))
