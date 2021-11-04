@@ -5,14 +5,14 @@
                 <li :class="{ active: index_arr == 0 }"
                     v-for="(arrangement , index_arr) in arrangements"
                     :key="arrangement.Id">
-                    <a data-toggle="tab" :href="'#' + idhotel + '-' + arrangement.Id"
+                    <a data-toggle="tab" :href="'#' + idHotel + '-' + arrangement.Id"
                        @click="selectedArr(index_arr)"><b>${ arrangement.Name }</b></a>
                 </li>
             </ul>
         </div>
         <div class="tab-content room-select">
             <div v-for="(arrangement , index_arr) in arrangements"
-                 :id="idhotel + '-' + arrangement.Id"
+                 :id="idHotel + '-' + arrangement.Id"
                  :key="arrangement.Id"
                  :class="{ 'in active': index_arr == 0 }" class="tab-pane fade">
                 <div class="row" v-for="(occupation , index_occp) in arrangement.Pax">
@@ -131,7 +131,7 @@
 <script>
     let itemPensionRoom = {
         template: "#item-pension-room",
-        props: ['price', 'idhotel', 'idcity'],
+        props: ['price', 'idHotel', 'idCity'],
         data: function () {
             //console.log('%c data itemPensionRoom', 'background: red; color: #fff');
             var chambres = []
@@ -212,6 +212,8 @@
                     if (chbr.MinStay !== undefined)
                         if (arrg.MinStay === undefined || arrg.MinStay < chbr.MinStay)
                             arrg.MinStay = chbr.MinStay
+
+                    arrg.retrocession = chbr.retrocession
 
                     chbr.Price = parseFloat(chbr.Price)
                     chbr.BasePrice = parseFloat(chbr.BasePrice)
@@ -376,8 +378,8 @@
                             Adresse: '',
                             Comment: '',
                         },
-                        City: this.idcity,
-                        Hotel: this.idhotel,
+                        City: this.idCity,
+                        Hotel: this.idHotel,
                         Option: [],
                         CheckIn: vjsAdvancedSearch.checkin_en,
                         CheckOut: vjsAdvancedSearch.checkout_en,
