@@ -82,12 +82,6 @@ class WSSejourHotel
     }
 
     public
-    function HotelCancellationPolicy($params)
-    {
-        return $this->getService('HotelCancellationPolicy', $params);
-    }
-
-    public
     function BookingCreation($params)
     {
         return $this->getService('BookingCreation', $params);
