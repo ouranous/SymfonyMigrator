@@ -15,12 +15,15 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS): Response
     {
-        //dump($WSCMS->PackTopVente()).die;
+       // dd($WSCMS->Agence(),$WSCMS->BlocBootstrap(),$WSCMS->BlocHtml(),$WSCMS->Element(),$WSCMS->LienElement());
         $twig_accueil = 'FrontCommun/accueil.html.twig';
         if (file_exists( '../templates/accueil.html.twig'))
             $twig_accueil = 'accueil.html.twig';
         return $this->render($twig_accueil, [
+            'elements' => $WSCMS->Element()['Elements'] ,
+
 
         ]);
+
     }
 }

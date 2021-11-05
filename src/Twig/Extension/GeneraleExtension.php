@@ -19,7 +19,6 @@ class GeneraleExtension extends AbstractExtension
     private $em;
     private $sejourHotel;
     private $agence;
-    private $blocHtml;
 
 
     /**
@@ -27,14 +26,13 @@ class GeneraleExtension extends AbstractExtension
      * @param $em
      * @param $sejourHotel
      * @param $agence
-     * @param $blocHtml
      */
-    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel,WSCMS $agence,WSCMS $blocHtml)
+    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel,WSCMS $agence)
     {
         $this->em = $em;
         $this->sejourHotel = $sejourHotel;
         $this->agence = $agence;
-        $this->blocHtml = $blocHtml;
+
     }
 
     public function getFunctions()
@@ -44,9 +42,6 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('roomsToArray', [$this, 'roomsToArray']),
             new TwigFunction('file_exists', 'file_exists'),
             new TwigFunction('getAgence', [$this, 'getAgence']),
-            new TwigFunction('getHtml', [$this, 'getHtml']),
-
-
         ];
     }
 
@@ -97,10 +92,5 @@ class GeneraleExtension extends AbstractExtension
     {
         $agence = $this->agence->Agence()['Agence'];
         return $agence;
-    }
-    public function getHtml()
-    {
-        $blocHtml = $this->blocHtml->BlocHtml()['BlocHtml'];
-        return $blocHtml;
     }
 }
