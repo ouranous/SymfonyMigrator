@@ -20,7 +20,10 @@ class IndexController extends AbstractController
         if (file_exists( '../templates/accueil.html.twig'))
             $twig_accueil = 'accueil.html.twig';
         return $this->render($twig_accueil, [
+            'elements' => $WSCMS->Element()['Elements'] ,
+
 
         ]);
+
     }
 }
