@@ -81,6 +81,18 @@ class WSCMS
         return $this->getService('LienElement');
     }
 
+     public
+    function Slider()
+    {
+        return $this->getService('Slider');
+    }
+
+     public
+    function PackTopVente()
+    {
+        return $this->getService('PackTopVente');
+    }
+
     public
     function Element()
     {
