@@ -8,7 +8,7 @@
 
 namespace App\Twig\Extension;
 
-
+use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use Doctrine\ORM\EntityManagerInterface;
 use Twig\TwigFunction;
@@ -18,16 +18,20 @@ class GeneraleExtension extends AbstractExtension
 {
     private $em;
     private $sejourHotel;
+    private $agence;
+
 
     /**
      * GeneraleExtension constructor.
      * @param $em
      * @param $sejourHotel
+     * @param $agence
      */
-    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel)
+    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel,WSCMS $agence)
     {
         $this->em = $em;
         $this->sejourHotel = $sejourHotel;
+        $this->agence = $agence;
     }
 
     public function getFunctions()
@@ -36,6 +40,8 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('getVillesHotels', [$this, 'getVillesHotels']),
             new TwigFunction('roomsToArray', [$this, 'roomsToArray']),
             new TwigFunction('file_exists', 'file_exists'),
+            new TwigFunction('getAgence', [$this, 'getAgence']),
+
         ];
     }
 
@@ -81,5 +87,10 @@ class GeneraleExtension extends AbstractExtension
             'destinations' => $villes_hotels,
             'selected_destination' => $selected_destination
         ];
+    }
+    public function getAgence()
+    {
+        $agence = $this->agence->Agence()['Agence'];
+        return $agence;
     }
 }
