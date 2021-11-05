@@ -19,7 +19,7 @@ class GeneraleExtension extends AbstractExtension
     private $em;
     private $sejourHotel;
     private $agence;
-    private $html;
+    private $blocHtml;
 
 
     /**
@@ -27,14 +27,14 @@ class GeneraleExtension extends AbstractExtension
      * @param $em
      * @param $sejourHotel
      * @param $agence
-     * @param $html
+     * @param $blocHtml
      */
-    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel,WSCMS $agence,WSCMS $html)
+    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel,WSCMS $agence,WSCMS $blocHtml)
     {
         $this->em = $em;
         $this->sejourHotel = $sejourHotel;
         $this->agence = $agence;
-        $this->html = $html;
+        $this->blocHtml = $blocHtml;
     }
 
     public function getFunctions()
@@ -100,7 +100,7 @@ class GeneraleExtension extends AbstractExtension
     }
     public function getHtml()
     {
-        $html = $this->html->Html()['Html'];
-        return $html;
+        $blocHtml = $this->blocHtml->BlocHtml()['BlocHtml'];
+        return $blocHtml;
     }
 }
