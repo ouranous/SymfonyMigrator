@@ -3,7 +3,6 @@
 namespace App\Controller\Generale;
 
 use App\Service\WSCMS;
-use App\Service\WSSejourHotel;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -15,14 +14,11 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS): Response
     {
-       // dd($WSCMS->Agence(),$WSCMS->BlocBootstrap(),$WSCMS->BlocHtml(),$WSCMS->Element(),$WSCMS->LienElement());
         $twig_accueil = 'FrontCommun/accueil.html.twig';
         if (file_exists( '../templates/accueil.html.twig'))
             $twig_accueil = 'accueil.html.twig';
         return $this->render($twig_accueil, [
             'elements' => $WSCMS->Element()['Elements'] ,
-
-
         ]);
 
     }

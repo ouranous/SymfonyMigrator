@@ -10,22 +10,81 @@ namespace App\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 
 class Generale
 {
     private $em;
     private $container;
+    protected $login;
+    protected $pwd;
+    protected $url;
+    protected $requestStack;
 
     /**
      * GeneraleExtension constructor.
      * @param $em
      * @param $container
      */
-    public function __construct(EntityManagerInterface $em, ContainerInterface $container)
+    public function __construct(EntityManagerInterface $em, ContainerInterface $container, RequestStack $requestStack)
     {
         $this->em = $em;
         $this->container = $container;
+        $this->requestStack = $requestStack;
+        $this->login = $_SERVER['login_xml'];
+        $this->pwd = $_SERVER['pwd_xml'];
+        $this->urlSHT = $_SERVER['domaine'] . '/api/hotel/';
+        $this->urlVO = $_SERVER['domaine'] . '/api-vo/';
+        $this->urlCMS = $_SERVER['domaine'] . '/api-cms/';
+    }
+
+    public function WebService($produit, $service, $param = array(), $cache = false)
+    {
+        $path_json_file = "jsonfiles/{$service}.json";
+
+        if ($cache and file_exists($path_json_file) and !$this->requestStack->getCurrentRequest()->get('not-cache'))
+            return json_decode(json_decode(file_get_contents($path_json_file), true), true);
+
+        $connexion=[
+            'login' => $this->login,
+            'pwd' => $this->pwd
+        ];
+        if ($produit == "SHT")
+            $connexion = array(
+                'Credential' => [
+                    'Login' => $this->login,
+                    'Password' => $this->pwd
+                ]
+            );
+
+        $url = "url$produit";
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $this->$url . $service);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+        curl_setopt($ch, CURLOPT_ENCODING, '');
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
+        $output = curl_exec($ch);
+        $info = curl_getinfo($ch);
+        curl_close($ch);
+//dd($output,$info);
+        if ($cache and !is_dir('jsonfiles'))
+            mkdir('jsonfiles', 777);
+
+        if ($cache and empty($param))
+            file_put_contents($path_json_file, json_encode($output));
+
+        $response = json_decode($output, true);
+
+        if (isset($response["ErrorMessage"]["Description"]))
+            return array("Error" => "Error XML: " . $response["ErrorMessage"]["Description"]);
+
+        if (isset($response["Erreur"]))
+            return array("Error" => $response["Erreur"]);
+
+        return $response;
     }
 
     public function saveTiming($operation, $step = "begin")

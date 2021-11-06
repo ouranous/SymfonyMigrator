@@ -18,20 +18,20 @@ class GeneraleExtension extends AbstractExtension
 {
     private $em;
     private $sejourHotel;
-    private $agence;
+    private $cms;
 
 
     /**
      * GeneraleExtension constructor.
      * @param $em
      * @param $sejourHotel
-     * @param $agence
+     * @param $cms
      */
-    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel,WSCMS $agence)
+    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel,WSCMS $cms)
     {
         $this->em = $em;
         $this->sejourHotel = $sejourHotel;
-        $this->agence = $agence;
+        $this->cms = $cms;
 
     }
 
@@ -65,7 +65,7 @@ class GeneraleExtension extends AbstractExtension
 
     public function getVillesHotels($destination)
     {
-        $villes_hotels = $this->sejourHotel->CityHotels()['CityHotels'];
+        $villes_hotels =array_merge($this->cms->Ville()['Villes'],$this->cms->Hotel()['Hotels']) ;
         $destination = explode('-', $destination);
         $array_filter = [];
         if (count($destination) == 2) {
@@ -90,7 +90,7 @@ class GeneraleExtension extends AbstractExtension
     }
     public function getAgence()
     {
-        $agence = $this->agence->Agence()['Agence'];
+        $agence = $this->cms->Agence()['Agence'];
         return $agence;
     }
 }
