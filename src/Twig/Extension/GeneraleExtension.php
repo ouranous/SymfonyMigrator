@@ -97,7 +97,7 @@ class GeneraleExtension extends AbstractExtension
     public function getlienUtils()
 
     {
-        $lienutils = $this->cms->LienElement()['LienElement'];
+        $lienutils = $this->cms->LienElement()['LiensElement'];
         return $lienutils;
     }
 }
