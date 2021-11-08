@@ -93,4 +93,10 @@ class GeneraleExtension extends AbstractExtension
         $agence = $this->cms->Agence()['Agence'];
         return $agence;
     }
+    public function getlienutile()
+
+    {
+        $lienutils = $this->cms->LienElement()['LienElement'];
+        return $lienutils;
+    }
 }
