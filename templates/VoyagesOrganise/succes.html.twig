@@ -3,8 +3,8 @@
 
 {% block body %}
     {{ dump(succes) }}
-   {{ succes.Resultat.id }}
-    {{ dump(detailreservation) }}
+   {#{{ succes.Resultat.id }}
+    {{ dump(detailreservation) }}#}
     <section id="section-body">
         <div class="container">
             <div class="page-title breadcrumb-top">
@@ -34,34 +34,43 @@
                         <p style=" margin-top: 25px; ">Un agent de Voyages Privés va prendre contact avec vous afin de finaliser votre choix. Pour plus d'informations vous pouvez nous contacter aux 71 90 56 56 ou au 58 341 886</p>
 
                         <ul class="pkg-total-list">
+                            {% for ch in  succes.Resultat.chambres %}
                             <li class="total-list-head" style=" padding-bottom: 0px; ">
-                                <span class="pull-left">1. Chambre double en LPD</span>
+                                <span class="pull-left">{{ loop.index}}. Chambre {{ ch.chambre }}</span>
                             </li>
+                            {% for oc in ch.occupants %}
                             <li>
+                               {# {% set nbadulte =0 %}
+                                {% set nbenfant =0 %}
+                                {% for oc in ch.occupants %}
+                                   {% if oc.type=="Adulte"   %}
+                                        {% set  nbadulte = nbadulte + 1 %}
+                                        adulte= {{ nbadulte }}
+                                    {% endif %}
+                                   {% if oc.type=="Enfant" %}
+                                        {% set  nbenfant = nbenfant + 1 %}
+                                       enfant= {{ nbenfant }}
+                                    {% endif %}
+
+
+                                {% endfor %}#}
+
                                 <div>
-                                    <span class="pull-left">Adultes</span>
-                                    <span class="pull-right"><strong>x2</strong></span>
+
+                                    <span class="pull-left">{{ oc['nom-prenom'] }} </span>
+                                    <span class="pull-right"><strong>{{ oc.type }}</strong></span>
+
                                 </div>
                                 <br>
-                                <div>
+                               {# <div>
                                     <span class="pull-left">Enfants</span>
                                     <span class="pull-right"><strong>x0</strong></span>
-                                </div>
+                                </div>#}
                             </li>
-                            <li class="total-list-head" style=" padding-bottom: 0px; ">
-                                <span class="pull-left">2. Chambre double en LPD</span>
-                            </li>
-                            <li>
-                                <div>
-                                    <span class="pull-left">Adultes</span>
-                                    <span class="pull-right"><strong>x2</strong></span>
-                                </div>
-                                <br>
-                                <div>
-                                    <span class="pull-left">Enfants</span>
-                                    <span class="pull-right"><strong>x0</strong></span>
-                                </div>
-                            </li>
+                            {% endfor %}
+                            {% endfor %}
+
+
                             {% if succes.Resultat.total  != succes.Resultat.sousTotal %}
                             <li>
                                 <span class="pull-left">Sous Total:</span>
