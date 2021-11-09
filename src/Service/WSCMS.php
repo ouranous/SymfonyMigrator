@@ -60,6 +60,11 @@ class WSCMS
     {
         return call_user_func($this->webService, 'CMS', 'Agence');
     }
+    public function ArticlesElement()
+    {
+        return call_user_func($this->webService, 'CMS', 'ArticlesElement');
+
+    }
 }
 
 
