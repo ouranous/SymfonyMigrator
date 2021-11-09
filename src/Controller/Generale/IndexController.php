@@ -27,6 +27,16 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/script")
+     */
+    public function script(): Response
+    {
+        mkdir('cache-webservices', 777);
+
+        return new Response(1);
+    }
+
+    /**
      * @Route("/reset-cache-webservices/{name}")
      */
     public function resetCacheWebServices($name): Response

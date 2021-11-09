@@ -39,12 +39,12 @@ class Generale
         $this->urlCMS = $_SERVER['domaine'] . '/api-cms/';
     }
 
-    public function WebService($produit, $service, $param = array(), $cache = false)
+    public function WebService($produit, $service, $param = array(), $cache = true)
     {
         $path_json_file = "cache-webservices/{$service}.json";
 
         if ($cache and file_exists($path_json_file) and !$this->requestStack->getCurrentRequest()->get('not-cache'))
-            return json_decode(json_decode(file_get_contents($path_json_file), true), true);
+            return json_decode(file_get_contents($path_json_file), true);
 
         $connexion = [
             'login' => $this->login,
@@ -68,29 +68,32 @@ class Generale
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
         $output = curl_exec($ch);
         $info = curl_getinfo($ch);
+        $curl_error = curl_error($ch);
         curl_close($ch);
-//dd($output,$info);
+//dd($output,$info,$curl_error);
+
+        try {
+            if ($cache and empty($param) and self::isJson($output)) {
+                if (!is_dir('cache-webservices'))
+                    mkdir('cache-webservices', 777);
+                file_put_contents($path_json_file, $output);
+            }
+        } catch (\Exception $exception) {
+        }
 
         $response = json_decode($output, true);
 
         if (isset($response["ErrorMessage"]["Description"]))
-            return array("Error" => "Error XML: " . $response["ErrorMessage"]["Description"]);
+            return array("Error" => "Error XML: " . $response["ErrorMessage"]["Description"]); //throw new \Exception()
 
         if (isset($response["Erreur"]))
             return array("Error" => $response["Erreur"]);
 
-
-
-        if ($cache and empty($param) and self::isJson($output)) {
-            if (!is_dir('cache-webservices'))
-                mkdir('cache-webservices', 777);
-            file_put_contents($path_json_file, $output);
-        }
-
         return $response;
     }
 
-    function isJson($string) {
+    function isJson($string)
+    {
         json_decode($string);
         return json_last_error() === JSON_ERROR_NONE;
     }

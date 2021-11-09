@@ -16,13 +16,13 @@ class WSCMS
     public
     function Ville()
     {
-        return call_user_func($this->webService, 'CMS', 'Ville',[],true);
+        return call_user_func($this->webService, 'CMS', 'Ville');
     }
 
     public
     function Hotel()
     {
-        return call_user_func($this->webService, 'CMS', 'Hotel',[],true);
+        return call_user_func($this->webService, 'CMS', 'Hotel');
     }
 
     public
