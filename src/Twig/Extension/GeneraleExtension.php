@@ -43,6 +43,7 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('file_exists', 'file_exists'),
             new TwigFunction('getAgence', [$this, 'getAgence']),
             new TwigFunction('getlienUtils', [$this, 'getlienUtils']),
+            new TwigFunction('ArticlesElement', [$this, 'ArticlesElement']),
         ];
     }
 
