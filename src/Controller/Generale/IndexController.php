@@ -25,4 +25,15 @@ class IndexController extends AbstractController
         ]);
 
     }
+
+    /**
+     * @Route("/reset-cache-webservices/{name}")
+     */
+    public function resetCacheWebServices($name): Response
+    {
+        if(file_exists("cache-webservices/{$name}.json"))
+            unlink("cache-webservices/{$name}.json");
+
+        return new Response(1);
+    }
 }

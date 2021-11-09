@@ -27,7 +27,7 @@ class GeneraleExtension extends AbstractExtension
      * @param $sejourHotel
      * @param $cms
      */
-    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel,WSCMS $cms)
+    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms)
     {
         $this->em = $em;
         $this->sejourHotel = $sejourHotel;
@@ -66,12 +66,26 @@ class GeneraleExtension extends AbstractExtension
 
     public function getVillesHotels($destination)
     {
-        $villes_hotels =array_merge($this->cms->Ville()['Villes'],$this->cms->Hotel()['Hotels']) ;
+        $villes_hotels = [];
+        if (!$_SERVER['hotelMonde']) {
+            $villes_hotels = $this->cms->Ville()['Villes'];
+            if (!$_SERVER['onlySearchCity'])
+                $villes_hotels = array_merge($villes_hotels, $this->cms->Hotel()['Hotels']);
+        }
+
+
         $destination = explode('-', $destination);
         $array_filter = [];
         if (count($destination) == 2) {
             $type = $destination[0];
             $id = $destination[1];
+
+            if ($_SERVER['hotelMonde'])
+                $villes_hotels = $this->sejourHotel->ListCityHotel([
+                    'Keywords' => $id,
+                    'onlySearchCity' => $_SERVER['onlySearchCity']
+                ])['ListCityHotel'];
+
             $array_filter = array_filter($villes_hotels, function ($item) use ($type, $id) {
                 return $item['type'] == $type and $item['id'] == $id;
             });
@@ -89,11 +103,13 @@ class GeneraleExtension extends AbstractExtension
             'selected_destination' => $selected_destination
         ];
     }
+
     public function getAgence()
     {
         $agence = $this->cms->Agence()['Agence'];
         return $agence;
     }
+
     public function getlienUtils()
 
     {

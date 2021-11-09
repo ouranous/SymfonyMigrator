@@ -41,12 +41,12 @@ class Generale
 
     public function WebService($produit, $service, $param = array(), $cache = false)
     {
-        $path_json_file = "jsonfiles/{$service}.json";
+        $path_json_file = "cache-webservices/{$service}.json";
 
         if ($cache and file_exists($path_json_file) and !$this->requestStack->getCurrentRequest()->get('not-cache'))
             return json_decode(json_decode(file_get_contents($path_json_file), true), true);
 
-        $connexion=[
+        $connexion = [
             'login' => $this->login,
             'pwd' => $this->pwd
         ];
@@ -70,11 +70,6 @@ class Generale
         $info = curl_getinfo($ch);
         curl_close($ch);
 //dd($output,$info);
-        if ($cache and !is_dir('jsonfiles'))
-            mkdir('jsonfiles', 777);
-
-        if ($cache and empty($param))
-            file_put_contents($path_json_file, json_encode($output));
 
         $response = json_decode($output, true);
 
@@ -84,7 +79,20 @@ class Generale
         if (isset($response["Erreur"]))
             return array("Error" => $response["Erreur"]);
 
+
+
+        if ($cache and empty($param) and self::isJson($output)) {
+            if (!is_dir('cache-webservices'))
+                mkdir('cache-webservices', 777);
+            file_put_contents($path_json_file, $output);
+        }
+
         return $response;
+    }
+
+    function isJson($string) {
+        json_decode($string);
+        return json_last_error() === JSON_ERROR_NONE;
     }
 
     public function saveTiming($operation, $step = "begin")

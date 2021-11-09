@@ -27,37 +27,13 @@ class IndexController extends AbstractController
     /**
      * @Route("/source-typeahead-ville-hotel", name="source_typeahead_ville_hotel")
      */
-    public function sourceTypeaheadVilleHotel(WSSejourHotel $sejourHotel,Request $request): Response
+    public function sourceTypeaheadVilleHotel(WSSejourHotel $sejourHotel, Request $request): Response
     {
-
-        //dump($_GET).die;
-        $r=[];
-        $r[]=[
-            'id'=>'1',
-            'name'=>'John',
-            'type'=>'v'
-        ];
-        $r[]=[
-            'id'=>'2',
-            'name'=>'Jane',
-            'type'=>'v'
-        ];
-        $r[]=[
-            'id'=>'3',
-            'name'=>'Alfredo',
-            'type'=>'v'
-        ];
-        $r[]=[
-            'id'=>'4',
-            'name'=>'Giovanni',
-            'type'=>'v'
-        ];
-        $r[]=[
-            'id'=>'5',
-            'name'=>'Superman',
-            'type'=>'v'
-        ];
-        return new JsonResponse($r);
+        $listCityHotel = $sejourHotel->ListCityHotel([
+            'Keywords' => $_GET['Keywords'],
+            'onlySearchCity' => $_SERVER['onlySearchCity']
+        ])['ListCityHotel'];
+        return new JsonResponse($listCityHotel);
     }
 
     /**

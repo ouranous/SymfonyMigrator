@@ -20,6 +20,12 @@ class WSSejourHotel
     }
 
     public
+    function ListCityHotel($params)
+    {
+        return call_user_func($this->webService, 'SHT', 'ListCityHotel',$params);
+    }
+
+    public
     function PackTopVente()
     {
         return call_user_func($this->webService, 'SHT', 'PackTopVente');
