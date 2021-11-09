@@ -100,4 +100,9 @@ class GeneraleExtension extends AbstractExtension
         $lienutils = $this->cms->LienElement()['LiensElement'];
         return $lienutils;
     }
+    public function ArticlesElement()
+    {
+        $article = $this->cms->ArticlesElement()['ArticlesElement'];
+        return $article;
+    }
 }
