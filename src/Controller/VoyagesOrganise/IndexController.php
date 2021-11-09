@@ -145,13 +145,10 @@ class IndexController extends AbstractController
      */
     public function saveReservation($slug,WSVoyagesOrganise $voyagesOrganise): Response
     {
-       // $req='{ "login": "nguser", "pwd": "AvEhrK#2TFKtxqotnZJs", "pack": "243", "data": { "idPack": "243", "idClient": "", "chambresingle": "1", "single_nom_1_1": "aaaaaa", "single_passport_1_1": "", "single_age_1_1": "adulte", "chambredouble": "", "double_nom_1_1": "", "double_passport_1_1": "", "double_passport_1_2": "", "double_age_1_1": "", "double_nom_1_2": "", "double_age_1_2": "", "chambretriple": "", "triple_nom_1_1": "", "triple_age_1_1": "", "triple_passport_1_1": "", "chambrequadruple": "", "quadruple_nom_1_1": "", "quadruple_age_1_1": "", "quadruple_passport_1_1": "", "frai52": true, "form": { "client": { "nomPrenom": "", "email": "", "tel1": "", "adresse": "" } } } }';
-       // $req=json_decode($req,true);
-        //dd($_POST,$req);
+
         $res= $voyagesOrganise -> saveReservation($_POST);
-       // dd($res['Resultat']['id']);
-        $id=$res['Resultat']['id'];
-        //dd($id);
+
+
 
 
         return $this->render('VoyagesOrganise/succes.html.twig',
