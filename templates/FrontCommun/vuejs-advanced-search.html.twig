@@ -3,8 +3,6 @@
 <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap3-typeahead.min.js') }}"></script>
 
 
-
-
 {% set villes_hotels = getVillesHotels(app.request.get('destination')) %}
 {% set selected_destination = villes_hotels.selected_destination %}
 {% set villes_hotels = villes_hotels.destinations %}
@@ -65,7 +63,7 @@
                     .get('{{ path('sejour_hotel_ajax_availability') }}',
                         {
                             params: {
-                                HotelSearch:  utf8_to_b64(JSON.stringify({
+                                HotelSearch: utf8_to_b64(JSON.stringify({
                                     SearchDetails: {
                                         BookingDetails: BookingDetails,
                                         Rooms: this.rooms,
@@ -195,10 +193,39 @@
         });
 
     var $input = $("input.typeahead.destination");
+    window.query_cache = {};
     $input.typeahead({
         limit: 20,
-        source: {{ villes_hotels|json_encode|raw }},
+        source: function (query, process) {
+            $input.parent().removeClass('input-marker').addClass('input-spinner');
+            // if in cache use cached value, if don't wanto use cache remove this if statement
+            if (query_cache[query]) {
+                process(query_cache[query]);
+                return;
+            }
+            if (typeof searching != "undefined") {
+                clearTimeout(searching);
+                process([]);
+            }
+            searching = setTimeout(function () {
+                return $.getJSON(
+                    "{{ path('source_typeahead_ville_hotel') }}",
+                    {q: query},
+                    function (data) {
+                        // save result to cache, remove next line if you don't want to use cache
+                        query_cache[query] = data;
+                        // only search if stop typing for 300ms aka fast typers
+                        $input.parent().addClass('input-marker').removeClass('input-spinner');
+                        return process(data);
+                    }
+                );
+            }, 300); // 300 ms
+        },
+        {#source: {{ villes_hotels|json_encode|raw }},#}
         autoSelect: true,
+        highlight: true,
+        minLength: 3,
+        hint: true,
         displayText: function (item) {
             return item.name
         },

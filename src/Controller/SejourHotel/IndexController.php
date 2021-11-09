@@ -17,11 +17,47 @@ use Symfony\Component\Routing\Annotation\Route;
 class IndexController extends AbstractController
 {
     /**
-     * @Route("/availability/{checkin}/{nuitees}/{rooms}/{destination}", options={"expose"=true}, name="sejour_hotel_availability",defaults={"checkin":"now","nuitees":1,"rooms":"2","destination":"all"})
+     * @Route("/availability/{destination}/{checkin}/{nuitees}/{rooms}", options={"expose"=true}, name="sejour_hotel_availability",defaults={"checkin":"now","nuitees":1,"rooms":"2","destination":"all"})
      */
     public function searchHotel(Request $request): Response
     {
         return $this->render('SejourHotel/availability/availability.html.twig');
+    }
+
+    /**
+     * @Route("/source-typeahead-ville-hotel", name="source_typeahead_ville_hotel")
+     */
+    public function sourceTypeaheadVilleHotel(WSSejourHotel $sejourHotel,Request $request): Response
+    {
+
+        //dump($_GET).die;
+        $r=[];
+        $r[]=[
+            'id'=>'1',
+            'name'=>'John',
+            'type'=>'v'
+        ];
+        $r[]=[
+            'id'=>'2',
+            'name'=>'Jane',
+            'type'=>'v'
+        ];
+        $r[]=[
+            'id'=>'3',
+            'name'=>'Alfredo',
+            'type'=>'v'
+        ];
+        $r[]=[
+            'id'=>'4',
+            'name'=>'Giovanni',
+            'type'=>'v'
+        ];
+        $r[]=[
+            'id'=>'5',
+            'name'=>'Superman',
+            'type'=>'v'
+        ];
+        return new JsonResponse($r);
     }
 
     /**
