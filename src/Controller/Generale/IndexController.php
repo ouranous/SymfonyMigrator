@@ -15,7 +15,6 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS,WSSejourHotel$hotel): Response
     {
-        //dd($WSCMS->Article());
         $twig_accueil = 'FrontCommun/accueil.html.twig';
         if (file_exists( '../templates/accueil.html.twig'))
             $twig_accueil = 'accueil.html.twig';
