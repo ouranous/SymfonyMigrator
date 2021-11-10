@@ -32,6 +32,12 @@ class WSCMS
     }
 
     public
+    function Article()
+    {
+        return call_user_func($this->webService, 'CMS', 'Article');
+    }
+
+    public
     function BlocHtml()
     {
         return call_user_func($this->webService, 'CMS', 'BlocHtml');
