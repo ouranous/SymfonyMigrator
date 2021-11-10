@@ -31,7 +31,7 @@ class IndexController extends AbstractController
     {
         $listCityHotel = $sejourHotel->ListCityHotel([
             'Keywords' => $_GET['Keywords'],
-            'onlySearchCity' => $_SERVER['onlySearchCity']
+            'onlySearchCity' => $_GET['onlySearchCity']
         ])['ListCityHotel'];
         return new JsonResponse($listCityHotel);
     }
