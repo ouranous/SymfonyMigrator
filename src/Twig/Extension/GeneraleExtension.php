@@ -128,4 +128,6 @@ class GeneraleExtension extends AbstractExtension
         $article = $this->cms->ArticlesElement()['ArticlesElement'];
         return $article;
     }
+
+
 }

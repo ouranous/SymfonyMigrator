@@ -29,7 +29,7 @@
 {% endblock %}
 
 {% block banner %}
-    {{  }}
+
     {% include 'FrontCommun/advanced-search.html.twig' with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT') } %}
 {% endblock %}
 
@@ -119,7 +119,7 @@
     <script src="{{ asset('assets-commun/js/vuejs-component/vue-slider.min.js') }}"></script>
     <script src="{{ asset('assets-commun/js/vuejs-component/vue-multiselect.min.js') }}"></script>
 
-    {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT'), onlySearchCity:false } %}
+    {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT'), onlySearchCity:(app.request.get('hotelMonde') ? '1' : '0') } %}
     {% include '/SejourHotel/availability/vuejs-list-hotels.html.twig' %}
     {% include '/SejourHotel/availability/vuejs-filtre.html.twig' %}
 
@@ -160,9 +160,10 @@
             }
         })
 
-        if (vjsAdvancedSearchSHT !== undefined)
-            vjsAdvancedSearchSHT.callAvailabilitySHT()
-        else if (vjsAdvancedSearchSHE !== undefined)
-            vjsAdvancedSearchSHE.callAvailabilitySHE()
+        {% if app.request.get('hotelMonde') %}
+        vjsAdvancedSearchSHE.callAvailabilitySHE()
+        {% else %}
+        vjsAdvancedSearchSHT.callAvailabilitySHT()
+        {% endif %}
     </script>
 {% endblock %}
