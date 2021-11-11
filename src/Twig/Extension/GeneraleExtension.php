@@ -65,12 +65,12 @@ class GeneraleExtension extends AbstractExtension
         return $rooms;
     }
 
-    public function getVillesHotels($destination)
+    public function getVillesHotels($produit, $onlySearchCity, $destination)
     {
         $villes_hotels = [];
-        if (!$_SERVER['hotelMonde']) {
+        if ($produit == 'SHT') {
             $villes_hotels = $this->cms->Ville()['Villes'];
-            if (!$_SERVER['onlySearchCity'])
+            if (!$onlySearchCity)
                 $villes_hotels = array_merge($villes_hotels, $this->cms->Hotel()['Hotels']);
         }
 
@@ -81,10 +81,10 @@ class GeneraleExtension extends AbstractExtension
             $type = $destination[0];
             $id = $destination[1];
 
-            if ($_SERVER['hotelMonde'])
+            if ($produit == 'SHE')
                 $villes_hotels = $this->sejourHotel->ListCityHotel([
                     'Keywords' => $id,
-                    'onlySearchCity' => $_SERVER['onlySearchCity']
+                    'onlySearchCity' => $onlySearchCity
                 ])['ListCityHotel'];
 
             $array_filter = array_filter($villes_hotels, function ($item) use ($type, $id) {
@@ -117,6 +117,7 @@ class GeneraleExtension extends AbstractExtension
         $lienutils = $this->cms->LienElement()['LiensElement'];
         return $lienutils;
     }
+
     public function ArticlesElement()
     {
         $article = $this->cms->ArticlesElement()['ArticlesElement'];

@@ -67,6 +67,12 @@ class WSCMS
         return call_user_func($this->webService, 'CMS', 'Agence');
     }
 
+    public
+    function Referencement()
+    {
+        return call_user_func($this->webService, 'CMS', 'Referencement');
+    }
+
     public function ArticlesElement()
     {
         return call_user_func($this->webService, 'CMS', 'ArticlesElement');

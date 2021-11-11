@@ -17,7 +17,7 @@ use Symfony\Component\Routing\Annotation\Route;
 class IndexController extends AbstractController
 {
     /**
-     * @Route("/availability/{destination}/{checkin}/{nuitees}/{rooms}", options={"expose"=true}, name="sejour_hotel_availability",defaults={"checkin":"now","nuitees":1,"rooms":"2","destination":"all"})
+     * @Route("/availability/{destination}/{checkin}/{nuitees}/{rooms}/{hotelMonde}", options={"expose"=true}, name="sejour_hotel_availability",defaults={"checkin":"now","nuitees":1,"rooms":"2","destination":"all","hotelMonde":0})
      */
     public function searchHotel(Request $request): Response
     {
@@ -31,7 +31,7 @@ class IndexController extends AbstractController
     {
         $listCityHotel = $sejourHotel->ListCityHotel([
             'Keywords' => $_GET['Keywords'],
-            'onlySearchCity' => $_SERVER['onlySearchCity']
+            'onlySearchCity' => $_GET['onlySearchCity']
         ])['ListCityHotel'];
         return new JsonResponse($listCityHotel);
     }
