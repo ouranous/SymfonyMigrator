@@ -1,7 +1,7 @@
 <?php
 
 if (!isset($_GET['file'])) {
-    $_GET['file'] = 'assets-commun/css/custom-styles.css';
+    $_GET['file'] = 'assets/css/custom-styles.css';
     $_GET['mode'] = 'css';
 }
 
