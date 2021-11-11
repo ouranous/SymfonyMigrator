@@ -39,6 +39,7 @@ class GeneraleExtension extends AbstractExtension
     {
         return [
             new TwigFunction('getVillesHotels', [$this, 'getVillesHotels']),
+            new TwigFunction('getReferencement', [$this, 'getReferencement']),
             new TwigFunction('roomsToArray', [$this, 'roomsToArray']),
             new TwigFunction('file_exists', 'file_exists'),
             new TwigFunction('getAgence', [$this, 'getAgence']),
@@ -63,6 +64,10 @@ class GeneraleExtension extends AbstractExtension
             ];
         }
         return $rooms;
+    }
+
+    public function getReferencement(){
+        return $this->cms->Referencement()['Referencement'];
     }
 
     public function getVillesHotels($produit, $onlySearchCity, $destination)
