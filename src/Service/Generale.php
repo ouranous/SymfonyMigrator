@@ -39,7 +39,7 @@ class Generale
         $this->urlCMS = $_SERVER['domaine'] . '/api-cms/';
     }
 
-    public function WebService($produit, $service, $param = array(), $cache = true)
+    public function WebService($produit, $service, $param = array(), $cache = false)
     {
         $path_json_file = "cache-webservices/{$service}.json";
 
@@ -73,7 +73,7 @@ class Generale
 //dd($output,$info,$curl_error);
 
         try {
-            if ($cache and empty($param) and self::isJson($output)) {
+            if ($cache and self::isJson($output)) {
                 if (!is_dir('cache-webservices'))
                     mkdir('cache-webservices', 777);
                 file_put_contents($path_json_file, $output);
