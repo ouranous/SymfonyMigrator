@@ -110,12 +110,10 @@ class IndexController extends AbstractController
         }));
 
 
-        if (!$element['desktop']) {
+        if (!$element) {
             throw $this->createNotFoundException('Article non trouvé');
         }
-        if (!$element['mobile']) {
-            throw $this->createNotFoundException('Article non trouvé');
-        }
+
 
         return $this->render('articles/article.html.twig',['articleDesktop'=>$element['desktop'],'articleMobile'=>$element['mobile']]);
     }
