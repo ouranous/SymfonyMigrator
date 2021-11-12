@@ -117,7 +117,7 @@ class IndexController extends AbstractController
             throw $this->createNotFoundException('Article non trouvé');
         }
 
-        return $this->render('article.html.twig',['articleDesktop'=>$element['desktop'],'articleMobile'=>$element['mobile']]);
+        return $this->render('articles/article.html.twig',['articleDesktop'=>$element['desktop'],'articleMobile'=>$element['mobile']]);
     }
 
     /**
