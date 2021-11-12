@@ -4,8 +4,13 @@ namespace App\Controller\Generale;
 
 use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Twig\Extension\GeneraleExtension;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Annotation\Route;
 
 class IndexController extends AbstractController
@@ -114,5 +119,69 @@ class IndexController extends AbstractController
 
         return $this->render('article.html.twig',['articleDesktop'=>$element['desktop'],'articleMobile'=>$element['mobile']]);
     }
+
+    /**
+     * @Route ("/contact", name="contact")
+     */
+    public function contact(Request $request,GeneraleExtension $generaleExtension):Response{
+
+        $agence=$generaleExtension->getAgence();
+        $infoAgence = $generaleExtension->getAgence()['information'];
+
+        $form = $this->createFormBuilder()
+            ->add('email', EmailType::class, array('required' => TRUE))
+            ->add('nom', TextType::class, array('required' => TRUE))
+            ->add('gsm', TextType::class, array('required' => false))
+            ->add('telephone', TextType::class, array('required' => false))
+            ->add('message', TextareaType::class, array('required' => TRUE));
+        $form = $form->getForm();
+        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+            try{
+                parse_str($request->request->get('form'), $form);
+                $data = $form['form'];
+
+
+                $message = $this->message($data,$agence);
+                $result = $this->get('mailer')->send($message);
+            }catch( \Exception $e){
+                $msg='<span style="color:red">'.$e->getMessage().'</span>';
+                return new Response($msg);
+            }
+
+            if($result != 0){
+                $msg="<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+            }else{
+                $msg='<span style="color:red">Echèc d\'envoi</span>';
+            }
+            return new Response($msg);
+        }
+
+        return $this->render('contact.html.twig', array(
+            'infoAgence' => $infoAgence,
+            'form' => $form->createView(),
+
+        ));
+    }
+
+
+
+    private function message($data,$agence){
+        return \Swift_Message::newInstance()
+            /*->setSubject('contact')*/
+            ->setFrom($data['email'])
+            ->setReplyTo($data['email'])
+            ->setTo($agence['contactEmail'])
+            ->setContentType("text/html")
+            ->setBody($this->get('templating')->render('contact_mail_body.html.twig', array(
+                'nom' => $data['nom'],
+                'gsm' => $data['gsm'],
+                'message' => $data['message'],
+                'telephone' => $data['telephone'],
+            )))
+            ->setCharset("utf-8");
+
+    }
+
+
 
 }
