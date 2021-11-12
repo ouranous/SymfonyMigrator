@@ -15,13 +15,13 @@ class IndexController extends AbstractController
 {
 
     private $typeVoyages = array(
-        1 => 'Liste Voyages Organisés',
-        2 => 'Liste voyages à la carte',
-        3 => 'Liste circuits en tunisie organisés',
-        4 => 'Liste circuits en tunisie  à la carte',
-        5 => 'Liste croisières',
-        6 => 'Liste Omra',
-        7 => 'Liste Omra À La Carte',
+        1 => 'Voyages Organisés',
+        2 => 'voyages à la carte',
+        3 => 'circuits en tunisie organisés',
+        4 => 'circuits en tunisie  à la carte',
+        5 => 'croisières',
+        6 => 'Omra',
+        7 => 'Omra À La Carte',
     );
 
     public function listvoyages($type): Response
