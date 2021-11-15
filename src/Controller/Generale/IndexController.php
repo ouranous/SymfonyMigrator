@@ -85,7 +85,8 @@ class IndexController extends AbstractController
     public function detailsblog($id, WSCMS $WSCMS): Response
     {
         return $this->render('blogs/detail-blogs.html.twig', [
-            'article' => $WSCMS->Article()['Articles'][$id]
+            'article' => $WSCMS->Article()['Articles'][$id],
+            'articles' =>$WSCMS->Article()['Articles']
         ]);
     }
 
