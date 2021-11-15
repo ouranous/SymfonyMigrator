@@ -81,7 +81,9 @@ class IndexController extends AbstractController
     public function detailsHotel($id,WSSejourHotel $sejourHotel): Response
     {
         $HotelDetail=$sejourHotel->HotelDetail(["Hotel"=>$id]);
-        dump($HotelDetail).die;
-        return $this->render('SejourHotel/details-hotel.html.twig', $sejourHotel->HotelDetail(json_decode(base64_decode($_POST['HotelDetail']), true)));
+        //dump($HotelDetail).die;
+        return $this->render('SejourHotel/details-hotel.html.twig',[
+            'HotelDetail'=>$HotelDetail,
+        ]);
     }
 }

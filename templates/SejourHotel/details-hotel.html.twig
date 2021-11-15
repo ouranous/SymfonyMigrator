@@ -1,6 +1,1886 @@
 {% extends 'FrontCommun/base.html.twig' %}
 {% block title %}Détails Hôtel{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+{% endblock %}
 
 {% block body %}
 
+    {{ dump(HotelDetail) }}
+    <div class="detail-top">
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-12 col-xs-12">
+                    <div class="header-detail table-list">
+                        <div class="header-left">
+                            <ol class="breadcrumb">
+                                <li><a href="#"><i class="fa fa-home"></i></a></li>
+                                <li><a href="#">Liste Hôtels</a></li>
+                                <li class="active">{{ HotelDetail.HotelDetail.Name }}</li>
+                            </ol>
+                            <div>
+                            </div>
+                            <h1>{{ HotelDetail.HotelDetail.Name }}
+                                <span class="label-wrap hidden-sm hidden-xs">
+                                    <span class="label label-primary">For Sale</span>
+                                <span class="label label-danger">Sold</span>
+                                </span>
+                            </h1>
+                            <address class="property-address">
+                                <i class="fa fa-map-marker fa-1" aria-hidden="true"style="margin-right: 5px;margin-left: 1px;"></i>{{ HotelDetail.HotelDetail.City.Name }}
+                            </address>
+                        </div>
+                        <div class="header-right price">
+                            <p class="price-start">A partir de</p>
+                            <span class="item-price">1 480,<span style=" font-size: 16px; ">000</span><sup style=" font-size: 60%; ">DT</sup></span>
+                            <p class="rant old-price">1 580,000</p>
+                            <p class="rant">En logement petit déjeuné</p>
+                        </div>
+                    </div>
+                    <div class="detail-media">
+                        <div id="property-grid-module-1" class="property-grid-module grid">
+                            <div class="row no-margin" style="box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);">
+                                <div class="col-md-4">
+                                    <div class="figure-grid item-thumb" style="background-image: url({{ HotelDetail.HotelDetail.Album[0].Url }});">
+                                        <a href="#" class="hover-effect"></a>
+                                        <div class="media-tabs">
+                                            <ul class="media-tabs-list">
+                                                <li class="popup-trigger" data-placement="bottom" data-toggle="tooltip" data-original-title="Voir toutes les photos">
+                                                    <a href="#gallery" data-toggle="tab">
+                                                        <i class="fa fa-camera"></i>
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="figure-grid item-thumb" style="background-image: url({{ HotelDetail.HotelDetail.Album[1].Url }});">
+                                        <a href="#" class="hover-effect"></a>
+                                    </div>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="figure-grid item-thumb heightFirstImg" style="background-image: url({{ HotelDetail.HotelDetail.Album[0].Url }});">
+                                        <a href="#" class="hover-effect"></a>
+                                        <div id="mo_summary_client" class="mo-hotel-summary-client clearfix ">
+                                            <p class="best-option">Le meilleur prix disponible</p>
+                                            <div class="room-boardtype text-right">
+                                                <p class="room">Chambre - Vue sur Jardin + Chambre - Vue sur Jardin - <span class="boardtype">Petit-déjeuner</span></p>
+                                            </div>
+                                            <p class="your-compo">
+                                                <span id="summary_client_adults_number">5</span>
+                                                <span id="summary_client_adults">Adultes</span> du
+                                                <span id="summary_client_check_in">26/10/21</span> au
+                                                <span id="summary_client_check_out">28/10/21</span>
+                                            </p>
+                                            <p class="calc">
+                                                <strong><span><span class="EUR">42 <small>DT</small> </span></span></strong>
+                                                <span class="nights">nuit</span>
+                                            </p>
+                                            <div class="price-box mt-2">
+                                                <div class="inner d-flex justify-content-end align-items-center">
+
+                                                    <p class="prices">215
+                                                        <small>DT</small>
+                                                    </p>
+                                                </div>
+                                                <p class="final">Prix final</p>
+                                                <p class="detail">
+                                                    <a href="#tarifs" class="target">Voir détails du prix <i
+                                                                class="fa fa-chevron-down"></i></a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <section id="section-body">
+
+        <!--start detail content-->
+        <section class="section-detail-content">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 container-contentbar">
+
+                        <div class="detail-bar">
+                            <div class="detail-media detail-top-slideshow" id="galleries">
+                                <div class="tab-content">
+                                    <div id="gallery" class="tab-pane fade in active">
+                                        <span class="label-wrap visible-sm visible-xs">
+                                    <span class="label label-primary">For Sale</span>
+                                        <span class="label label-danger">Sold</span>
+                                        </span>
+                                        <div class="slideshow">
+                                            <div class="slideshow-main">
+                                                <div class="slide">
+                                                    {% for photo in HotelDetail.HotelDetail.Album %}
+                                                    <div>
+                                                        <img src="{{ photo.Url }}" width="1170" height="654" alt="Slide show">
+                                                    </div>
+                                                    {% endfor %}
+
+                                                </div>
+                                            </div>
+                                            <div class="slideshow-nav-main">
+                                                <div class="slideshow-nav">
+                                                    {% for photo in HotelDetail.HotelDetail.Album %}
+                                                    <div>
+                                                        <img src="{{ photo.Url }}" width="100" height="70" alt="Slide show thumb">
+                                                    </div>
+                                                    {% endfor %}
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="map" class="tab-pane fade"></div>
+                                    <div id="street-map" class="tab-pane fade"></div>
+
+                                </div>
+
+                                <div class="media-tabs">
+                                    <ul class="media-tabs-list">
+                                        <li class="popup-trigger" data-placement="bottom" data-toggle="tooltip" data-original-title="View Photos">
+                                            <a href="#gallery" data-toggle="tab">
+                                                <i class="fa fa-camera"></i>
+                                            </a>
+                                        </li>
+                                        <li data-placement="bottom" data-toggle="tooltip" data-original-title="Map View">
+                                            <a href="#map" data-toggle="tab">
+                                                <i class="fa fa-map"></i>
+                                            </a>
+                                        </li>
+                                        <li data-placement="bottom" data-toggle="tooltip" data-original-title="Street View">
+                                            <a href="#street-map" data-toggle="tab">
+                                                <i class="fa fa-street-view"></i>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                    <ul class="actions">
+                                        <li class="share-btn">
+                                            <div class="share_tooltip tooltip_left fade">
+                                                <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-facebook"></i></a>
+                                                <a href="#" onclick="if(!document.getElementById('td_social_networks_buttons')){window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;}"><i class="fa fa-twitter"></i></a>
+
+                                                <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-pinterest"></i></a>
+
+                                                <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-linkedin"></i></a>
+
+                                                <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-google-plus"></i></a>
+                                                <a href="#"><i class="fa fa-envelope"></i></a>
+                                            </div>
+                                            <span data-placement="right" data-toggle="tooltip" data-original-title="share"><i class="fa fa-share-alt"></i></span>
+                                        </li>
+                                        <li>
+                                            <span><i class="fa fa-heart-o"></i></span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div id="description" class="property-description detail-block">
+                                <div class="detail-title">
+                                    <h2 class="title-left">Description</h2>
+                                </div>
+
+                                <article>
+                                    <p>Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Vestibulum tortor quam, condimentum feugiat vitae, ultricies eget, tempor sit amet, ante. Donec eu libero sit amet quam egestas
+                                        semper. Aenean ultricies mi vitae est. Mauris placerat eleifend leo. Quisque sit amet est et sapien ullamcorper pharetra. </p>
+                                    <p>Vestibulum erat wisi, condimentum sed, commodo vitae, ornare sit amet, wisi. Aenean fermentum, elit eget tincidunt condimentum, eros ipsum rutrum orci, sagittis tempus lacus enim ac dui. Donec non enim in turpis pulvinar
+                                        facilisis. Vestibulum erat wisi, condimentum sed, commodo vitae, ornare sit amet, wisi. Aenean fermentum, elit eget tincidunt condimentum, eros ipsum rutrum orci, sagittis tempus lacus enim ac dui. Donec non enim
+                                        in turpis pulvinar facilisis. Vestibulum erat wisi, condimentum sed, commodo vitae, ornare sit amet, wisi. Aenean fermentum, elit eget tincidunt condimentum, eros ipsum rutrum orci, sagittis tempus lacus enim ac
+                                        dui. Donec non enim in turpis pulvinar facilisis.
+                                    </p>
+                                </article>
+
+
+                                <!----------------------------------------------------------------------->
+
+                                <div class="detail-title pc-mt-25" style="display: none;">
+                                    <h2 class="title-left"> Equipements</h2>
+                                </div>
+                                <div class="row" style="display: none;">
+                                    <div class="col-sm-4">
+                                        <h4>Hébergement</h4>
+                                        <div>
+                                            <span>
+                                                <img data-toggle="tooltip" data-placement="top" title=""
+                                                     src="images/amenagements/Equipements pour handicapés-s.png"
+                                                     data-original-title="Equipements pour handicapés">
+                                            </span>
+                                            <span>Terrasse</span>
+                                        </div>
+                                        <div>
+                                            <span>
+                                                <img data-toggle="tooltip" data-placement="top" title=""
+                                                     src="images/amenagements/Equipements pour handicapés-s.png"
+                                                     data-original-title="Equipements pour handicapés">
+                                            </span>
+                                            <span>Baby cote</span>
+                                        </div>
+                                        <div>
+                                            <span>
+                                                <img data-toggle="tooltip" data-placement="top" title=""
+                                                     src="images/amenagements/Equipements pour handicapés-s.png"
+                                                     data-original-title="Equipements pour handicapés">
+                                            </span>
+                                            <span>WIFI chambre</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <h4>Restauration</h4>
+                                        <span>
+                                            <img data-toggle="tooltip" data-placement="top" title=""
+                                                 src="images/amenagements/Equipements pour handicapés-s.png"
+                                                 data-original-title="Equipements pour handicapés">
+                                        </span>
+                                        <span>Lorem ipsum</span>
+
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <h4>Animation</h4>
+                                        <span>
+                                            <img data-toggle="tooltip" data-placement="top" title=""
+                                                 src="images/amenagements/Equipements pour handicapés-s.png"
+                                                 data-original-title="Equipements pour handicapés">
+                                        </span>
+                                        <span>Lorem ipsum</span>
+
+                                    </div>
+                                </div>
+
+                                <div class="detail-title pc-mt-25" style="display: none;">
+                                    <h2 class="title-left"> Chambres disponibles </h2>
+                                </div>
+                                <div class="row" style="display: none;">
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <div class="input-group">
+                                                <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+                                                <input class="form-control read-only" type="text" name="daterange" readonly="readonly">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <input class="form-control read-only" type="text" readonly="readonly" data-toggle="modal" data-target="#occupations" value="1 Chambre: 2 adultes et un enfant">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-primary" style=" width: 100%; "><i class="fa fa-search"></i>
+                                        </button>
+                                    </div>
+
+                                </div>
+                                <div class="liste-pensions" style="display: none;">
+                                    <ul class="nav nav-tabs nav-justified" style="padding-left: 0px;">
+                                        <li class="active">
+                                            <a data-toggle="tab" href="#home"><b>Logement petit déjeuné</b></a>
+                                        </li>
+                                        <li>
+                                            <a data-toggle="tab" href="#menu1"><b>Demi pension</b></a>
+                                        </li>
+                                        <li>
+                                            <a data-toggle="tab" href="#menu2"><b>Pension complète</b></a>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="tab-content room-select" style="display: none;">
+                                    <div id="home" class="tab-pane fade in active">
+                                        <div class="row">
+                                            <div class="col-sm-10">
+                                                <div class="form-group">
+                                                    <label for="property-type">
+                                                        Chambre 1 : <span class="fs-11">2 adultes et deux enfants</span>
+                                                        <span class="label label-danger"><span class="room-info">NRF</span></span>
+                                                        <span class="label label-success"><span class="room-info">Remboursable</span></span>
+                                                        <span class="label label-success"><span
+                                                                    class="room-info">Disponible</span></span>
+                                                        <span class="label label-warning"><span class="room-info">Sur Demande</span></span>
+                                                        <span class="label label-info"><i
+                                                                    class="fa fa-info room-info-badge"></i><a href="#"
+                                                                                                              class="room-info">Info</a></span>
+                                                    </label>
+                                                    <select class="selectpicker" id="property-type" data-live-search="false" title="Select">
+                                                        <optgroup label="Lot 1">
+                                                            <option data-content="  <span style='display: inline-block;min-width:80px;'>Chambre double </span>
+                                                                                  <span class='label label-success' style='margin-left: 15px;'>Remboursable</span>
+                                                                                  <span class='label label-warning' style='margin-left: 5px;'>Sur demande</span>
+                                                                                  <span style='margin-left: 5px;float: right;'>1 480,000</span>
+                                                                              "
+                                                            >
+                                                            </option>
+                                                            <option data-content="  <span style='display: inline-block;min-width:80px;'>Chambre double </span>
+                                                                                  <span class='label label-success' style='margin-left: 15px;'>Remboursable</span>
+                                                                                  <span class='label label-warning' style='margin-left: 5px;'>Sur demande</span>
+                                                                                  <span style='margin-left: 5px;float: right;'>1 480,000</span>
+                                                                              "
+                                                            >
+                                                        </optgroup>
+                                                        <optgroup label="Lot 2">
+                                                            <option>Type 3</option>
+                                                            <option>Type 4</option>
+                                                            <option>Type 5</option>
+                                                        </optgroup>
+                                                    </select>
+                                                </div>
+
+                                            </div>
+                                            <div class="col-md-2">
+                                                <div class="info-row price  pc-mt-25">
+                                                    <h3>1 480,
+                                                        <span style=" font-size: 12px; ">000</span>
+
+                                                    </h3>
+                                                    <p class="rant old-price">1 580,000</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-sm-10">
+                                                <div class="form-group">
+                                                    <label for="property-type">
+                                                        Chambre2: <span
+                                                                class="fs-11">2 adultes, un enfants et un bébé </span>
+                                                        <span class="label label-danger"><span class="room-info">NRF</span></span>
+                                                        <span class="label label-success"><span class="room-info">Remboursable</span></span>
+                                                        <span class="label label-success"><span
+                                                                    class="room-info">Disponible</span></span>
+                                                        <span class="label label-warning"><span class="room-info">Sur Demande</span></span>
+                                                        <span class="label label-info"><i
+                                                                    class="fa fa-info room-info-badge"></i><a href="#"
+                                                                                                              class="room-info">Info</a></span>
+                                                    </label>
+                                                    <select class="selectpicker" id="property-type" data-live-search="false" title="Select">
+                                                        <option>Type 1</option>
+                                                        <option>Type 2</option>
+                                                        <option>Type 3</option>
+                                                        <option>Type 4</option>
+                                                        <option>Type 5</option>
+                                                    </select>
+                                                    <div class="checkbox">
+                                                        <label>
+                                                            <input type="checkbox">
+                                                            Supplément vue piscine: +10,000
+                                                        </label>
+                                                    </div>
+                                                    <div class="checkbox">
+                                                        <label>
+                                                            <input type="checkbox">
+                                                            Supplément vue mer: +25,000
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <div class="info-row price  pc-mt-25">
+                                                    <h3>1 480,
+                                                        <span style=" font-size: 12px; ">000</span>
+                                                    </h3>
+                                                    <p class="rant old-price">1 580,000</p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+
+                                            <div class="col-md-12">
+                                                <hr class="list-hotels-separator">
+                                                <span class="label label-danger"><i
+                                                            class="fa fa-calendar room-info-badge"></i><span
+                                                            class="room-info"><a href="#"
+                                                                                 class="room-info">Stop sales au 05/08</a></span></span>
+                                                <span class="label label-warning"><i
+                                                            class="fa fa-calendar room-info-badge"></i><span
+                                                            class="room-info"><a href="#" class="room-info">Min Stay de 3 jours requis</a></span></span>
+                                                <a href="#" class="btn btn-primary btn-reservation-liste">Réserver : <span> 2 960,000 </span><sup
+                                                            style=" font-size: 75%; ">DT</sup><i
+                                                            class="fa fa-angle-right fa-right"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="menu1" class="tab-pane fade">
+                                        <h3>Menu 1</h3>
+                                        <p>Some content in menu 1.</p>
+                                    </div>
+                                    <div id="menu2" class="tab-pane fade">
+                                        <h3>Menu 2</h3>
+                                        <p>Some content in menu 2.</p>
+                                    </div>
+                                </div>
+
+
+                            </div>
+
+
+                            <!------------------------------------------------------------------------------------------------------------>
+
+                            <div class="property-description detail-block " id="Equipements">
+
+                                <div class="detail-title">
+                                    <h2 class="title-left"> Equipements</h2>
+                                </div>
+
+
+                                <div class="carousel_Equip container-fluid bg-gray">
+
+                                    <div class="row">
+
+
+                                        <h5>Installations les plus populaires</h5>
+
+
+                                        <div class="col-sm-12">
+                                            <div class="owl-carousel Equip_carousel owl-theme">
+
+
+                                                <!--1 -->
+                                                <div class="item">
+                                                    <div class="col-sm-12">
+                                                        <div class="main_services text-center">
+                                                            <a href="#">
+                                                                <div class="round_icon_img">
+                                                                    <i title="Securité" data-placement="top" data-toggle="tooltip" data-original-title="description">
+                                                                        <img src="./images/icon-Equipements/security.svg"></i>
+                                                                </div>
+                                                                <p class="mt-3">Securité </p>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- 2-->
+                                                <div class="item">
+                                                    <div class="col-sm-12 ">
+                                                        <div class="main_services text-center">
+                                                            <a href="#">
+                                                                <div class="round_icon_img">
+                                                                    <i title="Piscine Intérieure" data-placement="top" data-toggle="tooltip" data-original-title="description">
+                                                                        <img src="./images/icon-Equipements/piscine.svg"></i>
+                                                                </div>
+                                                                <p class="mt-3">Piscine</p>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- 3 -->
+                                                <div class="item">
+                                                    <div class="col-sm-12 ">
+                                                        <div class="main_services text-center">
+                                                            <a href="#">
+                                                                <div class="round_icon_img">
+                                                                    <i title="Services 24 H" data-placement="top" data-toggle="tooltip" data-original-title="description">
+                                                                        <img src="./images/icon-Equipements/service-etage.svg"></i>
+                                                                </div>
+                                                                <p class="mt-3">Services</p>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- 4 -->
+                                                <div class="item">
+                                                    <div class="col-sm-12 ">
+                                                        <div class="main_services text-center">
+                                                            <a href="#">
+                                                                <div class="round_icon_img">
+                                                                    <i title="Service de voiturier" data-placement="top" data-toggle="tooltip" data-original-title="description">
+                                                                        <img src="./images/icon-Equipements/parking.svg"></i>
+                                                                </div>
+                                                                <p class="mt-3">Parking</p>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- 05 -->
+                                                <div class="item">
+                                                    <div class="col-sm-12 ">
+                                                        <div class="main_services text-center">
+                                                            <a href="#">
+                                                                <div class="round_icon_img">
+                                                                    <i title="Wi-Fi dans les chambres" data-placement="top" data-toggle="tooltip" data-original-title="Wi-Fi dans les chambres">
+                                                                        <img src="./images/icon-Equipements/wifi.svg"></i>
+                                                                </div>
+                                                                <p class="mt-3">Wi-Fi</p>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- 06 -->
+                                                <div class="item">
+                                                    <div class="col-sm-12">
+                                                        <div class="main_services text-center">
+                                                            <a href="#">
+                                                                <div class="round_icon_img">
+                                                                    <i title="Nourriture & Boissons" data-placement="top" data-toggle="tooltip" data-original-title="description">
+                                                                        <img src="./images/icon-Equipements/restaurant.svg"
+                                                                             alt="icon-svg" class="icon-svg"></i>
+                                                                </div>
+                                                                <p class="mt-3">Restaurants</p>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+
+
+                                    </div>
+                                </div>
+
+
+
+                                <div class="Facilité-description py-4">
+
+                                    <div class="row">
+                                        <div class="col-sm-12">
+                                            <div class="col-sm-4">
+                                                <div class="widget">
+                                                    <h3>Général</h3>
+                                                    <ul>
+                                                        <li> WI-FI</li>
+                                                        <li>Parking</li>
+                                                        <li>Fitness/ Gym</li>
+
+
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="widget">
+                                                    <h3><img src="images/icon-Equipements/sport.svg" class="icon-i"> | Sports et Fitness</h3>
+                                                    <ul>
+                                                        <li> Safaris dans le désert</li>
+                                                        <li>Centre de fitness</li>
+                                                        <li>Plongée sous-marine</li>
+
+                                                    </ul>
+
+
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="widget">
+
+                                                    <h3><img src="images/icon-Equipements/service.svg" class="icon-i"> | Services
+                                                    </h3>
+
+
+                                                    <ul>
+                                                        <li>Service de voiturier</li>
+                                                        <li>Service en chambre</li>
+                                                        <li>Femme de ménage</a>
+                                                        </li>
+                                                    </ul>
+
+
+                                                </div>
+                                            </div>
+
+                                            <div class="col-sm-4">
+                                                <div class="widget">
+
+                                                    <h3><img src="images/icon-Equipements/lamp.svg" class="icon-i"> | Vue de Chambre
+                                                    </h3>
+
+
+                                                    <ul>
+                                                        <li> Vue sur la mer</li>
+
+                                                    </ul>
+
+
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="widget">
+
+                                                    <h3><img src="images/icon-Equipements/bain.svg" class="icon-i"> | Salle de bains</h3>
+
+
+                                                    <ul>
+                                                        <li> Articles de toilette gratuits</li>
+
+                                                    </ul>
+
+
+                                                </div>
+                                            </div>
+
+                                            <div class="col-sm-4">
+                                                <div class="widget">
+
+                                                    <h3><img src="images/icon-Equipements/cuisine.svg" class="icon-i"> | Cuisine
+                                                    </h3>
+
+
+                                                    <ul>
+                                                        <li> Bouilloire</li>
+
+                                                    </ul>
+
+
+                                                </div>
+                                            </div>
+
+                                            <div class="col-sm-4">
+                                                <div class="widget">
+
+                                                    <h3><img src="images/icon-Equipements/restaurant.svg" class="icon-i"> | Restauration
+                                                    </h3>
+
+
+                                                    <ul>
+                                                        <li> Petit déjeuner continental</li>
+                                                        <li> Café</li>
+                                                        <li> Snack-bar</li>
+                                                        <li>Coin repas en plein air</li>
+
+                                                    </ul>
+
+
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="widget">
+
+                                                    <h3><img src="images/icon-Equipements/bed.svg" class="icon-i"> | Équipements
+                                                    </h3>
+
+
+                                                    <ul>
+                                                        <li> Climatisation</li>
+                                                        <li> Chauffage</li>
+                                                        <li> Terrasse</li>
+                                                        <li>Lits pliants</li>
+
+                                                    </ul>
+
+
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="widget">
+
+                                                    <h3><img src="images/icon-Equipements/amusement.svg" class="icon-i"> | Spa et loisir</h3>
+
+
+                                                    <ul>
+                                                        <li> Piscine à débordement</li>
+                                                        <li> Massage</li>
+                                                        <li> SJacuzzi</li>
+                                                        <li>Jardin</li>
+
+                                                    </ul>
+
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+                            </div>
+
+
+                            <!------------------------------------------------------------------------------------------------------------>
+                            <div class="property-description detail-block" id="tarifs">
+
+
+                                <div class="detail-title">
+                                    <h2 class="title-left"> Chambres & Tarifs </h2>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <div class="input-group">
+                                                <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+                                                <input class="form-control read-only" type="text" name="daterange" readonly="readonly">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <input class="form-control read-only" type="text" readonly="readonly" data-toggle="modal" data-target="#occupations" value="1 Chambre: 2 adultes et un enfant">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-primary" style=" width: 100%; "><i class="fa fa-search"></i>
+                                        </button>
+                                    </div>
+
+                                </div>
+                                <div class="liste-pensions">
+                                    <ul class="nav nav-tabs nav-justified" style="padding-left: 0px;">
+                                        <li class="active">
+                                            <a data-toggle="tab" href="#home"><b>Logement petit déjeuné</b></a>
+                                        </li>
+                                        <li>
+                                            <a data-toggle="tab" href="#menu1"><b>Demi pension</b></a>
+                                        </li>
+                                        <li>
+                                            <a data-toggle="tab" href="#menu2"><b>Pension complète</b></a>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="tab-content room-select">
+                                    <div id="home" class="tab-pane fade in active">
+                                        <div class="row">
+                                            <div class="col-sm-10">
+                                                <div class="form-group">
+                                                    <label for="property-type">
+                                                        Chambre 1 : <span class="fs-11">2 adultes et deux enfants</span>
+                                                        <span class="label label-danger"><span class="room-info">NRF</span></span>
+                                                        <span class="label label-success"><span class="room-info">Remboursable</span></span>
+                                                        <span class="label label-success"><span
+                                                                    class="room-info">Disponible</span></span>
+                                                        <span class="label label-warning"><span class="room-info">Sur Demande</span></span>
+                                                        <span class="label label-info"><i
+                                                                    class="fa fa-info room-info-badge"></i><a href="#"
+                                                                                                              class="room-info">Info</a></span>
+                                                    </label>
+                                                    <select class="selectpicker" id="property-type" data-live-search="false" title="Select">
+                                                        <optgroup label="Lot 1">
+                                                            <option data-content="  <span style='display: inline-block;min-width:80px;'>Chambre double </span>
+                                                                                  <span class='label label-success' style='margin-left: 15px;'>Remboursable</span>
+                                                                                  <span class='label label-warning' style='margin-left: 5px;'>Sur demande</span>
+                                                                                  <span style='margin-left: 5px;float: right;'>1 480,000</span>
+                                                                              "
+                                                            >
+                                                            </option>
+                                                            <option data-content="  <span style='display: inline-block;min-width:80px;'>Chambre double </span>
+                                                                                  <span class='label label-success' style='margin-left: 15px;'>Remboursable</span>
+                                                                                  <span class='label label-warning' style='margin-left: 5px;'>Sur demande</span>
+                                                                                  <span style='margin-left: 5px;float: right;'>1 480,000</span>
+                                                                              "
+                                                            >
+                                                        </optgroup>
+                                                        <optgroup label="Lot 2">
+                                                            <option>Type 3</option>
+                                                            <option>Type 4</option>
+                                                            <option>Type 5</option>
+                                                        </optgroup>
+                                                    </select>
+                                                </div>
+
+                                            </div>
+                                            <div class="col-md-2">
+                                                <div class="info-row price  pc-mt-25">
+                                                    <h3>1 480,
+                                                        <span style=" font-size: 12px; ">000</span>
+
+                                                    </h3>
+                                                    <p class="rant old-price">1 580,000</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-sm-10">
+                                                <div class="form-group">
+                                                    <label for="property-type">
+                                                        Chambre2: <span
+                                                                class="fs-11">2 adultes, un enfants et un bébé </span>
+                                                        <span class="label label-danger"><span class="room-info">NRF</span></span>
+                                                        <span class="label label-success"><span class="room-info">Remboursable</span></span>
+                                                        <span class="label label-success"><span
+                                                                    class="room-info">Disponible</span></span>
+                                                        <span class="label label-warning"><span class="room-info">Sur Demande</span></span>
+                                                        <span class="label label-info"><i
+                                                                    class="fa fa-info room-info-badge"></i><a href="#"
+                                                                                                              class="room-info">Info</a></span>
+                                                    </label>
+                                                    <select class="selectpicker" id="property-type" data-live-search="false" title="Select">
+                                                        <option>Type 1</option>
+                                                        <option>Type 2</option>
+                                                        <option>Type 3</option>
+                                                        <option>Type 4</option>
+                                                        <option>Type 5</option>
+                                                    </select>
+                                                    <div class="checkbox">
+                                                        <label>
+                                                            <input type="checkbox">
+                                                            Supplément vue piscine: +10,000
+                                                        </label>
+                                                    </div>
+                                                    <div class="checkbox">
+                                                        <label>
+                                                            <input type="checkbox">
+                                                            Supplément vue mer: +25,000
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <div class="info-row price  pc-mt-25">
+                                                    <h3>1 480,
+                                                        <span style=" font-size: 12px; ">000</span>
+                                                    </h3>
+                                                    <p class="rant old-price">1 580,000</p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+
+                                            <div class="col-md-12">
+                                                <hr class="list-hotels-separator">
+                                                <span class="label label-danger"><i
+                                                            class="fa fa-calendar room-info-badge"></i><span
+                                                            class="room-info"><a href="#"
+                                                                                 class="room-info">Stop sales au 05/08</a></span></span>
+                                                <span class="label label-warning"><i
+                                                            class="fa fa-calendar room-info-badge"></i><span
+                                                            class="room-info"><a href="#" class="room-info">Min Stay de 3 jours requis</a></span></span>
+                                                <a href="#" class="btn btn-primary btn-reservation-liste">Réserver : <span> 2 960,000 </span><sup
+                                                            style=" font-size: 75%; ">DT</sup><i
+                                                            class="fa fa-angle-right fa-right"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="menu1" class="tab-pane fade">
+                                        <h3>Menu 1</h3>
+                                        <p>Some content in menu 1.</p>
+                                    </div>
+                                    <div id="menu2" class="tab-pane fade">
+                                        <h3>Menu 2</h3>
+                                        <p>Some content in menu 2.</p>
+                                    </div>
+                                </div>
+
+
+                            </div>
+                            <!---------------------------------------------------------------Chambres & tarifs ------------------------------------------------>
+                            <div class="property-description detail-block" id="tarifs2">
+
+
+                                <div class="detail-title">
+                                    <h2 class="title-left"> Chambres & Tarifs </h2>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <div class="input-group">
+                                                <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+                                                <input class="form-control read-only" type="text" name="daterange" readonly="readonly">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <input class="form-control read-only" type="text" readonly="readonly" data-toggle="modal" data-target="#occupations" value="1 Chambre: 2 adultes et un enfant">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-primary" style=" width: 100%; "><i class="fa fa-search"></i>
+                                        </button>
+                                    </div>
+
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <table class="table table-general">
+                                            <thead class="tableFloatingHeader">
+                                            <tr>
+                                                <th class="th-room">Type de chambre</th>
+                                                <th class="th-regime">Régime</th>
+                                                <th class="th-price">
+                                                    Détails des prix
+                                                </th>
+                                            </tr>
+                                            </thead>
+
+
+                                            <tbody>
+                                            <tr class="empty">
+                                                <td colspan="4"></td>
+                                            </tr>
+                                            <!---->
+                                            <tr class="tr-options ">
+                                                <td rowspan="3" class="name-room">
+                                                    <p>Chambre - Vue sur Jardin + Chambre - Vue sur Jardin</p>
+
+                                                </td>
+                                                <td colspan="3" class="options">
+                                                    <table>
+                                                        <tbody>
+                                                        <tr class="">
+                                                            <td class="td-boardtype">
+                                                                <!---->
+                                                                <p class="boardtype">
+                                                                    Petit-déjeuner
+
+                                                                    <span class="conditions"><i data-toggle="tooltip"
+                                                                                                data-placement="right" title=""
+                                                                                                class="fa fa-exclamation-circle"
+                                                                                                data-original-title="Ce tarif
+                                                                                        réduit ne permet pas de changements
+                                                                                         ou de modifications. Si vous souhaitez e
+                                                                                         ffectuer une modification, vous devrez
+                                                                                          annuler la réservation et en faire une
+                                                                                          nouvelle."></i></span>
+                                                                </p>
+                                                                <!---->
+                                                                <p class="mo-com-upside-promos cancellation">
+                                                                    Annulation flexible
+                                                                    <i data-toggle="tooltip" data-placement="top" data-html="true" title="" class="fa fa-info-circle" data-original-title="<strong>Annulation</strong> <span>jusqu&amp;#39;au 22/10/2021</span>"></i>
+                                                                </p>
+                                                                <!---->
+                                                                <!---->
+                                                                <!---->
+                                                                <!---->
+                                                                <!---->
+                                                            </td>
+                                                            <td class="td-promos">
+                                                                <div class="wrap-mo-com-upside-promos hotel">
+                                                                    <div>
+                                                                        <!---->
+                                                                        <!---->
+                                                                        <!---->
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td class="td-price">
+                                                                <div class="media">
+                                                                    <div class="media-left">
+                                                                        <p class="box-price">
+                                                                            <!---->
+                                                                            <!---->
+                                                                            <span class="d-flex justify-content-end"><span
+                                                                                        class="ico-price-up"><!----></span> </span>
+                                                                            <!---->
+                                                                            <span class="price">83 <small>DT</small></span>
+                                                                            <!---->
+                                                                            <!---->
+                                                                        </p>
+                                                                    </div>
+                                                                    <div class="media-body"></div>
+                                                                    <div class="media-right">
+                                                                        <!---->
+                                                                        <p rel="popover" data-trigger="hover" data-placement="left" data-popover-content="#mo-hotel-popover-details" class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
+                                                                            Réserver
+                                                                        </p>
+                                                                        <!---->
+                                                                        <div class="mo-hotel-popover-details hide"><span>Détails</span>
+                                                                            <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
+                                                                            </p>
+                                                                            <p><strong>Date de départ de
+                                                                                    l&amp;#39;hôtel:</strong> 28/10/2021</p>
+                                                                            <p><strong>Forfait:</strong> Petit-déjeuner</p>
+                                                                            <!---->
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <!---->
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                            <!---->
+                                            <tr class="tr-options ">
+                                                <!---->
+                                                <td colspan="3" class="options">
+                                                    <table>
+                                                        <tbody>
+                                                        <tr class="">
+                                                            <td class="td-boardtype">
+                                                                <!---->
+                                                                <p class="boardtype">
+                                                                    Demi pension<span class="conditions"><i
+                                                                                data-toggle="tooltip" data-placement="right"
+                                                                                title="" class="fa fa-exclamation-circle"
+                                                                                data-original-title="Ce tarif réduit ne permet pas de changements ou de modifications. Si vous souhaitez effectuer une modification, vous devrez annuler la réservation et en faire une nouvelle."></i></span>
+                                                                </p>
+                                                                <!---->
+                                                                <p class="mo-com-upside-promos cancellation">
+                                                                    Annulation flexible
+                                                                    <i data-toggle="tooltip" data-placement="top" data-html="true" title="" class="fa fa-info-circle" data-original-title="<strong>Annulation</strong> <span>jusqu&amp;#39;au 22/10/2021</span>"></i>
+                                                                </p>
+                                                                <!---->
+                                                                <!---->
+                                                                <!---->
+                                                                <!---->
+                                                                <!---->
+                                                            </td>
+                                                            <td class="td-promos">
+                                                                <div class="wrap-mo-com-upside-promos hotel">
+                                                                    <div>
+                                                                        <!---->
+                                                                        <!---->
+                                                                        <!---->
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td class="td-price">
+                                                                <div class="media">
+                                                                    <div class="media-left">
+                                                                        <p class="box-price">
+                                                                            <!---->
+                                                                            <!---->
+                                                                            <span class="d-flex justify-content-end"><span
+                                                                                        class="ico-price-up"><!----></span>
+
+                                                                                    </span>
+                                                                            <!---->
+                                                                            <span class="price">108 <small>DT</small></span>
+                                                                        </p>
+                                                                    </div>
+                                                                    <div class="media-body"></div>
+                                                                    <div class="media-right">
+                                                                        <!---->
+                                                                        <p rel="popover" data-trigger="hover" data-placement="left" data-popover-content="#mo-hotel-popover-details" class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
+                                                                            Réserver
+                                                                        </p>
+                                                                        <!---->
+                                                                        <div class="mo-hotel-popover-details hide"><span>Détails</span>
+                                                                            <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
+                                                                            </p>
+                                                                            <p><strong>Date de départ de
+                                                                                    l&amp;#39;hôtel:</strong> 28/10/2021</p>
+                                                                            <p><strong>Forfait:</strong> Demi pension</p>
+                                                                            <!---->
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+
+                                                        </tr>
+                                                        <tr>
+                                                            <!---->
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                            <!---->
+                                            <tr class="tr-options ">
+                                                <!---->
+                                                <td colspan="3" class="options">
+                                                    <table>
+                                                        <tbody>
+                                                        <tr class="">
+                                                            <td class="td-boardtype">
+                                                                <!---->
+                                                                <!---->
+                                                                <p id="rooms_sidebar_all_inclusive_offer" class="mo-hotel-all-inclusive"><i class="fa fa-glass"></i>
+                                                                    <span id="mo_hotel_rooms_board_ai_new" class="tit-all-inclusive">Tout inclus</span>
+                                                                    <span class="conditions"><i data-toggle="tooltip"
+                                                                                                data-placement="right"
+                                                                                                title=""
+                                                                                                class="fa fa-exclamation-circle red-tooltip"
+                                                                                                data-original-title="Ce tarif réduit ne permet pas de changements ou de modifications.
+                                                                                             Si vous souhaitez effectuer une modification, vous devrez annuler la réservation et en faire une  nouvelle."></i></span>
+                                                                </p>
+                                                                <p class="mo-com-upside-promos cancellation">
+                                                                    Annulation flexible
+                                                                    <i data-toggle="tooltip" data-placement="top" data-html="true" title="" class="fa fa-info-circle" data-original-title="<strong>Annulation</strong> <span>jusqu&amp;#39;au 22/10/2021</span>"></i>
+                                                                </p>
+
+                                                            </td>
+                                                            <td class="td-promos">
+                                                                <div class="wrap-mo-com-upside-promos hotel">
+                                                                    <div>
+
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td class="td-price">
+                                                                <div class="media">
+                                                                    <div class="media-left">
+                                                                        <p class="box-price">
+                                                                            <!---->
+                                                                            <!---->
+                                                                            <span class="d-flex justify-content-end">
+                                                                    <span class="ico-price-up"><!----></span>
+
+                                                                                    </span>
+                                                                            <!----><span class="price">128 <small>DT</small></span>
+
+                                                                        </p>
+                                                                    </div>
+                                                                    <div class="media-body"></div>
+                                                                    <div class="media-right">
+                                                                        <!---->
+                                                                        <p rel="popover" data-trigger="hover" data-placement="left" class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
+                                                                            Réserver
+                                                                        </p>
+                                                                        <!---->
+                                                                        <div class="mo-hotel-popover-details hide"><span>Détails</span>
+                                                                            <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
+                                                                            </p>
+                                                                            <p><strong>Date de départ de
+                                                                                    l&amp;#39;hôtel:</strong> 28/10/2021</p>
+                                                                            <p><strong>Forfait:</strong> Tout Inclus</p>
+                                                                            <!---->
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                            </tbody>
+                                            <tbody>
+                                            <tr class="empty">
+                                                <td colspan="4"></td>
+                                            </tr>
+
+                                            <tr class="tr-options ">
+                                                <td rowspan="5" class="name-room">
+                                                    <p>
+                                                        Chambre + Chambre
+                                                    </p>
+
+                                                </td>
+                                                <td colspan="3" class="options">
+                                                    <table>
+                                                        <tbody>
+                                                        <tr class="">
+                                                            <td class="td-boardtype">
+                                                                <!---->
+                                                                <p class="boardtype">
+                                                                    Petit-déjeuner
+
+                                                                    <span class="conditions"><i data-toggle="tooltip"
+                                                                                                data-placement="right" title=""
+                                                                                                class="fa fa-exclamation-circle"
+                                                                                                data-original-title="Ce tarif réduit ne permet pas de changements ou de modifications. Si vous souhaitez effectuer une modification, vous devrez annuler la réservation et en faire une nouvelle."></i></span>
+                                                                </p>
+                                                                <!---->
+                                                                <p class="mo-com-upside-promos cancellation">
+                                                                    Annulation flexible
+                                                                    <i data-toggle="tooltip" data-placement="top" data-html="true" title="" class="fa fa-info-circle" data-original-title="<strong>Annulation</strong> <span>jusqu&amp;#39;au 22/10/2021</span>"></i>
+                                                                </p>
+
+                                                            </td>
+                                                            <td class="td-promos">
+                                                                <div class="wrap-mo-com-upside-promos hotel">
+                                                                    <div>
+
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td class="td-price">
+                                                                <div class="media">
+                                                                    <div class="media-left">
+
+                                                                        <p class="box-price">
+                                                                            <!---->
+                                                                            <!----><span class="d-flex justify-content-end"><span
+                                                                                        class="ico-price-up"><!----></span>
+
+                                                                                    </span>
+                                                                            <!----><span class="price">83 <small>DT</small></span>
+
+                                                                        </p>
+                                                                    </div>
+                                                                    <div class="media-body"></div>
+                                                                    <div class="media-right">
+                                                                        <!---->
+                                                                        <p rel="popover" data-trigger="hover" class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
+                                                                            Réserver
+                                                                        </p>
+                                                                        <!---->
+                                                                        <div class="mo-hotel-popover-details hide"><span>Détails</span>
+                                                                            <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
+                                                                            </p>
+                                                                            <p><strong>Date de départ de
+                                                                                    l&amp;#39;hôtel:</strong> 28/10/2021</p>
+                                                                            <p><strong>Forfait:</strong> Petit-déjeuner</p>
+                                                                            <!---->
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                            <tr class="tr-options ">
+                                                <td colspan="3" class="options">
+                                                    <table>
+                                                        <tbody>
+                                                        <tr class="">
+                                                            <td class="td-boardtype">
+                                                                <p class="boardtype">
+                                                                    Demi pension
+
+                                                                    <span class="conditions"><i data-toggle="tooltip"
+                                                                                                data-placement="right" title=""
+                                                                                                class="fa fa-exclamation-circle"
+                                                                                                data-original-title="Ce tarif réduit ne permet pas de changements ou de modifications. Si vous souhaitez effectuer une modification, vous devrez annuler la réservation et en faire une nouvelle."></i></span>
+                                                                </p>
+                                                                <p class="mo-com-upside-promos cancellation">
+                                                                    Annulation flexible
+                                                                    <i data-toggle="tooltip" data-placement="top" data-html="true" title="" class="fa fa-info-circle" data-original-title="<strong>Annulation</strong> <span>jusqu&amp;#39;au 22/10/2021</span>"></i>
+                                                                </p>
+
+                                                            </td>
+                                                            <td class="td-promos">
+                                                                <div class="wrap-mo-com-upside-promos hotel">
+                                                                    <div>
+
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td class="td-price">
+                                                                <div class="media">
+                                                                    <div class="media-left">
+                                                                        <p class="box-price"> <span class="d-flex justify-content-end"><span
+                                                                                        class="ico-price-up"></span>
+
+                                                                                    </span>
+                                                                            <span class="price">108 <small>DT</small></span>
+
+                                                                        </p>
+                                                                    </div>
+                                                                    <div class="media-body"></div>
+                                                                    <div class="media-right">
+                                                                        <!---->
+                                                                        <p rel="popover" data-trigger="hover" data-placement="left" data-popover-content="#mo-hotel-popover-details" class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
+                                                                            Réserver
+                                                                        </p>
+                                                                        <div id="mo-hotel-popover-details" class="mo-hotel-popover-details hide"><span>Détails</span>
+                                                                            <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
+                                                                            </p>
+                                                                            <p><strong>Date de départ de
+                                                                                    l&amp;#39;hôtel:</strong> 28/10/2021</p>
+                                                                            <p><strong>Forfait:</strong> Demi pension</p>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                            <tr class="tr-options ">
+                                                <td colspan="3" class="options">
+                                                    <table>
+                                                        <tbody>
+                                                        <tr class="">
+                                                            <td class="td-boardtype">
+                                                                <p class="boardtype">
+                                                                    Pension Complète
+
+                                                                </p>
+                                                                <p class="mo-com-upside-promos cancellation">
+                                                                    Annulation flexible
+                                                                    <i data-toggle="tooltip" data-placement="top" data-html="true" title="" class="fa fa-info-circle" data-original-title="<strong>Annulation</strong> <span>jusqu&amp;#39;au 23/10/2021</span>"></i>
+                                                                </p>
+
+                                                            </td>
+                                                            <td class="td-promos">
+                                                                <div class="wrap-mo-com-upside-promos hotel">
+                                                                    <div>
+
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td class="td-price">
+                                                                <div class="media">
+                                                                    <div class="media-left">
+
+                                                                        <p class="box-price">
+                                                                            <!---->
+                                                                            <!----><span class="d-flex justify-content-end"><span
+                                                                                        class="ico-price-up"><!----></span>
+                                                                                    </span>
+                                                                            <!----><span class="price">205 <small>DT</small></span>
+
+                                                                        </p>
+                                                                    </div>
+                                                                    <div class="media-body"></div>
+                                                                    <div class="media-right">
+                                                                        <!---->
+                                                                        <p rel="popover" data-trigger="hover" data-placement="left" data-popover-content="#mo-hotel-popover-details" class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
+                                                                            Réserver
+                                                                        </p>
+                                                                        <!---->
+                                                                        <div class="mo-hotel-popover-details hide"><span>Détails</span>
+                                                                            <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
+                                                                            </p>
+                                                                            <p><strong>Date de départ de
+                                                                                    l&amp;#39;hôtel:</strong> 28/10/2021</p>
+                                                                            <p><strong>Forfait:</strong> Pension Complète
+                                                                            </p>
+                                                                            <!---->
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <!---->
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                            <!---->
+                                            <tr class="tr-options ">
+                                                <!---->
+                                                <td colspan="3" class="options">
+                                                    <table>
+                                                        <tbody>
+                                                        <tr class="">
+                                                            <td class="td-boardtype">
+                                                                <!---->
+                                                                <p class="boardtype">
+                                                                    Pension Complète avec boissons
+                                                                </p>
+                                                                <!---->
+                                                                <p class="mo-com-upside-promos cancellation">
+                                                                    Annulation flexible
+                                                                    <i data-toggle="tooltip" data-placement="top" data-html="true" title="" class="fa fa-info-circle" data-original-title="<strong>Annulation</strong> <span>jusqu&amp;#39;au 23/10/2021</span>"></i>
+                                                                </p>
+
+                                                            </td>
+                                                            <td class="td-promos">
+                                                                <div class="wrap-mo-com-upside-promos hotel">
+                                                                    <div>
+
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td class="td-price">
+                                                                <div class="media">
+                                                                    <div class="media-left">
+
+                                                                        <p class="box-price">
+
+                                                                            <span class="d-flex justify-content-end"><span
+                                                                                        class="ico-price-up"><!----></span>
+
+                                                                                    </span>
+                                                                            <span class="price">228 <small>DT</small></span>
+                                                                        </p>
+                                                                    </div>
+                                                                    <div class="media-body"></div>
+                                                                    <div class="media-right">
+                                                                        <p rel="popover" data-trigger="hover" data-placement="left" class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
+                                                                            Réserver
+                                                                        </p>
+                                                                        <div class="mo-hotel-popover-details hide"><span>Détails</span>
+                                                                            <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
+                                                                            </p>
+                                                                            <p><strong>Date de départ de
+                                                                                    l&amp;#39;hôtel:</strong> 28/10/2021</p>
+                                                                            <p><strong>Forfait:</strong> Pension Complète avec boissons</p>
+
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                            <tr class="tr-options ">
+                                                <td colspan="3" class="options">
+                                                    <table>
+                                                        <tbody>
+                                                        <tr class="">
+                                                            <td class="td-boardtype">
+
+                                                                <p class="mo-hotel-all-inclusive"><i class="fa fa-glass"></i>
+                                                                    <span class="tit-all-inclusive">Tout inclus</span>
+                                                                    <span class="conditions"><i data-toggle="tooltip" data-placement="right" title="" class="fa fa-exclamation-circle" data-original-title="Ce tarif réduit ne permet pas de changements ou de modifications. Si vous souhaitez effectuer une modification, vous devrez annuler la réservation et en faire une nouvelle."></i></span>
+                                                                </p>
+                                                                <p class="mo-com-upside-promos cancellation">
+                                                                    Annulation flexible
+                                                                    <i data-toggle="tooltip" data-placement="top" data-html="true" title="" class="fa fa-info-circle" data-original-title="<strong>Annulation</strong> <span>jusqu&amp;#39;au 22/10/2021</span>"></i>
+                                                                </p>
+
+                                                            </td>
+                                                            <td class="td-promos">
+                                                                <div class="wrap-mo-com-upside-promos hotel">
+                                                                    <div>
+
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td class="td-price">
+                                                                <div class="media">
+                                                                    <div class="media-left">
+
+                                                                        <p class="box-price">
+                                                                            <span class="d-flex justify-content-end"><span
+                                                                                        class="ico-price-up"><!----></span>
+
+                                                                                    </span><span class="price">128 <small>DT</small></span>
+
+                                                                        </p>
+                                                                    </div>
+                                                                    <div class="media-body"></div>
+                                                                    <div class="media-right">
+                                                                        <!---->
+                                                                        <p rel="popover" data-trigger="hover" data-placement="left" data-popover-content="#mo-hotel-popover-details" class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
+                                                                            Réserver
+                                                                        </p>
+                                                                        <!---->
+                                                                        <div class="mo-hotel-popover-details hide"><span>Détails</span>
+                                                                            <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
+                                                                            </p>
+                                                                            <p><strong>Date de départ de
+                                                                                    l&amp;#39;hôtel:</strong> 28/10/2021</p>
+                                                                            <p><strong>Forfait:</strong> Tout Inclus</p>
+                                                                            <!---->
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <!---->
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                            </tbody>
+                                            <tbody>
+                                            <tr class="empty">
+                                                <td colspan="4"></td>
+                                            </tr>
+                                            <!---->
+                                            <tr class="tr-options ">
+                                                <td rowspan="3" class="name-room">
+                                                    <p>
+                                                        Chambre Economique + Chambre
+                                                    </p>
+
+                                                </td>
+                                                <td colspan="3" class="options">
+                                                    <table>
+                                                        <tbody>
+                                                        <tr class="">
+                                                            <td class="td-boardtype">
+                                                                <!---->
+                                                                <p class="boardtype">
+                                                                    Petit-déjeuner
+
+                                                                    <span class="conditions"><i data-toggle="tooltip"
+                                                                                                data-placement="right" title=""
+                                                                                                class="fa fa-exclamation-circle"
+                                                                                                data-original-title="Ce tarif réduit ne permet pas de changements ou de modifications. Si vous souhaitez effectuer une modification, vous devrez annuler la réservation et en faire une nouvelle."></i></span>
+                                                                </p>
+                                                                <!---->
+                                                                <p class="mo-com-upside-promos cancellation">
+                                                                    Annulation flexible
+                                                                    <i data-toggle="tooltip" data-placement="top" data-html="true" title="" class="fa fa-info-circle" data-original-title="<strong>Annulation</strong> <span>jusqu&amp;#39;au 22/10/2021</span>"></i>
+                                                                </p>
+
+                                                            </td>
+                                                            <td class="td-promos">
+                                                                <div class="wrap-mo-com-upside-promos hotel">
+                                                                    <div>
+
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td class="td-price">
+                                                                <div class="media">
+                                                                    <div class="media-left">
+
+                                                                        <p class="box-price">
+                                                                           <span class="d-flex justify-content-end"><span
+                                                                                        class="ico-price-up"><!----></span>
+
+                                                                                    </span>
+                                                                         <span class="price">85 <small>DT</small></span>
+
+                                                                        </p>
+                                                                    </div>
+                                                                    <div class="media-body"></div>
+                                                                    <div class="media-right">
+                                                                        <!---->
+                                                                        <p rel="popover" data-trigger="hover" class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
+                                                                            Réserver
+                                                                        </p>
+                                                                        <!---->
+                                                                        <div class="mo-hotel-popover-details hide"><span>Détails</span>
+                                                                            <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
+                                                                            </p>
+                                                                            <p><strong>Date de départ de
+                                                                                    l&amp;#39;hôtel:</strong> 28/10/2021</p>
+                                                                            <p><strong>Forfait:</strong> Petit-déjeuner</p>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                            <!---->
+                                            <tr class="tr-options ">
+                                                <td colspan="3" class="options">
+                                                    <table>
+                                                        <tbody>
+                                                        <tr class="">
+                                                            <td class="td-boardtype">
+                                                                <!---->
+                                                                <p class="boardtype">
+                                                                    Demi pension
+
+                                                                    <span class="conditions"><i data-toggle="tooltip"
+                                                                                                data-placement="right" title=""
+                                                                                                class="fa fa-exclamation-circle"
+                                                                                                data-original-title="Ce tarif réduit ne permet pas de changements ou de modifications. Si vous souhaitez effectuer une modification, vous devrez annuler la réservation et en faire une nouvelle."></i></span>
+                                                                </p>
+
+                                                                <p class="mo-com-upside-promos cancellation">
+                                                                    Annulation flexible
+                                                                    <i data-toggle="tooltip" data-placement="top" data-html="true" title="" class="fa fa-info-circle" data-original-title="<strong>Annulation</strong> <span>jusqu&amp;#39;au 22/10/2021</span>"></i>
+                                                                </p>
+
+                                                            </td>
+                                                            <td class="td-promos">
+                                                                <div class="wrap-mo-com-upside-promos hotel">
+                                                                    <div>
+
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td class="td-price">
+                                                                <div class="media">
+                                                                    <div class="media-left">
+
+                                                                        <p class="box-price">
+
+                                                                         <span class="d-flex justify-content-end"><span
+                                                                                        class="ico-price-up"><!----></span>
+
+                                                                                    </span>
+                                                                            <span class="price">107 <small>DT</small></span>
+
+                                                                        </p>
+                                                                    </div>
+                                                                    <div class="media-body"></div>
+                                                                    <div class="media-right">
+                                                                        <!---->
+                                                                        <p rel="popover" data-trigger="hover" data-placement="left" class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
+                                                                            Réserver
+                                                                        </p>
+                                                                        <!---->
+                                                                        <div class="mo-hotel-popover-details hide"><span>Détails</span>
+                                                                            <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
+                                                                            </p>
+                                                                            <p><strong>Date de départ de
+                                                                                    l&amp;#39;hôtel:</strong> 28/10/2021</p>
+                                                                            <p><strong>Forfait:</strong> Demi pension</p>
+                                                                            <!---->
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <!---->
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                            <!---->
+                                            <tr class="tr-options ">
+                                                <!---->
+                                                <td colspan="3" class="options">
+                                                    <table>
+                                                        <tbody>
+                                                        <tr class="">
+                                                            <td class="td-boardtype">
+                                                                <!---->
+                                                                <!---->
+                                                                <p class="mo-hotel-all-inclusive"><i class="fa fa-glass"></i>
+                                                                    <span class="tit-all-inclusive">
+    Tout inclus
+
+
+  </span> <span class="conditions"><i data-toggle="tooltip" data-placement="right" title=""
+                                      class="fa fa-exclamation-circle"
+                                      data-original-title="Ce tarif réduit ne permet pas de changements ou de modifications. Si vous souhaitez effectuer une modification, vous devrez annuler la réservation et en faire une nouvelle."></i></span>
+                                                                </p>
+                                                                <p class="mo-com-upside-promos cancellation">
+                                                                    Annulation flexible
+                                                                    <i data-toggle="tooltip" data-placement="top" data-html="true" title="" class="fa fa-info-circle" data-original-title="<strong>Annulation</strong> <span>jusqu&amp;#39;au 22/10/2021</span>"></i>
+                                                                </p>
+
+                                                            </td>
+                                                            <td class="td-promos">
+                                                                <div class="wrap-mo-com-upside-promos hotel">
+                                                                    <div>
+
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td class="td-price">
+                                                                <div class="media">
+                                                                    <div class="media-left">
+
+                                                                        <p class="box-price">
+                                                                            <span class="d-flex justify-content-end"><span class="ico-price-up"></span></span>
+                                                                            <span class="price">130 <small>DT</small></span>
+
+                                                                        </p>
+                                                                    </div>
+                                                                    <div class="media-body"></div>
+                                                                    <div class="media-right">
+                                                                        <!---->
+                                                                        <p rel="popover" data-trigger="hover" data-placement="left" class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
+                                                                            Réserver
+                                                                        </p>
+                                                                        <!---->
+                                                                        <div class="mo-hotel-popover-details hide"><span>Détails</span>
+                                                                            <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
+                                                                            </p>
+                                                                            <p><strong>Date de départ de
+                                                                                    l&amp;#39;hôtel:</strong> 28/10/2021</p>
+                                                                            <p><strong>Forfait:</strong> Tout Inclus</p>
+
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+
+
+                                    </div>
+                                </div>
+
+
+                            </div>
+                            <div class="yelp-category detail-block">
+                                <div class="detail-title">
+                                    <h2 class="title-left"> Equipements </h2>
+                                </div>
+                                <div class="yelp-cat-block">
+                                    <h4 class="cat-title"><span class="yelp-cat-icon"><i class="fa fa-cutlery"></i></span> Restaurants </h4>
+                                    <ul class="yelp-cat-list">
+                                        <li>
+                                            <div class="cat-list-left"> Lark food & wine <span class="time-review"> (0.34 mi) </span>
+                                            </div>
+                                            <div class="cat-list-right"><img src="images/icons/stars_5.png" alt="yelp rate image"> <span class="time-review"> 122 reviews </span></div>
+                                        </li>
+                                        <li>
+                                            <div class="cat-list-left"> Dottie’s True Blue Cafe <span class="time-review"> (0.34 mi) </span>
+                                            </div>
+                                            <div class="cat-list-right"><img src="images/icons/stars_5.png" alt="yelp rate image"> <span class="time-review"> 122 reviews </span></div>
+                                        </li>
+                                        <li>
+                                            <div class="cat-list-left"> Kitchen Story <span class="time-review"> (0.34 mi) </span></div>
+                                            <div class="cat-list-right"><img src="images/icons/stars_5.png" alt="yelp rate image"> <span class="time-review"> 122 reviews </span></div>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="yelp-cat-block">
+                                    <h4 class="cat-title"><span class="yelp-cat-icon"><i
+                                                    class="fa fa-university"></i></span> School </h4>
+                                    <ul class="yelp-cat-list">
+                                        <li>
+                                            <div class="cat-list-left"> Lark food & wine <span class="time-review"> (0.34 mi) </span>
+                                            </div>
+                                            <div class="cat-list-right"><img src="images/icons/stars_4_half.png" alt="yelp rate image"> <span class="time-review"> 122 reviews </span></div>
+                                        </li>
+                                        <li>
+                                            <div class="cat-list-left"> Dottie’s True Blue Cafe <span class="time-review"> (0.34 mi) </span>
+                                            </div>
+                                            <div class="cat-list-right"><img src="images/icons/stars_4_half.png" alt="yelp rate image"> <span class="time-review"> 122 reviews </span></div>
+                                        </li>
+                                        <li>
+                                            <div class="cat-list-left"> Kitchen Story <span class="time-review"> (0.34 mi) </span></div>
+                                            <div class="cat-list-right"><img src="images/icons/stars_1.png" alt="yelp rate image"> <span class="time-review"> 122 reviews </span></div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                    <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3 container-sidebar">
+                        <aside id="sidebar" class="sidebar-white">
+                            <div class="widget widget-calculate">
+
+                                <div id="TA_selfserveprop423" class="TA_selfserveprop">
+                                    <ul id="ZSogbQ15" class="TA_links nUaWZdX">
+                                        <li id="iwB4OWIRYCh" class="O2n120U">
+                                            <a target="_blank" href="https://www.tripadvisor.fr/"><img src="https://www.tripadvisor.fr/img/cdsi/img2/branding/150_logo-11900-2.png" alt="TripAdvisor" /></a>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <script src="https://www.jscache.com/wejs?wtype=selfserveprop&amp;uniq=423&amp;locationId=472647&amp;lang=fr&amp;rating=true&amp;nreviews=5&amp;writereviewlink=true&amp;popIdx=true&amp;iswide=false&amp;border=false&amp;display_version=2"></script>
+
+
+                            </div>
+
+
+                            <div class="widget widget-recommend">
+                                <div class="widget-top">
+                                    <h3 class="widget-title">Hôtels Recommandés</h3>
+                                </div>
+                                <div class="widget-body">
+                                    <div class="media">
+                                        <div class="media-left">
+                                            <figure class="item-thumb">
+                                                <a class="hover-effect" href="#">
+                                                    <img src="images/widgets/01_100x75.jpg" width="100" height="75" alt="thumb">
+                                                </a>
+                                            </figure>
+                                        </div>
+                                        <div class="media-body">
+                                            <h3 class="media-heading"><a href="#">Apartment Oceanview</a></h3>
+                                            <div class="rating">
+                                                <span class="bottom-ratings"><span class="fa fa-star-o"></span><span class="fa fa-star-o"></span><span class="fa fa-star-o"></span><span class="fa fa-star-o"></span><span class="fa fa-star-o"></span>
+                                                <span style="width: 70%" class="top-ratings"><span
+                                                            class="fa fa-star"></span><span class="fa fa-star"></span><span class="fa fa-star"></span><span class="fa fa-star"></span><span class="fa fa-star"></span></span>
+                                                </span>
+                                            </div>
+                                            <div class="amenities">
+                                                <p><i class="fa fa-map-marker fa-1" aria-hidden="true" style=" margin-left: 1px;"></i> Hammamet, Cap Bon</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="media">
+                                        <div class="media-left">
+                                            <figure class="item-thumb">
+                                                <a class="hover-effect" href="#">
+                                                    <img src="images/widgets/02_100x75.jpg" width="100" height="75" alt="thumb">
+                                                </a>
+                                            </figure>
+                                        </div>
+                                        <div class="media-body">
+                                            <h3 class="media-heading"><a href="#">Apartment Oceanview</a></h3>
+                                            <div class="rating">
+                                                <span class="bottom-ratings"><span class="fa fa-star-o"></span><span class="fa fa-star-o"></span><span class="fa fa-star-o"></span><span class="fa fa-star-o"></span><span class="fa fa-star-o"></span>
+                                                <span style="width: 70%" class="top-ratings"><span
+                                                            class="fa fa-star"></span><span class="fa fa-star"></span><span class="fa fa-star"></span><span class="fa fa-star"></span><span class="fa fa-star"></span></span>
+                                                </span>
+                                            </div>
+                                            <div class="amenities">
+                                                <p><i class="fa fa-map-marker fa-1" aria-hidden="true" style=" margin-left: 1px;"></i> Hammamet, Cap Bon</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="media">
+                                        <div class="media-left">
+                                            <figure class="item-thumb">
+                                                <a class="hover-effect" href="#">
+                                                    <img src="images/widgets/03_100x75.jpg" width="100" height="75" alt="thumb">
+                                                </a>
+                                            </figure>
+                                        </div>
+                                        <div class="media-body">
+                                            <h3 class="media-heading"><a href="#">Apartment Oceanview</a></h3>
+                                            <div class="rating">
+                                                <span class="bottom-ratings"><span class="fa fa-star-o"></span><span class="fa fa-star-o"></span><span class="fa fa-star-o"></span><span class="fa fa-star-o"></span><span class="fa fa-star-o"></span>
+                                                <span style="width: 70%" class="top-ratings"><span
+                                                            class="fa fa-star"></span><span class="fa fa-star"></span><span class="fa fa-star"></span><span class="fa fa-star"></span><span class="fa fa-star"></span></span>
+                                                </span>
+                                            </div>
+                                            <div class="amenities">
+                                                <p><i class="fa fa-map-marker fa-1" aria-hidden="true" style=" margin-left: 1px;"></i> Hammamet, Cap Bon</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                        </aside>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!--end detail content-->
+
+    </section>
+    <!--end section page body-->
+
+    <div id="lightbox-popup-main" class="fade">
+        <div class="lightbox-popup">
+            <div class="popup-inner">
+                <div class="lightbox-left">
+                    <div class="lightbox-header">
+                        <div class="header-actions">
+                            <ul class="actions">
+                                <li class="lightbox-close">
+                                    <span><i class="fa fa-close"></i></span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="gallery-area">
+                        <div class="slider-placeholder">
+                            <div class="loader-inner">
+                                <span class="fa fa-spin fa-spinner"></span> Loading Slider...
+                            </div>
+                        </div>
+                        <div class="expand-icon lightbox-expand hidden-xs"></div>
+                        <div class="gallery-inner">
+                            <div class="lightbox-slide slide-animated">
+                                {% for photo in HotelDetail.HotelDetail.Album %}
+                                <div>
+                                    <img src="{{photo.Url }}" alt="Lightbox Slider" width="1170" height="525">
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="lightbox-slide-nav visible-xs">
+                            <button class="lightbox-arrow-left lightbox-arrow"><i class="fa fa-angle-left"></i></button>
+                            <button class="lightbox-arrow-right lightbox-arrow"><i class="fa fa-angle-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
 {% endblock %}
