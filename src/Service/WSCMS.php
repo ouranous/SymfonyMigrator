@@ -16,66 +16,66 @@ class WSCMS
     public
     function Ville()
     {
-        return call_user_func($this->webService, 'CMS', 'Ville');
+        return call_user_func($this->webService, 'CMS', 'Ville',[],true);
     }
 
     public
     function Hotel()
     {
-        return call_user_func($this->webService, 'CMS', 'Hotel');
+        return call_user_func($this->webService, 'CMS', 'Hotel',[],true);
     }
 
     public
     function BlocBootstrap()
     {
-        return call_user_func($this->webService, 'CMS', 'BlocBootstrap');
+        return call_user_func($this->webService, 'CMS', 'BlocBootstrap',[],true);
     }
 
     public
     function Article()
     {
-        return call_user_func($this->webService, 'CMS', 'Article');
+        return call_user_func($this->webService, 'CMS', 'Article',[],true);
     }
 
     public
     function BlocHtml()
     {
-        return call_user_func($this->webService, 'CMS', 'BlocHtml');
+        return call_user_func($this->webService, 'CMS', 'BlocHtml',[],true);
     }
 
     public
     function LienElement()
     {
-        return call_user_func($this->webService, 'CMS', 'LienElement');
+        return call_user_func($this->webService, 'CMS', 'LienElement',[],true);
     }
 
     public
     function Slider()
     {
-        return call_user_func($this->webService, 'CMS', 'Slider');
+        return call_user_func($this->webService, 'CMS', 'Slider',[],true);
     }
 
     public
     function Element()
     {
-        return call_user_func($this->webService, 'CMS', 'Element');
+        return call_user_func($this->webService, 'CMS', 'Element',[],true);
     }
 
     public
     function Agence()
     {
-        return call_user_func($this->webService, 'CMS', 'Agence');
+        return call_user_func($this->webService, 'CMS', 'Agence',[],true);
     }
 
     public
     function Referencement()
     {
-        return call_user_func($this->webService, 'CMS', 'Referencement');
+        return call_user_func($this->webService, 'CMS', 'Referencement',[],true);
     }
 
     public function ArticlesElement()
     {
-        return call_user_func($this->webService, 'CMS', 'ArticlesElement');
+        return call_user_func($this->webService, 'CMS', 'ArticlesElement',[],true);
 
     }
 }

@@ -1,17 +1,36 @@
-{% if file_exists('../templates/base.html.twig') %}
-{% extends 'base.html.twig' %}
+
+{% if file_exists('../templates/base.html.twig')  %}
+    {% set extendedTemplate = "base.html.twig" %}
 {% else %}
-    {% extends 'FrontCommun/base.html.twig' %}
+    {% set extendedTemplate = "FrontCommun/base.html.twig" %}
 {% endif %}
-{% block title %}{% if is_mobile() %} {{ articleMobile.titre }}{% else %} {{ articleMobile.titre }}{% endif %}{% endblock %}
+{% extends extendedTemplate %}
+{% block meta %}
+    {{ parent() }}
+    {% if is_mobile() and articleMobile != null and articleDesktop.metaTitle!= null %}{{ articleDesktop.metaTitle|raw }}
+    {% elseif articleDesktop != null and articleDesktop.metaDescriptions!= null %}{{ articleDesktop.metaDescriptions|raw }}
+    {% endif %}
+{% endblock %}
+
+{% block title %}{% if is_mobile() and articleMobile != null %} {{ articleMobile.titre }}{% elseif articleDesktop!=null %} {{ articleDesktop.titre }}{% endif %}{% endblock %}
 {% block stylesheets %}
     {{ parent() }}
 {% endblock %}
 {% block body %}
-    {% if is_mobile() %}
+    {% block injection_body %}
+        {% if is_mobile() and articleMobile != null %}
+            {% if articleMobile.styleHeader !=null %} {{ articleMobile.styleHeader|raw }}{% endif %}
+        {% elseif articleDesktop!=null %}
+            {% if articleDesktop.styleHeader !=null %}{{ articleDesktop.styleHeader|raw }}{% endif %}
+        {% endif %}
+    {% endblock %}
+    {% if is_mobile() and articleMobile != null %}
         {{ articleMobile.texte|raw }}
-    {% else %}
+    {% elseif articleDesktop!=null %}
         {{ articleDesktop.texte|raw  }}
     {% endif %}
 
+{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
 {% endblock %}
