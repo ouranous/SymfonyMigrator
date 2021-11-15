@@ -155,7 +155,7 @@ class IndexController extends AbstractController
             return new Response($msg);
         }
 
-        return $this->render('contact.html.twig', array(
+        return $this->render('FrontCommun/contact.html.twig', array(
             'infoAgence' => $infoAgence,
             'form' => $form->createView(),
 
