@@ -76,10 +76,12 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/details-hotel", options={"expose"=true}, name="details_hotel")
+     * @Route("/details-hotel/{id}-{slug}/{checkin}/{nuitees}/{rooms}", options={"expose"=true}, name="details_hotel",defaults={"checkin":"now","nuitees":1,"rooms":"2"})
      */
-    public function detailsHotel(WSSejourHotel $sejourHotel): Response
+    public function detailsHotel($id,WSSejourHotel $sejourHotel): Response
     {
+        $HotelDetail=$sejourHotel->HotelDetail(["Hotel"=>$id]);
+        dump($HotelDetail).die;
         return $this->render('SejourHotel/details-hotel.html.twig', $sejourHotel->HotelDetail(json_decode(base64_decode($_POST['HotelDetail']), true)));
     }
 }
