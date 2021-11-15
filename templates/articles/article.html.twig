@@ -5,12 +5,24 @@
     {% set extendedTemplate = "FrontCommun/base.html.twig" %}
 {% endif %}
 {% extends extendedTemplate %}
+{% block meta %}
+    {{ parent() }}
+    {% if articleDesktop != null and articleDesktop.metaTitle!= null %}{{ articleDesktop.metaTitle|raw }}{% endif %}
+    {% if articleDesktop != null and articleDesktop.metaDescriptions!= null %}{{ articleDesktop.metaDescriptions|raw }}{% endif %}
+{% endblock %}
 
 {% block title %}{% if is_mobile() and articleMobile != null %} {{ articleMobile.titre }}{% elseif articleDesktop!=null %} {{ articleDesktop.titre }}{% endif %}{% endblock %}
 {% block stylesheets %}
     {{ parent() }}
 {% endblock %}
 {% block body %}
+    {% block injection_body %}
+        {% if is_mobile() and articleMobile != null %}
+            {% if articleMobile.styleHeader !=null %} {{ articleMobile.styleHeader|raw }}{% endif %}
+        {% elseif articleDesktop!=null %}
+            {% if articleDesktop.styleHeader !=null %}{{ articleDesktop.styleHeader }}{% endif %}
+        {% endif %}
+    {% endblock %}
     {% if is_mobile() and articleMobile != null %}
         {{ articleMobile.texte|raw }}
     {% elseif articleDesktop!=null %}
