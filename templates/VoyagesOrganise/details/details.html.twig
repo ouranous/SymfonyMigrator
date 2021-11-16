@@ -323,7 +323,9 @@
                                 {% if details.themes|length>0 %}
                                     {% for theme in details.themes %}
                                         <div class="single-info">
-                                            <img src="{{ theme.path }}">
+                                            {% if theme.path is not null %}
+                                                <img src="{{ theme.path }}">
+                                            {% endif %}
                                             <div class="info-texts">
                                                 <strong>{{ theme.libelle }}</strong>
                                                 {#<p>{{ theme.libelle }}</p>#}
@@ -342,6 +344,14 @@
                     </div>
                     <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3 container-sidebar">
                         <aside id="sidebar" class="sidebar-white">
+
+                            {% for description in details.descriptionsLateral %}
+                                {% if description.type.libelle=="Autre" %}
+
+                                    {{ description.texte |raw }}
+                                {% endif %}
+                            {% endfor %}
+
                             {% if details.photosHotel|length>0 %}
                                     <div class="widget widget-slider">
 
@@ -358,7 +368,11 @@
                                                             <a href="#" class="hover-effect">
                                                                 <img src="{{ hotel.image }}" width="370" height="202" alt="{{ hotel.alt }}">
                                                             </a>
-
+                                                            {% if hotel.alt is not null %}
+                                                            <div class="price">
+                                                                <span class="item-price">{{ hotel.alt }}</span>
+                                                            </div>
+                                                            {% endif %}
 
                                                         </figure>
                                                     </div>
@@ -370,14 +384,18 @@
                                     </div>
                               {% endif %}
                             {% for description in details.descriptionsLateral %}
+                                {% if description.type.libelle!="Autre"  %}
                             <div class="widget widget-categories">
+                                {% if description.libelle is not null %}
                                 <div class="widget-top">
                                     <h3 class="widget-title">{{ description.libelle }}</h3>
                                 </div>
+                                {% endif %}
                                 <div class="widget-body">
                                     <p>{{ description.texte |raw }}</p>
                                 </div>
                             </div>
+                                {% endif %}
                             {% endfor %}
 
 
@@ -387,7 +405,7 @@
                                 <li class="dropdown-new">
                                     <div class="addthis_inline_share_toolbox_cfpb position-partage" ></div>
                                     <a href="javascript:void(0)">
-                                        <i id="addthis" class="fa fa-share-alt"></i>Partager cette offre
+                                        <i id="addthis" class="fa fa-share-alt"></i>Partager
                                     </a>
                                 </li>
 
@@ -504,10 +522,7 @@
     <script src="{{ asset('assets-commun/js/jquery.month.circle.js') }}" charset="utf-8"></script>
 <script type="text/javascript">
     $(function($) {
-        $('#jclock2').jclock({
-            format: '%H:%M:%S',
-            utc: true,
-            utcOffset: 5      });
+
         $('#jclock1').jclock({
             format: '%H:%M:%S',
             utc: true,

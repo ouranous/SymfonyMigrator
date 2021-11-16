@@ -3,21 +3,21 @@
     <div class="detail-title">
         <h2 class="title-left">Carnet de voyage (version 1)</h2>
     </div>
-
+        {% set index=1 %}
     <ul class="cbp_tmtimeline">
         {% for description in details.descriptionsNonLateral %}
          {% if description.type.libelle=="Programme" %}
         <li>
 
             <div class="cbp_tmicon">
-                {{ loop.index }}
+                {{ index }}
             </div>
             <div class="cbp_tmlabel">
 
                 {#{{ description.photo|split('.')|last  }}#}
-                {% if description.photo is not null   %}
+                {% if description.photo!=null   %}
                 <div class="hidden-xs">
-                    <img  src="{{ asset(description.photo) }}"  alt="" class="img-circle thumb_visit">
+                    <img  src="{{ description.photo }}"  alt="" class="img-circle thumb_visit">
                 </div>
                     {% endif %}
                 <h4>{{description.libelle  }}</h4>
@@ -26,7 +26,7 @@
                 </div>
             </div>
         </li>
-
+             {% set index=index+1 %}
         {% endif %}
         {% endfor %}
     </ul>
@@ -50,9 +50,9 @@
                 {{ loop.index }}
             </div>
             <div class="cbp_tmlabel">
-            {% if description.photo is not null %}
+            {% if description.photo!=null %}
                 <div class="hidden-xs">
-                    <img src="{{ asset(description.photo) }}" alt="" class="img-circle thumb_visit">
+                    <img src="{{ description.photo }}" alt="" class="img-circle thumb_visit">
                 </div>
                 {% endif %}
                 <h4>{{description.libelle  }}</h4>
@@ -81,27 +81,29 @@
 
         {% for description in details.descriptionsNonLateral %}
         {% if description.type.libelle=="Programme" %}
-        <div class="card">
-            <div class="panel-heading">
-                <div class="panel-title">
-                    <a data-toggle="collapse" data-parent="#" href="#{{ loop.index  }} " {% if loop.first %} class="collapsed" {% endif %}>
+                <div class="card">
+                    <div class="panel-heading">
+                        <div class="panel-title">
+                            <a data-toggle="collapse" data-parent="#" href="#{{ loop.index  }} " {% if loop.first %} class="collapsed" {% endif %}>
 
-                        <div class="itinerary-header">
-                            <h4>{{description.libelle  }}</h4>
+                                <div class="itinerary-header">
+                                    <h4>{{description.libelle  }}</h4>
+                                </div>
+                            </a>
                         </div>
-                    </a>
+                    </div>
+                    <div id="{{ loop.index  }}" class="panel-collapse collapse  {% if loop.first %} in {% endif %}  " >
+                        <div class="panel-body card-body">
+                            {% if description.photo!=null %}
+                            <div class="mr-4"><img src="{{ description.photo }}"></div>
+                                {% endif %}
+                            <p class="font-lg"> {{ description.texte |raw }}</p>
+
+
+
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div id="{{ loop.index  }}" class="panel-collapse collapse  {% if loop.first %} in {% endif %}  " >
-                <div class="panel-body card-body">
-                    <div class="mr-4"><img src="{{ asset(description.photo) }}"></div>
-                    <p class="font-lg"> {{ description.texte |raw }}</p>
-
-
-
-                </div>
-            </div>
-        </div>
 
         {% endif %}
         {% endfor %}
@@ -149,52 +151,52 @@
 
 
                     {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
-                        <li>
+                        <li class="font-front">
                             <span>Adulte en chambre single </span>
                         </li>
                      {% endif %}
                             {% if pack.tarifs.double is defined and pack.tarifs.double is not null %}
-                            <li>
+                            <li class="font-front">
                                 <span>Adulte en chambre double </span>
                             </li>
                         {% endif %}
                         {% if pack.tarifs.triple is defined and pack.tarifs.triple is not null %}
-                            <li>
+                            <li class="font-front">
                                 <span>Adulte en chambre triple </span>
                             </li>
                         {% endif %}
                         {% if pack.tarifs.quadruple is defined and pack.tarifs.quadruple is not null %}
-                            <li>
+                            <li class="font-front">
                                 <span>Adulte en chambre quadruple </span>
                             </li>
                         {% endif %}
 
 
                         {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                            <li>
+                            <li class="font-front">
                                 <span>Enfant entre {{ details.agesEnfant.minAge1 }} et {{ details.agesEnfant.maxAge1 }} dans la chambre des parents</span>
                             </li>
                         {% endif %}
 
                         {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                            <li>
+                            <li class="font-front">
                                 <span>Enfant entre {{details.agesEnfant.minAge2}} et {{ details.agesEnfant.maxAge2 }} dans la chambre des parents</span>
                             </li>
                         {% endif %}
 
                         {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                            <li>
+                            <li class="font-front">
                                 <span>Enfant entre {{ details.agesEnfant.minAge1 }} et{{ details.agesEnfant.maxAge1 }} en chambre séparée</span>
                             </li>
                         {% endif %}
 
                         {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                            <li>
+                            <li class="font-front">
                                 <span>Enfant entre {{details.agesEnfant.minAge2}}et {{ details.agesEnfant.maxAge2 }} en chambre séparée</span>
                             </li>
                         {% endif %}
                         {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
-                        <li>
+                        <li class="font-front">
                             <span>Tarif bébé</span>
                         </li>
                         {% endif %}
@@ -224,7 +226,7 @@
 
                             <ul>
                                 {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
-                                <li>
+                                <li class="font-front">
                                     <span>Adulte en  Chambre single </span>
                                     {% if  pack.tarifs.single.vente > 0.000 %}
                                    {{ pack.tarifs.single.vente }}<sup>DT</sup>
@@ -235,7 +237,7 @@
                                 </li>
                                 {% endif %}
                                 {% if pack.tarifs.double is defined and pack.tarifs.double is not null %}
-                                    <li>
+                                    <li class="font-front">
                                         <span>Adulte en  Chambre double </span>
                                         {% if pack.tarifs.double.vente > 0.000 %}
                                         {{ pack.tarifs.double.vente }}<sup>DT</sup>
@@ -246,7 +248,7 @@
                                     </li>
                                 {% endif %}
                                 {% if pack.tarifs.triple is defined and pack.tarifs.triple is not null %}
-                                    <li>
+                                    <li class="font-front">
                                         <span>Adulte en  Chambre triple </span>
                                         {% if pack.tarifs.triple.vente > 0.000 %}
                                         {{ pack.tarifs.triple.vente }}<sup>DT</sup>
@@ -257,7 +259,7 @@
                                 {% endif %}
 
                                 {% if pack.tarifs.quadruple is defined and pack.tarifs.quadruple is not null %}
-                                    <li>
+                                    <li class="font-front">
                                         <span>Adulte en  Chambre quadruple </span>
                                         {% if pack.tarifs.quadruple.vente > 0.000 %}
                                         {{ pack.tarifs.quadruple.vente }}<sup>DT</sup>
@@ -267,7 +269,7 @@
                                     </li>
                                 {% endif %}
                                 {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                    <li>
+                                    <li class="font-front">
                                         <span>Enfant dans la chambre des parents</span>
                                         {% if pack.tarifs.enfant1.parent > 0.000 %}
                                             {{ pack.tarifs.enfant1.parent }}<sup>DT</sup>
@@ -277,7 +279,7 @@
                                     </li>
                                 {% endif %}
                                 {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                    <li>
+                                    <li class="font-front">
                                         <span>Enfant dans la chambre des parents</span>
 
                                         {% if pack.tarifs.enfant2.parent > 0.000 %}
@@ -289,7 +291,7 @@
                                     </li>
                                 {% endif %}
                                 {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                    <li>
+                                    <li class="font-front">
                                         <span>Enfant dans la chambre separer</span>
                                         {% if pack.tarifs.enfant1.separer > 0.000 %}
                                             {{ pack.tarifs.enfant1.separer }}<sup>DT</sup>
@@ -301,7 +303,7 @@
                                     </li>
                                 {% endif %}
                                 {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null  and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                    <li>
+                                    <li class="font-front">
                                         <span>Enfant dans la chambre separer</span>
                                         {% if pack.tarifs.enfant2.separer > 0.000 %}
                                         {{ pack.tarifs.enfant2.separer }}<sup>DT</sup>
@@ -312,7 +314,7 @@
                                     </li>
                                 {% endif %}
                                 {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
-                                <li>
+                                <li class="font-front">
                                     <span>Tarif bébé</span>
                                     {% if pack.tarifs.bebe > 0.000 %}
                                     {{ pack.tarifs.bebe }}<sup>DT</sup>
