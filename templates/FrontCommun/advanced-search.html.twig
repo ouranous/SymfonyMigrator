@@ -66,16 +66,22 @@
     </div>
 </div>
 
-<section class="advanced-search advance-search-header">
-    <div class="container">
+{% set modele2 = (modele is defined and modele == 2) %}
+
+<section class="advanced-search{% if not modele2 %} advance-search-header{% endif %}">
+    <div{% if not modele2 %} class="container"{% endif %}>
+
         <div class="row">
             <div class="col-sm-12">
                 <form>
                     <div class="form-group search-long">
                         <div class="search">
-                            <div class="input-marker input-icon" id="the-basics">
-                                <input class="form-control typeahead destination{{ produit }}" autocomplete="off" type="text" placeholder="Ville ou hôtel">
-                            </div>
+                            {% if not modele2 %}
+                                <div class="input-marker input-icon" id="the-basics">
+                                    <input class="form-control typeahead destination{{ produit }}" autocomplete="off"
+                                           type="text" placeholder="Ville ou hôtel">
+                                </div>
+                            {% endif %}
                             <div class="input-calendar input-icon">
                                 <input class="form-control" type="text" name="daterange{{ produit }}">
                             </div>
@@ -87,7 +93,8 @@
 
                         </div>
                         <div class="search-btn">
-                            <button class="btn btn-secondary" type="button" onclick="$('button#callAvailability{{ produit }}').click()">
+                            <button class="btn btn-secondary" type="button"
+                                    onclick="$('button#callAvailability{{ produit }}').click()">
                                 Recherche
                             </button>
                         </div>
@@ -95,11 +102,14 @@
                 </form>
             </div>
         </div>
+
     </div>
 </section>
 
-<section class="advanced-search-mobile visible-xs visible-sm" style="">
-    <div class="container">
+
+<section class="advanced-search-mobile visible-xs visible-sm">
+    <div{% if not modele2 %} class="container"{% endif %}>
+
         <div class="row">
             <div class="col-sm-12">
                 <form>
@@ -125,12 +135,15 @@
 
                     <div class="advance-fields">
                         <div class="row">
-                            <div class="col-sm-6 col-xs-12">
-                                <div class="form-group">
-                                    <input class="form-control typeahead destination{{ produit }}" type="text" placeholder="Ville ou hôtel"
-                                           style="border: none; ">
+                            {% if not modele2 %}
+                                <div class="col-sm-6 col-xs-12">
+                                    <div class="form-group">
+                                        <input class="form-control typeahead destination{{ produit }}" type="text"
+                                               placeholder="Ville ou hôtel"
+                                               style="border: none; ">
+                                    </div>
                                 </div>
-                            </div>
+                            {% endif %}
                             <div class="col-sm-6 col-xs-12">
                                 <div class="form-group">
                                     <input class="form-control" type="text" name="daterange{{ produit }}"
@@ -148,7 +161,8 @@
                             </div>
 
                             <div class="col-sm-12 col-xs-12">
-                                <button type="button" onclick="$('button#callAvailability{{ produit }}').click()" class="btn btn-secondary btn-block"><i
+                                <button type="button" onclick="$('button#callAvailability{{ produit }}').click()"
+                                        class="btn btn-secondary btn-block"><i
                                             class="fa fa-search pull-left"></i> Lancer la recherche
                                 </button>
                             </div>
@@ -157,6 +171,8 @@
                 </form>
             </div>
         </div>
+
     </div>
 </section>
+
 <!--end advanced search section-->
