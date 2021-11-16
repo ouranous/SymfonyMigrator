@@ -17,7 +17,7 @@ use Symfony\Component\Routing\Annotation\Route;
 class IndexController extends AbstractController
 {
     /**
-     * @Route("/availability/{destination}/{checkin}/{nuitees}/{rooms}/{hotelMonde}", options={"expose"=true}, name="sejour_hotel_availability",defaults={"checkin":"now","nuitees":1,"rooms":"2","destination":"all","hotelMonde":0})
+     * @Route("/availability/{destination}/{checkin}/{nuitees}/{rooms}/{hotelMonde}/{source}", options={"expose"=true}, name="sejour_hotel_availability",defaults={"checkin":"now","nuitees":1,"rooms":"2","destination":"all","source":"all","hotelMonde":0})
      */
     public function searchHotel(Request $request): Response
     {
@@ -76,10 +76,14 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/details-hotel", options={"expose"=true}, name="details_hotel")
+     * @Route("/details-hotel/{id}-{source}-{slug}/{checkin}/{nuitees}/{rooms}", options={"expose"=true}, name="details_hotel",defaults={"checkin":"now","nuitees":1,"rooms":"2","source":"all"})
      */
-    public function detailsHotel(WSSejourHotel $sejourHotel): Response
+    public function detailsHotel($id,$source,WSSejourHotel $sejourHotel): Response
     {
-        return $this->render('SejourHotel/details-hotel.html.twig', $sejourHotel->HotelDetail(json_decode(base64_decode($_POST['HotelDetail']), true)));
+        $HotelDetail=$sejourHotel->HotelDetail(["Hotel"=>$id,"Source"=>$source]);
+        //dump($HotelDetail).die;
+        return $this->render('SejourHotel/details-hotel.html.twig',[
+            'HotelDetail'=>$HotelDetail,
+        ]);
     }
 }

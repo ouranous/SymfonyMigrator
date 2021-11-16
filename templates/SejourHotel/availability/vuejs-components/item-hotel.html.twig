@@ -1,92 +1,96 @@
 <template id="item-hotel">
-    <div class="item-wrap">
-        <div class="property-item table-list">
-            <div class="hotel-header">
-                <div class="table-cell">
-                    <div class="figure-block">
-                        <figure class="item-thumb">
+    {% if onlyHotelPrice is defined and onlyHotelPrice %}
+        <item-pension-room :id-hotel="hotel.id"
+                           :id-city="hotel.idville"
+                           :price="response.Price"></item-pension-room>
+    {% else %}
+        <div class="item-wrap">
+            <div class="property-item table-list">
+                <div class="hotel-header">
+                    <div class="table-cell">
+                        <div class="figure-block">
+                            <figure class="item-thumb">
                                 <span class="label-featured label label-success"
                                       :style="{ backgroundColor:etiquette.color }"
                                       v-for="etiquette in hotel.etiquettes">${etiquette.libelle}</span>
-                            <div class="price hide-on-list price-hide-on-list">
-                                <p class="price-start">A partir de</p>
-                                <h3 class="price-start">${
-                                    hotel.minPrix } DT</h3>
-                                <p class="rant old-price"
-                                   v-if="hotel.minPrix != hotel.minBasePrix">
-                                    ${ hotel.minBasePrix } DT
-                                </p>
-                                <p class="rant price-start">${ hotel.minArrangement }</p>
-                            </div>
-                            <a href="#">
-                                <img :src="hotel.photo" @click="detailsHotel"
-                                     alt="thumb">
-                            </a>
-                            <ul class="actions">
-                                <li>
+                                <div class="price hide-on-list price-hide-on-list">
+                                    <p class="price-start">A partir de</p>
+                                    <h3 class="price-start">${
+                                        hotel.minPrix } DT</h3>
+                                    <p class="rant old-price"
+                                       v-if="hotel.minPrix != hotel.minBasePrix">
+                                        ${ hotel.minBasePrix } DT
+                                    </p>
+                                    <p class="rant price-start">${ hotel.minArrangement }</p>
+                                </div>
+                                <a :href="hotel.urlDetails" target="_blank">
+                                    <img :src="hotel.photo" alt="thumb">
+                                </a>
+                                <ul class="actions">
+                                    <li>
                                                                 <span title="" data-placement="top"
                                                                       data-toggle="tooltip" data-original-title="Map">
                                                                     <i class="fa fa-map-o"></i>
                                                                 </span>
-                                </li>
-                                <li class="share-btn">
+                                    </li>
+                                    <li class="share-btn">
 																<span title="" data-placement="top"
                                                                       data-toggle="tooltip"
                                                                       data-original-title="Détails hôtel">
 																	<i class="fa fa-file-text-o"></i>
 																</span>
-                                </li>
-                                <li>
+                                    </li>
+                                    <li>
                                                                 <span data-toggle="tooltip" data-placement="top"
                                                                       title="Photos (12)">
                                                                     <i class="fa fa-camera"></i>
                                                                 </span>
-                                </li>
-                            </ul>
-                            <svg class="badge recommanded" xmlns="http://www.w3.org/2000/svg"
-                                 height="100" width="100" viewBox="-40 -40 440 440">
-                                <circle class="outer" fill="#F9D535" stroke="#fff"
-                                        stroke-width="8" stroke-linecap="round" cx="180"
-                                        cy="180" r="157"/>
-                                <circle class="inner" fill="#DFB828" stroke="#fff"
-                                        stroke-width="8" cx="180" cy="180" r="108.3"/>
-                                <path class="inline"
-                                      d="M89.4 276.7c-26-24.2-42.2-58.8-42.2-97.1 0-22.6 5.6-43.8 15.5-62.4m234.7.1c9.9 18.6 15.4 39.7 15.4 62.2 0 38.3-16.2 72.8-42.1 97"
-                                      stroke="#CAA61F" stroke-width="7" stroke-linecap="round"
-                                      fill="none"/>
-                                <g class="star">
-                                    <path fill="#F9D535" stroke="#fff" stroke-width="4"
-                                          stroke-linecap="round" stroke-linejoin="round"
-                                          d="M180 107.8l16.9 52.1h54.8l-44.3 32.2 16.9 52.1-44.3-32.2-44.3 32.2 16.9-52.1-44.3-32.2h54.8z"/>
-                                    <circle fill="#DFB828" stroke="#fff" stroke-width="4"
-                                            stroke-linecap="round" stroke-linejoin="round"
-                                            cx="180" cy="107.8" r="4.4"/>
-                                    <circle fill="#DFB828" stroke="#fff" stroke-width="4"
-                                            stroke-linecap="round" stroke-linejoin="round"
-                                            cx="223.7" cy="244.2" r="4.4"/>
-                                    <circle fill="#DFB828" stroke="#fff" stroke-width="4"
-                                            stroke-linecap="round" stroke-linejoin="round"
-                                            cx="135.5" cy="244.2" r="4.4"/>
-                                    <circle fill="#DFB828" stroke="#fff" stroke-width="4"
-                                            stroke-linecap="round" stroke-linejoin="round"
-                                            cx="108.3" cy="160.4" r="4.4"/>
-                                    <circle fill="#DFB828" stroke="#fff" stroke-width="4"
-                                            stroke-linecap="round" stroke-linejoin="round"
-                                            cx="251.7" cy="160.4" r="4.4"/>
-                                </g>
-                            </svg>
-                        </figure>
+                                    </li>
+                                </ul>
+                                <svg class="badge recommanded" xmlns="http://www.w3.org/2000/svg"
+                                     height="100" width="100" viewBox="-40 -40 440 440">
+                                    <circle class="outer" fill="#F9D535" stroke="#fff"
+                                            stroke-width="8" stroke-linecap="round" cx="180"
+                                            cy="180" r="157"/>
+                                    <circle class="inner" fill="#DFB828" stroke="#fff"
+                                            stroke-width="8" cx="180" cy="180" r="108.3"/>
+                                    <path class="inline"
+                                          d="M89.4 276.7c-26-24.2-42.2-58.8-42.2-97.1 0-22.6 5.6-43.8 15.5-62.4m234.7.1c9.9 18.6 15.4 39.7 15.4 62.2 0 38.3-16.2 72.8-42.1 97"
+                                          stroke="#CAA61F" stroke-width="7" stroke-linecap="round"
+                                          fill="none"/>
+                                    <g class="star">
+                                        <path fill="#F9D535" stroke="#fff" stroke-width="4"
+                                              stroke-linecap="round" stroke-linejoin="round"
+                                              d="M180 107.8l16.9 52.1h54.8l-44.3 32.2 16.9 52.1-44.3-32.2-44.3 32.2 16.9-52.1-44.3-32.2h54.8z"/>
+                                        <circle fill="#DFB828" stroke="#fff" stroke-width="4"
+                                                stroke-linecap="round" stroke-linejoin="round"
+                                                cx="180" cy="107.8" r="4.4"/>
+                                        <circle fill="#DFB828" stroke="#fff" stroke-width="4"
+                                                stroke-linecap="round" stroke-linejoin="round"
+                                                cx="223.7" cy="244.2" r="4.4"/>
+                                        <circle fill="#DFB828" stroke="#fff" stroke-width="4"
+                                                stroke-linecap="round" stroke-linejoin="round"
+                                                cx="135.5" cy="244.2" r="4.4"/>
+                                        <circle fill="#DFB828" stroke="#fff" stroke-width="4"
+                                                stroke-linecap="round" stroke-linejoin="round"
+                                                cx="108.3" cy="160.4" r="4.4"/>
+                                        <circle fill="#DFB828" stroke="#fff" stroke-width="4"
+                                                stroke-linecap="round" stroke-linejoin="round"
+                                                cx="251.7" cy="160.4" r="4.4"/>
+                                    </g>
+                                </svg>
+                            </figure>
+                        </div>
                     </div>
-                </div>
-                <div class="item-body table-cell">
+                    <div class="item-body table-cell">
 
-                    <div class="body-left table-cell">
-                        <div class="info-row">
+                        <div class="body-left table-cell">
+                            <div class="info-row">
 
 
-                            <h2 class="property-title">
-                                <a href="#">${ hotel.nom }</a>
-                                <div class="rating">
+                                <h2 class="property-title">
+                                    <a :href="hotel.urlDetails" target="_blank">${ hotel.nom }</a>
+                                    <div class="rating">
                                                                 <span class="bottom-ratings"
                                                                       v-if="hotel.etoile > 0">
                                                                     <span v-for="star in hotel.etoile"
@@ -96,69 +100,70 @@
                                                                               class="fa fa-star"></span>
 																	</span>
 																</span>
-                                    <span v-else>${ hotel.etoile }</span>
-                                </div>
-                            </h2>
-                            <h4 class="property-location"><i class="fa fa-map-marker fa-1"
-                                                             aria-hidden="true"
-                                                             style=" margin-left: 1px;"></i>
-                                ${ hotel.ville }</h4>
+                                        <span v-else>${ hotel.etoile }</span>
+                                    </div>
+                                </h2>
+                                <h4 class="property-location"><i class="fa fa-map-marker fa-1"
+                                                                 aria-hidden="true"
+                                                                 style=" margin-left: 1px;"></i>
+                                    ${ hotel.ville }</h4>
 
-                            <div class="tagcloud">
-                                <a href="#" v-for="tag in hotel.tags">${ tag.libelle }</a>
+                                <div class="tagcloud">
+                                    <a href="#" v-for="tag in hotel.tags">${ tag.libelle }</a>
+                                </div>
+
+                                <ul class="actions">
+                                    <li v-for="amenagement in hotel.amenagements">
+                                        <img data-toggle="tooltip" data-placement="top" class="amenagement"
+                                             :title="amenagement.libelle"
+                                             :src="`{{ domaine }}/${ amenagement.icone }`">
+                                    </li>
+                                </ul>
+                                <div class="label-wrap">
+                                    <div class="label-status label"
+                                         :style="{ backgroundColor:etiquette.color }"
+                                         v-for="etiquette in hotel.etiquettesSaison">${etiquette.libelle}
+                                    </div>
+                                </div>
                             </div>
 
-                            <ul class="actions">
-                                <li v-for="amenagement in hotel.amenagements">
-                                    <img data-toggle="tooltip" data-placement="top" class="amenagement"
-                                         :title="amenagement.libelle"
-                                         :src="`{{ domaine }}/${ amenagement.icone }`">
-                                </li>
-                            </ul>
-                            <div class="label-wrap">
-                                <div class="label-status label"
-                                     :style="{ backgroundColor:etiquette.color }"
-                                     v-for="etiquette in hotel.etiquettesSaison">${etiquette.libelle}
-                                </div>
+                        </div>
+                        <div class="body-right table-cell hidden-gird-cell">
+                            <div class="info-row price">
+                                <p class="price-start">A partir de</p>
+                                <h3>${ hotel.minPrix.split(',')[0] },
+                                    <span style=" font-size: 12px; ">${ hotel.minPrix.split(',')[1] }</span>
+                                    <sup style=" font-size: 60%; ">DT</sup>
+                                </h3>
+                                <p class="rant old-price"
+                                   v-if="hotel.minBasePrix != hotel.minPrix">
+                                    ${ hotel.minBasePrix } DT</p>
+                                <p class="rant">${ hotel.minArrangement }</p>
                             </div>
+
+                            <a href="#" class="btn btn-primary">Tarifs & Chambres<i
+                                        class="fa fa-angle-right fa-right"></i></a>
                         </div>
 
-                    </div>
-                    <div class="body-right table-cell hidden-gird-cell">
-                        <div class="info-row price">
-                            <p class="price-start">A partir de</p>
-                            <h3>${ hotel.minPrix.split(',')[0] },
-                                <span style=" font-size: 12px; ">${ hotel.minPrix.split(',')[1] }</span>
-                                <sup style=" font-size: 60%; ">DT</sup>
-                            </h3>
-                            <p class="rant old-price"
-                               v-if="hotel.minBasePrix != hotel.minPrix">
-                                ${ hotel.minBasePrix } DT</p>
-                            <p class="rant">${ hotel.minArrangement }</p>
-                        </div>
 
-                        <a href="#" class="btn btn-primary">Tarifs & Chambres<i
-                                    class="fa fa-angle-right fa-right"></i></a>
-                    </div>
-
-
-                    <div class="table-list full-width hide-on-list">
-                        <div class="cell">
-                            <div class="phone">
-                                <a href="#" class="btn btn-primary">Tarifs & Chambres <i
-                                            class="fa fa-angle-right fa-right"></i></a>
+                        <div class="table-list full-width hide-on-list">
+                            <div class="cell">
+                                <div class="phone">
+                                    <a href="#" class="btn btn-primary">Tarifs & Chambres <i
+                                                class="fa fa-angle-right fa-right"></i></a>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
+                <item-pension-room :id-hotel="hotel.id"
+                                   :id-city="hotel.idville"
+                                   :price="response.Price"></item-pension-room>
             </div>
-            <item-pension-room :id-hotel="hotel.id"
-                               :id-city="hotel.idville"
-                               :price="response.Price"></item-pension-room>
         </div>
-    </div>
+    {% endif %}
 </template>
-    {% include "SejourHotel/availability/vuejs-components/item-pension-room/#{app.request.get('mod','pension-room')}.html.twig" %}
+{% include "SejourHotel/availability/vuejs-components/item-pension-room/#{resultView}.html.twig" %}
 <script>
     let itemHotel = {
         template: "#item-hotel",
@@ -174,8 +179,8 @@
         computed: {
             hotel: function () {
                 var photo = this.response.Hotel.Image;
-                if (photo.indexOf('/http') > 0)
-                    photo = photo.replace('{{ domaine }}/', '')
+                {#if (photo.indexOf('/http') > 0)#}
+                {#    photo = photo.replace('{{ domaine }}/', '')#}
 
                 var ville = this.response.Hotel.City.Name
                 if (this.response.Hotel.City.Zone != '')
@@ -193,6 +198,11 @@
                     idville: this.response.Hotel.City.Id,
                     nom: this.response.Hotel.Name,
                     ville: ville,
+                    urlDetails: Routing.generate('details_hotel', {
+                        id: (this.response.Hotel.IdLocal !== undefined ? this.response.Hotel.IdLocal : this.response.Hotel.Id),
+                        slug: this.response.Hotel.Slug,
+                        source: (this.response.Hotel.IdLocal !== undefined || this.response.Source == 'local-2') ? 'all' : this.response.Source
+                    }),
                     minBasePrix: parseFloat(this.response.min_arrangement.price).formatMoney(3, ',', ' '),
                     minArrangement: this.response.min_arrangement.libelle,
                     etiquettes: this.response.etiquettes,
@@ -202,9 +212,6 @@
             }
         },
         methods: {
-            detailsHotel: function () {
-                window.open(Routing.generate('details_hotel'), '_blank');
-            },
             tarifDispo: function (result) {
                 var BookingRooms = []
                 var idarr = this.arrgSelected.Id
@@ -227,7 +234,7 @@
 
                     chbr = chbr[0]
 
-                    {% if app.request.get('mod','pension-room') == 'pension-combin-room' %}
+                    {% if resultView == 'pension-combin-room' %}
 
                     chbr.Id.split('_combin_').map((idCh, idx) => {
                         BookingRooms.push({
@@ -379,30 +386,30 @@
                     }
                 }))
 
-                    var rooms = this.chambres[this.arrangement]['rooms']
+                var rooms = this.chambres[this.arrangement]['rooms']
 
-                    $.each(this.arrgSelected.Pax, function (index, occp) {
-                        BookingRooms.push({
-                            Id: occp.Room.Id,
-                            Boarding: idarr,
-                            Pax: {
-                                Adult: occp.Adult,
-                                Child: occp.Child !== undefined ? occp.Child : []
-                            },
-                            View: rooms[index]['vues'],
-                            Supplement: rooms[index]['supps']
-                        })
+                $.each(this.arrgSelected.Pax, function (index, occp) {
+                    BookingRooms.push({
+                        Id: occp.Room.Id,
+                        Boarding: idarr,
+                        Pax: {
+                            Adult: occp.Adult,
+                            Child: occp.Child !== undefined ? occp.Child : []
+                        },
+                        View: rooms[index]['vues'],
+                        Supplement: rooms[index]['supps']
                     })
+                })
 
-                    var params = {
-                        City: this.idCity,
-                        Hotel: this.hotel.id,
-                        CheckIn: window.checkin_en,
-                        CheckOut: window.checkout_en,
-                        Source: this.arrgSelected.Pax[0].Room.Source,
-                        Rooms: BookingRooms
-                    }
-                    window.open(Routing.generate('tarif_dispo') + '?Booking=' + utf8_to_b64(JSON.stringify(params)), '_blank');
+                var params = {
+                    City: this.idCity,
+                    Hotel: this.hotel.id,
+                    CheckIn: window.checkin_en,
+                    CheckOut: window.checkout_en,
+                    Source: this.arrgSelected.Pax[0].Room.Source,
+                    Rooms: BookingRooms
+                }
+                window.open(Routing.generate('tarif_dispo') + '?Booking=' + utf8_to_b64(JSON.stringify(params)), '_blank');
             }
         },
         components: {itemPensionRoom}

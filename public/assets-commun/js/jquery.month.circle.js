@@ -5,8 +5,8 @@
 var screenWidth = window.innerWidth;
 
 var margin = {left: 20, top: 20, right: 20, bottom: 20},
-    width = Math.min(screenWidth, 300) - margin.left - margin.right,
-    height = Math.min(screenWidth, 300) - margin.top - margin.bottom;
+    width = Math.min(screenWidth, 250) - margin.left - margin.right,
+    height = Math.min(screenWidth, 250) - margin.top - margin.bottom;
 
 var svg = d3.select("#chart").append("svg")
     .attr("width", (width + margin.left + margin.right))
@@ -20,18 +20,18 @@ var svg = d3.select("#chart").append("svg")
 
 //The start date number and end date number of the months in a year
 var monthData = [
-    {month: "Janvier", 	startDateID: 0, 	endDateID: 30},
-    {month: "Février", startDateID: 31, 	endDateID: 58},
+    {month: "Janv.", 	startDateID: 0, 	endDateID: 30},
+    {month: "Fév.", startDateID: 31, 	endDateID: 58},
     {month: "Mars", 	startDateID: 59, 	endDateID: 89},
-    {month: "Avril", 	startDateID: 90, 	endDateID: 119},
+    {month: "Avr.", 	startDateID: 90, 	endDateID: 119},
     {month: "Mai", 		startDateID: 120, 	endDateID: 150},
     {month: "Juin", 	startDateID: 151, 	endDateID: 180},
-    {month: "Juillet", 	startDateID: 181, 	endDateID: 211},
+    {month: "Juill.", 	startDateID: 181, 	endDateID: 211},
     {month: "Août", 	startDateID: 212, 	endDateID: 242},
-    {month: "Septembre",startDateID: 243, 	endDateID: 272},
-    {month: "Octobre", 	startDateID: 273, 	endDateID: 303},
-    {month: "Novembre", startDateID: 306, 	endDateID: 333},
-    {month: "Decembre",	startDateID: 334, 	endDateID: 364}
+    {month: "Sept.",startDateID: 243, 	endDateID: 272},
+    {month: "Oct.", 	startDateID: 273, 	endDateID: 303},
+    {month: "Nov.", startDateID: 306, 	endDateID: 333},
+    {month: "Déc.",	startDateID: 334, 	endDateID: 364}
 ];
 
 //Create a color scale

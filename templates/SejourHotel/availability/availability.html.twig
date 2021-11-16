@@ -1,12 +1,16 @@
+{% set resultView = app.request.get('mod','pension-room') %}
+
 {% extends 'FrontCommun/base.html.twig' %}
-{% block title %}Liste Hôtels!{% endblock %}
+{% block title %}
+    {% if referencement.titleSHT is defined and referencement.titleSHT != null %}{{ referencement.titleSHT|raw }}{% else %}Liste Hôtels{% endif %}
+{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('assets-commun/css/choices.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/loading.css') }}"/>
 
-    {% if app.request.get('mod','pension-room') in ['combin-room-pension','pension-combin-room'] %}
+    {% if resultView in ['combin-room-pension','pension-combin-room'] %}
         <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/style-tarifs-chbre.css') }}"/>
     {% endif %}
 
@@ -27,7 +31,9 @@
         }
     </style>
 {% endblock %}
-
+{% block meta %}
+    {% if referencement.descriptionsSHT is defined and referencement.descriptionsSHT != null %}{{ referencement.descriptionsSHT|raw }}{% endif %}
+{% endblock %}
 {% block banner %}
 
     {% include 'FrontCommun/advanced-search.html.twig' with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT') } %}
