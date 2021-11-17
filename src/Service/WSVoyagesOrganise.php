@@ -2,8 +2,6 @@
 
 namespace App\Service;
 
-use Symfony\Component\HttpFoundation\RequestStack;
-
 class WSVoyagesOrganise
 {
     private $webService;

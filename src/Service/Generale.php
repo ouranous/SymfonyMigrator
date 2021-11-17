@@ -36,7 +36,8 @@ class Generale
         $this->pwd = $_SERVER['pwd_xml'];
         $this->urlSHT = $_SERVER['domaine'] . '/api/hotel/';
         $this->urlVO = $_SERVER['domaine'] . '/api-vo/';
-            $this->urlCMS = $_SERVER['domaine'] . '/api-cms/';
+        $this->urlCMS = $_SERVER['domaine'] . '/api-cms/';
+        $this->urlAUTH = $_SERVER['domaine'] . '/api-auth/';
     }
 
     public function WebService($produit, $service, $param = array(), $cache = false)
@@ -65,12 +66,17 @@ class Generale
         curl_setopt($ch, CURLOPT_ENCODING, '');
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
+
+        if ($produit == "AUTH")
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
+        else
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
+
         $output = curl_exec($ch);
         $info = curl_getinfo($ch);
         $curl_error = curl_error($ch);
         curl_close($ch);
-//dd($output,$info,$curl_error);
+//dd(json_encode(array_merge($connexion, $param)),$output,$info,$curl_error);
 
         try {
             if ($cache and self::isJson($output)) {

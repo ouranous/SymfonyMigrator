@@ -2,12 +2,19 @@
 
 namespace App\Security;
 
+use App\Entity\User;
+use App\Service\WSAuth;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
+use Symfony\Component\Security\Core\Security;
 use Symfony\Component\Security\Http\Authenticator\AbstractAuthenticator;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\PassportInterface;
@@ -16,26 +23,67 @@ use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPasspor
 class ApiKeyAuthenticator extends AbstractAuthenticator
 {
     /**
+     * ApiKeyAuthenticator constructor.
+     */
+    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, WSAuth $auth, UrlGeneratorInterface $router)
+    {
+        $this->passwordHasher = $passwordHasher;
+        $this->auth = $auth;
+        $this->em = $em;
+        $this->router = $router;
+    }
+
+
+    /**
      * Called on every request to decide if this authenticator should be
      * used for the request. Returning `false` will cause this authenticator
      * to be skipped.
      */
     public function supports(Request $request): ?bool
     {
-        return $request->headers->has('X-AUTH-TOKEN');
+        return ($request->request->has('_username') and $request->request->has('_password'));
     }
 
     public function authenticate(Request $request): PassportInterface
     {
-        dd('fff');
-        $apiToken = $request->headers->get('X-AUTH-TOKEN');
-        if (null === $apiToken) {
+        $username = $request->request->get('_username');
+        $password = $request->request->get('_password');
+
+        $checkCredential = $this->auth->checkCredential([
+            'login' => $username,
+            'password' => $password
+        ]);
+
+        if (isset($checkCredential['message']))
+            $username = "";
+        else {
+            $user = $this->em->getRepository(User::class)->findOneByUsername($username);
+            if (!$user)
+                $user = new User();
+
+            $hashedPassword = $this->passwordHasher->hashPassword(
+                $user,
+                $password
+            );
+
+            $user
+                ->setNomPrenom($checkCredential['nomPrenom'])
+                ->setEmail($checkCredential['email'])
+                ->setUsername($username)
+                ->setPassword($hashedPassword)
+                ->setRoles($checkCredential['roles']);
+            $this->em->persist($user);
+            $this->em->flush();
+        }
+
+
+        if (null === $username) {
             // The token header was empty, authentication fails with HTTP Status
             // Code 401 "Unauthorized"
             throw new CustomUserMessageAuthenticationException('No API token provided');
         }
 
-        return new SelfValidatingPassport(new UserBadge($apiToken));
+        return new SelfValidatingPassport(new UserBadge($username));
     }
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
@@ -46,7 +94,12 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response
     {
-        $data = [
+        $request->getSession()->set(Security::AUTHENTICATION_ERROR, $exception);
+
+        return new RedirectResponse(
+            $this->router->generate('app_login')
+        );
+        /*$data = [
             // you may want to customize or obfuscate the message first
             'message' => strtr($exception->getMessageKey(), $exception->getMessageData())
 
@@ -54,6 +107,6 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
             // $this->translator->trans($exception->getMessageKey(), $exception->getMessageData())
         ];
 
-        return new JsonResponse($data, Response::HTTP_UNAUTHORIZED);
+        return new JsonResponse($data, Response::HTTP_UNAUTHORIZED);*/
     }
 }

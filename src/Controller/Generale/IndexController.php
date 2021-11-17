@@ -36,7 +36,7 @@ class IndexController extends AbstractController
      */
     public function script(): Response
     {
-        mkdir('cache-webservices', 777);
+        //mkdir('cache-webservices', 777);
 
         return new Response(1);
     }

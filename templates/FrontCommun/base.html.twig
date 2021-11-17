@@ -251,6 +251,12 @@
                 j = (j = i.length) > 3 ? j % 3 : 0;
             return s + (j ? i.substr(0, j) + thousands_separator : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + thousands_separator) + (decimals ? decimal_separator + Math.abs(n - i).toFixed(decimals).slice(2) : "");
         };
+
+        {% for type,flash in app.session.flashbag.all %}
+        {% for msg in flash %}
+        viewAlert('{{ msg|raw }}', '{{ type }}');
+        {% endfor %}
+        {% endfor %}
     </script>
 {% endblock %}
 
