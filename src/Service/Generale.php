@@ -36,7 +36,7 @@ class Generale
         $this->pwd = $_SERVER['pwd_xml'];
         $this->urlSHT = $_SERVER['domaine'] . '/api/hotel/';
         $this->urlVO = $_SERVER['domaine'] . '/api-vo/';
-        $this->urlCMS = $_SERVER['domaine'] . '/api-cms/';
+            $this->urlCMS = $_SERVER['domaine'] . '/api-cms/';
     }
 
     public function WebService($produit, $service, $param = array(), $cache = false)

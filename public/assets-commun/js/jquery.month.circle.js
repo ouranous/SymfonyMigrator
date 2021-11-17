@@ -5,8 +5,8 @@
 var screenWidth = window.innerWidth;
 
 var margin = {left: 20, top: 20, right: 20, bottom: 20},
-    width = Math.min(screenWidth, 300) - margin.left - margin.right,
-    height = Math.min(screenWidth, 300) - margin.top - margin.bottom;
+    width = Math.min(screenWidth, 250) - margin.left - margin.right,
+    height = Math.min(screenWidth, 250) - margin.top - margin.bottom;
 
 var svg = d3.select("#chart").append("svg")
     .attr("width", (width + margin.left + margin.right))

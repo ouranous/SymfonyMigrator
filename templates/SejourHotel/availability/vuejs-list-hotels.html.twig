@@ -11,6 +11,9 @@
             filteredHotels() {
                 return this.hotels
                     .filter(htl => {
+                        if (typeof vjsSearchNomsHotels === 'undefined' || typeof vjsRefineResult === 'undefined')
+                            return true;
+
                         return (
                             (vjsSearchNomsHotels.filtre_noms.length == 0 || $.inArray(htl.Hotel.Name, vjsSearchNomsHotels.filtre_noms) != -1) &&
                             (vjsRefineResult.filtre_etoiles.length == 0 || $.inArray(htl.DataFiltre.etoiles + '', vjsRefineResult.filtre_etoiles) != -1) &&
@@ -28,6 +31,9 @@
                         )
                     })
                     .sort((a, b) => {
+                            if (typeof vjsSortResult === 'undefined')
+                                return true;
+
                             var a1 = a.DataSort[vjsSortResult.trie], b1 = b.DataSort[vjsSortResult.trie];
                             if (a1 == b1) return 0;
                             return a1 > b1 ? 1 * vjsSortResult.direction : -1 * vjsSortResult.direction;

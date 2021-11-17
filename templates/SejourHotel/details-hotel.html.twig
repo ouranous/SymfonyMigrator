@@ -15,7 +15,6 @@
 
 {% block body %}
 
-    {{ dump(HotelDetail) }}
     <div class="detail-top">
         <div class="container">
             <div class="row">
@@ -30,11 +29,18 @@
                             <div>
                             </div>
                             <h1>{{ HotelDetail.HotelDetail.Name }}
-                                <span class="label-wrap hidden-sm hidden-xs">
+                               {# <span class="label-wrap hidden-sm hidden-xs">
                                     <span class="label label-primary">For Sale</span>
                                 <span class="label label-danger">Sold</span>
-                                </span>
+                                </span>#}
                             </h1>
+                            <div class="rating" style=" margin-bottom: 9px;">
+                                                <span class="bottom-ratings">
+                                                    {% for star in 1..HotelDetail.HotelDetail.Category.Star %}
+                                                    <span class="fa fa-star"></span>
+                                                   {% endfor %}
+                                                </span>
+                            </div>
                             <address class="property-address">
                                 <i class="fa fa-map-marker fa-1" aria-hidden="true"style="margin-right: 5px;margin-left: 1px;"></i>{{ HotelDetail.HotelDetail.City.Name }}
                             </address>
@@ -209,58 +215,6 @@
 
                                 <!----------------------------------------------------------------------->
 
-                                <div class="detail-title pc-mt-25" >
-                                    <h2 class="title-left"> Equipements</h2>
-                                </div>
-                                <div class="row" style="display: none;">
-                                    <div class="col-sm-4">
-                                        <h4>Hébergement</h4>
-                                        <div>
-                                            <span>
-                                                <img data-toggle="tooltip" data-placement="top" title=""
-                                                     src="images/amenagements/Equipements pour handicapés-s.png"
-                                                     data-original-title="Equipements pour handicapés">
-                                            </span>
-                                            <span>Terrasse</span>
-                                        </div>
-                                        <div>
-                                            <span>
-                                                <img data-toggle="tooltip" data-placement="top" title=""
-                                                     src="images/amenagements/Equipements pour handicapés-s.png"
-                                                     data-original-title="Equipements pour handicapés">
-                                            </span>
-                                            <span>Baby cote</span>
-                                        </div>
-                                        <div>
-                                            <span>
-                                                <img data-toggle="tooltip" data-placement="top" title=""
-                                                     src="images/amenagements/Equipements pour handicapés-s.png"
-                                                     data-original-title="Equipements pour handicapés">
-                                            </span>
-                                            <span>WIFI chambre</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-4">
-                                        <h4>Restauration</h4>
-                                        <span>
-                                            <img data-toggle="tooltip" data-placement="top" title=""
-                                                 src="images/amenagements/Equipements pour handicapés-s.png"
-                                                 data-original-title="Equipements pour handicapés">
-                                        </span>
-                                        <span>Lorem ipsum</span>
-
-                                    </div>
-                                    <div class="col-sm-4">
-                                        <h4>Animation</h4>
-                                        <span>
-                                            <img data-toggle="tooltip" data-placement="top" title=""
-                                                 src="images/amenagements/Equipements pour handicapés-s.png"
-                                                 data-original-title="Equipements pour handicapés">
-                                        </span>
-                                        <span>Lorem ipsum</span>
-
-                                    </div>
-                                </div>
 
                                 <div class="detail-title pc-mt-25" style="display: none;">
                                     <h2 class="title-left"> Chambres disponibles </h2>
@@ -1510,69 +1464,55 @@
 
 
                             </div>
+
+                            {% if HotelDetail.HotelDetail.avis|length>0 %}
                             <div class="yelp-category detail-block">
                                 <div class="detail-title">
-                                    <h2 class="title-left"> Equipements </h2>
+                                    <h2 class="title-left"> Avis ({{ HotelDetail.HotelDetail.avis|length }}) </h2>
                                 </div>
+
+                                {% for avi in HotelDetail.HotelDetail.avis  %}
                                 <div class="yelp-cat-block">
-                                    <h4 class="cat-title"><span class="yelp-cat-icon"><i class="fa fa-cutlery"></i></span> Restaurants </h4>
+                                    <h4 class="cat-title"><i class="fa fa-user"></i> {{ avi.name }} </h4>
                                     <ul class="yelp-cat-list">
                                         <li>
-                                            <div class="cat-list-left"> Lark food & wine <span class="time-review"> (0.34 mi) </span>
-                                            </div>
-                                            <div class="cat-list-right"><img src="images/icons/stars_5.png" alt="yelp rate image"> <span class="time-review"> 122 reviews </span></div>
+                                            <span class="time-review"> {{ avi.created.date|date('Y-m-d H:i:s') }} </span>
                                         </li>
                                         <li>
-                                            <div class="cat-list-left"> Dottie’s True Blue Cafe <span class="time-review"> (0.34 mi) </span>
-                                            </div>
-                                            <div class="cat-list-right"><img src="images/icons/stars_5.png" alt="yelp rate image"> <span class="time-review"> 122 reviews </span></div>
-                                        </li>
-                                        <li>
-                                            <div class="cat-list-left"> Kitchen Story <span class="time-review"> (0.34 mi) </span></div>
-                                            <div class="cat-list-right"><img src="images/icons/stars_5.png" alt="yelp rate image"> <span class="time-review"> 122 reviews </span></div>
+                                              <span class="bottom-ratings">
+                                                  {% for star in 1..avi.NumberStars %}
+                                                  <span class="fa fa-star"></span>
+                                                  {% endfor %}
+
+                                              </span>
+                                                <span class="avi-detail">{{ avi.NumberStars }}/5</span>
                                         </li>
                                     </ul>
-                                </div>
-                                <div class="yelp-cat-block">
-                                    <h4 class="cat-title"><span class="yelp-cat-icon"><i
-                                                    class="fa fa-university"></i></span> School </h4>
+                                    {% if avi.commentaire is defined and avi.commentaire is not null %}
                                     <ul class="yelp-cat-list">
                                         <li>
-                                            <div class="cat-list-left"> Lark food & wine <span class="time-review"> (0.34 mi) </span>
-                                            </div>
-                                            <div class="cat-list-right"><img src="images/icons/stars_4_half.png" alt="yelp rate image"> <span class="time-review"> 122 reviews </span></div>
-                                        </li>
-                                        <li>
-                                            <div class="cat-list-left"> Dottie’s True Blue Cafe <span class="time-review"> (0.34 mi) </span>
-                                            </div>
-                                            <div class="cat-list-right"><img src="images/icons/stars_4_half.png" alt="yelp rate image"> <span class="time-review"> 122 reviews </span></div>
-                                        </li>
-                                        <li>
-                                            <div class="cat-list-left"> Kitchen Story <span class="time-review"> (0.34 mi) </span></div>
-                                            <div class="cat-list-right"><img src="images/icons/stars_1.png" alt="yelp rate image"> <span class="time-review"> 122 reviews </span></div>
+                                            <div class="cat-list-left"> {{ avi.commentaire|raw }}</div>
+
                                         </li>
                                     </ul>
+                                    {% endif %}
                                 </div>
+                                {% endfor %}
+
                             </div>
+                            {% endif %}
+
 
                         </div>
 
                     </div>
                     <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3 container-sidebar">
                         <aside id="sidebar" class="sidebar-white">
-                            <div class="widget widget-calculate">
-
-                                <div id="TA_selfserveprop423" class="TA_selfserveprop">
-                                    <ul id="ZSogbQ15" class="TA_links nUaWZdX">
-                                        <li id="iwB4OWIRYCh" class="O2n120U">
-                                            <a target="_blank" href="https://www.tripadvisor.fr/"><img src="https://www.tripadvisor.fr/img/cdsi/img2/branding/150_logo-11900-2.png" alt="TripAdvisor" /></a>
-                                        </li>
-                                    </ul>
-                                </div>
-                                <script src="https://www.jscache.com/wejs?wtype=selfserveprop&amp;uniq=423&amp;locationId=472647&amp;lang=fr&amp;rating=true&amp;nreviews=5&amp;writereviewlink=true&amp;popIdx=true&amp;iswide=false&amp;border=false&amp;display_version=2"></script>
-
-
+                           {% if HotelDetail.HotelDetail.TripAdvisor is defined and HotelDetail.HotelDetail.TripAdvisor is not null %}
+                            <div class="trip">
+                                {{ HotelDetail.HotelDetail.TripAdvisor|raw }}
                             </div>
+                            {% endif %}
 
 
                             {% if HotelDetail.HotelDetail.hotelsRecommander|length>0  %}
