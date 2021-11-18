@@ -54,9 +54,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
             'password' => $password
         ]);
 
-        if (isset($checkCredential['message']))
-            $username = "";
-        else {
+        if (isset($checkCredential['username'])) {
             $user = $this->em->getRepository(User::class)->findOneByUsername($username);
             if (!$user)
                 $user = new User();
@@ -74,8 +72,8 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                 ->setRoles($checkCredential['roles']);
             $this->em->persist($user);
             $this->em->flush();
-        }
-
+        } elseif(isset($checkCredential['Error']))
+            throw new CustomUserMessageAuthenticationException($checkCredential['Error']);
 
         if (null === $username) {
             // The token header was empty, authentication fails with HTTP Status

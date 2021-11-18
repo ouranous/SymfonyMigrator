@@ -32,7 +32,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $email;
 
     /**
-     * @ORM\Column(type="string", length=180)
+     * @ORM\Column(type="string", length=180 ,nullable=true)
      */
     private $nomPrenom;
 
@@ -148,18 +148,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getNomPrenom(): ?string
-    {
-        return $this->nomPrenom;
-    }
-
-    public function setNomPrenom(string $nomPrenom): self
-    {
-        $this->nomPrenom = $nomPrenom;
-
-        return $this;
-    }
-
     public function isVerified(): bool
     {
         return $this->isVerified;
@@ -170,5 +158,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->isVerified = $isVerified;
 
         return $this;
+    }
+
+    public function getNomPrenom(): ?string
+    {
+        return $this->nomPrenom;
+    }
+
+    public function setNomPrenom(?string $nomPrenom): self
+    {
+        $this->nomPrenom = $nomPrenom;
+
+        return $this;
+    }
+
+    public function getIsVerified(): ?bool
+    {
+        return $this->isVerified;
     }
 }

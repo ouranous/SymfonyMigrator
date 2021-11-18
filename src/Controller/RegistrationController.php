@@ -34,7 +34,9 @@ class RegistrationController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $register=$auth->register($request->request->all());
+            $params=$request->request->all();
+            unset($params['_token']);
+            $register=$auth->register($params);
             dump($register).die;
             // encode the plain password
             $user->setPassword(
