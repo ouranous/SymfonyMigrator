@@ -26,7 +26,13 @@ class WSSejourHotel
     public
     function PackTopVente()
     {
-        return call_user_func($this->webService, 'SHT', 'PackTopVente');
+        return call_user_func($this->webService, 'SHT', 'PackTopVente',[],true);
+    }
+
+    public
+    function PackBonPlan()
+    {
+        return call_user_func($this->webService, 'SHT', 'PackBonPlan',[],true);
     }
 
     public
