@@ -10,7 +10,8 @@ use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * @ORM\Entity(repositoryClass=UserRepository::class)
- * @UniqueEntity(fields={"username"}, message="There is already an account with this username")
+ * @UniqueEntity(fields={"username"}, message="unique.username")
+ * @UniqueEntity(fields={"email"}, message="unique.email")
  */
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {

@@ -1,4 +1,22 @@
 {% extends 'FrontCommun/base.html.twig' %}
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        span.form_errors{
+            font-size: 12px;
+            color: red;
+            text-align: center;
+        }
+
+        .not_confirm_password{
+            border: 2px solid red !important;
+        }
+
+        .confirm_password{
+            border: 2px solid green !important;
+        }
+    </style>
+{% endblock %}
 
 {% block body %}
     <div class="container">
@@ -21,41 +39,44 @@
                     <div class="login-register-title text-center">
                         <h2> Create an Account </h2>
                     </div>
-                    <form action="{{ path('app_register') }}" method="post">
-                        <div class="form-group field-group">
-                            <div class="input-user input-icon">
-                                <input type="text" required name="nomPrenom" placeholder="Nom & Prénom">
-                            </div>
-                            <div class="input-user input-icon">
-                                <input type="text" required name="username" placeholder="Username">
-                            </div>
-                            <div class="input-email input-icon">
-                                <input type="email" required name="email" placeholder="Email">
-                            </div>
-                            <div class="input-pass input-icon">
-                                <input type="password" required name="plainPassword" placeholder="Password">
-                            </div>
-                            <div class="input-pass input-icon">
-                                <input type="password" required placeholder="Confirm Password">
+                    {{ form_start(registrationForm) }}
+                    <div class="form-group field-group">
+                        <div class="input-user input-icon">
+                            {{ form_widget(registrationForm.nomPrenom) }}
+                            <span class="form_errors">{{ form_errors(registrationForm.nomPrenom) }}</span>
+                        </div>
+                        <div class="input-user input-icon">
+                            {{ form_widget(registrationForm.username) }}
+                            <span class="form_errors">{{ form_errors(registrationForm.username) }}</span>
+                        </div>
+                        <div class="input-email input-icon">
+                            {{ form_widget(registrationForm.email) }}
+                            <span class="form_errors">{{ form_errors(registrationForm.email) }}</span>
+                        </div>
+                        <div class="input-pass input-icon">
+                            {{ form_widget(registrationForm.plainPassword) }}
+                            <span class="form_errors">{{ form_errors(registrationForm.plainPassword) }}</span>
+                        </div>
+                        <div class="input-pass input-icon">
+                            <input type="password" required id="confirm_password" placeholder="Confirm Password">
+                        </div>
+                    </div>
+                    <div class="forget-block clearfix">
+                        <div class="form-group pull-left">
+                            <div class="checkbox">
+                                <label>
+                                    <input type="checkbox" required>
+                                    I agree with your
+                                </label>
                             </div>
                         </div>
-                        {{ form_widget(registrationForm._token) }}
-                        <div class="forget-block clearfix">
-                            <div class="form-group pull-left">
-                                <div class="checkbox">
-                                    <label>
-                                        <input type="checkbox" required>
-                                        I agree with your
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="form-group pull-right">
-                                <a href="#">Terms &amp; Conditions</a>
-                            </div>
+                        <div class="form-group pull-right">
+                            <a href="#">Terms &amp; Conditions</a>
                         </div>
-                        <button type="submit" class="btn btn-primary btn-block">Register</button>
-                        <a href="#" class="back text-center"> Back to Login </a>
-                    </form>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Register</button>
+                    <a href="#" class="back text-center"> Back to Login </a>
+                    {{ form_end(registrationForm) }}
                 </div>
             </div>
         </div>
@@ -67,5 +88,21 @@
         {% for flashError in app.flashes('verify_email_error') %}
         viewAlert("{{ flashError }}", 'danger');
         {% endfor %}
+
+        var password = document.getElementById("plainPassword")
+            , confirm_password = document.getElementById("confirm_password");
+
+        function validatePassword(){
+            if(password.value != confirm_password.value) {
+                confirm_password.setCustomValidity("Les mots de passe ne correspondent pas");
+                confirm_password.setAttribute('class','not_confirm_password')
+            } else {
+                confirm_password.setCustomValidity('');
+                confirm_password.setAttribute('class','confirm_password')
+            }
+        }
+
+        password.onchange = validatePassword;
+        confirm_password.onkeyup = validatePassword;
     </script>
 {% endblock %}

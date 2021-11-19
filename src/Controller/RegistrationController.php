@@ -27,40 +27,43 @@ class RegistrationController extends AbstractController
     /**
      * @Route("/register", name="app_register")
      */
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasherInterface,WSAuth $auth): Response
+    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasherInterface, WSAuth $auth): Response
     {
         $user = new User();
         $form = $this->get('form.factory')->createNamed('', RegistrationFormType::class, $user);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $params=$request->request->all();
+            $params = $request->request->all();
             unset($params['_token']);
-            $register=$auth->register($params);
-            dump($register).die;
-            // encode the plain password
-            $user->setPassword(
-            $userPasswordHasherInterface->hashPassword(
-                    $user,
-                    $form->get('plainPassword')->getData()
-                )
-            );
+            $register = $auth->register($params);
+            if (isset($register['Error']))
+                $this->addFlash('danger', $register['Error']);
+            else {
+                // encode the plain password
+                $user->setPassword(
+                    $userPasswordHasherInterface->hashPassword(
+                        $user,
+                        $form->get('plainPassword')->getData()
+                    )
+                );
 
-            $entityManager = $this->getDoctrine()->getManager();
-            $entityManager->persist($user);
-            $entityManager->flush();
+                $entityManager = $this->getDoctrine()->getManager();
+                $entityManager->persist($user);
+                $entityManager->flush();
 
-            // generate a signed url and email it to the user
-            $this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
-                (new TemplatedEmail())
-                    ->from(new Address('hedhlimohamedali@gmail.com', 'mohamedali'))
-                    ->to($user->getEmail())
-                    ->subject('Please Confirm your Email')
-                    ->htmlTemplate('registration/confirmation_email.html.twig')
-            );
-            // do anything else you need here, like send an email
+                // generate a signed url and email it to the user
+                $this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
+                    (new TemplatedEmail())
+                        ->from(new Address('hedhlimohamedali@gmail.com', 'mohamedali'))
+                        ->to($user->getEmail())
+                        ->subject('Please Confirm your Email')
+                        ->htmlTemplate('registration/confirmation_email.html.twig')
+                );
+                // do anything else you need here, like send an email
 
-            return $this->redirectToRoute('accueil');
+                return $this->redirectToRoute('accueil');
+            }
         }
 
         return $this->render('registration/register.html.twig', [
