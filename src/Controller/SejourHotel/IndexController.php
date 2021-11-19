@@ -58,7 +58,7 @@ class IndexController extends AbstractController
             $session->set('BookingDetails#' . $idbook, $BookingCreation);
 
             if ($BookingCreation['BookingCreation']['PaymentOnline'])
-                return $this->redirect("{$_SERVER['domaine']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=");
+                return $this->redirect("{$_SERVER['domaine_back']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=");
             return $route_confir;
         }
 

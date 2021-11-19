@@ -11,32 +11,26 @@ namespace App\Service;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Security\Core\Security;
 
 
 class Generale
 {
-    private $em;
-    private $container;
-    protected $login;
-    protected $pwd;
-    protected $url;
-    protected $requestStack;
-
     /**
      * GeneraleExtension constructor.
-     * @param $em
-     * @param $container
      */
-    public function __construct(EntityManagerInterface $em, ContainerInterface $container, RequestStack $requestStack)
+    public function __construct(EntityManagerInterface $em, ContainerInterface $container, RequestStack $requestStack,Security $security)
     {
         $this->em = $em;
+        $this->security = $security;
         $this->container = $container;
         $this->requestStack = $requestStack;
         $this->login = $_SERVER['login_xml'];
         $this->pwd = $_SERVER['pwd_xml'];
-        $this->urlSHT = $_SERVER['domaine'] . '/api/hotel/';
-        $this->urlVO = $_SERVER['domaine'] . '/api-vo/';
-            $this->urlCMS = $_SERVER['domaine'] . '/api-cms/';
+        $this->urlSHT = $_SERVER['domaine_back'] . '/api/hotel/';
+        $this->urlVO = $_SERVER['domaine_back'] . '/api-vo/';
+        $this->urlCMS = $_SERVER['domaine_back'] . '/api-cms/';
+        $this->urlAUTH = $_SERVER['domaine_back'] . '/api-auth/';
     }
 
     public function WebService($produit, $service, $param = array(), $cache = false)
@@ -65,12 +59,21 @@ class Generale
         curl_setopt($ch, CURLOPT_ENCODING, '');
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
+
+
+        if ($this->security->getUser())
+            curl_setopt($ch, CURLOPT_HTTPHEADER, ["USERNAME:{$this->security->getUser()->getUsername()}"]);
+
+        if ($produit == "AUTH")
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
+        else
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
+
         $output = curl_exec($ch);
         $info = curl_getinfo($ch);
         $curl_error = curl_error($ch);
         curl_close($ch);
-//dd($output,$info,$curl_error);
+        //dd( json_encode($param), $output, $info, $curl_error);
 
         try {
             if ($cache and self::isJson($output)) {
