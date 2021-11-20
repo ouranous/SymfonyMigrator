@@ -38,6 +38,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $nomPrenom;
 
     /**
+     * @ORM\Column(type="string", length=180 ,nullable=true)
+     */
+    private $token;
+
+    /**
      * @ORM\Column(type="json")
      */
     private $roles = [];
@@ -176,5 +181,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getIsVerified(): ?bool
     {
         return $this->isVerified;
+    }
+
+    public function getToken(): ?string
+    {
+        return $this->token;
+    }
+
+    public function setToken(?string $token): self
+    {
+        $this->token = $token;
+
+        return $this;
     }
 }

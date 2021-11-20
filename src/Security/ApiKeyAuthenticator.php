@@ -89,11 +89,6 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
-        if (!$token->getUser()->isVerified()) {
-            return new JsonResponse('Not verified email.', Response::HTTP_FORBIDDEN);
-        }
-
-        return $this->baseHandler->onAuthenticationSuccess($request, $token);
         // on success, let the request continue
         return null;
     }

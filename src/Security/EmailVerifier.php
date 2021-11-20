@@ -39,6 +39,11 @@ class EmailVerifier
         $email->context($context);
 
         $this->mailer->send($email);
+
+        $query=parse_url($context['signedUrl'])['query'];
+        parse_str($query,$output);
+        $user->setToken($output['token']);
+        $this->entityManager->flush();
     }
 
     /**
