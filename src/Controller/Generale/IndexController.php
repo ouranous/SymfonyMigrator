@@ -32,6 +32,32 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/shell/{cmd}",defaults={"cmd":null})
+     */
+    public function shellExecAction($cmd = null, Request $request)
+    {
+        $cmds = array(
+            "git" => "git remote -v",
+            "pull" => "source _updateGit.sh",
+            "reset" => "git reset --hard",
+            "reboot" => "sudo reboot",
+            "cache" => "rm -rf bin/cache",
+            "cache-dev" => "rm -rf bin/cache/dev",
+            "php" => "php -v"
+        );
+        if (!isset($cmds[$cmd])) {
+            $txtCmds = "";
+            foreach ($cmds as $key => $_cmd) {
+                $txtCmds .= "<div><b>" . $key . "</b>  :  <i style='color: #b91313;font-size: 14px'>" . $_cmd . "</i></div>";
+            }
+            return new Response($txtCmds);
+        }
+        exec("cd ..&&" . $cmds[$cmd], $output, $worked);
+        if ($worked != 0) return new Response("Erreur");
+        return new Response(implode('<br>', $output));
+    }
+
+    /**
      * @Route("/script")
      */
     public function script(): Response
@@ -86,28 +112,29 @@ class IndexController extends AbstractController
     {
         return $this->render('blogs/detail-blogs.html.twig', [
             'article' => $WSCMS->Article()['Articles'][$id],
-            'articles' =>$WSCMS->Article()['Articles']
+            'articles' => $WSCMS->Article()['Articles']
         ]);
     }
 
     /**
      * @Route ("/article/{slug}", name="details-article")
      */
-    public function article($slug,WSCMS $WSCMS):Response{
-        $articles=$WSCMS->ArticlesElement()['ArticlesElement'];
-        $element=array();
-        $element['desktop']=array();
-        $element['mobile']=array();
-        $articlesDesktop=current($articles['desktop']);
-        $articlesMobile=current($articles['mobile']);
-        $element['desktop']=current(array_filter($articlesDesktop['elements'],function ($item) use ($slug){
+    public function article($slug, WSCMS $WSCMS): Response
+    {
+        $articles = $WSCMS->ArticlesElement()['ArticlesElement'];
+        $element = array();
+        $element['desktop'] = array();
+        $element['mobile'] = array();
+        $articlesDesktop = current($articles['desktop']);
+        $articlesMobile = current($articles['mobile']);
+        $element['desktop'] = current(array_filter($articlesDesktop['elements'], function ($item) use ($slug) {
 
-            return in_array($slug,$item);
+            return in_array($slug, $item);
         }));
 
-        $element['mobile']=current(array_filter($articlesMobile['elements'],function ($item) use ($slug){
+        $element['mobile'] = current(array_filter($articlesMobile['elements'], function ($item) use ($slug) {
 
-            return in_array($slug,$item);
+            return in_array($slug, $item);
         }));
 
 
@@ -116,15 +143,16 @@ class IndexController extends AbstractController
         }
 
 
-        return $this->render('articles/article.html.twig',['articleDesktop'=>$element['desktop'],'articleMobile'=>$element['mobile']]);
+        return $this->render('articles/article.html.twig', ['articleDesktop' => $element['desktop'], 'articleMobile' => $element['mobile']]);
     }
 
     /**
      * @Route ("/contact", name="contact")
      */
-    public function contact(Request $request,GeneraleExtension $generaleExtension):Response{
+    public function contact(Request $request, GeneraleExtension $generaleExtension): Response
+    {
 
-        $agence=$generaleExtension->getAgence();
+        $agence = $generaleExtension->getAgence();
         $infoAgence = $generaleExtension->getAgence()['information'];
 
         $form = $this->createFormBuilder()
@@ -135,22 +163,22 @@ class IndexController extends AbstractController
             ->add('message', TextareaType::class, array('required' => TRUE));
         $form = $form->getForm();
         if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
-            try{
+            try {
                 parse_str($request->request->get('form'), $form);
                 $data = $form['form'];
 
 
-                $message = $this->message($data,$agence);
+                $message = $this->message($data, $agence);
                 $result = $this->get('mailer')->send($message);
-            }catch( \Exception $e){
-                $msg='<span style="color:red">'.$e->getMessage().'</span>';
+            } catch (\Exception $e) {
+                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
                 return new Response($msg);
             }
 
-            if($result != 0){
-                $msg="<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
-            }else{
-                $msg='<span style="color:red">Echèc d\'envoi</span>';
+            if ($result != 0) {
+                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+            } else {
+                $msg = '<span style="color:red">Echèc d\'envoi</span>';
             }
             return new Response($msg);
         }
@@ -163,8 +191,8 @@ class IndexController extends AbstractController
     }
 
 
-
-    private function message($data,$agence){
+    private function message($data, $agence)
+    {
         return \Swift_Message::newInstance()
             /*->setSubject('contact')*/
             ->setFrom($data['email'])
@@ -180,7 +208,6 @@ class IndexController extends AbstractController
             ->setCharset("utf-8");
 
     }
-
 
 
 }
