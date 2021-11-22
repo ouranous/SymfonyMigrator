@@ -56,8 +56,10 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
 
         if (isset($checkCredential['username'])) {
             $user = $this->em->getRepository(User::class)->findOneByUsername($username);
-            if (!$user)
+            if (!$user){
                 $user = new User();
+                $user->setIsVerified(true);
+            }
 
             $hashedPassword = $this->passwordHasher->hashPassword(
                 $user,
@@ -71,6 +73,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                 ->setPassword($hashedPassword)
                 ->setRoles($checkCredential['roles']);
             $this->em->persist($user);
+
             $this->em->flush();
         } elseif(isset($checkCredential['Error']))
             throw new CustomUserMessageAuthenticationException($checkCredential['Error']);
