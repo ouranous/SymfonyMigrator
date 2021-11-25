@@ -72,10 +72,17 @@ class IndexController extends AbstractController
      */
     public function resetCacheWebServices($name): Response
     {
-        if (file_exists("cache-webservices/{$name}.json"))
-            unlink("cache-webservices/{$name}.json");
+        if ($name == "all"){
+            shell_exec("rm -rf cache-webservices/*.json");
+            return new Response("Operation successfully completed");
+        }
 
-        return new Response(1);
+        if (file_exists("cache-webservices/{$name}.json")){
+            unlink("cache-webservices/{$name}.json");
+            return new Response("Operation successfully completed");
+        }
+
+        return new Response("File not found");
     }
 
     /**
