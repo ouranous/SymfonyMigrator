@@ -1,5 +1,8 @@
 {% extends 'FrontCommun/base.html.twig' %}
-{% block title %}Détails Hôtel{% endblock %}
+
+{% block title %}
+    {% if HotelDetail.HotelDetail.referencement.title is defined and HotelDetail.HotelDetail.referencement.title != null %}{{ HotelDetail.HotelDetail.referencement.title|raw }}{% else %}Détails Hôtel{% endif %}
+{% endblock %}
 {% block stylesheets %}
     {{ parent() }}
     <link href="{{ asset('assets-commun/css/style-tarifs-chbre.css') }}" rel="stylesheet" type="text/css"/>
@@ -12,9 +15,26 @@
 
 
 {% endblock %}
-
+{% block meta %}
+    {% if HotelDetail.HotelDetail.referencement.metaDescription is defined and HotelDetail.HotelDetail.referencement.metaDescription != null %}
+        <meta name="description" content="{{ HotelDetail.HotelDetail.referencement.metaDescription|raw }}">
+    {% endif %}
+    {% if HotelDetail.HotelDetail.referencement.metaKeywords is defined and HotelDetail.HotelDetail.referencement.metaKeywords != null %}
+    <meta name="keywords" content="{{ HotelDetail.HotelDetail.referencement.metaKeywords|raw }}">
+    {% endif %}
+{% endblock %}
+{% block injection_head %}
+{% if HotelDetail.HotelDetail.referencement.injectionHeader is defined and HotelDetail.HotelDetail.referencement.injectionHeader != null %}
+    {{ HotelDetail.HotelDetail.referencement.injectionHeader|raw }}
+{% endif %}
+{% endblock %}
 {% block body %}
 
+    {% block injection_body %}
+    {% if HotelDetail.HotelDetail.referencement.injectionBody is defined and HotelDetail.HotelDetail.referencement.injectionBody != null %}
+        {{ HotelDetail.HotelDetail.referencement.injectionBody|raw }}
+    {% endif %}
+    {% endblock %}
     <div class="detail-top">
         <div class="container">
             <div class="row">
@@ -66,7 +86,8 @@
                         <div id="property-grid-module-1" class="property-grid-module grid">
                             <div class="row no-margin" style="box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);">
                                 <div class="col-md-4">
-                                    <div class="figure-grid item-thumb" style="background-image: url({{ HotelDetail.HotelDetail.Album[0].Url }});">
+                                    {% if HotelDetail.HotelDetail.Album is defined and HotelDetail.HotelDetail.Album is not null %}
+                                    <div class="figure-grid item-thumb" style="background-image: url('{{ HotelDetail.HotelDetail.Album[0].Url }}');">
                                         <a href="#" class="hover-effect"></a>
                                         <div class="media-tabs">
                                             <ul class="media-tabs-list">
@@ -78,12 +99,15 @@
                                             </ul>
                                         </div>
                                     </div>
-                                    <div class="figure-grid item-thumb" style="background-image: url({{ HotelDetail.HotelDetail.Album[1].Url }});">
+                                    {% endif %}
+                                    {% if HotelDetail.HotelDetail.Album is defined and HotelDetail.HotelDetail.Album is not null %}
+                                    <div class="figure-grid item-thumb" style="background-image: url('{{ HotelDetail.HotelDetail.Album[1].Url }}');">
                                         <a href="#" class="hover-effect"></a>
                                     </div>
+                                    {% endif %}
                                 </div>
                                 <div class="col-md-8">
-                                    <div class="figure-grid item-thumb heightFirstImg" style="background-image: url({{ HotelDetail.HotelDetail.Album[0].Url }});">
+                                    <div class="figure-grid item-thumb heightFirstImg"  {% if HotelDetail.HotelDetail.Album is defined and HotelDetail.HotelDetail.Album is not null %} style="background-image: url( '{{ HotelDetail.HotelDetail.Album[3].Url }}');"   {% endif %}>
                                         <a href="#" class="hover-effect"></a>
                                         <div id="mo_summary_client" class="mo-hotel-summary-client clearfix ">
                                             <p class="best-option">Le meilleur prix disponible</p>
@@ -139,8 +163,8 @@
                     <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 container-contentbar">
 
                         <div class="detail-bar">
-                            {% if HotelDetail.HotelDetail.Album|length>0 %}
-                            <div class="detail-media detail-top-slideshow" id="galleries">
+                            {% if HotelDetail.HotelDetail.Album is defined and HotelDetail.HotelDetail.Album is not null %}
+                         <div class="detail-media detail-top-slideshow" id="galleries">
                                 <div class="tab-content">
                                     <div id="gallery" class="tab-pane fade in active">
                                         <span class="label-wrap visible-sm visible-xs">
@@ -396,7 +420,8 @@
                                 <div class="detail-title">
                                     <h2 class="title-left"> Equipements</h2>
                                 </div>
-                                {% if HotelDetail.HotelDetail.Top10Facilitie|length>0  %}
+
+                                {% if HotelDetail.HotelDetail.Top10Facilitie is defined and HotelDetail.HotelDetail.Top10Facilitie is not null %}
                                 <div class="carousel_Equip container-fluid bg-gray">
                                     <div class="row">
                                         <div class="col-md-12">
@@ -426,7 +451,8 @@
                                 </div>
                                 {% endif %}
                                 <hr>
-                                {% if HotelDetail.HotelDetail.Facilitie|length>0  %}
+
+                                {% if HotelDetail.HotelDetail.Facilitie is defined and HotelDetail.HotelDetail.Facilitie is not null %}
                                 <div class="Facilité-description py-4">
                                     <div class="row">
                                         <div class="col-sm-12">
@@ -451,7 +477,8 @@
 
 
 
-                            {% if HotelDetail.HotelDetail.Option|length>0 %}
+
+                            {% if HotelDetail.HotelDetail.Option is defined and HotelDetail.HotelDetail.Option is not null %}
                             <div class="property-description detail-block " >
                                 <div class="detail-title">
                                     <h2 class="title-left"> Conditions Restrictives</h2>
@@ -1477,7 +1504,8 @@
 
                             </div>
 
-                            {% if HotelDetail.HotelDetail.avis|length>0 %}
+
+                            {% if HotelDetail.HotelDetail.avis is defined and HotelDetail.HotelDetail.avis is not null and HotelDetail.HotelDetail.avis|length>0 %}
                             <div class="yelp-category detail-block">
                                 <div class="detail-title">
                                     <h2 class="title-left"> Avis ({{ HotelDetail.HotelDetail.avis|length }}) </h2>
@@ -1527,7 +1555,7 @@
                             {% endif %}
 
 
-                            {% if HotelDetail.HotelDetail.hotelsRecommander|length>0  %}
+                            {% if HotelDetail.HotelDetail.hotelsRecommander is defined and HotelDetail.HotelDetail.hotelsRecommander is not null %}
                             <div class="widget widget-recommend">
                                 <div class="widget-top">
                                     <h3 class="widget-title">Hôtels Recommandés</h3>
@@ -1564,7 +1592,8 @@
                             </div>
                             {% endif %}
 
-                            {% if HotelDetail.HotelDetail.hotelsequivalent|length>0  %}
+
+                            {% if HotelDetail.HotelDetail.hotelsequivalent is defined and HotelDetail.HotelDetail.hotelsequivalent is not null %}
                                 <div class="widget widget-recommend">
                                     <div class="widget-top">
                                         <h3 class="widget-title">Hôtels Recommandés</h3>
@@ -1635,11 +1664,14 @@
                         <div class="expand-icon lightbox-expand hidden-xs"></div>
                         <div class="gallery-inner">
                             <div class="lightbox-slide slide-animated">
+                                {% if HotelDetail.HotelDetail.Album is defined and HotelDetail.HotelDetail.Album is not null %}
+
                                 {% for photo in HotelDetail.HotelDetail.Album %}
                                 <div>
                                     <img src="{{photo.Url }}" alt="Lightbox Slider" width="1170" height="525">
                                 </div>
                                 {% endfor %}
+                                {% endif %}
                             </div>
                         </div>
                         <div class="lightbox-slide-nav visible-xs">

@@ -1,7 +1,9 @@
 {% extends 'FrontCommun/base.html.twig' %}
 {% import "FrontCommun/template_banner.html.twig" as tpl %}
-{% block title %}Details Voyages!{% endblock %}
 
+{% block title %}
+    {% if details.referencement.title is defined and details.referencement.title != null %}{{ details.referencement.title|raw }}{% else %}Details Voyages!{% endif %}
+{% endblock %}
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('assets-commun/css/choices.min.css') }}">
@@ -28,8 +30,28 @@
 
 
 
+{% block meta %}
+    {% if details.referencement.metaDescription is defined and details.referencement.metaDescription != null %}
+        <meta name="description" content="{{ details.referencement.metaDescription|raw }}">
+    {% endif %}
+    {% if  details.referencement.metaKeywords is defined and details.referencement.metaKeywords != null %}
+        <meta name="keywords" content="{{ details.referencement.metaKeywords|raw }}">
+    {% endif %}
+{% endblock %}
+{% block injection_head %}
+    {% if details.referencement.injectionHeader is defined and details.referencement.injectionHeader != null %}
+        {{ details.referencement.injectionHeader|raw }}
+    {% endif %}
+{% endblock %}
+
 
 {% block body %}
+    {% block injection_body %}
+        {% if details.referencement.injectionBody is defined and details.referencement.injectionBody != null %}
+            {{ details.referencement.injectionBody|raw }}
+        {% endif %}
+    {% endblock %}
+
     {% set image=null %}
     {% if details.photoBanniere !=null %}
         {% set image=details.photoBanniere %}
