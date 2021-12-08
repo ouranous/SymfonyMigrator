@@ -3,6 +3,7 @@
 namespace App\Controller\VoyagesOrganise;
 
 use App\Service\Generale;
+use App\Service\WSCMS;
 use App\Service\WSVoyagesOrganise;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -83,16 +84,18 @@ class IndexController extends AbstractController
         return new JsonResponse($voyages);
     }
 
-    public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise): Response
+    public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise,WSCMS $WSCMS): Response
     {
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
-         //dump($detailsVoyages).die;
+        $configAffichage=$WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
+
 
         if(isset($detailsVoyages['Resultat'])){
             $detailsVoyages=$detailsVoyages['Resultat'];
             return $this->render('VoyagesOrganise/details/details.html.twig',
                 [
                     'details' => $detailsVoyages,
+                    'configAffichage'=>$configAffichage
                 ]);
         }
 

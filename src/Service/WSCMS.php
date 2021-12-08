@@ -76,6 +76,12 @@ class WSCMS
         return call_user_func($this->webService, 'CMS', 'ArticlesElement',[],true);
 
     }
+
+    public
+    function ConfigFrontOffice()
+    {
+        return call_user_func($this->webService, 'CMS', 'ConfigFrontOffice',[],true);
+    }
 }
 
 
