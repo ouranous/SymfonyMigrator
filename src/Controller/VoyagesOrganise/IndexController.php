@@ -87,6 +87,8 @@ class IndexController extends AbstractController
     public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise,WSCMS $WSCMS): Response
     {
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
+        $configAffichage=array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
         $configAffichage=$WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
 
 
