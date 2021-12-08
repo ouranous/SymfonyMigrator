@@ -66,6 +66,12 @@ class WSCMS
     }
 
     public
+    function PointVente()
+    {
+        return call_user_func($this->webService, 'CMS', 'PointVente',[],true);
+    }
+
+    public
     function Referencement()
     {
         return call_user_func($this->webService, 'CMS', 'Referencement',[],true);
