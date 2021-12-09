@@ -46,6 +46,7 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('getPointVente', [$this, 'getPointVente']),
             new TwigFunction('getlienUtils', [$this, 'getlienUtils']),
             new TwigFunction('ArticlesElement', [$this, 'ArticlesElement']),
+            new TwigFunction('getReseauxSociaux', [$this, 'getReseauxSociaux']),
         ];
     }
 
