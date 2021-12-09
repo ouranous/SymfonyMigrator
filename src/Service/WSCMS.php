@@ -77,7 +77,8 @@ class WSCMS
         return call_user_func($this->webService, 'CMS', 'Referencement',[],true);
     }
 
-    public function ArticlesElement()
+    public
+    function ArticlesElement()
     {
         return call_user_func($this->webService, 'CMS', 'ArticlesElement',[],true);
 
@@ -87,6 +88,12 @@ class WSCMS
     function ConfigFrontOffice()
     {
         return call_user_func($this->webService, 'CMS', 'ConfigFrontOffice',[],true);
+    }
+
+    public
+    function ReseauxSociaux()
+    {
+        return call_user_func($this->webService, 'CMS', 'ReseauxSociaux',[],true);
     }
 }
 

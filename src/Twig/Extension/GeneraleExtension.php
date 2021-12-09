@@ -136,5 +136,11 @@ class GeneraleExtension extends AbstractExtension
         return $article;
     }
 
+    public function getReseauxSociaux()
+    {
+        $reseauxsociaux = $this->cms->PointVente()['ReseauxSociaux'];
+        return $reseauxsociaux;
+    }
+
 
 }
