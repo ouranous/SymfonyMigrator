@@ -11,6 +11,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Annotation\Route;
 
 class IndexController extends AbstractController
@@ -29,6 +30,16 @@ class IndexController extends AbstractController
             'hotels' => $hotel->PackTopVente()['PackTopVente'],
         ]);
 
+    }
+
+    /**
+     * @Route("/change-devise/{id}", name="change_devise")
+     */
+    public function changeDevise($id,WSCMS $WSCMS,SessionInterface $session): Response
+    {
+        $devises=array_column($WSCMS->Devise()['Devises'],null,'id');
+        $session->set('devise',$devises[$id]);
+        return $this->redirect($_SERVER['HTTP_REFERER']);
     }
 
     /**
