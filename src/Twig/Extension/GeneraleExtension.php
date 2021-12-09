@@ -47,6 +47,7 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('getlienUtils', [$this, 'getlienUtils']),
             new TwigFunction('ArticlesElement', [$this, 'ArticlesElement']),
             new TwigFunction('getReseauxSociaux', [$this, 'getReseauxSociaux']),
+            new TwigFunction('getDevise', [$this, 'getDevise']),
         ];
     }
 
@@ -142,6 +143,13 @@ class GeneraleExtension extends AbstractExtension
         $reseauxsociaux = $this->cms->ReseauxSociaux()['ReseauxSociaux'];
         return $reseauxsociaux;
     }
+    public function getDevise()
+    {
+        $devise = $this->cms->Devise()['Devises'];
+        return $devise;
+
+    }
+
 
 
 }

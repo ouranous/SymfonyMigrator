@@ -11,6 +11,7 @@ class WSCMS
         $this->webService = [$generale, 'WebService'];
     }
 
+
     public
     function Ville()
     {
@@ -95,6 +96,13 @@ class WSCMS
     {
         return call_user_func($this->webService, 'CMS', 'ReseauxSociaux',[],true);
     }
+
+    public
+    function Devise()
+    {
+        return call_user_func($this->webService, 'CMS', 'Devise',[],true);
+    }
+
 }
 
 
