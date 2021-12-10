@@ -33,12 +33,12 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/change-devise/{id}", name="change_devise")
+     * @Route("/change-devise/{code}", name="change_devise")
      */
-    public function changeDevise($id,WSCMS $WSCMS,SessionInterface $session): Response
+    public function changeDevise($code,WSCMS $WSCMS,SessionInterface $session): Response
     {
-        $devises=array_column($WSCMS->Devise()['Devises'],null,'id');
-        $session->set('devise',$devises[$id]);
+        $devises=array_column($WSCMS->Devise()['Devises'],null,'code');
+        $session->set('devise',$devises[$code]);
         return $this->redirect($_SERVER['HTTP_REFERER']);
     }
 
