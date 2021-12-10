@@ -74,6 +74,10 @@ class GeneraleExtension extends AbstractExtension
 
     public function getCoursEchange()
     {
+        return [
+            'operation' => '*',
+            'montant' => 1
+        ];
 //        0 => array:5 [▼
 //        "montantAchat" => "2.900"
 //        "montantVente" => "2.900"
