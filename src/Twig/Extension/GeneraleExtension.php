@@ -43,8 +43,11 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('roomsToArray', [$this, 'roomsToArray']),
             new TwigFunction('file_exists', 'file_exists'),
             new TwigFunction('getAgence', [$this, 'getAgence']),
+            new TwigFunction('getPointVente', [$this, 'getPointVente']),
             new TwigFunction('getlienUtils', [$this, 'getlienUtils']),
             new TwigFunction('ArticlesElement', [$this, 'ArticlesElement']),
+            new TwigFunction('getReseauxSociaux', [$this, 'getReseauxSociaux']),
+            new TwigFunction('getDevise', [$this, 'getDevise']),
         ];
     }
 
@@ -115,6 +118,12 @@ class GeneraleExtension extends AbstractExtension
         $agence = $this->cms->Agence()['Agence'];
         return $agence;
     }
+    public function getPointVente()
+    {
+        $pointvente = $this->cms->PointVente()['PointsVente'];
+        return $pointvente;
+    }
+
 
     public function getlienUtils()
 
@@ -128,6 +137,19 @@ class GeneraleExtension extends AbstractExtension
         $article = $this->cms->ArticlesElement()['ArticlesElement'];
         return $article;
     }
+
+    public function getReseauxSociaux()
+    {
+        $reseauxsociaux = $this->cms->ReseauxSociaux()['ReseauxSociaux'];
+        return $reseauxsociaux;
+    }
+    public function getDevise()
+    {
+        $devise = $this->cms->Devise()['Devises'];
+        return $devise;
+
+    }
+
 
 
 }

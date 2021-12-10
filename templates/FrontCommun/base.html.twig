@@ -41,8 +41,11 @@
     </style>
     {{ referencement.googleanalytics|raw }}
     {% block injection_head %}{% endblock %}
+    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>
+
 </head>
 <body>
+
 {{ referencement.googleanalyticsbody|raw }}
 {% block injection_body %}{% endblock %}
 <button class="btn scrolltop-btn back-top"><i class="fa fa-angle-up"></i></button>
@@ -191,7 +194,6 @@
     {#{{ encore_entry_script_tags('app') }}#}
     <script src="{{ asset('bundles/fosjsrouting/js/router.js') }}"></script>
     <script src="{{ path('fos_js_routing_js', { callback: 'fos.Router.setData' }) }}"></script>
-    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/modernizr.custom.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/slick.min.js') }}"></script>
@@ -242,6 +244,7 @@
 
         Vue.options.delimiters = ['${', '}'];
         Number.prototype.formatMoney = function (decimals = 3, decimal_separator = ".", thousands_separator = ",") {
+            decimals={{ app.session.get('devise',{'scale':3})['scale'] }}
             var n = this,
                 decimals = isNaN(decimals = Math.abs(decimals)) ? 2 : decimals,
                 decimal_separator = decimal_separator == undefined ? "." : decimal_separator,
