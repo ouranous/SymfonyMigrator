@@ -74,30 +74,31 @@ class GeneraleExtension extends AbstractExtension
 
     public function getCoursEchange()
     {
-        return [
-            'operation' => '*',
-            'montant' => 1
+        $default_devise = [
+            "code" => "TND",
+            "montant" => 1,
+            "scale" => 3,
+            "tndToDevise" => true,
+            "periodes" => []
         ];
-//        0 => array:5 [▼
-//        "montantAchat" => "2.900"
-//        "montantVente" => "2.900"
-//        "dateDebut" => "2021-01-01"
-//        "dateFin" => "2021-12-31"
-//        "convertisseur" => "2"
-//      ]
         $devises = array_column($this->cms->Devise()['Devises'], null, 'code');
-        $devise = $devises[$this->session->get('devise', ['code' => 'TND'])['code']];
+        $devise = $this->session->get('devise', $default_devise);
+        if (isset($devises[$devise['code']]))
+            $devise = $devises[$devise['code']];
 
-        $_devise = array_filter($devise['periodes'],function ($d) {
+        $_devise = array_filter($devise['periodes'], function ($d) {
             $today = new\DateTime();
             return $d['dateDebut'] >= $today && $d['dateFin'] <= $today;
         });
-        if (!empty($_devise))
-            $devise = current($_devise);
+        if (!empty($_devise)){
+            $devise['montant'] = current($_devise)['montant'];
+            $devise['tndToDevise'] = current($_devise)['tndToDevise'];
+        }
 
         return [
-            'operation' => '*',
-            'montant' => $devise['montant']
+            'operation' => $devise['tndToDevise'] ? '*' : '/',
+            'montant' => $devise['montant'],
+            'scale' => $devise['scale']
         ];
     }
 
