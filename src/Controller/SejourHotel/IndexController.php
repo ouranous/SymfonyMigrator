@@ -87,7 +87,7 @@ class IndexController extends AbstractController
             $configAffichage=$WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         //dd($HotelDetail);
         return $this->render('SejourHotel/details-hotel.html.twig',[
-            'HotelDetail'=>$HotelDetail,
+            'HotelDetail'=>$HotelDetail['HotelDetail'],
             'configAffichage'=>$configAffichage
         ]);
     }

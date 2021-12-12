@@ -24,20 +24,20 @@
         <meta name="description" content="{{ HotelDetail.referencement.metaDescription|raw }}">
     {% endif %}
     {% if HotelDetail.referencement.metaKeywords is defined and HotelDetail.referencement.metaKeywords != null %}
-    <meta name="keywords" content="{{ HotelDetail.referencement.metaKeywords|raw }}">
+        <meta name="keywords" content="{{ HotelDetail.referencement.metaKeywords|raw }}">
     {% endif %}
 {% endblock %}
 {% block injection_head %}
-{% if HotelDetail.referencement.injectionHeader is defined and HotelDetail.referencement.injectionHeader != null %}
-    {{ HotelDetail.referencement.injectionHeader|raw }}
-{% endif %}
+    {% if HotelDetail.referencement.injectionHeader is defined and HotelDetail.referencement.injectionHeader != null %}
+        {{ HotelDetail.referencement.injectionHeader|raw }}
+    {% endif %}
 {% endblock %}
 {% block body %}
 
     {% block injection_body %}
-    {% if HotelDetail.referencement.injectionBody is defined and HotelDetail.referencement.injectionBody != null %}
-        {{ HotelDetail.referencement.injectionBody|raw }}
-    {% endif %}
+        {% if HotelDetail.referencement.injectionBody is defined and HotelDetail.referencement.injectionBody != null %}
+            {{ HotelDetail.referencement.injectionBody|raw }}
+        {% endif %}
     {% endblock %}
     <div class="detail-top">
         <div class="container">
@@ -49,118 +49,128 @@
                                 <li><a href="#"><i class="fa fa-home"></i></a></li>
                                 <li><a href="#">Liste Hôtels</a></li>
                                 {% if HotelDetail.Name is defined and HotelDetail.Name is not null %}
-                                <li class="active">{{ HotelDetail.Name }}</li>
+                                    <li class="active">{{ HotelDetail.Name }}</li>
                                 {% endif %}
 
                             </ol>
                             <div>
                             </div>
                             {% if HotelDetail.Name is defined and HotelDetail.Name is not null %}
-                            <h1>{{ HotelDetail.Name }}
-                               {# <span class="label-wrap hidden-sm hidden-xs">
-                                    <span class="label label-primary">For Sale</span>
-                                <span class="label label-danger">Sold</span>
-                                </span>#}
-                            </h1>
+                                <h1>{{ HotelDetail.Name }}
+                                    {# <span class="label-wrap hidden-sm hidden-xs">
+                                         <span class="label label-primary">For Sale</span>
+                                     <span class="label label-danger">Sold</span>
+                                     </span>#}
+                                </h1>
                             {% endif %}
                             {% if HotelDetail.Category.Star is defined and HotelDetail.Category.Star is not null %}
-                            <div class="rating" style=" margin-bottom: 9px;">
+                                <div class="rating" style=" margin-bottom: 9px;">
                                                 <span class="bottom-ratings">
                                                     {% for star in 1..HotelDetail.Category.Star %}
-                                                    <span class="fa fa-star"></span>
-                                                   {% endfor %}
+                                                        <span class="fa fa-star"></span>
+                                                    {% endfor %}
                                                 </span>
-                            </div>
+                                </div>
                             {% endif %}
 
                             {% if HotelDetail.City.Name is defined and HotelDetail.City.Name is not null %}
-                            <address class="property-address">
-                                <i class="fa fa-map-marker fa-1" aria-hidden="true"style="margin-right: 5px;margin-left: 1px;"></i>{{ HotelDetail.City.Name }}
-                            </address>
+                                <address class="property-address">
+                                    <i class="fa fa-map-marker fa-1" aria-hidden="true"
+                                       style="margin-right: 5px;margin-left: 1px;"></i>{{ HotelDetail.City.Name }}
+                                </address>
                             {% endif %}
                         </div>
-                        <div id="vjs-min-price">
-                            <template v-if="min_arrangement.length == 0">
-                                <div class="ssc-head-line mb w-70"></div>
-                                <div class="ssc-line mb"></div>
-                                <div class="ssc-line mb"></div>
-                                <div class="ssc-line mb"></div>
-                                <div class="ssc-line mb"></div>
-                            </template>
-                            <div class="header-right price" style="display: none" v-show="min_arrangement.min_prices !== undefined">
-                                <p class="price-start">A partir de</p>
-                                <span class="item-price">${ min_arrangement.min_prices }<span style=" font-size: 16px; ">000</span><sup style=" font-size: 60%; ">{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </sup></span>
-                                <p class="rant old-price">${ min_arrangement.price }</p>
-                                <p class="rant">${ min_arrangement.libelle }</p>
+
+                        {% if HotelDetail.min_price is defined %}
+                            <div v-show="min_arrangement.libelle !== undefined" style="display: none" id="vjs-min-price1">
+                                <div class="header-right price">
+                                    <p class="price-start">A partir de</p>
+                                    <span class="item-price">${ minPrix.split(',')[0] },<span
+                                                style=" font-size: 16px; ">${minPrix.split(',')[1]}</span><sup
+                                                style=" font-size: 60%; ">{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </sup></span>
+                                    <p class="rant old-price" v-if="minPrix != minBasePrix">${ minBasePrix }</p>
+                                    <p class="rant">${ min_arrangement.libelle }</p>
+                                </div>
                             </div>
-                        </div>
+                        {% endif %}
                     </div>
                     {% if configAffichage is defined and configAffichage!= null and configAffichage.configDetailsSHT is defined and configAffichage.configDetailsSHT ==1 %}
-                    <div class="detail-media">
-                        <div id="property-grid-module-1" class="property-grid-module grid">
-                            <div class="row no-margin" style="box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);">
-                                <div class="col-md-4">
-                                    {% if HotelDetail.Album is defined and HotelDetail.Album is not null %}
-                                    <div class="figure-grid item-thumb" style="background-image: url('{{ HotelDetail.Album[0].Url }}');">
-                                        <a href="#" class="hover-effect"></a>
-                                        <div class="media-tabs">
-                                            <ul class="media-tabs-list">
-                                                <li class="popup-trigger" data-placement="bottom" data-toggle="tooltip" data-original-title="Voir toutes les photos">
-                                                    <a href="#gallery" data-toggle="tab">
-                                                        <i class="fa fa-camera"></i>
-                                                    </a>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                    {% endif %}
-                                    {% if HotelDetail.Album is defined and HotelDetail.Album is not null %}
-                                    <div class="figure-grid item-thumb" style="background-image: url('{{ HotelDetail.Album[1].Url }}');">
-                                        <a href="#" class="hover-effect"></a>
-                                    </div>
-                                    {% endif %}
-                                </div>
-                                <div class="col-md-8">
-                                    <div class="figure-grid item-thumb heightFirstImg"  {% if HotelDetail.Album is defined and HotelDetail.Album is not null %} style="background-image: url( '{{ HotelDetail.Album[3].Url }}');"   {% endif %}>
-                                        <a href="#" class="hover-effect"></a>
-                                        <div id="mo_summary_client" class="mo-hotel-summary-client clearfix ">
-                                            <p class="best-option">Le meilleur prix disponible</p>
-                                            <div class="room-boardtype text-right">
-                                                <p class="room">Chambre - Vue sur Jardin + Chambre - Vue sur Jardin - <span class="boardtype">Petit-déjeuner</span></p>
-                                            </div>
-                                            <p class="your-compo">
-                                                <span id="summary_client_adults_number">5</span>
-                                                <span id="summary_client_adults">Adultes</span> du
-                                                <span id="summary_client_check_in">26/10/21</span> au
-                                                <span id="summary_client_check_out">28/10/21</span>
-                                            </p>
-                                            <p class="calc">
-                                                <strong><span><span class="EUR">42 <small>{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </small> </span></span></strong>
-                                                <span class="nights">nuit</span>
-                                            </p>
-                                            <div class="price-box mt-2">
-                                                <div class="inner d-flex justify-content-end align-items-center">
-
-                                                    <p class="prices">215
-                                                        <small>{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </small>
-                                                    </p>
+                        <div class="detail-media">
+                            <div id="property-grid-module-1" class="property-grid-module grid">
+                                <div class="row no-margin"
+                                     style="box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);">
+                                    <div class="col-md-4">
+                                        {% if HotelDetail.Album is defined and HotelDetail.Album is not null %}
+                                            <div class="figure-grid item-thumb"
+                                                 style="background-image: url('{{ HotelDetail.Album[0].Url }}');">
+                                                <a href="#" class="hover-effect"></a>
+                                                <div class="media-tabs">
+                                                    <ul class="media-tabs-list">
+                                                        <li class="popup-trigger" data-placement="bottom"
+                                                            data-toggle="tooltip"
+                                                            data-original-title="Voir toutes les photos">
+                                                            <a href="#gallery" data-toggle="tab">
+                                                                <i class="fa fa-camera"></i>
+                                                            </a>
+                                                        </li>
+                                                    </ul>
                                                 </div>
-                                                <p class="final">Prix final</p>
-                                                <p class="detail">
-                                                    <a href="#tarifs" class="target">Voir détails du prix <i
-                                                                class="fa fa-chevron-down"></i></a>
-                                                </p>
+                                            </div>
+                                        {% endif %}
+                                        {% if HotelDetail.Album is defined and HotelDetail.Album is not null %}
+                                            <div class="figure-grid item-thumb"
+                                                 style="background-image: url('{{ HotelDetail.Album[1].Url }}');">
+                                                <a href="#" class="hover-effect"></a>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div class="figure-grid item-thumb heightFirstImg" {% if HotelDetail.Album.0 is defined %} style="background-image: url( '{{ HotelDetail.Album.0.Url }}');" {% endif %}>
+                                            <a href="#" class="hover-effect"></a>
+                                            <div id="vjs-min-price2" v-if="min_arrangement != null">
+                                                <div id="mo_summary_client" class="mo-hotel-summary-client clearfix ">
+                                                    <p class="best-option">Le meilleur prix disponible</p>
+                                                    <template v-if="min_arrangement.length == 0">
+                                                        <div class="ssc-line mb"></div>
+                                                        <div class="ssc-line mb"></div>
+                                                        <div class="ssc-head-line mb w-70" style="float: right"></div>
+
+                                                    </template>
+                                                    <div style="display: none" v-show="min_arrangement.min_prices !== undefined">
+                                                        <div class="room-boardtype text-right">
+                                                            <p class="room">{#Chambre - Vue sur Jardin + Chambre - Vue sur
+                                                            Jardin
+                                                            - #}<span class="boardtype">${ min_arrangement.libelle }</span></p>
+                                                        </div>
+                                                        <p class="your-compo">
+                                                            <span id="summary_client_adults_number">${ Recap }</span>
+                                                        </p>
+                                                        <div class="price-box mt-2">
+                                                            <div class="inner d-flex justify-content-end align-items-center">
+
+                                                                <p class="prices">${ minPrix }
+                                                                    <small>{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </small>
+                                                                </p>
+                                                            </div>
+                                                            <p class="final">Prix final</p>
+                                                            <p class="detail">
+                                                                <a href="#tarifs" class="target">Voir détails du prix <i
+                                                                            class="fa fa-chevron-down"></i></a>
+                                                            </p>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
                                             </div>
                                         </div>
+
+
                                     </div>
 
 
                                 </div>
-
-
                             </div>
                         </div>
-                    </div>
                     {% endif %}
 
                 </div>
@@ -181,89 +191,106 @@
                             {% if configAffichage is defined and configAffichage!= null and configAffichage.configDetailsSHT is defined and configAffichage.configDetailsSHT ==2 %}
                                 {% if HotelDetail.Album is defined and HotelDetail.Album is not null %}
                                     <div class="detail-media detail-top-slideshow" id="galleries">
-                                    <div class="tab-content">
-                                        <div id="gallery" class="tab-pane fade in active">
+                                        <div class="tab-content">
+                                            <div id="gallery" class="tab-pane fade in active">
                                             <span class="label-wrap visible-sm visible-xs">
                                         <span class="label label-primary">For Sale</span>
                                             <span class="label label-danger">Sold</span>
                                             </span>
-                                            <div class="slideshow">
-                                                <div class="slideshow-main">
-                                                    <div class="slide">
-                                                        {% for photo in HotelDetail.Album %}
-                                                        <div>
-                                                            <img src="{{ photo.Url }}" width="1170" height="654" alt="Slide show">
-                                                        </div>
-                                                        {% endfor %}
+                                                <div class="slideshow">
+                                                    <div class="slideshow-main">
+                                                        <div class="slide">
+                                                            {% for photo in HotelDetail.Album %}
+                                                                <div>
+                                                                    <img src="{{ photo.Url }}" width="1170" height="654"
+                                                                         alt="Slide show">
+                                                                </div>
+                                                            {% endfor %}
 
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="slideshow-nav-main">
-                                                    <div class="slideshow-nav">
-                                                        {% for photo in HotelDetail.Album %}
-                                                        <div>
-                                                            <img src="{{ photo.Url }}" width="100" height="70" alt="Slide show thumb">
-                                                        </div>
-                                                        {% endfor %}
+                                                    <div class="slideshow-nav-main">
+                                                        <div class="slideshow-nav">
+                                                            {% for photo in HotelDetail.Album %}
+                                                                <div>
+                                                                    <img src="{{ photo.Url }}" width="100" height="70"
+                                                                         alt="Slide show thumb">
+                                                                </div>
+                                                            {% endfor %}
 
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
+                                            <div id="map" class="tab-pane fade"></div>
+                                            <div id="street-map" class="tab-pane fade"></div>
+
                                         </div>
-                                        <div id="map" class="tab-pane fade"></div>
-                                        <div id="street-map" class="tab-pane fade"></div>
 
+                                        <div class="media-tabs">
+                                            <ul class="media-tabs-list">
+                                                <li class="popup-trigger" data-placement="bottom" data-toggle="tooltip"
+                                                    data-original-title="View Photos">
+                                                    <a href="#gallery" data-toggle="tab">
+                                                        <i class="fa fa-camera"></i>
+                                                    </a>
+                                                </li>
+                                                <li data-placement="bottom" data-toggle="tooltip"
+                                                    data-original-title="Map View">
+                                                    <a href="#map" data-toggle="tab">
+                                                        <i class="fa fa-map"></i>
+                                                    </a>
+                                                </li>
+                                                <li data-placement="bottom" data-toggle="tooltip"
+                                                    data-original-title="Street View">
+                                                    <a href="#street-map" data-toggle="tab">
+                                                        <i class="fa fa-street-view"></i>
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                            <ul class="actions">
+                                                <li class="share-btn">
+                                                    <div class="share_tooltip tooltip_left fade">
+                                                        <a href="#"
+                                                           onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                    class="fa fa-facebook"></i></a>
+                                                        <a href="#"
+                                                           onclick="if(!document.getElementById('td_social_networks_buttons')){window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;}"><i
+                                                                    class="fa fa-twitter"></i></a>
+
+                                                        <a href="#"
+                                                           onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                    class="fa fa-pinterest"></i></a>
+
+                                                        <a href="#"
+                                                           onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                    class="fa fa-linkedin"></i></a>
+
+                                                        <a href="#"
+                                                           onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                    class="fa fa-google-plus"></i></a>
+                                                        <a href="#"><i class="fa fa-envelope"></i></a>
+                                                    </div>
+                                                    <span data-placement="right" data-toggle="tooltip"
+                                                          data-original-title="share"><i
+                                                                class="fa fa-share-alt"></i></span>
+                                                </li>
+                                                <li>
+                                                    <span><i class="fa fa-heart-o"></i></span>
+                                                </li>
+                                            </ul>
+                                        </div>
                                     </div>
-
-                                    <div class="media-tabs">
-                                        <ul class="media-tabs-list">
-                                            <li class="popup-trigger" data-placement="bottom" data-toggle="tooltip" data-original-title="View Photos">
-                                                <a href="#gallery" data-toggle="tab">
-                                                    <i class="fa fa-camera"></i>
-                                                </a>
-                                            </li>
-                                            <li data-placement="bottom" data-toggle="tooltip" data-original-title="Map View">
-                                                <a href="#map" data-toggle="tab">
-                                                    <i class="fa fa-map"></i>
-                                                </a>
-                                            </li>
-                                            <li data-placement="bottom" data-toggle="tooltip" data-original-title="Street View">
-                                                <a href="#street-map" data-toggle="tab">
-                                                    <i class="fa fa-street-view"></i>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                        <ul class="actions">
-                                            <li class="share-btn">
-                                                <div class="share_tooltip tooltip_left fade">
-                                                    <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-facebook"></i></a>
-                                                    <a href="#" onclick="if(!document.getElementById('td_social_networks_buttons')){window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;}"><i class="fa fa-twitter"></i></a>
-
-                                                    <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-pinterest"></i></a>
-
-                                                    <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-linkedin"></i></a>
-
-                                                    <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-google-plus"></i></a>
-                                                    <a href="#"><i class="fa fa-envelope"></i></a>
-                                                </div>
-                                                <span data-placement="right" data-toggle="tooltip" data-original-title="share"><i class="fa fa-share-alt"></i></span>
-                                            </li>
-                                            <li>
-                                                <span><i class="fa fa-heart-o"></i></span>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
                                 {% endif %}
                             {% endif %}
                             <div id="description" class="property-description detail-block">
-                                {% if  HotelDetail.LongDescription is defined and HotelDetail.LongDescription is not null%}
-                                <div class="detail-title">
-                                    <h2 class="title-left">Description</h2>
-                                </div>
-                                <article>
-                                    <p> {{ HotelDetail.LongDescription|raw }}</p>
-                                </article>
+                                {% if  HotelDetail.LongDescription is defined and HotelDetail.LongDescription is not null %}
+                                    <div class="detail-title">
+                                        <h2 class="title-left">Description</h2>
+                                    </div>
+                                    <article>
+                                        <p> {{ HotelDetail.LongDescription|raw }}</p>
+                                    </article>
                                 {% endif %}
 
                                 <!----------------------------------------------------------------------->
@@ -277,17 +304,21 @@
                                         <div class="form-group">
                                             <div class="input-group">
                                                 <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
-                                                <input class="form-control read-only" type="text" name="daterange" readonly="readonly">
+                                                <input class="form-control read-only" type="text" name="daterange"
+                                                       readonly="readonly">
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-5">
                                         <div class="form-group">
-                                            <input class="form-control read-only" type="text" readonly="readonly" data-toggle="modal" data-target="#occupations" value="1 Chambre: 2 adultes et un enfant">
+                                            <input class="form-control read-only" type="text" readonly="readonly"
+                                                   data-toggle="modal" data-target="#occupations"
+                                                   value="1 Chambre: 2 adultes et un enfant">
                                         </div>
                                     </div>
                                     <div class="col-md-2">
-                                        <button class="btn btn-primary" style=" width: 100%; "><i class="fa fa-search"></i>
+                                        <button class="btn btn-primary" style=" width: 100%; "><i
+                                                    class="fa fa-search"></i>
                                         </button>
                                     </div>
 
@@ -312,7 +343,8 @@
                                                 <div class="form-group">
                                                     <label for="property-type">
                                                         Chambre 1 : <span class="fs-11">2 adultes et deux enfants</span>
-                                                        <span class="label label-danger"><span class="room-info">NRF</span></span>
+                                                        <span class="label label-danger"><span
+                                                                    class="room-info">NRF</span></span>
                                                         <span class="label label-success"><span class="room-info">Remboursable</span></span>
                                                         <span class="label label-success"><span
                                                                     class="room-info">Disponible</span></span>
@@ -321,7 +353,8 @@
                                                                     class="fa fa-info room-info-badge"></i><a href="#"
                                                                                                               class="room-info">Info</a></span>
                                                     </label>
-                                                    <select class="selectpicker" id="property-type" data-live-search="false" title="Select">
+                                                    <select class="selectpicker" id="property-type"
+                                                            data-live-search="false" title="Select">
                                                         <optgroup label="Lot 1">
                                                             <option data-content="  <span style='display: inline-block;min-width:80px;'>Chambre double </span>
                                                                                   <span class='label label-success' style='margin-left: 15px;'>Remboursable</span>
@@ -362,7 +395,8 @@
                                                     <label for="property-type">
                                                         Chambre2: <span
                                                                 class="fs-11">2 adultes, un enfants et un bébé </span>
-                                                        <span class="label label-danger"><span class="room-info">NRF</span></span>
+                                                        <span class="label label-danger"><span
+                                                                    class="room-info">NRF</span></span>
                                                         <span class="label label-success"><span class="room-info">Remboursable</span></span>
                                                         <span class="label label-success"><span
                                                                     class="room-info">Disponible</span></span>
@@ -371,7 +405,8 @@
                                                                     class="fa fa-info room-info-badge"></i><a href="#"
                                                                                                               class="room-info">Info</a></span>
                                                     </label>
-                                                    <select class="selectpicker" id="property-type" data-live-search="false" title="Select">
+                                                    <select class="selectpicker" id="property-type"
+                                                            data-live-search="false" title="Select">
                                                         <option>Type 1</option>
                                                         <option>Type 2</option>
                                                         <option>Type 3</option>
@@ -413,7 +448,8 @@
                                                 <span class="label label-warning"><i
                                                             class="fa fa-calendar room-info-badge"></i><span
                                                             class="room-info"><a href="#" class="room-info">Min Stay de 3 jours requis</a></span></span>
-                                                <a href="#" class="btn btn-primary btn-reservation-liste">Réserver : <span> 2 960,000 </span><sup
+                                                <a href="#" class="btn btn-primary btn-reservation-liste">Réserver :
+                                                    <span> 2 960,000 </span><sup
                                                             style=" font-size: 75%; ">{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </sup><i
                                                             class="fa fa-angle-right fa-right"></i></a>
                                             </div>
@@ -439,88 +475,92 @@
                                 </div>
 
                                 {% if HotelDetail.Top10Facilitie is defined and HotelDetail.Top10Facilitie is not null %}
-                                <div class="carousel_Equip container-fluid bg-gray">
-                                    <div class="row">
-                                        <div class="col-md-12">
-                                            <div class="col-sm-12 ">
-                                                <h5>Installations les plus populaires</h5>
-                                            </div>
-                                            <div class="col-sm-12 p-0 p-t-30">
-                                                <div class="owl-carousel Equip_carousel owl-theme">
-                                                    {% for amenagement in HotelDetail.Top10Facilitie %}
-                                                    <div class="item">
-                                                        <div class="col-sm-12 ">
-                                                            <div class="main_services text-center">
-                                                                <a href="#">
-                                                                    <div class="round_icon_img">
-                                                                        <i title="Securité" data-placement="top" data-toggle="tooltip" data-original-title="description"><img src="{{ amenagement.Icone }}"></i>
+                                    <div class="carousel_Equip container-fluid bg-gray">
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="col-sm-12 ">
+                                                    <h5>Installations les plus populaires</h5>
+                                                </div>
+                                                <div class="col-sm-12 p-0 p-t-30">
+                                                    <div class="owl-carousel Equip_carousel owl-theme">
+                                                        {% for amenagement in HotelDetail.Top10Facilitie %}
+                                                            <div class="item">
+                                                                <div class="col-sm-12 ">
+                                                                    <div class="main_services text-center">
+                                                                        <a href="#">
+                                                                            <div class="round_icon_img">
+                                                                                <i title="Securité" data-placement="top"
+                                                                                   data-toggle="tooltip"
+                                                                                   data-original-title="description"><img
+                                                                                            src="{{ amenagement.Icone }}"></i>
+                                                                            </div>
+                                                                            <p class="mt-3">{{ amenagement.Title }} </p>
+                                                                        </a>
                                                                     </div>
-                                                                    <p class="mt-3">{{ amenagement.Title }} </p>
-                                                                </a>
+                                                                </div>
                                                             </div>
-                                                        </div>
+                                                        {% endfor %}
                                                     </div>
-                                                    {% endfor %}
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
                                 {% endif %}
                                 <hr>
 
                                 {% if HotelDetail.Facilitie is defined and HotelDetail.Facilitie is not null %}
-                                <div class="Facilité-description py-4">
-                                    <div class="row">
-                                        <div class="col-sm-12">
-                                            {% for amenagement in HotelDetail.Facilitie %}
-                                            <div class="col-sm-4">
-                                                <div class="widget">
-                                                    <h3> {% if amenagement.Icone is defined and amenagement.Icone is not null  %}<img src="{{ amenagement.Icone }}" class="icon-i"> | {% endif %} {{ amenagement.Title }}</h3>
-                                                    <ul>
-                                                        {% for amen in amenagement.Amenagements %}
-                                                        <li> {{ amen.Title }}</li>
-                                                        {% endfor %}
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                            {% endfor %}
+                                    <div class="Facilité-description py-4">
+                                        <div class="row">
+                                            <div class="col-sm-12">
+                                                {% for amenagement in HotelDetail.Facilitie %}
+                                                    <div class="col-sm-4">
+                                                        <div class="widget">
+                                                            <h3> {% if amenagement.Icone is defined and amenagement.Icone is not null %}
+                                                                    <img src="{{ amenagement.Icone }}"
+                                                                         class="icon-i"> | {% endif %} {{ amenagement.Title }}
+                                                            </h3>
+                                                            <ul>
+                                                                {% for amen in amenagement.Amenagements %}
+                                                                    <li> {{ amen.Title }}</li>
+                                                                {% endfor %}
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+                                                {% endfor %}
 
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
                                 {% endif %}
                             </div>
 
 
-
-
                             {% if HotelDetail.Option is defined and HotelDetail.Option is not null %}
-                            <div class="property-description detail-block " >
-                                <div class="detail-title">
-                                    <h2 class="title-left"> Conditions Restrictives</h2>
-                                </div>
-                                <div class="">
-                                    <div class="row">
-                                        <div class="col-sm-12">
+                                <div class="property-description detail-block ">
+                                    <div class="detail-title">
+                                        <h2 class="title-left"> Conditions Restrictives</h2>
+                                    </div>
+                                    <div class="">
+                                        <div class="row">
+                                            <div class="col-sm-12">
                                                 <div class="widget">
                                                     <h3>Options</h3>
-                                                    {% for option in HotelDetail.Option  %}
-                                                    <ul style="padding-left: 20px;margin-top: 0px;margin-bottom: 0px">
-                                                        <li> {{ option.Title }}</li>
-                                                    </ul>
+                                                    {% for option in HotelDetail.Option %}
+                                                        <ul style="padding-left: 20px;margin-top: 0px;margin-bottom: 0px">
+                                                            <li> {{ option.Title }}</li>
+                                                        </ul>
                                                     {% endfor %}
-                                                   {% if HotelDetail.Note is defined and HotelDetail.Note is not null  %}
-                                                    <ul style="padding-left: 20px;margin-top: 0px;margin-bottom: 0px">
-                                                        <li> {{ HotelDetail.Note|raw }}</li>
-                                                    </ul>
+                                                    {% if HotelDetail.Note is defined and HotelDetail.Note is not null %}
+                                                        <ul style="padding-left: 20px;margin-top: 0px;margin-bottom: 0px">
+                                                            <li> {{ HotelDetail.Note|raw }}</li>
+                                                        </ul>
                                                     {% endif %}
 
                                                 </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
                             {% endif %}
 
                             <div class="property-description detail-block" id="tarifs">
@@ -532,40 +572,40 @@
                             </div>
 
                             {% if HotelDetail.avis is defined and HotelDetail.avis is not null and HotelDetail.avis|length>0 %}
-                            <div class="yelp-category detail-block">
-                                <div class="detail-title">
-                                    <h2 class="title-left"> Avis ({{ HotelDetail.avis|length }}) </h2>
-                                </div>
+                                <div class="yelp-category detail-block">
+                                    <div class="detail-title">
+                                        <h2 class="title-left"> Avis ({{ HotelDetail.avis|length }}) </h2>
+                                    </div>
 
-                                {% for avi in HotelDetail.avis  %}
-                                <div class="yelp-cat-block">
-                                    <h4 class="cat-title"><i class="fa fa-user"></i> {{ avi.name }} </h4>
-                                    <ul class="yelp-cat-list">
-                                        <li>
-                                            <span class="time-review"> {{ avi.created.date|date('Y-m-d H:i:s') }} </span>
-                                        </li>
-                                        <li>
+                                    {% for avi in HotelDetail.avis %}
+                                        <div class="yelp-cat-block">
+                                            <h4 class="cat-title"><i class="fa fa-user"></i> {{ avi.name }} </h4>
+                                            <ul class="yelp-cat-list">
+                                                <li>
+                                                    <span class="time-review"> {{ avi.created.date|date('Y-m-d H:i:s') }} </span>
+                                                </li>
+                                                <li>
                                               <span class="bottom-ratings">
                                                   {% for star in 1..avi.NumberStars %}
-                                                  <span class="fa fa-star"></span>
+                                                      <span class="fa fa-star"></span>
                                                   {% endfor %}
 
                                               </span>
-                                                <span class="avi-detail">{{ avi.NumberStars }}/5</span>
-                                        </li>
-                                    </ul>
-                                    {% if avi.commentaire is defined and avi.commentaire is not null %}
-                                    <ul class="yelp-cat-list">
-                                        <li>
-                                            <div class="cat-list-left"> {{ avi.commentaire|raw }}</div>
+                                                    <span class="avi-detail">{{ avi.NumberStars }}/5</span>
+                                                </li>
+                                            </ul>
+                                            {% if avi.commentaire is defined and avi.commentaire is not null %}
+                                                <ul class="yelp-cat-list">
+                                                    <li>
+                                                        <div class="cat-list-left"> {{ avi.commentaire|raw }}</div>
 
-                                        </li>
-                                    </ul>
-                                    {% endif %}
+                                                    </li>
+                                                </ul>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+
                                 </div>
-                                {% endfor %}
-
-                            </div>
                             {% endif %}
 
 
@@ -574,48 +614,51 @@
                     </div>
                     <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3 container-sidebar">
                         <aside id="sidebar" class="sidebar-white">
-                           {% if HotelDetail.TripAdvisor is defined and HotelDetail.TripAdvisor is not null %}
-                            <div class="trip">
-                                {{ HotelDetail.TripAdvisor|raw }}
-                            </div>
+                            {% if HotelDetail.TripAdvisor is defined and HotelDetail.TripAdvisor is not null %}
+                                <div class="trip">
+                                    {{ HotelDetail.TripAdvisor|raw }}
+                                </div>
                             {% endif %}
 
 
                             {% if HotelDetail.hotelsRecommander is defined and HotelDetail.hotelsRecommander is not null %}
-                            <div class="widget widget-recommend">
-                                <div class="widget-top">
-                                    <h3 class="widget-title">Hôtels Recommandés</h3>
-                                </div>
+                                <div class="widget widget-recommend">
+                                    <div class="widget-top">
+                                        <h3 class="widget-title">Hôtels Recommandés</h3>
+                                    </div>
 
-                                <div class="widget-body">
-                                    {% for recommander in HotelDetail.hotelsRecommander %}
-                                    <div class="media">
-                                        <div class="media-left">
-                                            <figure class="item-thumb">
-                                                <a class="hover-effect" href="#">
-                                                    <img src="{{ recommander.photoPrincipal }}" width="100" height="75" alt="thumb">
-                                                </a>
-                                            </figure>
-                                        </div>
-                                        <div class="media-body">
-                                            <h3 class="media-heading"><a href="#">{{ recommander.libelle }}</a></h3>
-                                            <div class="rating">
+                                    <div class="widget-body">
+                                        {% for recommander in HotelDetail.hotelsRecommander %}
+                                            <div class="media">
+                                                <div class="media-left">
+                                                    <figure class="item-thumb">
+                                                        <a class="hover-effect" href="#">
+                                                            <img src="{{ recommander.photoPrincipal }}" width="100"
+                                                                 height="75" alt="thumb">
+                                                        </a>
+                                                    </figure>
+                                                </div>
+                                                <div class="media-body">
+                                                    <h3 class="media-heading"><a href="#">{{ recommander.libelle }}</a>
+                                                    </h3>
+                                                    <div class="rating">
                                                 <span class="bottom-ratings">
                                                     {% for star in 1..recommander.getStars %}
-                                                    <span class="fa fa-star"></span>
+                                                        <span class="fa fa-star"></span>
                                                     {% endfor %}
 
                                                     </span>
+                                                    </div>
+                                                    <div class="amenities">
+                                                        <p><i class="fa fa-map-marker fa-1" aria-hidden="true"
+                                                              style=" margin-left: 1px;"></i>{{ recommander.ville }}</p>
+                                                    </div>
+                                                </div>
                                             </div>
-                                            <div class="amenities">
-                                                <p><i class="fa fa-map-marker fa-1" aria-hidden="true" style=" margin-left: 1px;"></i>{{ recommander.ville }}</p>
-                                            </div>
-                                        </div>
+                                        {% endfor %}
                                     </div>
-                                    {% endfor %}
-                                </div>
 
-                            </div>
+                                </div>
                             {% endif %}
 
 
@@ -631,12 +674,14 @@
                                                 <div class="media-left">
                                                     <figure class="item-thumb">
                                                         <a class="hover-effect" href="#">
-                                                            <img src="{{ recommander.photoPrincipal }}" width="100" height="75" alt="thumb">
+                                                            <img src="{{ recommander.photoPrincipal }}" width="100"
+                                                                 height="75" alt="thumb">
                                                         </a>
                                                     </figure>
                                                 </div>
                                                 <div class="media-body">
-                                                    <h3 class="media-heading"><a href="#">{{ recommander.libelle }}</a></h3>
+                                                    <h3 class="media-heading"><a href="#">{{ recommander.libelle }}</a>
+                                                    </h3>
                                                     <div class="rating">
                                                 <span class="bottom-ratings">
                                                     {% for star in 1..recommander.getStars %}
@@ -646,7 +691,8 @@
                                                     </span>
                                                     </div>
                                                     <div class="amenities">
-                                                        <p><i class="fa fa-map-marker fa-1" aria-hidden="true" style=" margin-left: 1px;"></i>{{ recommander.ville }}</p>
+                                                        <p><i class="fa fa-map-marker fa-1" aria-hidden="true"
+                                                              style=" margin-left: 1px;"></i>{{ recommander.ville }}</p>
                                                     </div>
                                                 </div>
                                             </div>
@@ -655,7 +701,6 @@
 
                                 </div>
                             {% endif %}
-
 
 
                         </aside>
@@ -692,17 +737,18 @@
                             <div class="lightbox-slide slide-animated">
                                 {% if HotelDetail.Album is defined and HotelDetail.Album is not null %}
 
-                                {% for photo in HotelDetail.Album %}
-                                <div>
-                                    <img src="{{photo.Url }}" alt="Lightbox Slider" width="1170" height="525">
-                                </div>
-                                {% endfor %}
+                                    {% for photo in HotelDetail.Album %}
+                                        <div>
+                                            <img src="{{ photo.Url }}" alt="Lightbox Slider" width="1170" height="525">
+                                        </div>
+                                    {% endfor %}
                                 {% endif %}
                             </div>
                         </div>
                         <div class="lightbox-slide-nav visible-xs">
                             <button class="lightbox-arrow-left lightbox-arrow"><i class="fa fa-angle-left"></i></button>
-                            <button class="lightbox-arrow-right lightbox-arrow"><i class="fa fa-angle-right"></i></button>
+                            <button class="lightbox-arrow-right lightbox-arrow"><i class="fa fa-angle-right"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -721,10 +767,32 @@
     {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:'SHE', onlySearchCity:'0', destination:{type:'h', id:app.request.get('id'), name:''} } %}
     {% include '/SejourHotel/availability/vuejs-list-hotels.html.twig' %}
     <script>
-        var vjsMinPrice = new Vue({
-            el: "#vjs-min-price",
+        {% if HotelDetail.min_price is defined %}
+        new Vue({
+            el: "#vjs-min-price1",
             data: {
-                min_arrangement:[]
+                min_arrangement: {{ HotelDetail.min_price|json_encode|raw }},
+            },
+            computed: {
+                minPrix: function () {
+                    return (parseFloat(this.min_arrangement.min_prices)/2).formatMoney(3, ',', ' ')
+                },
+                minBasePrix: function () {
+                    return (parseFloat(this.min_arrangement.price)/2).formatMoney(3, ',', ' ')
+                }
+            }
+        })
+        {% endif %}
+        var vjsMinPrice = new Vue({
+            el: "#vjs-min-price2",
+            data: {
+                min_arrangement: [],
+                Recap:''
+            },
+            computed: {
+                minPrix: function () {
+                    return parseFloat(this.min_arrangement.min_prices).formatMoney(3, ',', ' ')
+                }
             }
         })
         vjsAdvancedSearchSHE.callAvailabilitySHE()
