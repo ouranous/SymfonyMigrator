@@ -3,6 +3,7 @@
 namespace App\Controller\SejourHotel;
 
 use App\Service\Generale;
+use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -78,12 +79,16 @@ class IndexController extends AbstractController
     /**
      * @Route("/details-hotel/{id}-{source}-{slug}/{checkin}/{nuitees}/{rooms}", options={"expose"=true}, name="details_hotel",defaults={"checkin":"now","nuitees":1,"rooms":"2","source":"all"})
      */
-    public function detailsHotel($id,$source,WSSejourHotel $sejourHotel): Response
+    public function detailsHotel($id,$source,WSSejourHotel $sejourHotel,WSCMS $WSCMS): Response
     {
         $HotelDetail=$sejourHotel->HotelDetail(["Hotel"=>$id,"Source"=>$source]);
-        //dump($HotelDetail).die;
+        $configAffichage=array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage=$WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
+        //dd($HotelDetail);
         return $this->render('SejourHotel/details-hotel.html.twig',[
-            'HotelDetail'=>$HotelDetail,
+            'HotelDetail'=>$HotelDetail['HotelDetail'],
+            'configAffichage'=>$configAffichage
         ]);
     }
 }

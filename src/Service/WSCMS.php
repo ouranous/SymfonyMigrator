@@ -2,14 +2,16 @@
 
 namespace App\Service;
 
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
+
 class WSCMS
 {
-    private $webService;
-
-    public function __construct(Generale $generale)
+    public function __construct(Generale $generale,SessionInterface $session)
     {
         $this->webService = [$generale, 'WebService'];
+        $this->session = $session;
     }
+
 
     public
     function Ville()
@@ -66,16 +68,42 @@ class WSCMS
     }
 
     public
+    function PointVente()
+    {
+        return call_user_func($this->webService, 'CMS', 'PointVente',[],true);
+    }
+
+    public
     function Referencement()
     {
         return call_user_func($this->webService, 'CMS', 'Referencement',[],true);
     }
 
-    public function ArticlesElement()
+    public
+    function ArticlesElement()
     {
         return call_user_func($this->webService, 'CMS', 'ArticlesElement',[],true);
 
     }
+
+    public
+    function ConfigFrontOffice()
+    {
+        return call_user_func($this->webService, 'CMS', 'ConfigFrontOffice',[],true);
+    }
+
+    public
+    function ReseauxSociaux()
+    {
+        return call_user_func($this->webService, 'CMS', 'ReseauxSociaux',[],true);
+    }
+
+    public
+    function Devise()
+    {
+        return call_user_func($this->webService, 'CMS', 'Devise',[],true);
+    }
+
 }
 
 

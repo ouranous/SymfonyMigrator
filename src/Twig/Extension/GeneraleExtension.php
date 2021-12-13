@@ -11,27 +11,24 @@ namespace App\Twig\Extension;
 use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Twig\TwigFunction;
 use Twig\Extension\AbstractExtension;
 
 class GeneraleExtension extends AbstractExtension
 {
-    private $em;
-    private $sejourHotel;
-    private $cms;
-
-
     /**
      * GeneraleExtension constructor.
      * @param $em
      * @param $sejourHotel
      * @param $cms
      */
-    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms)
+    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, SessionInterface $session)
     {
         $this->em = $em;
         $this->sejourHotel = $sejourHotel;
         $this->cms = $cms;
+        $this->session = $session;
 
     }
 
@@ -43,8 +40,12 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('roomsToArray', [$this, 'roomsToArray']),
             new TwigFunction('file_exists', 'file_exists'),
             new TwigFunction('getAgence', [$this, 'getAgence']),
+            new TwigFunction('getPointVente', [$this, 'getPointVente']),
             new TwigFunction('getlienUtils', [$this, 'getlienUtils']),
             new TwigFunction('ArticlesElement', [$this, 'ArticlesElement']),
+            new TwigFunction('getReseauxSociaux', [$this, 'getReseauxSociaux']),
+            new TwigFunction('getDevise', [$this, 'getDevise']),
+            new TwigFunction('getCoursEchange', [$this, 'getCoursEchange']),
         ];
     }
 
@@ -66,8 +67,40 @@ class GeneraleExtension extends AbstractExtension
         return $rooms;
     }
 
-    public function getReferencement(){
+    public function getReferencement()
+    {
         return $this->cms->Referencement()['Referencement'];
+    }
+
+    public function getCoursEchange()
+    {
+        $default_devise = [
+            "code" => "TND",
+            "montant" => 1,
+            "scale" => 3,
+            "tndToDevise" => true,
+            "periodes" => []
+        ];
+        $devises = array_column($this->cms->Devise()['Devises'], null, 'code');
+        $devise = $this->session->get('devise', $default_devise);
+        if (isset($devises[$devise['code']]))
+            $devise = $devises[$devise['code']];
+
+        $_devise = array_filter($devise['periodes'], function ($d) {
+            $today = new\DateTime();
+            return new \DateTime($d['dateDebut'])  <= $today && new \DateTime($d['dateFin'])  >= $today;
+        });
+
+        if (!empty($_devise)){
+            $devise['montant'] = current($_devise)['montant'];
+            $devise['tndToDevise'] = current($_devise)['tndToDevise'];
+        }
+
+        return [
+            'operation' => $devise['tndToDevise'] ? '*' : '/',
+            'montant' => $devise['montant'],
+            'scale' => $devise['scale']
+        ];
     }
 
     public function getVillesHotels($produit, $onlySearchCity, $destination)
@@ -116,6 +149,13 @@ class GeneraleExtension extends AbstractExtension
         return $agence;
     }
 
+    public function getPointVente()
+    {
+        $pointvente = $this->cms->PointVente()['PointsVente'];
+        return $pointvente;
+    }
+
+
     public function getlienUtils()
 
     {
@@ -127,6 +167,19 @@ class GeneraleExtension extends AbstractExtension
     {
         $article = $this->cms->ArticlesElement()['ArticlesElement'];
         return $article;
+    }
+
+    public function getReseauxSociaux()
+    {
+        $reseauxsociaux = $this->cms->ReseauxSociaux()['ReseauxSociaux'];
+        return $reseauxsociaux;
+    }
+
+    public function getDevise()
+    {
+        $devise = $this->cms->Devise()['Devises'];
+        return $devise;
+
     }
 
 
