@@ -88,8 +88,9 @@ class GeneraleExtension extends AbstractExtension
 
         $_devise = array_filter($devise['periodes'], function ($d) {
             $today = new\DateTime();
-            return $d['dateDebut'] >= $today && $d['dateFin'] <= $today;
+            return new \DateTime($d['dateDebut'])  <= $today && new \DateTime($d['dateFin'])  >= $today;
         });
+
         if (!empty($_devise)){
             $devise['montant'] = current($_devise)['montant'];
             $devise['tndToDevise'] = current($_devise)['tndToDevise'];
