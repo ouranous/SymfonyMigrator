@@ -79,7 +79,7 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/reset-cache-webservices/{name}")
+     * @Route("/reset-cache-webservices/{name}", defaults={"name"="all"})
      */
     public function resetCacheWebServices($name): Response
     {
