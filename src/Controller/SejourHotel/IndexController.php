@@ -79,16 +79,12 @@ class IndexController extends AbstractController
     /**
      * @Route("/details-hotel/{id}-{source}-{slug}/{checkin}/{nuitees}/{rooms}", options={"expose"=true}, name="details_hotel",defaults={"checkin":"now","nuitees":1,"rooms":"2","source":"all"})
      */
-    public function detailsHotel($id,$source,WSSejourHotel $sejourHotel,WSCMS $WSCMS): Response
+    public function detailsHotel($id,$source,WSSejourHotel $sejourHotel): Response
     {
         $HotelDetail=$sejourHotel->HotelDetail(["Hotel"=>$id,"Source"=>$source]);
-        $configAffichage=array();
-        if (!is_null($WSCMS->ConfigFrontOffice()))
-            $configAffichage=$WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
-        //dd($HotelDetail);
+
         return $this->render('SejourHotel/details-hotel.html.twig',[
-            'HotelDetail'=>$HotelDetail['HotelDetail'],
-            'configAffichage'=>$configAffichage
+            'HotelDetail'=>$HotelDetail['HotelDetail']
         ]);
     }
 }

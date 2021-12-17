@@ -46,6 +46,7 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('getReseauxSociaux', [$this, 'getReseauxSociaux']),
             new TwigFunction('getDevise', [$this, 'getDevise']),
             new TwigFunction('getCoursEchange', [$this, 'getCoursEchange']),
+            new TwigFunction('getConfigAffichage', [$this, 'getConfigAffichage'])
         ];
     }
 
@@ -70,6 +71,14 @@ class GeneraleExtension extends AbstractExtension
     public function getReferencement()
     {
         return $this->cms->Referencement()['Referencement'];
+    }
+
+    public function getConfigAffichage(){
+        $configAffichage=array();
+        if (!is_null($_configAffichage=$this->cms->ConfigFrontOffice()))
+            $configAffichage=$_configAffichage['ConfigFrontOffice'];
+
+        return compact('configAffichage');
     }
 
     public function getCoursEchange()
