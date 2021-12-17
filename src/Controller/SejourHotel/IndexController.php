@@ -55,7 +55,7 @@ class IndexController extends AbstractController
 
         if (!$Request['HotelBooking']['PreBooking'] and !isset($BookingCreation['Error'])) {
             $idbook = $BookingCreation['BookingCreation']['Id'];
-            $route_confir = $this->redirectToRoute('confirmation', ['id' => $idbook]);
+            $route_confir = $this->redirectToRoute('confirmation_sejour', ['id' => $idbook]);
             $session->set('BookingDetails#' . $idbook, $BookingCreation);
 
             if ($BookingCreation['BookingCreation']['PaymentOnline'])
@@ -68,7 +68,7 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/confirmation/{id}", options={"expose"=true}, name="confirmation")
+     * @Route("/confirmation/{id}", options={"expose"=true}, name="confirmation_sejour")
      */
     public function confirmation($id, Session $session): Response
     {

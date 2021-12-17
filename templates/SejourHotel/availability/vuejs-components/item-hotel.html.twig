@@ -18,7 +18,7 @@
 									<p class="rant price-start">${ hotel.minArrangement }</p>
 								</div>
 								<a :href="hotel.urlDetails" target="_blank">
-									<img :src="hotel.photo" class="photo-hotel" alt="thumb">
+									<img :src="hotel.photo" class="photo-hotel" onerror="javascript:this.src='{{ asset('assets-commun/images/img_placeholder.jpg') }}'" alt="thumb">
 								</a>
 								<ul class="actions">
 									<li>
@@ -91,7 +91,7 @@
 								<p class="rant">${ hotel.minArrangement }</p>
 							</div>
 
-							<a class="btn btn-primary" data-toggle="collapse" href="#idhotel" role="button" aria-expanded="false" aria-controls="collapseExample">Tarifs & Chambres<i class="fa fa-angle-right fa-right"></i>
+							<a class="btn btn-primary" data-toggle="collapse" :href="`#tarifs-hotel-${hotel.id}`" role="button" aria-expanded="false" aria-controls="collapseExample">Tarifs & Chambres<i class="fa fa-angle-right fa-right"></i>
 							</a>
 						</div>
 
@@ -99,7 +99,7 @@
 						<div class="table-list full-width hide-on-list">
 							<div class="cell">
 								<div class="phone">
-									<a class="btn btn-primary" data-toggle="collapse" href="#idhotel" role="button" aria-expanded="false" aria-controls="collapseExample">Tarifs & Chambres
+									<a class="btn btn-primary" data-toggle="collapse" :href="`#tarifs-hotel-${hotel.id}`" role="button" aria-expanded="false" aria-controls="collapseExample">Tarifs & Chambres
 										<i class="fa fa-angle-right fa-right"></i>
 									</a>
 								</div>
@@ -108,7 +108,7 @@
 					</div>
 				</div>
 				{# collapse button chambre & tarifs #}
-				<div class="collapse" id="idhotel">
+				<div class="collapse" :id="`tarifs-hotel-${hotel.id}`">
 					<item-pension-room :id-hotel="hotel.id" :id-city="hotel.idville" :price="response.Price"></item-pension-room>
 				</div>
 			</div>
@@ -133,8 +133,8 @@
         computed: {
             hotel: function () {
                 var photo = this.response.Hotel.Image;
-                {#if (photo.indexOf('/http') > 0)#}
-                {#    photo = photo.replace('{{ domaine_back }}/', '')#}
+                if (photo.indexOf('https://via.placeholder.com') > -1)
+                    photo = ''
 
                 var ville = this.response.Hotel.City.Name
                 if (this.response.Hotel.City.Zone != '')

@@ -74,7 +74,8 @@ class IndexController extends AbstractController
     public function script(): Response
     {
         //mkdir('cache-webservices', 777);
-
+        dd(fileperms());
+chmod('cache-webservices',0755);
         return new Response(1);
     }
 

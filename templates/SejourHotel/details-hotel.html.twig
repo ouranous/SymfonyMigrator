@@ -1,4 +1,8 @@
-{% set resultView = app.request.get('mod','pension-room') %}
+{% set resultView = 'pension-room' %}
+{% if configAffichage.configChambreSHT is defined %}
+    {% set resultView = {1:'pension-room',2:'combin-room-pension',3:'pension-combin-room'}[configAffichage.configChambreSHT] %}
+{% endif %}
+
 {% set onlyHotelPrice = true %}
 
 {% extends 'FrontCommun/base.html.twig' %}
@@ -39,6 +43,7 @@
             {{ HotelDetail.referencement.injectionBody|raw }}
         {% endif %}
     {% endblock %}
+
     <div class="detail-top">
         <div class="container">
             <div class="row">
