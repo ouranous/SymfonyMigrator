@@ -8,6 +8,7 @@ use App\Twig\Extension\GeneraleExtension;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -35,10 +36,10 @@ class IndexController extends AbstractController
     /**
      * @Route("/change-devise/{code}", name="change_devise")
      */
-    public function changeDevise($code,WSCMS $WSCMS,SessionInterface $session): Response
+    public function changeDevise($code, WSCMS $WSCMS, SessionInterface $session): Response
     {
-        $devises=array_column($WSCMS->Devise()['Devises'],null,'code');
-        $session->set('devise',$devises[$code]);
+        $devises = array_column($WSCMS->Devise()['Devises'], null, 'code');
+        $session->set('devise', $devises[$code]);
         return $this->redirect($_SERVER['HTTP_REFERER']);
     }
 
@@ -73,10 +74,48 @@ class IndexController extends AbstractController
      */
     public function script(): Response
     {
-        //mkdir('cache-webservices', 777);
-        dd(fileperms());
-chmod('cache-webservices',0755);
+        $host = '163.172.249.10';
+        $port = 22;
+        $username = 'root';
+        $password = 'V$*@P4PVPRbPW+gD';
+
+        $connection = ssh2_connect($host, $port);
+        ssh2_auth_password($connection, $username, $password);
+        $stream = ssh2_exec($connection, 'ls');
+        stream_set_blocking($stream, true);
+        $stream_out = ssh2_fetch_stream($stream, SSH2_STREAM_STDIO);
+        $stream_out = stream_get_contents($stream_out);
+
+        echo trim($stream_out);
+
+        ssh2_disconnect($connection);
+        unset($connection);
         return new Response(1);
+    }
+
+    /**
+     * @Route("/check-cache-webservices")
+     */
+    public function checkCacheWebservices(): Response
+    {
+        $right_access = false;
+        $folder_existe = false;
+        try {
+            if (!is_dir('cache-webservices'))
+                mkdir('cache-webservices', 777);
+            $folder_existe = is_dir('cache-webservices');
+            if (substr(sprintf('%o', fileperms('cache-webservices')), -3) != '777')
+                exec('chmod -R 777 '.realpath('cache-webservices'), $output, $worked);
+            $right_access =(substr(sprintf('%o', fileperms('cache-webservices')), -3) == '777');
+        } catch (\Exception $exception) {
+        }
+
+        return new JsonResponse([
+            'folder-existe' => $folder_existe,
+            'right-access' => $right_access,
+            'fileperms' => substr(sprintf('%o', fileperms('cache-webservices')), -3),
+            'realpath'=>realpath('cache-webservices')
+        ]);
     }
 
     /**
@@ -84,12 +123,12 @@ chmod('cache-webservices',0755);
      */
     public function resetCacheWebServices($name): Response
     {
-        if ($name == "all"){
+        if ($name == "all") {
             shell_exec("rm -rf cache-webservices/*.json");
             return new Response("Operation successfully completed");
         }
 
-        if (file_exists("cache-webservices/{$name}.json")){
+        if (file_exists("cache-webservices/{$name}.json")) {
             unlink("cache-webservices/{$name}.json");
             return new Response("Operation successfully completed");
         }
