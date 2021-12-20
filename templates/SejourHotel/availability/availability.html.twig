@@ -1,4 +1,8 @@
-{% set resultView = app.request.get('mod','pension-room') %}
+{% set resultView = 'pension-room' %}
+{% set configAffichage = getConfigAffichage() %}
+{% if configAffichage.configChambreSHT is defined %}
+    {% set resultView = {1:'pension-room',2:'combin-room-pension',3:'pension-combin-room'}[configAffichage.configChambreSHT] %}
+{% endif %}
 
 {% extends 'FrontCommun/base.html.twig' %}
 {% block title %}
@@ -82,6 +86,14 @@
             </div>
         </div>
         <div class="row">
+
+
+            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3">
+{#                    {% include '/SejourHotel/availability/filtre-form.html.twig' %}#}
+                {% include '/SejourHotel/availability/filtre.html.twig' %}
+
+            </div>
+
             <div class="col-lg-9 col-md-9 col-sm-12 col-xs-12 list-grid-area">
 
                 <div id="content-area">
@@ -108,10 +120,6 @@
                     {% include '/SejourHotel/availability/list-hotels.html.twig' %}
                 </div>
             </div>
-
-            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3">
-                {% include '/SejourHotel/availability/filtre.html.twig' %}
-            </div>
         </div>
     </div>
 {% endblock %}
@@ -130,10 +138,23 @@
     {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT'), onlySearchCity:(app.request.get('hotelMonde') ? '1' : '0') } %}
     {% include '/SejourHotel/availability/vuejs-list-hotels.html.twig' %}
     {% include '/SejourHotel/availability/vuejs-filtre.html.twig' %}
+    {% include '/SejourHotel/availability/filtre-form.html.twig' %}
+
+
+
+
+
+
+
+
+
+
+
 
     <script>
+
         $(document).on('click', '.pagination-main li', function () {
-                $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 500, 'swing');
+            $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 500, 'swing');
         })
         var vjsSearchNomsHotels = new Vue({
             el: "#vjs-search-noms-hotels",
@@ -161,13 +182,16 @@
                 }
             },
             mounted() {
-                $(this.$refs.select).selectpicker('refresh')
+                $('select').selectpicker('refresh'),
+                    $(this.$refs.select).selectpicker('refresh')
             },
             updated() {
-                $(this.$refs.select).selectpicker('refresh')
+                $('select').selectpicker('refresh'),
+                    $(this.$refs.select).selectpicker('refresh')
             },
             destroyed() {
-                $(this.$refs.select).off().selectpicker('destroy')
+                $('select').selectpicker('refresh'),
+                    $(this.$refs.select).off().selectpicker('destroy')
             }
         })
 
@@ -176,5 +200,11 @@
         {% else %}
         vjsAdvancedSearchSHT.callAvailabilitySHT()
         {% endif %}
+
+
     </script>
+
+
+
+
 {% endblock %}

@@ -244,8 +244,9 @@
 
         Vue.options.delimiters = ['${', '}'];
         Number.prototype.formatMoney = function (decimals = 3, decimal_separator = ".", thousands_separator = ",") {
-            decimals={{ app.session.get('devise',{'scale':3})['scale'] }}
-            var n = this,
+            {% set coursEchange = getCoursEchange() %}
+            decimals ={{ coursEchange.scale }}
+            var n = this {{ coursEchange.operation }} {{ coursEchange.montant }},
                 decimals = isNaN(decimals = Math.abs(decimals)) ? 2 : decimals,
                 decimal_separator = decimal_separator == undefined ? "." : decimal_separator,
                 thousands_separator = thousands_separator == undefined ? "," : thousands_separator,

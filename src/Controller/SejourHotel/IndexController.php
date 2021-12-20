@@ -55,7 +55,7 @@ class IndexController extends AbstractController
 
         if (!$Request['HotelBooking']['PreBooking'] and !isset($BookingCreation['Error'])) {
             $idbook = $BookingCreation['BookingCreation']['Id'];
-            $route_confir = $this->redirectToRoute('confirmation', ['id' => $idbook]);
+            $route_confir = $this->redirectToRoute('confirmation_sejour', ['id' => $idbook]);
             $session->set('BookingDetails#' . $idbook, $BookingCreation);
 
             if ($BookingCreation['BookingCreation']['PaymentOnline'])
@@ -68,7 +68,7 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/confirmation/{id}", options={"expose"=true}, name="confirmation")
+     * @Route("/confirmation/{id}", options={"expose"=true}, name="confirmation_sejour")
      */
     public function confirmation($id, Session $session): Response
     {
@@ -79,15 +79,12 @@ class IndexController extends AbstractController
     /**
      * @Route("/details-hotel/{id}-{source}-{slug}/{checkin}/{nuitees}/{rooms}", options={"expose"=true}, name="details_hotel",defaults={"checkin":"now","nuitees":1,"rooms":"2","source":"all"})
      */
-    public function detailsHotel($id,$source,WSSejourHotel $sejourHotel,WSCMS $WSCMS): Response
+    public function detailsHotel($id,$source,WSSejourHotel $sejourHotel): Response
     {
         $HotelDetail=$sejourHotel->HotelDetail(["Hotel"=>$id,"Source"=>$source]);
-        $configAffichage=array();
-        if (!is_null($WSCMS->ConfigFrontOffice()))
-            $configAffichage=$WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
+
         return $this->render('SejourHotel/details-hotel.html.twig',[
-            'HotelDetail'=>$HotelDetail,
-            'configAffichage'=>$configAffichage
+            'HotelDetail'=>$HotelDetail['HotelDetail']
         ]);
     }
 }
