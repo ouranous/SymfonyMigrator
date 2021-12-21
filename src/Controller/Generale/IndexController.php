@@ -22,7 +22,7 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel): Response
     {
-        dd($hotel->FlashPromo());
+        dd($hotel->HotelFlashPromo(['slug'=>'offre-speciale-vacances-dhiver']));
         $twig_accueil = 'FrontCommun/accueil.html.twig';
         if (file_exists('../templates/accueil.html.twig'))
             $twig_accueil = 'accueil.html.twig';
