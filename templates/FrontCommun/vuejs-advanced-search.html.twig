@@ -55,12 +55,22 @@
                 var hotel_loading = this.destination.split('-')[0] == 'v' ? 5 : 1
 
                 vjsListHotels.hotel_loading = hotel_loading
-                if (typeof vjsSearchNomsHotels !== 'undefined')
+
+                if (typeof vjsSearchNomsHotels !== 'undefined'){
                     vjsSearchNomsHotels.hotel_loading = hotel_loading
-                if (typeof vjsSortResult !== 'undefined')
+                    vjsSearchNomsHotels.visible=true
+                }
+
+                if (typeof vjsSortResult !== 'undefined'){
                     vjsSortResult.hotel_loading = hotel_loading
-                if (typeof vjsRefineResult !== 'undefined')
+                    vjsSortResult.visible=true
+                }
+
+                if (typeof vjsRefineResult !== 'undefined'){
                     vjsRefineResult.hotel_loading = hotel_loading
+                    vjsRefineResult.visible=true
+                }
+
                 if (typeof vjsMinPrice !== 'undefined')
                     vjsMinPrice.min_arrangement = []
 
@@ -128,19 +138,22 @@
 
                                 vjsListHotels.hotels = hotels;
 
-                                if (typeof vjsRefineResult !== 'undefined' && hotels.length >0) {
-                                    vjsRefineResult.min_prix = parseInt(filtres.minPrix);
-                                    vjsRefineResult.max_prix = parseInt(filtres.maxPrix) + 1;
-                                    vjsRefineResult.filre_prix = [vjsRefineResult.min_prix, vjsRefineResult.max_prix]
-                                    vjsRefineResult.nbr_enfant_gratuit = filtres.enfantGratuit;
-                                    vjsRefineResult.nbr_promo = filtres.promo;
-                                    vjsRefineResult.nbr_rembourssable = filtres.rembourssable;
-                                    vjsRefineResult.nbr_disponible = filtres.disponible;
-                                    vjsRefineResult.liste_tags = filtres.tags;
-                                    vjsRefineResult.liste_etoiles = filtres.etoiles;
-                                    vjsRefineResult.liste_arrangements = filtres.arrangements;
-                                    vjsRefineResult.liste_zones = filtres.zones;
-                                    vjsRefineResult.liste_chambres = filtres.chambres;
+                                if (typeof vjsRefineResult !== 'undefined') {
+                                    vjsRefineResult.visible=(hotels.length >0)
+                                    if(hotels.length >0){
+                                        vjsRefineResult.min_prix = parseInt(filtres.minPrix);
+                                        vjsRefineResult.max_prix = parseInt(filtres.maxPrix) + 1;
+                                        vjsRefineResult.filre_prix = [vjsRefineResult.min_prix, vjsRefineResult.max_prix]
+                                        vjsRefineResult.nbr_enfant_gratuit = filtres.enfantGratuit;
+                                        vjsRefineResult.nbr_promo = filtres.promo;
+                                        vjsRefineResult.nbr_rembourssable = filtres.rembourssable;
+                                        vjsRefineResult.nbr_disponible = filtres.disponible;
+                                        vjsRefineResult.liste_tags = filtres.tags;
+                                        vjsRefineResult.liste_etoiles = filtres.etoiles;
+                                        vjsRefineResult.liste_arrangements = filtres.arrangements;
+                                        vjsRefineResult.liste_zones = filtres.zones;
+                                        vjsRefineResult.liste_chambres = filtres.chambres;
+                                    }
                                 }
 
                                 if (typeof vjsMinPrice !== 'undefined')
@@ -150,11 +163,15 @@
                                     } else
                                         vjsMinPrice.min_arrangement = null
 
-                                if (typeof vjsSearchNomsHotels !== 'undefined')
+                                if (typeof vjsSearchNomsHotels !== 'undefined'){
                                     vjsSearchNomsHotels.liste_noms = Object.values(filtres.noms);
+                                    vjsSearchNomsHotels.visible=(hotels.length >0)
+                                }
 
-                                if (typeof vjsSortResult !== 'undefined')
+                                if (typeof vjsSortResult !== 'undefined'){
                                     vjsSortResult.recapSearch = `${vjsListHotels.hotels.length} hôtels trouvés à ${this.lbl_destination} du ${this.checkin_fr} au ${this.checkout_fr} pour ${this.recap_occupations}`
+                                    vjsSortResult.visible=(hotels.length >0)
+                                }
 
                                 var totalTime = new Date().getTime() - ajaxTime;
                                 console.log(`first timing ${duration} second timing ${totalTime}`)
