@@ -271,7 +271,7 @@ class IndexController extends AbstractController
      */
     public function landing(): Response
     {
-        return $this->render('landing.html.twig');
+        return $this->render('landing/landing.html.twig');
     }
 
 
