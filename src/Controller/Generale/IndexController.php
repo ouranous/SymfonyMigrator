@@ -266,6 +266,13 @@ class IndexController extends AbstractController
             ->setCharset("utf-8");
 
     }
+    /**
+     * @Route("/landing",  name="landing")
+     */
+    public function landing(): Response
+    {
+        return $this->render('landing/landing.html.twig');
+    }
 
 
 }
