@@ -62,12 +62,7 @@
                             <div>
                             </div>
                             {% if HotelDetail.Name is defined and HotelDetail.Name is not null %}
-                                <h1>{{ HotelDetail.Name }}
-                                    {# <span class="label-wrap hidden-sm hidden-xs">
-                                         <span class="label label-primary">For Sale</span>
-                                     <span class="label label-danger">Sold</span>
-                                     </span>#}
-                                </h1>
+                                <h1>{{ HotelDetail.Name }}</h1>
                             {% endif %}
                             {% if HotelDetail.Category.Star is defined and HotelDetail.Category.Star is not null %}
                                 <div class="rating" style=" margin-bottom: 9px;">
@@ -101,12 +96,14 @@
                         {% endif %}
                     </div>
                     {% if configAffichage is defined and configAffichage!= null and configAffichage.configDetailsSHT is defined and configAffichage.configDetailsSHT ==1 %}
+                    {% if HotelDetail.Album is defined and HotelDetail.Album is not null and  HotelDetail.Album|length > 2 %}
                         <div class="detail-media">
                             <div id="property-grid-module-1" class="property-grid-module grid">
                                 <div class="row no-margin"
                                      style="box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);">
+                                    {#{{ dump(HotelDetail) }}#}
                                     <div class="col-md-4">
-                                        {% if HotelDetail.Album is defined and HotelDetail.Album is not null %}
+
                                             <div class="figure-grid item-thumb"
                                                  style="background-image: url('{{ HotelDetail.Album[0].Url }}');">
                                                 <a href="#" class="hover-effect"></a>
@@ -122,16 +119,16 @@
                                                     </ul>
                                                 </div>
                                             </div>
-                                        {% endif %}
-                                        {% if HotelDetail.Album is defined and HotelDetail.Album is not null %}
+
+
                                             <div class="figure-grid item-thumb"
                                                  style="background-image: url('{{ HotelDetail.Album[1].Url }}');">
                                                 <a href="#" class="hover-effect"></a>
                                             </div>
-                                        {% endif %}
+
                                     </div>
                                     <div class="col-md-8">
-                                        <div class="figure-grid item-thumb heightFirstImg" {% if HotelDetail.Album.0 is defined %} style="background-image: url( '{{ HotelDetail.Album.0.Url }}');" {% endif %}>
+                                        <div class="figure-grid item-thumb heightFirstImg"  style="background-image: url( '{{ HotelDetail.Album[2].Url }}');"  >
                                             <a href="#" class="hover-effect"></a>
                                             <div id="vjs-min-price2" v-if="min_arrangement != null">
                                                 <div id="mo_summary_client" class="mo-hotel-summary-client clearfix ">
@@ -178,6 +175,7 @@
                             </div>
                         </div>
                     {% endif %}
+                    {% endif %}
 
                 </div>
             </div>
@@ -195,7 +193,7 @@
 
                         <div class="detail-bar">
                             {% if configAffichage is defined and configAffichage!= null and configAffichage.configDetailsSHT is defined and configAffichage.configDetailsSHT ==2 %}
-                                {% if HotelDetail.Album is defined and HotelDetail.Album is not null %}
+                                {% if HotelDetail.Album is defined and HotelDetail.Album is not null and HotelDetail.Album|length > 0 %}
                                     <div class="detail-media detail-top-slideshow" id="galleries">
                                         <div class="tab-content">
                                             <div id="gallery" class="tab-pane fade in active">
@@ -241,7 +239,7 @@
                                                         <i class="fa fa-camera"></i>
                                                     </a>
                                                 </li>
-                                                <li data-placement="bottom" data-toggle="tooltip"
+                                               {# <li data-placement="bottom" data-toggle="tooltip"
                                                     data-original-title="Map View">
                                                     <a href="#map" data-toggle="tab">
                                                         <i class="fa fa-map"></i>
@@ -252,7 +250,7 @@
                                                     <a href="#street-map" data-toggle="tab">
                                                         <i class="fa fa-street-view"></i>
                                                     </a>
-                                                </li>
+                                                </li>#}
                                             </ul>
                                             <ul class="actions">
                                                 <li class="share-btn">
@@ -289,192 +287,21 @@
                                     </div>
                                 {% endif %}
                             {% endif %}
+                            {% if  HotelDetail.LongDescription is defined and HotelDetail.LongDescription is not null %}
                             <div id="description" class="property-description detail-block">
-                                {% if  HotelDetail.LongDescription is defined and HotelDetail.LongDescription is not null %}
+
                                     <div class="detail-title">
                                         <h2 class="title-left">Description</h2>
                                     </div>
                                     <article>
                                         <p> {{ HotelDetail.LongDescription|raw }}</p>
                                     </article>
-                                {% endif %}
-
-                                <!----------------------------------------------------------------------->
-
-
-                                <div class="detail-title pc-mt-25" style="display: none;">
-                                    <h2 class="title-left"> Chambres disponibles </h2>
-                                </div>
-                                <div class="row" style="display: none;">
-                                    <div class="col-md-5">
-                                        <div class="form-group">
-                                            <div class="input-group">
-                                                <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
-                                                <input class="form-control read-only" type="text" name="daterange"
-                                                       readonly="readonly">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-5">
-                                        <div class="form-group">
-                                            <input class="form-control read-only" type="text" readonly="readonly"
-                                                   data-toggle="modal" data-target="#occupations"
-                                                   value="1 Chambre: 2 adultes et un enfant">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <button class="btn btn-primary" style=" width: 100%; "><i
-                                                    class="fa fa-search"></i>
-                                        </button>
-                                    </div>
-
-                                </div>
-                                <div class="liste-pensions" style="display: none;">
-                                    <ul class="nav nav-tabs nav-justified" style="padding-left: 0px;">
-                                        <li class="active">
-                                            <a data-toggle="tab" href="#home"><b>Logement petit déjeuné</b></a>
-                                        </li>
-                                        <li>
-                                            <a data-toggle="tab" href="#menu1"><b>Demi pension</b></a>
-                                        </li>
-                                        <li>
-                                            <a data-toggle="tab" href="#menu2"><b>Pension complète</b></a>
-                                        </li>
-                                    </ul>
-                                </div>
-                                <div class="tab-content room-select" style="display: none;">
-                                    <div id="home" class="tab-pane fade in active">
-                                        <div class="row">
-                                            <div class="col-sm-10">
-                                                <div class="form-group">
-                                                    <label for="property-type">
-                                                        Chambre 1 : <span class="fs-11">2 adultes et deux enfants</span>
-                                                        <span class="label label-danger"><span
-                                                                    class="room-info">NRF</span></span>
-                                                        <span class="label label-success"><span class="room-info">Remboursable</span></span>
-                                                        <span class="label label-success"><span
-                                                                    class="room-info">Disponible</span></span>
-                                                        <span class="label label-warning"><span class="room-info">Sur Demande</span></span>
-                                                        <span class="label label-info"><i
-                                                                    class="fa fa-info room-info-badge"></i><a href="#"
-                                                                                                              class="room-info">Info</a></span>
-                                                    </label>
-                                                    <select class="selectpicker" id="property-type"
-                                                            data-live-search="false" title="Select">
-                                                        <optgroup label="Lot 1">
-                                                            <option data-content="  <span style='display: inline-block;min-width:80px;'>Chambre double </span>
-                                                                                  <span class='label label-success' style='margin-left: 15px;'>Remboursable</span>
-                                                                                  <span class='label label-warning' style='margin-left: 5px;'>Sur demande</span>
-                                                                                  <span style='margin-left: 5px;float: right;'>1 480,000</span>
-                                                                              "
-                                                            >
-                                                            </option>
-                                                            <option data-content="  <span style='display: inline-block;min-width:80px;'>Chambre double </span>
-                                                                                  <span class='label label-success' style='margin-left: 15px;'>Remboursable</span>
-                                                                                  <span class='label label-warning' style='margin-left: 5px;'>Sur demande</span>
-                                                                                  <span style='margin-left: 5px;float: right;'>1 480,000</span>
-                                                                              "
-                                                            >
-                                                        </optgroup>
-                                                        <optgroup label="Lot 2">
-                                                            <option>Type 3</option>
-                                                            <option>Type 4</option>
-                                                            <option>Type 5</option>
-                                                        </optgroup>
-                                                    </select>
-                                                </div>
-
-                                            </div>
-                                            <div class="col-md-2">
-                                                <div class="info-row price  pc-mt-25">
-                                                    <h3>1 480,
-                                                        <span style=" font-size: 12px; ">000</span>
-
-                                                    </h3>
-                                                    <p class="rant old-price">1 580,000</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-sm-10">
-                                                <div class="form-group">
-                                                    <label for="property-type">
-                                                        Chambre2: <span
-                                                                class="fs-11">2 adultes, un enfants et un bébé </span>
-                                                        <span class="label label-danger"><span
-                                                                    class="room-info">NRF</span></span>
-                                                        <span class="label label-success"><span class="room-info">Remboursable</span></span>
-                                                        <span class="label label-success"><span
-                                                                    class="room-info">Disponible</span></span>
-                                                        <span class="label label-warning"><span class="room-info">Sur Demande</span></span>
-                                                        <span class="label label-info"><i
-                                                                    class="fa fa-info room-info-badge"></i><a href="#"
-                                                                                                              class="room-info">Info</a></span>
-                                                    </label>
-                                                    <select class="selectpicker" id="property-type"
-                                                            data-live-search="false" title="Select">
-                                                        <option>Type 1</option>
-                                                        <option>Type 2</option>
-                                                        <option>Type 3</option>
-                                                        <option>Type 4</option>
-                                                        <option>Type 5</option>
-                                                    </select>
-                                                    <div class="checkbox">
-                                                        <label>
-                                                            <input type="checkbox">
-                                                            Supplément vue piscine: +10,000
-                                                        </label>
-                                                    </div>
-                                                    <div class="checkbox">
-                                                        <label>
-                                                            <input type="checkbox">
-                                                            Supplément vue mer: +25,000
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-2">
-                                                <div class="info-row price  pc-mt-25">
-                                                    <h3>1 480,
-                                                        <span style=" font-size: 12px; ">000</span>
-                                                    </h3>
-                                                    <p class="rant old-price">1 580,000</p>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="row">
-
-                                            <div class="col-md-12">
-                                                <hr class="list-hotels-separator">
-                                                <span class="label label-danger"><i
-                                                            class="fa fa-calendar room-info-badge"></i><span
-                                                            class="room-info"><a href="#"
-                                                                                 class="room-info">Stop sales au 05/08</a></span></span>
-                                                <span class="label label-warning"><i
-                                                            class="fa fa-calendar room-info-badge"></i><span
-                                                            class="room-info"><a href="#" class="room-info">Min Stay de 3 jours requis</a></span></span>
-                                                <a href="#" class="btn btn-primary btn-reservation-liste">Réserver :
-                                                    <span> 2 960,000 </span><sup
-                                                            style=" font-size: 75%; ">{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </sup><i
-                                                            class="fa fa-angle-right fa-right"></i></a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div id="menu1" class="tab-pane fade">
-                                        <h3>Menu 1</h3>
-                                        <p>Some content in menu 1.</p>
-                                    </div>
-                                    <div id="menu2" class="tab-pane fade">
-                                        <h3>Menu 2</h3>
-                                        <p>Some content in menu 2.</p>
-                                    </div>
-                                </div>
 
 
                             </div>
+                            {% endif %}
 
-
+                            {% if HotelDetail.Top10Facilitie is defined and HotelDetail.Top10Facilitie is not null and HotelDetail.Facilitie is defined and HotelDetail.Facilitie is not null %}
                             <div class="property-description detail-block " id="Equipements">
                                 <div class="detail-title">
                                     <h2 class="title-left"> Equipements</h2>
@@ -539,6 +366,7 @@
                                     </div>
                                 {% endif %}
                             </div>
+                            {% endif %}
 
 
                             {% if HotelDetail.Option is defined and HotelDetail.Option is not null %}
@@ -638,7 +466,7 @@
                                             <div class="media">
                                                 <div class="media-left">
                                                     <figure class="item-thumb">
-                                                        <a class="hover-effect" href="#">
+                                                        <a class="hover-effect" href={{ path('details_hotel',{id:recommander.id,slug:recommander.slug}) }}>
                                                             <img src="{{ recommander.photoPrincipal }}" width="100"
                                                                  height="75" alt="thumb">
                                                         </a>
@@ -668,10 +496,10 @@
                             {% endif %}
 
 
-                            {% if HotelDetail.hotelsequivalent is defined and HotelDetail.hotelsequivalent is not null %}
+                            {% if HotelDetail.hotelsequivalent is defined and HotelDetail.hotelsequivalent is not null and HotelDetail.hotelsequivalent|length > 0 %}
                                 <div class="widget widget-recommend">
                                     <div class="widget-top">
-                                        <h3 class="widget-title">Hôtels Recommandés</h3>
+                                        <h3 class="widget-title">Hôtels Equivalents</h3>
                                     </div>
 
                                     <div class="widget-body">
@@ -679,7 +507,7 @@
                                             <div class="media">
                                                 <div class="media-left">
                                                     <figure class="item-thumb">
-                                                        <a class="hover-effect" href="#">
+                                                        <a class="hover-effect" href={{ path('details_hotel',{id:recommander.id,slug:recommander.slug}) }}>
                                                             <img src="{{ recommander.photoPrincipal }}" width="100"
                                                                  height="75" alt="thumb">
                                                         </a>
