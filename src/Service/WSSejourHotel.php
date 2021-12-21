@@ -30,6 +30,18 @@ class WSSejourHotel
     }
 
     public
+    function FlashPromo()
+    {
+        return call_user_func($this->webService, 'SHT', 'FlashPromo',[],true);
+    }
+
+    public
+    function HotelFlashPromo($params)
+    {
+        return call_user_func($this->webService, 'SHT', 'HotelFlashPromo',$params);
+    }
+
+    public
     function PackBonPlan()
     {
         return call_user_func($this->webService, 'SHT', 'PackBonPlan',[],true);
@@ -46,6 +58,14 @@ class WSSejourHotel
     {
         return call_user_func($this->webService, 'SHT', 'BookingCreation',$params);
     }
+
+    public
+    function BookingList($params)
+    {
+        return call_user_func($this->webService, 'SHT', 'BookingList',$params);
+    }
+
+
 }
 
 
