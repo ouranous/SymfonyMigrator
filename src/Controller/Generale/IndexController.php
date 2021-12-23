@@ -286,7 +286,7 @@ class IndexController extends AbstractController
                 'details' => $details,
                 /*'bannier' => $flashPromo['bannier']*/
             ]);
-    }
+    }   
 
 
 
