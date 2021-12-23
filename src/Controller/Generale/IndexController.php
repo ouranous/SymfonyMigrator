@@ -22,7 +22,7 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel): Response
     {
-        /*dd($hotel->HotelFlashPromo(['slug'=>'offre-speciale-vacances-dhiver']));*/
+      /* dd($hotel->FlashPromo());*/
         $twig_accueil = 'FrontCommun/accueil.html.twig';
         if (file_exists('../templates/accueil.html.twig'))
             $twig_accueil = 'accueil.html.twig';
@@ -251,13 +251,29 @@ class IndexController extends AbstractController
             ->setCharset("utf-8");
 
     }
+
+
     /**
-     * @Route("/landing",  name="landing")
+     * @Route("/landing/{slug}",  name="landing")
      */
-    public function landing(): Response
+    public function landing($slug,WSSejourHotel $hotel): Response
     {
-        return $this->render('landing/landing.html.twig');
+        if(strpos($slug,'-pack-bon-plan')!==false){
+            $hotels=array_column($hotel->PackBonPlan()['PackBonPlan'],null,'categorieId')[explode('-',$slug)[0]]['element'];
+            dd($hotels);
+        }else{
+            $details= $hotel->HotelFlashPromo(['slug'=>$slug]);
+            $flashPromo=array_column( $hotel->FlashPromo()['FlashPromo'],null,'slug')[$slug];
+        }
+
+
+        return $this->render('SejourHotel/landing/landing.html.twig',
+            [
+                'details'=>$details,
+                'bannier'=>$flashPromo['bannier']
+            ]);
     }
+
 
 
 }
