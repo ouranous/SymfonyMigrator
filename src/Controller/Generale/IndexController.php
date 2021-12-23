@@ -273,6 +273,8 @@ class IndexController extends AbstractController
                     'image' => $hotel['image'],
                     'etiquetteHotel' => $hotel['etiquetteHotel'],
                     'star' => $hotel['hotel']['categorie']['nombre_etoiles'],
+                    'ville' => $hotel['hotel']['ville']['libelle'],
+
                 ];
             },
                 $hotels);
