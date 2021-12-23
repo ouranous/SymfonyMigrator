@@ -12,6 +12,7 @@ use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\Extension\AbstractExtension;
 
@@ -30,6 +31,13 @@ class GeneraleExtension extends AbstractExtension
         $this->cms = $cms;
         $this->session = $session;
 
+    }
+
+    public function getFilters()
+    {
+        return array(
+            new TwigFilter('devise', array($this, 'devise'))
+        );
     }
 
     public function getFunctions()
@@ -110,6 +118,34 @@ class GeneraleExtension extends AbstractExtension
             'montant' => $devise['montant'],
             'scale' => $devise['scale']
         ];
+    }
+
+    public function devise($montant, $showSymbole = true, $round = false)
+    {
+        $session = $this->container->get('session');
+        if ($session->has('devise')) {
+            $devise = $session->get('devise');
+
+            if (!$round)
+                $scale = $devise['scale'];
+            else
+                $scale = 0;
+
+            if (!isset($devise['tndToDevise']) or $devise['tndToDevise'])
+                $montant = $montant * $devise['montant'];
+            else
+                $montant = $montant / $devise['montant'];
+
+            if ($showSymbole)
+                return number_format($montant, $scale, '.', '') . ' ' . $devise['symbole'];
+            else
+                return number_format($montant, $scale, '.', '');
+        }
+
+        if ($showSymbole)
+            return $montant . getSymbole();
+        else
+            return $montant;
     }
 
     public function getVillesHotels($produit, $onlySearchCity, $destination)
