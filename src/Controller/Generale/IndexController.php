@@ -75,6 +75,22 @@ class IndexController extends AbstractController
      */
     public function script(): Response
     {
+        $host = '163.172.249.10';
+        $port = 22;
+        $username = 'root';
+        $password = 'V$*@P4PVPRbPW+gD';
+
+        $connection = ssh2_connect($host, $port);
+        ssh2_auth_password($connection, $username, $password);
+        $stream = ssh2_exec($connection, 'ls');
+        stream_set_blocking($stream, true);
+        $stream_out = ssh2_fetch_stream($stream, SSH2_STREAM_STDIO);
+        $stream_out = stream_get_contents($stream_out);
+
+        echo trim($stream_out);
+
+        ssh2_disconnect($connection);
+        unset($connection);
         return new Response(1);
     }
 
@@ -256,23 +272,45 @@ class IndexController extends AbstractController
     /**
      * @Route("/landing/{slug}",  name="landing")
      */
-    public function landing($slug,WSSejourHotel $hotel): Response
+    public function landing($slug, WSSejourHotel $hotel): Response
     {
-        if(strpos($slug,'-pack-bon-plan')!==false){
-            $hotels=array_column($hotel->PackBonPlan()['PackBonPlan'],null,'categorieId')[explode('-',$slug)[0]]['element'];
-            dd($hotels);
-        }else{
-            $details= $hotel->HotelFlashPromo(['slug'=>$slug]);
-            $flashPromo=array_column( $hotel->FlashPromo()['FlashPromo'],null,'slug')[$slug];
+        if (strpos($slug, '-pack-bon-plan') !== false) {
+            $hotels = array_column($hotel->PackBonPlan()['PackBonPlan'], null, 'categorieId')[explode('-', $slug)[0]]['element'];
+
+            $hotels = array_map(function ($hotel) {
+                return [
+                    'libelle' => $hotel['hotel']['libelle'],
+                    'sulg' => $hotel['hotel']['slug'],
+                    'photo' => $hotel['hotel']['photo'],
+                    'prix' => $hotel['prix'],
+                    'lbl_arrangement' => $hotel['libelle_arrg'],
+                    'code_arrangement' => $hotel['code_arrg'],
+                    'idhotel' => $hotel['hotel']['id'],
+                    'image' => $hotel['image'],
+                    'etiquetteHotel' => $hotel['etiquetteHotel'],
+                    'star' => $hotel['hotel']['categorie']['nombre_etoiles'],
+                    'ville' => $hotel['hotel']['ville']['libelle'],
+                    'source' => $hotel['hotel']['source'],
+
+                ];
+            },
+                $hotels);
+
+            $details =$hotels;
+
+        } else {
+            $details = $hotel->HotelFlashPromo(['slug' => $slug]);
+            /* $flashPromo = array_column($hotel->FlashPromo()['FlashPromo'], null, 'slug')[$slug];*/
         }
 
 
         return $this->render('SejourHotel/landing/landing.html.twig',
             [
-                'details'=>$details,
-                'bannier'=>$flashPromo['bannier']
+                'details' => $details,
+                /*'bannier' => $flashPromo['bannier']*/
             ]);
     }
+
 
 
 
