@@ -272,23 +272,38 @@ class IndexController extends AbstractController
     /**
      * @Route("/landing/{slug}",  name="landing")
      */
-    public function landing($slug,WSSejourHotel $hotel): Response
+    public function landing($slug, WSSejourHotel $hotel): Response
     {
-        if(strpos($slug,'-pack-bon-plan')!==false){
-            $hotels=array_column($hotel->PackBonPlan()['PackBonPlan'],null,'categorieId')[explode('-',$slug)[0]]['element'];
-            dd($hotels);
-        }else{
-            $details= $hotel->HotelFlashPromo(['slug'=>$slug]);
-            $flashPromo=array_column( $hotel->FlashPromo()['FlashPromo'],null,'slug')[$slug];
+        if (strpos($slug, '-pack-bon-plan') !== false) {
+            $hotels = array_column($hotel->PackBonPlan()['PackBonPlan'], null, 'categorieId')[explode('-', $slug)[0]]['element'];
+            $hotels = array_map(function ($hotel) {
+                return [
+                    'libelle' => $hotel['hotel']['libelle'],
+                    'sulg' => $hotel['hotel']['slug'],
+                    'photo' => $hotel['hotel']['photo'],
+                    'prix' => $hotel['prix'],
+                    'lbl_arrangement' => $hotel['libelle_arrg'],
+                    'code_arrangement' => $hotel['code_arrg'],
+                    'idhotel' => $hotel['hotel']['id'],
+                    'image' => $hotel['image'],
+                ];
+            },
+                $hotels);
+            $details =$hotels;
+
+        } else {
+            $details = $hotel->HotelFlashPromo(['slug' => $slug]);
+            /* $flashPromo = array_column($hotel->FlashPromo()['FlashPromo'], null, 'slug')[$slug];*/
         }
 
 
         return $this->render('SejourHotel/landing/landing.html.twig',
             [
-                'details'=>$details,
-                'bannier'=>$flashPromo['bannier']
+                'details' => $details,
+                /*'bannier' => $flashPromo['bannier']*/
             ]);
     }
+
 
 
 
