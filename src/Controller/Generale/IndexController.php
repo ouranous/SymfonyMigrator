@@ -260,6 +260,7 @@ class IndexController extends AbstractController
     {
         if (strpos($slug, '-pack-bon-plan') !== false) {
             $hotels = array_column($hotel->PackBonPlan()['PackBonPlan'], null, 'categorieId')[explode('-', $slug)[0]]['element'];
+
             $hotels = array_map(function ($hotel) {
                 return [
                     'libelle' => $hotel['hotel']['libelle'],
@@ -270,9 +271,12 @@ class IndexController extends AbstractController
                     'code_arrangement' => $hotel['code_arrg'],
                     'idhotel' => $hotel['hotel']['id'],
                     'image' => $hotel['image'],
+                    'etiquetteHotel' => $hotel['etiquetteHotel'],
+                    'star' => $hotel['hotel']['categorie']['nombre_etoiles'],
                 ];
             },
                 $hotels);
+
             $details =$hotels;
 
         } else {
@@ -286,7 +290,7 @@ class IndexController extends AbstractController
                 'details' => $details,
                 /*'bannier' => $flashPromo['bannier']*/
             ]);
-    }   
+    }
 
 
 
