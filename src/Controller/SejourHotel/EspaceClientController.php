@@ -14,12 +14,5 @@ use Symfony\Component\Routing\Annotation\Route;
  */
 class EspaceClientController extends AbstractController
 {
-    /**
-     * @Route("/ajax-load-book",name="ajax_load_book")
-     */
-    public function ajaxLoadBook(WSSejourHotel $sejourHotel,Request $request): Response
-    {
-        return new JsonResponse($sejourHotel->BookingList(json_decode(base64_decode($_GET['BookingList']), true)));
 
-    }
 }

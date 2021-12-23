@@ -1,5 +1,6 @@
 {% extends 'FrontCommun/base.html.twig' %}
 {% block body %}
+
     <style>
         .invoice-list .table-hover > thead > tr > th, .invoice-list .table-hover > tbody > tr > td, .invoice-list .widget_calendar table .table-hover > tbody > tr > th, .widget_calendar table .invoice-list .table-hover > tbody > tr > th {
             padding: 8px 30px;
@@ -20,13 +21,17 @@
             display: inline-block;
         }
 
+        .form-control {
+            height: 35px !important;
+        }
+
     </style>
     <div class="container">
         <div class="user-dashboard-full" id="vjs-list-book">
             {% include 'FrontCommun/Reservation/header-reservation.html.twig' %}
             <div class="profile-area-content">
                 <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
-                        {% include 'FrontCommun/Reservation/recherche-reservation.html.twig' %}
+                    {% include 'FrontCommun/Reservation/recherche-reservation.html.twig' with {'hotels':listeHotel} %}
                     <div class="invoice-list">
                         <table class="table table-hover">
                             <thead>
@@ -39,18 +44,21 @@
                                 <th>Montant</th>
                             </tr>
                             </thead>
-                            <tbody >
-                            <tr v-for="(book , index) in books">
-                                <td>
-                                    <a href="#">${ index } - ${ book.Id }</a><br/>
+                            <tbody>
+                            <tr v-for="(book , index) in books"  >
+                                <td >
+                                    <a href="#"> ${ book.Id }</a><br/>
                                     <span class="small">${book.Created}</span>
                                 </td>
 
                                 <td><a href="#">${ book.Hotel.Name }</a></td>
                                 <td><a href="#">${ book.CheckIn } au ${ book.CheckOut }</a><br/><span class="small">${nbNuite(book.CheckIn,book.CheckOut)} nuitées</span>
                                 </td>
-                                <td><a href="#" v-if="book.State != 'OnRequest'"><span class="label label-info">Enregistée</span></a>
-                                    <a href="#" v-if="book.State == 'OnRequest'"><span class="label label-danger">OnRequest</span></a>
+                                <td>
+                                    <a href="#" v-if="book.State == 'Validated'"><span class="label label-info">Enregistée</span></a>
+                                    <a href="#" v-if="book.State == 'OnRequest'"><span class="label label-warning">OnRequest</span></a>
+                                    <a href="#" v-if="book.State == 'Cancelled'"><span class="label label-danger">OnRequest</span></a>
+
                                 </td>
 
                                 <td><a href="#">${book.TotalPrice}<sup>DT</sup></a></td>
@@ -81,13 +89,9 @@
 {% block javascripts %}
     {{ parent() }}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.13.0/moment.min.js"></script>
-
-    <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap-datetimepicker.min.js') }}"></script>
-
-    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>
-    <script src="{{ asset('assets-commun/js/vuejs-component/vue-paginate.js') }}"></script>
-    <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/twbs-pagination/1.4.2/jquery.twbsPagination.js"></script>
+    <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
 
 {% endblock %}
 
@@ -106,14 +110,14 @@
                 },
                 filters: {
                     "Booking": "",
-                    "Hotel": "411",
+                    "Hotel": "",
                     "FromDate": "",
                     "ToDate": "",
                     "FromCheckIn": "",
                     "ToCheckIn": "",
                     "FromCheckOut": "",
                     "ToCheckOut": "",
-                    "Keyword":"",
+                    "Keyword": "",
                     "State": ""
                 },
                 response: {
@@ -121,16 +125,17 @@
                     "Page": 1,
                     "CountPerPage": 1
                 },
-                from:"",
-                to:"",
-                chekinDe:"",
-                chekoutDe:"",
-                chekinA:"",
-                chekoutA:"",
-                keyword:"",
-                State:"",
-                Booking:"",
-                hotel:""
+                from: "",
+                to: "",
+                chekinDe: "",
+                chekoutDe: "",
+                chekinA: "",
+                chekoutA: "",
+                keyword: "",
+                State: "",
+                Booking: "",
+                hotel: "",
+                client: "",
 
 
             },
@@ -138,22 +143,25 @@
                 nbNuite(checkIn, checkOut) {
                     return Math.floor((Math.abs(new Date(checkOut) - new Date(checkIn))) / (1000 * 60 * 60 * 24));
                 },
-                load(e){
+                load(e) {
                     e.preventDefault();
-                    this.filters.Booking=this.booking;
-                    this.filters.Hotel=this.hotel;
-                    this.filters.FromDate=this.from;
-                    this.filters.ToDate=this.to;
-                    this.filters.FromCheckIn=this.chekinDe;
-                    this.filters.ToCheckIn=this.Booking;
-                    this.filters.FromCheckOut=this.chekoutDe;
-                    this.filters.ToCheckOut=this.chekoutA;
-                    this.filters.keyword=this.keyword;
-                    this.filters.State=this.State;
-                    this.filters.Hotel=this.hotel;
-                    console.log(this.filters);
                     this.loadBook();
 
+                },
+                initForm(e) {
+                    e.preventDefault();
+                    this.Booking = "";
+                    this.hotel = "";
+                    this.from = "";
+                    this.to = "";
+                    this.chekinDe = "";
+                    this.chekinA = "";
+                    this.chekoutDe = "";
+                    this.chekoutA = "";
+                    this.keyword = "";
+                    this.State = "";
+                    this.client = "";
+                    this.loadBook();
                 },
                 loadPagination() {
                     $('#pagination-demo').twbsPagination({
@@ -166,12 +174,14 @@
                         next: '>',
                         last: '',
                         onPageClick: function (event, page) {
-                            vjsListBook.paginator.Page=page.toString();
+                            console.log(page)
+                            vjsListBook.paginator.Page = page.toString();
                             vjsListBook.loadBook();
                         }
                     });
                 },
                 loadBook() {
+                    console.log(this.paginator);
                     axios
                         .get('{{ path('ajax_load_book') }}',
                             {
@@ -182,21 +192,28 @@
                                             "CountPerPage": this.paginator.CountPerPage
                                         },
                                         "Filters": {
-                                            "Booking": "",
-                                            "Hotel": "411",
-                                            "FromDate": "",
-                                            "ToDate": "",
-                                            "State": ""
+                                            "Booking": this.Booking,
+                                            "Hotel": this.hotel,
+                                            "FromDate": this.from,
+                                            "ToDate": this.to,
+                                            "FromCheckIn": this.chekinDe,
+                                            "ToCheckIn": this.chekinA,
+                                            "FromCheckOut": this.chekoutDe,
+                                            "ToCheckOut": this.chekoutA,
+                                            "Keyword": this.keyword,
+                                            "State": this.State,
+                                            "Client": this.client
                                         }
 
                                     }))
                                 }
                             })
                         .then(response => {
+                            console.log(response,this.paginator.Page,this.paginator.CountPerPage);
                                 if (response.data.Error !== undefined) {
                                     viewAlert('Erreur', 'danger')
                                     console.error(response.data.Error)
-                                } else{
+                                } else {
                                     this.response.CountPage = response.data.CountPage;
                                     this.response.Page = response.data.Page;
                                     this.books = response.data.BookingList;
@@ -208,8 +225,30 @@
             },
             mounted() {
                 this.loadBook()
-
-
+                $('input[name="datepikerfrom"]').datepicker().on("change", e => {
+                    vjsListBook.from = moment(String(e.target.value)).format('YYYY/MM/DD');
+                });
+                ;
+                $('input[name="datepikerto"]').datepicker().on("change", e => {
+                    vjsListBook.to = moment(String(e.target.value)).format('YYYY/MM/DD');
+                });
+                ;
+                $('input[name="datepikerChechOutDe"]').datepicker().on("change", e => {
+                    vjsListBook.chekinDe = moment(String(e.target.value)).format('YYYY/MM/DD ');
+                });
+                ;
+                $('input[name="datepikerChechOutA"]').datepicker().on("change", e => {
+                    vjsListBook.chekoutDe = moment(String(e.target.value)).format('YYYY/MM/DD ');
+                });
+                ;
+                $('input[name="datepikerChechInDe"]').datepicker().on("change", e => {
+                    vjsListBook.chekoutDe = moment(String(e.target.value)).format('YYYY/MM/DD ');
+                });
+                ;
+                $('input[name="datepikerChechInA"]').datepicker().on("change", e => {
+                    vjsListBook.chekinA = moment(String(e.target.value)).format('YYYY/MM/DD ');
+                });
+                ;
             }
         })
 
@@ -217,12 +256,7 @@
 
 
     <script>
-        $('input[name="datetimeCreationDe"]').datetimepicker({});
-        $('input[name="datetimeCreationA"]').datetimepicker({});
-        $('input[name="datetimecheckinDe"]').datetimepicker({});
-        $('input[name="datetimecheckinA"]').datetimepicker({});
-        $('input[name="datetimecheckoutDe"]').datetimepicker({});
-        $('input[name="datetimecheckoutA"]').datetimepicker({});
+        $('.selectpicker').selectpicker();
     </script>
 {% endblock %}
 
