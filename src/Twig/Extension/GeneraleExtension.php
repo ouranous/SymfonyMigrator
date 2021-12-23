@@ -12,6 +12,7 @@ use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\Extension\AbstractExtension;
 
@@ -30,6 +31,13 @@ class GeneraleExtension extends AbstractExtension
         $this->cms = $cms;
         $this->session = $session;
 
+    }
+
+    public function getFilters()
+    {
+        return array(
+            new TwigFilter('devise', array($this, 'devise'))
+        );
     }
 
     public function getFunctions()
@@ -73,10 +81,11 @@ class GeneraleExtension extends AbstractExtension
         return $this->cms->Referencement()['Referencement'];
     }
 
-    public function getConfigAffichage(){
-        $configAffichage=array();
-        if (!is_null($_configAffichage=$this->cms->ConfigFrontOffice()))
-            $configAffichage=$_configAffichage['ConfigFrontOffice'];
+    public function getConfigAffichage()
+    {
+        $configAffichage = array();
+        if (!is_null($_configAffichage = $this->cms->ConfigFrontOffice()))
+            $configAffichage = $_configAffichage['ConfigFrontOffice'];
 
         return $configAffichage;
     }
@@ -87,6 +96,7 @@ class GeneraleExtension extends AbstractExtension
             "code" => "TND",
             "montant" => 1,
             "scale" => 3,
+            "symbole" => "DT",
             "tndToDevise" => true,
             "periodes" => []
         ];
@@ -97,10 +107,10 @@ class GeneraleExtension extends AbstractExtension
 
         $_devise = array_filter($devise['periodes'], function ($d) {
             $today = new\DateTime();
-            return new \DateTime($d['dateDebut'])  <= $today && new \DateTime($d['dateFin'])  >= $today;
+            return new \DateTime($d['dateDebut']) <= $today && new \DateTime($d['dateFin']) >= $today;
         });
 
-        if (!empty($_devise)){
+        if (!empty($_devise)) {
             $devise['montant'] = current($_devise)['montant'];
             $devise['tndToDevise'] = current($_devise)['tndToDevise'];
         }
@@ -108,8 +118,23 @@ class GeneraleExtension extends AbstractExtension
         return [
             'operation' => $devise['tndToDevise'] ? '*' : '/',
             'montant' => $devise['montant'],
+            'symbole' => $devise['symbole'],
             'scale' => $devise['scale']
         ];
+    }
+
+    public function devise($montant, $showSymbole = false, $round = false)
+    {
+        $devise = self::getCoursEchange();
+        if ($round)
+            $devise['scale'] = 0;
+
+        $symbole = "";
+        if ($showSymbole)
+            $symbole = " {$devise['symbole']}";
+
+        eval("\$montant = $montant{$devise['operation']}{$devise['montant']};");
+        return number_format($montant, $devise['scale'], '.', '') . $symbole;
     }
 
     public function getVillesHotels($produit, $onlySearchCity, $destination)

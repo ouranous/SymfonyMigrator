@@ -243,9 +243,12 @@
         }
 
         Vue.options.delimiters = ['${', '}'];
-        Number.prototype.formatMoney = function (decimals = 3, decimal_separator = ".", thousands_separator = ",") {
+        Number.prototype.formatMoney = function (decimals = 3, decimal_separator = ".", thousands_separator = ",",round=false) {
             {% set coursEchange = getCoursEchange() %}
             decimals ={{ coursEchange.scale }}
+            if(round)
+                decimals=0
+
             var n = this {{ coursEchange.operation }} {{ coursEchange.montant }},
                 decimals = isNaN(decimals = Math.abs(decimals)) ? 2 : decimals,
                 decimal_separator = decimal_separator == undefined ? "." : decimal_separator,
