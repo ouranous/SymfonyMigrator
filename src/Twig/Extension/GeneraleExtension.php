@@ -81,10 +81,11 @@ class GeneraleExtension extends AbstractExtension
         return $this->cms->Referencement()['Referencement'];
     }
 
-    public function getConfigAffichage(){
-        $configAffichage=array();
-        if (!is_null($_configAffichage=$this->cms->ConfigFrontOffice()))
-            $configAffichage=$_configAffichage['ConfigFrontOffice'];
+    public function getConfigAffichage()
+    {
+        $configAffichage = array();
+        if (!is_null($_configAffichage = $this->cms->ConfigFrontOffice()))
+            $configAffichage = $_configAffichage['ConfigFrontOffice'];
 
         return $configAffichage;
     }
@@ -95,6 +96,7 @@ class GeneraleExtension extends AbstractExtension
             "code" => "TND",
             "montant" => 1,
             "scale" => 3,
+            "symbole" => "DT",
             "tndToDevise" => true,
             "periodes" => []
         ];
@@ -105,10 +107,10 @@ class GeneraleExtension extends AbstractExtension
 
         $_devise = array_filter($devise['periodes'], function ($d) {
             $today = new\DateTime();
-            return new \DateTime($d['dateDebut'])  <= $today && new \DateTime($d['dateFin'])  >= $today;
+            return new \DateTime($d['dateDebut']) <= $today && new \DateTime($d['dateFin']) >= $today;
         });
 
-        if (!empty($_devise)){
+        if (!empty($_devise)) {
             $devise['montant'] = current($_devise)['montant'];
             $devise['tndToDevise'] = current($_devise)['tndToDevise'];
         }
@@ -116,36 +118,23 @@ class GeneraleExtension extends AbstractExtension
         return [
             'operation' => $devise['tndToDevise'] ? '*' : '/',
             'montant' => $devise['montant'],
+            'symbole' => $devise['symbole'],
             'scale' => $devise['scale']
         ];
     }
 
-    public function devise($montant, $showSymbole = true, $round = false)
+    public function devise($montant, $showSymbole = false, $round = false)
     {
-        $session = $this->container->get('session');
-        if ($session->has('devise')) {
-            $devise = $session->get('devise');
+        $devise = self::getCoursEchange();
+        if ($round)
+            $devise['scale'] = 0;
 
-            if (!$round)
-                $scale = $devise['scale'];
-            else
-                $scale = 0;
-
-            if (!isset($devise['tndToDevise']) or $devise['tndToDevise'])
-                $montant = $montant * $devise['montant'];
-            else
-                $montant = $montant / $devise['montant'];
-
-            if ($showSymbole)
-                return number_format($montant, $scale, '.', '') . ' ' . $devise['symbole'];
-            else
-                return number_format($montant, $scale, '.', '');
-        }
-
+        $symbole = "";
         if ($showSymbole)
-            return $montant . getSymbole();
-        else
-            return $montant;
+            $symbole = " {$devise['symbole']}";
+
+        eval("\$montant = $montant{$devise['operation']}{$devise['montant']};");
+        return number_format($montant, $devise['scale'], '.', '') . $symbole;
     }
 
     public function getVillesHotels($produit, $onlySearchCity, $destination)
