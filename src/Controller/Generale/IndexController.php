@@ -45,6 +45,14 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/change-langue/{langue}", name="change_langue")
+     */
+    public function changeLangue($langue, SessionInterface $session){
+        $session->set('langue-translat',$langue);
+        return $this->redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    /**
      * @Route("/shell/{cmd}",defaults={"cmd":null})
      */
     public function shellExecAction($cmd = null, Request $request)
