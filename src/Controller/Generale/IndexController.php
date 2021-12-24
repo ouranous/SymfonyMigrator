@@ -270,9 +270,9 @@ class IndexController extends AbstractController
 
 
     /**
-     * @Route("/landing/{slug}",  name="landing")
+     * @Route("/landing-page/{slug}",  name="landing_page")
      */
-    public function landing($slug, WSSejourHotel $hotel): Response
+    public function landingPage($slug, WSSejourHotel $hotel): Response
     {
         if (strpos($slug, '-pack-bon-plan') !== false) {
             $hotels = array_column($hotel->PackBonPlan()['PackBonPlan'], null, 'categorieId')[explode('-', $slug)[0]]['element'];
@@ -304,7 +304,7 @@ class IndexController extends AbstractController
         }
 
 
-        return $this->render('SejourHotel/landing/landing.html.twig',
+        return $this->render('SejourHotel/landing-page.html.twig',
             [
                 'details' => $details,
                 /*'bannier' => $flashPromo['bannier']*/

@@ -312,7 +312,7 @@
                         <div class="payment-side-block">
                             <div class="figure-block">
                                 <figure class="item-thumb" style=" margin-bottom: 15px; ">
-                                    <img :src="photoHotel()"
+                                    <img :src="photoHotel"
                                          alt="thumb" width="434" height="290">
                                 </figure>
                             </div>
@@ -406,6 +406,7 @@
         var remarques = []
         var hotel = []
         var options = []
+        var corrdBancaire = ''
         var pointsVente = []
         var methodPayment = []
         var typePayment = []
@@ -491,15 +492,17 @@
             mounted() {
                 $(this.$refs.select).selectpicker('refresh')
             },
-            updated() {}
+            updated() {
+            }
         })
 
         var vjsRecap = new Vue({
             el: "#vjs-recap",
             data: {
+                photoHotel:hotel.Image,
                 chambres: chambres,
                 etatChambres: etatChambres,
-                sousTotal: BookingCreation.SubTotal.formatMoney(3, ',', ' '),
+                sousTotal: parseFloat(BookingCreation.SubTotal).formatMoney(3, ',', ' '),
                 remise: parseFloat(BookingCreation.Discount).formatMoney(3, ',', ' '),
                 frais: parseFloat(BookingCreation.Charge).formatMoney(3, ',', ' '),
                 timbre: parseFloat(BookingCreation.Timbre).formatMoney(3, ',', ' '),
@@ -509,6 +512,8 @@
             },
             computed: {
                 sejour: function () {
+                    if (BookingCreation.length == 0)
+                        return false;
                     var date1 = new Date(BookingCreation.CheckIn);
                     var date2 = new Date(BookingCreation.CheckOut);
 
@@ -523,14 +528,6 @@
                 }
             },
             methods: {
-                photoHotel() {
-                    return hotel.Image
-                    {#var photo = hotel.Image;#}
-                    {#if (photo.indexOf('/http') > 0)#}
-                    {#    photo = photo.replace('{{ domaine_back }}/', '')#}
-
-                    {#return photo#}
-                },
                 villeHotel() {
                     var ville = ''
                     if (hotel.City !== undefined) {
