@@ -26,11 +26,25 @@ class IndexController extends AbstractController
         $twig_accueil = 'FrontCommun/accueil.html.twig';
         if (file_exists('../templates/accueil.html.twig'))
             $twig_accueil = 'accueil.html.twig';
+        $groupeCategories=$WSCMS->Element()['Elements'];
+        $motGroupe="voyage";
+        $motCategorie='voyage';
+        $groupeCategories=current(array_filter($groupeCategories,function ($item) use ($motGroupe){
+            return in_array($motGroupe,$item);
+        }));
+
+        $voyage=current(array_filter($groupeCategories['categories'],function ($item) use ($motCategorie){
+
+            return in_array($motCategorie,$item);
+        }));
+
+
         return $this->render($twig_accueil, [
             'elements' => $WSCMS->Element()['Elements'],
             'sliders' => $WSCMS->Slider()['Sliders'],
             'hotels' => $hotel->PackTopVente()['PackTopVente'],
             'hotelsRecommandes' => $hotel->PackBonPlan()['PackBonPlan'],
+            'voyage' =>$voyage
         ]);
 
     }
@@ -230,7 +244,7 @@ class IndexController extends AbstractController
             ->add('telephone', TextType::class, array('required' => false))
             ->add('message', TextareaType::class, array('required' => TRUE));
         $form = $form->getForm();
-        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+       /* if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
             try {
                 parse_str($request->request->get('form'), $form);
                 $data = $form['form'];
@@ -249,7 +263,7 @@ class IndexController extends AbstractController
                 $msg = '<span style="color:red">Echèc d\'envoi</span>';
             }
             return new Response($msg);
-        }
+        }*/
 
         return $this->render('FrontCommun/contact.html.twig', array(
             'infoAgence' => $infoAgence,
@@ -259,23 +273,6 @@ class IndexController extends AbstractController
     }
 
 
-    private function message($data, $agence)
-    {
-        return \Swift_Message::newInstance()
-            /*->setSubject('contact')*/
-            ->setFrom($data['email'])
-            ->setReplyTo($data['email'])
-            ->setTo($agence['contactEmail'])
-            ->setContentType("text/html")
-            ->setBody($this->get('templating')->render('contact_mail_body.html.twig', array(
-                'nom' => $data['nom'],
-                'gsm' => $data['gsm'],
-                'message' => $data['message'],
-                'telephone' => $data['telephone'],
-            )))
-            ->setCharset("utf-8");
-
-    }
 
 
     /**
