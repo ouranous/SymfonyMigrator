@@ -1,5 +1,25 @@
 {% extends 'FrontCommun/base.html.twig' %}
 {% block body %}
+    <style>
+        .btn {
+            padding: 5px 15px;
+        }
+        .invoice-list .table-hover > thead > tr > th, .invoice-list .table-hover > tbody > tr > td, .invoice-list .widget_calendar table .table-hover > tbody > tr > th, .widget_calendar table .invoice-list .table-hover > tbody > tr > th{
+            padding: 8px 30px;
+            font-size: 14px;
+        }
+        .btn {
+            padding: 5px 15px;
+        }
+        .small{
+            font-size: 9px;
+        }
+        .small-inline{
+            font-size: 10px;
+            min-width: 80px !important;
+            display: inline-block;
+        }
+    </style>
     <div class="container" id="vjs-list-book-details">
         <div class="membership-content-area">
             <div class="row">
@@ -29,7 +49,7 @@
                                         <div>
                                             <span class="pull-left">Etat Réservation</span>
                                             <span class="pull-right"
-                                                  style="color: #6bb31d;font-size: 14px;"><strong> {{ BookingList.State }}</strong></span>
+                                                  style="color: #6bb31d;font-size: 14px;"><strong> {% if BookingList.State=='Validated'%} Validée {% elseif BookingList.State== 'OnRequest' %}Enregistrée{% else %}Annulée{% endif %} </strong></span>
                                         </div>
                                         <br>
                                         <div>
@@ -102,25 +122,25 @@
 
 
                         <div class="info-title">
-                            <h2 class="info-title-left"> Chambres & Occupations</h2>
+                            <h2 class="info-title-left"> Chambres & Occupations <span
+                                        style="color: #f56a00;font-size: 24px;    font-weight: 500; "> Sur demande</span></h2>
                         </div>
                         <ul class="pkg-total-list" style="margin-bottom: 20px;">
                             {% for room in  BookingList.Rooms %}
                                 <li class="total-list-head" style=" padding-bottom: 0px; ">
-                                    <span class="pull-left">1. {{ room.Name }}<span
-                                                style="color: #f56a00;font-size: 14px;"> Sur demande</span></span>
+                                    <span class="pull-left">1. {{ room.Name }}</span>
                                 </li>
                                 <li>
 
                                     <div>
                                         <span class="pull-left">Adultes</span>
-                                        <span class="pull-right"><strong>x {% if room.Pax.Adult is not empty and room.Pax.Adult is defined %} {{ room.Pax.Adult|length }} {% for adulte in room.Pax.Adult %}({{ adulte.Civility }} {{ adulte.Name }} {{ adulte.Name }}) {% endfor %}{% else %} 0 {% endif %}</strong></span>
+                                        <span class="pull-right"><strong>x {% if room.Pax.Adult is defined and room.Pax.Adult is not empty   %} {{ room.Pax.Adult|length }} {% for adulte in room.Pax.Adult %}({{ adulte.Civility }} {{ adulte.Name }} {{ adulte.Name }}) {% endfor %}{% else %} 0 {% endif %}</strong></span>
                                     </div>
 
                                     <br>
                                     <div>
                                         <span class="pull-left">Enfants</span>
-                                        <span class="pull-right"><strong>x {% if room.Pax.Child is not empty and room.Pax.Child is defined %} {{ room.Pax.Child|length }} {% for adulte in room.Pax.Child %}({{ Child.Civility }} {{ Child.Name }} {{ Child.Name }}) {% endfor %}{% else %} 0 {% endif %}</strong></span>
+                                        <span class="pull-right"><strong>x {% if room.Pax.Child is defined and room.Pax.Child is not empty   %} {{ room.Pax.Child|length }} {% for adulte in room.Pax.Child %}({{ Child.Civility }} {{ Child.Name }} {{ Child.Name }}) {% endfor %}{% else %} 0 {% endif %}</strong></span>
                                     </div>
                                 </li>
 
