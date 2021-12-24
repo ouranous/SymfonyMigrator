@@ -30,6 +30,7 @@ class IndexController extends AbstractController
             'elements' => $WSCMS->Element()['Elements'],
             'sliders' => $WSCMS->Slider()['Sliders'],
             'hotels' => $hotel->PackTopVente()['PackTopVente'],
+            'hotelsRecommandes' => $hotel->PackBonPlan()['PackBonPlan'],
         ]);
 
     }

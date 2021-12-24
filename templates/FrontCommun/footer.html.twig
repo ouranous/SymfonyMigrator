@@ -5,10 +5,10 @@
                 <div class="col-sm-3">
                     <div class="footer-widget widget-about" style="height: 165px;">
                         <div class="widget-top">
-                            <h3 class="widget-title">A propos de Voyages Privés</h3>
+                            <h3 class="widget-title">A propos de {{ getAgence().nom }}</h3>
                         </div>
                         <div class="widget-body">
-                            <p>Voyages privés est une Agence de Voyage Tunisienne (Lic A), Agrée par l'ONTT, Membre de la FTAV</p>
+                            <p>{{ getAgence().nom }} est une Agence de Voyage Tunisienne (Lic A), Agrée par l'ONTT, Membre de la FTAV</p>
                         </div>
                     </div>
                 </div>
@@ -21,7 +21,7 @@
                             <ul class="list-unstyled">
                                 <li><i class="fa fa-location-arrow"></i> Technopole la Mannouba, 3ème étage bureau N°4</li>
                                 <li><i class="fa fa-phone"></i> +216 52 123 456</li>
-                                <li><i class="fa fa-envelope-o"></i> <a href="#">info@voyagesprives.tn</a></li>
+                                <li><i class="fa fa-envelope-o"></i> <a href="#">direction@octasoft.com.tn</a></li>
                             </ul>
                         </div>
                     </div>
@@ -46,18 +46,18 @@
                             </form>
                             <p>Soyez les premiers à profiter de nos offres et pomotions.<br>Et n'oubliez pas de nous suivre:</p>
                             <ul class="social">
-                                <li>
-                                    <a href="#" class="btn-facebook"><i class="fa fa-facebook-square"></i></a>
-                                </li>
-                                <li>
-                                    <a href="#" class="btn-twitter"><i class="fa fa-twitter-square"></i></a>
-                                </li>
-                                <li>
-                                    <a href="#" class="btn-google-plus"><i class="fa fa-google-plus-square"></i></a>
-                                </li>
-                                <li>
-                                    <a href="#" class="btn-linkedin"><i class="fa fa-linkedin-square"></i></a>
-                                </li>
+                                {% for social in ['facebook','instagram','google','linkedIn','twitter'] %}
+                                {% if attribute(getReseauxSociaux(),social) is not null %}
+                                {% if social == "google" %}
+                                    <li><a target="_blank" class="btn-google-plus" href="{{ attribute(getReseauxSociaux(),social) }}"><i class="fa fa-google-plus-square"></i></a></li>
+
+                                {% elseif social == "linkedIn" %}
+                                <li><a target="_blank" class="btn-linkedin" href="{{ attribute(getReseauxSociaux(),social) }}"><i class="fa fa-linkedin-square"></i></a></li>
+                                {% else %}
+                                <li><a target="_blank" class="btn-{{ social }}" href="{{ attribute(getReseauxSociaux(),social) }}"><i class="fa fa-{{ social }}-square"></i></a></li>
+                                {% endif %}
+                                {% endif %}
+                                {% endfor %}
                             </ul>
                         </div>
                     </div>
@@ -70,33 +70,42 @@
             <div class="row">
                 <div class="col-md-3 col-sm-3">
                     <div class="footer-col">
-                        <p>© Voyages privés 2017 - All Rights Reserved</p>
+                        <p>© {{ getAgence().nom }} 2021 - All Rights Reserved</p>
                     </div>
                 </div>
                 <div class="col-md-6 col-sm-6">
                     <div class="footer-col">
+                        {% if getlienUtils()|length>0 %}
                         <div class="navi">
+                            {% for lien in getlienUtils() %}
                             <ul id="footer-menu" class="">
-                                <li><a href="#">Sécurité et confidentialité</a></li>
-                                <li><a href="#">Termes and Conditions</a></li>
-                                <li><a href="#">Contact</a></li>
+
+                                    {% for element in lien.elements %}
+                                        <li>  <a href="{{ element.url }}">{{ element.titre }}</a></li>
+                                    {% endfor %}
+
                             </ul>
+                            {% endfor %}
                         </div>
+                        {% endif %}
                     </div>
                 </div>
                 <div class="col-md-3 col-sm-3">
                     <div class="footer-col foot-social">
                         <p>
                             Suivez nous
-                            <a target="_blank" class="btn-facebook" href="#"><i class="fa fa-facebook-square"></i></a>
+                            {% for social in ['facebook','instagram','google','linkedIn','twitter'] %}
+                                {% if attribute(getReseauxSociaux(),social) is not null %}
+                                    {% if social == "google" %}
+                                        <a target="_blank" class="btn-google-plus" href="{{ attribute(getReseauxSociaux(),social) }}"><i class="fa fa-google-plus-square"></i></a>
 
-                            <a target="_blank" class="btn-twitter" href="#"><i class="fa fa-twitter-square"></i></a>
-
-                            <a target="_blank" class="btn-linkedin" href="#"><i class="fa fa-linkedin-square"></i></a>
-
-                            <a target="_blank" class="btn-google-plus" href="#"><i class="fa fa-google-plus-square"></i></a>
-
-                            <a target="_blank" class="btn-instagram" href="#"><i class="fa fa-instagram"></i></a>
+                                    {% elseif social == "linkedIn" %}
+                                        <a target="_blank" class="btn-linkedin" href="{{ attribute(getReseauxSociaux(),social) }}"><i class="fa fa-linkedin-square"></i></a>
+                                    {% else %}
+                                        <a target="_blank" class="btn-{{ social }}" href="{{ attribute(getReseauxSociaux(),social) }}"><i class="fa fa-{{ social }}-square"></i></a>
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
                         </p>
                     </div>
                 </div>
