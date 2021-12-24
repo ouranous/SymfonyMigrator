@@ -14,57 +14,67 @@ class WSSejourHotel
     public
     function HotelSearch($params)
     {
-        return call_user_func($this->webService, 'SHT', 'HotelSearch',$params);
+        return call_user_func($this->webService, 'SHT', 'HotelSearch', $params);
     }
 
     public
     function ListCityHotel($params)
     {
-        return call_user_func($this->webService, 'SHT', 'ListCityHotel',$params);
+        return call_user_func($this->webService, 'SHT', 'ListCityHotel', $params);
     }
 
     public
     function PackTopVente()
     {
-        return call_user_func($this->webService, 'SHT', 'PackTopVente',[],true);
+        return call_user_func($this->webService, 'SHT', 'PackTopVente', [], true);
     }
 
     public
     function FlashPromo()
     {
-        return call_user_func($this->webService, 'SHT', 'FlashPromo',[],true);
+        return call_user_func($this->webService, 'SHT', 'FlashPromo', [], true);
     }
 
     public
     function HotelFlashPromo($params)
     {
-        return call_user_func($this->webService, 'SHT', 'HotelFlashPromo',$params);
+        return call_user_func($this->webService, 'SHT', 'HotelFlashPromo', $params);
     }
 
     public
     function PackBonPlan()
     {
-        return call_user_func($this->webService, 'SHT', 'PackBonPlan',[],true);
+        return call_user_func($this->webService, 'SHT', 'PackBonPlan', [], true);
     }
 
     public
     function HotelDetail($params)
     {
-        return call_user_func($this->webService, 'SHT', 'HotelDetail',$params);
+        return call_user_func($this->webService, 'SHT', 'HotelDetail', $params);
     }
 
     public
     function BookingCreation($params)
     {
-        return call_user_func($this->webService, 'SHT', 'BookingCreation',$params);
+        return call_user_func($this->webService, 'SHT', 'BookingCreation', $params);
     }
 
     public
     function BookingList($params)
     {
-        return call_user_func($this->webService, 'SHT', 'BookingList',$params);
+        return call_user_func($this->webService, 'SHT', 'BookingList', $params);
     }
 
+    /*public
+       function BookingDetail($params)
+        {
+            return call_user_func($this->webService, 'SHT', 'BookingList',$params);
+        }*/
+    public function BookingDetails($params)
+    {
+        return call_user_func($this->webService, 'SHT', 'BookingDetails',$params);
+
+    }
 
 }
 

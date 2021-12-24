@@ -75,6 +75,22 @@ class IndexController extends AbstractController
      */
     public function script(): Response
     {
+        $host = '163.172.249.10';
+        $port = 22;
+        $username = 'root';
+        $password = 'V$*@P4PVPRbPW+gD';
+
+        $connection = ssh2_connect($host, $port);
+        ssh2_auth_password($connection, $username, $password);
+        $stream = ssh2_exec($connection, 'ls');
+        stream_set_blocking($stream, true);
+        $stream_out = ssh2_fetch_stream($stream, SSH2_STREAM_STDIO);
+        $stream_out = stream_get_contents($stream_out);
+
+        echo trim($stream_out);
+
+        ssh2_disconnect($connection);
+        unset($connection);
         return new Response(1);
     }
 
@@ -254,9 +270,9 @@ class IndexController extends AbstractController
 
 
     /**
-     * @Route("/landing/{slug}",  name="landing")
+     * @Route("/landing-page/{slug}",  name="landing_page")
      */
-    public function landing($slug, WSSejourHotel $hotel): Response
+    public function landingPage($slug, WSSejourHotel $hotel): Response
     {
         if (strpos($slug, '-pack-bon-plan') !== false) {
             $hotels = array_column($hotel->PackBonPlan()['PackBonPlan'], null, 'categorieId')[explode('-', $slug)[0]]['element'];
@@ -288,7 +304,7 @@ class IndexController extends AbstractController
         }
 
 
-        return $this->render('SejourHotel/landing/landing.html.twig',
+        return $this->render('SejourHotel/landing-page.html.twig',
             [
                 'details' => $details,
                 /*'bannier' => $flashPromo['bannier']*/

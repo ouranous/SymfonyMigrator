@@ -14,13 +14,5 @@ use Symfony\Component\Routing\Annotation\Route;
  */
 class EspaceClientController extends AbstractController
 {
-    /**
-     * @Route("/booking-list",name="booking_list")
-     */
-    public function bookingList(WSSejourHotel $sejourHotel,Request $request): Response
-    {
-        return new JsonResponse($sejourHotel->BookingList(json_decode(base64_decode($_GET['BookingList']), true)));
-        $sejourHotel->BookingList([]);
-        return $this->render('SejourHotel/availability/availability.html.twig');
-    }
+
 }
