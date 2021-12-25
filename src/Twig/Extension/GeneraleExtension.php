@@ -84,11 +84,8 @@ class GeneraleExtension extends AbstractExtension
 
     public function getConfigAffichage()
     {
-        $configAffichage = array();
         if (!is_null($_configAffichage = $this->cms->ConfigFrontOffice()))
-            $configAffichage = $_configAffichage['ConfigFrontOffice'];
-
-        return $configAffichage;
+            return $_configAffichage['ConfigFrontOffice'];
     }
 
     public function getCoursEchange()
