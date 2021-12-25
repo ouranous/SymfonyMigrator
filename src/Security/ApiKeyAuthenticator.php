@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -25,12 +26,13 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
     /**
      * ApiKeyAuthenticator constructor.
      */
-    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, WSAuth $auth, UrlGeneratorInterface $router)
+    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, WSAuth $auth, UrlGeneratorInterface $router, SessionInterface $session)
     {
         $this->passwordHasher = $passwordHasher;
         $this->auth = $auth;
         $this->em = $em;
         $this->router = $router;
+        $this->session = $session;
     }
 
 
@@ -56,7 +58,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
 
         if (isset($checkCredential['username'])) {
             $user = $this->em->getRepository(User::class)->findOneByUsername($username);
-            if (!$user){
+            if (!$user) {
                 $user = new User();
                 $user->setIsVerified(true);
             }
@@ -75,7 +77,8 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
             $this->em->persist($user);
 
             $this->em->flush();
-        } elseif(isset($checkCredential['Error']))
+            $this->session->set('client', $checkCredential['client']);
+        } elseif (isset($checkCredential['Error']))
             throw new CustomUserMessageAuthenticationException($checkCredential['Error']);
 
         if (null === $username) {

@@ -11,6 +11,7 @@ namespace App\Service;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Security\Core\Security;
 
 
@@ -19,12 +20,13 @@ class Generale
     /**
      * GeneraleExtension constructor.
      */
-    public function __construct(EntityManagerInterface $em, ContainerInterface $container, RequestStack $requestStack,Security $security)
+    public function __construct(EntityManagerInterface $em, ContainerInterface $container, RequestStack $requestStack,Security $security, SessionInterface $session)
     {
         $this->em = $em;
         $this->security = $security;
         $this->container = $container;
         $this->requestStack = $requestStack;
+        $this->session = $session;
         $this->login = $_SERVER['login_xml'];
         $this->pwd = $_SERVER['pwd_xml'];
         $this->urlSHT = $_SERVER['domaine_back'] . '/api/hotel/';
@@ -62,7 +64,7 @@ class Generale
 
 
         if ($this->security->getUser())
-            curl_setopt($ch, CURLOPT_HTTPHEADER, ["USERNAME:{$this->security->getUser()->getUsername()}"]);
+            $connexion['Credential']['Client']=$this->session->get('client');//curl_setopt($ch, CURLOPT_HTTPHEADER, ["USERNAME:{$this->security->getUser()->getUsername()}"]);
 
         if ($produit == "AUTH")
             curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
