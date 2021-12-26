@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Annotation\Route;
+require __DIR__ .'/../../../public/NetSSH/Net/SSH2.php';
 
 class IndexController extends AbstractController
 {
@@ -22,7 +23,7 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel): Response
     {
-      /* dd($hotel->FlashPromo());*/
+        /* dd($hotel->FlashPromo());*/
         $twig_accueil = 'FrontCommun/accueil.html.twig';
         if (file_exists('../templates/accueil.html.twig'))
             $twig_accueil = 'accueil.html.twig';
@@ -45,29 +46,54 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/shell/{cmd}",defaults={"cmd":null})
+     * @Route("/shell")
      */
-    public function shellExecAction($cmd = null, Request $request)
+    public function shellExecAction(Request $request)
     {
-        $cmds = array(
-            "git" => "git remote -v",
-            "pull" => "source _updateGit.sh",
-            "reset" => "git reset --hard",
-            "reboot" => "sudo reboot",
-            "cache" => "rm -rf bin/cache",
-            "cache-dev" => "rm -rf bin/cache/dev",
-            "php" => "php -v"
-        );
-        if (!isset($cmds[$cmd])) {
-            $txtCmds = "";
-            foreach ($cmds as $key => $_cmd) {
-                $txtCmds .= "<div><b>" . $key . "</b>  :  <i style='color: #b91313;font-size: 14px'>" . $_cmd . "</i></div>";
-            }
-            return new Response($txtCmds);
+        $cmd = $request->get('cmd');
+        $cmds = [];
+        if ($request->get('password') == 'adminoctasoft' or $this->get('session')->get('password') == 'adminoctasoft') {
+            $this->get('session')->set('password', 'adminoctasoft');
+            $cmds = [
+                '(x)git-reset' => 'git reset --hard',
+                '(x)pull-origin' => 'git pull origin master',
+                'pull-front-commun' => 'git pull front-commun master',
+                '(x)rm-cache' => 'rm -rf app/cache',
+                'clear-cache' => "php app/console cache:clear --env=prod",
+                '(x)opcache' => "php app/console opcache:clear",
+            ];
         }
-        exec("cd ..&&" . $cmds[$cmd], $output, $worked);
-        if ($worked != 0) return new Response("Erreur");
-        return new Response(implode('<br>', $output));
+
+        if ($cmd) {
+            try {
+                $ssh = new \Net_SSH2('os-travel.com');
+                if (!$ssh->login('root', 'V$*@P4PVPRbPW+gD'))
+                    exit('Login Failed');
+
+                $search = ['front-commun', 'php'];
+                $replace = ['https://MaachaArbi@bitbucket.org/MaachaArbi/front-commun.git', '/opt/plesk/php/7.2/bin/php -d memory_limit=-1'];
+                if (substr($cmd, 0, 1) == '*')
+                    $cmd = str_replace($search, $replace, substr($cmd, 1));
+                else
+                    $cmd = str_replace($search, $replace, $cmds[$cmd]);
+
+                $realpath = realpath('.');
+                foreach (['cache-webservices'] as $dir)
+                    if (!is_dir($dir))
+                        $ssh->exec("mkdir $realpath/$dir --mode=777");
+                    elseif (substr(sprintf('%o', fileperms($dir)), -3) != '777')
+                        $ssh->exec("chmod -R 777 $realpath/$dir");
+
+                return new Response($ssh->exec("cd {$this->get('kernel')->getRootDir()} && cd .. && $cmd"));
+            } catch (\Exception $exception) {
+                return new Response("<span style='color: red'>{$exception->getMessage()}  - File: {$exception->getFile()} - Line: {$exception->getLine()}</span>");
+            }
+        }
+
+        return $this->render('FrontCommun/Generale/shell.html.twig', [
+            'cmds' => $cmds,
+            'infos' => shell_exec("echo '<b>Repo Git</b>' && git remote -v")
+        ]);
     }
 
     /**
@@ -75,22 +101,6 @@ class IndexController extends AbstractController
      */
     public function script(): Response
     {
-        $host = '163.172.249.10';
-        $port = 22;
-        $username = 'root';
-        $password = 'V$*@P4PVPRbPW+gD';
-
-        $connection = ssh2_connect($host, $port);
-        ssh2_auth_password($connection, $username, $password);
-        $stream = ssh2_exec($connection, 'ls');
-        stream_set_blocking($stream, true);
-        $stream_out = ssh2_fetch_stream($stream, SSH2_STREAM_STDIO);
-        $stream_out = stream_get_contents($stream_out);
-
-        echo trim($stream_out);
-
-        ssh2_disconnect($connection);
-        unset($connection);
         return new Response(1);
     }
 
@@ -99,23 +109,11 @@ class IndexController extends AbstractController
      */
     public function checkCacheWebservices(): Response
     {
-        $right_access = false;
-        $folder_existe = false;
-        try {
-            if (!is_dir('cache-webservices'))
-                mkdir('cache-webservices', 777);
-            $folder_existe = is_dir('cache-webservices');
-            if (substr(sprintf('%o', fileperms('cache-webservices')), -3) != '777')
-                exec('chmod -R 777 '.realpath('cache-webservices'), $output, $worked);
-            $right_access =(substr(sprintf('%o', fileperms('cache-webservices')), -3) == '777');
-        } catch (\Exception $exception) {
-        }
-
         return new JsonResponse([
-            'folder-existe' => $folder_existe,
-            'right-access' => $right_access,
+            'folder-existe' => is_dir('cache-webservices'),
+            'right-access' => substr(sprintf('%o', fileperms('cache-webservices')), -3) == '777',
             'fileperms' => substr(sprintf('%o', fileperms('cache-webservices')), -3),
-            'realpath'=>realpath('cache-webservices')
+            'realpath' => realpath('cache-webservices')
         ]);
     }
 
@@ -296,7 +294,7 @@ class IndexController extends AbstractController
             },
                 $hotels);
 
-            $details =$hotels;
+            $details = $hotels;
 
         } else {
             $details = $hotel->HotelFlashPromo(['slug' => $slug]);
@@ -310,8 +308,6 @@ class IndexController extends AbstractController
                 /*'bannier' => $flashPromo['bannier']*/
             ]);
     }
-
-
 
 
 }

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>SSH</title>
+    <link href="https://os-travel.com/assets/css/icons/icomoon/styles.css" rel="stylesheet" type="text/css">
+    <link href="https://os-travel.com/assets/css/icons/fontawesome/styles.min.css" rel="stylesheet" type="text/css">
+    <style>
+        textarea{
+            width: 100%;
+            display: none;
+        }
+        #shell {
+            background-color: black;
+            color: white;
+            padding: 5px 10px;
+        }
+
+        #shell:empty {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+{% if cmds|length==0 %}
+    <form method="post">
+        <input type="password" name="password"
+               placeholder="Taper le mot de passe puis cliquer sur entrer"
+               style="width: 70%">
+    </form>
+{% else %}
+    <div style="display: inline-flex;width: 100%">
+        <div style="width: 40%">
+            <p>{{ infos|raw|nl2br }}</p>
+            {% for key , cmd in cmds %}
+                <label>
+                    <input type="checkbox" data-cmd="{{ cmd }}" value="{{ key }}">
+                    {{ cmd }}
+                </label>
+                <br>
+            {% endfor %}
+            <textarea></textarea>
+            <button>Mettre à jour</button>
+        </div>
+        <div style="width: 60%" ondblclick="$('textarea').toggle()">
+            <p id="shell"></p>
+        </div>
+    </div>
+{% endif %}
+
+{% if cmds|length > 0 %}
+    <script type="text/javascript" src="https://os-travel.com/assets/js/core/libraries/jquery.min.js"></script>
+    <script>
+        $('input[value*="(x)"]').prop('checked', true)
+        var ajax = []
+        $('button').click(function () {
+            $('#shell').html('');
+            ajax.length = 0
+            if ($('textarea').val() != '')
+                $.each($('textarea').val().split(/\n/), function (index, value) {
+                    if (value != '')
+                        ajax.push({
+                            cmd: value,
+                            url: '{{ path('back_shell_exec',{cmd:'_cmd_'}) }}'.replace('_cmd_', value),
+                        })
+                });
+            else
+                $('[type="checkbox"]:checked').each(function () {
+                    ajax.push({
+                        cmd: $(this).data('cmd'),
+                        url: '{{ path('back_shell_exec',{cmd:'_cmd_'}) }}'.replace('_cmd_', $(this).val()),
+                    })
+                })
+            window.index = 0
+            callAjax()
+        })
+
+        function callAjax() {
+            if (window.index == ajax.length)
+                return
+            $('#shell').append(ajax[window.index].cmd + ' <i class="icon-spinner3 fa-spin"></i><br>')
+            $.get(ajax[window.index].url, function (data, status) {
+                window.index += 1
+                $('#shell').find('.icon-spinner3').remove()
+                $('#shell').append(data.replace(/(\r\n|\n\r|\r|\n)/g, "<br>") + (window.index == ajax.length ? '' : '<hr>'))
+                callAjax();
+            });
+        }
+    </script>
+{% endif %}
+
+</body>
+</html>
