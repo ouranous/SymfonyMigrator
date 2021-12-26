@@ -24,7 +24,7 @@
         .form-control {
             height: 35px !important;
         }
-
+        #td_cursor{cursor: pointer;}
     </style>
     <div class="container">
         <div class="user-dashboard-full" id="vjs-list-book">
@@ -45,31 +45,33 @@
                             </tr>
                             </thead>
                             <tbody>
-                            <tr v-for="(book , index) in books"  >
-                                <td >
-                                    <a href="#"> ${ book.Id }</a><br/>
+                            <tr v-for="(book , index) in books" @click="navigate(book.Id)" id="td_cursor">
+
+                                <td>
+                                    <a > ${ book.Id }</a><br/>
                                     <span class="small">${book.Created}</span>
                                 </td>
 
-                                <td><a href="#">${ book.Hotel.Name }</a></td>
-                                <td><a href="#">${ book.CheckIn } au ${ book.CheckOut }</a><br/><span class="small">${nbNuite(book.CheckIn,book.CheckOut)} nuitées</span>
+                                <td><a >${ book.Hotel.Name }</a></td>
+                                <td><a >${ book.CheckIn } au ${ book.CheckOut }</a><br/><span class="small">${nbNuite(book.CheckIn,book.CheckOut)} nuitées</span>
                                 </td>
                                 <td>
-                                    <a href="#" v-if="book.State == 'Validated'"><span class="label label-info">Enregistée</span></a>
-                                    <a href="#" v-if="book.State == 'OnRequest'"><span class="label label-warning">OnRequest</span></a>
-                                    <a href="#" v-if="book.State == 'Cancelled'"><span class="label label-danger">OnRequest</span></a>
+                                    <a  v-if="book.State == 'Validated'"><span class="label label-info">Validée</span></a>
+                                    <a  v-if="book.State == 'OnRequest'"><span class="label label-warning">Enregistée</span></a>
+                                    <a  v-if="book.State == 'Cancelled'"><span class="label label-danger">Annulée</span></a>
 
                                 </td>
 
-                                <td><a href="#">${book.TotalPrice}<sup>DT</sup></a></td>
+                                <td><a >${book.TotalPrice}<sup>DT</sup></a></td>
 
 
                             </tr>
-
-
                             </tbody>
                         </table>
+
                     </div>
+
+
                 </div>
 
                 <hr>
@@ -82,6 +84,9 @@
                 <!--start Pagination-->
             </div>
         </div>
+        {#<div style="text-align: center" v-if="isActive">
+            <img src={{ asset('assets-commun/images/Spin-1s-200px.svg') }}>
+        </div>#}
     </div>
 
 {% endblock %}
@@ -89,7 +94,8 @@
 {% block javascripts %}
     {{ parent() }}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.13.0/moment.min.js"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    <script type="text/javascript"
+            src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/twbs-pagination/1.4.2/jquery.twbsPagination.js"></script>
     <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
 
@@ -136,38 +142,40 @@
                 Booking: "",
                 hotel: "",
                 client: "",
-
+                isActive:false
 
             },
             methods: {
+                navigate(id) {
+                   window.location.href = '/reservations/detail/'+id;
+                },
                 nbNuite(checkIn, checkOut) {
                     return Math.floor((Math.abs(new Date(checkOut) - new Date(checkIn))) / (1000 * 60 * 60 * 24));
-                },
+                }
+                ,
                 load(e) {
                     e.preventDefault();
                     this.loadBook();
 
-                },
+                }
+                ,
                 initForm(e) {
                     e.preventDefault();
                     this.Booking = "";
                     this.hotel = "";
-                    this.from = "";
-                    this.to = "";
-                    this.chekinDe = "";
-                    this.chekinA = "";
-                    this.chekoutDe = "";
-                    this.chekoutA = "";
+                    $('input').datepicker().datepicker('setDate', null);
                     this.keyword = "";
                     this.State = "";
                     this.client = "";
                     this.loadBook();
-                },
+                }
+                ,
                 loadPagination() {
                     $('#pagination-demo').twbsPagination({
                         totalPages: this.response.CountPage,
                         visiblePages: 7,
                         startPage: this.response.Page,
+                        hideOnlyOnePage: true,
                         cssStyle: '',
                         first: '',
                         prev: '<',
@@ -179,9 +187,10 @@
                             vjsListBook.loadBook();
                         }
                     });
-                },
+                }
+                ,
                 loadBook() {
-                    console.log(this.paginator);
+
                     axios
                         .get('{{ path('ajax_load_book') }}',
                             {
@@ -209,7 +218,7 @@
                                 }
                             })
                         .then(response => {
-                            console.log(response,this.paginator.Page,this.paginator.CountPerPage);
+                            this.isActive=true;
                                 if (response.data.Error !== undefined) {
                                     viewAlert('Erreur', 'danger')
                                     console.error(response.data.Error)
@@ -217,7 +226,9 @@
                                     this.response.CountPage = response.data.CountPage;
                                     this.response.Page = response.data.Page;
                                     this.books = response.data.BookingList;
+                                    console.log(this.books);
                                     this.loadPagination()
+                                    this.isActive=false;
                                 }
                             }
                         );

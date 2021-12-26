@@ -54,7 +54,8 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('getReseauxSociaux', [$this, 'getReseauxSociaux']),
             new TwigFunction('getDevise', [$this, 'getDevise']),
             new TwigFunction('getCoursEchange', [$this, 'getCoursEchange']),
-            new TwigFunction('getConfigAffichage', [$this, 'getConfigAffichage'])
+            new TwigFunction('getConfigAffichage', [$this, 'getConfigAffichage']),
+            new TwigFunction('getLanguesTraduction', [$this, 'getLanguesTraduction'])
         ];
     }
 
@@ -83,11 +84,8 @@ class GeneraleExtension extends AbstractExtension
 
     public function getConfigAffichage()
     {
-        $configAffichage = array();
         if (!is_null($_configAffichage = $this->cms->ConfigFrontOffice()))
-            $configAffichage = $_configAffichage['ConfigFrontOffice'];
-
-        return $configAffichage;
+            return $_configAffichage['ConfigFrontOffice'];
     }
 
     public function getCoursEchange()
@@ -216,5 +214,374 @@ class GeneraleExtension extends AbstractExtension
 
     }
 
+    public function getLanguesTraduction()
+    {
+        $langues = array(
+            'af' =>
+                array(
+                    'flag' => 'af',
+                    'libelle' => 'Afrikanns',
+                ),
+            'sq' =>
+                array(
+                    'flag' => 'sq',
+                    'libelle' => 'Albanais',
+                ),
+            'ar' =>
+                array(
+                    'flag' => 'tn',
+                    'libelle' => 'Arabe',
+                ),
+            'hy' =>
+                array(
+                    'flag' => 'hy',
+                    'libelle' => 'Arménien',
+                ),
+            'eu' =>
+                array(
+                    'flag' => 'eu',
+                    'libelle' => 'Basque',
+                ),
+            'bn' =>
+                array(
+                    'flag' => 'bn',
+                    'libelle' => 'Bengali',
+                ),
+            'bg' =>
+                array(
+                    'flag' => 'bg',
+                    'libelle' => 'Bulgare',
+                ),
+            'ca' =>
+                array(
+                    'flag' => 'ca',
+                    'libelle' => 'Catalan',
+                ),
+            'km' =>
+                array(
+                    'flag' => 'km',
+                    'libelle' => 'Cambodgien',
+                ),
+            'zh' =>
+                array(
+                    'flag' => 'zh',
+                    'libelle' => 'Mandarin Chinois)',
+                ),
+            'hr' =>
+                array(
+                    'flag' => 'hr',
+                    'libelle' => 'Croation',
+                ),
+            'cs' =>
+                array(
+                    'flag' => 'cs',
+                    'libelle' => 'Tchèque',
+                ),
+            'da' =>
+                array(
+                    'flag' => 'da',
+                    'libelle' => 'Danois',
+                ),
+            'nl' =>
+                array(
+                    'flag' => 'nl',
+                    'libelle' => 'Néerlandais',
+                ),
+            'en' =>
+                array(
+                    'flag' => 'us',
+                    'libelle' => 'Anglais',
+                ),
+            'et' =>
+                array(
+                    'flag' => 'et',
+                    'libelle' => 'Estonien',
+                ),
+            'fj' =>
+                array(
+                    'flag' => 'fj',
+                    'libelle' => 'Fidji',
+                ),
+            'fi' =>
+                array(
+                    'flag' => 'fi',
+                    'libelle' => 'Finlandais',
+                ),
+            'fr' =>
+                array(
+                    'flag' => 'fr',
+                    'libelle' => 'Français',
+                ),
+            'ka' =>
+                array(
+                    'flag' => 'ka',
+                    'libelle' => 'Géorgien',
+                ),
+            'de' =>
+                array(
+                    'flag' => 'de',
+                    'libelle' => 'Allemand',
+                ),
+            'el' =>
+                array(
+                    'flag' => 'el',
+                    'libelle' => 'Grec',
+                ),
+            'gu' =>
+                array(
+                    'flag' => 'gu',
+                    'libelle' => 'Gujarati',
+                ),
+            'he' =>
+                array(
+                    'flag' => 'he',
+                    'libelle' => 'Hébreu',
+                ),
+            'hi' =>
+                array(
+                    'flag' => 'hi',
+                    'libelle' => 'Hindi',
+                ),
+            'hu' =>
+                array(
+                    'flag' => 'hu',
+                    'libelle' => 'Hongrois',
+                ),
+            'is' =>
+                array(
+                    'flag' => 'is',
+                    'libelle' => 'Islandais',
+                ),
+            'id' =>
+                array(
+                    'flag' => 'id',
+                    'libelle' => 'Indonésien',
+                ),
+            'ga' =>
+                array(
+                    'flag' => 'ga',
+                    'libelle' => 'Irlandais',
+                ),
+            'it' =>
+                array(
+                    'flag' => 'it',
+                    'libelle' => 'Italien',
+                ),
+            'ja' =>
+                array(
+                    'flag' => 'ja',
+                    'libelle' => 'Japonais',
+                ),
+            'jw' =>
+                array(
+                    'flag' => 'jw',
+                    'libelle' => 'Javanais',
+                ),
+            'ko' =>
+                array(
+                    'flag' => 'ko',
+                    'libelle' => 'Coréen',
+                ),
+            'la' =>
+                array(
+                    'flag' => 'la',
+                    'libelle' => 'Latin',
+                ),
+            'lv' =>
+                array(
+                    'flag' => 'lv',
+                    'libelle' => 'Letton',
+                ),
+            'lt' =>
+                array(
+                    'flag' => 'lt',
+                    'libelle' => 'Lituanien',
+                ),
+            'mk' =>
+                array(
+                    'flag' => 'mk',
+                    'libelle' => 'Macédonien',
+                ),
+            'ms' =>
+                array(
+                    'flag' => 'ms',
+                    'libelle' => 'Malais',
+                ),
+            'ml' =>
+                array(
+                    'flag' => 'ml',
+                    'libelle' => 'Malayalam',
+                ),
+            'mt' =>
+                array(
+                    'flag' => 'mt',
+                    'libelle' => 'Maltais',
+                ),
+            'mi' =>
+                array(
+                    'flag' => 'mi',
+                    'libelle' => 'Maori',
+                ),
+            'mr' =>
+                array(
+                    'flag' => 'mr',
+                    'libelle' => 'Marathi',
+                ),
+            'mn' =>
+                array(
+                    'flag' => 'mn',
+                    'libelle' => 'Mongol',
+                ),
+            'ne' =>
+                array(
+                    'flag' => 'ne',
+                    'libelle' => 'Népalais',
+                ),
+            'no' =>
+                array(
+                    'flag' => 'no',
+                    'libelle' => 'Norvégien',
+                ),
+            'fa' =>
+                array(
+                    'flag' => 'fa',
+                    'libelle' => 'Persan',
+                ),
+            'pl' =>
+                array(
+                    'flag' => 'pl',
+                    'libelle' => 'Polonais',
+                ),
+            'pt' =>
+                array(
+                    'flag' => 'pt',
+                    'libelle' => 'Portugais',
+                ),
+            'pa' =>
+                array(
+                    'flag' => 'pa',
+                    'libelle' => 'Punjabi',
+                ),
+            'qu' =>
+                array(
+                    'flag' => 'qu',
+                    'libelle' => 'Quechua',
+                ),
+            'ro' =>
+                array(
+                    'flag' => 'ro',
+                    'libelle' => 'Roumain',
+                ),
+            'ru' =>
+                array(
+                    'flag' => 'ru',
+                    'libelle' => 'Russe',
+                ),
+            'sm' =>
+                array(
+                    'flag' => 'sm',
+                    'libelle' => 'Samoan',
+                ),
+            'sr' =>
+                array(
+                    'flag' => 'sr',
+                    'libelle' => 'Serbe',
+                ),
+            'sk' =>
+                array(
+                    'flag' => 'sk',
+                    'libelle' => 'Slovaque',
+                ),
+            'sl' =>
+                array(
+                    'flag' => 'sl',
+                    'libelle' => 'Slovène',
+                ),
+            'es' =>
+                array(
+                    'flag' => 'es',
+                    'libelle' => 'Espanol',
+                ),
+            'sw' =>
+                array(
+                    'flag' => 'sw',
+                    'libelle' => 'Swahili',
+                ),
+            'sv' =>
+                array(
+                    'flag' => 'sv',
+                    'libelle' => 'Suédois',
+                ),
+            'ta' =>
+                array(
+                    'flag' => 'ta',
+                    'libelle' => 'Tamil',
+                ),
+            'tt' =>
+                array(
+                    'flag' => 'tt',
+                    'libelle' => 'Tatar',
+                ),
+            'te' =>
+                array(
+                    'flag' => 'te',
+                    'libelle' => 'Telugu',
+                ),
+            'th' =>
+                array(
+                    'flag' => 'th',
+                    'libelle' => 'Thaïlandais',
+                ),
+            'bo' =>
+                array(
+                    'flag' => 'bo',
+                    'libelle' => 'Tibétain',
+                ),
+            'to' =>
+                array(
+                    'flag' => 'to',
+                    'libelle' => 'Tonga',
+                ),
+            'tr' =>
+                array(
+                    'flag' => 'tr',
+                    'libelle' => 'Turc',
+                ),
+            'uk' =>
+                array(
+                    'flag' => 'uk',
+                    'libelle' => 'Ukrainien',
+                ),
+            'ur' =>
+                array(
+                    'flag' => 'ur',
+                    'libelle' => 'Ourdou',
+                ),
+            'uz' =>
+                array(
+                    'flag' => 'uz',
+                    'libelle' => 'Ouzbek',
+                ),
+            'vi' =>
+                array(
+                    'flag' => 'vi',
+                    'libelle' => 'Vietnamien',
+                ),
+            'cy' =>
+                array(
+                    'flag' => 'cy',
+                    'libelle' => 'Gallois',
+                ),
+            'xh' =>
+                array(
+                    'flag' => 'xh',
+                    'libelle' => 'Xhosa',
+                )
+        );
+        if (file_exists("langues-traduction.php"))
+            $langues = include "langues-traduction.php";
+
+        return $langues;
+    }
 
 }
