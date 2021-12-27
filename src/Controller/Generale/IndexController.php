@@ -113,13 +113,13 @@ if ($groupeCategories==true)
                     $cmd = str_replace($search, $replace, $cmds[$cmd]);
 
                 $realpath = realpath('.');
-                foreach (['Cache', 'EtatWord', 'LogError', 'LogWebService'] as $dir)
+                foreach (['cache-webservices'] as $dir)
                     if (!is_dir($dir))
                         $ssh->exec("mkdir $realpath/$dir --mode=777");
                     elseif (substr(sprintf('%o', fileperms($dir)), -3) != '777')
                         $ssh->exec("chmod -R 777 $realpath/$dir");
 
-                return new Response($ssh->exec("cd {$this->get('kernel')->getRootDir()} && cd .. && $cmd"));
+                return new Response($ssh->exec("cd $realpath && cd .. && $cmd"));
             } catch (\Exception $exception) {
                 return new Response("<span style='color: red'>{$exception->getMessage()}  - File: {$exception->getFile()} - Line: {$exception->getLine()}</span>");
             }
