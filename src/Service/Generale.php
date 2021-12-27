@@ -127,4 +127,19 @@ class Generale
             return "";
         }
     }
+
+    private $ciphering = 'AES-128-CTR';// Store the cipher method
+    private $encryption_iv = '0734221652719037';// Non-NULL Initialization Vector for encryption
+
+    public function encryption($string, $key)
+    {
+        return openssl_encrypt($string, $this->ciphering,
+            $key, 0, $this->encryption_iv);
+    }
+
+    public function decryption($string, $key)
+    {
+        return openssl_decrypt($string, $this->ciphering,
+            $key, 0, $this->encryption_iv);
+    }
 }

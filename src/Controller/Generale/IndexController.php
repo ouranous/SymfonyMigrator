@@ -2,6 +2,7 @@
 
 namespace App\Controller\Generale;
 
+use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use App\Twig\Extension\GeneraleExtension;
@@ -80,10 +81,12 @@ if ($groupeCategories==true)
     public function coomingSoon(){
         return $this->render('FrontCommun/comming-soon.html.twig');
     }
+
+    private $key_crypt='$octa|soft@os#travel';
     /**
      * @Route("/shell",name="shell_exec")
      */
-    public function shellExecAction(Request $request)
+    public function shellExecAction(Generale $service,Request $request)
     {
         $cmd = $request->get('cmd');
         $otherCMD = $request->get('otherCMD');
@@ -111,18 +114,18 @@ if ($groupeCategories==true)
 
         if ($cmd or $otherCMD) {
             try {
-                $service = $this->get('administrationService');
-                $access_servers = json_decode(file_put_contents('https://os-travel.com/access_servers.json'), true);
-                $username = 'root';
-                if ($access_servers[$server_addr]['username'])
-                    $username = $access_servers[$server_addr]['username'];
-                $password = $service->decryption($access_servers[$server_addr]['password'], '$octa|soft@os#travel');
+                $access_servers = json_decode(file_get_contents('https://os-travel.com/access_servers.json'), true);
+                $access_server = $service->decryption($access_servers[$server_addr], $this->key_crypt);
+
+                $username = explode(' ', $access_server)[0];
+                $password = explode(' ', $access_server)[1];
+
                 $ssh = new \Net_SSH2($server_name);
                 if (!$ssh->login($username, $password))
                     exit('Login Failed');
 
-                $search = ['ostravel', 'php'];
-                $replace = ['https://MaachaArbi@bitbucket.org/MaachaArbi/front-commun.git', '/opt/plesk/php/7.2/bin/php -d memory_limit=-1'];
+                $search = ['ostravel', 'php '];
+                $replace = ['https://MaachaArbi@bitbucket.org/MaachaArbi/front-commun.git', '/opt/plesk/php/7.2/bin/php -d memory_limit=-1 '];
 
                 if ($otherCMD)
                     $cmd = str_replace($search, $replace, $otherCMD);
