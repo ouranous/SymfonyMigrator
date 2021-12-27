@@ -66,7 +66,7 @@ class Generale
 
         if ($this->security->getUser())
             $connexion['Credential']['Client']=$this->session->get('client');
-        //curl_setopt($ch, CURLOPT_HTTPHEADER, ["ClientIp:{$request->getClientIp()}"]);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, ["ClientIp:{$request->getClientIp()}"]);
 
         if ($produit == "AUTH")
             curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
