@@ -734,6 +734,7 @@ var nice = false;
     /* MODULE TABER
      /* ------------------------------------------------------------------------ */
     houzez_tabers('.houzez-tabs > li', '.houzez-taber-body .tab-pane', 100);
+    houzez_tabers('.tab-filtre > li', '.tab-filtre-body .tab-pane', 100);
 
     /* ------------------------------------------------------------------------ */
     /* PROFILE DETAIL TABER

@@ -30,13 +30,20 @@ class IndexController extends AbstractController
         $groupeCategories=$WSCMS->Element()['Elements'];
         $motGroupe="voyage";
         $motCategorie='voyage';
+        $voyage=array();
         $groupeCategories=current(array_filter($groupeCategories,function ($item) use ($motGroupe){
+            $voyage=array();
+            if (isset($item))
             return in_array($motGroupe,$item);
+            else return in_array($voyage);
         }));
 
+if ($groupeCategories==true)
         $voyage=current(array_filter($groupeCategories['categories'],function ($item) use ($motCategorie){
-
+            $voyage=array();
+            if (isset($item))
             return in_array($motCategorie,$item);
+            else return in_array($voyage);
         }));
 
 
@@ -67,7 +74,12 @@ class IndexController extends AbstractController
         $session->set('langue-translat',$langue);
         return $this->redirect($_SERVER['HTTP_REFERER']);
     }
-
+    /**
+     * @Route ("/comming-soon", name="comming_soon")
+     */
+    public function coomingSoon(){
+        return $this->render('FrontCommun/comming-soon.html.twig');
+    }
     /**
      * @Route("/shell")
      */
