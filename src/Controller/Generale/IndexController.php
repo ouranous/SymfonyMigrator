@@ -92,11 +92,9 @@ if ($groupeCategories==true)
             $cmds = [
                 '(x)git-reset' => 'git reset --hard',
                 '(x)pull-origin' => 'git pull origin master',
-                'pull-ostravel' => 'git pull ostravel master',
-                '(x)update-db' => "php app/console doctrine:schema:update --force --dump-sql",
+                'pull-front-commun' => 'git pull front-commun master',
                 '(x)rm-cache' => 'rm -rf app/cache',
-                'clear-cache' => "php app/console cache:clear --env=prod",
-                '(x)opcache' => "php app/console opcache:clear",
+                'clear-cache' => "php app/console cache:clear --env=prod"
             ];
         }
 
@@ -107,8 +105,8 @@ if ($groupeCategories==true)
                 if (!$ssh->login('root', 'V$*@P4PVPRbPW+gD'))
                     exit('Login Failed');
 
-                $search = ['ostravel', 'php'];
-                $replace = ['https://MaachaArbi@bitbucket.org/MaachaArbi/os-travel.git', '/opt/plesk/php/7.2/bin/php -d memory_limit=-1'];
+                $search = ['front-commun', 'php'];
+                $replace = ['https://MaachaArbi@bitbucket.org/MaachaArbi/front-commun.git', '/opt/plesk/php/7.2/bin/php -d memory_limit=-1'];
                 if (substr($cmd, 0, 3) == '*+*')
                     $cmd = str_replace($search, $replace, substr($cmd, 3));
                 else
