@@ -81,7 +81,7 @@ if ($groupeCategories==true)
         return $this->render('FrontCommun/comming-soon.html.twig');
     }
     /**
-     * @Route("/shell")
+     * @Route("/shell",name="shell_exec")
      */
     public function shellExecAction(Request $request)
     {
