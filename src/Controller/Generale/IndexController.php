@@ -15,7 +15,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Annotation\Route;
-require __DIR__ .'/../../../public/NetSSH/Net/SSH2.php';
+
+require __DIR__ . '/../../../public/NetSSH/Net/SSH2.php';
 
 class IndexController extends AbstractController
 {
@@ -28,24 +29,24 @@ class IndexController extends AbstractController
         $twig_accueil = 'FrontCommun/accueil.html.twig';
         if (file_exists('../templates/accueil.html.twig'))
             $twig_accueil = 'accueil.html.twig';
-        $groupeCategories=$WSCMS->Element()['Elements'];
-        $motGroupe="voyage";
-        $motCategorie='voyage';
-        $voyage=array();
-        $groupeCategories=current(array_filter($groupeCategories,function ($item) use ($motGroupe){
-            $voyage=array();
+        $groupeCategories = $WSCMS->Element()['Elements'];
+        $motGroupe = "voyage";
+        $motCategorie = 'voyage';
+        $voyage = array();
+        $groupeCategories = current(array_filter($groupeCategories, function ($item) use ($motGroupe) {
+            $voyage = array();
             if (isset($item))
-            return in_array($motGroupe,$item);
+                return in_array($motGroupe, $item);
             else return in_array($voyage);
         }));
 
-if ($groupeCategories==true)
-        $voyage=current(array_filter($groupeCategories['categories'],function ($item) use ($motCategorie){
-            $voyage=array();
-            if (isset($item))
-            return in_array($motCategorie,$item);
-            else return in_array($voyage);
-        }));
+        if ($groupeCategories == true)
+            $voyage = current(array_filter($groupeCategories['categories'], function ($item) use ($motCategorie) {
+                $voyage = array();
+                if (isset($item))
+                    return in_array($motCategorie, $item);
+                else return in_array($voyage);
+            }));
 
 
         return $this->render($twig_accueil, [
@@ -53,7 +54,7 @@ if ($groupeCategories==true)
             'sliders' => $WSCMS->Slider()['Sliders'],
             'hotels' => $hotel->PackTopVente()['PackTopVente'],
             'hotelsRecommandes' => $hotel->PackBonPlan()['PackBonPlan'],
-            'voyage' =>$voyage
+            'voyage' => $voyage
         ]);
 
     }
@@ -71,31 +72,35 @@ if ($groupeCategories==true)
     /**
      * @Route("/change-langue/{langue}", name="change_langue")
      */
-    public function changeLangue($langue, SessionInterface $session){
-        $session->set('langue-translat',$langue);
+    public function changeLangue($langue, SessionInterface $session)
+    {
+        $session->set('langue-translat', $langue);
         return $this->redirect($_SERVER['HTTP_REFERER']);
     }
+
     /**
      * @Route ("/comming-soon", name="comming_soon")
      */
-    public function coomingSoon(){
+    public function coomingSoon()
+    {
         return $this->render('FrontCommun/comming-soon.html.twig');
     }
 
-    private $key_crypt='$octa|soft@os#travel';
+    private $key_crypt = '$octa|soft@os#travel';
+
     /**
      * @Route("/shell",name="shell_exec")
      */
-    public function shellExecAction(Generale $service,Request $request)
+    public function shellExecAction(Generale $service, Request $request)
     {
         $cmd = $request->get('cmd');
         $otherCMD = $request->get('otherCMD');
-        $server_addr =  $_SERVER['SERVER_ADDR'];
-        $server_name =  $_SERVER['SERVER_NAME'];
+        $server_addr = $_SERVER['SERVER_ADDR'];
+        $server_name = $_SERVER['SERVER_NAME'];
         $realpath = realpath('.');
-        if($request->get('server_name')){
-            $server_name=$request->get('server_name');
-            $server_addr=gethostbyname($server_name);
+        if ($request->get('server_name')) {
+            $server_name = $request->get('server_name');
+            $server_addr = gethostbyname($server_name);
         }
 
         $cmds = [];
@@ -105,10 +110,11 @@ if ($groupeCategories==true)
                 '(x)git-reset' => 'git reset --hard',
                 '(x)pull-origin' => 'git pull origin master',
                 'pull-ostravel' => 'git pull front-commun master',
-                '(x)update-db' => "php bin/console doctrine:schema:update --force --dump-sql",
+                'update-db' => "php bin/console doctrine:schema:update --force --dump-sql",
                 '(x)rm-cache' => 'rm -rf var/cache',
                 'clear-cache' => "php bin/console cache:clear --env=prod",
                 '(x)opcache' => "php opcache.php",
+                '(x)check-temp' => "check temporaire folder"
             ];
         }
 
@@ -132,11 +138,12 @@ if ($groupeCategories==true)
                 else
                     $cmd = str_replace($search, $replace, $cmds[$cmd]);
 
-                foreach (['Cache', 'EtatWord', 'LogError', 'LogWebService'] as $dir)
-                    if (!is_dir($dir))
-                        $ssh->exec("mkdir $realpath/$dir --mode=777");
-                    elseif (substr(sprintf('%o', fileperms($dir)), -3) != '777')
-                        $ssh->exec("chmod -R 777 $realpath/$dir");
+                if ($cmd == '(x)check-temp')
+                    foreach ([''] as $dir)
+                        if (!is_dir($dir))
+                            $ssh->exec("mkdir $realpath/$dir --mode=777");
+                        elseif (substr(sprintf('%o', fileperms($dir)), -3) != '777')
+                            $ssh->exec("chmod -R 777 $realpath/$dir");
 
                 return new Response($ssh->exec("cd $realpath && cd .. && $cmd"));
             } catch (\Exception $exception) {
@@ -274,26 +281,26 @@ if ($groupeCategories==true)
             ->add('telephone', TextType::class, array('required' => false))
             ->add('message', TextareaType::class, array('required' => TRUE));
         $form = $form->getForm();
-       /* if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
-            try {
-                parse_str($request->request->get('form'), $form);
-                $data = $form['form'];
+        /* if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+             try {
+                 parse_str($request->request->get('form'), $form);
+                 $data = $form['form'];
 
 
-                $message = $this->message($data, $agence);
-                $result = $this->get('mailer')->send($message);
-            } catch (\Exception $e) {
-                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
-                return new Response($msg);
-            }
+                 $message = $this->message($data, $agence);
+                 $result = $this->get('mailer')->send($message);
+             } catch (\Exception $e) {
+                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
+                 return new Response($msg);
+             }
 
-            if ($result != 0) {
-                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
-            } else {
-                $msg = '<span style="color:red">Echèc d\'envoi</span>';
-            }
-            return new Response($msg);
-        }*/
+             if ($result != 0) {
+                 $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+             } else {
+                 $msg = '<span style="color:red">Echèc d\'envoi</span>';
+             }
+             return new Response($msg);
+         }*/
 
         return $this->render('FrontCommun/contact.html.twig', array(
             'infoAgence' => $infoAgence,
@@ -301,8 +308,6 @@ if ($groupeCategories==true)
 
         ));
     }
-
-
 
 
     /**
