@@ -125,7 +125,7 @@ if ($groupeCategories==true)
             }
         }
 
-        return $this->render('@BackGeneral/shell.html.twig', [
+        return $this->render('FrontCommun/Generale/shell.html.twig', [
             'cmds' => $cmds,
             'infos' => shell_exec("echo '<b>Repo Git</b>' && git remote -v")
         ]);
