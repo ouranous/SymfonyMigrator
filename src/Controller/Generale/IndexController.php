@@ -86,34 +86,50 @@ if ($groupeCategories==true)
     public function shellExecAction(Request $request)
     {
         $cmd = $request->get('cmd');
+        $otherCMD = $request->get('otherCMD');
+        $server_addr =  $_SERVER['SERVER_ADDR'];
+        $server_name =  $_SERVER['SERVER_NAME'];
+        $realpath = realpath('.');
+        if($request->get('server_name')){
+            $server_name=$request->get('server_name');
+            $server_addr=gethostbyname($server_name);
+        }
+
         $cmds = [];
-        if ((in_array($request->getClientIp(),['41.228.175.212','ip']) and $request->get('password') == '0123') or $request->get('password') == 'adminoctasoft' or $this->get('session')->get('password') == 'adminoctasoft') {
+        if ($request->get('password') == 'adminoctasoft' or $this->get('session')->get('password') == 'adminoctasoft') {
             $this->get('session')->set('password', 'adminoctasoft');
             $cmds = [
                 '(x)git-reset' => 'git reset --hard',
                 '(x)pull-origin' => 'git pull origin master',
-                'pull-front-commun' => 'git pull front-commun master',
-                '(x)rm-cache' => 'rm -rf app/cache',
-                'clear-cache' => "php app/console cache:clear --env=prod"
+                'pull-ostravel' => 'git pull front-commun master',
+                '(x)update-db' => "php bin/console doctrine:schema:update --force --dump-sql",
+                '(x)rm-cache' => 'rm -rf var/cache',
+                'clear-cache' => "php bin/console cache:clear --env=prod",
+                '(x)opcache' => "php opcache.php",
             ];
         }
 
-        if ($cmd) {
+        if ($cmd or $otherCMD) {
             try {
-                $ip = $_SERVER['SERVER_ADDR'];
-                $ssh = new \Net_SSH2($_SERVER['SERVER_NAME']);
-                if (!$ssh->login('root', 'V$*@P4PVPRbPW+gD'))
+                $service = $this->get('administrationService');
+                $access_servers = json_decode(file_put_contents('https://os-travel.com/access_servers.json'), true);
+                $username = 'root';
+                if ($access_servers[$server_addr]['username'])
+                    $username = $access_servers[$server_addr]['username'];
+                $password = $service->decryption($access_servers[$server_addr]['password'], '$octa|soft@os#travel');
+                $ssh = new \Net_SSH2($server_name);
+                if (!$ssh->login($username, $password))
                     exit('Login Failed');
 
-                $search = ['front-commun', 'php'];
+                $search = ['ostravel', 'php'];
                 $replace = ['https://MaachaArbi@bitbucket.org/MaachaArbi/front-commun.git', '/opt/plesk/php/7.2/bin/php -d memory_limit=-1'];
-                if (substr($cmd, 0, 3) == '*+*')
-                    $cmd = str_replace($search, $replace, substr($cmd, 3));
+
+                if ($otherCMD)
+                    $cmd = str_replace($search, $replace, $otherCMD);
                 else
                     $cmd = str_replace($search, $replace, $cmds[$cmd]);
 
-                $realpath = realpath('.');
-                foreach (['cache-webservices'] as $dir)
+                foreach (['Cache', 'EtatWord', 'LogError', 'LogWebService'] as $dir)
                     if (!is_dir($dir))
                         $ssh->exec("mkdir $realpath/$dir --mode=777");
                     elseif (substr(sprintf('%o', fileperms($dir)), -3) != '777')
@@ -127,6 +143,7 @@ if ($groupeCategories==true)
 
         return $this->render('FrontCommun/Generale/shell.html.twig', [
             'cmds' => $cmds,
+            'server_name' => $server_name,
             'infos' => shell_exec("echo '<b>Repo Git</b>' && git remote -v")
         ]);
     }
