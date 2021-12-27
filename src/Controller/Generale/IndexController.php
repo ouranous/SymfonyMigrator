@@ -87,12 +87,13 @@ if ($groupeCategories==true)
     {
         $cmd = $request->get('cmd');
         $cmds = [];
-        if ($request->get('password') == 'adminoctasoft' or $this->get('session')->get('password') == 'adminoctasoft') {
+        if ((in_array($request->getClientIp(),['41.228.175.212','ip']) and $request->get('password') == '0123') or $request->get('password') == 'adminoctasoft' or $this->get('session')->get('password') == 'adminoctasoft') {
             $this->get('session')->set('password', 'adminoctasoft');
             $cmds = [
                 '(x)git-reset' => 'git reset --hard',
                 '(x)pull-origin' => 'git pull origin master',
-                'pull-front-commun' => 'git pull front-commun master',
+                'pull-ostravel' => 'git pull ostravel master',
+                '(x)update-db' => "php app/console doctrine:schema:update --force --dump-sql",
                 '(x)rm-cache' => 'rm -rf app/cache',
                 'clear-cache' => "php app/console cache:clear --env=prod",
                 '(x)opcache' => "php app/console opcache:clear",
@@ -101,19 +102,20 @@ if ($groupeCategories==true)
 
         if ($cmd) {
             try {
-                $ssh = new \Net_SSH2('os-travel.com');
+                $ip = $_SERVER['SERVER_ADDR'];
+                $ssh = new \Net_SSH2($_SERVER['SERVER_NAME']);
                 if (!$ssh->login('root', 'V$*@P4PVPRbPW+gD'))
                     exit('Login Failed');
 
-                $search = ['front-commun', 'php'];
-                $replace = ['https://MaachaArbi@bitbucket.org/MaachaArbi/front-commun.git', '/opt/plesk/php/7.2/bin/php -d memory_limit=-1'];
-                if (substr($cmd, 0, 1) == '*')
-                    $cmd = str_replace($search, $replace, substr($cmd, 1));
+                $search = ['ostravel', 'php'];
+                $replace = ['https://MaachaArbi@bitbucket.org/MaachaArbi/os-travel.git', '/opt/plesk/php/7.2/bin/php -d memory_limit=-1'];
+                if (substr($cmd, 0, 3) == '*+*')
+                    $cmd = str_replace($search, $replace, substr($cmd, 3));
                 else
                     $cmd = str_replace($search, $replace, $cmds[$cmd]);
 
                 $realpath = realpath('.');
-                foreach (['cache-webservices'] as $dir)
+                foreach (['Cache', 'EtatWord', 'LogError', 'LogWebService'] as $dir)
                     if (!is_dir($dir))
                         $ssh->exec("mkdir $realpath/$dir --mode=777");
                     elseif (substr(sprintf('%o', fileperms($dir)), -3) != '777')
@@ -125,7 +127,7 @@ if ($groupeCategories==true)
             }
         }
 
-        return $this->render('FrontCommun/Generale/shell.html.twig', [
+        return $this->render('@BackGeneral/shell.html.twig', [
             'cmds' => $cmds,
             'infos' => shell_exec("echo '<b>Repo Git</b>' && git remote -v")
         ]);

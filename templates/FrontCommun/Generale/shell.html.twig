@@ -9,14 +9,19 @@
     <link href="https://os-travel.com/assets/css/icons/icomoon/styles.css" rel="stylesheet" type="text/css">
     <link href="https://os-travel.com/assets/css/icons/fontawesome/styles.min.css" rel="stylesheet" type="text/css">
     <style>
-        textarea{
-            width: 100%;
-            display: none;
-        }
         #shell {
             background-color: black;
             color: white;
             padding: 5px 10px;
+        }
+
+        label.cmd {
+            font-size: 20px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px 15px;
         }
 
         #shell:empty {
@@ -35,17 +40,32 @@
     <div style="display: inline-flex;width: 100%">
         <div style="width: 40%">
             <p>{{ infos|raw|nl2br }}</p>
+            <label style="font-size: 14px;color: blue">
+                <input type="checkbox" onchange="decocherCocher($(this))" checked>
+                Décocher/Cocher Par Défaut
+            </label>
+            <br>
+            <br>
             {% for key , cmd in cmds %}
-                <label>
-                    <input type="checkbox" data-cmd="{{ cmd }}" value="{{ key }}">
+                <label class="cmd">
+                    <input type="checkbox" class="styled" data-cmd="{{ cmd }}" value="{{ key }}">
                     {{ cmd }}
                 </label>
                 <br>
+                <br>
             {% endfor %}
-            <textarea></textarea>
+
+            {% if app.request.get('other-cmd') %}
+                <textarea style="width: 100%"></textarea>
+                <label style="font-size: 14px">
+                    <input type="checkbox" id="cmd-inline">
+                    cmd-inline
+                </label>
+                <br>
+            {% endif %}
             <button>Mettre à jour</button>
         </div>
-        <div style="width: 60%" ondblclick="$('textarea').toggle()">
+        <div style="width: 60%">
             <p id="shell"></p>
         </div>
     </div>
@@ -54,21 +74,37 @@
 {% if cmds|length > 0 %}
     <script type="text/javascript" src="https://os-travel.com/assets/js/core/libraries/jquery.min.js"></script>
     <script>
+        function decocherCocher($this) {
+            if ($this.is(':checked'))
+                $('input[value*="(x)"]').prop('checked', true)
+            else
+                $('[data-cmd]').prop('checked', false)
+        }
+
         $('input[value*="(x)"]').prop('checked', true)
         var ajax = []
         $('button').click(function () {
             $('#shell').html('');
             ajax.length = 0
-            if ($('textarea').val() != '')
-                $.each($('textarea').val().split(/\n/), function (index, value) {
-                    if (value != '')
-                        ajax.push({
-                            cmd: value,
-                            url: '{{ path('back_shell_exec',{cmd:'_cmd_'}) }}'.replace('_cmd_', value),
-                        })
-                });
-            else
-                $('[type="checkbox"]:checked').each(function () {
+            {% if app.request.get('other-cmd') %}
+            if ($('textarea').val() != '') {
+                if ($('#cmd-inline').is(':checked')) {
+                    var value = $('textarea').val().split(/\n/).join(' && ')
+                    ajax.push({
+                        cmd: value,
+                        url: '{{ path('back_shell_exec',{cmd:'_cmd_'}) }}'.replace('_cmd_', `*+*${value}`),
+                    })
+                } else
+                    $.each($('textarea').val().split(/\n/), function (index, value) {
+                        if (value != '')
+                            ajax.push({
+                                cmd: value,
+                                url: '{{ path('back_shell_exec',{cmd:'_cmd_'}) }}'.replace('_cmd_', `*+*${value}`),
+                            })
+                    });
+            } else
+                    {% endif %}
+                $('[data-cmd][type="checkbox"]:checked').each(function () {
                     ajax.push({
                         cmd: $(this).data('cmd'),
                         url: '{{ path('back_shell_exec',{cmd:'_cmd_'}) }}'.replace('_cmd_', $(this).val()),

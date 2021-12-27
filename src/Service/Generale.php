@@ -37,9 +37,10 @@ class Generale
 
     public function WebService($produit, $service, $param = array(), $cache = false)
     {
+        $request=$this->requestStack->getCurrentRequest();
         $path_json_file = "cache-webservices/{$service}.json";
 
-        if ($cache and file_exists($path_json_file) and !$this->requestStack->getCurrentRequest()->get('not-cache'))
+        if ($cache and file_exists($path_json_file) and !$request->get('not-cache'))
             return json_decode(file_get_contents($path_json_file), true);
 
         $connexion = [
@@ -64,7 +65,8 @@ class Generale
 
 
         if ($this->security->getUser())
-            $connexion['Credential']['Client']=$this->session->get('client');//curl_setopt($ch, CURLOPT_HTTPHEADER, ["USERNAME:{$this->security->getUser()->getUsername()}"]);
+            $connexion['Credential']['Client']=$this->session->get('client');
+        //curl_setopt($ch, CURLOPT_HTTPHEADER, ["ClientIp:{$request->getClientIp()}"]);
 
         if ($produit == "AUTH")
             curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
