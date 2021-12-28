@@ -25,6 +25,29 @@ class WSEspaceAffelie
             ]
         ]*/
     }
+
+    public
+    function Reservations($params)
+    {
+        return call_user_func($this->webService, 'AFFELIE', 'factures',$params);
+        /*$request = [
+            'Paginator' => [
+                'Page' => 1,
+                'CountPerPage' => 10
+            ],
+            'Filters' => [
+                'Hotel' => '',
+                'State' => '',
+                'FromDate' => '',
+                'ToDate' => '',
+                'FromCheckIn' => '',
+                'ToCheckIn' => '',
+                'FromCheckOut' => '',
+                'ToCheckOut' => '',
+                'Keyword' => ''
+            ]
+        ]*/
+    }
 }
 
 
