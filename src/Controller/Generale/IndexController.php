@@ -4,6 +4,7 @@ namespace App\Controller\Generale;
 
 use App\Service\Generale;
 use App\Service\WSCMS;
+use App\Service\WSEspaceAffelie;
 use App\Service\WSSejourHotel;
 use App\Twig\Extension\GeneraleExtension;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -25,7 +26,6 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel): Response
     {
-        /* dd($hotel->FlashPromo());*/
         $twig_accueil = 'FrontCommun/accueil.html.twig';
         if (file_exists('../templates/accueil.html.twig'))
             $twig_accueil = 'accueil.html.twig';
@@ -138,13 +138,13 @@ class IndexController extends AbstractController
                 else
                     $cmd = str_replace($search, $replace, $cmds[$cmd]);
 
-                if ($cmd == '(x)check-temp') {
+                if ($cmd == 'check temporaire folder') {
                     foreach (['cache-webservices'] as $dir)
                         if (!is_dir($dir))
                             $ssh->exec("mkdir $realpath/$dir --mode=777");
                         elseif (substr(sprintf('%o', fileperms($dir)), -3) != '777')
                             $ssh->exec("chmod -R 777 $realpath/$dir");
-                    return new Response('Opération terminé avec succès');
+                    return new Response('<br>' . 'Opération terminé avec succès');
                 } else
                     return new Response('<br>' . $ssh->exec("cd $realpath && cd .. && $cmd"));
             } catch (\Exception $exception) {
