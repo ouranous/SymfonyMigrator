@@ -1,40 +1,5 @@
-{% if configAffichage is defined and configAffichage!= null and configAffichage.configVoCarnet is defined  and configAffichage.configVoCarnet ==1 %}
-<div id="description" class="property-description detail-block">
-    <div class="detail-title">
-        <h2 class="title-left">Carnet de voyage </h2>
-    </div>
-        {% set index=1 %}
-    <ul class="cbp_tmtimeline">
-        {% for description in details.descriptionsNonLateral %}
-         {% if description.type.libelle=="Programme" %}
-        <li>
 
-            <div class="cbp_tmicon">
-                {{ index }}
-            </div>
-            <div class="cbp_tmlabel">
-
-                {#{{ description.photo|split('.')|last  }}#}
-                {% if description.photo!=null   %}
-                <div class="hidden-xs">
-                    <img  src="{{ description.photo }}"  alt="" class="img-circle thumb_visit">
-                </div>
-                    {% endif %}
-                <h4>{{description.libelle  }}</h4>
-                <div>
-                    <p>{{ description.texte |raw }}</p>
-                </div>
-            </div>
-        </li>
-             {% set index=index+1 %}
-        {% endif %}
-        {% endfor %}
-    </ul>
-
-
-
-</div>
-{% elseif configAffichage is defined and configAffichage!= null and configAffichage.configVoCarnet is defined and configAffichage.configVoCarnet ==2 %}
+{% if configAffichage is defined and configAffichage!= null and configAffichage.configVoCarnet is defined and configAffichage.configVoCarnet ==2 %}
 
 
     {% if details.descriptionsNonLateral is defined and details.descriptionsNonLateral is not null  and details.descriptionsNonLateral|length>0%}
@@ -113,7 +78,42 @@
     </div>
 
 </div>
+{% else %}
+    <div id="description" class="property-description detail-block">
+        <div class="detail-title">
+            <h2 class="title-left">Carnet de voyage </h2>
+        </div>
+        {% set index=1 %}
+        <ul class="cbp_tmtimeline">
+            {% for description in details.descriptionsNonLateral %}
+                {% if description.type.libelle=="Programme" %}
+                    <li>
 
+                        <div class="cbp_tmicon">
+                            {{ index }}
+                        </div>
+                        <div class="cbp_tmlabel">
+
+                            {#{{ description.photo|split('.')|last  }}#}
+                            {% if description.photo!=null   %}
+                                <div class="hidden-xs">
+                                    <img  src="{{ description.photo }}"  alt="" class="img-circle thumb_visit">
+                                </div>
+                            {% endif %}
+                            <h4>{{description.libelle  }}</h4>
+                            <div>
+                                <p>{{ description.texte |raw }}</p>
+                            </div>
+                        </div>
+                    </li>
+                    {% set index=index+1 %}
+                {% endif %}
+            {% endfor %}
+        </ul>
+
+
+
+    </div>
 {% endif %}
 
 
