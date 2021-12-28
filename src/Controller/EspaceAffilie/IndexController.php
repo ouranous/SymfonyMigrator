@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controller;
+namespace App\Controller\EspaceAffilie;
 
 use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
