@@ -26,7 +26,7 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie): Response
     {
-        dd($affilie->Reservations([
+       /* dd($affilie->Reservations([
             'Paginator'=>[
                 'Page'=>1,
                 'CountPerPage'=>10
@@ -34,7 +34,7 @@ class IndexController extends AbstractController
             'Filters'=>[
                 'Keyword'=>''
             ]
-        ]));
+        ]));*/
 
         $voyage = array();
         $circuit = array();
