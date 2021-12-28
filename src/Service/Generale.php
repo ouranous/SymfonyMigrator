@@ -33,6 +33,7 @@ class Generale
         $this->urlVO = $_SERVER['domaine_back'] . '/api-vo/';
         $this->urlCMS = $_SERVER['domaine_back'] . '/api-cms/';
         $this->urlAUTH = $_SERVER['domaine_back'] . '/api-auth/';
+        $this->urlAFFELIE = $_SERVER['domaine_back'] . '/api-espace-affelie/';
     }
 
     public function WebService($produit, $service, $param = array(), $cache = false)
@@ -65,7 +66,7 @@ class Generale
 
 
         if ($this->security->getUser())
-            $connexion['Credential']['Client']=$this->session->get('client');
+            $connexion['Client']=$this->session->get('client');
         curl_setopt($ch, CURLOPT_HTTPHEADER, ["ClientIp:{$request->getClientIp()}"]);
 
         if ($produit == "AUTH")
