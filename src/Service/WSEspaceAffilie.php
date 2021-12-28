@@ -2,7 +2,7 @@
 
 namespace App\Service;
 
-class WSEspaceAffelie
+class WSEspaceAffilie
 {
     private $webService;
 
@@ -14,7 +14,7 @@ class WSEspaceAffelie
     public
     function Factures($params)
     {
-        return call_user_func($this->webService, 'AFFELIE', 'factures',$params);
+        return call_user_func($this->webService, 'AFFILIE', 'factures',$params);
         /*$request=[
             'Paginator'=>[
                 'Page'=>1,
@@ -29,7 +29,7 @@ class WSEspaceAffelie
     public
     function Reservations($params)
     {
-        return call_user_func($this->webService, 'AFFELIE', 'factures',$params);
+        return call_user_func($this->webService, 'AFFILIE', 'reservations',$params);
         /*$request = [
             'Paginator' => [
                 'Page' => 1,

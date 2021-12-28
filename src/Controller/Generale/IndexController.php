@@ -4,7 +4,7 @@ namespace App\Controller\Generale;
 
 use App\Service\Generale;
 use App\Service\WSCMS;
-use App\Service\WSEspaceAffelie;
+use App\Service\WSEspaceAffilie;
 use App\Service\WSSejourHotel;
 use App\Twig\Extension\GeneraleExtension;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -24,9 +24,18 @@ class IndexController extends AbstractController
     /**
      * @Route("/", name="accueil")
      */
-    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel): Response
+    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie): Response
     {
-        /* dd($hotel->FlashPromo());*/
+        dd($affilie->Reservations([
+            'Paginator'=>[
+                'Page'=>1,
+                'CountPerPage'=>10
+            ],
+            'Filters'=>[
+                'Keyword'=>''
+            ]
+        ]));
+
         $voyage = array();
         $circuit = array();
         $twig_accueil = 'FrontCommun/accueil.html.twig';
