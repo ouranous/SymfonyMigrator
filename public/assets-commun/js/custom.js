@@ -1232,10 +1232,26 @@ var nice = false;
             slideBy: 1,
             items: 1,
             smartSpeed: 1000,
-            nav: true,
+            singleItem: true,
+            /*nav: true,*/
             navText: ["<i class='fa fa-angle-left'></i>", "<i class='fa fa-angle-right'></i>"],
             addClassActive: true,
-            callbacks: true
+            callbacks: true,
+            responsive:{
+                0:{
+                    items:1,
+                    nav:true
+                },
+                600:{
+                    items:1,
+                    nav:false
+                },
+                1000:{
+                    items:1,
+                    nav:true,
+                    loop:false
+                }
+            }
         });
     }
 
