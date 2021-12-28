@@ -26,27 +26,52 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel): Response
     {
+        /* dd($hotel->FlashPromo());*/
+        $voyage = array();
+        $circuit = array();
         $twig_accueil = 'FrontCommun/accueil.html.twig';
         if (file_exists('../templates/accueil.html.twig'))
             $twig_accueil = 'accueil.html.twig';
-        $groupeCategories = $WSCMS->Element()['Elements'];
-        $motGroupe = "voyage";
-        $motCategorie = 'voyage';
-        $voyage = array();
-        $groupeCategories = current(array_filter($groupeCategories, function ($item) use ($motGroupe) {
-            $voyage = array();
-            if (isset($item))
-                return in_array($motGroupe, $item);
-            else return in_array($voyage);
-        }));
+        else{
+            $groupeCategories = $WSCMS->Element()['Elements'];
+            $motGroupe = "voyage";
+            $motCategorie = 'voyage';
 
-        if ($groupeCategories == true)
-            $voyage = current(array_filter($groupeCategories['categories'], function ($item) use ($motCategorie) {
+            $groupeCategoriesV = current(array_filter($groupeCategories, function ($item) use ($motGroupe) {
                 $voyage = array();
                 if (isset($item))
-                    return in_array($motCategorie, $item);
+                    return in_array($motGroupe, $item);
                 else return in_array($voyage);
             }));
+
+            if ($groupeCategoriesV == true)
+                $voyage = current(array_filter($groupeCategoriesV['categories'], function ($item) use ($motCategorie) {
+                    $voyage = array();
+                    if (isset($item))
+                        return in_array($motCategorie, $item);
+                    else return in_array($voyage);
+                }));
+
+
+            /**************************************************/
+            $motGroupe2 = "circuits";
+            $motCategorie2 = 'circuits';
+
+            $groupeCategoriesC = current(array_filter($groupeCategories, function ($item) use ($motGroupe2) {
+                $circuit = array();
+                if (isset($item))
+                    return in_array($motGroupe2, $item);
+                else return in_array($circuit);
+            }));
+
+            if ($groupeCategoriesC == true)
+                $circuit = current(array_filter($groupeCategoriesC['categories'], function ($item) use ($motCategorie2) {
+                    $circuit = array();
+                    if (isset($item))
+                        return in_array($motCategorie2, $item);
+                    else return in_array($circuit);
+                }));
+        }
 
 
         return $this->render($twig_accueil, [
@@ -54,7 +79,8 @@ class IndexController extends AbstractController
             'sliders' => $WSCMS->Slider()['Sliders'],
             'hotels' => $hotel->PackTopVente()['PackTopVente'],
             'hotelsRecommandes' => $hotel->PackBonPlan()['PackBonPlan'],
-            'voyage' => $voyage
+            'voyage' => $voyage,
+            'circuit'=>$circuit
         ]);
 
     }
