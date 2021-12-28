@@ -40,7 +40,7 @@ class IndexController extends AbstractController
      */
     public function detailsReservations($id, WSSejourHotel $WSSejourHotel): Response
     {
-        $detailReservation = $WSSejourHotel->BookingDetails(["idResevation"=>$id]);
+        $detailReservation = $WSSejourHotel->BookingDetails(["Booking"=>$id]);
         return $this->render('FrontCommun/Reservation/details-reservation.html.twig', [
             'BookingList' => isset($detailReservation['Booking'])?$detailReservation['Booking']:[],
         ]);

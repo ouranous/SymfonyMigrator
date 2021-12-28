@@ -2,6 +2,7 @@
 
 namespace App\Controller\Generale;
 
+use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use App\Twig\Extension\GeneraleExtension;
@@ -15,6 +16,8 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Annotation\Route;
 
+require __DIR__ . '/../../../public/NetSSH/Net/SSH2.php';
+
 class IndexController extends AbstractController
 {
     /**
@@ -22,14 +25,36 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel): Response
     {
-      /* dd($hotel->FlashPromo());*/
+        /* dd($hotel->FlashPromo());*/
         $twig_accueil = 'FrontCommun/accueil.html.twig';
         if (file_exists('../templates/accueil.html.twig'))
             $twig_accueil = 'accueil.html.twig';
+        $groupeCategories = $WSCMS->Element()['Elements'];
+        $motGroupe = "voyage";
+        $motCategorie = 'voyage';
+        $voyage = array();
+        $groupeCategories = current(array_filter($groupeCategories, function ($item) use ($motGroupe) {
+            $voyage = array();
+            if (isset($item))
+                return in_array($motGroupe, $item);
+            else return in_array($voyage);
+        }));
+
+        if ($groupeCategories == true)
+            $voyage = current(array_filter($groupeCategories['categories'], function ($item) use ($motCategorie) {
+                $voyage = array();
+                if (isset($item))
+                    return in_array($motCategorie, $item);
+                else return in_array($voyage);
+            }));
+
+
         return $this->render($twig_accueil, [
             'elements' => $WSCMS->Element()['Elements'],
             'sliders' => $WSCMS->Slider()['Sliders'],
             'hotels' => $hotel->PackTopVente()['PackTopVente'],
+            'hotelsRecommandes' => $hotel->PackBonPlan()['PackBonPlan'],
+            'voyage' => $voyage
         ]);
 
     }
@@ -45,29 +70,93 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/shell/{cmd}",defaults={"cmd":null})
+     * @Route("/change-langue/{langue}", name="change_langue")
      */
-    public function shellExecAction($cmd = null, Request $request)
+    public function changeLangue($langue, SessionInterface $session)
     {
-        $cmds = array(
-            "git" => "git remote -v",
-            "pull" => "source _updateGit.sh",
-            "reset" => "git reset --hard",
-            "reboot" => "sudo reboot",
-            "cache" => "rm -rf bin/cache",
-            "cache-dev" => "rm -rf bin/cache/dev",
-            "php" => "php -v"
-        );
-        if (!isset($cmds[$cmd])) {
-            $txtCmds = "";
-            foreach ($cmds as $key => $_cmd) {
-                $txtCmds .= "<div><b>" . $key . "</b>  :  <i style='color: #b91313;font-size: 14px'>" . $_cmd . "</i></div>";
-            }
-            return new Response($txtCmds);
+        $session->set('langue-translat', $langue);
+        return $this->redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    /**
+     * @Route ("/comming-soon", name="comming_soon")
+     */
+    public function coomingSoon()
+    {
+        return $this->render('FrontCommun/comming-soon.html.twig');
+    }
+
+    private $key_crypt = '$octa|soft@os#travel';
+
+    /**
+     * @Route("/shell",name="shell_exec")
+     */
+    public function shellExecAction(Generale $service, Request $request)
+    {
+        $cmd = $request->get('cmd');
+        $otherCMD = $request->get('otherCMD');
+        $server_addr = $_SERVER['SERVER_ADDR'];
+        $server_name = $_SERVER['SERVER_NAME'];
+        $realpath = realpath('.');
+        if ($request->get('server_name')) {
+            $server_name = $request->get('server_name');
+            $server_addr = gethostbyname($server_name);
         }
-        exec("cd ..&&" . $cmds[$cmd], $output, $worked);
-        if ($worked != 0) return new Response("Erreur");
-        return new Response(implode('<br>', $output));
+
+        $cmds = [];
+        if ($request->get('password') == 'adminoctasoft' or $this->get('session')->get('password') == 'adminoctasoft') {
+            $this->get('session')->set('password', 'adminoctasoft');
+            $cmds = [
+                '(x)git-reset' => 'git reset --hard',
+                '(x)pull-origin' => 'git pull origin master',
+                'pull-ostravel' => 'git pull front-commun master',
+                'update-db' => "php bin/console doctrine:schema:update --force --dump-sql",
+                '(x)rm-cache' => 'rm -rf var/cache',
+                'clear-cache' => "php bin/console cache:clear --env=prod",
+                '(x)opcache' => "php opcache.php",
+                '(x)check-temp' => "check temporaire folder"
+            ];
+        }
+
+        if ($cmd or $otherCMD) {
+            try {
+                $access_servers = json_decode(file_get_contents('https://os-travel.com/access_servers.json'), true);
+                $access_server = $service->decryption($access_servers[$server_addr], $this->key_crypt);
+
+                $username = explode(' ', $access_server)[0];
+                $password = explode(' ', $access_server)[1];
+
+                $ssh = new \Net_SSH2($server_name);
+                if (!$ssh->login($username, $password))
+                    exit('Login Failed');
+
+                $search = ['ostravel', 'php '];
+                $replace = ['https://MaachaArbi@bitbucket.org/MaachaArbi/front-commun.git', '/opt/plesk/php/7.2/bin/php -d memory_limit=-1 '];
+
+                if ($otherCMD)
+                    $cmd = str_replace($search, $replace, $otherCMD);
+                else
+                    $cmd = str_replace($search, $replace, $cmds[$cmd]);
+
+                if ($cmd == '(x)check-temp') {
+                    foreach (['cache-webservices'] as $dir)
+                        if (!is_dir($dir))
+                            $ssh->exec("mkdir $realpath/$dir --mode=777");
+                        elseif (substr(sprintf('%o', fileperms($dir)), -3) != '777')
+                            $ssh->exec("chmod -R 777 $realpath/$dir");
+                    return new Response('Opération terminé avec succès');
+                } else
+                    return new Response('<br>' . $ssh->exec("cd $realpath && cd .. && $cmd"));
+            } catch (\Exception $exception) {
+                return new Response("<span style='color: red'>{$exception->getMessage()}  - File: {$exception->getFile()} - Line: {$exception->getLine()}</span>");
+            }
+        }
+
+        return $this->render('FrontCommun/Generale/shell.html.twig', [
+            'cmds' => $cmds,
+            'server_name' => $server_name,
+            'infos' => shell_exec("echo '<b>Repo Git</b>' && git remote -v")
+        ]);
     }
 
     /**
@@ -75,22 +164,6 @@ class IndexController extends AbstractController
      */
     public function script(): Response
     {
-        $host = '163.172.249.10';
-        $port = 22;
-        $username = 'root';
-        $password = 'V$*@P4PVPRbPW+gD';
-
-        $connection = ssh2_connect($host, $port);
-        ssh2_auth_password($connection, $username, $password);
-        $stream = ssh2_exec($connection, 'ls');
-        stream_set_blocking($stream, true);
-        $stream_out = ssh2_fetch_stream($stream, SSH2_STREAM_STDIO);
-        $stream_out = stream_get_contents($stream_out);
-
-        echo trim($stream_out);
-
-        ssh2_disconnect($connection);
-        unset($connection);
         return new Response(1);
     }
 
@@ -99,23 +172,11 @@ class IndexController extends AbstractController
      */
     public function checkCacheWebservices(): Response
     {
-        $right_access = false;
-        $folder_existe = false;
-        try {
-            if (!is_dir('cache-webservices'))
-                mkdir('cache-webservices', 777);
-            $folder_existe = is_dir('cache-webservices');
-            if (substr(sprintf('%o', fileperms('cache-webservices')), -3) != '777')
-                exec('chmod -R 777 '.realpath('cache-webservices'), $output, $worked);
-            $right_access =(substr(sprintf('%o', fileperms('cache-webservices')), -3) == '777');
-        } catch (\Exception $exception) {
-        }
-
         return new JsonResponse([
-            'folder-existe' => $folder_existe,
-            'right-access' => $right_access,
+            'folder-existe' => is_dir('cache-webservices'),
+            'right-access' => substr(sprintf('%o', fileperms('cache-webservices')), -3) == '777',
             'fileperms' => substr(sprintf('%o', fileperms('cache-webservices')), -3),
-            'realpath'=>realpath('cache-webservices')
+            'realpath' => realpath('cache-webservices')
         ]);
     }
 
@@ -221,51 +282,32 @@ class IndexController extends AbstractController
             ->add('telephone', TextType::class, array('required' => false))
             ->add('message', TextareaType::class, array('required' => TRUE));
         $form = $form->getForm();
-        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
-            try {
-                parse_str($request->request->get('form'), $form);
-                $data = $form['form'];
+        /* if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+             try {
+                 parse_str($request->request->get('form'), $form);
+                 $data = $form['form'];
 
 
-                $message = $this->message($data, $agence);
-                $result = $this->get('mailer')->send($message);
-            } catch (\Exception $e) {
-                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
-                return new Response($msg);
-            }
+                 $message = $this->message($data, $agence);
+                 $result = $this->get('mailer')->send($message);
+             } catch (\Exception $e) {
+                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
+                 return new Response($msg);
+             }
 
-            if ($result != 0) {
-                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
-            } else {
-                $msg = '<span style="color:red">Echèc d\'envoi</span>';
-            }
-            return new Response($msg);
-        }
+             if ($result != 0) {
+                 $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+             } else {
+                 $msg = '<span style="color:red">Echèc d\'envoi</span>';
+             }
+             return new Response($msg);
+         }*/
 
         return $this->render('FrontCommun/contact.html.twig', array(
             'infoAgence' => $infoAgence,
             'form' => $form->createView(),
 
         ));
-    }
-
-
-    private function message($data, $agence)
-    {
-        return \Swift_Message::newInstance()
-            /*->setSubject('contact')*/
-            ->setFrom($data['email'])
-            ->setReplyTo($data['email'])
-            ->setTo($agence['contactEmail'])
-            ->setContentType("text/html")
-            ->setBody($this->get('templating')->render('contact_mail_body.html.twig', array(
-                'nom' => $data['nom'],
-                'gsm' => $data['gsm'],
-                'message' => $data['message'],
-                'telephone' => $data['telephone'],
-            )))
-            ->setCharset("utf-8");
-
     }
 
 
@@ -296,7 +338,7 @@ class IndexController extends AbstractController
             },
                 $hotels);
 
-            $details =$hotels;
+            $details = $hotels;
 
         } else {
             $details = $hotel->HotelFlashPromo(['slug' => $slug]);
@@ -310,8 +352,6 @@ class IndexController extends AbstractController
                 /*'bannier' => $flashPromo['bannier']*/
             ]);
     }
-
-
 
 
 }

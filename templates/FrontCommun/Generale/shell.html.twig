@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>SSH</title>
+    <link href="https://os-travel.com/assets/css/icons/icomoon/styles.css" rel="stylesheet" type="text/css">
+    <link href="https://os-travel.com/assets/css/icons/fontawesome/styles.min.css" rel="stylesheet" type="text/css">
+    <style>
+        details {
+            font-size: 12px;
+        }
+
+        summary {
+            cursor: pointer;
+        }
+
+        #shell {
+            background-color: black;
+            color: white;
+            padding: 5px 10px;
+        }
+
+        label.cmd {
+            font-size: 20px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px 15px;
+        }
+
+        #shell:empty {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+{% if cmds|length==0 %}
+    <form method="post">
+        <input type="password" name="password" autofocus
+               placeholder="Taper le mot de passe puis cliquer sur entrer"
+               style="width: 70%">
+    </form>
+{% else %}
+    <div style="display: inline-flex;width: 100%">
+        <div style="width: 40%">
+            <p>{{ infos|raw|nl2br }}</p>
+            <label style="font-size: 14px;color: blue">
+                <input type="checkbox" onchange="decocherCocher($(this))" checked>
+                Décocher/Cocher Par Défaut
+            </label>
+            <br>
+            <br>
+            {% for key , cmd in cmds %}
+                <label class="cmd">
+                    <input type="checkbox" class="styled" data-cmd="{{ cmd }}" value="{{ key }}">
+                    {{ cmd }}
+                </label>
+                <br>
+                <br>
+            {% endfor %}
+
+            {% if app.request.get('other-cmd') %}
+                <input type="text" placeholder="server_name" id="server_name" value="{{ server_name }}" style="width: 100%">
+                <textarea placeholder="Autres commandes shell ..." style="width: 100%;height: 150px"></textarea>
+                <label style="font-size: 14px">
+                    <input type="checkbox" id="cmd-inline">
+                    Commandes inline
+                </label>
+                <details>
+                    <summary>Autres commndes</summary>
+                    <ul>
+                        <li>git config credential.helper store</li>
+                        <li>rm -rf bin</li>
+                        <li>rm -rf vendor</li>
+                        <li>php composer.phar install</li>
+                        <li>php composer.phar update --optimize-autoloader --no-interaction --profile --prefer-dist --verbose -vvv</li>
+                        <li>php bin/console crontab</li>
+                    </ul>
+                </details>
+            {% endif %}
+            <button>Mettre à jour</button>
+        </div>
+        <div style="width: 60%">
+            <p id="shell"></p>
+        </div>
+    </div>
+{% endif %}
+
+{% if cmds|length > 0 %}
+    <script type="text/javascript" src="https://os-travel.com/assets/js/core/libraries/jquery.min.js"></script>
+    <script>
+        function decocherCocher($this) {
+            if ($this.is(':checked'))
+                $('input[value*="(x)"]').prop('checked', true)
+            else
+                $('[data-cmd]').prop('checked', false)
+        }
+
+        $('input[value*="(x)"]').prop('checked', true)
+        var ajax = []
+        $('button').click(function () {
+            $('#shell').html('');
+            ajax.length = 0
+            {% if app.request.get('other-cmd') %}
+            if ($('textarea').val() != '') {
+                if ($('#cmd-inline').is(':checked')) {
+                    var value = $('textarea').val().split(/\n/).join(' && ')
+                    ajax.push({
+                        cmd: value,
+                        url: '{{ path('shell_exec',{otherCMD:'_cmd_',server_name:'_server_name_'}) }}'.replace('_cmd_', encodeURIComponent(value)).replace('_server_name_',$('#server_name').val() ),
+                    })
+                } else
+                    $.each($('textarea').val().split(/\n/), function (index, value) {
+                        if (value != '')
+                            ajax.push({
+                                cmd: value,
+                                url: '{{ path('shell_exec',{otherCMD:'_cmd_',server_name:'_server_name_'}) }}'.replace('_cmd_', encodeURIComponent(value)).replace('_server_name_',$('#server_name').val() ),
+                            })
+                    });
+            } else
+                    {% endif %}
+                $('[data-cmd][type="checkbox"]:checked').each(function () {
+                    ajax.push({
+                        cmd: $(this).data('cmd'),
+                        url: '{{ path('shell_exec',{cmd:'_cmd_'}) }}'.replace('_cmd_', encodeURIComponent($(this).val())),
+                    })
+                })
+            window.index = 0
+            callAjax()
+        })
+
+        function callAjax() {
+            if (window.index == ajax.length)
+                return
+            $('#shell').append(`<span style="color: #4eff03">${ajax[window.index].cmd}</span> <i class="icon-spinner3 fa-spin"></i>`)
+            $.get(ajax[window.index].url, function (data, status) {
+                window.index += 1
+                $('#shell').find('.icon-spinner3').remove()
+                $('#shell').append(data.replace(/(\r\n|\n\r|\r|\n)/g, "<br>") + (window.index == ajax.length ? '' : '<hr>'))
+                callAjax();
+            });
+        }
+    </script>
+{% endif %}
+
+</body>
+</html>

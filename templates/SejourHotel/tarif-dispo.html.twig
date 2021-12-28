@@ -1,3 +1,4 @@
+{% set configAffichage = getConfigAffichage() %}
 {% extends 'FrontCommun/base.html.twig' %}
 {% block title %}Tarif Dispo{% endblock %}
 
@@ -89,7 +90,7 @@
                                     <div class="row">
                                         <div class="col-sm-12">
                                                     <span class="pull-left"
-                                                          style="border-bottom: 1px dotted rgb(102, 92, 92);width: 100%;margin-bottom: 10px;">${ (index_chbr+1) }. ${ chambre.Name } en ${ chambre.Boarding.Code }
+                                                          style="border-bottom: 1px dotted rgb(102, 92, 92);width: 100%;margin-bottom: 10px;">${ (index_chbr+1) }. ${ chambre.Name } en ${ chambre.Boarding.Name }
                                                     <span :style="etatChambres.style">${ etatChambres.text }</span>
                                                     </span><br/>
                                         </div>
@@ -163,23 +164,24 @@
                                     </div>
                                 </template>
                             </div>
-
-                            <template
-                                    v-if="conditionsAnn.length > 0 || remarques.length > 0">
-                                <div class="info-title">
-                                    <h2 class="info-title-left"> Conditions d'annulations et informations
-                                        importantes </h2>
-                                </div>
-                                <div class="alert alert-danger" v-if="conditionsAnn.length > 0">
-                                    <p v-for="condition in conditionsAnn" v-html="condition"></p>
-                                    {#<p><strong>Chambre Double: 430,670</strong> à payer pour toute annulation faite
-                                        après le
-                                        <strong>2021-09-19</strong></p>#}
-                                </div>
-                                <div class="alert alert-info" v-if="remarques.length > 0">
-                                    <p v-for="remarque in remarques" v-html="remarque"></p>
-                                </div>
-                            </template>
+                            {% if configAffichage and configAffichage.condAnnulationTarifDispo == 'sous-occupations-chambres' %}
+                                <template
+                                        v-if="conditionsAnn.length > 0 || remarques.length > 0">
+                                    <div class="info-title">
+                                        <h2 class="info-title-left"> Conditions d'annulations et informations
+                                            importantes </h2>
+                                    </div>
+                                    <div class="alert alert-danger" v-if="conditionsAnn.length > 0">
+                                        <p v-for="condition in conditionsAnn" v-html="condition"></p>
+                                        {#<p><strong>Chambre Double: 430,670</strong> à payer pour toute annulation faite
+                                            après le
+                                            <strong>2021-09-19</strong></p>#}
+                                    </div>
+                                    <div class="alert alert-info" v-if="remarques.length > 0">
+                                        <p v-for="remarque in remarques" v-html="remarque"></p>
+                                    </div>
+                                </template>
+                            {% endif %}
 
                             <template v-if="options1.length > 0">
                                 <div class="info-title">
@@ -329,22 +331,24 @@
                                 <li class="total-list-head" style=" border-top: 1px dotted #ccc; "></li>
                             </ul>
 
-                            </br>
-                            <div class="alert alert-danger" v-if="conditionsAnn.length>0">
-                                <p><strong>Conditions d'annulation:</strong></p>
-                                <p v-for="condition in conditionsAnn" v-html="condition"></p>
+                            {% if configAffichage and configAffichage.condAnnulationTarifDispo == 'dans-recap-reservation' %}
+                                </br>
+                                <div class="alert alert-danger" v-if="conditionsAnn.length>0">
+                                    <p><strong>Conditions d'annulation:</strong></p>
+                                    <p v-for="condition in conditionsAnn" v-html="condition"></p>
 
-                            </div>
-                            <div class="alert alert-info" v-if="remarques.length>0">
-                                <p><strong>Notes et remarques:</strong></p>
-                                <p v-for="remarque in remarques" v-html="remarque"></p>
+                                </div>
+                                <div class="alert alert-info" v-if="remarques.length>0">
+                                    <p><strong>Notes et remarques:</strong></p>
+                                    <p v-for="remarque in remarques" v-html="remarque"></p>
 
-                            </div>
+                                </div>
+                            {% endif %}
 
                             <ul class="pkg-total-list">
                                 <template v-for="(chambre , index_chbr) in chambres">
                                     <li class="total-list-head" style=" padding-bottom: 0px; ">
-                                    <span class="pull-left">${ (index_chbr+1) }. ${ chambre.Name } en ${ chambre.Boarding.Code }
+                                    <span class="pull-left">${ (index_chbr+1) }. ${ chambre.Name } en ${ chambre.Boarding.Name }
                                                         <span :style="etatChambres.style">${ etatChambres.text }</span>
                                     </span>
                                     </li>
@@ -422,7 +426,7 @@
         viewAlert('{{ Error }}', 'danger')
         {% else %}
         BookingCreation ={{ BookingCreation|json_encode|raw }}
-        if (BookingCreation.State == 'OnRequest')
+        if (BookingCreation.OnRequest)
             etatChambres = {
                 style: {
                     color: '#f56a00'

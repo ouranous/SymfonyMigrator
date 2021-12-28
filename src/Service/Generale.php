@@ -11,6 +11,7 @@ namespace App\Service;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Security\Core\Security;
 
 
@@ -19,12 +20,13 @@ class Generale
     /**
      * GeneraleExtension constructor.
      */
-    public function __construct(EntityManagerInterface $em, ContainerInterface $container, RequestStack $requestStack,Security $security)
+    public function __construct(EntityManagerInterface $em, ContainerInterface $container, RequestStack $requestStack,Security $security, SessionInterface $session)
     {
         $this->em = $em;
         $this->security = $security;
         $this->container = $container;
         $this->requestStack = $requestStack;
+        $this->session = $session;
         $this->login = $_SERVER['login_xml'];
         $this->pwd = $_SERVER['pwd_xml'];
         $this->urlSHT = $_SERVER['domaine_back'] . '/api/hotel/';
@@ -35,9 +37,10 @@ class Generale
 
     public function WebService($produit, $service, $param = array(), $cache = false)
     {
+        $request=$this->requestStack->getCurrentRequest();
         $path_json_file = "cache-webservices/{$service}.json";
 
-        if ($cache and file_exists($path_json_file) and !$this->requestStack->getCurrentRequest()->get('not-cache'))
+        if ($cache and file_exists($path_json_file) and !$request->get('not-cache'))
             return json_decode(file_get_contents($path_json_file), true);
 
         $connexion = [
@@ -62,7 +65,8 @@ class Generale
 
 
         if ($this->security->getUser())
-            curl_setopt($ch, CURLOPT_HTTPHEADER, ["USERNAME:{$this->security->getUser()->getUsername()}"]);
+            $connexion['Credential']['Client']=$this->session->get('client');
+        curl_setopt($ch, CURLOPT_HTTPHEADER, ["ClientIp:{$request->getClientIp()}"]);
 
         if ($produit == "AUTH")
             curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
@@ -122,5 +126,20 @@ class Generale
         } catch (\Exception $exception) {
             return "";
         }
+    }
+
+    private $ciphering = 'AES-128-CTR';// Store the cipher method
+    private $encryption_iv = '0734221652719037';// Non-NULL Initialization Vector for encryption
+
+    public function encryption($string, $key)
+    {
+        return openssl_encrypt($string, $this->ciphering,
+            $key, 0, $this->encryption_iv);
+    }
+
+    public function decryption($string, $key)
+    {
+        return openssl_decrypt($string, $this->ciphering,
+            $key, 0, $this->encryption_iv);
     }
 }

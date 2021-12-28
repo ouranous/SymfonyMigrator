@@ -734,6 +734,7 @@ var nice = false;
     /* MODULE TABER
      /* ------------------------------------------------------------------------ */
     houzez_tabers('.houzez-tabs > li', '.houzez-taber-body .tab-pane', 100);
+    houzez_tabers('.tab-filtre > li', '.tab-filtre-body .tab-pane', 100);
 
     /* ------------------------------------------------------------------------ */
     /* PROFILE DETAIL TABER
@@ -1231,10 +1232,26 @@ var nice = false;
             slideBy: 1,
             items: 1,
             smartSpeed: 1000,
-            nav: true,
+            singleItem: true,
+            /*nav: true,*/
             navText: ["<i class='fa fa-angle-left'></i>", "<i class='fa fa-angle-right'></i>"],
             addClassActive: true,
-            callbacks: true
+            callbacks: true,
+            responsive:{
+                0:{
+                    items:1,
+                    nav:true
+                },
+                600:{
+                    items:1,
+                    nav:false
+                },
+                1000:{
+                    items:1,
+                    nav:true,
+                    loop:false
+                }
+            }
         });
     }
 
