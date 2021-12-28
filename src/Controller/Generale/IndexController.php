@@ -144,7 +144,7 @@ class IndexController extends AbstractController
             $cmds = [
                 '(x)git-reset' => 'git reset --hard',
                 '(x)pull-origin' => 'git pull origin master',
-                'pull-ostravel' => 'git pull front-commun master',
+                'pull-front-commun' => 'git pull front-commun master',
                 'update-db' => "php bin/console doctrine:schema:update --force --dump-sql",
                 '(x)rm-cache' => 'rm -rf var/cache',
                 'clear-cache' => "php bin/console cache:clear --env=prod",
@@ -165,7 +165,7 @@ class IndexController extends AbstractController
                 if (!$ssh->login($username, $password))
                     exit('Login Failed');
 
-                $search = ['ostravel', 'php '];
+                $search = ['front-commun', 'php '];
                 $replace = ['https://MaachaArbi@bitbucket.org/MaachaArbi/front-commun.git', '/opt/plesk/php/7.2/bin/php -d memory_limit=-1 '];
 
                 if ($otherCMD)
