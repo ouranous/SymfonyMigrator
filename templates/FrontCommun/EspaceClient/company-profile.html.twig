@@ -25,63 +25,29 @@
             height: 35px !important;
         }
         #td_cursor{cursor: pointer;}
+        .radio, .checkbox {
+            position: relative;
+            display: block;
+            margin-top: 0px;
+            margin-bottom: 0px;
+        }
     </style>
     <div class="container">
         <div class="user-dashboard-full" id="vjs-list-book">
-            {% include 'FrontCommun/Reservation/header-reservation.html.twig' %}
+            {% include 'FrontCommun/EspaceClient/header-reservation.html.twig' %}
             <div class="profile-area-content">
                 <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
-                    {% include 'FrontCommun/Reservation/recherche-reservation.html.twig' with {'hotels':listeHotel} %}
-                    <div class="invoice-list">
-                        <table class="table table-hover">
-                            <thead>
-                            <tr>
-                                <th>N° Res.</th>
 
-                                <th>Hôtel</th>
-                                <th>Période Séjour</th>
-                                <th>Etat</th>
-                                <th>Montant</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <tr v-for="(book , index) in books" @click="navigate(book.Id)" id="td_cursor">
-
-                                <td>
-                                    <a > ${ book.Id }</a><br/>
-                                    <span class="small">${book.Created}</span>
-                                </td>
-
-                                <td><a >${ book.Hotel.Name }</a></td>
-                                <td><a >${ book.CheckIn } au ${ book.CheckOut }</a><br/><span class="small">${nbNuite(book.CheckIn,book.CheckOut)} nuitées</span>
-                                </td>
-                                <td>
-                                    <a  v-if="book.State == 'Validated'"><span class="label label-info">Validée</span></a>
-                                    <a  v-if="book.State == 'OnRequest'"><span class="label label-warning">Enregistée</span></a>
-                                    <a  v-if="book.State == 'Cancelled'"><span class="label label-danger">Annulée</span></a>
-
-                                </td>
-
-                                <td><a >${book.TotalPrice}<sup>DT</sup></a></td>
+                    {% include 'FrontCommun/EspaceClient/Recherche/profile-form.html.twig'  %}
 
 
-                            </tr>
-                            </tbody>
-                        </table>
-
-                    </div>
 
 
                 </div>
 
                 <hr>
 
-                <!--start Pagination-->
-                <div class="pagination-main">
-                    <ul id="pagination-demo" class="pagination-sm"></ul>
 
-                </div>
-                <!--start Pagination-->
             </div>
         </div>
         {#<div style="text-align: center" v-if="isActive">
@@ -147,7 +113,7 @@
             },
             methods: {
                 navigate(id) {
-                   window.location.href = '/reservations/detail/'+id;
+                    window.location.href = '/reservations/detail/'+id;
                 },
                 nbNuite(checkIn, checkOut) {
                     return Math.floor((Math.abs(new Date(checkOut) - new Date(checkIn))) / (1000 * 60 * 60 * 24));
@@ -218,7 +184,7 @@
                                 }
                             })
                         .then(response => {
-                            this.isActive=true;
+                                this.isActive=true;
                                 if (response.data.Error !== undefined) {
                                     viewAlert('Erreur', 'danger')
                                     console.error(response.data.Error)

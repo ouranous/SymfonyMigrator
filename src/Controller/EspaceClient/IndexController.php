@@ -2,7 +2,11 @@
 
 namespace App\Controller\EspaceClient;
 
+use App\Service\WSCMS;
+use App\Service\WSSejourHotel;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
@@ -14,14 +18,33 @@ use Symfony\Component\Routing\Annotation\Route;
 class IndexController extends AbstractController
 {
     /**
-     * @Route("/", name="EspaceClient")
+     * @Route("/reservation", name="reservation_liste")
      */
-    public function espaceClient(): Response
+    public function reservations(WSCMS $WSCMS,WSSejourHotel $sejourHotel): Response
     {
-        return $this->render('FrontCommun/EspaceClient/index.html.twig', [
-            'controller_name' => 'IndexController',
+        return $this->render('FrontCommun/EspaceClient/Reservation/reservations.html.twig', [
+            'listeHotel' => isset($WSCMS->Hotel()['Hotels'])?$WSCMS->Hotel()['Hotels']:[] ,
         ]);
     }
+    /**
+     * @Route("/ajax-load-book",name="ajax_load_book")
+     */
+    public function ajaxLoadBook(WSSejourHotel $sejourHotel,Request $request): Response
+    {
+        return new JsonResponse($sejourHotel->BookingList(json_decode(base64_decode($_GET['BookingList']), true)));
+
+    }
+    /**
+     * @Route("/detail/{id}", name="reservation_detail")
+     */
+    public function detailsReservations($id, WSSejourHotel $WSSejourHotel): Response
+    {
+        $detailReservation = $WSSejourHotel->BookingDetails(["Booking"=>$id]);
+        return $this->render('FrontCommun/Reservation/details-reservation.html.twig', [
+            'BookingList' => isset($detailReservation['Booking'])?$detailReservation['Booking']:[],
+        ]);
+    }
+
     /**
      * @Route("/profile", name="mon_profile")
      */
@@ -121,5 +144,22 @@ class IndexController extends AbstractController
             'controller_name' => 'IndexController',
         ]);
     }
-
+    /**
+     * @Route("/personnelles", name="personnelles")
+     */
+    public function personnelles(): Response
+    {
+        return $this->render('FrontCommun/EspaceClient/utilisateurs.html.twig', [
+            'controller_name' => 'IndexController',
+        ]);
+    }
+    /**
+     * @Route("/etablissement", name="etablissement")
+     */
+    public function profil(): Response
+    {
+        return $this->render('FrontCommun/EspaceClient/company-profile.html.twig', [
+            'controller_name' => 'IndexController',
+        ]);
+    }
 }
