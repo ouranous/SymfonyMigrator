@@ -25,6 +25,17 @@ class WSEspaceAffelie
             ]
         ]*/
     }
+    public
+    function BookingList($params)
+    {
+        return call_user_func($this->webService, 'SHT', 'BookingList', $params);
+    }
+
+    public function BookingDetails($params)
+    {
+        return call_user_func($this->webService, 'SHT', 'BookingDetails',$params);
+
+    }
 }
 
 
