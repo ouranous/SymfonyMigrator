@@ -87,7 +87,7 @@ class IndexController extends AbstractController
         $params = ['Paginator' => [
             'Page' => 1,
             'CountPerPage' => 10
-        ],
+          ],
             'Filters' => [
                 'Keyword' => ''
             ]];

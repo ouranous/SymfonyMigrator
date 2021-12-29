@@ -4,7 +4,7 @@ namespace App\Controller\Generale;
 
 use App\Service\Generale;
 use App\Service\WSCMS;
-use App\Service\WSEspaceAffelie;
+use App\Service\WSEspaceAffilie;
 use App\Service\WSSejourHotel;
 use App\Twig\Extension\GeneraleExtension;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -24,9 +24,18 @@ class IndexController extends AbstractController
     /**
      * @Route("/", name="accueil")
      */
-    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel): Response
+    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie): Response
     {
-        /* dd($hotel->FlashPromo());*/
+       /* dd($affilie->Reservations([
+            'Paginator'=>[
+                'Page'=>1,
+                'CountPerPage'=>10
+            ],
+            'Filters'=>[
+                'Keyword'=>''
+            ]
+        ]));*/
+
         $voyage = array();
         $circuit = array();
         $twig_accueil = 'FrontCommun/accueil.html.twig';
@@ -135,7 +144,7 @@ class IndexController extends AbstractController
             $cmds = [
                 '(x)git-reset' => 'git reset --hard',
                 '(x)pull-origin' => 'git pull origin master',
-                'pull-ostravel' => 'git pull front-commun master',
+                'pull-front-commun' => 'git pull front-commun master',
                 'update-db' => "php bin/console doctrine:schema:update --force --dump-sql",
                 '(x)rm-cache' => 'rm -rf var/cache',
                 'clear-cache' => "php bin/console cache:clear --env=prod",
@@ -156,7 +165,7 @@ class IndexController extends AbstractController
                 if (!$ssh->login($username, $password))
                     exit('Login Failed');
 
-                $search = ['ostravel', 'php '];
+                $search = ['front-commun', 'php '];
                 $replace = ['https://MaachaArbi@bitbucket.org/MaachaArbi/front-commun.git', '/opt/plesk/php/7.2/bin/php -d memory_limit=-1 '];
 
                 if ($otherCMD)

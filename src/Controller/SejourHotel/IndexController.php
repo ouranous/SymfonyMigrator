@@ -55,12 +55,14 @@ class IndexController extends AbstractController
 
         if (!$Request['HotelBooking']['PreBooking'] and !isset($BookingCreation['Error'])) {
             $idbook = $BookingCreation['BookingCreation']['Id'];
-            $route_confir = $this->redirectToRoute('confirmation_sejour', ['id' => $idbook]);
+            $route_confir = $this->generateUrl('confirmation_sejour', ['id' => $idbook],0);
+            $url_echec = $this->generateUrl('echec_sejour',[],0);
             $session->set('BookingDetails#' . $idbook, $BookingCreation);
 
             if ($BookingCreation['BookingCreation']['PaymentOnline'])
-                return $this->redirect("{$_SERVER['domaine_back']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=");
-            return $route_confir;
+                return $this->redirect("{$_SERVER['domaine_back']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=$url_echec");
+
+            return $this->redirect($route_confir);
         }
 
         $BookingCreation['Request'] = $Request;
@@ -77,14 +79,22 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/echec", name="echec_sejour")
+     */
+    public function echec(): Response
+    {
+        return $this->render('SejourHotel/echec.html.twig');
+    }
+
+    /**
      * @Route("/details-hotel/{id}-{source}-{slug}/{checkin}/{nuitees}/{rooms}", options={"expose"=true}, name="details_hotel",defaults={"checkin":"now","nuitees":1,"rooms":"2","source":"all"})
      */
-    public function detailsHotel($id,$source,WSSejourHotel $sejourHotel): Response
+    public function detailsHotel($id, $source, WSSejourHotel $sejourHotel): Response
     {
-        $HotelDetail=$sejourHotel->HotelDetail(["Hotel"=>$id,"Source"=>$source]);
+        $HotelDetail = $sejourHotel->HotelDetail(["Hotel" => $id, "Source" => $source]);
 
-        return $this->render('SejourHotel/details-hotel.html.twig',[
-            'HotelDetail'=>$HotelDetail['HotelDetail']
+        return $this->render('SejourHotel/details-hotel.html.twig', [
+            'HotelDetail' => $HotelDetail['HotelDetail']
         ]);
     }
 }

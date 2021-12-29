@@ -33,7 +33,7 @@ class Generale
         $this->urlVO = $_SERVER['domaine_back'] . '/api-vo/';
         $this->urlCMS = $_SERVER['domaine_back'] . '/api-cms/';
         $this->urlAUTH = $_SERVER['domaine_back'] . '/api-auth/';
-        $this->urlAFFELIE = $_SERVER['domaine_back'] . '/api-espace-affelie/';
+        $this->urlAFFILIE = $_SERVER['domaine_back'] . '/api-espace-affilie/';
     }
 
     public function WebService($produit, $service, $param = array(), $cache = false)
@@ -66,7 +66,7 @@ class Generale
 
         $headers [] = "ClientIp:{$request->getClientIp()}";
         $headers [] = "ClientId:7" ;
-        if ($this->security->getUser())
+        if ($this->security->getUser() and $this->session->get('client'))
             $headers [] = "ClientId:" . $this->session->get('client')['id'];
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
 
