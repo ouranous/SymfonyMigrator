@@ -26,22 +26,22 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie): Response
     {
-       /* dd($affilie->Reservations([
-            'Paginator'=>[
-                'Page'=>1,
-                'CountPerPage'=>10
-            ],
-            'Filters'=>[
-                'Keyword'=>''
-            ]
-        ]));*/
-
+        /* dd($affilie->Reservations([
+             'Paginator'=>[
+                 'Page'=>1,
+                 'CountPerPage'=>10
+             ],
+             'Filters'=>[
+                 'Keyword'=>''
+             ]
+         ]));*/
+        dd($affilie->ProfileAgence());
         $voyage = array();
         $circuit = array();
         $twig_accueil = 'FrontCommun/accueil.html.twig';
         if (file_exists('../templates/accueil.html.twig'))
             $twig_accueil = 'accueil.html.twig';
-        else{
+        else {
             $groupeCategories = $WSCMS->Element()['Elements'];
             $motGroupe = "voyage";
             $motCategorie = 'voyage';
@@ -89,7 +89,7 @@ class IndexController extends AbstractController
             'hotels' => $hotel->PackTopVente()['PackTopVente'],
             'hotelsRecommandes' => $hotel->PackBonPlan()['PackBonPlan'],
             'voyage' => $voyage,
-            'circuit'=>$circuit
+            'circuit' => $circuit
         ]);
 
     }

@@ -11,10 +11,25 @@ class WSEspaceAffilie
         $this->webService = [$generale, 'WebService'];
     }
 
+   public function ProfileAgence($params=[]){
+        return call_user_func($this->webService, 'AFFILIE', 'ProfileAgence',$params);
+        /*$request=[
+            'amicale'=>[
+                'libelle'=>'',
+                'tel'=>'',
+                'fax'=>'',
+                'email'=>'',
+                'matriculeFiscale'=>'',
+                'registreCommercie'=>'',
+                'adresse'=>''
+            ]
+        ]*/
+    }
+
     public
     function Factures($params)
     {
-        return call_user_func($this->webService, 'AFFILIE', 'factures',$params);
+        return call_user_func($this->webService, 'AFFILIE', 'Factures',$params);
         /*$request=[
             'Paginator'=>[
                 'Page'=>1,
@@ -30,7 +45,7 @@ class WSEspaceAffilie
     public
     function Reservations($params)
     {
-        return call_user_func($this->webService, 'AFFILIE', 'reservations',$params);
+        return call_user_func($this->webService, 'AFFILIE', 'Reservations',$params);
         /*$request = [
             'Paginator' => [
                 'Page' => 1,

@@ -49,6 +49,7 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('file_exists', 'file_exists'),
             new TwigFunction('getAgence', [$this, 'getAgence']),
             new TwigFunction('getPointVente', [$this, 'getPointVente']),
+            new TwigFunction('getPartenaire', [$this, 'getPartenaire']),
             new TwigFunction('getlienUtils', [$this, 'getlienUtils']),
             new TwigFunction('ArticlesElement', [$this, 'ArticlesElement']),
             new TwigFunction('getReseauxSociaux', [$this, 'getReseauxSociaux']),
@@ -186,7 +187,11 @@ class GeneraleExtension extends AbstractExtension
         $pointvente = $this->cms->PointVente()['PointsVente'];
         return $pointvente;
     }
-
+    public function getPartenaire()
+    {
+        $partenaire = $this->cms->Partenaire()['Partenaires'];
+        return $partenaire;
+    }
 
     public function getlienUtils()
 
