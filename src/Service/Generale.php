@@ -95,6 +95,9 @@ class Generale
         if (isset($response["ErrorMessage"]["Description"]))
             return array("Error" => "Error XML: " . $response["ErrorMessage"]["Description"]); //throw new \Exception()
 
+        if (isset($response["error_message"]))
+            return array("Error" => "Error XML: " . $response["error_message"]); //throw new \Exception()
+
         if (isset($response["Erreur"]))
             return array("Error" => $response["Erreur"]);
 

@@ -24,18 +24,25 @@ class IndexController extends AbstractController
     /**
      * @Route("/", name="accueil")
      */
-    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie): Response
+    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request): Response
     {
-        /* dd($affilie->Reservations([
-             'Paginator'=>[
-                 'Page'=>1,
-                 'CountPerPage'=>10
-             ],
-             'Filters'=>[
-                 'Keyword'=>''
-             ]
-         ]));*/
-        dd($affilie->ProfileAgence());
+        if ($request->isMethod('POST')) {
+            $file = $request->files->get('image');
+
+            $path = sha1(uniqid(mt_rand(), TRUE)) . '.' . $file->guessExtension();
+            $a = $affilie->ProfileAgence()['ProfileAgence'];
+
+            $uploadRootDir = $a['uploadRootDir'];
+           unset($a['logo'], $a['uploadRootDir']);
+            $a['path'] = $path;
+
+            $a = $affilie->ProfileAgence(['amicale'=>$a]);
+            if (!isset($a['Error']))
+                $file->move($uploadRootDir, $path);
+
+
+
+        }
         $voyage = array();
         $circuit = array();
         $twig_accueil = 'FrontCommun/accueil.html.twig';
