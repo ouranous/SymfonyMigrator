@@ -26,6 +26,7 @@ class WSEspaceAffilie
         ]*/
     }
 
+
     public
     function Reservations($params)
     {
