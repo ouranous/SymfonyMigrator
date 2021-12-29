@@ -44,6 +44,12 @@ class WSCMS
     }
 
     public
+    function Partenaire()
+    {
+        return call_user_func($this->webService, 'CMS', 'Partenaire',[],true);
+    }
+
+    public
     function LienElement()
     {
         return call_user_func($this->webService, 'CMS', 'LienElement',[],true);

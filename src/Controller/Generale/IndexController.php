@@ -35,7 +35,7 @@ class IndexController extends AbstractController
                 'Keyword'=>''
             ]
         ]));*/
-
+dd($WSCMS->Partenaire());
         $voyage = array();
         $circuit = array();
         $twig_accueil = 'FrontCommun/accueil.html.twig';
