@@ -186,7 +186,11 @@ class GeneraleExtension extends AbstractExtension
         $pointvente = $this->cms->PointVente()['PointsVente'];
         return $pointvente;
     }
-
+    public function getPartenaire()
+    {
+        $partenaire = $this->cms->Partenaire()['Partenaires'];
+        return $partenaire;
+    }
 
     public function getlienUtils()
 
