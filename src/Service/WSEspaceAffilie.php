@@ -21,7 +21,8 @@ class WSEspaceAffilie
                 'email'=>'',
                 'matriculeFiscale'=>'',
                 'registreCommercie'=>'',
-                'adresse'=>''
+                'adresse'=>'',
+                'path'=>''
             ]
         ]*/
     }

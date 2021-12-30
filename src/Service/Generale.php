@@ -65,7 +65,6 @@ class Generale
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
 
         $headers [] = "ClientIp:{$request->getClientIp()}";
-        $headers [] = "ClientId:7" ;
         if ($this->security->getUser() and $this->session->get('client'))
             $headers [] = "ClientId:" . $this->session->get('client')['id'];
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
@@ -94,6 +93,9 @@ class Generale
 
         if (isset($response["ErrorMessage"]["Description"]))
             return array("Error" => "Error XML: " . $response["ErrorMessage"]["Description"]); //throw new \Exception()
+
+        if (isset($response["error_message"]))
+            return array("Error" => "Error XML: " . $response["error_message"]); //throw new \Exception()
 
         if (isset($response["Erreur"]))
             return array("Error" => $response["Erreur"]);
