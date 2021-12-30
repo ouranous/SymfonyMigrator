@@ -24,24 +24,38 @@ class IndexController extends AbstractController
     /**
      * @Route("/", name="accueil")
      */
-    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie): Response
+    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request): Response
     {
-       /* dd($affilie->Reservations([
-            'Paginator'=>[
-                'Page'=>1,
-                'CountPerPage'=>10
-            ],
-            'Filters'=>[
-                'Keyword'=>''
-            ]
-        ]));*/
-/*dd($WSCMS->Partenaire());*/
+        if ($request->isMethod('POST')) {
+            $file = $request->files->get('image');
+            $path = sha1(uniqid(mt_rand(), TRUE)) . '.' . $file->guessExtension();
+
+            $a = $affilie->ProfileAgence()['ProfileAgence'];
+            $uploadRootDir = $a['uploadRootDir'];
+           $amicale=[
+               'amicale'=>[
+                   'libelle'=>'',
+                   'tel'=>'',
+                   'fax'=>'',
+                   'email'=>'',
+                   'matriculeFiscale'=>'',
+                   'registreCommercie'=>'',
+                   'adresse'=>'',
+                   'path'=>$path
+               ]
+           ];
+
+            $a = $affilie->ProfileAgence($amicale);
+            if (!isset($a['Error']))
+                $file->move($uploadRootDir, $path);
+        }
+
         $voyage = array();
         $circuit = array();
         $twig_accueil = 'FrontCommun/accueil.html.twig';
         if (file_exists('../templates/accueil.html.twig'))
             $twig_accueil = 'accueil.html.twig';
-        else{
+        else {
             $groupeCategories = $WSCMS->Element()['Elements'];
             $motGroupe = "voyage";
             $motCategorie = 'voyage';
@@ -89,7 +103,7 @@ class IndexController extends AbstractController
             'hotels' => $hotel->PackTopVente()['PackTopVente'],
             'hotelsRecommandes' => $hotel->PackBonPlan()['PackBonPlan'],
             'voyage' => $voyage,
-            'circuit'=>$circuit
+            'circuit' => $circuit
         ]);
 
     }

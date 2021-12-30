@@ -2,9 +2,14 @@
 
 namespace App\Controller\EspaceClient;
 
+use App\Service\WSCMS;
+use App\Service\WSSejourHotel;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use App\Service\WSEspaceAffelie;
 
 /**
  * Class IndexController
@@ -14,14 +19,36 @@ use Symfony\Component\Routing\Annotation\Route;
 class IndexController extends AbstractController
 {
     /**
-     * @Route("/", name="EspaceClient")
+     * @Route("/reservations", name="reservation_liste")
      */
-    public function espaceClient(): Response
+    public function reservations(WSCMS $WSCMS, WSSejourHotel $sejourHotel): Response
     {
-        return $this->render('FrontCommun/EspaceClient/index.html.twig', [
-            'controller_name' => 'IndexController',
+        return $this->render('FrontCommun/EspaceClient/Reservation/reservations.html.twig', [
+            'listeHotel' => isset($WSCMS->Hotel()['Hotels']) ? $WSCMS->Hotel()['Hotels'] : [],
         ]);
     }
+
+    /**
+     * @Route("/ajax-load-book",name="ajax_load_book")
+     */
+    public function ajaxLoadBook(WSEspaceAffelie $WSEspaceAffelie, Request $request): Response
+    {
+        return new JsonResponse($WSEspaceAffelie->BookingList(json_decode(base64_decode($_GET['BookingList']), true)));
+
+    }
+
+    /**
+     * @Route("/reservation/detail/{id}", name="reservation_detail")
+     */
+    public function detailsReservations($id, WSEspaceAffelie $WSEspaceAffelie): Response
+    {
+        $detailReservation = $WSEspaceAffelie->BookingDetails(["Booking" => $id]);
+
+        return $this->render('FrontCommun/EspaceClient/Reservation/details-reservation.html.twig', [
+            'BookingList' => isset($detailReservation['Booking']) ? $detailReservation['Booking'] : [],
+        ]);
+    }
+
     /**
      * @Route("/profile", name="mon_profile")
      */
@@ -31,6 +58,7 @@ class IndexController extends AbstractController
             'controller_name' => 'IndexController',
         ]);
     }
+
     /**
      * @Route("/collaborateurs", name="collaborateurs")
      */
@@ -40,6 +68,7 @@ class IndexController extends AbstractController
             'controller_name' => 'IndexController',
         ]);
     }
+
     /**
      * @Route("/marge", name="marge")
      */
@@ -49,15 +78,25 @@ class IndexController extends AbstractController
             'controller_name' => 'IndexController',
         ]);
     }
+
     /**
      * @Route("/facteurs", name="facteurs")
      */
-    public function facteurs(): Response
+    public function facteurs(WSEspaceAffelie $WSEspaceAffelie): Response
     {
-        return $this->render('FrontCommun/EspaceClient/facteurs.html.twig', [
-            'controller_name' => 'IndexController',
-        ]);
+        $params = ['Paginator' => [
+            'Page' => 1,
+            'CountPerPage' => 10
+          ],
+            'Filters' => [
+                'Keyword' => ''
+            ]];
+        $factures=$WSEspaceAffelie->Factures($params);
+        dd($factures);
+        return new JsonResponse($factures);
+
     }
+
     /**
      * @Route("/reglements", name="reglements")
      */
@@ -67,6 +106,7 @@ class IndexController extends AbstractController
             'controller_name' => 'IndexController',
         ]);
     }
+
     /**
      * @Route("/balance", name="balance")
      */
@@ -76,6 +116,7 @@ class IndexController extends AbstractController
             'controller_name' => 'IndexController',
         ]);
     }
+
     /**
      * @Route("/hotel", name="hotel")
      */
@@ -85,6 +126,7 @@ class IndexController extends AbstractController
             'controller_name' => 'IndexController',
         ]);
     }
+
     /**
      * @Route("/circuits", name="circuits")
      */
@@ -94,6 +136,7 @@ class IndexController extends AbstractController
             'controller_name' => 'IndexController',
         ]);
     }
+
     /**
      * @Route("/billetterie", name="billetterie")
      */
@@ -103,6 +146,7 @@ class IndexController extends AbstractController
             'controller_name' => 'IndexController',
         ]);
     }
+
     /**
      * @Route("/voyage", name="voyage")
      */
@@ -112,6 +156,7 @@ class IndexController extends AbstractController
             'controller_name' => 'IndexController',
         ]);
     }
+
     /**
      * @Route("/omra", name="voyage")
      */
@@ -122,4 +167,23 @@ class IndexController extends AbstractController
         ]);
     }
 
+    /**
+     * @Route("/personnelles", name="personnelles")
+     */
+    public function personnelles(): Response
+    {
+        return $this->render('FrontCommun/EspaceClient/utilisateurs.html.twig', [
+            'controller_name' => 'IndexController',
+        ]);
+    }
+
+    /**
+     * @Route("/etablissement", name="etablissement")
+     */
+    public function profil(): Response
+    {
+        return $this->render('FrontCommun/EspaceClient/company-profile.html.twig', [
+            'controller_name' => 'IndexController',
+        ]);
+    }
 }
