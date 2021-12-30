@@ -8,6 +8,7 @@
 
 namespace App\Twig\Extension;
 
+use App\Controller\Generale\IndexController;
 use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use Doctrine\ORM\EntityManagerInterface;
@@ -56,8 +57,14 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('getDevise', [$this, 'getDevise']),
             new TwigFunction('getCoursEchange', [$this, 'getCoursEchange']),
             new TwigFunction('getConfigAffichage', [$this, 'getConfigAffichage']),
-            new TwigFunction('getLanguesTraduction', [$this, 'getLanguesTraduction'])
+            new TwigFunction('getLanguesTraduction', [$this, 'getLanguesTraduction']),
+            new TwigFunction('checkActionInIndexController', [$this, 'checkActionInIndexController'])
         ];
+    }
+
+    public function checkActionInIndexController($action)
+    {
+        return method_exists(IndexController::class, $action);
     }
 
     public function roomsToArray($rooms)
@@ -187,6 +194,7 @@ class GeneraleExtension extends AbstractExtension
         $pointvente = $this->cms->PointVente()['PointsVente'];
         return $pointvente;
     }
+
     public function getPartenaire()
     {
         $partenaire = $this->cms->Partenaire()['Partenaires'];
