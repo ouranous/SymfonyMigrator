@@ -26,16 +26,19 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie): Response
     {
-        /* dd($affilie->Reservations([
-             'Paginator'=>[
-                 'Page'=>1,
-                 'CountPerPage'=>10
-             ],
-             'Filters'=>[
-                 'Keyword'=>''
-             ]
-         ]));*/
-        dd($affilie->ProfileAgence());
+        $requets = [
+            "Paginator" => [
+                "Page" => 1,
+                "CountPerPage" => 10
+            ],
+            "Filters" => [
+                "FromDate" => "",
+                "ToDate" => ""
+            ]
+
+        ];
+        $reglement=$affilie->Reglements($requets);
+        dd($reglement);
         $voyage = array();
         $circuit = array();
         $twig_accueil = 'FrontCommun/accueil.html.twig';

@@ -64,6 +64,25 @@ class WSEspaceAffilie
             ]
         ]*/
     }
+
+
+     public
+    function Reglements($params)
+    {
+        return call_user_func($this->webService, 'AFFILIE', 'Reglements',$params);
+        /*$request = [
+            'Paginator' => [
+                'Page' => 1,
+                'CountPerPage' => 10
+            ],
+            'Filters' => [
+                'FromDate' => '',
+                'ToDate' => ''
+            ]
+        ]*/
+    }
+
+
 }
 
 
