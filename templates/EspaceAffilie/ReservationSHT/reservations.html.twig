@@ -150,11 +150,6 @@
                 nbNuite(checkIn, checkOut) {
                     return Math.floor((Math.abs(new Date(checkOut) - new Date(checkIn))) / (1000 * 60 * 60 * 24));
                 },
-                load(e) {
-                    e.preventDefault();
-                    this.loadBook();
-                }
-                ,
                 initForm(e) {
                     e.preventDefault();
                     this.Booking = "";
@@ -162,10 +157,10 @@
                     $('input').datepicker().datepicker('setDate', null);
                     this.keyword = "";
                     this.State = "";
-                    this.loadBook();
-                }
-                ,
-                loadPagination() {
+                    this.client = "";
+                    //this.loadBook();
+                },
+               loadPagination() {
                     $('#pagination-demo').twbsPagination({
                         totalPages: this.response.CountPage,
                         visiblePages: 7,
@@ -179,18 +174,17 @@
                         onPageClick: function (event, page) {
                             console.log(page)
                             vjsListBook.paginator.Page = page.toString();
-                            vjsListBook.loadBook();
+                            //vjsListBook.loadBook();
                         }
                     });
                 }
                 ,
                 loadBook() {
-
                     axios
-                        .get('{{ path('ajax_load_book') }}',
+                        .get('{{ path('espace_affilie_reservations') }}',
                             {
                                 params: {
-                                    BookingList: utf8_to_b64(JSON.stringify({
+                                    request: utf8_to_b64(JSON.stringify({
                                         "Paginator": {
                                             "Page": this.paginator.Page,
                                             "CountPerPage": this.paginator.CountPerPage
