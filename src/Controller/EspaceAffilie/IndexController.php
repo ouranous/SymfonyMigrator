@@ -24,7 +24,7 @@ class IndexController extends AbstractController
             return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true)));
 
         return $this->render('EspaceAffilie/ReservationSHT/reservations.html.twig', [
-            'listeHotel' => isset($WSCMS->Hotel()['Hotels'])?$WSCMS->Hotel()['Hotels']:[] ,
+            'hotels' => $WSCMS->Hotel()['Hotels'],
         ]);
     }
 }

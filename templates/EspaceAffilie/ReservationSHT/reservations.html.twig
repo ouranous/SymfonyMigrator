@@ -3,13 +3,20 @@
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/loading.css') }}"/>
+
+    {#    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.2/css/bootstrap.min.css">#}
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/simplePagination.css') }}">
+    <link rel="stylesheet" type="text/css"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css"/>
+
 {% endblock %}
 
 {% block body %}
     <style>
-        .ssc-line{
+        .ssc-line {
             height: 30px;
         }
+
         .invoice-list .table-hover > thead > tr > th, .invoice-list .table-hover > tbody > tr > td, .invoice-list .widget_calendar table .table-hover > tbody > tr > th, .widget_calendar table .invoice-list .table-hover > tbody > tr > th {
             padding: 8px 30px;
             font-size: 14px;
@@ -38,10 +45,120 @@
         }
     </style>
     <div class="container">
-        <div class="user-dashboard-full" id="vjs-list-book">
+        <div class="user-dashboard-full">
+            {% include 'EspaceAffilie/ReservationSHT/header-reservation.html.twig' %}
             <div class="profile-area-content">
                 <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
-                    <div class="invoice-list">
+                    <div class="invoice-form" id="vjs-filtre" style=" padding-left: 30px; padding-right: 30px; ">
+                        <div class="row">
+                            <h4>Recherche résevation séjour hôtel</h4>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label for="facebook">Référence</label>
+                                    <input type="text" id="facebook" class="form-control"
+                                           placeholder="N° réservation" v-model="id">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="type">Hôtel</label>
+                                    <select class="selectpicker" id="type" data-live-search="true" title="Liste hôtels"
+                                            v-model="hotel">
+                                        {% for hotel in hotels %}
+                                            <option value="{{ hotel.id }}">{{ hotel.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label for="type">Status</label>
+                                    <select class="selectpicker" id="type" data-live-search="false" title="Liste états"
+                                            v-model="etat">
+                                        <option value="1">Enregistrée</option>
+                                        <option value="2">Validée</option>
+                                        <option value="9">Annulée</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <div class="form-group">
+                                    <label for="twitter">Mot Clès</label>
+                                    <input type="text" id="twitter" class="form-control"
+                                           placeholder="entrez un mot clès,nom client,nom hôtel, nom occupant, téléphone, email, ..."
+                                           v-model="keyword">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <div class="form-group ">
+                                    <label for="fromDate">Création de</label>
+                                    <div class="input-group input_date">
+                                        <input class="form-control" v-model="debut" id="debut"
+                                               type="datetime-local" placeholder="Date et heure creation de">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group ">
+                                    <label for="fromDate">Création à</label>
+                                    <div class="input-group input_date">
+                                        <input class="form-control" v-model="fin" id="fin"
+                                               type="datetime-local" placeholder="Date et heure création à ">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group ">
+                                    <label for="fromDate">Check-in de</label>
+                                    <div class="input-group input_date">
+                                        <input class="form-control" v-model="checkinDe" id="checkinDe"
+                                               type="date" placeholder="Date et heure transfert">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group ">
+                                    <label for="fromDate">Check-in à</label>
+                                    <div class="input-group input_date">
+                                        <input class="form-control" v-model="checkinA" id="checkinA"
+                                               type="date" placeholder="Date et heure transfert">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group ">
+                                    <label for="fromDate">Check-out de</label>
+                                    <div class="input-group input_date">
+                                        <input class="form-control" v-model="checkoutDe" id="checkoutDe"
+                                               type="date" placeholder="Date et heure transfert">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group ">
+                                    <label for="fromDate">Check-out à</label>
+                                    <div class="input-group input_date">
+                                        <input class="form-control" v-model="checkoutA" id="checkoutA"
+                                               type="date" placeholder="Date et heure transfert">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12 text-right">
+                                <div class="form-group ">
+                                    <button type="button" class="btn btn-primary" @click="loadBook">
+                                        Recherche
+                                    </button>
+                                    <button type="reset" class="btn btn-success" @click="loadBook">Effacer
+                                        le filtre
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="invoice-list" id="vjs-list-book">
                         <table class="table table-hover">
                             <thead>
                             <tr>
@@ -54,11 +171,11 @@
                             </thead>
                             <tbody>
 
-                            <tr>
+                            {#<tr>
                                 <td colspan="5">
                                     <div class="ssc-line mb"></div>
                                 </td>
-                            </tr>
+                            </tr>#}
                             <tr v-for="(book , index) in books" id="td_cursor">
                                 <td>
                                     <a> ${ book.id }</a><br/>
@@ -76,10 +193,11 @@
                     </div>
                 </div>
                 <hr>
+                <div class="simple-pagination"></div>
                 <!--start Pagination-->
-                <div class="pagination-main">
-                    <ul id="pagination-demo" class="pagination-sm"></ul>
-                </div>
+                <nav aria-label="Page navigation">
+                    <ul class="pagination" id="pagination"></ul>
+                </nav>
                 <!--start Pagination-->
             </div>
         </div>
@@ -92,20 +210,58 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.13.0/moment.min.js"></script>
     <script type="text/javascript"
             src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/twbs-pagination/1.4.2/jquery.twbsPagination.js"></script>
+
+
+    <script src="{{ asset('assets-commun/js/jquery.simplePagination.js') }}"></script>
+    {#    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.2/js/bootstrap.min.js"></script>#}
+    {#    <script src="https://cdnjs.cloudflare.com/ajax/libs/twbs-pagination/1.4.2/jquery.twbsPagination.js"></script>#}
+
+
     <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
 
 {% endblock %}
 
 {% block jquery %}
-    <script>
+    <script type="text/javascript">
+        $(function () {
+
+        });
+        //$('.simple-pagination').pagination('drawPage', 1);
+        //$('.simple-pagination').pagination('updateItems', nbrHotels);
+        /*$(document).on('click', '.pagination-main li', function () {
+            $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 500, 'swing');
+        })*/
+
 
     </script>
     <script>
+        var vjsFiltre = new Vue({
+            el: "#vjs-filtre",
+            data: {
+                id: '',
+                etat: '',
+                hotel: '',
+                debut: '',
+                fin: '',
+                checkinDe: '',
+                checkinA: '',
+                checkoutDe: '',
+                checkoutA: '',
+                keyword: ''
+            },
+            methods: {
+                loadBook() {
+                    vjsListBook.loadBook()
+                }
+            }
+        })
+
         var vjsListBook = new Vue({
             el: "#vjs-list-book",
             data: {
-                books: []
+                books: [],
+                page: 1,
+                countPerPage: 10,
             },
             methods: {
                 loadBook() {
@@ -114,9 +270,21 @@
                             {
                                 params: {
                                     request: utf8_to_b64(JSON.stringify({
-                                        "Paginator": {
-                                            "Page": 1,
-                                            "CountPerPage": 10
+                                        Paginator: {
+                                            Page: this.page,
+                                            CountPerPage: this.countPerPage
+                                        },
+                                        Filters: {
+                                            Booking: vjsFiltre.id,
+                                            Hotel: vjsFiltre.hotel,
+                                            State: vjsFiltre.etat,
+                                            FromDate: vjsFiltre.debut,
+                                            ToDate: vjsFiltre.fin,
+                                            FromCheckIn: vjsFiltre.chekinDe,
+                                            ToCheckIn: vjsFiltre.chekinA,
+                                            FromCheckOut: vjsFiltre.chekoutDe,
+                                            ToCheckOut: vjsFiltre.chekoutA,
+                                            Keyword: vjsFiltre.keyword,
                                         }
                                     }))
                                 }
@@ -127,9 +295,16 @@
                                     console.error(response.data.Error)
                                 } else {
                                     this.books = response.data.Reservations
-                                    // this.response.CountPage = response.data.CountPage;
-                                    // this.response.Page = response.data.Page;
-                                    // this.loadPagination()
+                                    $('.simple-pagination').pagination({
+                                        items: response.data.CountResults,
+                                        currentPage: response.data.Page,
+                                        itemsOnPage: response.data.CountPerPage,
+                                        cssStyle: 'light-theme',
+                                        onPageClick: function (pageNumber, event) {
+                                            vjsListBook.page = pageNumber
+                                            vjsListBook.loadBook()
+                                        }
+                                    }).toggle(response.data.CountPage>1);
                                 }
                             }
                         );
@@ -140,6 +315,18 @@
             }
         })
         $('.selectpicker').selectpicker();
+
+        $(document).on('change', '#debut', function () {
+            $('#fin').attr('min', $(this).val());
+        });
+
+        $(document).on('change', '#checkinDe', function () {
+            $('#checkinA').attr('min', $(this).val());
+        });
+
+        $(document).on('change', '#checkoutDe', function () {
+            $('#checkoutA').attr('min', $(this).val());
+        });
     </script>
 {% endblock %}
 
