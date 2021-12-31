@@ -83,7 +83,11 @@ class WSEspaceAffilie
         ]*/
     }
 
-
+    public
+    function Utilisateurs()
+    {
+        return call_user_func($this->webService, 'AFFILIE', 'Utilisateurs');
+    }
 }
 
 

@@ -33,7 +33,7 @@ class Generale
         $this->urlVO = $_SERVER['domaine_back'] . '/api-vo/';
         $this->urlCMS = $_SERVER['domaine_back'] . '/api-cms/';
         $this->urlAUTH = $_SERVER['domaine_back'] . '/api-auth/';
-        $this->urlAFFILIE = $_SERVER['domaine_back'] . '/api-espace-affilie/';
+        $this->urlAFFILIE = $_SERVER['domaine_back'] . '/espace-affilie/';
     }
 
     public function WebService($produit, $service, $param = array(), $cache = false)
