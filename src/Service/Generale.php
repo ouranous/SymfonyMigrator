@@ -65,6 +65,7 @@ class Generale
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
 
         $headers [] = "ClientIp:{$request->getClientIp()}";
+        //$headers [] = "ClientId:398";
         if ($this->security->getUser() and $this->session->get('client'))
             $headers [] = "ClientId:" . $this->session->get('client')['id'];
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
@@ -78,7 +79,7 @@ class Generale
         $info = curl_getinfo($ch);
         $curl_error = curl_error($ch);
         curl_close($ch);
-        //dd( json_encode($param), $output, $info, $curl_error);
+/*        dd( json_encode($param), $output, $info, $curl_error);*/
 
         try {
             if ($cache and self::isJson($output)) {
