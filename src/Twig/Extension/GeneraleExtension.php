@@ -123,7 +123,7 @@ class GeneraleExtension extends AbstractExtension
 
         return [
             'operation' => $devise['tndToDevise'] ? '*' : '/',
-            'montant' => $devise['montant'],
+            'montant' => $devise['montant']?$devise['montant']:1,
             'symbole' => $devise['symbole'],
             'scale' => $devise['scale']
         ];
