@@ -20,8 +20,9 @@ class IndexController extends AbstractController
      */
     public function reservations(WSCMS $WSCMS,WSEspaceAffilie $affilie,Request $request): Response
     {
-        if($request->isXmlHttpRequest())
+        if(isset($_GET['request']))
             return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true)));
+
         return $this->render('EspaceAffilie/ReservationSHT/reservations.html.twig', [
             'listeHotel' => isset($WSCMS->Hotel()['Hotels'])?$WSCMS->Hotel()['Hotels']:[] ,
         ]);
