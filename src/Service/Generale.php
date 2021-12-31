@@ -33,7 +33,7 @@ class Generale
         $this->urlVO = $_SERVER['domaine_back'] . '/api-vo/';
         $this->urlCMS = $_SERVER['domaine_back'] . '/api-cms/';
         $this->urlAUTH = $_SERVER['domaine_back'] . '/api-auth/';
-        $this->urlAFFILIE = $_SERVER['domaine_back'] . '/api-espace-affilie/';
+        $this->urlAFFILIE = $_SERVER['domaine_back'] . '/espace-affilie/';
     }
 
     public function WebService($produit, $service, $param = array(), $cache = false)
@@ -65,7 +65,8 @@ class Generale
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
 
         $headers [] = "ClientIp:{$request->getClientIp()}";
-        //$headers [] = "ClientId:398";
+        if ($this->container->getParameter('kernel.debug'))
+            $headers [] = "ClientId:398";
         if ($this->security->getUser() and $this->session->get('client'))
             $headers [] = "ClientId:" . $this->session->get('client')['id'];
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
@@ -79,7 +80,7 @@ class Generale
         $info = curl_getinfo($ch);
         $curl_error = curl_error($ch);
         curl_close($ch);
-/*        dd( json_encode($param), $output, $info, $curl_error);*/
+        /*        dd( json_encode($param), $output, $info, $curl_error);*/
 
         try {
             if ($cache and self::isJson($output)) {
