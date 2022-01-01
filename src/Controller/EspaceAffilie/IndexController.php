@@ -61,12 +61,19 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/utlisateurs")
+     * @Route("/utlisateurs/{id}",defaults={"id": null})
      */
-    public function utlisateurs(Request $request, WSEspaceAffilie $affilie)
+    public function utlisateurs(Request $request, WSEspaceAffilie $affilie, $id)
     {
+        $user = null;
+        if (!is_null($id)) {
+            $params = ['ClientId' => $id];
+            $user = $affilie->Utilisateurs($params)['clients'][0];
+        }
+
         return $this->render('EspaceAffilie/Utilisateurs/utilisateurs.html.twig', [
-            'utlisateurs' =>isset($affilie->Utilisateurs()['clients'])? $affilie->Utilisateurs()['clients']:[]
+            'utlisateurs' => isset($affilie->Utilisateurs([])['clients']) ? $affilie->Utilisateurs([])['clients'] : [],
+            'user' => $user ? $user : null
         ]);
     }
 }

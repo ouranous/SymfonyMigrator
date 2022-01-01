@@ -80,6 +80,7 @@ class Generale
         $info = curl_getinfo($ch);
         $curl_error = curl_error($ch);
         curl_close($ch);
+
         /*        dd( json_encode($param), $output, $info, $curl_error);*/
 
         try {
