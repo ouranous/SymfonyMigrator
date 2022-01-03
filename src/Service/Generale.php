@@ -65,8 +65,8 @@ class Generale
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
 
         $headers [] = "ClientIp:{$request->getClientIp()}";
-        if ($this->container->getParameter('kernel.debug'))
-            $headers [] = "ClientId:398";
+        /*if ($this->container->getParameter('kernel.debug'))
+            $headers [] = "ClientId:398";*/
         if ($this->security->getUser() and $this->session->get('client'))
             $headers [] = "ClientId:" . $this->session->get('client')['id'];
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
