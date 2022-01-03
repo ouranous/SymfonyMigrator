@@ -64,8 +64,8 @@ svg.selectAll(".monthArc")
     .attr("id", function(d,i) { return "monthArc_"+i; })
     .attr("d", arc)
     .style("fill", function(d,i) {
-        if(i === 7) return "#CCCCCC"; //Other
-        else return colorScale(i);
+        /*if(i === 7) return "#CCCCCC"; //Other
+        else*/ return colorScale(i);
     })
     .each(function(d,i) {
         //Search pattern for everything between the start and the first capital L
