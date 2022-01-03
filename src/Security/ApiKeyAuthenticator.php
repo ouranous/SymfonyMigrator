@@ -68,12 +68,18 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                 $password
             );
 
+            $roles=[];
+            if($checkCredential['client']){
+                $roles[]='ROLE_CLIENT';
+                if($checkCredential['client']['amicale'])
+                    $roles[]='ROLE_AGENCE_B2B';
+            }
             $user
                 ->setNomPrenom($checkCredential['nomPrenom'])
                 ->setEmail($checkCredential['email'])
                 ->setUsername($username)
                 ->setPassword($hashedPassword)
-                ->setRoles($checkCredential['roles']);
+                ->setRoles($roles);
             $this->em->persist($user);
 
             $this->em->flush();

@@ -27,13 +27,16 @@ class Generale
         $this->container = $container;
         $this->requestStack = $requestStack;
         $this->session = $session;
-        $this->login = $_SERVER['login_xml'];
-        $this->pwd = $_SERVER['pwd_xml'];
-        $this->urlSHT = $_SERVER['domaine_back'] . '/api/hotel/';
-        $this->urlVO = $_SERVER['domaine_back'] . '/api-vo/';
-        $this->urlCMS = $_SERVER['domaine_back'] . '/api-cms/';
-        $this->urlAUTH = $_SERVER['domaine_back'] . '/api-auth/';
-        $this->urlAFFILIE = $_SERVER['domaine_back'] . '/espace-affilie/';
+
+        $endpoint=$_SERVER['DOMAINE_BACK'];
+        $this->login = $_SERVER['LOGIN_XML'];
+        $this->pwd = $_SERVER['PWD_XML'];
+
+        $this->urlSHT =  "$endpoint/api/hotel/";
+        $this->urlVO =  "$endpoint/api-vo/";
+        $this->urlCMS =  "$endpoint/api-cms/";
+        $this->urlAUTH =  "$endpoint/api-auth/";
+        $this->urlAFFILIE =  "$endpoint/espace-affilie/";
     }
 
     public function WebService($produit, $service, $param = array(), $cache = false)
@@ -65,8 +68,6 @@ class Generale
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
 
         $headers [] = "ClientIp:{$request->getClientIp()}";
-        /*if ($this->container->getParameter('kernel.debug'))
-            $headers [] = "ClientId:398";*/
         if ($this->security->getUser() and $this->session->get('client'))
             $headers [] = "ClientId:" . $this->session->get('client')['id'];
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
