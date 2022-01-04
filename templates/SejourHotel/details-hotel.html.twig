@@ -101,7 +101,7 @@
                             <div id="property-grid-module-1" class="property-grid-module grid">
                                 <div class="row no-margin"
                                      style="box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);">
-                                    {#{{ dump(HotelDetail) }}#}
+
                                     <div class="col-md-4">
 
                                             <div class="figure-grid item-thumb"
@@ -287,21 +287,22 @@
                                     </div>
                                 {% endif %}
                             {% endif %}
-                            {% if  HotelDetail.LongDescription is defined and HotelDetail.LongDescription is not null %}
+
+                            {% if  HotelDetail.LongDescription is defined and HotelDetail.LongDescription is not null and HotelDetail.LongDescription|length>0 %}
                             <div id="description" class="property-description detail-block">
 
                                     <div class="detail-title">
                                         <h2 class="title-left">Description</h2>
                                     </div>
                                     <article>
-                                        <p> {{ HotelDetail.LongDescription|raw }}</p>
+                                        <p> {{ HotelDetail.LongDescription|raw|nl2br }}</p>
                                     </article>
 
 
                             </div>
                             {% endif %}
 
-                            {% if HotelDetail.Top10Facilitie is defined and HotelDetail.Top10Facilitie is not null and HotelDetail.Facilitie is defined and HotelDetail.Facilitie is not null %}
+                            {% if HotelDetail.Top10Facilitie is defined and HotelDetail.Top10Facilitie and HotelDetail.Top10Facilitie|length>0 is not null and HotelDetail.Facilitie is defined and HotelDetail.Facilitie is not null and HotelDetail.Facilitie|length>0 %}
                             <div class="property-description detail-block " id="Equipements">
                                 <div class="detail-title">
                                     <h2 class="title-left"> Equipements</h2>
@@ -319,6 +320,7 @@
                                                         {% for amenagement in HotelDetail.Top10Facilitie %}
                                                             <div class="item">
                                                                 <div class="col-sm-12 ">
+                                                                    {% if not loop.last %}
                                                                     <div class="main_services text-center">
                                                                         <a href="#">
                                                                             <div class="round_icon_img">
@@ -330,6 +332,18 @@
                                                                             <p class="mt-3">{{ amenagement.Title }} </p>
                                                                         </a>
                                                                     </div>
+                                                                    {% endif %}
+                                                                    {% if  loop.last %}
+                                                                        <div class="main_services text-center accordion-toggle" data-toggle="collapse" data-parent="#accordion" href="#liste-hotel" >
+                                                                            <a href="#">
+                                                                                <div class="round_icon_img">
+                                                                                    <i class="fa fa-plus" style=" position: relative;  top: 5px;left: 2px;color: black"></i>
+                                                                                </div>
+                                                                                <p class="mt-3">Voir Plus  </p>
+                                                                            </a>
+                                                                        </div>
+                                                                    {% endif %}
+
                                                                 </div>
                                                             </div>
                                                         {% endfor %}
@@ -342,11 +356,11 @@
                                 <hr>
 
                                 {% if HotelDetail.Facilitie is defined and HotelDetail.Facilitie is not null %}
-                                    <div class="Facilité-description py-4">
+                                    <div id="liste-hotel" class="Facilité-description py-4 accordion-collapse collapse">
                                         <div class="row">
                                             <div class="col-sm-12">
                                                 {% for amenagement in HotelDetail.Facilitie %}
-                                                    <div class="col-sm-4">
+                                                    <div class="col-sm-4" style="min-height: 115px;">
                                                         <div class="widget">
                                                             <h3> {% if amenagement.Icone is defined and amenagement.Icone is not null %}
                                                                     <img src="{{ amenagement.Icone }}"
@@ -369,7 +383,30 @@
                             {% endif %}
 
 
-                            {% if HotelDetail.Option is defined and HotelDetail.Option is not null %}
+                            {% if HotelDetail.Option is defined and HotelDetail.Option is not null and HotelDetail.Option|length>0 %}
+                                <div class="property-description detail-block ">
+                                    <div class="detail-title">
+                                        <h2 class="title-left"> Options</h2>
+                                    </div>
+                                    <div class="">
+                                        <div class="row">
+                                            <div class="col-sm-12">
+                                                <div class="widget">
+
+                                                    {% for option in HotelDetail.Option %}
+                                                        <ul style="padding-left: 20px;margin-top: 0px;margin-bottom: 0px">
+                                                            <li> {{ option.Title }}</li>
+                                                        </ul>
+                                                    {% endfor %}
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            {% if HotelDetail.Note is defined and HotelDetail.Note is not null and HotelDetail.Note|length>0 %}
                                 <div class="property-description detail-block ">
                                     <div class="detail-title">
                                         <h2 class="title-left"> Conditions Restrictives</h2>
@@ -378,12 +415,6 @@
                                         <div class="row">
                                             <div class="col-sm-12">
                                                 <div class="widget">
-                                                    <h3>Options</h3>
-                                                    {% for option in HotelDetail.Option %}
-                                                        <ul style="padding-left: 20px;margin-top: 0px;margin-bottom: 0px">
-                                                            <li> {{ option.Title }}</li>
-                                                        </ul>
-                                                    {% endfor %}
                                                     {% if HotelDetail.Note is defined and HotelDetail.Note is not null %}
                                                         <ul style="padding-left: 20px;margin-top: 0px;margin-bottom: 0px">
                                                             <li> {{ HotelDetail.Note|raw }}</li>
@@ -448,6 +479,7 @@
                     </div>
                     <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3 container-sidebar">
                         <aside id="sidebar" class="sidebar-white">
+
                             {% if HotelDetail.TripAdvisor is defined and HotelDetail.TripAdvisor is not null %}
                                 <div class="trip">
                                     {{ HotelDetail.TripAdvisor|raw }}
@@ -455,10 +487,10 @@
                             {% endif %}
 
 
-                            {% if HotelDetail.hotelsRecommander is defined and HotelDetail.hotelsRecommander is not null %}
+                            {% if HotelDetail.hotelsRecommander is defined and HotelDetail.hotelsRecommander is not null and HotelDetail.hotelsRecommander|length>0 %}
                                 <div class="widget widget-recommend">
                                     <div class="widget-top">
-                                        <h3 class="widget-title">Hôtels Recommandés</h3>
+                                        <h3 class="widget-title">Hôtels Recommandés </h3>
                                     </div>
 
                                     <div class="widget-body">
