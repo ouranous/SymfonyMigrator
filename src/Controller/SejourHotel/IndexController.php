@@ -60,7 +60,7 @@ class IndexController extends AbstractController
             $session->set('BookingDetails#' . $idbook, $BookingCreation);
 
             if ($BookingCreation['BookingCreation']['PaymentOnline'])
-                return $this->redirect("{$_SERVER['domaine_back']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=$url_echec");
+                return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=$url_echec");
 
             return $this->redirect($route_confir);
         }
@@ -87,12 +87,11 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/details-hotel/{id}-{source}-{slug}/{checkin}/{nuitees}/{rooms}", options={"expose"=true}, name="details_hotel",defaults={"checkin":"now","nuitees":1,"rooms":"2","source":"all"})
+     * @Route("/details-hotel/{id}-{source}/{slug}/{checkin}/{nuitees}/{rooms}", options={"expose"=true}, name="details_hotel",defaults={"checkin":"now","nuitees":1,"rooms":"2","source":"all"})
      */
     public function detailsHotel($id, $source, WSSejourHotel $sejourHotel): Response
     {
         $HotelDetail = $sejourHotel->HotelDetail(["Hotel" => $id, "Source" => $source]);
-
         return $this->render('SejourHotel/details-hotel.html.twig', [
             'HotelDetail' => $HotelDetail['HotelDetail']
         ]);
