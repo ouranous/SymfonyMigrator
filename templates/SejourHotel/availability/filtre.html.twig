@@ -118,13 +118,26 @@
 
 				<hr v-if="Object.keys(liste_chambres).length>0"/>
 
-				<h3 class="widget-title mb-0" v-if="Object.keys(liste_chambres).length>0">Type de chambres</h3>
+				<template v-if="Object.keys(liste_chambres).length>0">
+					<h3 class="widget-title mb-0">Type de chambres</h3>
 
-				<div class="checkbox" v-for="(item , index) in liste_chambres">
-					<label><input type="checkbox" v-model="filtre_chambres" :value="index">${index}
-					<span class="float-right">(${item})</span>
-                    </label>
-				</div>
+					<div class="checkbox" v-for="chambre in liste_chambres.slice(0,collect_chambre * 4)">
+						<label><input type="checkbox" v-model="filtre_chambres" :value="chambre[0]">${chambre[0]}
+							<span class="float-right">(${chambre[1]})</span>
+						</label>
+					</div>
+					<div style="display: flex">
+						<div><a href="javascript:void(0)" @click="collect_chambre -= 1" :hidden="collect_chambre < 2">Moins</a></div>
+						<div style="width: 100%;text-align: right"><a href="javascript:void(0)" @click="collect_chambre += 1" :hidden="collect_chambre * 4 >= liste_chambres.length">Suite</a></div>
+					</div>
+
+
+					{#<div class="checkbox" v-for="(item , index) in liste_chambres">
+                        <label><input type="checkbox" v-model="filtre_chambres" :value="index">${index}
+                        <span class="float-right">(${item})</span>
+                        </label>
+                    </div>#}
+				</template>
 
 				<hr v-if="Object.keys(liste_tags).length>0"/>
 
