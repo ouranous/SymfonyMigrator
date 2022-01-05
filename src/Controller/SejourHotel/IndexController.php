@@ -87,7 +87,7 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/details-hotel/{id}-{source}/{slug}/{checkin}/{nuitees}/{rooms}", options={"expose"=true}, name="details_hotel",defaults={"checkin":"now","nuitees":1,"rooms":"2","source":"all"})
+     * @Route("/details-hotel/{source}/{id}-{slug}/{checkin}/{nuitees}/{rooms}", options={"expose"=true}, name="details_hotel",defaults={"checkin":"now","nuitees":1,"rooms":"2","source":"all"})
      */
     public function detailsHotel($id, $source, WSSejourHotel $sejourHotel): Response
     {
