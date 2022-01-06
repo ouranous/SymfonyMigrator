@@ -278,8 +278,10 @@ class IndexController extends AbstractController
              }
              return new Response($msg);
          }*/
-
-        return $this->render('FrontCommun/contact.html.twig', array(
+        $twig_conact = 'FrontCommun/contact.html.twig';
+        if (file_exists('../templates/contact.html.twig'))
+            $twig_conact = 'contact.html.twig';
+        return $this->render($twig_conact, array(
             'infoAgence' => $infoAgence,
             'form' => $form->createView(),
 
