@@ -14,9 +14,11 @@
         {#{{ encore_entry_link_tags('app') }}#}
         <link rel="apple-touch-icon" sizes="144x144"
               href="{{ domaine_back }}{{ '/file_manager/source/favicons/apple-touch-icon.png' }}">
-        <link rel="icon" type="image/png" href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}"
+        <link rel="icon" type="image/png"
+              href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}"
               sizes="32x32">
-        <link rel="icon" type="image/png" href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-16x16.webp' }}"
+        <link rel="icon" type="image/png"
+              href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-16x16.webp' }}"
               sizes="16x16">
         <link rel="manifest" href="{{ domaine_back }}{{ '/file_manager/source/favicons/manifest.json' }}">
         <link rel="mask-icon" href="{{ domaine_back }}{{ '/file_manager/source/favicons/safari-pinned-tab.svg' }}">
@@ -38,10 +40,11 @@
     <style>
         input[type*="date"]::-webkit-inner-spin-button,
         input[type*="date"]::-webkit-calendar-picker-indicator {
-            margin-left: 4px!important;
+            margin-left: 4px !important;
         }
-        input[type*="date"]{
-            padding: 6px!important;
+
+        input[type*="date"] {
+            padding: 6px !important;
         }
 
         .fa.fa-trash {
@@ -51,9 +54,14 @@
     </style>
     <script type="text/javascript">
         function googleTranslateElementInit() {
-            new google.translate.TranslateElement({pageLanguage: 'fr', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+            new google.translate.TranslateElement({
+                pageLanguage: 'fr',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
         }
-    </script><script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    </script>
+    <script type="text/javascript"
+            src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
     {{ referencement.googleanalytics|raw }}
     {% block injection_head %}{% endblock %}
@@ -191,8 +199,14 @@
 <!--end banner module-->
 
 <!--start section page body-->
-<section id="section_body"></section>
 <section id="section-body">
+    {% block header_media %}{% endblock %}
+
+    {% if app.request.get('_route') != 'accueil' %}
+        {% do breadcrumb_trail.add(block('title')) %}
+    {% endif %}
+    {{ apy_breadcrumb_trail_render() }}
+
     {% block body %}{% endblock %}
 </section>
 <!--end section page body-->
@@ -259,11 +273,11 @@
         }
 
         Vue.options.delimiters = ['${', '}'];
-        Number.prototype.formatMoney = function (decimals = 3, decimal_separator = ".", thousands_separator = ",",round=false) {
+        Number.prototype.formatMoney = function (decimals = 3, decimal_separator = ".", thousands_separator = ",", round = false) {
             {% set coursEchange = getCoursEchange() %}
             decimals ={{ coursEchange.scale }}
-            if(round)
-                decimals=0
+            if (round)
+                decimals = 0
 
             var n = this {{ coursEchange.operation }} {{ coursEchange.montant }},
                 decimals = isNaN(decimals = Math.abs(decimals)) ? 2 : decimals,

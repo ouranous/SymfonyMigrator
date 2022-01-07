@@ -110,6 +110,11 @@ class WSCMS
         return call_user_func($this->webService, 'CMS', 'Devise',[],true);
     }
 
+    public
+    function SendMailLibre($params)
+    {
+        return call_user_func($this->webService, 'CMS', 'SendMailLibre',$params);
+    }
 }
 
 

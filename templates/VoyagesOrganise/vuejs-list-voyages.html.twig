@@ -5,14 +5,18 @@
 
 					<div class="image-block">
 						<figure class="item-thumb">
+							<div class="stamp" v-if="voyage.complet == true"><img src="{{ domaine_back }}{{ '/file_manager/source/stamp.svg' }}"></div>
 							<div class="price hide-on-list price-hide-on-list">
 								<p class="price-start">A partir de</p>
 								<h3 class="price-start">${ parseFloat(voyage.details.prix).formatMoney(3, ',', ' ',true) } ${ voyage.details.devise }
 								</h3>
 
 							</div>
-							<a href="#">
-								<img :src="voyage.photo" alt="thumb" class="photo-voyage">
+							<a  v-if="voyage.complet == true" href="#">
+								<img :src="voyage.photo" :alt="voyage.details.libelle" class="photo-voyage">
+							</a>
+							<a  v-else :href="voyage.details.route">
+								<img :src="voyage.photo" :alt="voyage.details.libelle" class="photo-voyage">
 							</a>
 							{#<ul class="actions">
 							                                <li>
@@ -46,8 +50,8 @@
 
 
 							<h2 class="property-title">
-								<a :href="voyage.details.route">${ voyage.details.libelle }
-								</a>
+								<a  v-if="voyage.complet == true" href="#">${ voyage.details.libelle }</a>
+								<a  v-else :href="voyage.details.route">${ voyage.details.libelle }</a>
 
 							</h2>
 							<h4 class="property-location" v-if="voyage.details.pays != ''">
@@ -87,8 +91,8 @@
 							<p class="rant">par personne</p>
 						</div>
 
-						<a :href="voyage.details.route" class="btn btn-primary">Réserver<i class="fa fa-angle-right fa-right"></i>
-						</a>
+						<a  v-if="voyage.complet == true" disabled="true" class="btn btn-primary">Réserver<i class="fa fa-angle-right fa-right"></i></a>
+						<a  v-else :href="voyage.details.route" class="btn btn-primary">Réserver<i class="fa fa-angle-right fa-right"></i></a>
 					</div>
 
 
@@ -129,6 +133,8 @@
                 if (this.response.firstPeriode != null) {
                     var depart = this.response.firstPeriode.depart.split('-')
                     var retour = this.response.firstPeriode.retour.split('-')
+                    var complet = this.response.complet
+					console.log(complet)
                     depart_retour = `du ${depart[2]}/${depart[1]}/${depart[0]} au ${retour[2]}/${retour[1]}/${retour[0]}`
                 }
                 if(description.length>150)
@@ -137,7 +143,8 @@
                     details: this.response,
                     photo: photo,
                     depart_retour: depart_retour,
-                    description: description
+                    description: description,
+                    complet: complet
                 }
             },
         },

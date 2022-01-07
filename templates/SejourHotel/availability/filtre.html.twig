@@ -1,4 +1,4 @@
-<aside id="sidebar" class="sidebar-white">
+<aside id="sidebar" class="sidebar-white {% if configAffichage and configAffichage.filtreSHT==2 %}padding-top30{% endif %}">
 	<div class="widget widget-range">
 		<div id="vjs-refine-result" class="widget-body" v-show="visible">
 			<h2 id="availibility_hotel">Affinez vos résultats</h2>
@@ -33,11 +33,12 @@
 				<div class="ssc-line mb"></div>
 			</template>
 			<template v-else>
+
 				<h3 class="widget-title mb-0">Tarifs et disponibilités</h3>
 
 				<div class="checkbox">
 					<label><input type="checkbox" v-model="filtre_promo">
-						Tarifs en promotion
+						<span class="text-crope" title="Tarifs en promotion">Tarifs en promotion</span>
 					<span class="float-right">(${nbr_promo})</span>
                     </label>
 				</div>
@@ -45,7 +46,7 @@
 
 				<div class="checkbox">
 					<label><input type="checkbox" v-model="filtre_enfant_gratuit">
-						Enfant gratuit
+						<span class="text-crope" title="Enfant gratuit">Enfant gratuit</span>
 					<span class="float-right">(${nbr_enfant_gratuit})</span>
                     </label>
 				</div>
@@ -53,7 +54,7 @@
 
 				<div class="checkbox">
 					<label><input type="checkbox" v-model="filtre_disponible">
-						Disponible seulement
+						<span class="text-crope" title="Disponible seulement">Disponible seulement</span>
 					<span class="float-right">(${nbr_disponible})</span>
                     </label>
 				</div>
@@ -61,7 +62,7 @@
 
 				<div class="checkbox">
 					<label><input type="checkbox" v-model="filtre_rembourssable">
-                    Annulation gratuite
+						<span class="text-crope" title="Annulation gratuite"> Annulation gratuite</span>
 					<span class="float-right">(${nbr_rembourssable})</span>
                     </label>
 				</div>
@@ -72,7 +73,7 @@
 				<h3 class="widget-title mb-0" v-if="Object.keys(liste_zones).length>0">Zones</h3>
 
 				<div class="checkbox" v-for="(item , index) in liste_zones">
-					<label><input type="checkbox" v-model="filtre_zones" :value="index">${index}
+					<label><input type="checkbox" v-model="filtre_zones" :value="index"><span class="text-crope" :title="index">${index}</span>
 					<span class="float-right">(${item})</span>
                     </label>
 				</div>
@@ -82,7 +83,7 @@
 				<h3 class="widget-title mb-0" v-if="Object.keys(liste_arrangements).length>0">Arrangements</h3>
 
 				<div class="checkbox" v-for="(item , index) in liste_arrangements">
-					<label><input type="checkbox" v-model="filtre_arrangements" :value="index">${index}
+					<label><input type="checkbox" v-model="filtre_arrangements" :value="index"><span class="text-crope" :title="index">${index}</span>
 					<span class="float-right">(${item})</span>
                     </label>
 				</div>
@@ -122,7 +123,7 @@
 					<h3 class="widget-title mb-0">Type de chambres</h3>
 
 					<div class="checkbox" v-for="chambre in liste_chambres.slice(0,collect_chambre * 4)">
-						<label><input type="checkbox" v-model="filtre_chambres" :value="chambre[0]">${chambre[0]}
+						<label><input type="checkbox" v-model="filtre_chambres" :value="chambre[0]"><span class="text-crope" :title="chambre[0]">${chambre[0]}</span>
 							<span class="float-right">(${chambre[1]})</span>
 						</label>
 					</div>
@@ -130,13 +131,6 @@
 						<div><a href="javascript:void(0)" @click="collect_chambre -= 1" :hidden="collect_chambre < 2">Moins</a></div>
 						<div style="width: 100%;text-align: right"><a href="javascript:void(0)" @click="collect_chambre += 1" :hidden="collect_chambre * 4 >= liste_chambres.length">Suite <i style="font-size: 11px">(reste ${(liste_chambres.length-collect_chambre * 4)})</i></a></div>
 					</div>
-
-
-					{#<div class="checkbox" v-for="(item , index) in liste_chambres">
-                        <label><input type="checkbox" v-model="filtre_chambres" :value="index">${index}
-                        <span class="float-right">(${item})</span>
-                        </label>
-                    </div>#}
 				</template>
 
 				<hr v-if="Object.keys(liste_tags).length>0"/>
@@ -144,7 +138,7 @@
 				<h3 class="widget-title mb-0" v-if="Object.keys(liste_tags).length>0">Service</h3>
 
 				<div class="checkbox" v-for="(item , index) in liste_tags">
-					<label><input type="checkbox" v-model="filtre_tags" :value="index">${index}
+					<label><input type="checkbox" v-model="filtre_tags" :value="index"><span class="text-crope" :title="index">${index}</span>
 					<span class="float-right">(${item})</span>
                     </label>
 				</div>

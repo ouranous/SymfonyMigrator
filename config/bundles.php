@@ -16,5 +16,5 @@ return [
     Symfony\Bundle\MercureBundle\MercureBundle::class => ['all' => true],
     Symfony\Bundle\SwiftmailerBundle\SwiftmailerBundle::class => ['all' => true],
     SymfonyCasts\Bundle\VerifyEmail\SymfonyCastsVerifyEmailBundle::class => ['all' => true],
+    APY\BreadcrumbTrailBundle\APYBreadcrumbTrailBundle::class => ['all' => true],
 ];
-# after composer install => php bin/console assets:install --symlink public

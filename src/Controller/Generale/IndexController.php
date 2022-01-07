@@ -245,41 +245,46 @@ class IndexController extends AbstractController
     /**
      * @Route ("/contact", name="contact")
      */
-    public function contact(Request $request, GeneraleExtension $generaleExtension): Response
+    public function contact(Request $request, GeneraleExtension $generaleExtension,WSCMS $WSCMS): Response
     {
 
-        $agence = $generaleExtension->getAgence();
         $infoAgence = $generaleExtension->getAgence()['information'];
 
         $form = $this->createFormBuilder()
             ->add('email', EmailType::class, array('required' => TRUE))
             ->add('nom', TextType::class, array('required' => TRUE))
             ->add('gsm', TextType::class, array('required' => false))
-            ->add('telephone', TextType::class, array('required' => false))
             ->add('message', TextareaType::class, array('required' => TRUE));
         $form = $form->getForm();
-        /* if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
-             try {
-                 parse_str($request->request->get('form'), $form);
-                 $data = $form['form'];
+        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+            try {
+                parse_str($request->request->get('form'), $form);
+                $data = $form['form'];
 
+                $body=$this->renderView('FrontCommun/contact_mail_body.html.twig', array(
+                    'nom' => $data['nom'],
+                    'gsm' => $data['gsm'],
+                    'message' => $data['message'],
+                    'email' => $data['email'],
+                ));
+                $result = $WSCMS->SendMailLibre($data['email'],$data['message'],$body);
 
-                 $message = $this->message($data, $agence);
-                 $result = $this->get('mailer')->send($message);
-             } catch (\Exception $e) {
-                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
-                 return new Response($msg);
-             }
+            } catch (\Exception $e) {
+                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
+                return new Response($msg);
+            }
 
-             if ($result != 0) {
-                 $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
-             } else {
-                 $msg = '<span style="color:red">Echèc d\'envoi</span>';
-             }
-             return new Response($msg);
-         }*/
-
-        return $this->render('FrontCommun/contact.html.twig', array(
+            if ($result != 0) {
+                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+            } else {
+                $msg = '<span style="color:red">Echèc d\'envoi</span>';
+            }
+            return new Response($msg);
+        }
+        $twig_conact = 'FrontCommun/contact.html.twig';
+        if (file_exists('../templates/contact.html.twig'))
+            $twig_conact = 'contact.html.twig';
+        return $this->render($twig_conact, array(
             'infoAgence' => $infoAgence,
             'form' => $form->createView(),
 
