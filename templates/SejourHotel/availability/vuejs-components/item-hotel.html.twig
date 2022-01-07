@@ -1,56 +1,60 @@
 <template id="item-hotel">
-	{% if onlyHotelPrice is defined and onlyHotelPrice %}
-		<item-pension-room :id-hotel="hotel.id" :id-city="hotel.idville" :price="response.Price"></item-pension-room>
-	{% else %}
-		<div class="item-wrap">
-			<div class="property-item table-list">
-				<div class="hotel-header" id="hotel">
-					
-						<div class="image-block">
-							<figure class="item-thumb">
-								<span class="label-featured label label-success" :style="{ backgroundColor:etiquette.color }" v-for="etiquette in hotel.etiquettes">${etiquette.libelle}</span>
-								<div class="price hide-on-list price-hide-on-list">
-									<p class="price-start">à partir de</p>
-									<h3 class="price-start">${ hotel.minPrix } {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </h3>
-									<p class="rant old-price" v-if="hotel.minPrix != hotel.minBasePrix">
-										${ hotel.minBasePrix } {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}
-                                    </p>
-									<p class="rant price-start">${ hotel.minArrangement }</p>
-								</div>
-								<a :href="hotel.urlDetails" target="_blank">
-									<img :src="hotel.photo" class="photo-hotel" onerror="javascript:this.src='{{ asset('assets-commun/images/img_placeholder.jpg') }}" alt="thumb">
-								</a>
-								{#<ul class="actions">
-									<li>
-										<span title="" data-placement="top" data-toggle="tooltip" data-original-title="Map">
-											<i class="fa fa-map-o"></i>
-										</span>
-									</li>
-									<li class="share-btn">
-										<span title="" data-placement="top" data-toggle="tooltip" data-original-title="Détails hôtel">
-											<i class="fa fa-file-text-o"></i>
-										</span>
-									</li>
-									<li>
-										<span data-toggle="tooltip" data-placement="top" title="Photos (12)">
-											<i class="fa fa-camera"></i>
-										</span>
-									</li>
-								</ul>#}
+    {% if onlyHotelPrice is defined and onlyHotelPrice %}
+        <item-pension-room :id-hotel="hotel.id" :id-city="hotel.idville" :price="response.Price"></item-pension-room>
+    {% else %}
+        <div class="item-wrap">
+            <div class="property-item table-list">
+                <div class="hotel-header" id="hotel">
 
-							</figure>
-						</div>
-					
-					<div class="item-body">
+                    <div class="image-block">
+                        <figure class="item-thumb">
+                            <span class="label-featured label label-success"
+                                  :style="{ backgroundColor:etiquette.color }" v-for="etiquette in hotel.etiquettes">${etiquette.libelle}</span>
+                            <div class="price hide-on-list price-hide-on-list">
+                                <p class="price-start">à partir de</p>
+                                <h3 class="price-start">${ hotel.minPrix
+                                    } {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </h3>
+                                <p class="rant old-price" v-if="hotel.minPrix != hotel.minBasePrix">
+                                    ${ hotel.minBasePrix } {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}
+                                </p>
+                                <p class="rant price-start">${ hotel.minArrangement }</p>
+                            </div>
+                            <a :href="hotel.urlDetails" target="_blank">
+                                <img :src="hotel.photo" class="photo-hotel"
+                                     onerror="javascript:this.src='{{ asset('assets-commun/images/img_placeholder.jpg') }}"
+                                     alt="thumb">
+                            </a>
+                            {#<ul class="actions">
+                                <li>
+                                    <span title="" data-placement="top" data-toggle="tooltip" data-original-title="Map">
+                                        <i class="fa fa-map-o"></i>
+                                    </span>
+                                </li>
+                                <li class="share-btn">
+                                    <span title="" data-placement="top" data-toggle="tooltip" data-original-title="Détails hôtel">
+                                        <i class="fa fa-file-text-o"></i>
+                                    </span>
+                                </li>
+                                <li>
+                                    <span data-toggle="tooltip" data-placement="top" title="Photos (12)">
+                                        <i class="fa fa-camera"></i>
+                                    </span>
+                                </li>
+                            </ul>#}
 
-						<div class="col table-cell">
-							<div class="info-row">
+                        </figure>
+                    </div>
+
+                    <div class="item-body">
+
+                        <div class="col table-cell">
+                            <div class="info-row">
 
 
-								<h2 class="property-title">
-									<a :href="hotel.urlDetails" target="_blank">${ hotel.nom }</a>
+                                <h2 class="property-title">
+                                    <a :href="hotel.urlDetails" target="_blank">${ hotel.nom }</a>
 
-								</h2>
+                                </h2>
                                 <div class="rating">
 										<span class="bottom-ratings" v-if="hotel.etoile > 0">
 											<span v-for="star in hotel.etoile" class="fa fa-star-o"></span>
@@ -60,60 +64,70 @@
 										</span>
                                     <span v-else>${ hotel.etoile }</span>
                                 </div>
-								<h4 class="property-location">
-									<i class="fa fa-map-marker fa-1" aria-hidden="true" style=" margin-left: 1px;"></i>
-									${ hotel.ville }</h4>
+                                <h4 class="property-location">
+                                    <i class="fa fa-map-marker fa-1" aria-hidden="true" style=" margin-left: 1px;"></i>
+                                    ${ hotel.ville }</h4>
 
-								<div class="tagcloud">
-									<a href="#" v-for="tag in hotel.tags">${ tag.libelle }</a>
-								</div>
+                                <div class="tagcloud">
+                                    <a href="#" v-for="tag in hotel.tags">${ tag.libelle }</a>
+                                </div>
 
-								<ul class="actions">
-									<li v-for="amenagement in hotel.amenagements">
-										<img data-toggle="tooltip" data-placement="top" class="amenagement" :title="amenagement.libelle" :src="`{{ domaine_back }}/${ amenagement.icone }`">
-									</li>
-								</ul>
-								<div class="label-wrap">
-									<div class="label-status label" :style="{ backgroundColor:etiquette.color }" v-for="etiquette in hotel.etiquettesSaison">${etiquette.libelle}
-									</div>
-								</div>
-							</div>
+                                <ul class="actions">
+                                    <li v-for="amenagement in hotel.amenagements">
+                                        <img data-toggle="tooltip" data-placement="top" class="amenagement" v-if="amenagement.icone"
+                                             :title="amenagement.libelle"
+                                             :src="`{{ domaine_back }}/${ amenagement.icone }`">
+                                    </li>
+                                </ul>
+                                <div class="label-wrap">
+                                    <div class="label-status label" :style="{ backgroundColor:etiquette.color }"
+                                         v-for="etiquette in hotel.etiquettesSaison">${etiquette.libelle}
+                                    </div>
+                                </div>
+                            </div>
 
-						</div>
-						<div class="table-cell hidden-gird-cell">
-							<div class="info-row price">
-								<p class="price-start">à partir de</p>
-								<h3>${ hotel.minPrix.split(',')[0]},<span style=" font-size: 12px; ">${ hotel.minPrix.split(',')[1] }</span>
-									<sup style=" font-size: 60%; ">{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </sup>
-								</h3>
-								<p class="rant old-price" v-if="hotel.minBasePrix != hotel.minPrix">
-									${ hotel.minBasePrix } {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </p>
-								<p class="rant">${ hotel.minArrangement }</p>
-							</div>
+                        </div>
+                        <div class="table-cell hidden-gird-cell">
+                            <div class="info-row price">
+                                <template v-html="hotel.tripAdvisor"></template>
+                                <p class="price-start">à partir de</p>
+                                <h3>${ hotel.minPrix.split(',')[0]},<span style=" font-size: 12px; ">${ hotel.minPrix.split(',')[1] }</span>
+                                    <sup style=" font-size: 60%; ">{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </sup>
+                                </h3>
+                                <p class="rant old-price" v-if="hotel.minBasePrix != hotel.minPrix">
+                                    ${ hotel.minBasePrix
+                                    } {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </p>
+                                <p class="rant">${ hotel.minArrangement }</p>
+                            </div>
 
-							<a class="btn btn-primary" data-toggle="collapse" :href="`#tarifs-hotel-${hotel.id}`" role="button" aria-expanded="false" aria-controls="collapseExample">Tarifs & Chambres<i class="fa fa-angle-right fa-right"></i>
-							</a>
-						</div>
+                            <a class="btn btn-primary" data-toggle="collapse" :href="`#tarifs-hotel-${hotel.id}`"
+                               role="button" aria-expanded="false" aria-controls="collapseExample">Tarifs & Chambres<i
+                                        class="fa fa-angle-right fa-right"></i>
+                            </a>
+                        </div>
 
 
-						<div class="table-list full-width hide-on-list">
-							<div class="cell">
-								<div class="phone">
-									<a class="btn btn-primary" data-toggle="collapse" :href="`#tarifs-hotel-${hotel.id}`" role="button" aria-expanded="false" aria-controls="collapseExample">Tarifs & Chambres
-										<i class="fa fa-angle-right fa-right"></i>
-									</a>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-				{# collapse button chambre & tarifs #}
-				<div class="collapse" :id="`tarifs-hotel-${hotel.id}`">
-					<item-pension-room :id-hotel="hotel.id" :id-city="hotel.idville" :price="response.Price"></item-pension-room>
-				</div>
-			</div>
-		</div>
-	{% endif %}
+                        <div class="table-list full-width hide-on-list">
+                            <div class="cell">
+                                <div class="phone">
+                                    <a class="btn btn-primary" data-toggle="collapse"
+                                       :href="`#tarifs-hotel-${hotel.id}`" role="button" aria-expanded="false"
+                                       aria-controls="collapseExample">Tarifs & Chambres
+                                        <i class="fa fa-angle-right fa-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {# collapse button chambre & tarifs #}
+                <div class="collapse" :id="`tarifs-hotel-${hotel.id}`">
+                    <item-pension-room :id-hotel="hotel.id" :id-city="hotel.idville"
+                                       :price="response.Price"></item-pension-room>
+                </div>
+            </div>
+        </div>
+    {% endif %}
 </template>
 
 {% include "SejourHotel/availability/vuejs-components/item-pension-room/#{resultView}.html.twig" %}
@@ -143,6 +157,7 @@
 
                 return {
                     photo: photo,
+                    tripAdvisor: this.response.Hotel.TripAdvisor,
                     minPrix: parseFloat(this.response.min_arrangement.min_prices).formatMoney(3, ',', ' '),
                     tags: this.response.Hotel.tags,
                     amenagements: this.response.Hotel.Facilities,
