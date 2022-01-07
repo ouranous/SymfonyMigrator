@@ -24,6 +24,11 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request): Response
     {
+        /*dump($WSCMS->SendMailLibre([
+            'email'=>'hedhlimohamedali@gmail.com',
+            'subject'=>'test envoi mail front-commun',
+            'body'=>'test <b style="color: green">envoi mail</b> front-commun'
+        ])).die;*/
         if ($request->isMethod('POST')) {
             $file = $request->files->get('image');
             $path = sha1(uniqid(mt_rand(), TRUE)) . '.' . $file->guessExtension();
