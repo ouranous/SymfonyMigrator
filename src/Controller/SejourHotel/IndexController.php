@@ -2,8 +2,6 @@
 
 namespace App\Controller\SejourHotel;
 
-use App\Service\Generale;
-use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use APY\BreadcrumbTrailBundle\BreadcrumbTrail\Trail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -12,7 +10,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\Routing\Annotation\Route;
-use APY\BreadcrumbTrailBundle\Annotation\Breadcrumb;
 
 /**
  * @Route("/sejour-hotel")

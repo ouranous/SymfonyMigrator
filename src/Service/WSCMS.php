@@ -111,9 +111,9 @@ class WSCMS
     }
 
     public
-    function SendMailLibre()
+    function SendMailLibre($params)
     {
-        return call_user_func($this->webService, 'CMS', 'SendMailLibre',[],true);
+        return call_user_func($this->webService, 'CMS', 'SendMailLibre',$params);
     }
 }
 
