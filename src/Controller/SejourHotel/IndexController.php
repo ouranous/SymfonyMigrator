@@ -20,7 +20,10 @@ use APY\BreadcrumbTrailBundle\Annotation\Breadcrumb;
 class IndexController extends AbstractController
 {
     /**
-     * @Route("/availability/{destination}/{checkin}/{nuitees}/{rooms}/{hotelMonde}/{source}", options={"expose"=true}, name="sejour_hotel_availability", defaults={"checkin":"now","nuitees":1,"rooms":"2","destination":"all","source":"all","hotelMonde":0})
+     * @Route("/availability/{destination}/{checkin}/{nuitees}/{rooms}/{hotelMonde}/{source}",
+     *     options={"expose"=true},
+     *     name="sejour_hotel_availability",
+     *     defaults={"checkin":"now","nuitees":1,"rooms":"2","destination":"all","source":"all","hotelMonde":0})
      */
     public function searchHotel(): Response
     {
