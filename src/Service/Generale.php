@@ -28,15 +28,15 @@ class Generale
         $this->requestStack = $requestStack;
         $this->session = $session;
 
-        $endpoint=$_SERVER['DOMAINE_BACK'];
+        $endpoint = $_SERVER['DOMAINE_BACK'];
         $this->login = $_SERVER['LOGIN_XML'];
         $this->pwd = $_SERVER['PWD_XML'];
 
-        $this->urlSHT =  "$endpoint/api/hotel/";
-        $this->urlVO =  "$endpoint/api-vo/";
-        $this->urlCMS =  "$endpoint/api-cms/";
-        $this->urlAUTH =  "$endpoint/api-auth/";
-        $this->urlAFFILIE =  "$endpoint/espace-affilie/";
+        $this->urlSHT = "$endpoint/api/hotel/";
+        $this->urlVO = "$endpoint/api-vo/";
+        $this->urlCMS = "$endpoint/api-cms/";
+        $this->urlAUTH = "$endpoint/api-auth/";
+        $this->urlAFFILIE = "$endpoint/espace-affilie/";
     }
 
     public function WebService($produit, $service, $param = array(), $cache = false)
@@ -82,7 +82,7 @@ class Generale
         $curl_error = curl_error($ch);
         curl_close($ch);
 
-                dd( json_encode($param), $output, $info, $curl_error);
+        //dd(json_encode($param), $output, $info, $curl_error);
 
         try {
             if ($cache and self::isJson($output)) {
