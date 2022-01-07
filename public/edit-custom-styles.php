@@ -18,7 +18,7 @@ if (isset($_POST['remove-cache'])) {
 
 if (isset($_POST['commit-push'])) {
     $ch = curl_init();
-    $otherCMD = urlencode('git commit -am "commit modif le ' . date('d/m/Y H:i') . '" && git push origin master');
+    $otherCMD = urlencode('git add ' . $_GET['file'] . ' && git commit -m "commit modif le ' . date('d/m/Y H:i') . '" && git push origin master');
     curl_setopt($ch, CURLOPT_URL, "https://os-travel.com/update-git/shell.php?otherCMD=$otherCMD&domaine={$_SERVER['SERVER_NAME']}");
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
     curl_exec($ch);
