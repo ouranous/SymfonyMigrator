@@ -241,9 +241,102 @@
     <script src="{{ asset('assets-commun/js/vue.js') }}"></script> <!--Vue JS Dev-->
     {#<script src="{{ asset('assets-commun/js/vue@2.6.0') }}"></script> <!--Vue JS Prod-->#}
 
-    {% include 'FrontCommun/Generale/jquery-confirm.html.twig' %}
-
     <script>
+        function viewAlert(msg, tag, autoClose, fntAction, titre, _options) {
+            var color = 'dark';
+            var icon = '';
+            var title = '';
+            var animation = 'zoom';
+            var closeAnimation = 'scale';
+
+            if (tag == 'success') {
+                color = 'green';
+                icon = 'icon-checkmark4';
+                title = 'Succès';
+                animation = 'scale';
+                closeAnimation = 'scale';
+            }
+            else if (tag == 'danger') {
+                color = 'red';
+                icon = 'icon-blocked';
+                title = 'Alert!';
+                animation = 'rotateY';
+                closeAnimation = 'rotateY';
+            }
+            else if (tag == 'warning') {
+                color = 'orange';
+                icon = 'icon-warning';
+                title = 'Attention';
+                animation = 'rotateYR';
+                closeAnimation = 'rotateYR';
+            }
+            else if (tag == 'info') {
+                color = 'blue';
+                icon = 'icon-info3';
+                title = 'Info';
+                animation = 'rotateX';
+                closeAnimation = 'rotateX';
+            }
+            else if (tag == 'primary') {
+                color = 'purple';
+            }
+
+            if (titre !== undefined && titre != null)
+                title = titre;
+
+            var options = {
+                icon: icon,
+                closeIcon: true,
+                type: color,
+                title: title,
+                content: msg,
+                animationBounce: 2.5,
+                closeAnimation: closeAnimation,
+                animation: animation,
+                buttons: {
+                    btnOk: {
+                        text: 'OK',
+                        btnClass: 'btn-default',
+                        keys: ['enter', 'echap'],
+                    }
+                }
+            };
+            if (autoClose !== undefined && autoClose != null)
+                options.autoClose = 'btnOk|' + autoClose;
+
+            if (fntAction !== undefined && fntAction != null)
+                options.buttons.btnOk.action = fntAction;
+
+            if (_options !== undefined && _options != null)
+                $.each(_options, function (index, value) {
+                    options[value.key] = value.val;
+                });
+
+            $.alert(options);
+        }
+
+        function demandConfirm(title, content, txtConfirm, fntAction) {
+            $.confirm({
+                title: title,
+                content: content,
+                icon: 'icon-question3',
+                closeIcon: true,
+                type: 'blue',
+                buttons: {
+                    confirm: {
+                        text: txtConfirm,
+                        btnClass: 'btn-danger',
+                        keys: ['enter'],
+                        action: fntAction
+                    },
+                    cancel: {
+                        text: 'Non',
+                        btnClass: 'btn-default',
+                        keys: ['echap'],
+                    },
+                }
+            });
+        }
         //================== Forcer le submit du formulaire une seul fois ==============================================
         $(document).on('submit', 'form', function () {
             form = $(this);
