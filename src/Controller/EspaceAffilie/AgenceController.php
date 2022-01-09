@@ -2,6 +2,7 @@
 
 namespace App\Controller\EspaceAffilie;
 
+use App\Service\Generale;
 use App\Service\WSEspaceAffilie;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -12,6 +13,11 @@ use Symfony\Component\Routing\Annotation\Route;
  */
 class AgenceController extends AbstractController
 {
+    public function __construct(Generale $service)
+    {
+        $this->service = $service;
+    }
+
     /**
      * @Route("/profile")
      */
@@ -39,7 +45,7 @@ class AgenceController extends AbstractController
             if (!isset($agence['Error']))
                 $file->move($uploadRootDir, $path);
         }
-        return $this->render('EspaceAffilie/AgenceSHT/agence.html.twig', [
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/AgenceSHT/agence.html.twig'), [
             'etablissment' => $affilie->ProfileAgence()['ProfileAgence']
         ]);
     }
@@ -55,7 +61,7 @@ class AgenceController extends AbstractController
             $user = $affilie->Utilisateurs($params)['clients'][0];
         }
 
-        return $this->render('EspaceAffilie/Utilisateurs/utilisateurs.html.twig', [
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Utilisateurs/utilisateurs.html.twig'), [
             'utlisateurs' => isset($affilie->Utilisateurs([])['clients']) ? $affilie->Utilisateurs([])['clients'] : [],
             'user' => $user ? $user : null
         ]);

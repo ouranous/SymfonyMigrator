@@ -2,7 +2,7 @@
 {% set configAffichage = getConfigAffichage() %}
 {% if configAffichage %}
     {% set resultView = configAffichage.chambresTarifsHotel %}
-{#    {% set resultView = {1:'pension-room',2:'combin-room-pension',3:'pension-combin-room'}[configAffichage.configChambreSHT] %}#}
+    {#    {% set resultView = {1:'pension-room',2:'combin-room-pension',3:'pension-combin-room'}[configAffichage.configChambreSHT] %}#}
 {% endif %}
 
 {% extends 'FrontCommun/base.html.twig' %}
@@ -23,7 +23,11 @@
     <link rel="stylesheet" href="{{ asset('assets-commun/css/vuejs-component/vue-multiselect.min.css') }}">
 
     <style>
-        .tripAdvisor{
+        span.lbl-etiquette img{
+            height: 20px;
+            width: 20px;
+        }
+        .tripAdvisor {
             max-width: 150px;
         }
 
@@ -45,8 +49,8 @@
         <meta name="description" content="{{ referencement.descriptionsSHT|raw }}">{% endif %}
 {% endblock %}
 {% block banner %}
-{% if configAffichage and configAffichage.filtreSHT==1 or configAffichage.filtreSHT == null %}
-    {% include 'FrontCommun/advanced-search.html.twig' with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT') } %}
+    {% if not configAffichage or configAffichage.filtreSHT==1 or configAffichage.filtreSHT == null %}
+            {% include checkCustomTemplate('advanced-search.html.twig') with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT') } %}
     {% endif %}
 {% endblock %}
 
@@ -86,11 +90,11 @@
 
 
             <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3">
-{#                    {% include '/SejourHotel/availability/filtre-form.html.twig' %}#}
+                {#                    {% include checkCustomTemplate('SejourHotel/availability/filtre-form.html.twig') %}#}
                 {% if configAffichage and configAffichage.filtreSHT==2 %}
-                    {% include 'FrontCommun/advanced-search-v2.html.twig' with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT') } %}
+                    {% include checkCustomTemplate('advanced-search-v2.html.twig') with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT') } %}
                 {% endif %}
-                {% include '/SejourHotel/availability/filtre.html.twig' %}
+                {% include checkCustomTemplate('SejourHotel/availability/filtre.html.twig') %}
 
             </div>
 
@@ -117,7 +121,7 @@
                         </div>
                     </div>
 
-                    {% include '/SejourHotel/availability/list-hotels.html.twig' %}
+                    {% include checkCustomTemplate('SejourHotel/availability/list-hotels.html.twig') %}
                 </div>
             </div>
         </div>
@@ -135,10 +139,10 @@
     <script src="{{ asset('assets-commun/js/vuejs-component/vue-slider.min.js') }}"></script>
     <script src="{{ asset('assets-commun/js/vuejs-component/vue-multiselect.min.js') }}"></script>
 
-    {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT'), onlySearchCity:(app.request.get('hotelMonde') ? '1' : '0') } %}
-    {% include '/SejourHotel/availability/vuejs-list-hotels.html.twig' %}
-    {% include '/SejourHotel/availability/vuejs-filtre.html.twig' %}
-    {% include '/SejourHotel/availability/filtre-form.html.twig' %}
+    {% include checkCustomTemplate('vuejs-advanced-search.html.twig') with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT'), onlySearchCity:(app.request.get('hotelMonde') ? '1' : '0') } %}
+    {% include checkCustomTemplate('SejourHotel/availability/vuejs-list-hotels.html.twig') %}
+    {% include checkCustomTemplate('SejourHotel/availability/vuejs-filtre.html.twig') %}
+    {% include checkCustomTemplate('SejourHotel/availability/filtre-form.html.twig') %}
 
     <script>
 
@@ -191,11 +195,5 @@
         {% else %}
         vjsAdvancedSearchSHT.callAvailabilitySHT()
         {% endif %}
-
-
     </script>
-
-
-
-
 {% endblock %}

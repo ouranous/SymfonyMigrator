@@ -113,6 +113,13 @@ class Generale
         return json_last_error() === JSON_ERROR_NONE;
     }
 
+    public function checkCustomTemplate($template)
+    {
+        if (file_exists("../templates/$template"))
+            return $template;
+        return "FrontCommun/$template";
+    }
+
     public function saveTiming($operation, $step = "begin")
     {
         $session = $this->container->get('session');

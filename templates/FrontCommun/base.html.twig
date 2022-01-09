@@ -1,3 +1,6 @@
+{% if app.request.get('_route') != 'accueil' %}
+    {% do breadcrumb_trail.add(block('title')) %}
+{% endif %}
 {% set referencement = getReferencement() %}
 {% set agence = getAgence() %}
 <!DOCTYPE html>
@@ -187,11 +190,7 @@
 </div>
 
 <!--start header section header v1-->
-{% if file_exists('../templates/header.html.twig') %}
-    {% include 'header.html.twig' %}
-{% else %}
-    {% include 'FrontCommun/header.html.twig' %}
-{% endif %}
+    {% include checkCustomTemplate('header.html.twig') %}
 <!--end header section header v1-->
 
 <!--start banner module-->
@@ -201,10 +200,6 @@
 <!--start section page body-->
 <section id="section-body">
     {% block header_media %}{% endblock %}
-
-    {% if app.request.get('_route') != 'accueil' %}
-        {% do breadcrumb_trail.add(block('title')) %}
-    {% endif %}
     {{ apy_breadcrumb_trail_render() }}
 
     {% block body %}{% endblock %}
@@ -212,11 +207,7 @@
 <!--end section page body-->
 
 <!--start footer section-->
-{% if file_exists('../templates/footer.html.twig') %}
-    {% include 'footer.html.twig' %}
-{% else %}
-    {% include 'FrontCommun/footer.html.twig' %}
-{% endif %}
+    {% include checkCustomTemplate('footer.html.twig') %}
 <!--end footer section-->
 
 <!--Start Scripts-->

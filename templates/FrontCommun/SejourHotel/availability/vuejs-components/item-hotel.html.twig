@@ -8,9 +8,15 @@
 
                     <div class="image-block">
                         <figure class="item-thumb">
-                            <span class="label-featured label label-success"
-                                  :style="{ backgroundColor:etiquette.color }" v-for="etiquette in hotel.etiquettes">${etiquette.libelle}</span>
+                            <span class="label-featured label label-success lbl-etiquette"
+                                  :style="{ backgroundColor:etiquette.color2 , top:etiquette.top+'px' }"
+                                  v-for="etiquette in hotel.etiquettes">
+                                    <img :src="etiquette.icon" v-if="typeof etiquette.icon !== 'undefined' && etiquette.icon != null"
+                                         :style="{ backgroundColor:etiquette.color }">
+                                ${etiquette.libelle}
+                            </span>
                             <div class="price hide-on-list price-hide-on-list">
+                                <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media" style="max-height: 48px">
                                 <template v-html="hotel.tripAdvisor"></template>
                                 <p class="price-start">à partir de</p>
                                 <h3 class="price-start">${ hotel.minPrix
@@ -75,14 +81,15 @@
 
                                 <ul class="actions">
                                     <li v-for="amenagement in hotel.amenagements">
-                                        <img data-toggle="tooltip" data-placement="top" class="amenagement" v-if="amenagement.icone"
+                                        <img data-toggle="tooltip" data-placement="top" class="amenagement"
+                                             v-if="amenagement.icone"
                                              :title="amenagement.libelle"
                                              :src="`{{ domaine_back }}/${ amenagement.icone }`">
                                     </li>
                                 </ul>
                                 <div class="label-wrap">
                                     <div class="label-status label" :style="{ backgroundColor:etiquette.color }"
-                                         v-for="etiquette in hotel.etiquettesSaison">${etiquette.libelle}
+                                         v-for="etiquette in hotel.etiquettesSaison">${etiquette.libelle} <i v-if="typeof etiquette.hasCountDown !== 'undefined' && etiquette.hasCountDown" ref="countdown" :data-time="etiquette.countdownDate.date"></i>
                                     </div>
                                 </div>
                             </div>
@@ -131,7 +138,7 @@
     {% endif %}
 </template>
 
-{% include "SejourHotel/availability/vuejs-components/item-pension-room/#{resultView}.html.twig" %}
+{% include checkCustomTemplate("SejourHotel/availability/vuejs-components/item-pension-room/#{resultView}.html.twig") %}
 <script>
     let itemHotel = {
         template: "#item-hotel",
@@ -174,11 +181,36 @@
                     }),
                     minBasePrix: parseFloat(this.response.min_arrangement.price).formatMoney(3, ',', ' '),
                     minArrangement: this.response.min_arrangement.libelle,
-                    etiquettes: this.response.etiquettes,
-                    etiquettesSaison: this.response.etiquettesSaison,
+                    etiquettesEmplacement:this.response.etiquettesEmplacement,
+                    etiquettes: Object.values(this.response.etiquettes).sort((a, b) => {
+                        return a.ordre > b.ordre ? 1 : -1
+                    }).map((etq, idx) => {
+                        etq.top = idx * 30 + 5
+                        return etq;
+                    }),
+                    etiquettesSaison: Object.values(this.response.etiquettesSaison).sort((a, b) => {
+                        return a.ordre > b.ordre ? 1 : -1
+                    }),
                     retrocession: this.response.retrocession,
                 }
             }
+        },
+        mounted() {
+            var el = $(this.$refs.countdown)
+            var countDownDate = new Date(el.data('time')).getTime();
+            var x = setInterval(function () {
+                var now = new Date().getTime();
+                var distance = countDownDate - now;
+                var days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                el.html(days + "j " + hours + "h " + minutes + "m " + seconds + "s ");
+                if (distance < 0) {
+                    clearInterval(x);
+                    el.html("EXPIRED");
+                }
+            }, 1000);
         },
         methods: {
             {#tarifDispo: function (result) {#}

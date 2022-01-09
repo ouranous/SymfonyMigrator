@@ -2,6 +2,7 @@
 
 namespace App\Controller\EspaceAffilie;
 
+use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -15,6 +16,11 @@ use Symfony\Component\Routing\Annotation\Route;
  */
 class IndexController extends AbstractController
 {
+    public function __construct(Generale $service)
+    {
+        $this->service = $service;
+    }
+
     /**
      * @Route("/reservations", name="espace_affilie_reservations")
      */
@@ -23,7 +29,7 @@ class IndexController extends AbstractController
         if (isset($_GET['request']))
             return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true)));
 
-        return $this->render('EspaceAffilie/ReservationSHT/reservations.html.twig', [
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationSHT/reservations.html.twig'), [
             'hotels' => $WSCMS->Hotel()['Hotels'],
         ]);
     }

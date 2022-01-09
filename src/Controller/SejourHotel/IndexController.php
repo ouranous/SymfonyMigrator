@@ -2,6 +2,7 @@
 
 namespace App\Controller\SejourHotel;
 
+use App\Service\Generale;
 use App\Service\WSSejourHotel;
 use APY\BreadcrumbTrailBundle\BreadcrumbTrail\Trail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -16,6 +17,11 @@ use Symfony\Component\Routing\Annotation\Route;
  */
 class IndexController extends AbstractController
 {
+    public function __construct(Generale $service)
+    {
+        $this->service = $service;
+    }
+
     /**
      * @Route("/availability/{destination}/{checkin}/{nuitees}/{rooms}/{hotelMonde}/{source}",
      *     options={"expose"=true},
@@ -24,7 +30,7 @@ class IndexController extends AbstractController
      */
     public function searchHotel(): Response
     {
-        return $this->render('SejourHotel/availability/availability.html.twig');
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/availability/availability.html.twig'));
     }
 
     /**
@@ -83,7 +89,7 @@ class IndexController extends AbstractController
         }
 
         $BookingCreation['Request'] = $Request;
-        return $this->render('SejourHotel/tarif-dispo.html.twig', $BookingCreation);
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/tarif-dispo.html.twig'), $BookingCreation);
     }
 
     /**
@@ -99,7 +105,7 @@ class IndexController extends AbstractController
         if (isset($BookingDetails['details_route_params']))
             $trail->add($BookingDetails['name_hotel'], 'details_hotel', $BookingDetails['details_route_params']);
 
-        return $this->render('SejourHotel/confirmation.html.twig', $BookingDetails);
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/confirmation.html.twig'), $BookingDetails);
     }
 
     /**
@@ -108,7 +114,7 @@ class IndexController extends AbstractController
      */
     public function echec(): Response
     {
-        return $this->render('SejourHotel/echec.html.twig');
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/echec.html.twig'));
     }
 
     /**
@@ -121,7 +127,7 @@ class IndexController extends AbstractController
     {
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         $HotelDetail = $sejourHotel->HotelDetail(["Hotel" => $id, "Source" => $source]);
-        return $this->render('SejourHotel/details-hotel.html.twig', [
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/details-hotel.html.twig'), [
             'HotelDetail' => $HotelDetail['HotelDetail']
         ]);
     }

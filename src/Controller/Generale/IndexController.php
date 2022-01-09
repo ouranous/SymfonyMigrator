@@ -19,6 +19,11 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class IndexController extends AbstractController
 {
+    public function __construct(Generale $service)
+    {
+        $this->service = $service;
+    }
+
     /**
      * @Route("/", name="accueil")
      */
@@ -30,18 +35,18 @@ class IndexController extends AbstractController
 
             $a = $affilie->ProfileAgence()['ProfileAgence'];
             $uploadRootDir = $a['uploadRootDir'];
-           $amicale=[
-               'amicale'=>[
-                   'libelle'=>'',
-                   'tel'=>'',
-                   'fax'=>'',
-                   'email'=>'',
-                   'matriculeFiscale'=>'',
-                   'registreCommercie'=>'',
-                   'adresse'=>'',
-                   'path'=>$path
-               ]
-           ];
+            $amicale = [
+                'amicale' => [
+                    'libelle' => '',
+                    'tel' => '',
+                    'fax' => '',
+                    'email' => '',
+                    'matriculeFiscale' => '',
+                    'registreCommercie' => '',
+                    'adresse' => '',
+                    'path' => $path
+                ]
+            ];
 
             $a = $affilie->ProfileAgence($amicale);
             if (!isset($a['Error']))
@@ -50,52 +55,47 @@ class IndexController extends AbstractController
 
         $voyage = array();
         $circuit = array();
-        $twig_accueil = 'FrontCommun/accueil.html.twig';
-        if (file_exists('../templates/accueil.html.twig'))
-            $twig_accueil = 'accueil.html.twig';
-        else {
-            $groupeCategories = $WSCMS->Element()['Elements'];
-            $motGroupe = "voyage";
-            $motCategorie = 'voyage';
 
-            $groupeCategoriesV = current(array_filter($groupeCategories, function ($item) use ($motGroupe) {
+        $groupeCategories = $WSCMS->Element()['Elements'];
+        $motGroupe = "voyage";
+        $motCategorie = 'voyage';
+
+        $groupeCategoriesV = current(array_filter($groupeCategories, function ($item) use ($motGroupe) {
+            $voyage = array();
+            if (isset($item))
+                return in_array($motGroupe, $item);
+            else return in_array($voyage);
+        }));
+
+        if ($groupeCategoriesV == true)
+            $voyage = current(array_filter($groupeCategoriesV['categories'], function ($item) use ($motCategorie) {
                 $voyage = array();
                 if (isset($item))
-                    return in_array($motGroupe, $item);
+                    return in_array($motCategorie, $item);
                 else return in_array($voyage);
             }));
 
-            if ($groupeCategoriesV == true)
-                $voyage = current(array_filter($groupeCategoriesV['categories'], function ($item) use ($motCategorie) {
-                    $voyage = array();
-                    if (isset($item))
-                        return in_array($motCategorie, $item);
-                    else return in_array($voyage);
-                }));
 
+        /**************************************************/
+        $motGroupe2 = "circuits";
+        $motCategorie2 = 'circuits';
 
-            /**************************************************/
-            $motGroupe2 = "circuits";
-            $motCategorie2 = 'circuits';
+        $groupeCategoriesC = current(array_filter($groupeCategories, function ($item) use ($motGroupe2) {
+            $circuit = array();
+            if (isset($item))
+                return in_array($motGroupe2, $item);
+            else return in_array($circuit);
+        }));
 
-            $groupeCategoriesC = current(array_filter($groupeCategories, function ($item) use ($motGroupe2) {
+        if ($groupeCategoriesC == true)
+            $circuit = current(array_filter($groupeCategoriesC['categories'], function ($item) use ($motCategorie2) {
                 $circuit = array();
                 if (isset($item))
-                    return in_array($motGroupe2, $item);
+                    return in_array($motCategorie2, $item);
                 else return in_array($circuit);
             }));
 
-            if ($groupeCategoriesC == true)
-                $circuit = current(array_filter($groupeCategoriesC['categories'], function ($item) use ($motCategorie2) {
-                    $circuit = array();
-                    if (isset($item))
-                        return in_array($motCategorie2, $item);
-                    else return in_array($circuit);
-                }));
-        }
-
-
-        return $this->render($twig_accueil, [
+        return $this->render($this->service->checkCustomTemplate('accueil.html.twig'), [
             'elements' => $WSCMS->Element()['Elements'],
             'sliders' => $WSCMS->Slider()['Sliders'],
             'hotels' => $hotel->PackTopVente()['PackTopVente'],
@@ -130,7 +130,7 @@ class IndexController extends AbstractController
      */
     public function coomingSoon()
     {
-        return $this->render('FrontCommun/comming-soon.html.twig');
+        return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
     }
 
     private $key_crypt = '$octa|soft@os#travel';
@@ -193,7 +193,7 @@ class IndexController extends AbstractController
             $articles = array_filter($articles, function ($item) use ($motcle) {
                 return in_array($motcle, array_column($item['motcles'], 'id'));
             });
-        return $this->render('blogs/liste-blogs.html.twig', [
+        return $this->render($this->service->checkCustomTemplate('blogs/liste-blogs.html.twig'), [
             'articles' => $articles,
             'categories' => $categories,
             'motcles' => $motcles,
@@ -206,7 +206,7 @@ class IndexController extends AbstractController
      */
     public function detailsblog($id, WSCMS $WSCMS): Response
     {
-        return $this->render('blogs/detail-blogs.html.twig', [
+        return $this->render($this->service->checkCustomTemplate('blogs/detail-blogs.html.twig'), [
             'article' => $WSCMS->Article()['Articles'][$id],
             'articles' => $WSCMS->Article()['Articles']
         ]);
@@ -239,13 +239,13 @@ class IndexController extends AbstractController
         }
 
 
-        return $this->render('articles/article.html.twig', ['articleDesktop' => $element['desktop'], 'articleMobile' => $element['mobile']]);
+        return $this->render($this->service->checkCustomTemplate('articles/article.html.twig'), ['articleDesktop' => $element['desktop'], 'articleMobile' => $element['mobile']]);
     }
 
     /**
      * @Route ("/contact", name="contact")
      */
-    public function contact(Request $request, GeneraleExtension $generaleExtension,WSCMS $WSCMS): Response
+    public function contact(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
     {
 
         $infoAgence = $generaleExtension->getAgence()['information'];
@@ -261,13 +261,13 @@ class IndexController extends AbstractController
                 parse_str($request->request->get('form'), $form);
                 $data = $form['form'];
 
-                $body=$this->renderView('FrontCommun/contact_mail_body.html.twig', array(
+                $body = $this->renderView($this->service->checkCustomTemplate('contact_mail_body.html.twig'), array(
                     'nom' => $data['nom'],
                     'gsm' => $data['gsm'],
                     'message' => $data['message'],
                     'email' => $data['email'],
                 ));
-                $result = $WSCMS->SendMailLibre($data['email'],$data['message'],$body);
+                $result = $WSCMS->SendMailLibre($data['email'], $data['message'], $body);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
@@ -281,10 +281,8 @@ class IndexController extends AbstractController
             }
             return new Response($msg);
         }
-        $twig_conact = 'FrontCommun/contact.html.twig';
-        if (file_exists('../templates/contact.html.twig'))
-            $twig_conact = 'contact.html.twig';
-        return $this->render($twig_conact, array(
+
+        return $this->render($this->service->checkCustomTemplate('contact.html.twig'), array(
             'infoAgence' => $infoAgence,
             'form' => $form->createView(),
 
@@ -327,7 +325,7 @@ class IndexController extends AbstractController
         }
 
 
-        return $this->render('SejourHotel/landing-page.html.twig',
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/landing-page.html.twig'),
             [
                 'details' => $details,
                 /*'bannier' => $flashPromo['bannier']*/
