@@ -14,6 +14,10 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class IndexController extends AbstractController
 {
+    public function __construct(Generale $service)
+    {
+        $this->service = $service;
+    }
 
     private $typeVoyages = array(
         1 => 'Voyages Organisés',
@@ -27,7 +31,7 @@ class IndexController extends AbstractController
 
     public function listvoyages($type): Response
     {
-        return $this->render('VoyagesOrganise/listvoyages.html.twig', [
+        return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/listvoyages.html.twig'), [
             'title' => $this->typeVoyages[$type],
             'type' => $type,
         ]);
@@ -94,7 +98,7 @@ class IndexController extends AbstractController
 
         if(isset($detailsVoyages['Resultat'])){
             $detailsVoyages=$detailsVoyages['Resultat'];
-            return $this->render('VoyagesOrganise/details/details.html.twig',
+            return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/details/details.html.twig'),
                 [
                     'details' => $detailsVoyages,
                     'configAffichage'=>$configAffichage
@@ -105,11 +109,7 @@ class IndexController extends AbstractController
         else{
             return $this->render('bundles/TwigBundle/Exception/error500.html.twig');
         }
-
-
-
     }
-
 
     /**
      * @Route("/reservation/{slug}/{pack}/{periode}",  name="reservation")
@@ -128,19 +128,14 @@ class IndexController extends AbstractController
                     $_pack =$pck;
                     $_periode=$periode;
                 }
-
             }
         }
-       // dump($_periode).die;
 
-        return $this->render('VoyagesOrganise/reservation.html.twig',
+        return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/reservation.html.twig'),
             [
                 'details'=>$detailsVoyages['Resultat'],
                 'packs'=>$_pack,
                 'periode'=>$_periode,
-
-
-
             ]);
     }
 
@@ -153,10 +148,7 @@ class IndexController extends AbstractController
 
         $res= $voyagesOrganise -> saveReservation($_POST);
 
-
-
-
-        return $this->render('VoyagesOrganise/succes.html.twig',
+        return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/succes.html.twig'),
             [
                 'succes'=>$res,
                 'detailreservation'=>$_POST,

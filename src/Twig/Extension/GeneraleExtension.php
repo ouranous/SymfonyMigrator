@@ -9,6 +9,7 @@
 namespace App\Twig\Extension;
 
 use App\Controller\Generale\IndexController;
+use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,9 +26,10 @@ class GeneraleExtension extends AbstractExtension
      * @param $sejourHotel
      * @param $cms
      */
-    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, SessionInterface $session)
+    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, SessionInterface $session,Generale $service)
     {
         $this->em = $em;
+        $this->service = $service;
         $this->sejourHotel = $sejourHotel;
         $this->cms = $cms;
         $this->session = $session;
@@ -58,6 +60,7 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('getCoursEchange', [$this, 'getCoursEchange']),
             new TwigFunction('getConfigAffichage', [$this, 'getConfigAffichage']),
             new TwigFunction('getLanguesTraduction', [$this, 'getLanguesTraduction']),
+            new TwigFunction('checkCustomTemplate', [$this, 'checkCustomTemplate']),
             new TwigFunction('checkActionInIndexController', [$this, 'checkActionInIndexController'])
         ];
     }
@@ -181,6 +184,11 @@ class GeneraleExtension extends AbstractExtension
             'destinations' => $villes_hotels,
             'selected_destination' => $selected_destination
         ];
+    }
+
+    public function checkCustomTemplate($template)
+    {
+        return $this->service->checkCustomTemplate($template);
     }
 
     public function getAgence()

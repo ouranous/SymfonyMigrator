@@ -17,10 +17,13 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Annotation\Route;
 
-require __DIR__ . '/../../../public/NetSSH/Net/SSH2.php';
-
 class IndexController extends AbstractController
 {
+    public function __construct(Generale $service)
+    {
+        $this->service = $service;
+    }
+
     /**
      * @Route("/", name="accueil")
      */
@@ -32,18 +35,18 @@ class IndexController extends AbstractController
 
             $a = $affilie->ProfileAgence()['ProfileAgence'];
             $uploadRootDir = $a['uploadRootDir'];
-           $amicale=[
-               'amicale'=>[
-                   'libelle'=>'',
-                   'tel'=>'',
-                   'fax'=>'',
-                   'email'=>'',
-                   'matriculeFiscale'=>'',
-                   'registreCommercie'=>'',
-                   'adresse'=>'',
-                   'path'=>$path
-               ]
-           ];
+            $amicale = [
+                'amicale' => [
+                    'libelle' => '',
+                    'tel' => '',
+                    'fax' => '',
+                    'email' => '',
+                    'matriculeFiscale' => '',
+                    'registreCommercie' => '',
+                    'adresse' => '',
+                    'path' => $path
+                ]
+            ];
 
             $a = $affilie->ProfileAgence($amicale);
             if (!isset($a['Error']))
@@ -52,52 +55,47 @@ class IndexController extends AbstractController
 
         $voyage = array();
         $circuit = array();
-        $twig_accueil = 'FrontCommun/accueil.html.twig';
-        if (file_exists('../templates/accueil.html.twig'))
-            $twig_accueil = 'accueil.html.twig';
-        else {
-            $groupeCategories = $WSCMS->Element()['Elements'];
-            $motGroupe = "voyage";
-            $motCategorie = 'voyage';
 
-            $groupeCategoriesV = current(array_filter($groupeCategories, function ($item) use ($motGroupe) {
+        $groupeCategories = $WSCMS->Element()['Elements'];
+        $motGroupe = "voyage";
+        $motCategorie = 'voyage';
+
+        $groupeCategoriesV = current(array_filter($groupeCategories, function ($item) use ($motGroupe) {
+            $voyage = array();
+            if (isset($item))
+                return in_array($motGroupe, $item);
+            else return in_array($voyage);
+        }));
+
+        if ($groupeCategoriesV == true)
+            $voyage = current(array_filter($groupeCategoriesV['categories'], function ($item) use ($motCategorie) {
                 $voyage = array();
                 if (isset($item))
-                    return in_array($motGroupe, $item);
+                    return in_array($motCategorie, $item);
                 else return in_array($voyage);
             }));
 
-            if ($groupeCategoriesV == true)
-                $voyage = current(array_filter($groupeCategoriesV['categories'], function ($item) use ($motCategorie) {
-                    $voyage = array();
-                    if (isset($item))
-                        return in_array($motCategorie, $item);
-                    else return in_array($voyage);
-                }));
 
+        /**************************************************/
+        $motGroupe2 = "circuits";
+        $motCategorie2 = 'circuits';
 
-            /**************************************************/
-            $motGroupe2 = "circuits";
-            $motCategorie2 = 'circuits';
+        $groupeCategoriesC = current(array_filter($groupeCategories, function ($item) use ($motGroupe2) {
+            $circuit = array();
+            if (isset($item))
+                return in_array($motGroupe2, $item);
+            else return in_array($circuit);
+        }));
 
-            $groupeCategoriesC = current(array_filter($groupeCategories, function ($item) use ($motGroupe2) {
+        if ($groupeCategoriesC == true)
+            $circuit = current(array_filter($groupeCategoriesC['categories'], function ($item) use ($motCategorie2) {
                 $circuit = array();
                 if (isset($item))
-                    return in_array($motGroupe2, $item);
+                    return in_array($motCategorie2, $item);
                 else return in_array($circuit);
             }));
 
-            if ($groupeCategoriesC == true)
-                $circuit = current(array_filter($groupeCategoriesC['categories'], function ($item) use ($motCategorie2) {
-                    $circuit = array();
-                    if (isset($item))
-                        return in_array($motCategorie2, $item);
-                    else return in_array($circuit);
-                }));
-        }
-
-
-        return $this->render($twig_accueil, [
+        return $this->render($this->service->checkCustomTemplate('accueil.html.twig'), [
             'elements' => $WSCMS->Element()['Elements'],
             'sliders' => $WSCMS->Slider()['Sliders'],
             'hotels' => $hotel->PackTopVente()['PackTopVente'],
@@ -132,87 +130,21 @@ class IndexController extends AbstractController
      */
     public function coomingSoon()
     {
-        return $this->render('FrontCommun/comming-soon.html.twig');
+        return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
     }
 
     private $key_crypt = '$octa|soft@os#travel';
 
     /**
-     * @Route("/shell",name="shell_exec")
-     */
-    public function shellExecAction(Generale $service, Request $request)
-    {
-        $cmd = $request->get('cmd');
-        $otherCMD = $request->get('otherCMD');
-        $server_addr = $_SERVER['SERVER_ADDR'];
-        $server_name = $_SERVER['SERVER_NAME'];
-        $realpath = realpath('.');
-        if ($request->get('server_name')) {
-            $server_name = $request->get('server_name');
-            $server_addr = gethostbyname($server_name);
-        }
-
-        $cmds = [];
-        if ($request->get('password') == 'adminoctasoft' or $this->get('session')->get('password') == 'adminoctasoft') {
-            $this->get('session')->set('password', 'adminoctasoft');
-            $cmds = [
-                '(x)git-reset' => 'git reset --hard',
-                '(x)pull-origin' => 'git pull origin master',
-                'pull-front-commun' => 'git pull front-commun master',
-                'update-db' => "php bin/console doctrine:schema:update --force --dump-sql",
-                '(x)rm-cache' => 'rm -rf var/cache',
-                'clear-cache' => "php bin/console cache:clear --env=prod",
-                '(x)opcache' => "php opcache.php",
-                '(x)check-temp' => "check temporaire folder"
-            ];
-        }
-
-        if ($cmd or $otherCMD) {
-            try {
-                $access_servers = json_decode(file_get_contents('https://os-travel.com/access_servers.json'), true);
-                $access_server = $service->decryption($access_servers[$server_addr], $this->key_crypt);
-
-                $username = explode(' ', $access_server)[0];
-                $password = explode(' ', $access_server)[1];
-
-                $ssh = new \Net_SSH2($server_name);
-                if (!$ssh->login($username, $password))
-                    exit('Login Failed');
-
-                $search = ['front-commun', 'php '];
-                $replace = ['https://MaachaArbi@bitbucket.org/MaachaArbi/front-commun.git', '/opt/plesk/php/7.2/bin/php -d memory_limit=-1 '];
-
-                if ($otherCMD)
-                    $cmd = str_replace($search, $replace, $otherCMD);
-                else
-                    $cmd = str_replace($search, $replace, $cmds[$cmd]);
-
-                if ($cmd == 'check temporaire folder') {
-                    foreach (['cache-webservices'] as $dir)
-                        if (!is_dir($dir))
-                            $ssh->exec("mkdir $realpath/$dir --mode=777");
-                        elseif (substr(sprintf('%o', fileperms($dir)), -3) != '777')
-                            $ssh->exec("chmod -R 777 $realpath/$dir");
-                    return new Response('<br>' . 'Opération terminé avec succès');
-                } else
-                    return new Response('<br>' . $ssh->exec("cd $realpath && cd .. && $cmd"));
-            } catch (\Exception $exception) {
-                return new Response("<span style='color: red'>{$exception->getMessage()}  - File: {$exception->getFile()} - Line: {$exception->getLine()}</span>");
-            }
-        }
-
-        return $this->render('FrontCommun/Generale/shell.html.twig', [
-            'cmds' => $cmds,
-            'server_name' => $server_name,
-            'infos' => shell_exec("echo '<b>Repo Git</b>' && git remote -v")
-        ]);
-    }
-
-    /**
      * @Route("/script")
      */
-    public function script(): Response
+    public function script(WSCMS $WSCMS): Response
     {
+        $WSCMS->SendMailLibre([
+            'email'=>'mohamedalihedhli@gmail.com',
+            'subject'=>'subject test',
+            'body'=>'body test'
+        ]);
         return new Response(1);
     }
 
@@ -266,7 +198,7 @@ class IndexController extends AbstractController
             $articles = array_filter($articles, function ($item) use ($motcle) {
                 return in_array($motcle, array_column($item['motcles'], 'id'));
             });
-        return $this->render('blogs/liste-blogs.html.twig', [
+        return $this->render($this->service->checkCustomTemplate('blogs/liste-blogs.html.twig'), [
             'articles' => $articles,
             'categories' => $categories,
             'motcles' => $motcles,
@@ -279,7 +211,7 @@ class IndexController extends AbstractController
      */
     public function detailsblog($id, WSCMS $WSCMS): Response
     {
-        return $this->render('blogs/detail-blogs.html.twig', [
+        return $this->render($this->service->checkCustomTemplate('blogs/detail-blogs.html.twig'), [
             'article' => $WSCMS->Article()['Articles'][$id],
             'articles' => $WSCMS->Article()['Articles']
         ]);
@@ -312,47 +244,55 @@ class IndexController extends AbstractController
         }
 
 
-        return $this->render('articles/article.html.twig', ['articleDesktop' => $element['desktop'], 'articleMobile' => $element['mobile']]);
+        return $this->render($this->service->checkCustomTemplate('articles/article.html.twig'), ['articleDesktop' => $element['desktop'], 'articleMobile' => $element['mobile']]);
     }
 
     /**
      * @Route ("/contact", name="contact")
      */
-    public function contact(Request $request, GeneraleExtension $generaleExtension): Response
+    public function contact(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
     {
 
-        $agence = $generaleExtension->getAgence();
         $infoAgence = $generaleExtension->getAgence()['information'];
 
         $form = $this->createFormBuilder()
             ->add('email', EmailType::class, array('required' => TRUE))
             ->add('nom', TextType::class, array('required' => TRUE))
             ->add('gsm', TextType::class, array('required' => false))
-            ->add('telephone', TextType::class, array('required' => false))
             ->add('message', TextareaType::class, array('required' => TRUE));
         $form = $form->getForm();
-        /* if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
-             try {
-                 parse_str($request->request->get('form'), $form);
-                 $data = $form['form'];
+        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+            try {
+                parse_str($request->request->get('form'), $form);
+                $data = $form['form'];
 
+                $body = $this->renderView($this->service->checkCustomTemplate('contact_mail_body.html.twig'), array(
+                    'nom' => $data['nom'],
+                    'gsm' => $data['gsm'],
+                    'message' => $data['message'],
+                    'email' => $data['email'],
+                ));
+                $params=array(
+                    $data['email'],
+                    $data['message'],
+                    $body
+                );
+                $result = $WSCMS->SendMailLibre($params);
 
-                 $message = $this->message($data, $agence);
-                 $result = $this->get('mailer')->send($message);
-             } catch (\Exception $e) {
-                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
-                 return new Response($msg);
-             }
+            } catch (\Exception $e) {
+                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
+                return new Response($msg);
+            }
 
-             if ($result != 0) {
-                 $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
-             } else {
-                 $msg = '<span style="color:red">Echèc d\'envoi</span>';
-             }
-             return new Response($msg);
-         }*/
+            if ($result != 0) {
+                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+            } else {
+                $msg = '<span style="color:red">Echèc d\'envoi</span>';
+            }
+            return new Response($msg);
+        }
 
-        return $this->render('FrontCommun/contact.html.twig', array(
+        return $this->render($this->service->checkCustomTemplate('contact.html.twig'), array(
             'infoAgence' => $infoAgence,
             'form' => $form->createView(),
 
@@ -395,7 +335,7 @@ class IndexController extends AbstractController
         }
 
 
-        return $this->render('SejourHotel/landing-page.html.twig',
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/landing-page.html.twig'),
             [
                 'details' => $details,
                 /*'bannier' => $flashPromo['bannier']*/

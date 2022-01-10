@@ -3,8 +3,8 @@
 namespace App\Controller\SejourHotel;
 
 use App\Service\Generale;
-use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
+use APY\BreadcrumbTrailBundle\BreadcrumbTrail\Trail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,16 +17,25 @@ use Symfony\Component\Routing\Annotation\Route;
  */
 class IndexController extends AbstractController
 {
-    /**
-     * @Route("/availability/{destination}/{checkin}/{nuitees}/{rooms}/{hotelMonde}/{source}", options={"expose"=true}, name="sejour_hotel_availability",defaults={"checkin":"now","nuitees":1,"rooms":"2","destination":"all","source":"all","hotelMonde":0})
-     */
-    public function searchHotel(Request $request): Response
+    public function __construct(Generale $service)
     {
-        return $this->render('SejourHotel/availability/availability.html.twig');
+        $this->service = $service;
     }
 
     /**
-     * @Route("/source-typeahead-ville-hotel", name="source_typeahead_ville_hotel")
+     * @Route("/availability/{destination}/{checkin}/{nuitees}/{rooms}/{hotelMonde}/{source}",
+     *     options={"expose"=true},
+     *     name="sejour_hotel_availability",
+     *     defaults={"checkin":"now","nuitees":1,"rooms":"2","destination":"all","source":"all","hotelMonde":0})
+     */
+    public function searchHotel(): Response
+    {
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/availability/availability.html.twig'));
+    }
+
+    /**
+     * @Route("/source-typeahead-ville-hotel",
+     *     name="source_typeahead_ville_hotel")
      */
     public function sourceTypeaheadVilleHotel(WSSejourHotel $sejourHotel, Request $request): Response
     {
@@ -38,7 +47,8 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/ajax-availability", name="sejour_hotel_ajax_availability")
+     * @Route("/ajax-availability",
+     *     name="sejour_hotel_ajax_availability")
      */
     public function availabilityHotel(WSSejourHotel $sejourHotel): Response
     {
@@ -46,17 +56,30 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/tarif-dispo", options={"expose"=true}, name="tarif_dispo")
+     * @Route("/tarif-dispo",
+     *     options={"expose"=true},
+     *     name="tarif_dispo")
      */
-    public function tarifDispo(WSSejourHotel $sejourHotel, Session $session): Response
+    public function tarifDispo(WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
     {
         $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
+
+        $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
+        if (isset($Request['details_route_params']))
+            $trail->add($Request['name_hotel'], 'details_hotel', $Request['details_route_params']);
+
         $BookingCreation = $sejourHotel->BookingCreation($Request);
 
         if (!$Request['HotelBooking']['PreBooking'] and !isset($BookingCreation['Error'])) {
             $idbook = $BookingCreation['BookingCreation']['Id'];
-            $route_confir = $this->generateUrl('confirmation_sejour', ['id' => $idbook],0);
-            $url_echec = $this->generateUrl('echec_sejour',[],0);
+            $route_confir = $this->generateUrl('confirmation_sejour', ['id' => $idbook], 0);
+            $url_echec = $this->generateUrl('echec_sejour', [], 0);
+
+            if (isset($Request['details_route_params'])) {
+                $BookingCreation['details_route_params'] = $Request['details_route_params'];
+                $BookingCreation['name_hotel'] = $Request['name_hotel'];
+            }
+
             $session->set('BookingDetails#' . $idbook, $BookingCreation);
 
             if ($BookingCreation['BookingCreation']['PaymentOnline'])
@@ -66,33 +89,45 @@ class IndexController extends AbstractController
         }
 
         $BookingCreation['Request'] = $Request;
-        return $this->render('SejourHotel/tarif-dispo.html.twig', $BookingCreation);
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/tarif-dispo.html.twig'), $BookingCreation);
     }
 
     /**
-     * @Route("/confirmation/{id}", options={"expose"=true}, name="confirmation_sejour")
+     * @Route("/confirmation/{id}",
+     *     options={"expose"=true},
+     *     name="confirmation_sejour")
      */
-    public function confirmation($id, Session $session): Response
+    public function confirmation($id, Trail $trail, Session $session): Response
     {
         $BookingDetails = $session->get("BookingDetails#$id");
-        return $this->render('SejourHotel/confirmation.html.twig', $BookingDetails);
+
+        $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
+        if (isset($BookingDetails['details_route_params']))
+            $trail->add($BookingDetails['name_hotel'], 'details_hotel', $BookingDetails['details_route_params']);
+
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/confirmation.html.twig'), $BookingDetails);
     }
 
     /**
-     * @Route("/echec", name="echec_sejour")
+     * @Route("/echec",
+     *     name="echec_sejour")
      */
     public function echec(): Response
     {
-        return $this->render('SejourHotel/echec.html.twig');
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/echec.html.twig'));
     }
 
     /**
-     * @Route("/details-hotel/{source}/{id}-{slug}/{checkin}/{nuitees}/{rooms}", options={"expose"=true}, name="details_hotel",defaults={"checkin":"now","nuitees":1,"rooms":"2","source":"all"})
+     * @Route("/details-hotel/{source}/{id}-{slug}/{checkin}/{nuitees}/{rooms}",
+     *     options={"expose"=true},
+     *     name="details_hotel",
+     *     defaults={"checkin":"now","nuitees":1,"rooms":"2","source":"all"})
      */
-    public function detailsHotel($id, $source, WSSejourHotel $sejourHotel): Response
+    public function detailsHotel($id, $source, WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
     {
+        $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         $HotelDetail = $sejourHotel->HotelDetail(["Hotel" => $id, "Source" => $source]);
-        return $this->render('SejourHotel/details-hotel.html.twig', [
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/details-hotel.html.twig'), [
             'HotelDetail' => $HotelDetail['HotelDetail']
         ]);
     }
