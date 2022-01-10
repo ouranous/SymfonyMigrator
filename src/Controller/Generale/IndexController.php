@@ -342,5 +342,85 @@ class IndexController extends AbstractController
             ]);
     }
 
+    /**
+     * showVoyage
+     * showCircuits
+     * showTopHotelTunisie
+     * showHotelsRecommandes
+     */
+
+    public function showvoyage(WSCMS $WSCMS):Response{
+        $groupeCategories=$WSCMS->Element()['Elements'];
+        $elements=array();
+        foreach ($groupeCategories as $groupeCategory){
+            if($groupeCategory['groupeCategorie'] =='voyage')
+                foreach ($groupeCategory['categories'] as $category) {
+                    $elements['titreBloc'] = $groupeCategory['titre'];
+                    $elements['description'] = $groupeCategory['description'];
+                    $elements['image1'] = $groupeCategory['image1'];
+                    if ($category['code'] == 'voyage') {
+                        $elements['elements'] = $category['elements'];
+                    }
+                }
+
+        }
+
+        return $this->render('FrontCommun/showVoyage.html.twig',['groupe'=>$elements]);
+
+    }
+
+    public function showcircuits(WSCMS $WSCMS):Response{
+        $groupeCategories=$WSCMS->Element()['Elements'];
+        $elements=array();
+        foreach ($groupeCategories as $groupeCategory){
+            if($groupeCategory['groupeCategorie'] =='circuits')
+                foreach ($groupeCategory['categories'] as $category) {
+                    $elements['titreBloc'] = $groupeCategory['titre'];
+                    $elements['description'] = $groupeCategory['description'];
+                    $elements['image1'] = $groupeCategory['image1'];
+                    if ($category['code'] == 'circuits') {
+                        $elements['elements'] = $category['elements'];
+                    }
+                }
+
+        }
+
+        return $this->render('FrontCommun/showCircuits.html.twig',['groupe'=>$elements]);
+
+    }
+
+    public function showTopHotelTunisie(WSCMS $WSCMS, WSSejourHotel $hotel): Response
+    {
+        $groupeCategories = $WSCMS->Element()['Elements'];
+        $elements = array();
+        foreach ($groupeCategories as $groupeCategory) {
+            if ($groupeCategory['groupeCategorie'] == 'TopHotelTunisie') {
+                foreach ($groupeCategory['categories'] as $category) {
+                    $elements['titreBloc'] = $groupeCategory['titre'];
+                    $elements['description'] = $groupeCategory['description'];
+                    $elements['image1'] = $groupeCategory['image1'];
+                }
+
+
+            }
+        }
+        return $this->render('FrontCommun/show-hotels-tunisie.html.twig', ['groupe' => $elements, 'hotels' => $hotel->PackTopVente()['PackTopVente']]);
+    }
+
+    public function showhotelsRecommandes(WSCMS $WSCMS, WSSejourHotel $hotel): Response
+    {
+        $groupeCategories = $WSCMS->Element()['Elements'];
+        $elements = array();
+        foreach ($groupeCategories as $groupeCategory) {
+            if ($groupeCategory['groupeCategorie'] == 'hotelsRecommandes') {
+                foreach ($groupeCategory['categories'] as $category) {
+                    $elements['titreBloc'] = $groupeCategory['titre'];
+                }
+
+
+            }
+        }
+        return $this->render('FrontCommun/show-hotels-recommande.html.twig', ['groupe' => $elements, 'hotels' => $hotel->PackBonPlan()['PackBonPlan']]);
+    }
 
 }

@@ -1,0 +1,87 @@
+
+{% if hotels|length>0 %}
+        <!--start carousel module-->
+        <div class="houzez-module-main">
+            <div class="houzez-module carousel-module">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="module-title-nav clearfix">
+                                <div>
+                                    <h2>{{groupe.titreBloc|raw}}</h2>
+                                </div>
+                                <div class="module-nav">
+                                    <button class="btn btn-sm btn-crl-pprt-1-prev">Prev</button>
+                                    <button class="btn btn-sm btn-crl-pprt-1-next">Next</button>
+                                    <a href="#" class="btn btn-carousel btn-sm">All</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="row grid-row">
+                                <div class="carousel properties-carousel-grid-1 slide-animated">
+                                    {% for hotel in hotels %}
+                                        <div class="item" style="margin-bottom: 15px">
+                                            <div class="item-wrap">
+                                                <div class="property-item item-grid">
+                                                    <div class="figure-block">
+                                                        <figure class="item-thumb">
+                                                            <div class="price hide-on-list">
+                                                                <h3>{{ hotel.prix|devise }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</h3>
+                                                                <p class="rant">en {{ hotel.code_arrg }}</p>
+                                                            </div>
+
+                                                            <a href="{{ path('details_hotel',{id:hotel.hotel.id,slug:hotel.hotel.slug}) }}" class="hover-effect">
+                                                                <img src="{{ hotel.image }}" alt="thumb">
+                                                            </a>
+
+                                                        </figure>
+                                                    </div>
+                                                    <div class="item-body">
+
+                                                        <div class="body-left">
+                                                            <div class="info-row">
+
+                                                                <div class="rating">
+                                                            <span class="bottom-ratings">
+
+                                                                    {% if hotel.hotel.categorie.nombre_etoiles|length>0 %}
+                                                                        {% for etoile in 1..hotel.hotel.categorie.nombre_etoiles %}
+                                                                            <span class="fa fa-star"></span>
+                                                                        {% endfor %}
+                                                                    {% else %}
+                                                                        {{ hotel.hotel.categorie.libelle }}
+                                                                    {% endif %}
+
+                                                            </span>
+                                                                </div>
+                                                                <h2 class="property-title"><a href="{{ path('details_hotel',{id:hotel.hotel.id,slug:hotel.hotel.slug}) }}">{{ hotel.hotel.libelle }}</a>
+                                                                </h2>
+                                                                <h4 class="property-location">{{ hotel.hotel.ville.libelle }}</h4>
+                                                            </div>
+                                                            <div class="table-list full-width info-row">
+
+                                                                <div class="cell">
+                                                                    <div class="phone">
+                                                                        <a href="{{ path('details_hotel',{id:hotel.hotel.id,slug:hotel.hotel.slug}) }}" class="btn btn-primary">Détails <i
+                                                                                    class="fa fa-angle-right fa-right"></i></a>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--end carousel module-->
+    {% endif %}
