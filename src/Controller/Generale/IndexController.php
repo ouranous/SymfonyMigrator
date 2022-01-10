@@ -272,7 +272,12 @@ class IndexController extends AbstractController
                     'message' => $data['message'],
                     'email' => $data['email'],
                 ));
-                $result = $WSCMS->SendMailLibre($data['email'], $data['message'], $body);
+                $params=array(
+                    $data['email'],
+                    $data['message'],
+                    $body
+                );
+                $result = $WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
