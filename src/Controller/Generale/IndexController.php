@@ -138,8 +138,13 @@ class IndexController extends AbstractController
     /**
      * @Route("/script")
      */
-    public function script(): Response
+    public function script(WSCMS $WSCMS): Response
     {
+        $WSCMS->SendMailLibre([
+            'email'=>'mohamedalihedhli@gmail.com',
+            'subject'=>'subject test',
+            'body'=>'body test'
+        ]);
         return new Response(1);
     }
 

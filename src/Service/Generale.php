@@ -36,7 +36,7 @@ class Generale
         $this->urlVO = "$endpoint/api-vo/";
         $this->urlCMS = "$endpoint/api-cms/";
         $this->urlAUTH = "$endpoint/api-auth/";
-        $this->urlAFFILIE = "$endpoint/espace-affilie/";
+        $this->urlAFFILIE = "$endpoint/api-espace-affilie/";
     }
 
     public function WebService($produit, $service, $param = array(), $cache = false)

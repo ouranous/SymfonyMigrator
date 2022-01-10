@@ -17,6 +17,7 @@
                             </span>
                             <div class="price hide-on-list price-hide-on-list">
                                 <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media" style="max-height: 48px">
+                                <img v-if="hotel.recommended" src="{{ asset('assets-commun/images/recommanded.png') }}" style="max-height: 48px">
                                 <template v-html="hotel.tripAdvisor"></template>
                                 <p class="price-start">à partir de</p>
                                 <h3 class="price-start">${ hotel.minPrix
@@ -97,6 +98,8 @@
                         </div>
                         <div class="table-cell hidden-gird-cell">
                             <div class="info-row price">
+                                <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media" style="max-height: 48px">
+                                <img v-if="hotel.recommended" src="{{ asset('assets-commun/images/recommanded.png') }}" style="max-height: 48px">
                                 <p class="tripAdvisor" v-html="hotel.tripAdvisor"></p>
                                 <p class="price-start">à partir de</p>
                                 <h3>${ hotel.minPrix.split(',')[0]},<span style=" font-size: 12px; ">${ hotel.minPrix.split(',')[1] }</span>
@@ -166,6 +169,7 @@
                 return {
                     photo: photo,
                     tripAdvisor: this.response.Hotel.TripAdvisor,
+                    recommended: this.response.Recommended,
                     minPrix: parseFloat(this.response.min_arrangement.min_prices).formatMoney(3, ',', ' '),
                     tags: this.response.Hotel.tags,
                     amenagements: this.response.Hotel.Facilities,
