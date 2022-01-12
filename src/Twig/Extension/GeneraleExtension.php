@@ -67,7 +67,7 @@ class GeneraleExtension extends AbstractExtension
     }
 
     public function method_exists($object, $method_name){
-        method_exists($object, $method_name);
+        return method_exists($object, $method_name);
     }
 
 
@@ -77,7 +77,7 @@ class GeneraleExtension extends AbstractExtension
         return method_exists(IndexController::class, $action);
     }
 
-    
+
 
     public function roomsToArray($rooms)
     {
