@@ -66,10 +66,18 @@ class GeneraleExtension extends AbstractExtension
         ];
     }
 
+    public function method_exists($object, $method_name){
+        method_exists($object, $method_name);
+    }
+
+
+
     public function checkActionInIndexController($action)
     {
         return method_exists(IndexController::class, $action);
     }
+
+    
 
     public function roomsToArray($rooms)
     {
