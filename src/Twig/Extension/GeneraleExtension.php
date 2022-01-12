@@ -61,6 +61,7 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('getConfigAffichage', [$this, 'getConfigAffichage']),
             new TwigFunction('getLanguesTraduction', [$this, 'getLanguesTraduction']),
             new TwigFunction('checkCustomTemplate', [$this, 'checkCustomTemplate']),
+            new TwigFunction('method_exists', [$this, 'method_exists']),
             new TwigFunction('checkActionInIndexController', [$this, 'checkActionInIndexController'])
         ];
     }

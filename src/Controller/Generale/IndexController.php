@@ -345,8 +345,12 @@ class IndexController extends AbstractController
     /**
      * showVoyage
      * showCircuits
-     * showTopHotelTunisie
-     * showHotelsRecommandes
+     * showTopHotelTunisie (topventes)
+     * showHotelsRecommandes (bonplan)
+     * showOmra
+     * showHTML
+     * showHTML2
+     * showHTML3
      */
 
     public function showvoyage(WSCMS $WSCMS):Response{
@@ -362,10 +366,8 @@ class IndexController extends AbstractController
                         $elements['elements'] = $category['elements'];
                     }
                 }
-
         }
-
-        return $this->render('FrontCommun/showVoyage.html.twig',['groupe'=>$elements]);
+        return $this->render($this->service->checkCustomTemplate('FrontCommun/showVoyage.html.twig'),['groupe'=>$elements]);
 
     }
 
@@ -385,7 +387,7 @@ class IndexController extends AbstractController
 
         }
 
-        return $this->render('FrontCommun/showCircuits.html.twig',['groupe'=>$elements]);
+        return $this->render($this->service->checkCustomTemplate('FrontCommun/showCircuits.html.twig'),['groupe'=>$elements]);
 
     }
 
@@ -404,7 +406,7 @@ class IndexController extends AbstractController
 
             }
         }
-        return $this->render('FrontCommun/show-hotels-tunisie.html.twig', ['groupe' => $elements, 'hotels' => $hotel->PackTopVente()['PackTopVente']]);
+        return $this->render($this->service->checkCustomTemplate('FrontCommun/show-hotels-tunisie.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->PackTopVente()['PackTopVente']]);
     }
 
     public function showhotelsRecommandes(WSCMS $WSCMS, WSSejourHotel $hotel): Response
@@ -420,7 +422,56 @@ class IndexController extends AbstractController
 
             }
         }
-        return $this->render('FrontCommun/show-hotels-recommande.html.twig', ['groupe' => $elements, 'hotels' => $hotel->PackBonPlan()['PackBonPlan']]);
+        return $this->render($this->service->checkCustomTemplate('FrontCommun/show-hotels-recommande.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->PackBonPlan()['PackBonPlan']]);
+
+    }
+
+    public function showOmra(WSCMS $WSCMS):Response{
+        $groupeCategories=$WSCMS->Element()['Elements'];
+        $elements=array();
+        foreach ($groupeCategories as $groupeCategory){
+            if($groupeCategory['groupeCategorie'] =='Omra')
+                foreach ($groupeCategory['categories'] as $category) {
+                    $elements['titreBloc'] = $groupeCategory['titre'];
+                    $elements['description'] = $groupeCategory['description'];
+                    $elements['image1'] = $groupeCategory['image1'];
+                    if ($category['code'] == 'Omra') {
+                        $elements['elements'] = $category['elements'];
+                    }
+                }
+
+        }
+        return $this->render($this->service->checkCustomTemplate('FrontCommun/showOmra.html.twig'),['groupe'=>$elements]);
+    }
+    public function showHTML(WSCMS $WSCMS):Response{
+        $groupeCategories=$WSCMS->Element()['Elements'];
+        $motGroupe="HTML";
+        $groupeCategories=current(array_filter($groupeCategories,function ($item) use ($motGroupe){
+            return in_array($motGroupe,$item);
+        }));
+
+        $blocHtml=$WSCMS->BlocHtml()['BlocsHtml']['BlocHtml1'];
+        return $this->render($this->service->checkCustomTemplate('FrontCommun/showBlocHTML.html.twig'),['blocsHtml'=>$blocHtml]);
+    }
+    public function showHTML2(WSCMS $WSCMS):Response{
+        $groupeCategories=$WSCMS->Element()['Elements'];
+        $motGroupe="HTML2";
+        $groupeCategories=current(array_filter($groupeCategories,function ($item) use ($motGroupe){
+            return in_array($motGroupe,$item);
+        }));
+
+        $blocHtml=$WSCMS->BlocHtml()['BlocsHtml']['BlocHtml2'];
+        return $this->render($this->service->checkCustomTemplate('FrontCommun/showBlocHTML2.html.twig'),['blocsHtml'=>$blocHtml]);
+    }
+    public function showHTML3(WSCMS $WSCMS):Response{
+        $groupeCategories=$WSCMS->Element()['Elements'];
+        $motGroupe="HTML3";
+        $groupeCategories=current(array_filter($groupeCategories,function ($item) use ($motGroupe){
+            return in_array($motGroupe,$item);
+        }));
+
+        $blocHtml=$WSCMS->BlocHtml()['BlocsHtml']['BlocHtml3'];
+        return $this->render($this->service->checkCustomTemplate('FrontCommun/showBlocHTML3.html.twig'),['blocsHtml'=>$blocHtml]);
     }
 
 }
