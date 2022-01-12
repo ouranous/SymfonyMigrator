@@ -367,7 +367,7 @@ class IndexController extends AbstractController
                     }
                 }
         }
-        return $this->render($this->service->checkCustomTemplate('FrontCommun/showVoyage.html.twig'),['groupe'=>$elements]);
+        return $this->render($this->service->checkCustomTemplate('showVoyage.html.twig'),['groupe'=>$elements]);
 
     }
 
@@ -387,7 +387,7 @@ class IndexController extends AbstractController
 
         }
 
-        return $this->render($this->service->checkCustomTemplate('FrontCommun/showCircuits.html.twig'),['groupe'=>$elements]);
+        return $this->render($this->service->checkCustomTemplate('showCircuits.html.twig'),['groupe'=>$elements]);
 
     }
 
@@ -406,7 +406,7 @@ class IndexController extends AbstractController
 
             }
         }
-        return $this->render($this->service->checkCustomTemplate('FrontCommun/show-hotels-tunisie.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->PackTopVente()['PackTopVente']]);
+        return $this->render($this->service->checkCustomTemplate('show-hotels-tunisie.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->PackTopVente()['PackTopVente']]);
     }
 
     public function showhotelsRecommandes(WSCMS $WSCMS, WSSejourHotel $hotel): Response
@@ -441,7 +441,7 @@ class IndexController extends AbstractController
                 }
 
         }
-        return $this->render($this->service->checkCustomTemplate('FrontCommun/showOmra.html.twig'),['groupe'=>$elements]);
+        return $this->render($this->service->checkCustomTemplate('showOmra.html.twig'),['groupe'=>$elements]);
     }
     public function showHTML(WSCMS $WSCMS):Response{
         $groupeCategories=$WSCMS->Element()['Elements'];
@@ -451,7 +451,7 @@ class IndexController extends AbstractController
         }));
 
         $blocHtml=$WSCMS->BlocHtml()['BlocsHtml']['BlocHtml1'];
-        return $this->render($this->service->checkCustomTemplate('FrontCommun/showBlocHTML.html.twig'),['blocsHtml'=>$blocHtml]);
+        return $this->render($this->service->checkCustomTemplate('showBlocHTML.html.twig'),['blocsHtml'=>$blocHtml]);
     }
     public function showHTML2(WSCMS $WSCMS):Response{
         $groupeCategories=$WSCMS->Element()['Elements'];
@@ -461,7 +461,7 @@ class IndexController extends AbstractController
         }));
 
         $blocHtml=$WSCMS->BlocHtml()['BlocsHtml']['BlocHtml2'];
-        return $this->render($this->service->checkCustomTemplate('FrontCommun/showBlocHTML2.html.twig'),['blocsHtml'=>$blocHtml]);
+        return $this->render($this->service->checkCustomTemplate('showBlocHTML2.html.twig'),['blocsHtml'=>$blocHtml]);
     }
     public function showHTML3(WSCMS $WSCMS):Response{
         $groupeCategories=$WSCMS->Element()['Elements'];
@@ -471,7 +471,7 @@ class IndexController extends AbstractController
         }));
 
         $blocHtml=$WSCMS->BlocHtml()['BlocsHtml']['BlocHtml3'];
-        return $this->render($this->service->checkCustomTemplate('FrontCommun/showBlocHTML3.html.twig'),['blocsHtml'=>$blocHtml]);
+        return $this->render($this->service->checkCustomTemplate('showBlocHTML3.html.twig'),['blocsHtml'=>$blocHtml]);
     }
 
 }
