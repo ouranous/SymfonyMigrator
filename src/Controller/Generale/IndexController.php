@@ -7,7 +7,10 @@ use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
 use App\Service\WSSejourHotel;
 use App\Twig\Extension\GeneraleExtension;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -16,6 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Validator\Constraints\Choice;
 
 class IndexController extends AbstractController
 {
@@ -473,5 +477,335 @@ class IndexController extends AbstractController
         $blocHtml=$WSCMS->BlocHtml()['BlocsHtml']['BlocHtml3'];
         return $this->render($this->service->checkCustomTemplate('showBlocHTML3.html.twig'),['blocsHtml'=>$blocHtml]);
     }
+
+    /**
+     * @Route("/voyage-carte", name="voyage-carte")
+     */
+    public function voyagecarte(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
+    {
+        $form = $this->createFormBuilder()
+            ->add('email', EmailType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Entrer votre email'
+                ]
+                ))
+            ->add('nom', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'nom & prénom'
+                ]
+            ))
+//        ->add('avatar', FileType::class, array(
+//            'required' => TRUE,
+//            ))
+            ->add('start', DateType::class, array(
+                'required' => TRUE,
+                'format' => 'yyyy-MM-dd',
+                'widget' => 'single_text',
+                ))
+            ->add('adresse', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Entrer votre adresse'
+                ]
+                ))
+            ->add('destination', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Entrer votre Destination'
+                ]
+                ))
+            ->add('tel', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Entrer votre Téléphone'
+                ]
+            ))
+            ->add('subject', TextareaType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Commentaire'
+                ]
+                ));
+        $form = $form->getForm();
+        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+
+            try {
+                parse_str($request->request->get('form'), $form);
+                $data = $form['form'];
+
+               /* dd($data);*/
+                    $body=$this->renderView('FrontCommun/formulaire_mail_body.html.twig', array(
+                    'nom' => $data['nom'],
+                    'start' => $data['start'],
+    /*                    'avatar' => $data['avatar'],*/
+                    'email' => $data['email'],
+                    'adresse' => $data['adresse'],
+                    'destination' => $data['destination'],
+                    'tel' => $data['tel'],
+                    'subject' => $data['subject'],
+                ));
+                $params=array(
+                    'email' =>$data['email'],
+                    'subject' =>$data['subject'],
+                    'body' => $body,
+                    'from' => "touffehi.badraddine@gmail.com"
+                );
+                $result = $WSCMS->SendMailLibre($params);
+
+            } catch (\Exception $e) {
+                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
+                return new Response($msg);
+            }
+
+            if ($result != 0) {
+                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+            } else {
+                $msg = '<span style="color:red">Echèc d\'envoi</span>';
+            }
+            return new Response($msg);
+        }
+
+        return $this->render($this->service->checkCustomTemplate('FrontCommun/demande_voyage_carte.html.twig'), array(
+            'form' => $form->createView(),
+
+        ));
+    }
+
+    /**
+     * @Route("/omra", name="omra")
+     */
+    public function omra(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
+    {
+        $form = $this->createFormBuilder()
+            ->add('email', EmailType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Entrer votre email'
+                ]
+            ))
+            ->add('nom', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'nom & prénom'
+                ]
+            ))
+//        ->add('avatar', FileType::class, array(
+//            'required' => TRUE,
+//            ))
+            ->add('start', DateType::class, array(
+                'required' => TRUE,
+                'format' => 'yyyy-MM-dd',
+                'widget' => 'single_text',
+            ))
+            ->add('adresse', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Entrer votre adresse'
+                ]
+            ))
+            ->add('tel', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Entrer votre Téléphone'
+                ]
+            ))
+            ->add('subject', TextareaType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Commentaire'
+                ]
+            ));
+        $form = $form->getForm();
+        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+
+            try {
+                parse_str($request->request->get('form'), $form);
+                $data = $form['form'];
+
+                /* dd($data);*/
+                $body=$this->renderView('FrontCommun/formulaire_mail_body.html.twig', array(
+                    'nom' => $data['nom'],
+                    'start' => $data['start'],
+                    /*                    'avatar' => $data['avatar'],*/
+                    'email' => $data['email'],
+                    'adresse' => $data['adresse'],
+                    'tel' => $data['tel'],
+                    'subject' => $data['subject'],
+                ));
+                $params=array(
+                    'email' =>$data['email'],
+                    'subject' =>$data['subject'],
+                    'body' => $body,
+                    'from' => "touffehi.badraddine@gmail.com"
+                );
+                $result = $WSCMS->SendMailLibre($params);
+
+            } catch (\Exception $e) {
+                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
+                return new Response($msg);
+            }
+
+            if ($result != 0) {
+                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+            } else {
+                $msg = '<span style="color:red">Echèc d\'envoi</span>';
+            }
+            return new Response($msg);
+        }
+
+        return $this->render($this->service->checkCustomTemplate('FrontCommun/demande_omra.html.twig'), array(
+            'form' => $form->createView(),
+
+        ));
+    }
+
+    /**
+     * @Route("/vol", name="vol")
+     */
+    public function vol(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
+    {
+        $form = $this->createFormBuilder()
+            ->add('email', EmailType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Entrer votre email'
+                ]
+            ))
+            ->add('nom', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'nom & prénom'
+                ]
+            ))->add('depart', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'ville départ'
+                ]
+            ))
+            ->add('datedepart', DateType::class, array(
+                'required' => TRUE,
+                'format' => 'yyyy-MM-dd',
+                'widget' => 'single_text',
+            )) ->add('datearrive', DateType::class, array(
+                'required' => TRUE,
+                'format' => 'yyyy-MM-dd',
+                'widget' => 'single_text',
+            ))
+            ->add('cin', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Entrer votre cin'
+                ]
+            ))
+            ->add('arrive', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'ville arrivée'
+                ]
+            ))
+            ->add('tel', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Entrer votre Téléphone'
+                ]
+            ))
+            ->add('company', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Compagnie souhaitée'
+                ]
+            ))
+            ->add('passager', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Nom passager'
+                ]
+            ))
+            ->add('age', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Age passager'
+                ]
+            ))
+            ->add('passport', TextType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>' passport'
+                ]
+            ))
+            ->add('classe', ChoiceType::class,[
+                'choices' => [
+                    'Economy' => null,
+                    'First' => true,
+                    'Business' => false,
+                ],
+            ] )
+            ->add('vol', ChoiceType::class,[
+                'choices' => [
+                    'Aller-Retour' => null,
+                    'Aller-Simple' => true,
+                    'Multi-Segments' => false,
+                ],
+            ] )
+            ->add('subject', TextareaType::class, array(
+                'required' => TRUE,
+                'attr'=>[
+                    'placeholder'=>'Commentaire'
+                ]
+            ));
+        $form = $form->getForm();
+        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+
+            try {
+                parse_str($request->request->get('form'), $form);
+                $data = $form['form'];
+
+                /* dd($data);*/
+                $body=$this->renderView('FrontCommun/formulaire_mail_body.html.twig', array(
+                    'nom' => $data['nom'],
+                    'depart' => $data['depart'],
+                    'email' => $data['email'],
+                    'datedepart' => $data['datedepart'],
+                    'datearrive' => $data['datearrive'],
+                    'tel' => $data['tel'],
+                    'classe' => $data['classe'],
+                    'vol' => $data['vol'],
+                    'company' => $data['company'],
+                    'cin' => $data['cin'],
+                    'arrive' => $data['arrive'],
+                    'passport' => $data['passport'],
+                    'age' => $data['age'],
+                    'passager' => $data['passager'],
+                    'subject' => $data['subject'],
+                ));
+                $params=array(
+                    'email' =>$data['email'],
+                    'subject' =>$data['subject'],
+                    'body' => $body,
+                    'from' => "touffehi.badraddine@gmail.com"
+                );
+                $result = $WSCMS->SendMailLibre($params);
+
+            } catch (\Exception $e) {
+                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
+                return new Response($msg);
+            }
+
+            if ($result != 0) {
+                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+            } else {
+                $msg = '<span style="color:red">Echèc d\'envoi</span>';
+            }
+            return new Response($msg);
+        }
+
+        return $this->render($this->service->checkCustomTemplate('FrontCommun/demande_billetterie.html.twig'), array(
+            'form' => $form->createView(),
+
+        ));
+    }
+
 
 }
