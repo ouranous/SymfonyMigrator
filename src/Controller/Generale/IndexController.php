@@ -57,55 +57,16 @@ class IndexController extends AbstractController
                 $file->move($uploadRootDir, $path);
         }
 
-        $voyage = array();
-        $circuit = array();
-
-        $groupeCategories = $WSCMS->Element()['Elements'];
-        $motGroupe = "voyage";
-        $motCategorie = 'voyage';
-
-        $groupeCategoriesV = current(array_filter($groupeCategories, function ($item) use ($motGroupe) {
-            $voyage = array();
-            if (isset($item))
-                return in_array($motGroupe, $item);
-            else return in_array($voyage);
-        }));
-
-        if ($groupeCategoriesV == true)
-            $voyage = current(array_filter($groupeCategoriesV['categories'], function ($item) use ($motCategorie) {
-                $voyage = array();
-                if (isset($item))
-                    return in_array($motCategorie, $item);
-                else return in_array($voyage);
-            }));
 
 
-        /**************************************************/
-        $motGroupe2 = "circuits";
-        $motCategorie2 = 'circuits';
 
-        $groupeCategoriesC = current(array_filter($groupeCategories, function ($item) use ($motGroupe2) {
-            $circuit = array();
-            if (isset($item))
-                return in_array($motGroupe2, $item);
-            else return in_array($circuit);
-        }));
-
-        if ($groupeCategoriesC == true)
-            $circuit = current(array_filter($groupeCategoriesC['categories'], function ($item) use ($motCategorie2) {
-                $circuit = array();
-                if (isset($item))
-                    return in_array($motCategorie2, $item);
-                else return in_array($circuit);
-            }));
 
         return $this->render($this->service->checkCustomTemplate('accueil.html.twig'), [
             'elements' => $WSCMS->Element()['Elements'],
             'sliders' => $WSCMS->Slider()['Sliders'],
             'hotels' => $hotel->PackTopVente()['PackTopVente'],
             'hotelsRecommandes' => $hotel->PackBonPlan()['PackBonPlan'],
-            'voyage' => $voyage,
-            'circuit' => $circuit
+
         ]);
 
     }
