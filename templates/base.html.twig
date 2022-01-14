@@ -1,0 +1,385 @@
+{% if app.request.get('_route') != 'accueil' %}
+    {% do breadcrumb_trail.add(block('title')) %}
+{% endif %}
+{% set referencement = getReferencement() %}
+{% set agence = getAgence() %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>{% block title %}Welcome!{% endblock %}</title>
+    <!--Meta tags-->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% block meta %}{% endblock %}
+
+    {% block stylesheets %}
+        {#{{ encore_entry_link_tags('app') }}#}
+        <link rel="apple-touch-icon" sizes="144x144"
+              href="{{ domaine_back }}{{ '/file_manager/source/favicons/apple-touch-icon.png' }}">
+        <link rel="icon" type="image/png"
+              href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}"
+              sizes="32x32">
+        <link rel="icon" type="image/png"
+              href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-16x16.webp' }}"
+              sizes="16x16">
+        <link rel="manifest" href="{{ domaine_back }}{{ '/file_manager/source/favicons/manifest.json' }}">
+        <link rel="mask-icon" href="{{ domaine_back }}{{ '/file_manager/source/favicons/safari-pinned-tab.svg' }}">
+
+        <link href="{{ asset('assets-commun/css/bootstrap.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('assets-commun/css/bootstrap-select.min.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('assets-commun/css/font-awesome.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('assets-commun/css/owl.carousel.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('assets-commun/css/jquery-ui.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('assets-commun/css/styles.css') }}" rel="stylesheet" type="text/css"/>
+        <link rel="stylesheet" href="{{ asset('assets-commun/css/jquery-confirm.min.css') }}">
+
+            <link href="{{ asset('assets/css/custom-styles.css') }}" rel="stylesheet" type="text/css"/>
+
+        <link rel="stylesheet" href="{{ asset('assets-commun/css/flags.css') }}" type="text/css">
+    {% endblock %}
+    <style>
+        input[type*="date"]::-webkit-inner-spin-button,
+        input[type*="date"]::-webkit-calendar-picker-indicator {
+            margin-left: 4px !important;
+        }
+
+        input[type*="date"] {
+            padding: 6px !important;
+        }
+
+        .fa.fa-trash {
+            color: red;
+            cursor: pointer;
+        }
+    </style>
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'fr',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
+        }
+    </script>
+    <script type="text/javascript"
+            src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    {{ referencement.googleanalytics|raw }}
+    {% block injection_head %}{% endblock %}
+    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>
+
+</head>
+<body>
+
+{{ referencement.googleanalyticsbody|raw }}
+{% block injection_body %}{% endblock %}
+<button class="btn scrolltop-btn back-top"><i class="fa fa-angle-up"></i></button>
+<div class="modal fade" id="pop-login" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <ul class="login-tabs">
+                    <li class="active">Login</li>
+                    <li>Register</li>
+                </ul>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
+                </button>
+
+            </div>
+            <div class="modal-body login-block">
+                <div class="tab-content">
+                    <div class="tab-pane fade in active">
+                        <div class="message">
+                            <p class="error text-danger"><i class="fa fa-close"></i> You are not Logedin</p>
+                            <p class="success text-success"><i class="fa fa-check"></i> You are not Logedin</p>
+                        </div>
+                        <form>
+                            <div class="form-group field-group">
+                                <div class="input-user input-icon">
+                                    <input type="text" placeholder="Username">
+                                </div>
+                                <div class="input-pass input-icon">
+                                    <input type="password" placeholder="Password">
+                                </div>
+                            </div>
+                            <div class="forget-block clearfix">
+                                <div class="form-group pull-left">
+                                    <div class="checkbox">
+                                        <label>
+                                            <input type="checkbox">
+                                            Remember me
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="form-group pull-right">
+                                    <a href="#" data-toggle="modal" data-dismiss="modal" data-target="#pop-reset-pass">I
+                                        forgot username and password</a>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">Login</button>
+                        </form>
+                        <hr>
+                        <a href="#" class="btn btn-social btn-bg-facebook btn-block"><i class="fa fa-facebook"></i>
+                            login with facebook</a>
+                        <a href="#" class="btn btn-social btn-bg-linkedin btn-block"><i class="fa fa-linkedin"></i>
+                            login with linkedin</a>
+                        <a href="#" class="btn btn-social btn-bg-google-plus btn-block"><i
+                                    class="fa fa-google-plus"></i> login with Google</a>
+                    </div>
+                    <div class="tab-pane fade">
+                        <form>
+                            <div class="form-group field-group">
+                                <div class="input-user input-icon">
+                                    <input type="text" placeholder="Username">
+                                </div>
+                                <div class="input-email input-icon">
+                                    <input type="email" placeholder="Email">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="checkbox">
+                                    <label>
+                                        <input type="checkbox">
+                                        I agree with your <a href="#">Terms & Conditions</a>.
+                                    </label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Register</button>
+                        </form>
+                        <hr>
+
+                        <a href="#" class="btn btn-social btn-bg-facebook btn-block"><i class="fa fa-facebook"></i>
+                            login with facebook</a>
+                        <a href="#" class="btn btn-social btn-bg-linkedin btn-block"><i class="fa fa-linkedin"></i>
+                            login with linkedin</a>
+                        <a href="#" class="btn btn-social btn-bg-google-plus btn-block"><i
+                                    class="fa fa-google-plus"></i> login with Google</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="pop-reset-pass" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <ul class="login-tabs">
+                    <li class="active">Reset Password</li>
+                </ul>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Please enter your username or email address. You will receive a link to create a new password via
+                    email.</p>
+                <form>
+                    <div class="form-group">
+                        <div class="input-user input-icon">
+                            <input placeholder="Enter your username or email" class="form-control">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-block">Get new password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--start header section header v1-->
+    {% include checkCustomTemplate('header.html.twig') %}
+<!--end header section header v1-->
+
+<!--start banner module-->
+{% block banner %}{% endblock %}
+<!--end banner module-->
+
+<!--start section page body-->
+<section id="section-body">
+    {% block header_media %}{% endblock %}
+    {{ apy_breadcrumb_trail_render() }}
+
+    {% block body %}{% endblock %}
+</section>
+<!--end section page body-->
+
+<!--start footer section-->
+    {% include checkCustomTemplate('footer.html.twig') %}
+<!--end footer section-->
+
+<!--Start Scripts-->
+{% block javascripts %}
+    {#{{ encore_entry_script_tags('app') }}#}
+    <script src="{{ asset('bundles/fosjsrouting/js/router.js') }}"></script>
+    <script src="{{ path('fos_js_routing_js', { callback: 'fos.Router.setData' }) }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/modernizr.custom.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/slick.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/owl.carousel.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.matchHeight-min.js') }}"></script>
+
+    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery-ui.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/isotope.pkgd.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.nicescroll.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/custom.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap-select.min.js') }}"></script>
+
+    <script src="{{ asset('assets-commun/js/jquery-confirm.min.js') }}"></script>
+
+    <script src="{{ asset('assets-commun/js/vue.js') }}"></script> <!--Vue JS Dev-->
+    {#<script src="{{ asset('assets-commun/js/vue@2.6.0') }}"></script> <!--Vue JS Prod-->#}
+
+    <script>
+        function viewAlert(msg, tag, autoClose, fntAction, titre, _options) {
+            var color = 'dark';
+            var icon = '';
+            var title = '';
+            var animation = 'zoom';
+            var closeAnimation = 'scale';
+
+            if (tag == 'success') {
+                color = 'green';
+                icon = 'icon-checkmark4';
+                title = 'Succès';
+                animation = 'scale';
+                closeAnimation = 'scale';
+            }
+            else if (tag == 'danger') {
+                color = 'red';
+                icon = 'icon-blocked';
+                title = 'Alert!';
+                animation = 'rotateY';
+                closeAnimation = 'rotateY';
+            }
+            else if (tag == 'warning') {
+                color = 'orange';
+                icon = 'icon-warning';
+                title = 'Attention';
+                animation = 'rotateYR';
+                closeAnimation = 'rotateYR';
+            }
+            else if (tag == 'info') {
+                color = 'blue';
+                icon = 'icon-info3';
+                title = 'Info';
+                animation = 'rotateX';
+                closeAnimation = 'rotateX';
+            }
+            else if (tag == 'primary') {
+                color = 'purple';
+            }
+
+            if (titre !== undefined && titre != null)
+                title = titre;
+
+            var options = {
+                icon: icon,
+                closeIcon: true,
+                type: color,
+                title: title,
+                content: msg,
+                animationBounce: 2.5,
+                closeAnimation: closeAnimation,
+                animation: animation,
+                buttons: {
+                    btnOk: {
+                        text: 'OK',
+                        btnClass: 'btn-default',
+                        keys: ['enter', 'echap'],
+                    }
+                }
+            };
+            if (autoClose !== undefined && autoClose != null)
+                options.autoClose = 'btnOk|' + autoClose;
+
+            if (fntAction !== undefined && fntAction != null)
+                options.buttons.btnOk.action = fntAction;
+
+            if (_options !== undefined && _options != null)
+                $.each(_options, function (index, value) {
+                    options[value.key] = value.val;
+                });
+
+            $.alert(options);
+        }
+
+        function demandConfirm(title, content, txtConfirm, fntAction) {
+            $.confirm({
+                title: title,
+                content: content,
+                icon: 'icon-question3',
+                closeIcon: true,
+                type: 'blue',
+                buttons: {
+                    confirm: {
+                        text: txtConfirm,
+                        btnClass: 'btn-danger',
+                        keys: ['enter'],
+                        action: fntAction
+                    },
+                    cancel: {
+                        text: 'Non',
+                        btnClass: 'btn-default',
+                        keys: ['echap'],
+                    },
+                }
+            });
+        }
+        //================== Forcer le submit du formulaire une seul fois ==============================================
+        $(document).on('submit', 'form', function () {
+            form = $(this);
+            form.addClass('form-submitted');
+            setTimeout(function () {
+                form.removeClass('form-submitted');
+            }, 500);
+        })
+        $(window).on('beforeunload', function () {
+            $('.form-submitted').each(function () {
+                $(this).find('input').blur();
+                $(this).css('pointer-events', 'none');
+                btn = $(this).find('[type=submit]')
+                btn.prop('disabled', true)
+                btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter ...')
+            })
+        });
+
+        //==============================================================================================================
+
+        function utf8_to_b64(str) {
+            return window.btoa(unescape(encodeURIComponent(str)));
+        }
+
+        function b64_to_utf8(str) {
+            return decodeURIComponent(escape(window.atob(str)));
+        }
+
+        Vue.options.delimiters = ['${', '}'];
+        Number.prototype.formatMoney = function (decimals = 3, decimal_separator = ".", thousands_separator = ",", round = false) {
+            {% set coursEchange = getCoursEchange() %}
+            decimals ={{ coursEchange.scale }}
+            if (round)
+                decimals = 0
+
+            var n = this {{ coursEchange.operation }} {{ coursEchange.montant }},
+                decimals = isNaN(decimals = Math.abs(decimals)) ? 2 : decimals,
+                decimal_separator = decimal_separator == undefined ? "." : decimal_separator,
+                thousands_separator = thousands_separator == undefined ? "," : thousands_separator,
+                s = n < 0 ? "-" : "",
+                i = String(parseInt(n = Math.abs(Number(n) || 0).toFixed(decimals))),
+                j = (j = i.length) > 3 ? j % 3 : 0;
+            return s + (j ? i.substr(0, j) + thousands_separator : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + thousands_separator) + (decimals ? decimal_separator + Math.abs(n - i).toFixed(decimals).slice(2) : "");
+        };
+
+        {% for type,flash in app.session.flashbag.all %}
+        {% for msg in flash %}
+        viewAlert(`{{ msg|raw }}`, '{{ type }}');
+        {% endfor %}
+        {% endfor %}
+    </script>
+{% endblock %}
+
+{% block jquery %}{% endblock %}
+
+</body>
+</html>
