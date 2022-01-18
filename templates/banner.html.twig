@@ -1,4 +1,70 @@
+<link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/daterangepicker.css') }}"/>
+<!--start advanced search section-->
+<div class="modal fade" id="occupations" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <p style=" color: #fff; position: absolute; left: 15px; top: 20px; ">Chambres et occupations</p>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="vjs-advanced-search">
+                <template v-for="(room,index) in rooms">
+                    <h5 style=" margin-bottom: 0px; ">Chambre ${index + 1} <i v-if="rooms.length>1"
+                                                                              title="Supprimer chambre"
+                                                                              @click="removeRoom(index)"
+                                                                              class="fa fa-trash"></i></h5>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label>Adultes</label>
+                                <select class="selectpicker" v-model="room.Adult" ref="select"
+                                        data-live-search="false">
+                                    <option v-if="index == 0" v-for="item in 10">${item}</option>
+                                    <option v-if="index > 0" v-for="item in 11">${item-1}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Enfants</label>
+                                <select class="selectpicker" v-model="room.children" @change="editChildren(index)"
+                                        ref="select" data-live-search="false">
+                                    <option v-for="item in 5">${item-1}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div v-for="(item , index) in room.Child" class="col-sm-3">
+                                <div class="form-group">
+                                    <label style=" white-space: nowrap; ">Age ${index+1}</label>
+                                    <select class="selectpicker" ref="select" data-live-search="false"
+                                            v-model="room.Child[index]">
+                                        <option v-for="age in 17">${age}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <hr style=" margin-top: 0px;margin-bottom: 15px; ">
+                </template>
 
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <button class="btn btn-primary btn-block" @click="addRoom"
+                                style=" background: #fff; color: #00335a; border: solid 1px; ">+ Ajouter une chambre
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-primary btn-block" @click="Recap">Demander</button>
+                    </div>
+                </div>
+                <button hidden @click="callAvailability" id="callAvailability"></button>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="header-media" >
     <div id="banner-module" class="houzez-module banner-module">
         <div class="container-fluid">
@@ -32,7 +98,7 @@
             </div>
         </div>
     </div>
-    <div class="search-expandable position-filtre">
+    <div class="search-expandable position-filtre hidden-xs hidden-sm">
         <div class="container">
             <div class="row">
                 <div class="col-sm-12 col-xs-12">
@@ -50,7 +116,7 @@
                             <div class="tab-filtre-body">
                                 <div class="tab-content">
                                     <div class="tab-pane fade active in">
-                                        {% include checkCustomTemplate('advanced-search.html.twig') with { produit:'SHT' } %}
+                                        {% include checkCustomTemplate('advanced-search-home.html.twig')  %}
                                     </div>
 
                                 </div>
@@ -61,6 +127,57 @@
             </div>
         </div>
     </div>
+    <div class="search-expandable visible-xs visible-sm" style="position: relative">
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-4 col-xs-12">
+                    <div class="search-inner-wrap">
+                        <div class="search-expand-btn btn-primary active" >Hôtels en Tunisie</div>
+                        <div class="advanced-search advanced-search-hidden " style="display: block">
+                            <form >
+                                <div class="row">
+
+                                    <div class="col-sm-12">
+                                        <div class="form-group">
+                                            <div class="input-search input-icon">
+                                                <input class="form-control typeahead destination" autocomplete="off"
+                                                       type="text" placeholder="Ville ou hôtel" onclick="this.value=''">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12">
+                                        <div class="form-group">
+                                            <div class="input-calendar input-icon">
+                                                <input class="form-control read-only" type="text" name="daterange">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-12 col-xs-12">
+                                        <div class="form-group">
+                                            <div class=" input-icon">
+                                            <input class="form-control read-only" type="text" readonly="readonly"
+                                                   data-toggle="modal" data-target="#occupations"
+                                                   value="">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-12 col-xs-12">
+                                        <div class="form-group">
+                                            <button type="button" class="btn btn-secondary btn-block" onclick="$('button#callAvailability').click()"><i class="fa fa-search"></i> Recherche</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 
     <div hidden class="banner-search-main" style=" position: absolute; left: 0; right: 0; bottom: 10px; z-index: 1; ">
         <form class="form-inline">
