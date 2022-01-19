@@ -13,6 +13,7 @@ use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -108,11 +109,12 @@ class IndexController extends AbstractController
         if(isset($_GET['domaine-back']))
             return new Response($_SERVER['DOMAINE_BACK']);
 
-        $WSCMS->SendMailLibre([
+        $email=$WSCMS->SendMailLibre([
             'email'=>'mohamedalihedhli@gmail.com',
             'subject'=>'subject test',
             'body'=>'body test'
         ]);
+        dd($email);
         return new Response(1);
     }
 
@@ -227,12 +229,13 @@ class IndexController extends AbstractController
             ->add('email', EmailType::class, array('required' => TRUE))
             ->add('nom', TextType::class, array('required' => TRUE))
             ->add('gsm', TextType::class, array('required' => false))
-            ->add('message', TextareaType::class, array('required' => TRUE));
-        $form = $form->getForm();
-        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+            ->add('piecejoint', FileType::class, array('required' => false))
+            ->add('message', TextareaType::class, array('required' => TRUE))
+            ->getForm();
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
             try {
-                parse_str($request->request->get('form'), $form);
-                $data = $form['form'];
+                $data = $form->getData();
 
                 $body = $this->renderView($this->service->checkCustomTemplate('contact_mail_body.html.twig'), array(
                     'nom' => $data['nom'],
@@ -245,13 +248,16 @@ class IndexController extends AbstractController
                     $data['message'],
                     $body
                 );
+                $file = $data['piecejoint'];
+                $file->move("uploads", $file->getClientOriginalName());
+                $params['attach']=realpath("uploads/{$file->getClientOriginalName()}");
                 $result = $WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
                 return new Response($msg);
             }
-
+            unset($params['attach']);
             if ($result != 0) {
                 $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
             } else {
