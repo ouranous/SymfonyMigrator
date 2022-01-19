@@ -246,7 +246,8 @@ class IndexController extends AbstractController
                     $body
                 );
                 $file = $data['piecejoint'];
-                $file->move(realpath("uploads"), $file->getClientOriginalName());
+                $projectRoot = $this->getParameter('kernel.project_dir').'/public';
+                $file->move("$projectRoot/uploads", $file->getClientOriginalName());
                 $params['attach'] = realpath("uploads/{$file->getClientOriginalName()}");
                 $result = $WSCMS->SendMailLibre($params);
 
