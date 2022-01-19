@@ -246,16 +246,20 @@ class IndexController extends AbstractController
                     $body
                 );
                 $file = $data['piecejoint'];
-                $projectRoot = $this->getParameter('kernel.project_dir').'/public';
-                $file->move("$projectRoot/uploads", $file->getClientOriginalName());
-                $params['attach'] = realpath("uploads/{$file->getClientOriginalName()}");
+                if ($file) {
+                    $projectRoot = $this->getParameter('kernel.project_dir') . '/public';
+                    $file->move("$projectRoot/uploads", $file->getClientOriginalName());
+                    $params['attach'] = realpath("uploads/{$file->getClientOriginalName()}");
+                }
+
                 $result = $WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
                 return new Response($msg);
             }
-            //unlink($params['attach']);
+            if (isset($params['attach']))
+                unlink($params['attach']);
             if ($result != 0)
                 $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
             else
