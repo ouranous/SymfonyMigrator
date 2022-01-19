@@ -241,9 +241,9 @@ class IndexController extends AbstractController
                     'email' => $data['email'],
                 ));
                 $params = array(
-                    $data['email'],
-                    $data['message'],
-                    $body
+                    'email'=>$data['email'],
+                    'subject'=> $data['message'],
+                    'body'=>$body
                 );
                 $file = $data['piecejoint'];
                 if ($file) {
@@ -258,7 +258,7 @@ class IndexController extends AbstractController
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
                 return new Response($msg);
             }
-            if (isset($params['attach']))
+            if ($file)
                 unlink($params['attach']);
             if ($result != 0)
                 $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
