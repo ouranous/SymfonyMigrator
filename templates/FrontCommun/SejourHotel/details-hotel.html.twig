@@ -21,6 +21,27 @@
     <link href="{{ asset('assets-commun/css/slick-theme.css') }}" rel="stylesheet" type="text/css"/>
     <link href="{{ asset('assets-commun/css/prettyPhoto.css') }}" rel="stylesheet" type="text/css"/>
 
+    <style>
+        .example {
+            display: flex;
+            flex-direction: column;
+        }
+  {% if  not is_mobile() %}
+        .example > .b {order: 3; }
+        .example > .c {order: 3; }
+        .example > .a {order: 1; }
+        .example > .d {order: 2; }
+        .example > .e {order: 4; }
+        {% endif %}
+
+        {% if  is_mobile() %}
+        .example > .b {order: 3; }
+        .example > .c {order: 3; }
+        .example > .a {order: 1; }
+        .example > .d {order: 2; }
+        .example > .e {order: 0; }
+        {% endif %}
+    </style>
 
 
 {% endblock %}
@@ -45,12 +66,14 @@
         {% endif %}
     {% endblock %}
 
+
     <div class="detail-top">
         <div class="container">
             <div class="row">
                 <div class="col-sm-12 col-xs-12">
                     <div class="header-detail table-list">
                         <div class="header-left">
+
                             {% if HotelDetail.Name is defined and HotelDetail.Name is not null %}
                                 <h1>{{ HotelDetail.Name }}</h1>
                             {% endif %}
@@ -189,7 +212,7 @@
                 <div class="row">
                     <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 container-contentbar">
 
-                        <div class="detail-bar">
+                        <div class="detail-bar example">
                             {% if configAffichage is defined and configAffichage!= null and configAffichage.configDetailsSHT is defined and configAffichage.configDetailsSHT ==2 %}
                                 {% if HotelDetail.Album is defined and HotelDetail.Album is not null and HotelDetail.Album|length > 0 %}
                                     <div class="detail-media detail-top-slideshow" id="galleries">
@@ -287,7 +310,7 @@
                             {% endif %}
 
                             {% if  HotelDetail.LongDescription is defined and HotelDetail.LongDescription is not null and HotelDetail.LongDescription|length>0 %}
-                                <div id="description" class="property-description detail-block">
+                                <div id="description" class="property-description detail-block a"  {% if  is_mobile() %} style="margin-top: 20px;" {% endif%} >
 
                                     <div class="detail-title">
                                         <h2 class="title-left">Description</h2>
@@ -301,7 +324,7 @@
                             {% endif %}
 
                             {% if HotelDetail.Top10Facilitie is defined  and HotelDetail.Top10Facilitie|length>0  and HotelDetail.Facilitie is defined  and HotelDetail.Facilitie|length>0 %}
-                                <div class="property-description detail-block " id="Equipements">
+                                <div class="property-description detail-block b " id="Equipements">
                                     <div class="detail-title">
                                         <h2 class="title-left"> Equipements</h2>
                                     </div>
@@ -388,7 +411,7 @@
 
 
                             {% if HotelDetail.Option is defined and HotelDetail.Option is not null and HotelDetail.Option|length>0 %}
-                                <div class="property-description detail-block ">
+                                <div class="property-description detail-block c ">
                                     <div class="detail-title">
                                         <h2 class="title-left"> Options</h2>
                                     </div>
@@ -411,7 +434,7 @@
                             {% endif %}
 
                             {% if HotelDetail.Note is defined and HotelDetail.Note is not null and HotelDetail.Note|length>0 %}
-                                <div class="property-description detail-block ">
+                                <div class="property-description detail-block d ">
                                     <div class="detail-title">
                                         <h2 class="title-left"> Conditions Restrictives</h2>
                                     </div>
@@ -432,7 +455,7 @@
                                 </div>
                             {% endif %}
 
-                            <div class="property-description detail-block" id="tarifs">
+                            <div class="property-description detail-block e" id="tarifs">
                                 <div class="detail-title">
                                     <h2 class="title-left"> Chambres & Tarifs </h2>
                                 </div>

@@ -93,14 +93,15 @@ class IndexController extends AbstractController
         $configAffichage=array();
         if (!is_null($WSCMS->ConfigFrontOffice()))
         $configAffichage=$WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
-
+        $facebook=$WSCMS->ReseauxSociaux()['ReseauxSociaux']['facebook'];
 
         if(isset($detailsVoyages['Resultat'])){
             $detailsVoyages=$detailsVoyages['Resultat'];
             return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/details/details.html.twig'),
                 [
                     'details' => $detailsVoyages,
-                    'configAffichage'=>$configAffichage
+                    'configAffichage'=>$configAffichage,
+                    'facebook' =>$facebook
                 ]);
         }
 

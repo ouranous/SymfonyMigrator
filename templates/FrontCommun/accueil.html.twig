@@ -7,6 +7,26 @@
     {% if referencement.descriptions is defined and referencement.descriptions != null %}
         <meta name="description" content="{{ referencement.descriptions|raw }}">
     {% endif %}
+    <style>
+        .tab-content{
+            display: flex;
+            flex-direction: column;
+        }
+
+
+        .tab-content > .tab-pane{
+            display: block !important;
+            height: 0 ;
+        }
+
+
+        .tab-content > .active{
+            display: block !important;
+            height: auto;
+        }
+
+
+    </style>
 {% endblock %}
 {% block injection_head %}
     {% if referencement.SEOHomepage is defined and referencement.SEOHomepage != null %}
@@ -19,351 +39,29 @@
 
 
 {% block body %}
+    <style>
+        .advanced-search .search-long{margin: 15px 30px 15px 0px;}
+    </style>
     {% block injection_body %}
         {% if referencement.SEOBodyHomepage is defined and referencement.SEOBodyHomepage != null %}
             {{ referencement.SEOBodyHomepage|raw }}
         {% endif %}
     {% endblock %}
-    {% if hotels|length>0 %}
-    <!--start carousel module-->
-    <div class="houzez-module-main">
-        <div class="houzez-module carousel-module">
-            <div class="container">
-                <div class="row">
-                    <div class="col-sm-12">
-                        <div class="module-title-nav clearfix">
-                            <div>
-                                <h2>Top Promo Hôtels en Tunisie</h2>
-                            </div>
-                            <div class="module-nav">
-                                <button class="btn btn-sm btn-crl-pprt-1-prev">Prev</button>
-                                <button class="btn btn-sm btn-crl-pprt-1-next">Next</button>
-                                <a href="#" class="btn btn-carousel btn-sm">All</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-12">
-                        <div class="row grid-row">
-                            <div class="carousel properties-carousel-grid-1 slide-animated">
-                                {% for hotel in hotels %}
-                                <div class="item" style="margin-bottom: 15px">
-                                    <div class="item-wrap">
-                                        <div class="property-item item-grid">
-                                            <div class="figure-block">
-                                                <figure class="item-thumb">
-                                                    {#<div class="label-wrap hide-on-list">
-                                                        <div class="label-status label label-default">For Rent</div>
-                                                    </div>
-                                                    <span class="label-featured label label-success">Featured</span>#}
-                                                    <div class="price hide-on-list">
-                                                        <h3>{{ hotel.prix|devise }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</h3>
-                                                        <p class="rant">en {{ hotel.code_arrg }}</p>
-                                                    </div>
 
-                                                    <a href="{{ path('details_hotel',{id:hotel.hotel.id,slug:hotel.hotel.slug}) }}" class="hover-effect">
-                                                        <img src="{{ hotel.image }}" alt="thumb">
-                                                    </a>
 
-                                                    {#<ul class="actions">
-                                                        <li class="share-btn">
-                                                            <div class="share_tooltip fade">
-                                                                <a href="#" target="_blank"><i
-                                                                            class="fa fa-facebook"></i></a>
-                                                                <a href="#" target="_blank"><i
-                                                                            class="fa fa-twitter"></i></a>
-                                                                <a href="#" target="_blank"><i
-                                                                            class="fa fa-google-plus"></i></a>
-                                                                <a href="#" target="_blank"><i
-                                                                            class="fa fa-pinterest"></i></a>
-                                                            </div>
-                                                            <span data-toggle="tooltip" data-placement="top"
-                                                                  title="share"><i class="fa fa-share-alt"></i></span>
-                                                        </li>
-                                                        <li>
-                                                                    <span data-toggle="tooltip" data-placement="top"
-                                                                          title="Favorite">
-                                                                        <i class="fa fa-heart-o"></i>
-                                                                    </span>
-                                                        </li>
-                                                        <li>
-                                                                    <span data-toggle="tooltip" data-placement="top"
-                                                                          title="Photos (12)">
-                                                                        <i class="fa fa-camera"></i>
-                                                                    </span>
-                                                        </li>
-                                                    </ul>#}
-                                                </figure>
-                                            </div>
-                                            <div class="item-body">
 
-                                                <div class="body-left">
-                                                    <div class="info-row">
 
-                                                        <div class="rating">
-                                                            <span class="bottom-ratings">
+    {% for groupe in elements %}
+        {% if groupe.groupeCategorie!='indépendant' %}
+            {% if checkActionInIndexController('show'~groupe.groupeCategorie) %}
+                {{ render(controller('App\\Controller\\Generale\\IndexController::show'~groupe.groupeCategorie)) }}
+            {% endif %}
+        {% endif %}
+    {% endfor %}
 
-                                                                    {% if hotel.hotel.categorie.nombre_etoiles|length>0 %}
-                                                                    {% for etoile in 1..hotel.hotel.categorie.nombre_etoiles %}
-                                                                        <span class="fa fa-star"></span>
-                                                                    {% endfor %}
-                                                                    {% else %}
-                                                                        {{ hotel.hotel.categorie.libelle }}
-                                                                    {% endif %}
 
-                                                            </span>
-                                                        </div>
-                                                        <h2 class="property-title"><a href="{{ path('details_hotel',{id:hotel.hotel.id,slug:hotel.hotel.slug}) }}">{{ hotel.hotel.libelle }}</a>
-                                                        </h2>
-                                                        <h4 class="property-location">{{ hotel.hotel.ville.libelle }}</h4>
-                                                    </div>
-                                                    <div class="table-list full-width info-row">
-                                                        {#<div class="cell">
-                                                            <div class="info-row amenities">
-                                                                <p>
-                                                                    <span>Beds: 3</span>
-                                                                    <span>Baths: 2</span>
-                                                                    <span>Sqft: 1,965</span>
-                                                                </p>
-                                                                <p>Single Family Home</p>
-                                                            </div>
-                                                        </div>#}
-                                                        <div class="cell">
-                                                            <div class="phone">
-                                                                <a href="{{ path('details_hotel',{id:hotel.hotel.id,slug:hotel.hotel.slug}) }}" class="btn btn-primary">Détails <i
-                                                                            class="fa fa-angle-right fa-right"></i></a>
-                                                               {# <p><a href="#">+1 (786) 225-0199</a></p>#}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
 
-                                            </div>
-                                        </div>
-                                        {#<div class="item-foot date hide-on-list">
-                                            <div class="item-foot-left">
-                                                <p><i class="fa fa-user"></i> <a href="#">Elite Ocean View Realty
-                                                        LLC</a></p>
-                                            </div>
-                                            <div class="item-foot-right">
-                                                <p><i class="fa fa-calendar"></i> 12 Days ago </p>
-                                            </div>
-                                        </div>#}
-                                    </div>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--end carousel module-->
-{% endif %}
-    {% if voyage|length>0 %}
-    <!--start carousel module-->
-    <div class="houzez-module-main">
-        <div class="houzez-module carousel-module">
-            <div class="container">
-                <div class="row">
-                    <div class="col-sm-12">
-                        <div class="module-title-nav clearfix">
-                            <div>
-                                <h2>Voyages en groupe</h2>
-                            </div>
-                            <div class="module-nav">
-                                <button class="btn btn-sm btn-crl-pprt-2-prev">Prev</button>
-                                <button class="btn btn-sm btn-crl-pprt-2-next">Next</button>
-                                <a href="#" class="btn btn-carousel btn-sm">All</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-12">
-                        <div class="row grid-row">
-                            <div class="carousel properties-carousel-grid-2 slide-animated">
-                                {% for element in voyage.elements %}
-                                    <div class="item">
-                                    <div class="item-wrap">
-                                        <div class="property-item item-grid">
-                                            <div class="figure-block">
-                                                <figure class="item-thumb">
-                                                    <div class="price hide-on-list">
 
-                                                        <p class="rant">à partir de <h3>{{ element.titre4|devise }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</h3></p>
-                                                    </div>
-                                                    <a href="{{ element.url }}" class="hover-effect">
-                                                        <img src="{{ domaine_back }}/{{ element.photo }}" alt="thumb">
-                                                    </a>
-
-                                                </figure>
-                                            </div>
-                                            <div class="item-body">
-
-                                                <div class="body-left">
-                                                    <div class="info-row">
-
-                                                        <h2 class="property-title"><a href="{{ element.url }}">{{ element.titre1 }}</a>
-                                                        </h2>
-                                                        <h4 class="property-location"><i class="fa fa-map-marker"></i> {{ element.titre2 }}</h4>
-                                                    </div>
-                                                    <div class="table-list full-width info-row">
-                                                        <div class="cell">
-                                                            <div class="info-row amenities">
-                                                                <p>
-                                                                    <i class="fa fa-calendar"></i> {{ element.titre3 }}
-                                                                </p>
-
-                                                            </div>
-                                                        </div>
-                                                        <div class="cell">
-                                                            <div class="phone">
-                                                                <a href="{{ element.url }}" class="btn btn-primary">Détails <i
-                                                                            class="fa fa-angle-right fa-right"></i></a>
-
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                            </div>
-                                        </div>
-
-                                    </div>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--end carousel module-->
-    {% endif %}
-    {% if circuit|length>0 %}
-    <!--start location module-->
-    <div class="houzez-module-main module-white-bg">
-        <div class="houzez-module module-title text-center">
-            <div class="container">
-                <div class="row">
-                    <div class="col-sm-12 col-xs-12">
-                        <h2>Circuits en tunisie</h2>
-                        {#<h3 class="sub-heading">Book space in amazing locations across the world</h3>#}
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div id="location-modul" class="houzez-module location-module grid">
-            <div class="container">
-                <div class="row">
-                    {% for element in circuit.elements %}
-                    <div class="col-sm-4">
-                        <div class="location-block">
-                            <figure>
-                                <a href="{{ element.url }}">
-                                    <img src="{{ domaine_back }}/{{ element.photo }}" width="370" height="370"
-                                         alt="{{ element.alt }}">
-                                </a>
-                                <figcaption class="location-fig-caption">
-                                    <h3 class="heading">{{ element.titre1 }}</h3>
-                                    {#<p class="sub-heading">{{ element.titre2 }}</p>#}
-                                </figcaption>
-                            </figure>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--end location module-->
-    {% endif %}
-    {% if hotelsRecommandes|length>0 %}
-    <!--start Taxonomy Tabs Module-->
-    <div class="houzez-module module-title text-center">
-        <div class="container">
-            <div class="row">
-                <div class="col-sm-12 col-xs-12">
-                    <h1> Hôtels recommandés </h1>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="houzez-module taber-module">
-        <div class="container">
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="houzez-taber-wrap">
-                        <ul class="houzez-tabs">
-                            {% for categorie in hotelsRecommandes %}
-                                <li {% if loop.first  %}class="active"{% endif %}>{{ categorie.categorie }}  </li>
-                            {% endfor %}
-                        </ul>
-                        <div class="houzez-taber-body">
-                            <div class="tab-content">
-                                {% for categorie in hotelsRecommandes %}
-                                    <div class="tab-pane fade {% if loop.first  %}active in{% endif %}">
-                                    <div class="row">
-                                        {% for element in categorie.element %}
-                                            <div class="col-md-3 col-sm-6 col-xs-12">
-                                            <div class="item-wrap">
-                                                <div class="property-item item-grid">
-                                                    <div class="figure-block">
-                                                        <figure class="item-thumb">
-                                                            {% if element.etiquetteHotel is not null %} <span class="label-featured label"> {{ element.etiquetteHotel }}  </span>{% endif %}
-
-                                                            <div class="price hide-on-list">
-                                                                <h3>{{ element.prix|devise }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</h3>
-                                                                <p class="rant">en {{  element.libelle_arrg }}</p>
-                                                            </div>
-                                                            <a href="{{ path('details_hotel',{id:element.hotel.id,slug:element.hotel.slug}) }}" class="hover-effect">
-                                                                <img src="{{ element.image }}" alt="{{ element.hotel.libelle }}">
-                                                            </a>
-
-                                                        </figure>
-                                                    </div>
-                                                    <div class="item-body">
-
-                                                        <div class="body-left">
-                                                            <div class="info-row">
-                                                                <div class="rating">
-                                                                    <span data-title="{{ element.hotel.libelle }}" class="bottom-ratings tip">
-
-                                                                        <span style="width: 70%" class="top-ratings">
-                                                                            {% if element.hotel.categorie.nombre_etoiles>0 %}
-                                                                                {% for etoile in 1..element.hotel.categorie.nombre_etoiles %}<span class="fa fa-star"></span>{% endfor %}
-                                                                            {% else %}
-                                                                                {{ element.hotel.categorie.libelle }}
-                                                                            {% endif %}
-
-                                                                        </span>
-                                                                    </span>
-                                                                </div>
-                                                                <h2 class="property-title"><a href="{{ path('details_hotel',{id:element.hotel.id,slug:element.hotel.slug}) }}">{{ element.hotel.libelle }}</a></h2>
-                                                                <h4 class="property-location"><i class="fa fa-map-marker"></i> {{ element.hotel.ville.libelle }} </h4>
-                                                            </div>
-
-                                                        </div>
-
-                                                    </div>
-                                                </div>
-
-                                            </div>
-                                        </div>
-                                        {% endfor %}
-                                    </div>
-
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--end Taxonomy Tabs Module-->
-    {% endif %}
     <!--start agents module-->
     <div class="houzez-module module-title text-center" style="display: none">
         <div class="container">

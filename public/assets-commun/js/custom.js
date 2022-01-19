@@ -1227,7 +1227,7 @@ var nice = false;
     if (banner_slider.length > 0) {
         banner_slider.owlCarousel({
             rtl: houzez_rtl,
-            loop: true,
+            loop:  ( $('.owl-carousel .item').length > 1 ),
             dots: false,
             slideBy: 1,
             items: 1,

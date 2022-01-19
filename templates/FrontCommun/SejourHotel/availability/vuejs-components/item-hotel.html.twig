@@ -11,12 +11,16 @@
                             <span class="label-featured label label-success lbl-etiquette"
                                   :style="{ backgroundColor:etiquette.color2 , top:etiquette.top+'px' }"
                                   v-for="etiquette in hotel.etiquettes">
-                                    <img :src="etiquette.icon" v-if="typeof etiquette.icon !== 'undefined' && etiquette.icon != null"
+                                    <img :src="etiquette.icon" onerror="$(this).remove()"
+                                         v-if="typeof etiquette.icon !== 'undefined' && etiquette.icon != null"
                                          :style="{ backgroundColor:etiquette.color }">
                                 ${etiquette.libelle}
                             </span>
                             <div class="price hide-on-list price-hide-on-list">
-                                <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media" style="max-height: 48px">
+                                <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media" onerror="$(this).remove()"
+                                     style="max-height: 48px">
+                                <img v-if="hotel.recommended" src="{{ asset('assets-commun/images/recommanded.png') }}"
+                                     style="max-height: 48px">
                                 <template v-html="hotel.tripAdvisor"></template>
                                 <p class="price-start">à partir de</p>
                                 <h3 class="price-start">${ hotel.minPrix
@@ -89,7 +93,9 @@
                                 </ul>
                                 <div class="label-wrap">
                                     <div class="label-status label" :style="{ backgroundColor:etiquette.color }"
-                                         v-for="etiquette in hotel.etiquettesSaison">${etiquette.libelle} <i v-if="typeof etiquette.hasCountDown !== 'undefined' && etiquette.hasCountDown" ref="countdown" :data-time="etiquette.countdownDate.date"></i>
+                                         v-for="etiquette in hotel.etiquettesSaison">${etiquette.libelle} <i
+                                                v-if="typeof etiquette.hasCountDown !== 'undefined' && etiquette.hasCountDown"
+                                                ref="countdown" :data-time="etiquette.countdownDate.date"></i>
                                     </div>
                                 </div>
                             </div>
@@ -97,6 +103,10 @@
                         </div>
                         <div class="table-cell hidden-gird-cell">
                             <div class="info-row price">
+                                <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media" onerror="$(this).remove()"
+                                     style="max-height: 48px">
+                                <img v-if="hotel.recommended" src="{{ asset('assets-commun/images/recommanded.png') }}"
+                                     style="max-height: 48px">
                                 <p class="tripAdvisor" v-html="hotel.tripAdvisor"></p>
                                 <p class="price-start">à partir de</p>
                                 <h3>${ hotel.minPrix.split(',')[0]},<span style=" font-size: 12px; ">${ hotel.minPrix.split(',')[1] }</span>
@@ -158,9 +168,21 @@
 
                 var nombreEtoiles = parseInt(this.response.Hotel.Category.Star)
 
+                var etiquettes = []
+                var etiquettesSaison = []
+                var etiquettesEmplacement = []
+
+                if (this.response.etiquettes)
+                    etiquettes = Object.values(this.response.etiquettes)
+                if (this.response.etiquettesEmplacement)
+                    etiquettesEmplacement = Object.values(this.response.etiquettesEmplacement)
+                if (this.response.etiquettesSaison)
+                    etiquettesSaison = Object.values(this.response.etiquettesSaison)
+
                 return {
                     photo: photo,
                     tripAdvisor: this.response.Hotel.TripAdvisor,
+                    recommended: this.response.Recommended,
                     minPrix: parseFloat(this.response.min_arrangement.min_prices).formatMoney(3, ',', ' '),
                     tags: this.response.Hotel.tags,
                     amenagements: this.response.Hotel.Facilities,
@@ -176,14 +198,14 @@
                     }),
                     minBasePrix: parseFloat(this.response.min_arrangement.price).formatMoney(3, ',', ' '),
                     minArrangement: this.response.min_arrangement.libelle,
-                    etiquettesEmplacement:this.response.etiquettesEmplacement,
-                    etiquettes: Object.values(this.response.etiquettes).sort((a, b) => {
+                    etiquettesEmplacement: etiquettesEmplacement,
+                    etiquettes: etiquettes.sort((a, b) => {
                         return a.ordre > b.ordre ? 1 : -1
                     }).map((etq, idx) => {
                         etq.top = idx * 30 + 5
                         return etq;
                     }),
-                    etiquettesSaison: Object.values(this.response.etiquettesSaison).sort((a, b) => {
+                    etiquettesSaison: etiquettesSaison.sort((a, b) => {
                         return a.ordre > b.ordre ? 1 : -1
                     }),
                     retrocession: this.response.retrocession,
