@@ -105,6 +105,9 @@ class IndexController extends AbstractController
      */
     public function script(WSCMS $WSCMS): Response
     {
+        if(isset($_GET['domaine-back']))
+            return new Response($_SERVER['DOMAINE_BACK']);
+
         $WSCMS->SendMailLibre([
             'email'=>'mohamedalihedhli@gmail.com',
             'subject'=>'subject test',
