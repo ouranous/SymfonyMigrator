@@ -38,7 +38,6 @@ class IndexController extends AbstractController
 
     }
 
-
     public function jsonVoyages($type, WSVoyagesOrganise $voyagesOrganise)
     {
         $params = array(
@@ -139,7 +138,6 @@ class IndexController extends AbstractController
             ]);
     }
 
-
     /**
      * @Route("/confirmation/{slug}",  name="confirmation")
      */
@@ -156,10 +154,4 @@ class IndexController extends AbstractController
             );
 
     }
-
-
-
-
-
-
 }
