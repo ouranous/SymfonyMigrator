@@ -59,9 +59,6 @@ class IndexController extends AbstractController
         }
 
 
-
-
-
         return $this->render($this->service->checkCustomTemplate('accueil.html.twig'), [
             'elements' => $WSCMS->Element()['Elements'],
             'sliders' => $WSCMS->Slider()['Sliders'],
@@ -106,13 +103,13 @@ class IndexController extends AbstractController
      */
     public function script(WSCMS $WSCMS): Response
     {
-        if(isset($_GET['domaine-back']))
+        if (isset($_GET['domaine-back']))
             return new Response($_SERVER['DOMAINE_BACK']);
 
-        $email=$WSCMS->SendMailLibre([
-            'email'=>'mohamedalihedhli@gmail.com',
-            'subject'=>'subject test',
-            'body'=>'body test'
+        $email = $WSCMS->SendMailLibre([
+            'email' => 'mohamedalihedhli@gmail.com',
+            'subject' => 'subject test',
+            'body' => 'body test'
         ]);
         dd($email);
         return new Response(1);
@@ -243,26 +240,25 @@ class IndexController extends AbstractController
                     'message' => $data['message'],
                     'email' => $data['email'],
                 ));
-                $params=array(
+                $params = array(
                     $data['email'],
                     $data['message'],
                     $body
                 );
                 $file = $data['piecejoint'];
                 $file->move("uploads", $file->getClientOriginalName());
-                $params['attach']=realpath("uploads/{$file->getClientOriginalName()}");
+                $params['attach'] = realpath("uploads/{$file->getClientOriginalName()}");
                 $result = $WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
                 return new Response($msg);
             }
-            unset($params['attach']);
-            if ($result != 0) {
+            //unlink($params['attach']);
+            if ($result != 0)
                 $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
-            } else {
+            else
                 $msg = '<span style="color:red">Echèc d\'envoi</span>';
-            }
             return new Response($msg);
         }
 
@@ -327,11 +323,12 @@ class IndexController extends AbstractController
      * showHTML3
      */
 
-    public function showvoyage(WSCMS $WSCMS):Response{
-        $groupeCategories=$WSCMS->Element()['Elements'];
-        $elements=array();
-        foreach ($groupeCategories as $groupeCategory){
-            if($groupeCategory['groupeCategorie'] =='voyage')
+    public function showvoyage(WSCMS $WSCMS): Response
+    {
+        $groupeCategories = $WSCMS->Element()['Elements'];
+        $elements = array();
+        foreach ($groupeCategories as $groupeCategory) {
+            if ($groupeCategory['groupeCategorie'] == 'voyage')
                 foreach ($groupeCategory['categories'] as $category) {
                     $elements['titreBloc'] = $groupeCategory['titre'];
                     $elements['description'] = $groupeCategory['description'];
@@ -341,15 +338,16 @@ class IndexController extends AbstractController
                     }
                 }
         }
-        return $this->render($this->service->checkCustomTemplate('showVoyage.html.twig'),['groupe'=>$elements]);
+        return $this->render($this->service->checkCustomTemplate('showVoyage.html.twig'), ['groupe' => $elements]);
 
     }
 
-    public function showcircuits(WSCMS $WSCMS):Response{
-        $groupeCategories=$WSCMS->Element()['Elements'];
-        $elements=array();
-        foreach ($groupeCategories as $groupeCategory){
-            if($groupeCategory['groupeCategorie'] =='circuits')
+    public function showcircuits(WSCMS $WSCMS): Response
+    {
+        $groupeCategories = $WSCMS->Element()['Elements'];
+        $elements = array();
+        foreach ($groupeCategories as $groupeCategory) {
+            if ($groupeCategory['groupeCategorie'] == 'circuits')
                 foreach ($groupeCategory['categories'] as $category) {
                     $elements['titreBloc'] = $groupeCategory['titre'];
                     $elements['description'] = $groupeCategory['description'];
@@ -361,7 +359,7 @@ class IndexController extends AbstractController
 
         }
 
-        return $this->render($this->service->checkCustomTemplate('showCircuits.html.twig'),['groupe'=>$elements]);
+        return $this->render($this->service->checkCustomTemplate('showCircuits.html.twig'), ['groupe' => $elements]);
 
     }
 
@@ -400,11 +398,12 @@ class IndexController extends AbstractController
 
     }
 
-    public function showOmra(WSCMS $WSCMS):Response{
-        $groupeCategories=$WSCMS->Element()['Elements'];
-        $elements=array();
-        foreach ($groupeCategories as $groupeCategory){
-            if($groupeCategory['groupeCategorie'] =='Omra')
+    public function showOmra(WSCMS $WSCMS): Response
+    {
+        $groupeCategories = $WSCMS->Element()['Elements'];
+        $elements = array();
+        foreach ($groupeCategories as $groupeCategory) {
+            if ($groupeCategory['groupeCategorie'] == 'Omra')
                 foreach ($groupeCategory['categories'] as $category) {
                     $elements['titreBloc'] = $groupeCategory['titre'];
                     $elements['description'] = $groupeCategory['description'];
@@ -415,37 +414,43 @@ class IndexController extends AbstractController
                 }
 
         }
-        return $this->render($this->service->checkCustomTemplate('showOmra.html.twig'),['groupe'=>$elements]);
+        return $this->render($this->service->checkCustomTemplate('showOmra.html.twig'), ['groupe' => $elements]);
     }
-    public function showHTML(WSCMS $WSCMS):Response{
-        $groupeCategories=$WSCMS->Element()['Elements'];
-        $motGroupe="HTML";
-        $groupeCategories=current(array_filter($groupeCategories,function ($item) use ($motGroupe){
-            return in_array($motGroupe,$item);
+
+    public function showHTML(WSCMS $WSCMS): Response
+    {
+        $groupeCategories = $WSCMS->Element()['Elements'];
+        $motGroupe = "HTML";
+        $groupeCategories = current(array_filter($groupeCategories, function ($item) use ($motGroupe) {
+            return in_array($motGroupe, $item);
         }));
 
-        $blocHtml=$WSCMS->BlocHtml()['BlocsHtml']['BlocHtml1'];
-        return $this->render($this->service->checkCustomTemplate('showBlocHTML.html.twig'),['blocsHtml'=>$blocHtml]);
+        $blocHtml = $WSCMS->BlocHtml()['BlocsHtml']['BlocHtml1'];
+        return $this->render($this->service->checkCustomTemplate('showBlocHTML.html.twig'), ['blocsHtml' => $blocHtml]);
     }
-    public function showHTML2(WSCMS $WSCMS):Response{
-        $groupeCategories=$WSCMS->Element()['Elements'];
-        $motGroupe="HTML2";
-        $groupeCategories=current(array_filter($groupeCategories,function ($item) use ($motGroupe){
-            return in_array($motGroupe,$item);
+
+    public function showHTML2(WSCMS $WSCMS): Response
+    {
+        $groupeCategories = $WSCMS->Element()['Elements'];
+        $motGroupe = "HTML2";
+        $groupeCategories = current(array_filter($groupeCategories, function ($item) use ($motGroupe) {
+            return in_array($motGroupe, $item);
         }));
 
-        $blocHtml=$WSCMS->BlocHtml()['BlocsHtml']['BlocHtml2'];
-        return $this->render($this->service->checkCustomTemplate('showBlocHTML2.html.twig'),['blocsHtml'=>$blocHtml]);
+        $blocHtml = $WSCMS->BlocHtml()['BlocsHtml']['BlocHtml2'];
+        return $this->render($this->service->checkCustomTemplate('showBlocHTML2.html.twig'), ['blocsHtml' => $blocHtml]);
     }
-    public function showHTML3(WSCMS $WSCMS):Response{
-        $groupeCategories=$WSCMS->Element()['Elements'];
-        $motGroupe="HTML3";
-        $groupeCategories=current(array_filter($groupeCategories,function ($item) use ($motGroupe){
-            return in_array($motGroupe,$item);
+
+    public function showHTML3(WSCMS $WSCMS): Response
+    {
+        $groupeCategories = $WSCMS->Element()['Elements'];
+        $motGroupe = "HTML3";
+        $groupeCategories = current(array_filter($groupeCategories, function ($item) use ($motGroupe) {
+            return in_array($motGroupe, $item);
         }));
 
-        $blocHtml=$WSCMS->BlocHtml()['BlocsHtml']['BlocHtml3'];
-        return $this->render($this->service->checkCustomTemplate('showBlocHTML3.html.twig'),['blocsHtml'=>$blocHtml]);
+        $blocHtml = $WSCMS->BlocHtml()['BlocsHtml']['BlocHtml3'];
+        return $this->render($this->service->checkCustomTemplate('showBlocHTML3.html.twig'), ['blocsHtml' => $blocHtml]);
     }
 
     /**
@@ -456,14 +461,14 @@ class IndexController extends AbstractController
         $form = $this->createFormBuilder()
             ->add('email', EmailType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Entrer votre email'
+                'attr' => [
+                    'placeholder' => 'Entrer votre email'
                 ]
-                ))
+            ))
             ->add('nom', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'nom & prénom'
+                'attr' => [
+                    'placeholder' => 'nom & prénom'
                 ]
             ))
 //        ->add('avatar', FileType::class, array(
@@ -473,31 +478,31 @@ class IndexController extends AbstractController
                 'required' => TRUE,
                 'format' => 'yyyy-MM-dd',
                 'widget' => 'single_text',
-                ))
+            ))
             ->add('adresse', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Entrer votre adresse'
+                'attr' => [
+                    'placeholder' => 'Entrer votre adresse'
                 ]
-                ))
+            ))
             ->add('destination', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Entrer votre Destination'
+                'attr' => [
+                    'placeholder' => 'Entrer votre Destination'
                 ]
-                ))
+            ))
             ->add('tel', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Entrer votre Téléphone'
+                'attr' => [
+                    'placeholder' => 'Entrer votre Téléphone'
                 ]
             ))
             ->add('subject', TextareaType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Commentaire'
+                'attr' => [
+                    'placeholder' => 'Commentaire'
                 ]
-                ));
+            ));
         $form = $form->getForm();
         if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
 
@@ -505,20 +510,20 @@ class IndexController extends AbstractController
                 parse_str($request->request->get('form'), $form);
                 $data = $form['form'];
 
-               /* dd($data);*/
-                    $body=$this->renderView('FrontCommun/formulaire_mail_body.html.twig', array(
+                /* dd($data);*/
+                $body = $this->renderView('FrontCommun/formulaire_mail_body.html.twig', array(
                     'nom' => $data['nom'],
                     'start' => $data['start'],
-    /*                    'avatar' => $data['avatar'],*/
+                    /*                    'avatar' => $data['avatar'],*/
                     'email' => $data['email'],
                     'adresse' => $data['adresse'],
                     'destination' => $data['destination'],
                     'tel' => $data['tel'],
                     'subject' => $data['subject'],
                 ));
-                $params=array(
-                    'email' =>$data['email'],
-                    'subject' =>$data['subject'],
+                $params = array(
+                    'email' => $data['email'],
+                    'subject' => $data['subject'],
                     'body' => $body,
                     'from' => "touffehi.badraddine@gmail.com"
                 );
@@ -551,14 +556,14 @@ class IndexController extends AbstractController
         $form = $this->createFormBuilder()
             ->add('email', EmailType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Entrer votre email'
+                'attr' => [
+                    'placeholder' => 'Entrer votre email'
                 ]
             ))
             ->add('nom', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'nom & prénom'
+                'attr' => [
+                    'placeholder' => 'nom & prénom'
                 ]
             ))
 //        ->add('avatar', FileType::class, array(
@@ -571,20 +576,20 @@ class IndexController extends AbstractController
             ))
             ->add('adresse', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Entrer votre adresse'
+                'attr' => [
+                    'placeholder' => 'Entrer votre adresse'
                 ]
             ))
             ->add('tel', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Entrer votre Téléphone'
+                'attr' => [
+                    'placeholder' => 'Entrer votre Téléphone'
                 ]
             ))
             ->add('subject', TextareaType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Commentaire'
+                'attr' => [
+                    'placeholder' => 'Commentaire'
                 ]
             ));
         $form = $form->getForm();
@@ -595,7 +600,7 @@ class IndexController extends AbstractController
                 $data = $form['form'];
 
                 /* dd($data);*/
-                $body=$this->renderView('FrontCommun/formulaire_mail_body.html.twig', array(
+                $body = $this->renderView('FrontCommun/formulaire_mail_body.html.twig', array(
                     'nom' => $data['nom'],
                     'start' => $data['start'],
                     /*                    'avatar' => $data['avatar'],*/
@@ -604,9 +609,9 @@ class IndexController extends AbstractController
                     'tel' => $data['tel'],
                     'subject' => $data['subject'],
                 ));
-                $params=array(
-                    'email' =>$data['email'],
-                    'subject' =>$data['subject'],
+                $params = array(
+                    'email' => $data['email'],
+                    'subject' => $data['subject'],
                     'body' => $body,
                     'from' => "touffehi.badraddine@gmail.com"
                 );
@@ -639,90 +644,90 @@ class IndexController extends AbstractController
         $form = $this->createFormBuilder()
             ->add('email', EmailType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Entrer votre email'
+                'attr' => [
+                    'placeholder' => 'Entrer votre email'
                 ]
             ))
             ->add('nom', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'nom & prénom'
+                'attr' => [
+                    'placeholder' => 'nom & prénom'
                 ]
             ))->add('depart', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'ville départ'
+                'attr' => [
+                    'placeholder' => 'ville départ'
                 ]
             ))
             ->add('datedepart', DateType::class, array(
                 'required' => TRUE,
                 'format' => 'yyyy-MM-dd',
                 'widget' => 'single_text',
-            )) ->add('datearrive', DateType::class, array(
+            ))->add('datearrive', DateType::class, array(
                 'required' => TRUE,
                 'format' => 'yyyy-MM-dd',
                 'widget' => 'single_text',
             ))
             ->add('cin', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Entrer votre cin'
+                'attr' => [
+                    'placeholder' => 'Entrer votre cin'
                 ]
             ))
             ->add('arrive', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'ville arrivée'
+                'attr' => [
+                    'placeholder' => 'ville arrivée'
                 ]
             ))
             ->add('tel', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Entrer votre Téléphone'
+                'attr' => [
+                    'placeholder' => 'Entrer votre Téléphone'
                 ]
             ))
             ->add('company', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Compagnie souhaitée'
+                'attr' => [
+                    'placeholder' => 'Compagnie souhaitée'
                 ]
             ))
             ->add('passager', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Nom passager'
+                'attr' => [
+                    'placeholder' => 'Nom passager'
                 ]
             ))
             ->add('age', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Age passager'
+                'attr' => [
+                    'placeholder' => 'Age passager'
                 ]
             ))
             ->add('passport', TextType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>' passport'
+                'attr' => [
+                    'placeholder' => ' passport'
                 ]
             ))
-            ->add('classe', ChoiceType::class,[
+            ->add('classe', ChoiceType::class, [
                 'choices' => [
                     'Economy' => null,
                     'First' => true,
                     'Business' => false,
                 ],
-            ] )
-            ->add('vol', ChoiceType::class,[
+            ])
+            ->add('vol', ChoiceType::class, [
                 'choices' => [
                     'Aller-Retour' => null,
                     'Aller-Simple' => true,
                     'Multi-Segments' => false,
                 ],
-            ] )
+            ])
             ->add('subject', TextareaType::class, array(
                 'required' => TRUE,
-                'attr'=>[
-                    'placeholder'=>'Commentaire'
+                'attr' => [
+                    'placeholder' => 'Commentaire'
                 ]
             ));
         $form = $form->getForm();
@@ -733,7 +738,7 @@ class IndexController extends AbstractController
                 $data = $form['form'];
 
                 /* dd($data);*/
-                $body=$this->renderView('FrontCommun/formulaire_mail_body.html.twig', array(
+                $body = $this->renderView('FrontCommun/formulaire_mail_body.html.twig', array(
                     'nom' => $data['nom'],
                     'depart' => $data['depart'],
                     'email' => $data['email'],
@@ -750,9 +755,9 @@ class IndexController extends AbstractController
                     'passager' => $data['passager'],
                     'subject' => $data['subject'],
                 ));
-                $params=array(
-                    'email' =>$data['email'],
-                    'subject' =>$data['subject'],
+                $params = array(
+                    'email' => $data['email'],
+                    'subject' => $data['subject'],
                     'body' => $body,
                     'from' => "touffehi.badraddine@gmail.com"
                 );
