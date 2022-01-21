@@ -258,8 +258,6 @@ class IndexController extends AbstractController
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
                 return new Response($msg);
             }
-            if ($file)
-                unlink($params['attach']);
             if ($result != 0)
                 $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
             else
