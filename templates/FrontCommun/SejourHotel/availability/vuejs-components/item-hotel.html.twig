@@ -162,6 +162,8 @@
 
                 var nombreEtoiles = parseInt(this.response.Hotel.Category.Star)
 
+
+
                 return {
                     photo: photo,
                     tripAdvisor: this.response.Hotel.TripAdvisor,
@@ -175,9 +177,16 @@
                     ville: ville,
                     urlDetails: Routing.generate('details_hotel', {
                         id: (this.response.Hotel.IdLocal !== undefined ? this.response.Hotel.IdLocal : this.response.Hotel.Id),
-                        checkin:VJSAdvancedSearch.checkin_en,
-                        nuitees:VJSAdvancedSearch.nuitees,
-                        rooms:VJSAdvancedSearch.rooms,
+                        {% if app.request.get('hotelMonde') %}
+                        checkin:vjsAdvancedSearchSHE.checkin_en,
+                        nuitees:vjsAdvancedSearchSHE.nuitees,
+                        rooms:vjsAdvancedSearchSHE.rooms,
+                        {% else %}
+                        checkin:vjsAdvancedSearchSHT.checkin_en,
+                        nuitees:vjsAdvancedSearchSHT.nuitees,
+                        rooms:vjsAdvancedSearchSHT.rooms,
+                        {% endif %}
+
                         slug: this.response.Hotel.Slug,
                         source: (this.response.Hotel.IdLocal !== undefined || this.response.Source == 'local-2') ? 'all' : this.response.Source
                     }),
