@@ -80,6 +80,12 @@ class WSCMS
     }
 
     public
+    function ModePayement($params)
+    {
+        return call_user_func($this->webService, 'CMS', 'ModePayement',$params);
+    }
+
+    public
     function Referencement()
     {
         return call_user_func($this->webService, 'CMS', 'Referencement',[],true);
