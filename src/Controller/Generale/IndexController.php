@@ -762,7 +762,7 @@ class IndexController extends AbstractController
                     'email' => $data['email'],
                     'subject' => $data['subject'],
                     'body' => $body,
-                    'from' => "touffehi.badraddine@gmail.com"
+                    
                 );
                 $result = $WSCMS->SendMailLibre($params);
 
