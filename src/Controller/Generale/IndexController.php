@@ -397,7 +397,7 @@ class IndexController extends AbstractController
 
             }
         }
-        return $this->render($this->service->checkCustomTemplate('FrontCommun/show-hotels-recommande.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->PackBonPlan()['PackBonPlan']]);
+        return $this->render($this->service->checkCustomTemplate('show-hotels-recommande.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->PackBonPlan()['PackBonPlan']]);
 
     }
 
