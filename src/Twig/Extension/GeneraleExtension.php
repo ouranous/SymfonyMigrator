@@ -143,16 +143,18 @@ class GeneraleExtension extends AbstractExtension
 
     public function devise($montant, $showSymbole = false, $round = false)
     {
-        $devise = self::getCoursEchange();
-        if ($round)
-            $devise['scale'] = 0;
+        if(!is_null($montant)){
+            $devise = self::getCoursEchange();
+            if ($round)
+                $devise['scale'] = 0;
 
-        $symbole = "";
-        if ($showSymbole)
-            $symbole = " {$devise['symbole']}";
+            $symbole = "";
+            if ($showSymbole)
+                $symbole = " {$devise['symbole']}";
 
-        eval("\$montant = $montant{$devise['operation']}{$devise['montant']};");
-        return number_format($montant, $devise['scale'], '.', '') . $symbole;
+            eval("\$montant = $montant{$devise['operation']}{$devise['montant']};");
+            return number_format($montant, $devise['scale'], '.', '') . $symbole;
+        }
     }
 
     public function getVillesHotels($produit, $onlySearchCity, $destination)
