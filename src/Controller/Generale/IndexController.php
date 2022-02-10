@@ -259,9 +259,9 @@ class IndexController extends AbstractController
                 return new Response($msg);
             }
             if ($result != 0)
-                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+                $msg = "<span style='color:green;font-size: 14px;'>Votre message a été Envoyé avec succès !</span>";
             else
-                $msg = '<span style="color:red">Echèc d\'envoi</span>';
+                $msg = '<span style="color:red;font-size: 14px;">Echèc d\'envoi</span>';
             return new Response($msg);
         }
 
@@ -705,12 +705,7 @@ class IndexController extends AbstractController
                     'placeholder' => 'Age passager'
                 ]
             ))
-            ->add('passport', TextType::class, array(
-                'required' => TRUE,
-                'attr' => [
-                    'placeholder' => ' passport'
-                ]
-            ))
+
             ->add('classe', ChoiceType::class, [
                 'choices' => [
                     'Economy' => null,
@@ -751,7 +746,6 @@ class IndexController extends AbstractController
                     'company' => $data['company'],
                     'cin' => $data['cin'],
                     'arrive' => $data['arrive'],
-                    'passport' => $data['passport'],
                     'age' => $data['age'],
                     'passager' => $data['passager'],
                     'subject' => $data['subject'],
