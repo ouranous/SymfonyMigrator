@@ -259,9 +259,9 @@ class IndexController extends AbstractController
                 return new Response($msg);
             }
             if ($result != 0)
-                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+                $msg = "<span style='color:green;font-size: 14px;'>Votre message a été Envoyé avec succès !</span>";
             else
-                $msg = '<span style="color:red">Echèc d\'envoi</span>';
+                $msg = '<span style="color:red;font-size: 14px;">Echèc d\'envoi</span>';
             return new Response($msg);
         }
 
@@ -399,7 +399,7 @@ class IndexController extends AbstractController
 
             }
         }
-        return $this->render($this->service->checkCustomTemplate('FrontCommun/show-hotels-recommande.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->PackBonPlan()['PackBonPlan']]);
+        return $this->render($this->service->checkCustomTemplate('show-hotels-recommande.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->PackBonPlan()['PackBonPlan']]);
 
     }
 
@@ -530,7 +530,6 @@ class IndexController extends AbstractController
                     'email' => $data['email'],
                     'subject' => $data['subject'],
                     'body' => $body,
-                    'from' => "touffehi.badraddine@gmail.com"
                 );
                 $result = $WSCMS->SendMailLibre($params);
 
@@ -618,7 +617,6 @@ class IndexController extends AbstractController
                     'email' => $data['email'],
                     'subject' => $data['subject'],
                     'body' => $body,
-                    'from' => "touffehi.badraddine@gmail.com"
                 );
                 $result = $WSCMS->SendMailLibre($params);
 
@@ -709,12 +707,7 @@ class IndexController extends AbstractController
                     'placeholder' => 'Age passager'
                 ]
             ))
-            ->add('passport', TextType::class, array(
-                'required' => TRUE,
-                'attr' => [
-                    'placeholder' => ' passport'
-                ]
-            ))
+
             ->add('classe', ChoiceType::class, [
                 'choices' => [
                     'Economy' => null,
@@ -755,7 +748,6 @@ class IndexController extends AbstractController
                     'company' => $data['company'],
                     'cin' => $data['cin'],
                     'arrive' => $data['arrive'],
-                    'passport' => $data['passport'],
                     'age' => $data['age'],
                     'passager' => $data['passager'],
                     'subject' => $data['subject'],
@@ -782,6 +774,158 @@ class IndexController extends AbstractController
         }
 
         return $this->render($this->service->checkCustomTemplate('FrontCommun/demande_billetterie.html.twig'), array(
+            'form' => $form->createView(),
+
+        ));
+    }
+
+
+    /**
+     * @Route("/maritime", name="maritime")
+     */
+    public function maritime(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
+    {
+        $form = $this->createFormBuilder()
+            ->add('nomPrenom', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nom & Prénom'
+                ]
+            ))
+            ->add('gsm', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'GSM'
+                ]
+            ))
+            ->add('email', EmailType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Email'
+                ]
+            ))
+            ->add('cin', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'CIN'
+                ]
+            ))
+            ->add('typeVoyage', ChoiceType::class, [
+                    'choices' => [
+                        1 => "Aller-Retour",
+                        2 => "Aller-Simple",
+                        3 => "Retour-Differt",
+                    ]
+                ]
+            )
+            ->add('typeReservation', ChoiceType::class, [
+                    'required'      => true,
+                    'choices' => [
+
+                        1 => 'Emission',
+                        //2 => 'Annulation',
+                        3 => 'Remboursement',
+                        4 => 'Modification',
+                    ]
+                ]
+            )
+            ->add('cabine', ChoiceType::class, [
+                    'choices' => [
+                        1 => "Fauteuil",
+                        2 => "Cabine-Exterieur",
+                        3 => "Cabine-Interieur",
+                        4 => "Couchette Int",
+                        5 => "Cab. Single Int",
+                        6 => "Cab. Double Int",
+                        7 => "Cab. Triple Int",
+                        8 => "Cab. Quad Int",
+                        9 => "Couchette Ext",
+                        10 => "Cab. Single EXT",
+                        11 => "Cab. Double Ext",
+                        12 => "Cab. Triple Ext",
+                        13 => "Cab. Quad Ext",
+                        14 => "Cab Accès animaux int/ Ext",
+                        15 => "Suite single",
+                        16 => "Suite matrimoniale",
+                        17 => "Suite familiale",
+                        18 => "Suite présidentielle"
+
+                    ]
+                ]
+            )
+
+
+            ->add('passagers', ChoiceType::class, [
+                    'choices' => [
+                        1 => "Résident",
+                        2 => "Non-Résident",
+                        3 => "Diplomat",
+                        4 => "Etudiant",
+                    ]
+                ]
+            )
+
+            ->add('lieuDepart', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Lieu départ'
+                ]
+            ))
+            ->add('lieuArrivee', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Lieu arrivée'
+                ]
+            ))
+            ->add('dateDepart', DateType::class, array(
+                'widget' => 'single_text',
+                'format' => 'yyyy-MM-dd',
+            ))
+            ->add('commentaire', TextareaType::class,array('required'=>false))
+        ;
+        $form = $form->getForm();
+        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+
+            try {
+                parse_str($request->request->get('form'), $form);
+                $data = $form['form'];
+
+                /* dd($data);*/
+                $body = $this->renderView('FrontCommun/formulaire_mail_body.html.twig', array(
+                    'nom' => $data['nomPrenom'],
+                    'depart' => $data['lieuDepart'],
+                    'arrivee' => $data['lieuArrivee'],
+                    'email' => $data['email'],
+                    'datedepart' => $data['dateDepart'],
+                    'tel' => $data['gsm'],
+                    'passagers' => $data['passagers'],
+                    'cabine' => $data['cabine'],
+                    'typeVoyage' => $data['typeVoyage'],
+                    'cin' => $data['cin'],
+                    'typeReservation' => $data['typeReservation'],
+                    'subject' => $data['commentaire'],
+                ));
+                $params = array(
+                    'email' => $data['email'],
+                    'subject' => $data['commentaire'],
+                    'body' => $body,
+                );
+                $result = $WSCMS->SendMailLibre($params);
+
+            } catch (\Exception $e) {
+                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
+                return new Response($msg);
+            }
+
+            if ($result != 0) {
+                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+            } else {
+                $msg = '<span style="color:red">Echèc d\'envoi</span>';
+            }
+            return new Response($msg);
+        }
+
+        return $this->render($this->service->checkCustomTemplate('FrontCommun/demande_maritime.html.twig'), array(
             'form' => $form->createView(),
 
         ));
