@@ -82,16 +82,6 @@ class Generale
         $curl_error = curl_error($ch);
         curl_close($ch);
 
-
-        /*
-         * configAffichage.chambresTarifsHotel	configAffichage.HOTEL.BLOC_CHAMBRE_TARIFS
-            configAffichage.filtreSHT	configAffichage.HOTEL.BLOC_FILTRE
-            configAffichage.infoSelectChambreHotel	configAffichage.HOTEL.INFO_SELECT_CHAMBRE
-            configAffichage.configDetailsSHT	configAffichage.HOTEL.DETAILS_BLOC_ALBUMS
-            configAffichage.condAnnulationTarifDispo	configAffichage.HOTEL.COND_ANNUL_TARIF_DISPO
-            configAffichage.configVoCarnet	configAffichage.VOYAGE.BLOC_CARNET
-            configAffichage.configDetailsVo	configAffichage.VOYAGE.BLOCS_DETAILS
-         */
         //dd(json_encode($param), $output, $info, $curl_error);
 
         try {
