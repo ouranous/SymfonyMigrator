@@ -392,6 +392,8 @@ class IndexController extends AbstractController
             if ($groupeCategory['groupeCategorie'] == 'hotelsRecommandes') {
                 foreach ($groupeCategory['categories'] as $category) {
                     $elements['titreBloc'] = $groupeCategory['titre'];
+                    $elements['description'] = $groupeCategory['description'];
+
                 }
 
 
@@ -762,7 +764,7 @@ class IndexController extends AbstractController
                     'email' => $data['email'],
                     'subject' => $data['subject'],
                     'body' => $body,
-                    
+
                 );
                 $result = $WSCMS->SendMailLibre($params);
 
