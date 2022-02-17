@@ -348,7 +348,20 @@
                                         <h2 class="title-left">Description</h2>
                                     </div>
                                     <article>
-                                        <p> {{ HotelDetail.LongDescription|raw|nl2br }}</p>
+                                        {% if HotelDetail.ShortDescription|length>0 %}
+                                            <div class="summary">
+                                                <p> {{ HotelDetail.ShortDescription|raw|nl2br }}</p>
+                                            </div>
+                                        {% endif %}
+                                        {% if HotelDetail.LongDescription|length>0 %}
+                                            <div class="more">
+                                                <p> {{ HotelDetail.LongDescription|raw|nl2br }}</p>
+                                            </div>
+                                            <div class="less active">
+                                                <a class="button-read-more button-read active" href="#" style="color: #337ab7;border-bottom: 0">Lire la suite <i class="fa fa-angle-double-down" aria-hidden="true"></i></a>
+                                                <a class="button-read-less button-read " href="#" style="color: #337ab7;">Reduire <i class="fa fa-angle-double-up" aria-hidden="true"></i></a>
+                                            </div>
+                                        {% endif %}
                                     </article>
 
 
@@ -729,5 +742,27 @@
             })
         vjsAdvancedSearchSHE.callAvailabilitySHE()
     </script>
+    <script>
+        $(".more").hide();
+        $(".button-read-less").hide();
+        $('.button-read-more').click(function () {
 
+            $(this).closest('.less').removeClass('active');
+            $(this).closest(".less").prev().stop(true).slideDown("1000");
+            $(".summary").hide();
+            $(".more").show();
+            $(".button-read-more").hide();
+            $(".button-read-less").show();
+
+            return false;
+        });
+        $('.button-read-less').click(function () {
+            $(this).closest('.less').addClass('active');
+            $(this).closest(".less").prev().stop(true).slideUp("1000");
+            $(".summary").show();
+            $(".button-read-less").hide();
+            $(".button-read-more").show();
+            return false;
+        });
+    </script>
 {% endblock %}
