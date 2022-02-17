@@ -34,6 +34,7 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request): Response
     {
+        $WSCMS->ConfigFrontOffice();
         if ($request->isMethod('POST')) {
             $file = $request->files->get('image');
             $path = sha1(uniqid(mt_rand(), TRUE)) . '.' . $file->guessExtension();
