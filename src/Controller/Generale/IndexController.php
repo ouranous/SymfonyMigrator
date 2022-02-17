@@ -264,10 +264,13 @@ class IndexController extends AbstractController
                 $msg = '<span style="color:red;font-size: 14px;">Echèc d\'envoi</span>';
             return new Response($msg);
         }
-
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         return $this->render($this->service->checkCustomTemplate('contact.html.twig'), array(
             'infoAgence' => $infoAgence,
             'form' => $form->createView(),
+            'configAffichage' => $configAffichage,
 
         ));
     }
@@ -545,9 +548,12 @@ class IndexController extends AbstractController
             }
             return new Response($msg);
         }
-
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         return $this->render($this->service->checkCustomTemplate('FrontCommun/demande_voyage_carte.html.twig'), array(
             'form' => $form->createView(),
+            'configAffichage' => $configAffichage,
 
         ));
     }
@@ -632,10 +638,12 @@ class IndexController extends AbstractController
             }
             return new Response($msg);
         }
-
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         return $this->render($this->service->checkCustomTemplate('FrontCommun/demande_omra.html.twig'), array(
             'form' => $form->createView(),
-
+            'configAffichage' => $configAffichage,
         ));
     }
 
@@ -772,10 +780,12 @@ class IndexController extends AbstractController
             }
             return new Response($msg);
         }
-
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         return $this->render($this->service->checkCustomTemplate('FrontCommun/demande_billetterie.html.twig'), array(
             'form' => $form->createView(),
-
+            'configAffichage' => $configAffichage,
         ));
     }
 
@@ -924,10 +934,12 @@ class IndexController extends AbstractController
             }
             return new Response($msg);
         }
-
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         return $this->render($this->service->checkCustomTemplate('FrontCommun/demande_maritime.html.twig'), array(
             'form' => $form->createView(),
-
+            'configAffichage' => $configAffichage,
         ));
     }
 

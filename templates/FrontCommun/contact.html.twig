@@ -109,6 +109,12 @@
                                         <label class="control-label" for="message">Pièce Joint</label>
                                         {{ form_widget(form.piecejoint,{attr:{class:'form-control'}}) }}
                                     </div>
+                                {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                                     <div class="form-group">
+                                    <div class="g-recaptcha" data-sitekey="6Ldp77sUAAAAADzeN66607CmWjlHTCiaLgqeuAyG" ></div>
+                                     </div>
+                                    <br>
+                                {% endif %}
                                         <div class="form-group">
                                     <button type="submit" class="btn btn-secondary btn-long">Envoyer </button> <span class="status-message"></span>
                                         </div>
@@ -443,4 +449,16 @@
 
         });
     </script>
+    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        <script type="text/javascript">
+            window.onload = function() {
+                var $recaptcha = document.querySelector('#g-recaptcha-response');
+
+                if($recaptcha) {
+                    $recaptcha.setAttribute("required", "required");
+                }
+            };
+        </script>
+    {% endif %}
 {% endblock %}

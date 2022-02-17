@@ -580,6 +580,10 @@
                                                     href="#" style="color: red">conditions générales de vente.</a>
                                         </label>
                                     </div>
+                                    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                                        <div class="g-recaptcha" data-sitekey="6Ldp77sUAAAAADzeN66607CmWjlHTCiaLgqeuAyG" ></div>
+                                        <br>
+                                    {% endif %}
                                     <button type="submit" class="btn btn-success btn-submit"> Finalisez ma réservation
                                     </button>
 
@@ -691,6 +695,18 @@
 {% endblock %}
 
 {% block jquery %}
+    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        <script type="text/javascript">
+            window.onload = function() {
+                var $recaptcha = document.querySelector('#g-recaptcha-response');
+
+                if($recaptcha) {
+                    $recaptcha.setAttribute("required", "required");
+                }
+            };
+        </script>
+    {% endif %}
     <script>
         function strReplaceAll(string, Find, Replace) {
             try {
