@@ -1,3 +1,4 @@
+{% set configAffichage = getConfigAffichage() %}
 <template id="item-hotel">
     {% if onlyHotelPrice is defined and onlyHotelPrice %}
         <item-pension-room :id-hotel="hotel.id" :id-city="hotel.idville" :price="response.Price"></item-pension-room>
@@ -81,6 +82,11 @@
                                     <a href="#" v-for="tag in hotel.tags">${ tag.libelle }</a>
                                 </div>
 
+
+                                {% if configAffichage.HOTEL.DESCRIPTION_BLOC_HOTEL == 'description' %}
+                                <p class="text-crope">${ hotel.description }</p>
+
+                                {% elseif configAffichage.HOTEL.DESCRIPTION_BLOC_HOTEL == 'icons' %}
                                 <ul class="actions">
                                     <li v-for="amenagement in hotel.amenagements">
                                         <img data-toggle="tooltip" data-placement="top" class="amenagement"
@@ -89,6 +95,7 @@
                                              :src="`{{ domaine_back }}/${ amenagement.icone }`">
                                     </li>
                                 </ul>
+                                {% endif %}
                                 <div class="label-wrap">
                                     <div class="label-status label" :style="{ backgroundColor:etiquette.color }"
                                          v-for="etiquette in hotel.etiquettesSaison">${etiquette.libelle} <i
@@ -132,8 +139,7 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="collapse" :id="`tarifs-hotel-${index_hotel}`">
+                <div class="collapse {%if configAffichage.HOTEL.DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS=='open'%} in {% endif %}" :id="`tarifs-hotel-${index_hotel}`">
                     <item-pension-room :id-hotel="hotel.id" :id-city="hotel.idville"
                                        :price="response.Price"></item-pension-room>
                 </div>
