@@ -101,10 +101,16 @@ class WSCMS
     public
     function ConfigFrontOffice()
     {
+        //https://domaine-back/admin/config/frontoffice/configuration-front-office/config?default-config
+        $defaultConfig='{"VOYAGE":{"BLOCS_DETAILS":1,"BLOC_CARNET":1},"HOTEL":{"DETAILS_BLOC_ALBUMS":1,"LOADING_LIST":"classique","BLOC_CHAMBRE_TARIFS":"pension-room","INFO_SELECT_CHAMBRE":"sur-select-chambre","COND_ANNUL_TARIF_DISPO":"sous-occupations-chambres","DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS":"close","DESCRIPTION_BLOC_HOTEL":"icons","TRI_RESULTAT":"prix-asc","BLOC_FILTRE":1},"GENERALE":{"RECAPTCHA_FORM":"oui"}}';
+        $configs=call_user_func($this->webService, 'CMS', 'ConfigFrontOffice',[],true);
 
-        $config=call_user_func($this->webService, 'CMS', 'ConfigFrontOffice',[],true);
-        //dd($config);
-        return $config;
+        foreach (json_decode($defaultConfig,true) as $key=>$config)
+            foreach ($config as $_key=>$item)
+                if(!isset($configs['ConfigFrontOffice'][$key][$_key]))
+                    $configs['ConfigFrontOffice'][$key][$_key]=$item;
+
+        return $configs;
     }
 
     public

@@ -65,8 +65,8 @@ class IndexController extends AbstractController
         $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
 
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
-        if (isset($Request['details_route_params']))
-            $trail->add($Request['name_hotel'], 'details_hotel', $Request['details_route_params']);
+        if (isset($Request['name_hotel']))
+            $trail->add($Request['name_hotel'], 'details_hotel', $Request['url_details_hotel']);
 
         $BookingCreation = $sejourHotel->BookingCreation($Request);
 
@@ -75,8 +75,8 @@ class IndexController extends AbstractController
             $route_confir = $this->generateUrl('confirmation_sejour', ['id' => $idbook], 0);
             $url_echec = $this->generateUrl('echec_sejour', [], 0);
 
-            if (isset($Request['details_route_params'])) {
-                $BookingCreation['details_route_params'] = $Request['details_route_params'];
+            if (isset($Request['name_hotel'])) {
+                $BookingCreation['url_details_hotel'] = $Request['url_details_hotel'];
                 $BookingCreation['name_hotel'] = $Request['name_hotel'];
             }
 
@@ -102,8 +102,8 @@ class IndexController extends AbstractController
         $BookingDetails = $session->get("BookingDetails#$id");
 
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
-        if (isset($BookingDetails['details_route_params']))
-            $trail->add($BookingDetails['name_hotel'], 'details_hotel', $BookingDetails['details_route_params']);
+        if (isset($BookingDetails['name_hotel']))
+            $trail->add($BookingDetails['name_hotel'], 'details_hotel', $BookingDetails['url_details_hotel']);
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/confirmation.html.twig'), $BookingDetails);
     }
