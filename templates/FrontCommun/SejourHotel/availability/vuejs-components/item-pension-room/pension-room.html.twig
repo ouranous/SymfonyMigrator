@@ -62,7 +62,7 @@
                                                                                       `<span class='label label-success' style='margin-left: 15px;'>{#${ chambre.disponible } #}Disponible</span>` :
                                                                                       `<span class='label label-warning' style='margin-left: 15px;'>{#Non Disponible#}Sur demande</span>`) }
                                                                 {% endif %}
-                                                                    <span style=' {% if  is_mobile() %} margin-right: 17px; {% endif %} float: right;'>${ parseFloat(chambre.Price).formatMoney(3, ',', ' ') }</span>
+                                                                    <span style=' {% if  is_mobile() %} margin-right: 12px; {% endif %} float: right;'>${ parseFloat(chambre.Price).formatMoney(3, ',', ' ') }</span>
                                                                     `"
                                         :value="chambre.Id">
                                 </option>
@@ -138,7 +138,7 @@
 <script>
     let itemPensionRoom = {
         template: "#item-pension-room",
-        props: ['price', 'idHotel', 'idCity'],
+        props: ['price', 'idHotel', 'idCity', 'urlDetails'],
         data: function () {
             //console.log('%c data itemPensionRoom', 'background: red; color: #fff');
             var chambres = []
@@ -377,9 +377,10 @@
                 var BookingCreation = utf8_to_b64(JSON.stringify({
                     dev: true,
                     {% if app.request.get('_route') == 'details_hotel' %}
-                    details_route_params:{{ app.request.get('_route_params')|json_encode|raw }},
+                    {#details_route_params:{{ app.request.get('_route_params')|json_encode|raw }},#}
                     name_hotel:name_hotel,
                     {% endif %}
+                    url_details_hotel:this.urlDetails,
                     HotelBooking: {
                         PreBooking: true,
                         Client: {
