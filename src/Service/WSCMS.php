@@ -102,7 +102,7 @@ class WSCMS
     function ConfigFrontOffice()
     {
 
-        $config=call_user_func($this->webService, 'CMS', 'ConfigFrontOffice',[],true)['ConfigFrontOffice'];
+        $config=call_user_func($this->webService, 'CMS', 'ConfigFrontOffice',[],true);
         //dd($config);
         return $config;
     }
