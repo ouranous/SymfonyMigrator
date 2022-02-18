@@ -106,7 +106,7 @@
 <script>
     let itemCombin = {
         template: "#item-combin",
-        props: ['vues_supps', 'combinaison', 'idCombin', 'idArrg', 'paxs', 'idHotel', 'idCity'],
+        props: ['vues_supps', 'combinaison', 'idCombin', 'idArrg', 'paxs', 'idHotel', 'idCity','urlDetails'],
         data: function () {
             var infos = []
             if (this.combinaison.CancellationPolicy)
@@ -177,9 +177,10 @@
                 var BookingCreation = utf8_to_b64(JSON.stringify({
                     dev: true,
                     {% if app.request.get('_route') == 'details_hotel' %}
-                    details_route_params:{{ app.request.get('_route_params')|json_encode|raw }},
+                    {#details_route_params:{{ app.request.get('_route_params')|json_encode|raw }},#}
                     name_hotel:name_hotel,
                     {% endif %}
+                    url_details_hotel:this.urlDetails,
                     HotelBooking: {
                         PreBooking: true,
                         Client: {
