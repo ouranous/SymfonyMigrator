@@ -2,7 +2,7 @@
 <script>
     let itemHotel = {
         template: "#item-hotel",
-        props: ['response','index_hotel'],
+        props: ['response', 'index_hotel'],
         data: function () {
             return {}
         },
@@ -18,6 +18,14 @@
 
                 var nombreEtoiles = parseInt(this.response.Hotel.Category.Star)
 
+                var paramsRouteDetails = {
+                    id: (this.response.Hotel.IdLocal !== undefined ? this.response.Hotel.IdLocal : this.response.Hotel.Id),
+                    checkin: window.checkin_en,
+                    nuitees: window.nuitees,
+                    rooms: window.rooms,
+                    slug: this.response.Hotel.Slug,
+                    source: (this.response.Hotel.IdLocal !== undefined || this.response.Source == 'local-2') ? 'all' : this.response.Source
+                };
 
                 return {
                     photo: photo,
@@ -32,23 +40,8 @@
                     idville: this.response.Hotel.City.Id,
                     nom: this.response.Hotel.Name,
                     ville: ville,
-                    urlDetails: Routing.generate('details_hotel', {
-                        id: (this.response.Hotel.IdLocal !== undefined ? this.response.Hotel.IdLocal : this.response.Hotel.Id),
-                        {% if app.request.get('_route') != 'details_hotel' %}
-                        {% if app.request.get('hotelMonde') %}
-                        checkin: vjsAdvancedSearchSHE.checkin_en,
-                        nuitees: vjsAdvancedSearchSHE.nuitees,
-                        rooms: vjsAdvancedSearchSHE.occupations,
-                        {% else %}
-                        checkin: vjsAdvancedSearchSHT.checkin_en,
-                        nuitees: vjsAdvancedSearchSHT.nuitees,
-                        rooms: vjsAdvancedSearchSHT.occupations,
-                        {% endif %}
-                        {% endif %}
-
-                        slug: this.response.Hotel.Slug,
-                        source: (this.response.Hotel.IdLocal !== undefined || this.response.Source == 'local-2') ? 'all' : this.response.Source
-                    }),
+                    paramsRouteDetails: paramsRouteDetails,
+                    urlDetails: Routing.generate('details_hotel', paramsRouteDetails),
                     minBasePrix: parseFloat(this.response.min_arrangement.price).formatMoney(3, ',', ' '),
                     minArrangement: this.response.min_arrangement.libelle,
                     etiquettesEmplacement: this.response.etiquettesEmplacement,

@@ -29,7 +29,7 @@
                                         <div class="form-group">
                                             <div class="input-email input-icon icon-v2">
                                                 <label for="">Email *</label>
-                                                    <input type="email" id="last_name" class="form-control" required
+                                                <input type="email" id="last_name" class="form-control" required
                                                        v-model.lazy="request.HotelBooking.Client.Email"
                                                        placeholder="Entrez votre email *">
                                             </div>
@@ -287,13 +287,14 @@
                             <div class="checkbox">
                                 <label>
                                     <input type="checkbox" required>
-                                    En cliquant sur "Finalisez ma réservation" vous confirmez accepter nos <a href="#"  style="color: red">conditions
+                                    En cliquant sur "Finalisez ma réservation" vous confirmez accepter nos <a href="#"
+                                                                                                              style="color: red">conditions
                                         générales de vente.</a>
                                 </label>
                             </div>
                             <textarea name="BookingCreation" hidden v-model="BookingCreation"></textarea>
                             {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
-                                <div class="g-recaptcha" data-sitekey="6Ldp77sUAAAAADzeN66607CmWjlHTCiaLgqeuAyG" ></div>
+                                <div class="g-recaptcha" data-sitekey="6Ldp77sUAAAAADzeN66607CmWjlHTCiaLgqeuAyG"></div>
                                 <br>
                             {% endif %}
                             <button type="submit" class="btn btn-success btn-submit"> Finalisez ma réservation</button>
@@ -319,7 +320,8 @@
                             <small style="margin-top:10px">Du ${ sejour.checkin } Au ${
                                 sejour.checkout }, soit ${ sejour.nuitees }
                                 nuitée(s)</small>
-                           {# <a href="" class="modifier_recherche"><i class="fa fa-angle-double-left"></i> Modifier votre recherche</a>#}
+                            <a href="" class="modifier_recherche"><i class="fa fa-angle-double-left"></i> Modifier votre
+                                recherche</a>
                             <ul class="pkg-total-list">
                                 <li class="total-list-head" style=" border-top: 1px dotted #ccc; "></li>
                             </ul>
@@ -436,21 +438,23 @@
         corrdBancaire = BookingCreation.BankingDetails
         hotel = BookingCreation.Hotel
         options = hotel.Option
-      {% endif %}
+        {% endif %}
 
         var Request ={{ Request|json_encode|raw }};
-        $('.modifier_recherche').attr("href",Request.url_details_hotel);
+        var paramsRouteDetails = Request.params_route_details_hotel;
+
+        var url = Routing.generate('details_hotel', {
+            'slug': paramsRouteDetails.slug,
+            'id': paramsRouteDetails.id,
+            'checkin': paramsRouteDetails.checkin,
+            'nuitees': paramsRouteDetails.nuitees,
+            'rooms': paramsRouteDetails.rooms,
+        });
+        $('.modifier_recherche').attr("href", url);
+
         Request.HotelBooking.PreBooking = false
         if (Request.HotelBooking.PointVente == null && pointsVente.length > 0)
             Request.HotelBooking.PointVente = pointsVente[0].id
-
-        var vjsTop = new Vue({
-            el: "#vjs-top",
-            data: {
-                nomHotel: hotel.Name,
-                idHotel: hotel.Id
-            }
-        })
 
         var vjsForm = new Vue({
             el: "#vjs-form",
@@ -498,7 +502,7 @@
         var vjsRecap = new Vue({
             el: "#vjs-recap",
             data: {
-                photoHotel:hotel.Image,
+                photoHotel: hotel.Image,
                 chambres: chambres,
                 etatChambres: etatChambres,
                 sousTotal: parseFloat(BookingCreation.SubTotal).formatMoney(3, ',', ' '),
@@ -523,7 +527,7 @@
                         checkin: `${checkin[2]}/${checkin[1]}/${checkin[0]}`,
                         checkout: `${checkout[2]}/${checkout[1]}/${checkout[0]}`,
                         nuitees: (date2.getTime() - date1.getTime()) / (1000 * 3600 * 24),
-                        libelle:hotel.Name
+                        libelle: hotel.Name
                     }
                 }
             },
@@ -543,10 +547,10 @@
     {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
         <script src="https://www.google.com/recaptcha/api.js" async defer></script>
         <script type="text/javascript">
-            window.onload = function() {
+            window.onload = function () {
                 var $recaptcha = document.querySelector('#g-recaptcha-response');
 
-                if($recaptcha) {
+                if ($recaptcha) {
                     $recaptcha.setAttribute("required", "required");
                 }
             };

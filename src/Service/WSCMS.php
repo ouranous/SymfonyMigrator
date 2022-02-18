@@ -109,7 +109,8 @@ class WSCMS
             foreach ($config as $_key=>$item)
                 if(!isset($configs['ConfigFrontOffice'][$key][$_key]))
                     $configs['ConfigFrontOffice'][$key][$_key]=$item;
-
+//{1:'pension-room',2:'combin-room-pension',3:'pension-combin-room'}
+        //$configs['ConfigFrontOffice']['HOTEL']['BLOC_CHAMBRE_TARIFS']='pension-combin-room';
         return $configs;
     }
 
