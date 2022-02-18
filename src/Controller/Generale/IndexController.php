@@ -13,6 +13,7 @@ use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -34,6 +35,7 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request): Response
     {
+        $WSCMS->ConfigFrontOffice();
         if ($request->isMethod('POST')) {
             $file = $request->files->get('image');
             $path = sha1(uniqid(mt_rand(), TRUE)) . '.' . $file->guessExtension();
@@ -264,10 +266,13 @@ class IndexController extends AbstractController
                 $msg = '<span style="color:red;font-size: 14px;">Echèc d\'envoi</span>';
             return new Response($msg);
         }
-
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         return $this->render($this->service->checkCustomTemplate('contact.html.twig'), array(
             'infoAgence' => $infoAgence,
             'form' => $form->createView(),
+            'configAffichage' => $configAffichage,
 
         ));
     }
@@ -545,9 +550,12 @@ class IndexController extends AbstractController
             }
             return new Response($msg);
         }
-
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         return $this->render($this->service->checkCustomTemplate('FrontCommun/demande_voyage_carte.html.twig'), array(
             'form' => $form->createView(),
+            'configAffichage' => $configAffichage,
 
         ));
     }
@@ -632,10 +640,12 @@ class IndexController extends AbstractController
             }
             return new Response($msg);
         }
-
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         return $this->render($this->service->checkCustomTemplate('FrontCommun/demande_omra.html.twig'), array(
             'form' => $form->createView(),
-
+            'configAffichage' => $configAffichage,
         ));
     }
 
@@ -772,10 +782,12 @@ class IndexController extends AbstractController
             }
             return new Response($msg);
         }
-
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         return $this->render($this->service->checkCustomTemplate('FrontCommun/demande_billetterie.html.twig'), array(
             'form' => $form->createView(),
-
+            'configAffichage' => $configAffichage,
         ));
     }
 
@@ -924,12 +936,199 @@ class IndexController extends AbstractController
             }
             return new Response($msg);
         }
-
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         return $this->render($this->service->checkCustomTemplate('FrontCommun/demande_maritime.html.twig'), array(
             'form' => $form->createView(),
-
+            'configAffichage' => $configAffichage,
         ));
     }
+    /**
+     * @Route("/location-bus", name="location_bus")
+     */
+    public function locationBus(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
+    {
+        $form = $this->createFormBuilder()
+            ->add('titre', ChoiceType::class, [
+                    'choices' => [
+                        "Mr" => "Mr",
+                        "Mme" => "Mme",
+                        "Mlle" => "Mlle",
+                    ]
+                ]
+            )
+            ->add('nomPrenom', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nom & Prénom'
+                ]
+            ))
+            ->add('age', TextType::class, array(
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'Age'
+                ]
+            ))
+            ->add('tel', TextType::class, array(
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'téléphone'
+                ]
+            ))
+            ->add('email', EmailType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Email'
+                ]
+            ))
+            ->add('adresse', TextType::class, array(
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'adresse'
+                ]
+            ))
+            ->add('ville', TextType::class, array(
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'ville'
+                ]
+            ))
+            ->add('codePostal', TextType::class, array(
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'Code Postal'
+                ]
+            ))
+            ->add('typeBus', ChoiceType::class, [
+                    'choices' => [
+                        "Grand bus" => "Grand bus",
+                        "Mini bus" => "Mini bus",
 
+                    ]
+                ]
+            )
+
+            ->add('destination', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Destination'
+                ]
+            ))
+            ->add('nbrPersonne', TextType::class, array(
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'Nombre de personnes'
+                ]
+            ))
+            ->add('depart', ChoiceType::class, array(
+                'required' => TRUE,
+                'choices' => [
+                    "Aeroport djerba" => "Aéroport djerba",
+                    "Aeroport enfidha" => "Aéroport enfidha",
+                    "Aeroport monastir" => "Aéroport monastir",
+                    "Aeroport tunis carthage" => "Aéroport tunis carthage",
+                    "Djerba" => "Djerba",
+                    "Hammmamet" => "Hammmamet",
+                    "Nabeul" => "Nabeul",
+                    "Sousse" => "Sousse",
+                    "Tozeur" => "Tozeur",
+                    "Tunis" => "Tunis",
+
+                ]
+            ))
+            ->add('retour', ChoiceType::class, array(
+                'required' => TRUE,
+                'choices' => [
+                    "Aeroport djerba" => "Aéroport djerba",
+                    "Aeroport enfidha" => "Aéroport enfidha",
+                    "Aeroport monastir" => "Aéroport monastir",
+                    "Aeroport tunis carthage" => "Aéroport tunis carthage",
+                    "Djerba" => "Djerba",
+                    "Hammmamet" => "Hammmamet",
+                    "Nabeul" => "Nabeul",
+                    "Sousse" => "Sousse",
+                    "Tozeur" => "Tozeur",
+                    "Tunis" => "Tunis",
+
+                ]
+            ))
+            ->add('dateDepart', DateType::class, array(
+                'widget' => 'single_text',
+                'format' => 'yyyy-MM-dd',
+                'required' => TRUE,
+            ))
+            ->add('dateRetour', DateType::class, array(
+                'widget' => 'single_text',
+                'format' => 'yyyy-MM-dd',
+                'required' => TRUE,
+            ))
+            ->add('heureDepart',TimeType::class,array(
+                'input'  => 'datetime',
+                'widget' => 'choice',
+                'required' => TRUE,
+            ))
+            ->add('heureRetour',TimeType::class,array(
+                'input'  => 'datetime',
+                'widget' => 'choice',
+                'required' => TRUE,
+            ))
+            ->add('commentaire', TextareaType::class,array('required'=>true))
+        ;
+        $form = $form->getForm();
+        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+
+            try {
+                parse_str($request->request->get('form'), $form);
+                $data = $form['form'];
+
+                /* dd($data);*/
+                $body = $this->renderView('FrontCommun/formulaire_mail_body.html.twig', array(
+                    'nom' => $data['nomPrenom'],
+                    'titre' => $data['titre'],
+                    'age' => $data['age'],
+                    'adresse' => $data['adresse'],
+                    'ville' => $data['ville'],
+                    'codePostal' => $data['codePostal'],
+                    'tel' => $data['tel'],
+                    'email' => $data['email'],
+                    'typeBus' => $data['typeBus'],
+                    'destination' => $data['destination'],
+                    'nbrPersonne' => $data['nbrPersonne'],
+                    'depart' => $data['depart'],
+                    'retour' => $data['retour'],
+                    'datedepart' => $data['dateDepart'],
+                    'dateRetour' => $data['dateRetour'],
+                    'heureDepart' => $data['heureDepart'],
+                    'heureRetour' => $data['heureRetour'],
+                    'subject' => $data['commentaire'],
+                ));
+                $params = array(
+                    'email' => $data['email'],
+                    'subject' => $data['commentaire'],
+                    'body' => $body,
+                );
+                $result = $WSCMS->SendMailLibre($params);
+
+            } catch (\Exception $e) {
+                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
+                return new Response($msg);
+            }
+
+            if ($result != 0) {
+                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+            } else {
+                $msg = '<span style="color:red">Echèc d\'envoi</span>';
+            }
+            return new Response($msg);
+        }
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
+        return $this->render($this->service->checkCustomTemplate('FrontCommun/demande_location_bus.html.twig'), array(
+            'form' => $form->createView(),
+            'configAffichage' => $configAffichage,
+        ));
+    }
 
 }

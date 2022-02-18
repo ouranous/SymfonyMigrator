@@ -292,6 +292,10 @@
                                 </label>
                             </div>
                             <textarea name="BookingCreation" hidden v-model="BookingCreation"></textarea>
+                            {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                                <div class="g-recaptcha" data-sitekey="6Ldp77sUAAAAADzeN66607CmWjlHTCiaLgqeuAyG" ></div>
+                                <br>
+                            {% endif %}
                             <button type="submit" class="btn btn-success btn-submit"> Finalisez ma réservation</button>
                         </form>
                     </div>
@@ -315,7 +319,7 @@
                             <small style="margin-top:10px">Du ${ sejour.checkin } Au ${
                                 sejour.checkout }, soit ${ sejour.nuitees }
                                 nuitée(s)</small>
-                            <a href="" class="modifier_recherche"><i class="fa fa-angle-double-left"></i> Modifier votre recherche</a>
+                           {# <a href="" class="modifier_recherche"><i class="fa fa-angle-double-left"></i> Modifier votre recherche</a>#}
                             <ul class="pkg-total-list">
                                 <li class="total-list-head" style=" border-top: 1px dotted #ccc; "></li>
                             </ul>
@@ -432,14 +436,14 @@
         corrdBancaire = BookingCreation.BankingDetails
         hotel = BookingCreation.Hotel
         options = hotel.Option
-        var url = Routing.generate('details_hotel', {
+      /*  var url = Routing.generate('details_hotel', {
             'slug': Request.details_route_params.slug,
             'id': Request.details_route_params.id,
             'checkin':Request.details_route_params.checkin,
             'nuitees':Request.details_route_params.nuitees,
             'rooms':Request.details_route_params.rooms,
         });
-        $('.modifier_recherche').attr("href",url);
+        $('.modifier_recherche').attr("href",url);*/
         {% endif %}
 
         var Request ={{ Request|json_encode|raw }};
@@ -543,4 +547,16 @@
             }
         })
     </script>
+    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        <script type="text/javascript">
+            window.onload = function() {
+                var $recaptcha = document.querySelector('#g-recaptcha-response');
+
+                if($recaptcha) {
+                    $recaptcha.setAttribute("required", "required");
+                }
+            };
+        </script>
+    {% endif %}
 {% endblock %}

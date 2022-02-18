@@ -514,11 +514,10 @@
                                             <a href="javascript:void(0)" style="font-size: 11px;font-weight: 400;text-transform: none"
                                                id="removeVisa"><i class="fa fa-trash-o" aria-hidden="true"></i> Passport</a>
                                         </span>
-                                        <div class="row" id="visas"></div>
+
                                     </div>
                                     <div class="info-detail">
-                                        <div class="row">
-                                        </div>
+                                        <div class="row" id="visas"></div>
                                     </div>
 
                                     <div class="info-title">
@@ -580,6 +579,10 @@
                                                     href="#" style="color: red">conditions générales de vente.</a>
                                         </label>
                                     </div>
+                                    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                                        <div class="g-recaptcha" data-sitekey="6Ldp77sUAAAAADzeN66607CmWjlHTCiaLgqeuAyG" ></div>
+                                        <br>
+                                    {% endif %}
                                     <button type="submit" class="btn btn-success btn-submit"> Finalisez ma réservation
                                     </button>
 
@@ -589,9 +592,15 @@
                         <div class="col-lg-4 col-md-4 col-sm-6 col-md-offset-0 col-sm-offset-3 container-sidebar">
                             <aside id="sidebar">
                                 <div class="widget widget-recommend box_style">
-                                    <div class="widget-top">
-                                        <h3 class="widget-title">Changer votre pack</h3>
-                                    </div>
+                                    {% if details.prix>0  %}
+                                        <h3 class="widget-title price-reservation-vo" >
+                                            <small class="font12">à partir de </small>{{ details.prix|devise(false,true) }}<sup style=" font-size: 60%; ">{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</sup>
+                                            <small class="font12">/personne</small>
+                                        </h3>
+                                    {% else %}
+                                        <h3 class="widget-title">sur demande</h3>
+                                    {% endif %}
+                                    <img src="{{ details.photoPrincipal }}" alt="{{ details.libelle }}">
                                     <table class="table table_summary">
                                         <tbody>
                                         <tr>
@@ -612,7 +621,11 @@
                                         </tr>
                                         </tbody>
                                     </table>
-                                    <form method="post" role="form" action="/VoyageOrganise/update_vo_pack">
+                                    <a href="{{ path('front_voyageorganise_details',{slug:details.slug}) }}" class="btn btn-primary btn-lg "
+                                       style="font-size: 20px; padding-top: 5px; padding-bottom: 5px; width: 100%">
+                                        Changer
+                                    </a>
+                                    {#<form method="post" role="form" action="/VoyageOrganise/update_vo_pack">
                                         <div class="form-group" style=": 119;">
                                             <label class="control-label pull-left">Packs</label>
                                             <select class="form-control selectpicker pack-select">
@@ -641,7 +654,8 @@
                                                 style="font-size: 20px; padding-top: 5px; padding-bottom: 5px; width: 100%">
                                             Changer
                                         </button>
-                                    </form>
+                                    </form>#}
+
                                 </div>
                                 <!-- help -->
 
@@ -680,6 +694,18 @@
 {% endblock %}
 
 {% block jquery %}
+    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        <script type="text/javascript">
+            window.onload = function() {
+                var $recaptcha = document.querySelector('#g-recaptcha-response');
+
+                if($recaptcha) {
+                    $recaptcha.setAttribute("required", "required");
+                }
+            };
+        </script>
+    {% endif %}
     <script>
         function strReplaceAll(string, Find, Replace) {
             try {

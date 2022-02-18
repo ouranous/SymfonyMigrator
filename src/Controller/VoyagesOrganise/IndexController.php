@@ -147,7 +147,9 @@ class IndexController extends AbstractController
             'produit' => 'VO',
             'montant' => $detailsVoyages['Resultat']['prix']
         ]);
-
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/reservation.html.twig'),
             [
                 'details' => $detailsVoyages['Resultat'],
@@ -158,6 +160,7 @@ class IndexController extends AbstractController
                 'rip' => $ModePayement['ModePayement']['CoordonnnesPostales'],
                 'methodPayment' => $ModePayement['ModePayement']['MethodPayment'],
                 'typePayment' => $ModePayement['ModePayement']['TypePayment'],
+                'configAffichage' => $configAffichage,
             ]);
     }
 
