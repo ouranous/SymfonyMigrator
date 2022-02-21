@@ -140,7 +140,7 @@
 <script>
     let itemPensionRoom = {
         template: "#item-pension-room",
-        props: ['price', 'idHotel', 'idCity', 'paramsRouteDetails'],
+        props: ['price', 'idHotel', 'idCity','token', 'paramsRouteDetails'],
         data: function () {
             //console.log('%c data itemPensionRoom', 'background: red; color: #fff');
             var chambres = []
@@ -287,7 +287,6 @@
             },
             tarifDispo: function () {
                 var BookingRooms = []
-                var Token = null
 
                 arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
                 var chambres = JSON.parse(this.rooms)
@@ -298,9 +297,6 @@
                     var chbr = occp.Rooms.filter(function (chambre) {
                         return chambre.Id == room['chambre']
                     })[0]
-
-                    if (chbr.Token !== undefined)
-                        Token = chbr.Token
 
                     BookingRooms.push({
                         Id: chbr.Id.split('_frontapi_')[0],
@@ -361,7 +357,7 @@
                             CodePostal: ''
                         },
                         PointVente: null,
-                        Token: Token,
+                        Token: this.token,
                         Rooms: BookingRooms
                     }
                 }))
