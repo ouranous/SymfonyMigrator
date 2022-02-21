@@ -7,6 +7,7 @@
         {% include 'header.html.twig' %}
     {% else %}
         <div class="container">
+
             <div class="header-left">
                 <div class="logo">
                     <a href="{{ path('accueil') }}">
@@ -52,8 +53,25 @@
             </div>
             <div class="header-right">
                 <div class="user">
-                    <a href="#" data-toggle="modal" data-target="#pop-login">Se connecter / S'inscrire</a>
+                    {% if not is_granted('IS_AUTHENTICATED_FULLY') %}
+                    <a href="{{ path('app_login') }}" >Se connecter</a><a href="{{ path('app_register') }}">/ S'inscrire</a>
+                      {% else %}
+                          <ul class="account-action">
+                              <li>
+                                  <span class="hidden-sm hidden-xs">Mon espace <i class="fa fa-angle-down"></i></span>
 
+
+                                  <div class="account-dropdown">
+                                      <ul>
+                                          <li><a href="{{ path('espace_agence_profile') }}">Tableau de bord</a></li>
+                                          <li><a href="{{ path('app_logout') }}">Se déconnecter</a></li>
+                                      </ul>
+                                  </div>
+
+                              </li>
+                          </ul>
+
+{% endif %}
                 </div>
             </div>
         </div>

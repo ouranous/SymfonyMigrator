@@ -4,6 +4,8 @@ namespace App\Controller\EspaceAffilie;
 
 use App\Service\Generale;
 use App\Service\WSEspaceAffilie;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
@@ -19,7 +21,7 @@ class AgenceController extends AbstractController
     }
 
     /**
-     * @Route("/profile")
+     * @Route("/profile" , name="espace_agence_profile")
      */
     public function profile(Request $request, WSEspaceAffilie $affilie)
     {
@@ -66,4 +68,68 @@ class AgenceController extends AbstractController
             'user' => $user ? $user : null
         ]);
     }
+
+
+
+    /**
+     * @Route("/factures", name="factures")
+     */
+    public function facteurs(WSEspaceAffilie $WSEspaceAffelie): Response
+    {
+        $params = ['Paginator' => [
+            'Page' => 1,
+            'CountPerPage' => 10
+        ],
+            'Filters' => [
+                'Keyword' => ''
+            ]];
+        $factures=$WSEspaceAffelie->Factures($params);
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/factures.html.twig',[
+            'factures'=>$factures
+        ]));
+        //return new JsonResponse($factures);
+
+    }
+
+    /**
+     * @Route("/reglements", name="reglements")
+     */
+    public function reglements(): Response
+    {
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/reglements.html.twig', [
+            'controller_name' => 'IndexController',
+        ]));
+    }
+
+    /**
+     * @Route("/balance", name="balance")
+     */
+    public function balanceClient(): Response
+    {
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/balance.html.twig', [
+            'controller_name' => 'IndexController',
+        ]));
+    }
+
+
+    /**
+     * @Route("/personnelles", name="personnelles")
+     */
+    public function personnelles(): Response
+    {
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/utilisateurs.html.twig', [
+            'controller_name' => 'IndexController',
+        ]));
+    }
+
+    /**
+     * @Route("/etablissement", name="etablissement")
+     */
+    public function profil(): Response
+    {
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/company-profile.html.twig', [
+            'controller_name' => 'IndexController',
+        ]));
+    }
+
 }
