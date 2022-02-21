@@ -299,52 +299,9 @@
                         return chambre.Id == room['chambre']
                     })[0]
 
-                    {% if resultView == 'pension-combin-room' %}
                     if (chbr.Token !== undefined)
                         Token = chbr.Token
 
-                    chbr.Id.split('_combin_').map((idCh, idx) => {
-                        BookingRooms.push({
-                            Id: idCh,
-                            Boarding: arrg.Id,
-                            Pax: {Adult: []},
-                            View: [],
-                            Supplement: []
-                        })
-
-                        for (let i = 0; i < occp.Paxs[idx].Adult; i++)
-                            BookingRooms[idx].Pax.Adult.push({
-                                Civility: "Ms",
-                                Name: "",
-                                Surname: "",
-                                Holder: (i === 0 && idx === 0)
-                            })
-
-                        if (occp.Paxs[idx].Child !== undefined) {
-                            BookingRooms[idx].Pax.Child = []
-                            occp.Paxs[idx].Child.map(age => {
-                                BookingRooms[idx].Pax.Child.push({
-                                    Name: "",
-                                    Surname: "",
-                                    Age: age
-                                })
-                            })
-                        }
-
-                        room['vues'].map(vue => {
-                            vue = chbr.View.filter(i => i.Id === vue)[0];
-                            if ($.inArray(idx, vue.NumsPax) != -1)
-                                BookingRooms[idx].View.push(vue.Id)
-                        })
-
-                        room['supps'].map(supp => {
-                            supp = chbr.Supplement.filter(i => i.Id === supp)[0];
-                            if ($.inArray(idx, supp.NumsPax) != -1)
-                                BookingRooms[idx].Supplement.push(supp.Id)
-                        })
-                    })
-
-                    {% else %}
                     BookingRooms.push({
                         Id: chbr.Id.split('_frontapi_')[0],
                         Boarding: arrg.Id,
@@ -371,9 +328,6 @@
 
                     BookingRooms[index].View = room['vues']
                     BookingRooms[index].Supplement = room['supps']
-
-
-                    {% endif %}
 
                     delete occp.Rooms
                     occp.Room = chbr
