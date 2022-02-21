@@ -3,6 +3,7 @@
 namespace App\Controller\EspaceClient;
 
 use App\Service\WSCMS;
+use App\Service\WSEspaceAffilie;
 use App\Service\WSSejourHotel;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -79,23 +80,7 @@ class IndexController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/facteurs", name="facteurs")
-     */
-    public function facteurs(WSEspaceAffelie $WSEspaceAffelie): Response
-    {
-        $params = ['Paginator' => [
-            'Page' => 1,
-            'CountPerPage' => 10
-          ],
-            'Filters' => [
-                'Keyword' => ''
-            ]];
-        $factures=$WSEspaceAffelie->Factures($params);
-        dd($factures);
-        return new JsonResponse($factures);
 
-    }
 
     /**
      * @Route("/reglements", name="reglements")

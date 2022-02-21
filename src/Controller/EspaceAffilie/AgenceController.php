@@ -4,6 +4,8 @@ namespace App\Controller\EspaceAffilie;
 
 use App\Service\Generale;
 use App\Service\WSEspaceAffilie;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
@@ -19,7 +21,7 @@ class AgenceController extends AbstractController
     }
 
     /**
-     * @Route("/profile")
+     * @Route("/profile" , name="espace_agence_profile")
      */
     public function profile(Request $request, WSEspaceAffilie $affilie)
     {
@@ -65,5 +67,27 @@ class AgenceController extends AbstractController
             'utlisateurs' => isset($affilie->Utilisateurs([])['clients']) ? $affilie->Utilisateurs([])['clients'] : [],
             'user' => $user ? $user : null
         ]);
+    }
+
+
+
+    /**
+     * @Route("/factures", name="factures")
+     */
+    public function facteurs(WSEspaceAffilie $WSEspaceAffelie): Response
+    {
+        $params = ['Paginator' => [
+            'Page' => 1,
+            'CountPerPage' => 10
+        ],
+            'Filters' => [
+                'Keyword' => ''
+            ]];
+        $factures=$WSEspaceAffelie->Factures($params);
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/factures.html.twig',[
+            'factures'=>$factures
+        ]));
+        //return new JsonResponse($factures);
+
     }
 }

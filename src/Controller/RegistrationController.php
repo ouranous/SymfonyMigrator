@@ -60,7 +60,7 @@ class RegistrationController extends AbstractController
                         ->from(new Address('hedhlimohamedali@gmail.com', 'mohamedali'))
                         ->to($user->getEmail())
                         ->subject('Please Confirm your Email')
-                        ->htmlTemplate('registration/confirmation_email.html.twig')
+                        ->htmlTemplate($this->service->checkCustomTemplate('registration/confirmation_email.html.twig'))
                 );
 
                 $this->addFlash('info', 'do anything else you need here, like send an email');
