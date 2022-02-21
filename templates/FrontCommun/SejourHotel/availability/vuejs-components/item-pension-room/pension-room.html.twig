@@ -23,7 +23,8 @@
                                         class="fs-11">${ result.Pax[index_occp].recapOcc }</span>
 
                                 {% if configAffichage and configAffichage.HOTEL.INFO_SELECT_CHAMBRE == 'sur-select-chambre' %}
-                                    <span class="label label-info boutonarticle" v-if="result.Pax[index_occp].Room.infos"
+                                    <span class="label label-info boutonarticle"
+                                          v-if="result.Pax[index_occp].Room.infos"
                                           @click="popupInfosChbr(index_occp)"><i
                                                 class="fa fa-info room-info-badge"></i><a href="javascript:void(0);"
                                                                                           class="room-info">Info</a></span>
@@ -33,7 +34,8 @@
                                     <span class="label label-success"
                                           v-if="result.Pax[index_occp].Room.CancellationDeadline"><span
                                                 class="room-info">Annulation gratuite avant ${ result.Pax[index_occp].Room.CancellationDeadline }</span></span>
-                                    <span class="label label-warning" v-if="result.Pax[index_occp].Room.surDemande"><span
+                                    <span class="label label-warning"
+                                          v-if="result.Pax[index_occp].Room.surDemande"><span
                                                 class="room-info">Sur Demande</span></span>
                                     <span class="label label-success"
                                           v-else-if="result.Pax[index_occp].Room.disponible > 0"><span
@@ -285,6 +287,7 @@
             },
             tarifDispo: function () {
                 var BookingRooms = []
+                var Token = null
 
                 arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
                 var chambres = JSON.parse(this.rooms)
@@ -297,6 +300,8 @@
                     })[0]
 
                     {% if resultView == 'pension-combin-room' %}
+                    if (chbr.Token !== undefined)
+                        Token = chbr.Token
 
                     chbr.Id.split('_combin_').map((idCh, idx) => {
                         BookingRooms.push({
@@ -377,12 +382,9 @@
                 var BookingCreation = utf8_to_b64(JSON.stringify({
                     dev: true,
                     {% if app.request.get('_route') == 'details_hotel' %}
-                    {#params_route_details_hotel:{{ app.request.get('_route_params')|json_encode|raw }},#}
-                    name_hotel:name_hotel,
-                    {% else %}
-
+                    name_hotel: name_hotel,
                     {% endif %}
-                    params_route_details_hotel:this.paramsRouteDetails,
+                    params_route_details_hotel: this.paramsRouteDetails,
                     HotelBooking: {
                         PreBooking: true,
                         Client: {
@@ -405,6 +407,7 @@
                             CodePostal: ''
                         },
                         PointVente: null,
+                        Token: Token,
                         Rooms: BookingRooms
                     }
                 }))
