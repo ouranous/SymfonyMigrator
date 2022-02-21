@@ -90,4 +90,46 @@ class AgenceController extends AbstractController
         //return new JsonResponse($factures);
 
     }
+
+    /**
+     * @Route("/reglements", name="reglements")
+     */
+    public function reglements(): Response
+    {
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/reglements.html.twig', [
+            'controller_name' => 'IndexController',
+        ]));
+    }
+
+    /**
+     * @Route("/balance", name="balance")
+     */
+    public function balanceClient(): Response
+    {
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/balance.html.twig', [
+            'controller_name' => 'IndexController',
+        ]));
+    }
+
+
+    /**
+     * @Route("/personnelles", name="personnelles")
+     */
+    public function personnelles(): Response
+    {
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/utilisateurs.html.twig', [
+            'controller_name' => 'IndexController',
+        ]));
+    }
+
+    /**
+     * @Route("/etablissement", name="etablissement")
+     */
+    public function profil(): Response
+    {
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/company-profile.html.twig', [
+            'controller_name' => 'IndexController',
+        ]));
+    }
+
 }

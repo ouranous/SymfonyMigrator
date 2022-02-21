@@ -82,25 +82,8 @@ class IndexController extends AbstractController
 
 
 
-    /**
-     * @Route("/reglements", name="reglements")
-     */
-    public function reglements(): Response
-    {
-        return $this->render('FrontCommun/EspaceClient/reglements.html.twig', [
-            'controller_name' => 'IndexController',
-        ]);
-    }
 
-    /**
-     * @Route("/balance", name="balance")
-     */
-    public function balanceClient(): Response
-    {
-        return $this->render('FrontCommun/EspaceClient/balance.html.twig', [
-            'controller_name' => 'IndexController',
-        ]);
-    }
+
 
     /**
      * @Route("/hotel", name="hotel")
@@ -152,23 +135,7 @@ class IndexController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/personnelles", name="personnelles")
-     */
-    public function personnelles(): Response
-    {
-        return $this->render('FrontCommun/EspaceClient/utilisateurs.html.twig', [
-            'controller_name' => 'IndexController',
-        ]);
-    }
 
-    /**
-     * @Route("/etablissement", name="etablissement")
-     */
-    public function profil(): Response
-    {
-        return $this->render('FrontCommun/EspaceClient/company-profile.html.twig', [
-            'controller_name' => 'IndexController',
-        ]);
-    }
+
+
 }
