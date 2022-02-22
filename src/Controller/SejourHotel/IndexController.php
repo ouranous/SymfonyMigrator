@@ -65,7 +65,7 @@ class IndexController extends AbstractController
         $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
 
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
-       // dd($Request);
+
         if (isset($Request['name_hotel']))
             $trail->add($Request['name_hotel'], 'details_hotel', $Request['params_route_details_hotel']);
 
