@@ -66,11 +66,57 @@ class AgenceController extends AbstractController
             $user = $affilie->Utilisateurs($params)['clients'][0];
         }
 
+        if ($request->isMethod('POST')) {
+            if(isset($_POST['responsable']))
+                $responsable=true;
+            else
+                $responsable=false;
+            if(!is_null($user)){
+                //dd($_POST);
+                $params = [
+                    'nomPrenom' => $_POST['nomPrenom'],
+                    'tel1' => $_POST['tel1'],
+                    'tel2' => $_POST['tel2'],
+                    'responsable' =>  $responsable,
+                    'id' => $user['id'],
+                    'adresse' => $_POST['adresse'],
+
+
+                ];
+            }
+            else{
+                $params = [
+                    'nomPrenom' => $_POST['nomPrenom'],
+
+                    'tel1' => $_POST['tel1'],
+                    'tel2' => $_POST['tel2'],
+                    'responsable' =>  $responsable,
+                    'user'=>[
+                        'email' => $_POST['email'],
+                        'username' => $_POST['username'],
+                        'password' => $_POST['password'],
+                        'confirmationToken' => $_POST['confirmpassword'],
+                    ],
+                    'adresse' => $_POST['adresse'],
+
+
+                ];
+            }
+
+
+             $affilie->personnelle($params);
+            /*if (!is_null($id)) {
+                $params = ['ClientId' => $id];
+                $user = $affilie->Utilisateurs($params)['clients'][0];
+            }*/
+
+        }
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Utilisateurs/utilisateurs.html.twig'), [
             'utlisateurs' => isset($affilie->Utilisateurs([])['clients']) ? $affilie->Utilisateurs([])['clients'] : [],
             'user' => $user ? $user : null
         ]);
     }
+
 
 
 }
