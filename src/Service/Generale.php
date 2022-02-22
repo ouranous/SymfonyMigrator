@@ -97,7 +97,7 @@ class Generale
         }
 
         $response = json_decode($output, true);
-
+        //dd($response);
         if (isset($response["ErrorMessage"]["Description"]))
             return array("Error" => "Error XML: " . $response["ErrorMessage"]["Description"]); //throw new \Exception()
 
