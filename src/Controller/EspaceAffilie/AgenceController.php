@@ -28,6 +28,8 @@ class AgenceController extends AbstractController
 
         if ($request->isMethod('POST')) {
             $file = $request->files->get('image');
+            $path=null;
+            if(isset($file))
             $path = sha1(uniqid(mt_rand(), TRUE)) . '.' . $file->guessExtension();
             $agence = $affilie->ProfileAgence()['ProfileAgence'];
             $uploadRootDir = $agence['uploadRootDir'];
@@ -45,6 +47,7 @@ class AgenceController extends AbstractController
             ];
             $agence = $affilie->ProfileAgence($amicale);
             if (!isset($agence['Error']))
+                if (isset($file))
                 $file->move($uploadRootDir, $path);
         }
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/AgenceSHT/agence.html.twig'), [
@@ -53,7 +56,7 @@ class AgenceController extends AbstractController
     }
 
     /**
-     * @Route("/utlisateurs/{id}",defaults={"id": null})
+     * @Route("/utlisateurs/{id}",defaults={"id": null} , name="espace_agence_utilisateurs")
      */
     public function utlisateurs(Request $request, WSEspaceAffilie $affilie, $id)
     {
@@ -63,6 +66,51 @@ class AgenceController extends AbstractController
             $user = $affilie->Utilisateurs($params)['clients'][0];
         }
 
+        if ($request->isMethod('POST')) {
+            if(isset($_POST['responsable']))
+                $responsable=true;
+            else
+                $responsable=false;
+            if(!is_null($user)){
+                //dd($_POST);
+                $params = [
+                    'nomPrenom' => $_POST['nomPrenom'],
+                    'tel1' => $_POST['tel1'],
+                    'tel2' => $_POST['tel2'],
+                    'responsable' =>  $responsable,
+                    'id' => $user['id'],
+                    'adresse' => $_POST['adresse'],
+
+
+                ];
+            }
+            else{
+                $params = [
+                    'nomPrenom' => $_POST['nomPrenom'],
+
+                    'tel1' => $_POST['tel1'],
+                    'tel2' => $_POST['tel2'],
+                    'responsable' =>  $responsable,
+                    'user'=>[
+                        'email' => $_POST['email'],
+                        'username' => $_POST['username'],
+                        'password' => $_POST['password'],
+                        'confirmationToken' => $_POST['confirmpassword'],
+                    ],
+                    'adresse' => $_POST['adresse'],
+
+
+                ];
+            }
+
+
+             $affilie->personnelle($params);
+            /*if (!is_null($id)) {
+                $params = ['ClientId' => $id];
+                $user = $affilie->Utilisateurs($params)['clients'][0];
+            }*/
+
+        }
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Utilisateurs/utilisateurs.html.twig'), [
             'utlisateurs' => isset($affilie->Utilisateurs([])['clients']) ? $affilie->Utilisateurs([])['clients'] : [],
             'user' => $user ? $user : null
@@ -70,66 +118,5 @@ class AgenceController extends AbstractController
     }
 
 
-
-    /**
-     * @Route("/factures", name="factures")
-     */
-    public function facteurs(WSEspaceAffilie $WSEspaceAffelie): Response
-    {
-        $params = ['Paginator' => [
-            'Page' => 1,
-            'CountPerPage' => 10
-        ],
-            'Filters' => [
-                'Keyword' => ''
-            ]];
-        $factures=$WSEspaceAffelie->Factures($params);
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/factures.html.twig',[
-            'factures'=>$factures
-        ]));
-        //return new JsonResponse($factures);
-
-    }
-
-    /**
-     * @Route("/reglements", name="reglements")
-     */
-    public function reglements(): Response
-    {
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/reglements.html.twig', [
-            'controller_name' => 'IndexController',
-        ]));
-    }
-
-    /**
-     * @Route("/balance", name="balance")
-     */
-    public function balanceClient(): Response
-    {
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/balance.html.twig', [
-            'controller_name' => 'IndexController',
-        ]));
-    }
-
-
-    /**
-     * @Route("/personnelles", name="personnelles")
-     */
-    public function personnelles(): Response
-    {
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/utilisateurs.html.twig', [
-            'controller_name' => 'IndexController',
-        ]));
-    }
-
-    /**
-     * @Route("/etablissement", name="etablissement")
-     */
-    public function profil(): Response
-    {
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/company-profile.html.twig', [
-            'controller_name' => 'IndexController',
-        ]));
-    }
 
 }
