@@ -33,4 +33,45 @@ class IndexController extends AbstractController
             'hotels' => $WSCMS->Hotel()['Hotels'],
         ]);
     }
+
+
+    /**
+     * @Route("/factures", name="factures")
+     */
+    public function facteurs(WSEspaceAffilie $WSEspaceAffelie): Response
+    {
+        $params = ['Paginator' => [
+            'Page' => 1,
+            'CountPerPage' => 10
+        ],
+            'Filters' => [
+                'Keyword' => ''
+            ]];
+        $factures=$WSEspaceAffelie->Factures($params);
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/factures.html.twig',[
+            'factures'=>$factures
+        ]));
+        //return new JsonResponse($factures);
+
+    }
+
+    /**
+     * @Route("/reglements", name="reglements")
+     */
+    public function reglements(): Response
+    {
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/reglements.html.twig', [
+            'controller_name' => 'IndexController',
+        ]));
+    }
+
+    /**
+     * @Route("/balance", name="balance")
+     */
+    public function balanceClient(): Response
+    {
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/balance.html.twig', [
+            'controller_name' => 'IndexController',
+        ]));
+    }
 }
