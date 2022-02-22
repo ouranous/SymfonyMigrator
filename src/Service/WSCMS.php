@@ -102,15 +102,18 @@ class WSCMS
     function ConfigFrontOffice()
     {
         //https://domaine-back/admin/config/frontoffice/configuration-front-office/config?default-config
-        $defaultConfig='{"VOYAGE":{"BLOCS_DETAILS":1,"BLOC_CARNET":1},"HOTEL":{"DETAILS_BLOC_ALBUMS":1,"LOADING_LIST":"classique","BLOC_CHAMBRE_TARIFS":"pension-room","INFO_SELECT_CHAMBRE":"sur-select-chambre","COND_ANNUL_TARIF_DISPO":"sous-occupations-chambres","DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS":"close","DESCRIPTION_BLOC_HOTEL":"icons","TRI_RESULTAT":"prix-asc","BLOC_FILTRE":1},"GENERALE":{"RECAPTCHA_FORM":"oui"}}';
+        $defaultConfig='{"VOYAGE":{"BLOCS_DETAILS":1,"BLOC_CARNET":1,"BLOC_THEMES_VO":"afficher-theme"},"HOTEL":{"DETAILS_BLOC_ALBUMS":1,"LOADING_LIST":"classique","BLOC_CHAMBRE_TARIFS":"pension-room","INFO_SELECT_CHAMBRE":"sur-select-chambre","COND_ANNUL_TARIF_DISPO":"sous-occupations-chambres","DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS":"close","DESCRIPTION_BLOC_HOTEL":"icons","TRI_RESULTAT":"prix-asc","BLOC_FILTRE":1},"GENERALE":{"RECAPTCHA_FORM":"non"}}';
         $configs=call_user_func($this->webService, 'CMS', 'ConfigFrontOffice',[],true);
 
         foreach (json_decode($defaultConfig,true) as $key=>$config)
             foreach ($config as $_key=>$item)
                 if(!isset($configs['ConfigFrontOffice'][$key][$_key]))
                     $configs['ConfigFrontOffice'][$key][$_key]=$item;
-//{1:'pension-room',2:'combin-room-pension',3:'pension-combin-room'}
-        //$configs['ConfigFrontOffice']['HOTEL']['BLOC_CHAMBRE_TARIFS']='pension-combin-room';
+
+//        $configs['ConfigFrontOffice']['HOTEL']['BLOC_CHAMBRE_TARIFS']='pension-room';
+//        $configs['ConfigFrontOffice']['HOTEL']['BLOC_CHAMBRE_TARIFS']='pension-combin-room';
+//        $configs['ConfigFrontOffice']['HOTEL']['BLOC_CHAMBRE_TARIFS']='combin-room-pension';
+
         return $configs;
     }
 

@@ -16,14 +16,15 @@
                  :key="arrangement.Id"
                  :class="{ 'in active': index_arr == 0 }" class="tab-pane fade">
                 <div class="row" v-for="(occupation , index_occp) in arrangement.Pax">
-                    <div class="col-sm-12">
+                    <div class="col-sm-12 padding-8">
                         <div class="form-group">
                             <label for="property-type">
                                 Chambre ${ index_occp + 1 } : <span
                                         class="fs-11">${ result.Pax[index_occp].recapOcc }</span>
 
                                 {% if configAffichage and configAffichage.HOTEL.INFO_SELECT_CHAMBRE == 'sur-select-chambre' %}
-                                    <span class="label label-info boutonarticle" v-if="result.Pax[index_occp].Room.infos"
+                                    <span class="label label-info boutonarticle"
+                                          v-if="result.Pax[index_occp].Room.infos"
                                           @click="popupInfosChbr(index_occp)"><i
                                                 class="fa fa-info room-info-badge"></i><a href="javascript:void(0);"
                                                                                           class="room-info">Info</a></span>
@@ -33,7 +34,8 @@
                                     <span class="label label-success"
                                           v-if="result.Pax[index_occp].Room.CancellationDeadline"><span
                                                 class="room-info">Annulation gratuite avant ${ result.Pax[index_occp].Room.CancellationDeadline }</span></span>
-                                    <span class="label label-warning" v-if="result.Pax[index_occp].Room.surDemande"><span
+                                    <span class="label label-warning"
+                                          v-if="result.Pax[index_occp].Room.surDemande"><span
                                                 class="room-info">Sur Demande</span></span>
                                     <span class="label label-success"
                                           v-else-if="result.Pax[index_occp].Room.disponible > 0"><span
@@ -103,7 +105,7 @@
 
                 <div class="row">
 
-                    <div class="col-md-12">
+                    <div class="col-md-12 padding-8">
                         <hr class="list-hotels-separator">
                         <span class="label label-danger" v-for="(stopSale , index) in result.StopSales"
                               :key="index"><span
@@ -138,7 +140,7 @@
 <script>
     let itemPensionRoom = {
         template: "#item-pension-room",
-        props: ['price', 'idHotel', 'idCity', 'paramsRouteDetails'],
+        props: ['price', 'idHotel', 'idCity','token', 'paramsRouteDetails'],
         data: function () {
             //console.log('%c data itemPensionRoom', 'background: red; color: #fff');
             var chambres = []
@@ -296,50 +298,6 @@
                         return chambre.Id == room['chambre']
                     })[0]
 
-                    {% if resultView == 'pension-combin-room' %}
-
-                    chbr.Id.split('_combin_').map((idCh, idx) => {
-                        BookingRooms.push({
-                            Id: idCh,
-                            Boarding: arrg.Id,
-                            Pax: {Adult: []},
-                            View: [],
-                            Supplement: []
-                        })
-
-                        for (let i = 0; i < occp.Paxs[idx].Adult; i++)
-                            BookingRooms[idx].Pax.Adult.push({
-                                Civility: "Ms",
-                                Name: "",
-                                Surname: "",
-                                Holder: (i === 0 && idx === 0)
-                            })
-
-                        if (occp.Paxs[idx].Child !== undefined) {
-                            BookingRooms[idx].Pax.Child = []
-                            occp.Paxs[idx].Child.map(age => {
-                                BookingRooms[idx].Pax.Child.push({
-                                    Name: "",
-                                    Surname: "",
-                                    Age: age
-                                })
-                            })
-                        }
-
-                        room['vues'].map(vue => {
-                            vue = chbr.View.filter(i => i.Id === vue)[0];
-                            if ($.inArray(idx, vue.NumsPax) != -1)
-                                BookingRooms[idx].View.push(vue.Id)
-                        })
-
-                        room['supps'].map(supp => {
-                            supp = chbr.Supplement.filter(i => i.Id === supp)[0];
-                            if ($.inArray(idx, supp.NumsPax) != -1)
-                                BookingRooms[idx].Supplement.push(supp.Id)
-                        })
-                    })
-
-                    {% else %}
                     BookingRooms.push({
                         Id: chbr.Id.split('_frontapi_')[0],
                         Boarding: arrg.Id,
@@ -367,9 +325,6 @@
                     BookingRooms[index].View = room['vues']
                     BookingRooms[index].Supplement = room['supps']
 
-
-                    {% endif %}
-
                     delete occp.Rooms
                     occp.Room = chbr
                 })
@@ -377,12 +332,9 @@
                 var BookingCreation = utf8_to_b64(JSON.stringify({
                     dev: true,
                     {% if app.request.get('_route') == 'details_hotel' %}
-                    {#params_route_details_hotel:{{ app.request.get('_route_params')|json_encode|raw }},#}
-                    name_hotel:name_hotel,
-                    {% else %}
-
+                    name_hotel: name_hotel,
                     {% endif %}
-                    params_route_details_hotel:this.paramsRouteDetails,
+                    params_route_details_hotel: this.paramsRouteDetails,
                     HotelBooking: {
                         PreBooking: true,
                         Client: {
@@ -405,6 +357,7 @@
                             CodePostal: ''
                         },
                         PointVente: null,
+                        Token: this.token,
                         Rooms: BookingRooms
                     }
                 }))
