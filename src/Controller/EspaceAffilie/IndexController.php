@@ -36,7 +36,7 @@ class IndexController extends AbstractController
 
 
     /**
-     * @Route("/factures", name="factures")
+     * @Route("/factures", name="espace_affilie_factures")
      */
     public function facteurs(WSEspaceAffilie $WSEspaceAffelie): Response
     {
@@ -45,9 +45,16 @@ class IndexController extends AbstractController
             'CountPerPage' => 10
         ],
             'Filters' => [
-                'Keyword' => ''
+                'Keyword' => '',
+                'State' => '',
+                'FromDate' => '',
+                'Facture' => '',
             ]];
-        $factures=$WSEspaceAffelie->Factures($params);
+        $factures=$WSEspaceAffelie->Factures($params)['Factures'];
+        //dd($factures);
+        if (isset($_GET['request']))
+            return new JsonResponse($WSEspaceAffelie->Factures(json_decode(base64_decode($_GET['request']), true)));
+
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/factures.html.twig',[
             'factures'=>$factures
         ]));
@@ -56,20 +63,34 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/reglements", name="reglements")
+     * @Route("/reglements", name="espace_affilie_reglements")
      */
-    public function reglements(): Response
+    public function reglements(WSEspaceAffilie $WSEspaceAffilie): Response
     {
+        $params = ['Paginator' => [
+            'Page' => 1,
+            'CountPerPage' => 10
+        ],
+            'Filters' => [
+                'FromDate' => '',
+                'ToDate' => '',
+            ]];
+
+        $reglements=$WSEspaceAffilie->Reglements($params)['Reglements'];
+        //dd($reglements);
+        if (isset($_GET['request']))
+            return new JsonResponse($WSEspaceAffilie->Reglements(json_decode(base64_decode($_GET['request']), true)));
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/reglements.html.twig', [
-            'controller_name' => 'IndexController',
+            'reglements' => $reglements,
         ]));
     }
 
     /**
      * @Route("/balance", name="balance")
      */
-    public function balanceClient(): Response
+    public function balanceClient(WSEspaceAffilie $WSEspaceAffilie): Response
     {
+        //dd($WSEspaceAffilie->Balance([]));
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/balance.html.twig', [
             'controller_name' => 'IndexController',
         ]));
