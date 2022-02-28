@@ -38,6 +38,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $nomPrenom;
 
     /**
+     * @ORM\Column(type="string",length=255,nullable=true)
+     */
+    private $usertel;
+
+    /**
      * @ORM\Column(type="string", length=180 ,nullable=true)
      */
     private $token;
@@ -194,4 +199,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
+
+    /**
+     * @return mixed
+     */
+    public function getUsertel()
+    {
+        return $this->usertel;
+    }
+
+    /**
+     * @param mixed $usertel
+     * @return User
+     */
+    public function setUsertel($usertel)
+    {
+        $this->usertel = $usertel;
+        return $this;
+    }
+
 }
