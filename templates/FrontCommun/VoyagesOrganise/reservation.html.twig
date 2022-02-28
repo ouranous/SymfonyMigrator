@@ -17,7 +17,9 @@
     <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-01.css') }}">
     <link rel="stylesheet" href="{{ asset('assets-commun/css/custom-styles.css') }}">
 
-
+    {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+        <link rel="stylesheet" href="{{ asset('assets-commun/css/numerotation-form.css') }}">
+    {% endif %}
 
 
 {% endblock %}
@@ -45,9 +47,16 @@
                     <div class="row">
                         <div class="col-lg-8 col-md-8 col-sm-12 container-contentbar">
                             <div class="membership-content">
+                                {% set step=1 %}
                                 <form method="post" enctype="multipart/form-data" action="{{ path('confirmation',{'slug':details.slug}) }}">
                                     <div class="info-title">
-                                        <h2 class="info-title-left"> Type de chambre </h2>
+                                        <h2 class="info-title-left">
+                                            {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                                <strong>{{ step }}</strong>
+                                                {% set step=step+1 %}
+                                            {% endif %}
+
+                                            Type de chambre </h2>
                                     </div>
                                     {# {{ dump(packs) }}
                                      {{ dump(periode) }}
@@ -55,151 +64,159 @@
                                     <input type="hidden" name="pack" value="{{ packs.id }}">
                                     <input type="hidden" name="data[idPack]" value="{{ packs.id }}">
                                     <input type="hidden" name="data[idClient]" value="">
+                                    <div class="step">
 
-                                    {% if packs.tarifs.double is defined %}
-                                        <div class="info-detail row_billetterie">
-                                            <div class="row_billetterie_double">
-                                                <div class="row row_billetterie">
-                                                    <div class="col-md-4 textright" style="margin-top: 10px;">
-                                                        <div class="margtop15">
-                                                            <span class="dark">Chambre double</span>
+
+                                        {% if packs.tarifs.double is defined %}
+                                            <div class="info-detail row_billetterie">
+                                                <div class="row_billetterie_double">
+                                                    <div class="row row_billetterie">
+                                                        <div class="col-md-4 textright" style="margin-top: 10px;">
+                                                            <div class="margtop15">
+                                                                <span class="dark">Chambre double</span>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <div class="form-group select-style"
-                                                             style="margin-bottom: 15px;">
-                                                            <select data-name="double" name=' data[chambredouble]'
-                                                                    class="form-control selectpicker" id="double">
-                                                                <option value="0">0</option>
-                                                                {% for i in 1..10 %}
-                                                                    <option value="{{ i }}">{{ i }}</option>{% endfor %}
-                                                            </select>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group select-style"
+                                                                 style="margin-bottom: 15px;">
+                                                                <select data-name="double" name=' data[chambredouble]'
+                                                                        class="form-control selectpicker" id="double">
+                                                                    <option value="0">0</option>
+                                                                    {% for i in 1..10 %}
+                                                                        <option value="{{ i }}">{{ i }}</option>{% endfor %}
+                                                                </select>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <p style="padding-top: 0;margin-bottom: 0px;margin-top: 10px;">
-                                                            à partir de {{ packs.tarifs.double.vente }}
-                                                            <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
-                                                        </p>
+                                                        <div class="col-md-4">
+                                                            <p style="padding-top: 0;margin-bottom: 0px;margin-top: 10px;">
+                                                                à partir de {{ packs.tarifs.double.vente }}
+                                                                <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
+                                                            </p>
+                                                        </div>
                                                     </div>
                                                 </div>
+                                                <div class="row row_billetterie occupants double"
+                                                     style="display: none"></div>
+
                                             </div>
-                                            <div class="row row_billetterie occupants double"
-                                                 style="display: none"></div>
+                                        {% endif %}
 
-                                        </div>
-                                    {% endif %}
+                                        {% if packs.tarifs.single is defined %}
+                                            <div class="info-detail row_billetterie">
 
-                                    {% if packs.tarifs.single is defined %}
-                                        <div class="info-detail row_billetterie">
-
-                                            <div class="row_billetterie_single">
-                                                <div class="row row_billetterie">
-                                                    <div class="col-md-4 textright" style="margin-top: 10px;">
-                                                        <div class="margtop15">
-                                                            <span class="dark">Chambre single</span>
+                                                <div class="row_billetterie_single">
+                                                    <div class="row row_billetterie">
+                                                        <div class="col-md-4 textright" style="margin-top: 10px;">
+                                                            <div class="margtop15">
+                                                                <span class="dark">Chambre single</span>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <div class="form-group select-style"
-                                                             style="margin-bottom: 15px;">
-                                                            <select data-name="single" name='data[chambresingle]'
-                                                                    class="form-control selectpicker" id="single">
-                                                                <option value="0">0</option>
-                                                                {% for i in 1..10 %}
-                                                                    <option value="{{ i }}">{{ i }}</option>{% endfor %}
-                                                            </select>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group select-style"
+                                                                 style="margin-bottom: 15px;">
+                                                                <select data-name="single" name='data[chambresingle]'
+                                                                        class="form-control selectpicker" id="single">
+                                                                    <option value="0">0</option>
+                                                                    {% for i in 1..10 %}
+                                                                        <option value="{{ i }}">{{ i }}</option>{% endfor %}
+                                                                </select>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <p style="padding-top: 0;margin-bottom: 0px;margin-top: 10px;">
-                                                            à partir de {{ packs.tarifs.single.vente }}
-                                                            <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
-                                                        </p>
+                                                        <div class="col-md-4">
+                                                            <p style="padding-top: 0;margin-bottom: 0px;margin-top: 10px;">
+                                                                à partir de {{ packs.tarifs.single.vente }}
+                                                                <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
+                                                            </p>
+                                                        </div>
                                                     </div>
                                                 </div>
+                                                <div class="row row_billetterie occupants single"
+                                                     style="display: none"></div>
+
                                             </div>
-                                            <div class="row row_billetterie occupants single"
-                                                 style="display: none"></div>
 
-                                        </div>
+                                        {% endif %}
 
-                                    {% endif %}
+                                        {% if packs.tarifs.triple is defined %}
+                                            <div class="info-detail row_billetterie">
 
-                                    {% if packs.tarifs.triple is defined %}
-                                        <div class="info-detail row_billetterie">
-
-                                            <div class="row_billetterie_triple">
-                                                <div class="row row_billetterie">
-                                                    <div class="col-md-4 textright" style="margin-top: 10px;">
-                                                        <div class="margtop15">
-                                                            <span class="dark">Chambre triple</span>
+                                                <div class="row_billetterie_triple">
+                                                    <div class="row row_billetterie">
+                                                        <div class="col-md-4 textright" style="margin-top: 10px;">
+                                                            <div class="margtop15">
+                                                                <span class="dark">Chambre triple</span>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <div class="form-group select-style"
-                                                             style="margin-bottom: 15px;">
-                                                            <select data-name="triple" name='data[chambretriple]'
-                                                                    class="form-control selectpicker" id="triple">
-                                                                <option value="0">0</option>
-                                                                {% for i in 1..10 %}
-                                                                    <option value="{{ i }}">{{ i }}</option>{% endfor %}
-                                                            </select>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group select-style"
+                                                                 style="margin-bottom: 15px;">
+                                                                <select data-name="triple" name='data[chambretriple]'
+                                                                        class="form-control selectpicker" id="triple">
+                                                                    <option value="0">0</option>
+                                                                    {% for i in 1..10 %}
+                                                                        <option value="{{ i }}">{{ i }}</option>{% endfor %}
+                                                                </select>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <p style="padding-top: 0;margin-bottom: 0px;margin-top: 10px;">
-                                                            à partir de {{ packs.tarifs.triple.vente }}
-                                                            <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
-                                                        </p>
+                                                        <div class="col-md-4">
+                                                            <p style="padding-top: 0;margin-bottom: 0px;margin-top: 10px;">
+                                                                à partir de {{ packs.tarifs.triple.vente }}
+                                                                <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
+                                                            </p>
+                                                        </div>
                                                     </div>
                                                 </div>
+                                                <div class="row row_billetterie occupants triple"
+                                                     style="display: none"></div>
+
                                             </div>
-                                            <div class="row row_billetterie occupants triple"
-                                                 style="display: none"></div>
 
-                                        </div>
+                                        {% endif %}
 
-                                    {% endif %}
+                                        {% if packs.tarifs.quadruple is defined %}
+                                            <div class="info-detail row_billetterie">
 
-                                    {% if packs.tarifs.quadruple is defined %}
-                                        <div class="info-detail row_billetterie">
-
-                                            <div class="row_billetterie_quadruple">
-                                                <div class="row row_billetterie">
-                                                    <div class="col-md-4 textright" style="margin-top: 10px;">
-                                                        <div class="margtop15">
-                                                            <span class="dark">Chambre quadruple</span>
+                                                <div class="row_billetterie_quadruple">
+                                                    <div class="row row_billetterie">
+                                                        <div class="col-md-4 textright" style="margin-top: 10px;">
+                                                            <div class="margtop15">
+                                                                <span class="dark">Chambre quadruple</span>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <div class="form-group select-style"
-                                                             style="margin-bottom: 15px;">
-                                                            <select data-name="quadruple" name='data[chambrequadruple]'
-                                                                    class="form-control selectpicker" id="quadruple">
-                                                                <option value="0">0</option>
-                                                                {% for i in 1..10 %}
-                                                                    <option value="{{ i }}">{{ i }}</option>{% endfor %}
-                                                            </select>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group select-style"
+                                                                 style="margin-bottom: 15px;">
+                                                                <select data-name="quadruple" name='data[chambrequadruple]'
+                                                                        class="form-control selectpicker" id="quadruple">
+                                                                    <option value="0">0</option>
+                                                                    {% for i in 1..10 %}
+                                                                        <option value="{{ i }}">{{ i }}</option>{% endfor %}
+                                                                </select>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <p style="padding-top: 0;margin-bottom: 0px;margin-top: 10px;">
-                                                            à partir de {{ packs.tarifs.quadruple.vente }}
-                                                            <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
-                                                        </p>
+                                                        <div class="col-md-4">
+                                                            <p style="padding-top: 0;margin-bottom: 0px;margin-top: 10px;">
+                                                                à partir de {{ packs.tarifs.quadruple.vente }}
+                                                                <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
+                                                            </p>
+                                                        </div>
                                                     </div>
                                                 </div>
+                                                <div class="row row_billetterie occupants quadruple"
+                                                     style="display: none"></div>
+
                                             </div>
-                                            <div class="row row_billetterie occupants quadruple"
-                                                 style="display: none"></div>
 
-                                        </div>
-
-                                    {% endif %}
+                                        {% endif %}
+                                    </div>
                                     {% if packs.tarifs.supplements|length >0 %}
                                         <div class="info-title">
-                                            <h2 class="info-title-left"> Supplements </h2>
+                                            <h2 class="info-title-left">
+                                                {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                                    <strong>{{ step }}</strong>
+                                                    {% set step=step+1 %}
+                                                {% endif %}
+                                                Supplements </h2>
                                         </div>
 
                                         <div class="step row">
@@ -287,7 +304,12 @@
 
                                     {% if periode.excursions| length >0 %}
                                         <div class="info-title">
-                                            <h2 class="info-title-left"> Circuits & excursions </h2>
+                                            <h2 class="info-title-left">
+                                                {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                                    <strong>{{ step }}</strong>
+                                                    {% set step=step+1 %}
+                                                {% endif %}
+                                                Circuits & excursions </h2>
                                         </div>
 
                                         <div class=" step row">
@@ -374,7 +396,12 @@
 
                                     {% if periode.frais|length >0 %}
                                         <div class="info-title">
-                                            <h2 class="info-title-left"> Autres frais divers </h2>
+                                            <h2 class="info-title-left">
+                                                {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                                    <strong>{{ step }}</strong>
+                                                    {% set step=step+1 %}
+                                                {% endif %}
+                                                Autres frais divers </h2>
                                         </div>
                                         <div class="step row">
                                             <div class="">
@@ -458,9 +485,14 @@
                                         </div>
                                     {% endif %}
                                     <div class="info-title">
-                                        <h2 class="info-title-left"> Informations Client </h2>
+                                        <h2 class="info-title-left">
+                                            {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                                <strong>{{ step }}</strong>
+                                                {% set step=step+1 %}
+                                            {% endif %}
+                                            Informations Client </h2>
                                     </div>
-                                    <div class="info-detail">
+                                    <div class="step info-detail">
                                         <div class="row">
                                             <div class="col-sm-6">
                                                 <div class="form-group">
@@ -503,10 +535,11 @@
                                             </div>
 
                                         </div>
+
                                     </div>
 
                                     <div class="info-title">
-                                        <h2 class="info-title-left"> Joindre copie passport </h2>
+                                        <h2 class="info-title-left title-copie-passport"> Joindre copie passport </h2>
                                         <span style="float: right">
                                             <a href="javascript:void(0)"
                                                style="font-size: 11px;font-weight: 400;text-transform: none;margin-right: 5px;"
@@ -516,61 +549,69 @@
                                         </span>
 
                                     </div>
-                                    <div class="info-detail">
+                                    <div class="info-detail ">
                                         <div class="row" id="visas"></div>
                                     </div>
 
                                     <div class="info-title">
-                                        <h2 class="info-title-left"> Mode de paiement </h2>
+                                        <h2 class="info-title-left">
+                                            {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                                <strong>{{ step }}</strong>
+                                                {% set step=step+1 %}
+                                            {% endif %}
+                                            Mode de paiement </h2>
                                     </div>
-
-                                    <ul class="nav nav-tabs">
-                                        {% for method in methodPayment %}
-                                            <li {% if loop.first %}class="active"{% endif %}>
-                                                <a data-toggle="tab" onclick="$('[name=payment_type][value=\'{{ typePayment[loop.index0][0]['value'] }}\']').prop('checked',true)" href="#method{{ loop.index }}"><b>{{ method }}</b></a>
-                                            </li>
-                                        {% endfor %}
-                                    </ul>
-                                    <div class="tab-content" style=" margin-top: 25px; ">
-                                        {% for type in typePayment %}
-                                            <div id="method{{ loop.index }}"
-                                                 class="tab-pane {% if loop.first %}fade in active{% endif %}"
-                                                 style="min-height: auto !important;">
-                                                {% for item in type %}
-                                                    <div class="custom-control custom-radio">
-                                                        <label class="custom-control-label">
-                                                        <input type="radio"  name="payment_type" {% if loop.parent.loop.first and loop.first %}checked{% endif %}
-                                                               value="{{ item.value }}" class="custom-control-input">
-                                                        {{ item.libelle }}</label>
-                                                    </div>
-                                                {% endfor %}
-                                                {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
-                                                    <h5>Veuillez sélectionner une agence :</h5>
-                                                    {% for pointvente in pointsventes %}
+                                    <div class="step">
+                                        <ul class="nav nav-tabs">
+                                            {% for method in methodPayment %}
+                                                <li {% if loop.first %}class="active"{% endif %}>
+                                                    <a data-toggle="tab" onclick="$('[name=payment_type][value=\'{{ typePayment[loop.index0][0]['value'] }}\']').prop('checked',true)" href="#method{{ loop.index }}"><b>{{ method }}</b></a>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                        <div class="tab-content" style=" margin-top: 25px; ">
+                                            {% for type in typePayment %}
+                                                <div id="method{{ loop.index }}"
+                                                     class="tab-pane {% if loop.first %}fade in active{% endif %}"
+                                                     style="min-height: auto !important;">
+                                                    {% for item in type %}
                                                         <div class="custom-control custom-radio">
                                                             <label class="custom-control-label">
-                                                            <input type="radio" {% if loop.first %}checked{% endif %}
-                                                                   name="point_vente" value="{{ pointvente.id }}"
-                                                                   class="custom-control-input">
-                                                            {{ pointvente.libelle }}
-                                                                : {{ pointvente.adresse }}.
-                                                                Tél: {{ pointvente.tel }}</label>
+                                                                <input type="radio"  name="payment_type" {% if loop.parent.loop.first and loop.first %}checked{% endif %}
+                                                                       value="{{ item.value }}" class="custom-control-input">
+                                                                {{ item.libelle }}</label>
                                                         </div>
                                                     {% endfor %}
-                                                {% endif %}
+                                                    {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
+                                                        <h5>Veuillez sélectionner une agence :</h5>
+                                                        {% for pointvente in pointsventes %}
+                                                            <div class="custom-control custom-radio">
+                                                                <label class="custom-control-label">
+                                                                    <input type="radio" {% if loop.first %}checked{% endif %}
+                                                                           name="point_vente" value="{{ pointvente.id }}"
+                                                                           class="custom-control-input">
+                                                                    {{ pointvente.libelle }}
+                                                                    : {{ pointvente.adresse }}.
+                                                                    Tél: {{ pointvente.tel }}</label>
+                                                            </div>
+                                                        {% endfor %}
+                                                    {% endif %}
 
-                                                {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
-                                                    <h5>Coordonnées Bancaire :</h5>
-                                                    <p>{{ rib|raw }}</p>
-                                                {% endif %}
+                                                    {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
+                                                        <h5>Coordonnées Bancaire :</h5>
+                                                        <p>{{ rib|raw }}</p>
+                                                    {% endif %}
 
-                                                {% if methodPayment[loop.index0] == "Mondat Postal" and rip %}
-                                                    <h5>Coordonnées Postales :</h5>
-                                                    <p>{{ rip|raw }}</p>
-                                                {% endif %}
-                                            </div>
-                                        {% endfor %}
+                                                    {% if methodPayment[loop.index0] == "Mondat Postal" and rip %}
+                                                        <h5>Coordonnées Postales :</h5>
+                                                        <p>{{ rip|raw }}</p>
+                                                    {% endif %}
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+
                                     </div>
+
                                     <hr/>
                                     <div class="checkbox">
                                         <label>
