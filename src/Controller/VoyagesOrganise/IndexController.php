@@ -150,6 +150,7 @@ class IndexController extends AbstractController
         $configAffichage = array();
         if (!is_null($WSCMS->ConfigFrontOffice()))
             $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
+        $facebook = $WSCMS->ReseauxSociaux()['ReseauxSociaux']['facebook'];
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/reservation.html.twig'),
             [
                 'details' => $detailsVoyages['Resultat'],
@@ -161,6 +162,7 @@ class IndexController extends AbstractController
                 'methodPayment' => $ModePayement['ModePayement']['MethodPayment'],
                 'typePayment' => $ModePayement['ModePayement']['TypePayment'],
                 'configAffichage' => $configAffichage,
+                'facebook' => $facebook
             ]);
     }
 
