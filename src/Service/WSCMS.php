@@ -134,6 +134,12 @@ class WSCMS
     {
         return call_user_func($this->webService, 'CMS', 'SendMailLibre',$params);
     }
+
+    public
+    function ConditionVente($params)
+    {
+        return call_user_func($this->webService,'CMS','ConditionVente',$params);
+    }
 }
 
 

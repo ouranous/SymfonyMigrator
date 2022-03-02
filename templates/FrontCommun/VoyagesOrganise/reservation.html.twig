@@ -621,7 +621,7 @@
                                         <label>
                                             <input type="checkbox" name="" required value="option1">
                                             En cliquant sur "Finalisez ma réservation" vous confirmez accepter nos <a
-                                                    href="#" style="color: red">conditions générales de vente.</a>
+                                                    href="javascript:void(-1)" onClick="popup()" style="color: red">conditions générales de vente.</a>
                                         </label>
                                     </div>
                                     {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
@@ -1063,7 +1063,13 @@
 
     <script>
         function popup() {
-            window.open("{{ asset('front-assets/conditions_vo.html') }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+            {% if details.type==3 or details.type==4 %}
+            window.open("{{ asset('ConditionVente/condition_circuit.html') }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+            {% elseif details.type==6 or details.type==7 %}
+            window.open("{{ asset('ConditionVente/condition_omra.html') }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+            {% else %}
+            window.open("{{ asset('ConditionVente/condition_vo.html') }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+            {% endif %}
         }
     </script>
     <script>

@@ -148,6 +148,21 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route ("/create-file-condition-vente/{produit}", defaults={"produit"="all"})
+     */
+    public function conditionVente($produit,WSCMS $WSCMS):Response
+    {
+        $projectDir = $this->getParameter('kernel.project_dir');
+        if(!is_null($produit) && $produit != "all")
+        {
+            file_put_contents( $projectDir . "/public/ConditionVente/condition_$produit.html",$WSCMS->ConditionVente(['produit'=>$produit])['ConditionVente']["texte"]);
+            return new Response("Operation successfully completed");
+        }
+
+        return new Response("erreur");
+    }
+
+    /**
      * @Route("/blogs/{categorie}/{motcle}",  name="blogs", defaults={"categorie"="all","motcle"="all"})
      */
     public function listblogs($categorie, $motcle, WSCMS $WSCMS): Response
