@@ -143,7 +143,7 @@
 <script>
     let itemPensionRoom = {
         template: "#item-pension-room",
-        props: ['price', 'idHotel', 'idCity','token', 'paramsRouteDetails'],
+        props: ['price', 'idHotel', 'idCity','token','stopSales', 'paramsRouteDetails'],
         data: function () {
             //console.log('%c data itemPensionRoom', 'background: red; color: #fff');
             var chambres = []
@@ -175,7 +175,6 @@
                 var total = 0
                 var chambreSurDemande = false
                 var allotement = true
-                var StopSales = []
 
                 arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
 
@@ -218,8 +217,8 @@
                     if (chbr.surDemande)
                         chambreSurDemande = true
 
-                    if (chbr.StopSales !== undefined && !StopSales.includes(chbr.StopSales.Title))
-                        StopSales.push(chbr.StopSales.Title)
+                    if (chbr.StopSales !== undefined && !this.stopSales.includes(chbr.StopSales.Title))
+                        this.stopSales.push(chbr.StopSales.Title)
 
                     if (chbr.MinStay !== undefined)
                         if (arrg.MinStay === undefined || arrg.MinStay < chbr.MinStay)
@@ -268,7 +267,7 @@
                         allotement = false
                 })
 
-                arrg.StopSales = StopSales
+                arrg.StopSales = this.stopSales
                 arrg.Total = total
                 arrg.chambreSurDemande = chambreSurDemande
                 arrg.allotement = allotement
