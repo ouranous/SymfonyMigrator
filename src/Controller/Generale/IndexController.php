@@ -148,6 +148,21 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route ("/create-file-condition-vente/{produit}", defaults={"produit"="all"})
+     */
+    public function conditionVente($produit,WSCMS $WSCMS):Response
+    {
+        $projectDir = $this->getParameter('kernel.project_dir');
+        if(!is_null($produit) && $produit != "all")
+        {
+            file_put_contents( $projectDir . "/public/ConditionVente/condition_$produit.html",$WSCMS->ConditionVente(['produit'=>$produit])['ConditionVente']["texte"]);
+            return new Response("Operation successfully completed");
+        }
+
+        return new Response("erreur");
+    }
+
+    /**
      * @Route("/blogs/{categorie}/{motcle}",  name="blogs", defaults={"categorie"="all","motcle"="all"})
      */
     public function listblogs($categorie, $motcle, WSCMS $WSCMS): Response
@@ -282,9 +297,9 @@ class IndexController extends AbstractController
      */
     public function landingPage($slug, WSSejourHotel $hotel): Response
     {
+        $banner = null;
         if (strpos($slug, '-pack-bon-plan') !== false) {
             $hotels = array_column($hotel->PackBonPlan()['PackBonPlan'], null, 'categorieId')[explode('-', $slug)[0]]['element'];
-
             $hotels = array_map(function ($hotel) {
                 return [
                     'libelle' => $hotel['hotel']['libelle'],
@@ -297,8 +312,8 @@ class IndexController extends AbstractController
                     'image' => $hotel['image'],
                     'etiquetteHotel' => $hotel['etiquetteHotel'],
                     'star' => $hotel['hotel']['categorie']['nombre_etoiles'],
-                    'ville' => $hotel['hotel']['ville']['libelle'],
-                    'source' => $hotel['hotel']['source'],
+                    'ville' => $hotel['hotel']['ville']['libelle']
+                    /*'source' => $hotel['hotel']['source'],*/
 
                 ];
             },
@@ -307,17 +322,35 @@ class IndexController extends AbstractController
             $details = $hotels;
 
         } else {
-            $details = $hotel->HotelFlashPromo(['slug' => $slug]);
-            /* $flashPromo = array_column($hotel->FlashPromo()['FlashPromo'], null, 'slug')[$slug];*/
+            $flashPromo = $hotel->HotelFlashPromo(['slug' => $slug]);
+            $banner = $flashPromo['FlashPromo']['bannier'];
+            $details = $hotels = array_map(function ($hotel) {
+                return [
+                    'libelle' => $hotel['libelle'],
+                    'sulg' => $hotel['slug'],
+                    'photo' => $hotel['image'],
+                    'prix' => $hotel['prix'],
+                    'lbl_arrangement' => $hotel['libelleArrg'],
+                    'code_arrangement' => $hotel['codeArrg'],
+                    'idhotel' => $hotel['idHotel'],
+                    'image' => $hotel['image'],
+                    'etiquetteHotel' => $hotel['etiquetteHotel'],
+                    'star' => $hotel['star'],
+                    'ville' => $hotel['ville']
+
+                ];
+            },
+                $flashPromo['Hotels']);
         }
 
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/landing-page.html.twig'),
             [
                 'details' => $details,
-                /*'bannier' => $flashPromo['bannier']*/
+                'banner' => $banner
             ]);
     }
+
 
     /**
      * showVoyage

@@ -250,12 +250,36 @@
             $(this.$refs.select).off().selectpicker('destroy')
         }
     })
-
+    var date=new Date();
+    var currentMonth = date.getMonth();
+    var currentDate = date.getDate();
+    var currentYear = date.getFullYear();
     $('input[name="daterange{{ produit }}"]').daterangepicker({
             opens: 'left',
             startDate: vjsAdvancedSearch{{ produit }}.checkin_fr,
             endDate: vjsAdvancedSearch{{ produit }}.checkout_fr,
-            locale: {format: 'DD/MM/YYYY'}
+            //locale: {format: 'DD/MM/YYYY'}
+            locale: {
+                daysOfWeek: [ "Dim","Lun", "Mar", "Mer", "Jeu", "Ven", "Sam" ],
+                monthNames: ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Aôu", "Sep", "Oct", "Nov", "Dec"],
+                format: "DD/MM/YYYY",
+                cancelLabel: "Effacer",
+                applyLabel: "Valider",
+                "firstDay": 1,
+            },
+            minDate: new Date(currentYear, currentMonth, currentDate),
+            beforeShowDay: function(d) {
+                var dmy = (d.getMonth()+1);
+                if(d.getMonth()<9)
+                    dmy="0"+dmy;
+
+
+                if ($.inArray(dmy, availableDates) != -1) {
+                    return [true, "","Available"];
+                } else{
+                    return [false,"","unAvailable"];
+                }
+            }
         },
         function (start, end, label) {
             vjsAdvancedSearch{{ produit }}.checkin_en = start.format('YYYY-MM-DD')

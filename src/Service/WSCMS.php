@@ -102,7 +102,7 @@ class WSCMS
     function ConfigFrontOffice()
     {
         //https://domaine-back/admin/config/frontoffice/configuration-front-office/config?default-config
-        $defaultConfig='{"VOYAGE":{"BLOCS_DETAILS":1,"BLOC_CARNET":1,"BLOC_THEMES_VO":"afficher-theme"},"HOTEL":{"DETAILS_BLOC_ALBUMS":1,"LOADING_LIST":"classique","BLOC_CHAMBRE_TARIFS":"pension-room","INFO_SELECT_CHAMBRE":"sur-select-chambre","COND_ANNUL_TARIF_DISPO":"sous-occupations-chambres","DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS":"close","DESCRIPTION_BLOC_HOTEL":"icons","TRI_RESULTAT":"prix-asc","BLOC_FILTRE":1},"GENERALE":{"RECAPTCHA_FORM":"non"}}';
+        $defaultConfig='{"VOYAGE":{"BLOCS_DETAILS":1,"BLOC_CARNET":1,"BLOC_THEMES_VO":"afficher-theme"},"HOTEL":{"DETAILS_BLOC_ALBUMS":1,"LOADING_LIST":"classique","BLOC_CHAMBRE_TARIFS":"pension-room","INFO_SELECT_CHAMBRE":"sur-select-chambre","COND_ANNUL_TARIF_DISPO":"sous-occupations-chambres","DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS":"close","DESCRIPTION_BLOC_HOTEL":"icons","TRI_RESULTAT":"prix-asc","BLOC_FILTRE":1},"GENERALE":{"RECAPTCHA_FORM":"non","NUMEROTATION_TITLE_FORM": "non"}}';
         $configs=call_user_func($this->webService, 'CMS', 'ConfigFrontOffice',[],true);
 
         foreach (json_decode($defaultConfig,true) as $key=>$config)
@@ -133,6 +133,12 @@ class WSCMS
     function SendMailLibre($params)
     {
         return call_user_func($this->webService, 'CMS', 'SendMailLibre',$params);
+    }
+
+    public
+    function ConditionVente($params)
+    {
+        return call_user_func($this->webService,'CMS','ConditionVente',$params);
     }
 }
 

@@ -3,21 +3,31 @@
 {% block title %}Tarif Dispo{% endblock %}
 
 {% block body %}
+    {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+        <link rel="stylesheet" href="{{ asset('assets-commun/css/numerotation-form.css') }}">
+    {% endif %}
+
     <div class="container">
         <div class="membership-content-area">
             <div class="row row-blog-reverse">
                 <div class="col-lg-8 col-md-8 col-sm-12 container-contentbar" id="vjs-form">
                     <div class="membership-content">
+                        {% set step=1 %}
                         <form method="post">
                             <div class="info-title">
-                                <h2 class="info-title-left"> Informations Client </h2>
+                                <h2 class="info-title-left">
+                                    {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                        <strong>{{ step }}</strong>
+                                        {% set step=step+1 %}
+                                    {% endif %}
+                                    Informations Client </h2>
                             </div>
-                            <div class="info-detail">
+                            <div class="step info-detail">
                                 <div class="row">
                                     <div class="col-sm-6">
                                         <div class="form-group">
                                             <div class="input-user input-icon icon-v2">
-                                                <label for="">Nom & Prénom *</label>
+                                                <label for="">Nom & Prénom <span class="obligatoire">*</span></label>
                                                 <input type="text" id="first_name" class="form-control" required
                                                        v-model.lazy="request.HotelBooking.Client.Name"
                                                        placeholder="Entrez votre nom & prénom *">
@@ -28,7 +38,7 @@
                                     <div class="col-sm-6">
                                         <div class="form-group">
                                             <div class="input-email input-icon icon-v2">
-                                                <label for="">Email *</label>
+                                                <label for="">Email <span class="obligatoire">*</span></label>
                                                 <input type="email" id="last_name" class="form-control" required
                                                        v-model.lazy="request.HotelBooking.Client.Email"
                                                        placeholder="Entrez votre email *">
@@ -39,7 +49,7 @@
                                     <div class="col-sm-6">
                                         <div class="form-group">
                                             <div class="input-phone input-icon icon-v2">
-                                                <label for="">GSM *</label>
+                                                <label for="">GSM <span class="obligatoire">*</span></label>
                                                 <input type="text" id="email_address" class="form-control" required
                                                        v-model.lazy="request.HotelBooking.Client.GSM"
                                                        placeholder="Entrez votre adresse GSM *">
@@ -50,7 +60,7 @@
                                     <div class="col-sm-6">
                                         <div class="form-group">
                                             <div class="input-marker input-icon icon-v2">
-                                                <label for="">Adresse *</label>
+                                                <label for="">Adresse <span class="obligatoire">*</span></label>
                                                 <input type="text" id="password" class="form-control"
                                                        v-model.lazy="request.HotelBooking.Client.Adresse"
                                                        placeholder="Entrez votre adresse">
@@ -62,9 +72,13 @@
                                 </div>
                             </div>
                             <div class="info-title">
-                                <h2 class="info-title-left"> Occupations des chambres </h2>
+                                <h2 class="info-title-left"> {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                        <strong>{{ step }}</strong>
+                                        {% set step=step+1 %}
+                                    {% endif %}
+                                    Occupations des chambres </h2>
                             </div>
-                            <div class="info-detail">
+                            <div class="step info-detail">
                                 <template v-for="(chambre , index_chbr) in chambres">
                                     <div class="row">
                                         <div class="col-sm-12">
@@ -147,27 +161,39 @@
                                 <template
                                         v-if="conditionsAnn.length > 0 || remarques.length > 0">
                                     <div class="info-title">
-                                        <h2 class="info-title-left"> Conditions d'annulations et informations
+                                        <h2 class="info-title-left"> {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                                <strong>{{ step }}</strong>
+                                                {% set step=step+1 %}
+                                            {% endif %}
+                                            Conditions d'annulations et informations
                                             importantes </h2>
                                     </div>
-                                    <div class="alert alert-danger" v-if="conditionsAnn.length > 0">
-                                        <p v-for="condition in conditionsAnn" v-html="condition"></p>
-                                        {#<p><strong>Chambre Double: 430,670</strong> à payer pour toute annulation faite
-                                            après le
-                                            <strong>2021-09-19</strong></p>#}
+                                    <div class="step">
+                                        <div class="alert alert-danger" v-if="conditionsAnn.length > 0">
+                                            <p v-for="condition in conditionsAnn" v-html="condition"></p>
+                                            {#<p><strong>Chambre Double: 430,670</strong> à payer pour toute annulation faite
+                                                après le
+                                                <strong>2021-09-19</strong></p>#}
+                                        </div>
+                                        <div class="alert alert-info" v-if="remarques.length > 0">
+                                            <p v-for="remarque in remarques" v-html="remarque"></p>
+                                        </div>
                                     </div>
-                                    <div class="alert alert-info" v-if="remarques.length > 0">
-                                        <p v-for="remarque in remarques" v-html="remarque"></p>
-                                    </div>
+
                                 </template>
                             {% endif %}
 
                             <template v-if="options1.length > 0">
                                 <div class="info-title">
-                                    <h2 class="info-title-left">Options prisent en compte dans la mesure du
+                                    <h2 class="info-title-left">
+                                        {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                            <strong>{{ step }}</strong>
+                                            {% set step=step+1 %}
+                                        {% endif %}
+                                        Options prisent en compte dans la mesure du
                                         possible</h2>
                                 </div>
-                                <div class="info-detail">
+                                <div class="step info-detail">
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-check" v-for="option in options1">
@@ -193,7 +219,7 @@
 
                                 </div>
                             </template>
-                            <div class="info-detail">
+                            <div class="step info-detail">
                                 <div class="row">
                                     <div class="col-sm-12">
                                         <div class="form-group">
@@ -209,89 +235,97 @@
                                 </div>
                             </div>
                             <div class="info-title">
-                                <h2 class="info-title-left"> Mode de paiement</h2>
+                                <h2 class="info-title-left"> {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                        <strong>{{ step }}</strong>
+                                        {% set step=step+1 %}
+                                    {% endif %}
+                                    Mode de paiement</h2>
                             </div>
+                            <div class="step">
 
-                            <ul class="nav nav-tabs">
-                                <li :class="{ active: typePayment[index_mode].map(x => x['value']).includes(request.HotelBooking.MethodPayment) }"
-                                    v-for="(mode , index_mode) in methodPayment"
-                                    @click="selectModePayement(index_mode)">
-                                    <a data-toggle="tab" :href="'#mode-' + index_mode"><b>${ mode }</b></a>
-                                </li>
-                            </ul>
-                            <div class="tab-content" style=" margin-top: 25px; ">
 
-                                <div v-for="(mode , index_mode) in methodPayment" :id="'mode-' + index_mode"
-                                     class="tab-pane fade"
-                                     :class="{ 'in active': typePayment[index_mode].map(x => x['value']).includes(request.HotelBooking.MethodPayment) }">
-                                    <div class="custom-control custom-radio"
-                                         v-for="(type , index_type) in typePayment[index_mode]">
-                                        <input type="radio" :id="'radio-' + index_mode + index_type" :value="type.value"
-                                               name="type-payment"
-                                               v-model="request.HotelBooking.MethodPayment"
-                                               class="custom-control-input typePayment">
-                                        <label class="custom-control-label" :for="'radio-' + index_mode + index_type"
-                                               v-html="type.libelle"></label>
-                                    </div>
-                                </div>
-                            </div>
+                                <ul class="nav nav-tabs">
+                                    <li :class="{ active: typePayment[index_mode].map(x => x['value']).includes(request.HotelBooking.MethodPayment) }"
+                                        v-for="(mode , index_mode) in methodPayment"
+                                        @click="selectModePayement(index_mode)">
+                                        <a data-toggle="tab" :href="'#mode-' + index_mode"><b>${ mode }</b></a>
+                                    </li>
+                                </ul>
+                                <div class="tab-content" style=" margin-top: 25px; ">
 
-                            <template v-if="pointsVente.length > 0">
-                                <h5 v-show="viewPointVente">Veuillez sélectionner une agence :</h5>
-                                <div v-show="viewPointVente" class="custom-control custom-radio"
-                                     v-for="(point_vente , index) in pointsVente">
-                                    <input type="radio" :id="'pointvente' + index" :value="point_vente.id"
-                                           name="customRadio" v-model="request.HotelBooking.PointVente"
-                                           class="custom-control-input pointvente">
-                                    <label class="custom-control-label" :for="'pointvente' + index">${
-                                        point_vente.libelle }</label>
-                                </div>
-                            </template>
-
-                            <template v-if="corrdBancaire">
-                                <h5 v-show="viewCorrdBancaire">Coordonnées bancaire</h5>
-                                <p v-show="viewCorrdBancaire" v-html="corrdBancaire"></p>
-                            </template>
-
-                            <template v-if="viewAdresseLivraison">
-                                <h5>Adresse de livraison</h5>
-                                <div class="info-detail">
-                                    <div class="row">
-                                        <div class="col-sm-12">
-                                            <div class="form-group">
-                                                <div class="input-marker input-icon">
-                                                    <input type="text" placeholder="Entrez votre adresse *" required
-                                                           v-model.lazy="request.HotelBooking.AdrsLivraison.Adresse"
-                                                           class="form-control">
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-6">
-                                            <div class="form-group">
-                                                <div class="input-marker input-icon">
-                                                    <input type="text" placeholder="Entrez votre ville *" required
-                                                           v-model.lazy="request.HotelBooking.AdrsLivraison.Ville"
-                                                           class="form-control">
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-6">
-                                            <div class="form-group">
-                                                <div class="input-marker input-icon">
-                                                    <input type="text" placeholder="Entrez votre code postal *" required
-                                                           v-model.lazy="request.HotelBooking.AdrsLivraison.CodePostal"
-                                                           class="form-control">
-                                                </div>
-                                            </div>
+                                    <div v-for="(mode , index_mode) in methodPayment" :id="'mode-' + index_mode"
+                                         class="tab-pane fade"
+                                         :class="{ 'in active': typePayment[index_mode].map(x => x['value']).includes(request.HotelBooking.MethodPayment) }">
+                                        <div class="custom-control custom-radio"
+                                             v-for="(type , index_type) in typePayment[index_mode]">
+                                            <input type="radio" :id="'radio-' + index_mode + index_type" :value="type.value"
+                                                   name="type-payment"
+                                                   v-model="request.HotelBooking.MethodPayment"
+                                                   class="custom-control-input typePayment">
+                                            <label class="custom-control-label" :for="'radio-' + index_mode + index_type"
+                                                   v-html="type.libelle"></label>
                                         </div>
                                     </div>
                                 </div>
-                            </template>
+
+                                <template v-if="pointsVente.length > 0">
+                                    <h5 v-show="viewPointVente">Veuillez sélectionner une agence :</h5>
+                                    <div v-show="viewPointVente" class="custom-control custom-radio"
+                                         v-for="(point_vente , index) in pointsVente">
+                                        <input type="radio" :id="'pointvente' + index" :value="point_vente.id"
+                                               name="customRadio" v-model="request.HotelBooking.PointVente"
+                                               class="custom-control-input pointvente">
+                                        <label class="custom-control-label" :for="'pointvente' + index">${
+                                            point_vente.libelle }</label>
+                                    </div>
+                                </template>
+
+                                <template v-if="corrdBancaire">
+                                    <h5 v-show="viewCorrdBancaire">Coordonnées bancaire</h5>
+                                    <p v-show="viewCorrdBancaire" v-html="corrdBancaire"></p>
+                                </template>
+
+                                <template v-if="viewAdresseLivraison">
+                                    <h5>Adresse de livraison</h5>
+                                    <div class="info-detail">
+                                        <div class="row">
+                                            <div class="col-sm-12">
+                                                <div class="form-group">
+                                                    <div class="input-marker input-icon">
+                                                        <input type="text" placeholder="Entrez votre adresse *" required
+                                                               v-model.lazy="request.HotelBooking.AdrsLivraison.Adresse"
+                                                               class="form-control">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="form-group">
+                                                    <div class="input-marker input-icon">
+                                                        <input type="text" placeholder="Entrez votre ville *" required
+                                                               v-model.lazy="request.HotelBooking.AdrsLivraison.Ville"
+                                                               class="form-control">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="form-group">
+                                                    <div class="input-marker input-icon">
+                                                        <input type="text" placeholder="Entrez votre code postal *" required
+                                                               v-model.lazy="request.HotelBooking.AdrsLivraison.CodePostal"
+                                                               class="form-control">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+
+                            </div>
                             <hr/>
                             <div class="checkbox">
                                 <label>
                                     <input type="checkbox" required>
-                                    En cliquant sur "Finalisez ma réservation" vous confirmez accepter nos <a href="#"
+                                    En cliquant sur "Finalisez ma réservation" vous confirmez accepter nos <a   href="javascript:void(-1)" onClick="popup()"
                                                                                                               style="color: red">conditions
                                         générales de vente.</a>
                                 </label>
@@ -562,6 +596,12 @@
                     $recaptcha.setAttribute("required", "required");
                 }
             };
+
         </script>
     {% endif %}
+    <script type="text/javascript">
+        function popup() {
+            window.open("{{ asset('ConditionVente/condition_sht.html') }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+        }
+    </script>
 {% endblock %}
