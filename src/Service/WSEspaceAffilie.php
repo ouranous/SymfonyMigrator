@@ -102,6 +102,7 @@ class WSEspaceAffilie
     {
       return call_user_func($this->webService,'AFFILIE','Balance',$params);
     }
+
 }
 
 

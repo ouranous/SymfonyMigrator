@@ -5,11 +5,13 @@ namespace App\Controller\EspaceAffilie;
 use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
+use App\Service\WSSejourHotel;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Validator\Constraints\Date;
 
 /**
  * @Route("/espace-affilie")
@@ -26,14 +28,30 @@ class IndexController extends AbstractController
      */
     public function reservations(WSCMS $WSCMS, WSEspaceAffilie $affilie, Request $request): Response
     {
-        if (isset($_GET['request']))
+
+        if (isset($_GET['request'])){
+
             return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true)));
+        }
+
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationSHT/reservations.html.twig'), [
-            'hotels' => $WSCMS->Hotel()['Hotels'],
+            'hotels' => isset($WSCMS->Hotel()['Hotels']) ? $WSCMS->Hotel()['Hotels']:[],
         ]);
     }
 
+    /**
+     * @Route("/reservation/detail/{id}", name="espace_affilie_reservations_detail")
+     */
+    public function detailsReservations($id, WSSejourHotel $hotel): Response
+    {
+        $detailReservation = $hotel->BookingDetails(["Booking" => $id]);
+        //dd($detailReservation);
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationSHT/details-reservation.html.twig'), [
+            'details' => isset($detailReservation['Booking']) ? $detailReservation['Booking'] : [],
+
+        ]);
+    }
 
     /**
      * @Route("/factures", name="espace_affilie_factures")
@@ -86,10 +104,28 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/balance", name="balance")
+     * @Route("/balance", name="espace_affilie_balance")
      */
-    public function balanceClient(WSEspaceAffilie $WSEspaceAffilie): Response
+    public function balanceClient(WSEspaceAffilie $WSEspaceAffilie,Request $request): Response
     {
+
+        if ($request->isMethod('POST')) {
+            $dateDebut=$request->request->get('dateDebut');
+            $dateFin=$request->request->get('dateFin');
+
+            /*$dateDebut=(new \DateTime($dateDebut))->format('Y-m-d');
+
+            $dateFin=(new \DateTime($dateFin))->format('Y-m-d');*/
+            $params=[
+               'dateDebut' =>$dateDebut,
+                'dateFin'=>$dateFin,
+                'type'=>$request->request->get('type'),
+                'masquerLettres'=>$request->request->get('masquerLettres')? '1' : '0',
+            ];
+            //dd($dateFin,$dateDebut);
+            return $this->redirect($WSEspaceAffilie->Balance($params)['route']);
+        }
+
         //dd($WSEspaceAffilie->Balance([]));
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/balance.html.twig', [
             'controller_name' => 'IndexController',
