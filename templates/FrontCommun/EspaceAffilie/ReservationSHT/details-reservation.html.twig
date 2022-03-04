@@ -4,17 +4,21 @@
         .btn {
             padding: 5px 15px;
         }
-        .invoice-list .table-hover > thead > tr > th, .invoice-list .table-hover > tbody > tr > td, .invoice-list .widget_calendar table .table-hover > tbody > tr > th, .widget_calendar table .invoice-list .table-hover > tbody > tr > th{
+
+        .invoice-list .table-hover > thead > tr > th, .invoice-list .table-hover > tbody > tr > td, .invoice-list .widget_calendar table .table-hover > tbody > tr > th, .widget_calendar table .invoice-list .table-hover > tbody > tr > th {
             padding: 8px 30px;
             font-size: 14px;
         }
+
         .btn {
             padding: 5px 15px;
         }
-        .small{
+
+        .small {
             font-size: 9px;
         }
-        .small-inline{
+
+        .small-inline {
             font-size: 10px;
             min-width: 80px !important;
             display: inline-block;
@@ -28,26 +32,32 @@
                     <div class="membership-content">
                         <div class="col-sm-12 col-xs-12 text-right">
                             <div class="form-group ">
-                                <a href=""  class="btn btn-primary" target="_blank">Imprimer voucher</a>
-                                {#{% if details.State == 'Cancelled' %}#}
-                                    <a data-toggle="modal" href="#demande_annulation" class="demandeAnnulation" data-id="{{ details.Id }}" data-voucher="001191">
+                                {% if details.Voucher is defined %}
+                                    <a href="{{ details.Voucher.Url }}" class="btn btn-primary" target="_blank">Imprimer
+                                        voucher</a>
+                                {% endif %}
+                                {% if details.State != 'Cancelled' and not details.CancellationRequest is defined %}
+                                    <a data-toggle="modal" href="#demande_annulation" class="demandeAnnulation"
+                                       data-id="{{ details.Id }}"
+                                       data-voucher="{{ details.Voucher.Num is defined ? details.Voucher.Num : details.Id }}">
                                         <button class="btn btn-small btn-danger"> Demande d'annulation</button>
                                     </a>
-                               {# {% endif %}#}
+                                {% endif %}
 
                             </div>
                         </div>
 
                         <h2 class="info-title-left" style=" margin-top: 10px; "> Réservation
                             N° {{ details.Id }} </h2>
-                        {% if details.CancellationRequest is defined and CancellationRequest is not empty %}
-                        <div class="alert alert-danger">
-                            <p><strong>Cette réservation porte une demande d'annulation depuis le {{ details.CancellationRequest.Date|date('d/m/Y') }}
-                                    par {{ details.CancellationRequest.User }}</strong></p>
-                            {% if details.CancellationRequest.Description != null  %}
-                             {{ details.CancellationRequest.Description }}
-                            {% endif %}
-                        </div>
+                        {% if details.CancellationRequest is defined %}
+                            <div class="alert alert-danger">
+                                <p><strong>Cette réservation porte une demande d'annulation depuis
+                                        le {{ details.CancellationRequest.Date|date('d/m/Y') }}
+                                        par {{ details.CancellationRequest.User }}</strong></p>
+                                {% if details.CancellationRequest.Description != null %}
+                                    {{ details.CancellationRequest.Description }}
+                                {% endif %}
+                            </div>
 
                         {% endif %}
                         <div class="row">
@@ -60,7 +70,7 @@
                                         <div>
                                             <span class="pull-left">Etat Réservation</span>
                                             <span class="pull-right"
-                                                  style="color: #6bb31d;font-size: 14px;"><strong> {% if details.State=='Validated'%} Validée {% elseif details.State== 'OnRequest' %}Enregistrée{% else %}Annulée{% endif %} </strong></span>
+                                                  style="color: #6bb31d;font-size: 14px;"><strong> {% if details.State=='Validated' %} Validée {% elseif details.State== 'OnRequest' %}Enregistrée{% else %}Annulée{% endif %} </strong></span>
                                         </div>
                                         <br>
                                         <div>
@@ -72,19 +82,19 @@
                                             <span class="pull-left">Créée Par</span>
                                             <span class="pull-right"><strong>{{ details.Client.Name }}</strong></span>
                                         </div>
-                                        {% if details.Validated!=null %}
-                                        <br>
-                                        <div>
-                                            <span class="pull-left">Validée Le</span>
-                                            <span class="pull-right"><strong>{{ details.Validated| date("d/m/Y H:i") }}</strong></span>
-                                        </div>
+                                        {% if details.Validated is defined and details.Validated!=null %}
+                                            <br>
+                                            <div>
+                                                <span class="pull-left">Validée Le</span>
+                                                <span class="pull-right"><strong>{{ details.Validated| date("d/m/Y H:i") }}</strong></span>
+                                            </div>
                                         {% endif %}
                                         {% if details.Cancelled is defined and details.Cancelled !=null %}
-                                        <br>
-                                        <div>
-                                            <span class="pull-left">Annulée Le</span>
-                                            <span class="pull-right"><strong>{{ details.Cancelled| date("d/m/Y H:i") }}</strong></span>
-                                        </div>
+                                            <br>
+                                            <div>
+                                                <span class="pull-left">Annulée Le</span>
+                                                <span class="pull-right"><strong>{{ details.Cancelled| date("d/m/Y H:i") }}</strong></span>
+                                            </div>
                                         {% endif %}
                                     </li>
                                     <li class="total-list-head" style=" padding-bottom: 0px; ">
@@ -108,7 +118,11 @@
                                         <br>
                                         <div>
                                             <span class="pull-left">séjour</span>
-                                            <span class="pull-right"><strong>Du <span id="checkin" data-value="{{ details.CheckIn }}">{{ details.CheckIn|date('d/m/Y') }}</span> au <span id="checkout" data-value="{{ details.CheckOut }}">{{ details.CheckOut|date('d/m/Y') }}</span> soit <span id="nuietes"></span> nuitées</strong></span>
+                                            <span class="pull-right"><strong>Du <span id="checkin"
+                                                                                      data-value="{{ details.CheckIn }}">{{ details.CheckIn|date('d/m/Y') }}</span> au <span
+                                                            id="checkout"
+                                                            data-value="{{ details.CheckOut }}">{{ details.CheckOut|date('d/m/Y') }}</span> soit <span
+                                                            id="nuietes"></span> nuitées</strong></span>
                                         </div>
                                         <br>
                                         <div>
@@ -118,7 +132,7 @@
                                         <br>
                                         <div>
                                             <span class="pull-left">Email</span>
-                                            <span class="pull-right"><strong>{{ details.Client.email }}</strong></span>
+                                            <span class="pull-right"><strong>{{ details.Client['E-Mail'] }}</strong></span>
                                         </div>
                                         <br>
                                         <div>
@@ -138,9 +152,11 @@
 
                         <div class="info-title">
                             <h2 class="info-title-left"> Chambres & Occupations
-                                {% if details.OnRequest %}<span style="color: #f56a00;font-size: 24px;    font-weight: 500; "> Sur demande</span>
+                                {% if details.OnRequest %}<span
+                                        style="color: #f56a00;font-size: 24px;    font-weight: 500; "> Sur demande</span>
                                 {% else %}
-                                {<span style="color: #6cc607;font-size: 24px;    font-weight: 500; "> disponible</span>
+                                    <span
+                                        style="color: #6cc607;font-size: 24px;    font-weight: 500; "> Disponible</span>
                                 {% endif %}
                             </h2>
                         </div>
@@ -153,13 +169,13 @@
 
                                     <div>
                                         <span class="pull-left">Adultes</span>
-                                        <span class="pull-right"><strong>x {% if room.Pax.Adult is defined and room.Pax.Adult is not empty   %} {{ room.Pax.Adult|length }} {% for adulte in room.Pax.Adult %}({{ adulte.Civility }} {{ adulte.Name }} {{ adulte.Name }}) {% endfor %}{% else %} 0 {% endif %}</strong></span>
+                                        <span class="pull-right"><strong>x {% if room.Pax.Adult is defined and room.Pax.Adult is not empty %} {{ room.Pax.Adult|length }} {% for adulte in room.Pax.Adult %}({{ adulte.Civility }} {{ adulte.Name }} {{ adulte.Name }}) {% endfor %}{% else %} 0 {% endif %}</strong></span>
                                     </div>
 
                                     <br>
                                     <div>
                                         <span class="pull-left">Enfants</span>
-                                        <span class="pull-right"><strong>x {% if room.Pax.Child is defined and room.Pax.Child is not empty   %} {{ room.Pax.Child|length }} {% for Child in room.Pax.Child %}( {{ Child.Name }} {{ Child.Surname }} {% if Child.Age is not empty %}Age({{ Child.Age }} ans){% endif %} ){% endfor %}{% else %} 0 {% endif %}</strong></span>
+                                        <span class="pull-right"><strong>x {% if room.Pax.Child is defined and room.Pax.Child is not empty %} {{ room.Pax.Child|length }} {% for Child in room.Pax.Child %}( {{ Child.Name }} {{ Child.Surname }} {% if Child.Age is not empty %}Age({{ Child.Age }} ans){% endif %} ){% endfor %}{% else %} 0 {% endif %}</strong></span>
                                     </div>
                                 </li>
 
@@ -171,19 +187,19 @@
                                 <br>
 
                                 {% if details.Timbre > 0 %}
-                                <span class="pull-left">Timbre:</span>
-                                <span class="pull-right"><strong>{{ details.Timbre }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
-                                <br>
+                                    <span class="pull-left">Timbre:</span>
+                                    <span class="pull-right"><strong>{{ details.Timbre }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
+                                    <br>
                                 {% endif %}
                                 {% if details.Charge > 0 %}
-                                <span class="pull-left">Frais du dossier:</span>
-                                <span class="pull-right"><strong>{{ details.Charge }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
-                                <br>
+                                    <span class="pull-left">Frais du dossier:</span>
+                                    <span class="pull-right"><strong>{{ details.Charge }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
+                                    <br>
                                 {% endif %}
-                                 {% if details.Discount > 0 %}
-                                <span class="pull-left">Remise Internet:</span>
-                                <span class="pull-right"><strong>{{ details.Discount }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
-                                <br>
+                                {% if details.Discount > 0 %}
+                                    <span class="pull-left">Remise Internet:</span>
+                                    <span class="pull-right"><strong>{{ details.Discount }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
+                                    <br>
                                 {% endif %}
 
                                 <span class="pull-left">Commission:</span>
@@ -193,85 +209,74 @@
                             <li>
                                 <span class="pull-left">Sous Total:</span>
                                 <span class="pull-right">{{ details.TotalPurchase }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</span>
-                            </li><li>
+                            </li>
+                            <li>
                                 <span class="pull-left">Total Réservation:</span>
                                 <span class="pull-right">{{ details.TotalPrice }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</span>
                             </li>
                         </ul>
                         {% if details.CancellationPolicy|length>0 %}
-                        <div class="alert alert-danger" >
-                            <p><strong>Conditions d'annulation:</strong></p>
+                            <div class="alert alert-danger">
+                                <p><strong>Conditions d'annulation:</strong></p>
                                 {% for condition in details.CancellationPolicy %}
-                                <p >{{condition|raw}}</p>
+                                    <p>{{ condition|raw }}</p>
                                 {% endfor %}
-                        </div>
+                            </div>
                         {% endif %}
                         {% if details.Remarks|length>0 %}
-                        <div class="alert alert-info" >
+                            <div class="alert alert-info">
                             <p><strong>Notes & Informations:</strong></p>
-                            {% for rq in details.Remarks  %}
-                            <p>- {{rq}}</p>
-                            {#<p>Svp Traitement VIP</p>#}
-                        </div>
+                            {% for rq in details.Remarks %}
+                                <p>- {{ rq|raw }}</p>
+                                {#<p>Svp Traitement VIP</p>#}
+                                </div>
                             {% endfor %}
                         {% endif %}
-                        {% if details.Option|length>0 %}
-                        <div class="alert alert-info" >
-                            <p><strong>Options &amp; Commentaire:</strong></p>
-                            {% for option in details.Option %}
-                            <p>- {{option.Title}}</p>
-                            {% endfor %}
-                        </div>
-                        {% endif %}
-                        <div class="invoice-list">
-                            <div class="info-title">
-                                <h2 class="info-title-left"> Détails règlement</h2>
+                        {% if details.Option is defined and details.Option|length>0 %}
+                            <div class="alert alert-info">
+                                <p><strong>Options &amp; Commentaire:</strong></p>
+                                {% for option in details.Option %}
+                                    <p>- {{ option.Title }}</p>
+                                {% endfor %}
                             </div>
-                            <table class="table table-hover">
-                                <thead style="background-color: #eee;">
-                                <tr>
-                                    <th>Dates</th>
+                        {% endif %}
+                        {% if details.Reglements|length > 0 %}
+                            <div class="invoice-list">
+                                <div class="info-title">
+                                    <h2 class="info-title-left"> Détails règlement</h2>
+                                </div>
+                                <table class="table table-hover">
+                                    <thead style="background-color: #eee;">
+                                    <tr>
+                                        <th>Mode Reglement</th>
+                                        <th>Piéce</th>
+                                        <th>Assigné à</th>
+                                        <th>Date du réglement</th>
+                                        <th>Montant piéce</th>
+                                        <th style=" text-align: right; ">Montant payé</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
 
-                                    <th>Pièces</th>
-                                    <th style=" text-align: right; ">Montant Pièce</th>
-                                    <th style=" text-align: right; ">Montant Alloué</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <tr>
-                                    <td>12/10/2021</td>
-                                    <td>Chèque N°123456</td>
-                                    <td style=" text-align: right; ">1 500,000</td>
-                                    <td style=" text-align: right; ">500,000</td>
-                                </tr>
+                                    <tr>
+                                        {% for reglement in details.Reglements %}
+                                            <td>{{ reglement.Mode }}</td>
+                                            <td>{{ reglement.Piece }}</td>
+                                            <td>{{ reglement['Assigné'] }}</td>
+                                            <td>{{ reglement.Date }}</td>
+                                            <td style=" text-align: right; ">{{ reglement['Montant piéce'] }}</td>
+                                            <td style=" text-align: right; ">{{ reglement['Montant payé'] }}</td>
+                                        {% endfor %}
+                                    </tr>
 
-                                </tbody>
-                            </table>
-                            <br/>
-                            <br/>
-                            <br/>
-                            <br/>
-                            <table class="table table-hover">
-                                <thead style="background-color: #eee;">
-                                <tr>
-                                    <th>Dates</th>
-
-                                    <th>Pièces</th>
-                                    <th style=" text-align: right; ">Montant Pièce</th>
-                                    <th style=" text-align: right; ">Montant Alloué</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <tr>
-                                    <td colspan="4" style=" text-align: center; ">Aucun règlement affecté pour cette
-                                        réservation
-                                    </td>
-                                </tr>
-
-                                </tbody>
-                            </table>
-
-                        </div>
+                                    </tbody>
+                                </table>
+                                <br/>
+                                <br/>
+                                <br/>
+                                <br/>
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
 
@@ -294,7 +299,8 @@
                     <div class="modal-footer">
                         <button type="button" class="btn btn-link" data-dismiss="modal" id="fermer-conf-hotel">Fermer
                         </button>
-                        <button type="submit" class="btn btn-primary" id="envoyer-demande">Envoyer votre demande</button>
+                        <button type="submit" class="btn btn-primary" id="envoyer-demande">Envoyer votre demande
+                        </button>
                     </div>
                 </form>
             </div>
@@ -304,15 +310,15 @@
 {% block jquery %}
     <script>
 
-        $( document ).ready(function() {
-            var checkin=$("#checkin").data('value');
-            var checkout=$("#checkout").data('value');
+        $(document).ready(function () {
+            var checkin = $("#checkin").data('value');
+            var checkout = $("#checkout").data('value');
 
-             date1 =new Date(checkin);
+            date1 = new Date(checkin);
 
-             date2 =new Date(checkout);
+            date2 = new Date(checkout);
 
-            var nuietes=(date2.getTime() - date1.getTime()) / (1000 * 3600 * 24);
+            var nuietes = (date2.getTime() - date1.getTime()) / (1000 * 3600 * 24);
 
 
             $("#nuietes").html(nuietes);
@@ -321,17 +327,17 @@
                 $('.modal#demande_annulation .modal-title').html("Demande d'annulation #" + $(this).data('voucher'));
                 $('.modal#demande_annulation .modal-body').html("Téléchargement des données en cours ...");
                 $('.modal#demande_annulation .modal-footer').hide();
-                var action = '{{ domaine_back }}/espace_amicale/send-demande-annulation/1191';
+                var action = '{{ domaine_back }}/espace_amicale/send-demande-annulation/' + $(this).data('id');
 
                 $.ajax({
-                    url: '{{ domaine_back }}/espace_amicale/load-demande-annulation/1191',
+                    url: '{{ domaine_back }}/espace_amicale/load-demande-annulation/' + $(this).data('id'),
 
                     // data: {index: index},
                     dataType: 'html',
                     type: 'POST',
                     success: function (content) {
                         $('.modal#demande_annulation .modal-body').html(content);
-                        $('.modal#demande_annulation form').attr('action', action);
+                        $('.modal#demande_annulation form').attr('action', action+'?client={{ app.session.get('client')['id'] }}');
                         $('.modal#demande_annulation .modal-footer').show();
                     },
                     error: function (jqXHR) {
