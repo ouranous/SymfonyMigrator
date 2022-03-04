@@ -30,6 +30,17 @@ class IndexController extends AbstractController
     {
 
         if (isset($_GET['request'])){
+           /* $response=$affilie->Reservations(json_decode(base64_decode($_GET['request']), true));
+
+            $hotels=[];
+            foreach ($response as $item)
+            {
+                $ligne=array();
+                $ligne=$item;
+                $ligne['route']=$this->get('router')->generate('espace_affilie_reservations_detail', array('id' => $item['id']));
+                $hotels[]=$ligne;
+
+            }*/
 
             return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true)));
         }
@@ -113,22 +124,37 @@ class IndexController extends AbstractController
             $dateDebut=$request->request->get('dateDebut');
             $dateFin=$request->request->get('dateFin');
 
-            /*$dateDebut=(new \DateTime($dateDebut))->format('Y-m-d');
 
-            $dateFin=(new \DateTime($dateFin))->format('Y-m-d');*/
             $params=[
                'dateDebut' =>$dateDebut,
                 'dateFin'=>$dateFin,
                 'type'=>$request->request->get('type'),
                 'masquerLettres'=>$request->request->get('masquerLettres')? '1' : '0',
             ];
-            //dd($dateFin,$dateDebut);
             return $this->redirect($WSEspaceAffilie->Balance($params)['route']);
         }
 
-        //dd($WSEspaceAffilie->Balance([]));
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/balance.html.twig', [
-            'controller_name' => 'IndexController',
+
         ]));
     }
+
+
+    /**
+     * @Route("/voyage", name="espace_affilie_voyages")
+     */
+    public function voyages(WSEspaceAffilie $WSEspaceAffilie): Response
+    {
+        $params = ['Paginator' => [
+            'Page' => 1,
+            'CountPerPage' => 10
+        ]];
+        $voyages=new JsonResponse($WSEspaceAffilie->ReservationsVO($params));
+
+        dd($WSEspaceAffilie->ReservationsVO($params));
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationVO/reservations.html.twig'), [
+            'voyages' => isset($WSEspaceAffilie->ReservationsVO($params)['Voyages']) ? $WSEspaceAffilie->ReservationsVO($params)['Voyages'] : [],
+        ]);
+    }
+
 }

@@ -47,99 +47,16 @@
             {% include checkCustomTemplate('EspaceAffilie/ReservationSHT/header-reservation.html.twig') %}
             <div class="profile-area-content">
                 <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
-                    <div class="invoice-form" id="vjs-filtre" style=" padding-left: 30px; padding-right: 30px; ">
-                        <div class="row">
-                            <h4>Recherche résevation séjour hôtel</h4>
-                            <div class="col-md-2">
-                                <div class="form-group">
-                                    <label for="facebook">Référence</label>
-                                    <input type="text" id="facebook" class="form-control"
-                                           placeholder="N° réservation" v-model="id">
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label for="type">Hôtel</label>
-                                    <select class="selectpicker" id="type" data-live-search="true" title="Liste hôtels"
-                                            v-model="hotel">
-                                        {% for hotel in hotels %}
-                                            <option value="{{ hotel.id }}">{{ hotel.name }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-2">
-                                <div class="form-group">
-                                    <label for="type">Status</label>
-                                    <select class="selectpicker" id="type" data-live-search="false" title="Liste états"
-                                            v-model="etat">
-                                        <option value="1">Enregistrée</option>
-                                        <option value="2">Validée</option>
-                                        <option value="9">Annulée</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-5">
-                                <div class="form-group">
-                                    <label for="twitter">Mot Clès</label>
-                                    <input type="text" id="twitter" class="form-control"
-                                           placeholder="entrez un mot clès,nom client,nom hôtel, nom occupant, téléphone, email, ..."
-                                           v-model="keyword">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <label for="fromDate">Création de-au</label>
-                                <div class="form-group " style="display: flex;">
-                                    <input class="form-control" v-model="debut" id="debut"
-                                           type="datetime-local">
-                                    <input class="form-control" v-model="fin" id="fin" style="margin-left: 2px"
-                                           type="datetime-local">
-                                </div>
-                            </div>
 
-                            <div class="col-md-4">
-                                <label for="fromDate">Check-in de-au</label>
-                                <div class="form-group " style="display: flex;">
-                                    <input class="form-control" v-model="checkinDe" id="checkinDe"
-                                           type="date">
-                                    <input class="form-control" v-model="checkinA" id="checkinA"
-                                           style="margin-left: 2px"
-                                           type="date">
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <label for="fromDate">Check-out de-au</label>
-                                <div class="form-group " style="display: flex;">
-                                    <input class="form-control" v-model="checkoutDe" id="checkoutDe"
-                                           type="date">
-                                    <input class="form-control" v-model="checkoutA" id="checkoutA"
-                                           style="margin-left: 2px"
-                                           type="date">
-                                </div>
-                            </div>
-                            <div class="col-md-12 text-right">
-                                <div class="form-group ">
-                                    <button type="button" class="btn btn-primary" @click="loadBook">
-                                        Recherche
-                                    </button>
-                                    <button type="reset" class="btn btn-success" @click="loadBook">Effacer
-                                        le filtre
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                     <div class="invoice-list" id="vjs-list-book">
                         <table class="table table-hover">
                             <thead>
                             <tr>
                                 <th>N° Res.</th>
-                                <th>Hôtel</th>
-                                <th>Période Séjour</th>
-                                <th>Etat</th>
-                                <th>Montant</th>
+                                <th>Date</th>
+                                <th>Détails</th>
+                                <th>Total</th>
+                                <th>Action</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -151,14 +68,25 @@
                             <tr v-for="(book , index) in books" id="td_cursor">
                                 <td>
                                     <a> ${ book.id }</a><br/>
-                                    <span class="small">${ book.created }</span>
+                                    <span class="small">${ book.pack.periode.depart }</span>
                                 </td>
 
-                                <td><a>${ book.hotel }</a></td>
-                                <td><a>${ book.checkIn } au ${ book.checkOut }</a><br/><span class="small">${ book.nuitees } nuitées</span>
+                                <td><a>${ book.voyage }</a></td>
+                                <td><a>${ book.pack.periode.depart } au ${ book.pack.periode.retour }</a><br/><span class="small">Pack: ${ book.pack } </span>
+                                    <br/><span class="small"> ${ book.showEtat } </span>
+                                    <br/><span class="small" v-if="book.responsable!=null">Prise en charge par  ${ book.responsable } </span>
                                 </td>
-                                <td>${ book.etat }</td>
-                                <td><a>${ book.total }<sup>DT</sup></a></td>
+                                <td>${ book.total } <sup>{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</sup><br><small>Réservé sur ${ book.created }</small></td>
+                                <td class="text-center">
+                                    <div class="list-icons">
+                                        <div class="list-icons-item dropdown">
+                                            <a href="#" class="list-icons-item dropdown-toggle caret-0" data-toggle="dropdown"><i class="fa fa-navicon"></i></a>
+                                            <div class="dropdown-menu dropdown-menu-right">
+                                                <a {#href="{{ path('espace_affilie_reservations_detail',{id: id }) }}"#} target="_blank" class="dropdown-item"><i class="fa fa-edit" style="margin-left: 20px;margin-right: 20px"></i >consulter la réservation</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
                             </tr>
                             </tbody>
                         </table>
@@ -186,26 +114,6 @@
 
 {% block jquery %}
     <script>
-        var vjsFiltre = new Vue({
-            el: "#vjs-filtre",
-            data: {
-                id: '',
-                etat: '',
-                hotel: '',
-                debut: '',
-                fin: '',
-                checkinDe: '',
-                checkinA: '',
-                checkoutDe: '',
-                checkoutA: '',
-                keyword: ''
-            },
-            methods: {
-                loadBook() {
-                    vjsListBook.loadBook()
-                }
-            }
-        })
 
         var vjsListBook = new Vue({
             el: "#vjs-list-book",
@@ -221,7 +129,7 @@
                     this.books.length=0
                     $('.simple-pagination').toggle(false)
                     axios
-                        .get('{{ path('espace_affilie_reservations') }}',
+                        .get('{{ path('espace_affilie_voyages') }}',
                             {
                                 params: {
                                     request: utf8_to_b64(JSON.stringify({
@@ -229,18 +137,7 @@
                                             Page: this.page,
                                             CountPerPage: this.countPerPage
                                         },
-                                        Filters: {
-                                            Booking: vjsFiltre.id,
-                                            Hotel: vjsFiltre.hotel,
-                                            State: vjsFiltre.etat,
-                                            FromDate: vjsFiltre.debut,
-                                            ToDate: vjsFiltre.fin,
-                                            FromCheckIn: vjsFiltre.checkinDe,
-                                            ToCheckIn: vjsFiltre.checkinA,
-                                            FromCheckOut: vjsFiltre.checkoutDe,
-                                            ToCheckOut: vjsFiltre.checkoutA,
-                                            Keyword: vjsFiltre.keyword,
-                                        }
+
                                     }))
                                 }
                             })
@@ -250,7 +147,7 @@
                                     viewAlert('Erreur', 'danger')
                                     console.error(response.data.Error)
                                 } else {
-                                    this.books = response.data.Reservations
+                                    this.books = response.data.Voyages
                                     $('.simple-pagination').pagination({
                                         items: response.data.CountResults,
                                         currentPage: response.data.Page,

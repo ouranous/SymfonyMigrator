@@ -103,6 +103,11 @@ class WSEspaceAffilie
       return call_user_func($this->webService,'AFFILIE','Balance',$params);
     }
 
+    public
+    function ReservationsVO($params)
+    {
+        return call_user_func($this->webService,'AFFILIE','ReservationsVO',$params);
+    }
 }
 
 
