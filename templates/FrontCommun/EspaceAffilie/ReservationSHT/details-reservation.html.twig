@@ -28,17 +28,25 @@
                     <div class="membership-content">
                         <div class="col-sm-12 col-xs-12 text-right">
                             <div class="form-group ">
-                                <button type="submit" class="btn btn-primary">Imprimer voucher</button>
-                                <button type="submit" class="btn btn-danger">Demande d'annulation</button>
+                                <a href=""  class="btn btn-primary" target="_blank">Imprimer voucher</a>
+                                {#{% if details.State == 'Cancelled' %}#}
+                                    <a data-toggle="modal" href="#demande_annulation" class="demandeAnnulation" data-id="{{ details.Id }}" data-voucher="001191">
+                                        <button class="btn btn-small btn-danger"> Demande d'annulation</button>
+                                    </a>
+                               {# {% endif %}#}
+
                             </div>
                         </div>
 
                         <h2 class="info-title-left" style=" margin-top: 10px; "> Réservation
                             N° {{ details.Id }} </h2>
+                        {% if details.CancellationRequest is defined and CancellationRequest is not empty %}
                         <div class="alert alert-danger">
-                            <p><strong>Cette réservation porte une demande d'annulation depuis le 05/06/2021 15:45:32
-                                    par Foulen Ben Foulen</strong></p>
+                            <p><strong>Cette réservation porte une demande d'annulation depuis le {{ details.CancellationRequest.Date|date('d/m/Y') }}
+                                    par {{ details.CancellationRequest.User }}</strong></p>
                         </div>
+                            {{ details.CancellationRequest.Description }}
+                        {% endif %}
                         <div class="row">
                             <div class="col-md-6">
                                 <ul class="pkg-total-list" style=" padding-top: 15px; ">
@@ -59,18 +67,22 @@
                                         <br>
                                         <div>
                                             <span class="pull-left">Créée Par</span>
-                                            <span class="pull-right"><strong>Foulen Ben Foulen</strong></span>
+                                            <span class="pull-right"><strong>{{ details.Client.Name }}</strong></span>
                                         </div>
+                                        {% if details.Validated!=null %}
                                         <br>
                                         <div>
                                             <span class="pull-left">Validée Le</span>
                                             <span class="pull-right"><strong>{{ details.Validated| date("d/m/Y H:i") }}</strong></span>
                                         </div>
+                                        {% endif %}
+                                        {% if details.Cancelled is defined and details.Cancelled !=null %}
                                         <br>
                                         <div>
                                             <span class="pull-left">Annulée Le</span>
-                                            <span class="pull-right"><strong>-</strong></span>
+                                            <span class="pull-right"><strong>{{ details.Cancelled| date("d/m/Y H:i") }}</strong></span>
                                         </div>
+                                        {% endif %}
                                     </li>
                                     <li class="total-list-head" style=" padding-bottom: 0px; ">
 
@@ -98,17 +110,17 @@
                                         <br>
                                         <div>
                                             <span class="pull-left">Client principal</span>
-                                            <span class="pull-right"><strong>{{ details.client }}</strong></span>
+                                            <span class="pull-right"><strong>{{ details.Client.Name }}</strong></span>
                                         </div>
                                         <br>
                                         <div>
                                             <span class="pull-left">Email</span>
-                                            <span class="pull-right"><strong>client@gmail.com</strong></span>
+                                            <span class="pull-right"><strong>{{ details.Client.email }}</strong></span>
                                         </div>
                                         <br>
                                         <div>
                                             <span class="pull-left">téléphone</span>
-                                            <span class="pull-right"><strong>+216 52 478 623</strong></span>
+                                            <span class="pull-right"><strong>{{ details.Client.Phone }}</strong></span>
                                         </div>
                                     </li>
 
@@ -264,7 +276,27 @@
         </div>
 
     </div>
+    <div id="demande_annulation" class="modal fade">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form method="post" action="">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Demande d'annulation</h5>
+                    </div>
 
+                    <div class="modal-body">
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-link" data-dismiss="modal" id="fermer-conf-hotel">Fermer
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="envoyer-demande">Envoyer votre demande</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 {% endblock %}
 {% block jquery %}
     <script>
@@ -281,6 +313,29 @@
 
 
             $("#nuietes").html(nuietes);
+
+            $('.demandeAnnulation').click(function () {
+                $('.modal#demande_annulation .modal-title').html("Demande d'annulation #" + $(this).data('voucher'));
+                $('.modal#demande_annulation .modal-body').html("Téléchargement des données en cours ...");
+                $('.modal#demande_annulation .modal-footer').hide();
+                var action = '{{ domaine_back }}/espace_amicale/send-demande-annulation/1191';
+
+                $.ajax({
+                    url: '{{ domaine_back }}/espace_amicale/load-demande-annulation/1191',
+
+                    // data: {index: index},
+                    dataType: 'html',
+                    type: 'POST',
+                    success: function (content) {
+                        $('.modal#demande_annulation .modal-body').html(content);
+                        $('.modal#demande_annulation form').attr('action', action);
+                        $('.modal#demande_annulation .modal-footer').show();
+                    },
+                    error: function (jqXHR) {
+                        $('.modal#demande_annulation .modal-body').html(jqXHR.responseText);
+                    }
+                });
+            });
         })
     </script>
 

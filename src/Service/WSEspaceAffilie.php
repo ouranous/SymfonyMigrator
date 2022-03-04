@@ -108,6 +108,11 @@ class WSEspaceAffilie
     {
         return call_user_func($this->webService,'AFFILIE','ReservationsVO',$params);
     }
+    public
+    function marge($params)
+    {
+        return call_user_func($this->webService,'AFFILIE','marge',$params);
+    }
 }
 
 
