@@ -64,7 +64,7 @@
                                         <br>
                                         <div>
                                             <span class="pull-left">Validée Le</span>
-                                            <span class="pull-right"><strong>12/01/2021 à 15:25:23</strong></span>
+                                            <span class="pull-right"><strong>{{ details.Validated| date("d/m/Y H:i") }}</strong></span>
                                         </div>
                                         <br>
                                         <div>
@@ -93,7 +93,7 @@
                                         <br>
                                         <div>
                                             <span class="pull-left">séjour</span>
-                                            <span class="pull-right"><strong>Du {{ details.CheckIn }} au {{ details.CheckOut }} soit ${nbNuite(details.CheckIn,details.CheckOut)} nuitées</strong></span>
+                                            <span class="pull-right"><strong>Du <span id="checkin" data-value="{{ details.CheckIn }}">{{ details.CheckIn|date('d/m/Y') }}</span> au <span id="checkout" data-value="{{ details.CheckOut }}">{{ details.CheckOut|date('d/m/Y') }}</span> soit <span id="nuietes"></span> nuitées</strong></span>
                                         </div>
                                         <br>
                                         <div>
@@ -122,8 +122,12 @@
 
 
                         <div class="info-title">
-                            <h2 class="info-title-left"> Chambres & Occupations <span
-                                        style="color: #f56a00;font-size: 24px;    font-weight: 500; "> Sur demande</span></h2>
+                            <h2 class="info-title-left"> Chambres & Occupations
+                                {% if details.OnRequest %}<span style="color: #f56a00;font-size: 24px;    font-weight: 500; "> Sur demande</span>
+                                {% else %}
+                                {<span style="color: #6cc607;font-size: 24px;    font-weight: 500; "> disponible</span>
+                                {% endif %}
+                            </h2>
                         </div>
                         <ul class="pkg-total-list" style="margin-bottom: 20px;">
                             {% for room in  details.Rooms %}
@@ -140,41 +144,70 @@
                                     <br>
                                     <div>
                                         <span class="pull-left">Enfants</span>
-                                        <span class="pull-right"><strong>x {% if room.Pax.Child is defined and room.Pax.Child is not empty   %} {{ room.Pax.Child|length }} {% for adulte in room.Pax.Child %}({{ Child.Civility }} {{ Child.Name }} {{ Child.Name }}) {% endfor %}{% else %} 0 {% endif %}</strong></span>
+                                        <span class="pull-right"><strong>x {% if room.Pax.Child is defined and room.Pax.Child is not empty   %} {{ room.Pax.Child|length }} {% for Child in room.Pax.Child %}( {{ Child.Name }} {{ Child.Surname }} {% if Child.Age is not empty %}Age({{ Child.Age }} ans){% endif %} ){% endfor %}{% else %} 0 {% endif %}</strong></span>
                                     </div>
                                 </li>
 
-                                <li>
-                                    <span class="pull-left">Achat:</span>
-                                    <span class="pull-right"><strong>{{ room.Price }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
-                                    <br>
-                                    <span class="pull-left">Commission:</span>
-                                    <span class="pull-right"><strong>- 5,123 {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
-                                </li>
-                                <li>
-                                    <span class="pull-left">Total Réservation:</span>
-                                    <span class="pull-right">{{ details.TotalPrice }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</span>
-                                </li>
-                            {% endfor %}
-                        </ul>
 
-                        <div class="alert alert-danger">
+                            {% endfor %}
+                            <li>
+                                <span class="pull-left">Achat:</span>
+                                <span class="pull-right"><strong>{{ details.TotalPurchase }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
+                                <br>
+
+                                {% if details.Timbre > 0 %}
+                                <span class="pull-left">Timbre:</span>
+                                <span class="pull-right"><strong>{{ details.Timbre }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
+                                <br>
+                                {% endif %}
+                                {% if details.Charge > 0 %}
+                                <span class="pull-left">Frais du dossier:</span>
+                                <span class="pull-right"><strong>{{ details.Charge }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
+                                <br>
+                                {% endif %}
+                                 {% if details.Discount > 0 %}
+                                <span class="pull-left">Remise Internet:</span>
+                                <span class="pull-right"><strong>{{ details.Discount }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
+                                <br>
+                                {% endif %}
+
+                                <span class="pull-left">Commission:</span>
+                                <span class="pull-right"><strong> ({{ details.TotalPurchase - details.TotalPrice }}) {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
+                            </li>
+
+                            <li>
+                                <span class="pull-left">Sous Total:</span>
+                                <span class="pull-right">{{ details.TotalPurchase }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</span>
+                            </li><li>
+                                <span class="pull-left">Total Réservation:</span>
+                                <span class="pull-right">{{ details.TotalPrice }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</span>
+                            </li>
+                        </ul>
+                        {% if details.CancellationPolicy|length>0 %}
+                        <div class="alert alert-danger" >
                             <p><strong>Conditions d'annulation:</strong></p>
-                            {% for room in  details.Rooms %}
-                                <p><strong>{{ room.Name }}: {{ room.Price }}</strong> à payer pour toute annulation
-                                    faite après le <strong>2021-09-19</strong></p>
+                                {% for condition in details.CancellationPolicy %}
+                                <p >{{condition|raw}}</p>
+                                {% endfor %}
+                        </div>
+                        {% endif %}
+                        {% if details.Remarks|length>0 %}
+                        <div class="alert alert-info" >
+                            <p><strong>Notes & Informations:</strong></p>
+                            {% for rq in details.Remarks  %}
+                            <p>- {{rq}}</p>
+                            {#<p>Svp Traitement VIP</p>#}
+                        </div>
+                            {% endfor %}
+                        {% endif %}
+                        {% if details.Option|length>0 %}
+                        <div class="alert alert-info" >
+                            <p><strong>Options &amp; Commentaire:</strong></p>
+                            {% for option in details.Option %}
+                            <p>- {{option.Title}}</p>
                             {% endfor %}
                         </div>
-                        <div class="alert alert-info">
-                            <p><strong>Notes & Informations:</strong></p>
-                            <p>- Si possible chambres côte à côte</p>
-                            <p>Svp Traitement VIP</p>
-                        </div>
-                        <div class="alert alert-info">
-                            <p><strong>Options &amp; Commentaire:</strong></p>
-                            <p>- Si possible chambres côte à côte</p>
-                            <p>Svp Traitement VIP</p>
-                        </div>
+                        {% endif %}
                         <div class="invoice-list">
                             <div class="info-title">
                                 <h2 class="info-title-left"> Détails règlement</h2>
@@ -234,21 +267,21 @@
 
 {% endblock %}
 {% block jquery %}
-    {#<script>
-        var vjsListBook = new Vue({
-            el: "#vjs-list-book-details",
-            data: {
-                details:{{ details|json_encode|raw }}
-            },
-            methods: {
-                nbNuite(checkIn, checkOut) {
-                    return Math.floor((Math.abs(new Date(checkOut) - new Date(checkIn))) / (1000 * 60 * 60 * 24));
-                },
+    <script>
 
-            },
-            mounted() {
-            },
+        $( document ).ready(function() {
+            var checkin=$("#checkin").data('value');
+            var checkout=$("#checkout").data('value');
+
+             date1 =new Date(checkin);
+
+             date2 =new Date(checkout);
+
+            var nuietes=(date2.getTime() - date1.getTime()) / (1000 * 3600 * 24);
+
+
+            $("#nuietes").html(nuietes);
         })
+    </script>
 
-    </script>#}
 {% endblock %}
