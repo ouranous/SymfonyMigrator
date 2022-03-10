@@ -175,6 +175,7 @@
                 var total = 0
                 var chambreSurDemande = false
                 var allotement = true
+                var stopSales = []
 
                 arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
 
@@ -217,8 +218,8 @@
                     if (chbr.surDemande)
                         chambreSurDemande = true
 
-                    if (chbr.StopSales !== undefined && !this.stopSales.includes(chbr.StopSales.Title))
-                        this.stopSales.push(chbr.StopSales.Title)
+                    if (chbr.StopSales !== undefined && !stopSales.includes(chbr.StopSales.Title))
+                        stopSales.push(chbr.StopSales.Title)
 
                     if (chbr.MinStay !== undefined)
                         if (arrg.MinStay === undefined || arrg.MinStay < chbr.MinStay)
@@ -267,7 +268,9 @@
                         allotement = false
                 })
 
-                arrg.StopSales = this.stopSales
+                if(this.stopSales.length>0)
+                    stopSales=this.stopSales
+                arrg.StopSales = stopSales
                 arrg.Total = total
                 arrg.chambreSurDemande = chambreSurDemande
                 arrg.allotement = allotement
