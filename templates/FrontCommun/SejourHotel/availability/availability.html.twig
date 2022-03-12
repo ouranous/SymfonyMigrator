@@ -1,12 +1,5 @@
-{% set resultView = 'pension-room' %}
 {% set configAffichage = getConfigAffichage() %}
-{% if configAffichage %}
-    {% set resultView = configAffichage.HOTEL.BLOC_CHAMBRE_TARIFS %}
-{% endif %}
-
-{% if app.request.get('modele') %}
-    {% set resultView = {1:'pension-room',2:'pension-combin-room',3:'combin-room-pension'}[app.request.get('modele')] %}
-{% endif %}
+{% set resultView = {1:'pension-room',2:'pension-combin-room',3:'combin-room-pension','pension-room':'pension-room','pension-combin-room':'pension-combin-room','combin-room-pension':'combin-room-pension'}[app.request.get('modele',configAffichage.HOTEL.BLOC_CHAMBRE_TARIFS)] %}
 
 {% extends 'FrontCommun/base.html.twig' %}
 {% block title %}
@@ -26,10 +19,11 @@
     <link rel="stylesheet" href="{{ asset('assets-commun/css/vuejs-component/vue-multiselect.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets-commun/css/mobile-sidebar.css') }}">
     <style>
-        span.lbl-etiquette img{
+        span.lbl-etiquette img {
             height: 20px;
             width: 20px;
         }
+
         .tripAdvisor {
             max-width: 150px;
         }
@@ -52,8 +46,8 @@
         <meta name="description" content="{{ referencement.descriptionsSHT|raw }}">{% endif %}
 {% endblock %}
 {% block banner %}
-    {% if not configAffichage or configAffichage.HOTEL.BLOC_FILTRE==1 or configAffichage.HOTEL.BLOC_FILTRE == null %}
-            {% include checkCustomTemplate('advanced-search.html.twig') with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT') } %}
+    {% if configAffichage.HOTEL.BLOC_FILTRE==1 %}
+        {% include checkCustomTemplate('advanced-search.html.twig') with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT') } %}
     {% endif %}
 {% endblock %}
 
@@ -69,28 +63,33 @@
                         <div class="col-sm-10 no-padding  page-title-left">
                             <h1 class="title-head">${recapSearch}</h1>
                         </div>
-                
+
                         <div class="col-sm-2 no-padding list-tabs text-end">
                             <div class="sort-tab table-cell" v-show="visible">
                                 Trier par:
                                 <select class="selectpicker bs-select-hidden" v-model="trie" ref="select"
                                         @change="selectTrie">
-                                    <option data-sort="1" value="prix"{% if configAffichage.HOTEL.TRI_RESULTAT == 'prix-asc'%} selected{% endif %}
+                                    <option data-sort="1"
+                                            value="prix"{% if configAffichage.HOTEL.TRI_RESULTAT == 'prix-asc' %} selected{% endif %}
                                             data-content="Prix ASC <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
-                                    <option data-sort="-1" value="prix"{% if configAffichage.HOTEL.TRI_RESULTAT == 'prix-desc'%} selected{% endif %}
+                                    <option data-sort="-1"
+                                            value="prix"{% if configAffichage.HOTEL.TRI_RESULTAT == 'prix-desc' %} selected{% endif %}
                                             data-content="Prix DESC <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
-                                    <option data-sort="1" value="etoiles"{% if configAffichage.HOTEL.TRI_RESULTAT == 'etoiles-asc'%} selected{% endif %}
+                                    <option data-sort="1"
+                                            value="etoiles"{% if configAffichage.HOTEL.TRI_RESULTAT == 'etoiles-asc' %} selected{% endif %}
                                             data-content="Catégorie ASC <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
-                                    <option data-sort="-1" value="etoiles"{% if configAffichage.HOTEL.TRI_RESULTAT == 'etoiles-desc'%} selected{% endif %}
+                                    <option data-sort="-1"
+                                            value="etoiles"{% if configAffichage.HOTEL.TRI_RESULTAT == 'etoiles-desc' %} selected{% endif %}
                                             data-content="Catégorie DESC <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
-                                    <option data-sort="-1" value="recommander"{% if configAffichage.HOTEL.TRI_RESULTAT == 'recommander-desc'%} selected{% endif %}
+                                    <option data-sort="-1"
+                                            value="recommander"{% if configAffichage.HOTEL.TRI_RESULTAT == 'recommander-desc' %} selected{% endif %}
                                             data-content="Recommander"></option>
                                 </select>
                             </div>
 
 
                         </div>
-                    
+
                     </template>
                 </div>
             </div>
@@ -100,7 +99,7 @@
 
             <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 mt-2">
                 {#                    {% include checkCustomTemplate('SejourHotel/availability/filtre-form.html.twig') %}#}
-                {% if configAffichage and configAffichage.HOTEL.BLOC_FILTRE==2 %}
+                {% if configAffichage.HOTEL.BLOC_FILTRE == 2 %}
                     {% include checkCustomTemplate('advanced-search-v2.html.twig') with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT') } %}
                 {% endif %}
                 {% include checkCustomTemplate('SejourHotel/availability/filtre.html.twig') %}
