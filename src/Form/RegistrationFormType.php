@@ -23,7 +23,7 @@ class RegistrationFormType extends AbstractType
                 'attr'=>['placeholder'=>'Nom & Prénom']
             ])
             ->add('username',TextType::class,[
-                'attr'=>['placeholder'=>'Username']
+                'attr'=>['placeholder'=>'Nom d utilisateur']
             ])
             ->add('email',EmailType::class,[
                 'attr'=>['placeholder'=>'Email']
@@ -44,7 +44,7 @@ class RegistrationFormType extends AbstractType
                 // instead of being set onto the object directly,
                 // this is read and encoded in the controller
                 'mapped' => false,
-                'attr' => ['autocomplete' => 'new-password','placeholder'=>'Password'],
+                'attr' => ['autocomplete' => 'new-password','placeholder'=>'mot de passe'],
                 'constraints' => [
                     new NotBlank([
                         'message' => 'Veuillez entrer un mot de passe',
