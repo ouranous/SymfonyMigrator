@@ -83,7 +83,8 @@
                                 </div>
                             {% endif %}
                             <div class="input-calendar input-icon">
-                                <input class="form-control read-only" type="text" name="daterange{{ produit }}" readonly>
+                                <input class="form-control read-only" type="text" name="daterange{{ produit }}"
+                                       readonly>
                             </div>
                             <div class="input-users input-icon">
                                 <input class="form-control read-only" type="text" readonly="readonly"
@@ -106,116 +107,154 @@
     </div>
 </section>
 
-{% if app.request.get('_route') != 'accueil' %}
-<section class="advanced-search-mobile visible-xs visible-sm">
-    <div{% if not modele2 %} class="container"{% endif %}>
+{% if not modele2 %}
+    {% if app.request.get('_route') != 'accueil' %}
+        <section class="advanced-search-mobile visible-xs visible-sm" id="navbar">
+            <div{% if not modele2 %} class="container"{% endif %}>
 
-        <div class="row">
-            <div class="col-sm-12">
-                <form>
-                    <div class="single-search-wrap">
-                        <div class="single-search-inner single-search">
-                            <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; ">
-                                <span id="mobile-destination">{{ app.request.get('destination') }}</span>
-                            </p>
-                            <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; "><i
-                                        class="fa fa-calendar fa-1" aria-hidden="true" style=" margin-left: 1px;"></i>
-                                <span id="mobile-sejour">Du {{ "now"|date("d/m/Y") }} Au {{ "now"|date_modify("+1 day")|date("d/m/Y") }}</span></p>
-                            <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; "><i
-                                        class="fa fa-users fa-1" aria-hidden="true" style=" margin-left: 1px;"></i>
-                                <span id="mobile-occupations">une chambre: 2 adultes et 0 enfant</span></p>
-                        </div>
-                        <div class="single-search-inner advance-btn">
-                            <a href="#" class="btn btn-primary"
-                               style=" background: #00335a; color: #ffffff; border: solid 1px; ">Modifier<i
-                                        class="fa fa-angle-right fa-right"></i></a>
-                        </div>
-                    </div>
-
-                    <div class="advance-fields">
-                        <div class="row">
-                            {% if not modele2 %}
-                                <div class="col-sm-6 col-xs-12">
-                                    <div class="form-group">
-                                        <input class="form-control typeahead destination{{ produit }}" type="text"
-                                               placeholder="Ville ou hôtel" onclick="this.value=''"
-                                               style="border: none; ">
-                                    </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <form>
+                            <div class="single-search-wrap">
+                                <div class="single-search-inner single-search">
+                                    <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; ">
+                                        <span id="mobile-destination">{{ app.request.get('destination') }}</span>
+                                    </p>
+                                    <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; "><i
+                                                class="fa fa-calendar fa-1" aria-hidden="true"
+                                                style=" margin-left: 1px;"></i>
+                                        <span id="mobile-sejour">Du {{ "now"|date("d/m/Y") }} Au {{ "now"|date_modify("+1 day")|date("d/m/Y") }}</span>
+                                    </p>
+                                    <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; "><i
+                                                class="fa fa-users fa-1" aria-hidden="true"
+                                                style=" margin-left: 1px;"></i>
+                                        <span id="mobile-occupations">une chambre: 2 adultes et 0 enfant</span></p>
                                 </div>
-                            {% endif %}
-                            <div class="col-sm-6 col-xs-12">
-                                <div class="form-group">
-                                    <input class="form-control" type="text" name="daterange{{ produit }}"
-                                           style=" background-color: #fff; border: none; ">
+                                <div class="single-search-inner advance-btn">
+                                    <a href="#" class="btn btn-primary"
+                                       style=" background: #00335a; color: #ffffff; border: solid 1px; ">Modifier<i
+                                                class="fa fa-angle-right fa-right"></i></a>
                                 </div>
                             </div>
-                            <div class="col-sm-6 col-xs-12">
-                                <div class="form-group">
-                                    <input class="form-control read-only" type="text" readonly="readonly"
-                                           data-toggle="modal" data-target="#occupations{{ produit }}"
-                                           value=""
-                                           style=" background-color: #fff; border: none; ">
 
+                            <div class="advance-fields">
+                                <div class="row">
+                                    {% if not modele2 %}
+                                        <div class="col-sm-6 col-xs-12">
+                                            <div class="form-group">
+                                                <input class="form-control typeahead destination{{ produit }}"
+                                                       type="text"
+                                                       placeholder="Ville ou hôtel" onclick="this.value=''"
+                                                       style="border: none; ">
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                    <div class="col-sm-6 col-xs-12">
+                                        <div class="form-group">
+                                            <input class="form-control" type="text" name="daterange{{ produit }}"
+                                                   style=" background-color: #fff; border: none; ">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-xs-12">
+                                        <div class="form-group">
+                                            <input class="form-control read-only" type="text" readonly="readonly"
+                                                   data-toggle="modal" data-target="#occupations{{ produit }}"
+                                                   value=""
+                                                   style=" background-color: #fff; border: none; ">
+
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-12 col-xs-12">
+                                        <button type="button"
+                                                onclick="$('button#callAvailability{{ produit }}').click()"
+                                                class="btn btn-secondary btn-block"><i
+                                                    class="fa fa-search pull-left"></i> Lancer la recherche
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    {% else %}
+        <section class="advanced-search  visible-xs visible-sm">
+            <div class="container">
+
+                <div class="row">
+                    <div class="col-sm-12">
+                        <form>
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <div class="input-search input-icon">
+                                        <input class="form-control typeahead destination{{ produit }}"
+                                               autocomplete="off"
+                                               type="text" placeholder="Ville ou hôtel" onclick="this.value=''">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <div class="input-calendar input-icon">
+                                        <input class="form-control read-only" type="text" name="daterange{{ produit }}">
+                                    </div>
                                 </div>
                             </div>
 
                             <div class="col-sm-12 col-xs-12">
-                                <button type="button" onclick="$('button#callAvailability{{ produit }}').click()"
-                                        class="btn btn-secondary btn-block"><i
-                                            class="fa fa-search pull-left"></i> Lancer la recherche
-                                </button>
+                                <div class="form-group">
+                                    <div class="input-users input-icon">
+                                        <input class="form-control read-only" type="text" readonly="readonly"
+                                               data-toggle="modal" data-target="#occupations{{ produit }}"
+                                               value="" style="background-color: white">
+                                    </div>
+                                </div>
                             </div>
-                        </div>
+
+                            <div class="col-sm-12 col-xs-12">
+                                <div class="form-group">
+                                    <button type="button" class="btn btn-secondary btn-block"
+                                            onclick="$('button#callAvailability{{ produit }}').click()"><i
+                                                class="fa fa-search"></i> Recherche
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
                     </div>
-                </form>
+                </div>
             </div>
-        </div>
-
-    </div>
-</section>
-    {% else %}
-
-<section class="advanced-search  visible-xs visible-sm">
-    <div class="container">
-
-        <div class="row">
-            <div class="col-sm-12">
-                <form>
-                    <div class="col-sm-12">
-                        <div class="form-group">
-                            <div class="input-search input-icon">
-                                <input class="form-control typeahead destination{{ produit }}" autocomplete="off"
-                                       type="text" placeholder="Ville ou hôtel" onclick="this.value=''">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-12">
-                        <div class="form-group">
-                            <div class="input-calendar input-icon">
-                                <input class="form-control read-only" type="text" name="daterange{{ produit }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-sm-12 col-xs-12">
-                        <div class="form-group">
-                            <div class="input-users input-icon">
-                                <input class="form-control read-only" type="text" readonly="readonly"
-                                       data-toggle="modal" data-target="#occupations{{ produit }}"
-                                       value="" style="background-color: white">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-sm-12 col-xs-12">
-                        <div class="form-group">
-                            <button type="button" class="btn btn-secondary btn-block" onclick="$('button#callAvailability{{ produit }}').click()"><i class="fa fa-search"></i> Recherche</button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</section>
+        </section>
+    {% endif %}
 {% endif %}
+
 <!--end advanced search section-->
+
+<style>
+    .stikynavbar{
+        position: fixed;
+        top: 80px;
+        width: 100%;
+        z-index: 999;
+        left: 0px;
+    }
+</style>
+
+<script>
+
+    $(window).scroll(function() {
+        if ($(window).scrollTop() >= 300) {
+            $('#navbar').addClass('stikynavbar');
+            /*  $('header .container').removeClass('container'); */
+
+
+
+
+        } else {
+            $('#navbar').removeClass('stikynavbar');
+            /*  $('header').addClass('container'); */
+        }
+    });
+</script>
