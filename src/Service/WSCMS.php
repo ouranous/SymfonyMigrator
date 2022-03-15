@@ -6,7 +6,7 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 class WSCMS
 {
-    public function __construct(Generale $generale,SessionInterface $session)
+    public function __construct(Generale $generale, SessionInterface $session)
     {
         $this->webService = [$generale, 'WebService'];
         $this->session = $session;
@@ -16,85 +16,85 @@ class WSCMS
     public
     function Ville()
     {
-        return call_user_func($this->webService, 'CMS', 'Ville',[],true);
+        return call_user_func($this->webService, 'CMS', 'Ville', [], true);
     }
 
     public
     function Hotel()
     {
-        return call_user_func($this->webService, 'CMS', 'Hotel',[],true);
+        return call_user_func($this->webService, 'CMS', 'Hotel', [], true);
     }
 
     public
     function BlocBootstrap()
     {
-        return call_user_func($this->webService, 'CMS', 'BlocBootstrap',[],true);
+        return call_user_func($this->webService, 'CMS', 'BlocBootstrap', [], true);
     }
 
     public
     function Article()
     {
-        return call_user_func($this->webService, 'CMS', 'Article',[],true);
+        return call_user_func($this->webService, 'CMS', 'Article', [], true);
     }
 
     public
     function BlocHtml()
     {
-        return call_user_func($this->webService, 'CMS', 'BlocHtml',[],true);
+        return call_user_func($this->webService, 'CMS', 'BlocHtml', [], true);
     }
 
     public
     function Partenaire()
     {
-        return call_user_func($this->webService, 'CMS', 'Partenaire',[],true);
+        return call_user_func($this->webService, 'CMS', 'Partenaire', [], true);
     }
 
     public
     function LienElement()
     {
-        return call_user_func($this->webService, 'CMS', 'LienElement',[],true);
+        return call_user_func($this->webService, 'CMS', 'LienElement', [], true);
     }
 
     public
     function Slider()
     {
-        return call_user_func($this->webService, 'CMS', 'Slider',[],true);
+        return call_user_func($this->webService, 'CMS', 'Slider', [], true);
     }
 
     public
     function Element()
     {
-        return call_user_func($this->webService, 'CMS', 'Element',[],true);
+        return call_user_func($this->webService, 'CMS', 'Element', [], true);
     }
 
     public
     function Agence()
     {
-        return call_user_func($this->webService, 'CMS', 'Agence',[],true);
+        return call_user_func($this->webService, 'CMS', 'Agence', [], true);
     }
 
     public
     function PointVente()
     {
-        return call_user_func($this->webService, 'CMS', 'PointVente',[],true);
+        return call_user_func($this->webService, 'CMS', 'PointVente', [], true);
     }
 
     public
     function ModePayement($params)
     {
-        return call_user_func($this->webService, 'CMS', 'ModePayement',$params);
+        return call_user_func($this->webService, 'CMS', 'ModePayement', $params);
     }
 
     public
     function Referencement()
     {
-        return call_user_func($this->webService, 'CMS', 'Referencement',[],true);
+        return call_user_func($this->webService, 'CMS', 'Referencement', [], true);
     }
 
     public
     function ArticlesElement()
     {
-        return call_user_func($this->webService, 'CMS', 'ArticlesElement',[],true);
+        return call_user_func($this->webService, 'CMS', 'ArticlesElement', [], true);
 
     }
 
@@ -102,17 +102,16 @@ class WSCMS
     function ConfigFrontOffice()
     {
         //https://domaine-back/admin/config/frontoffice/configuration-front-office/config?default-config
-        $defaultConfig='{"VOYAGE":{"BLOCS_DETAILS":1,"BLOC_CARNET":1,"BLOC_THEMES_VO":"afficher-theme"},"HOTEL":{"DETAILS_BLOC_ALBUMS":1,"LOADING_LIST":"classique","BLOC_CHAMBRE_TARIFS":"pension-room","INFO_SELECT_CHAMBRE":"sur-select-chambre","COND_ANNUL_TARIF_DISPO":"sous-occupations-chambres","DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS":"close","DESCRIPTION_BLOC_HOTEL":"icons","TRI_RESULTAT":"prix-asc","BLOC_FILTRE":1},"GENERALE":{"RECAPTCHA_FORM":"non","NUMEROTATION_TITLE_FORM": "non"}}';
-        $configs=call_user_func($this->webService, 'CMS', 'ConfigFrontOffice',[],true);
+        $defaultConfig = '{"VOYAGE":{"BLOCS_DETAILS":1,"BLOC_CARNET":1,"BLOC_THEMES_VO":"afficher-theme"},"HOTEL":{"DETAILS_BLOC_ALBUMS":1,"LOADING_LIST":"classique","BLOC_CHAMBRE_TARIFS":"pension-room","INFO_SELECT_CHAMBRE":"sur-select-chambre","COND_ANNUL_TARIF_DISPO":"sous-occupations-chambres","DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS":"close","DESCRIPTION_BLOC_HOTEL":"icons","TRI_RESULTAT":"prix-asc","BLOC_FILTRE":1},"GENERALE":{"RECAPTCHA_FORM":"non","NUMEROTATION_TITLE_FORM": "non"}}';
+        $configs = call_user_func($this->webService, 'CMS', 'ConfigFrontOffice', [], true);
 
-        foreach (json_decode($defaultConfig,true) as $key=>$config)
-            foreach ($config as $_key=>$item)
-                if(!isset($configs['ConfigFrontOffice'][$key][$_key]))
-                    $configs['ConfigFrontOffice'][$key][$_key]=$item;
-
-//        $configs['ConfigFrontOffice']['HOTEL']['BLOC_CHAMBRE_TARIFS']='pension-room';
-//        $configs['ConfigFrontOffice']['HOTEL']['BLOC_CHAMBRE_TARIFS']='pension-combin-room';
-        $configs['ConfigFrontOffice']['HOTEL']['BLOC_CHAMBRE_TARIFS']='combin-room-pension';
+        if (!is_array($configs))
+            $configs = $defaultConfig;
+        else
+            foreach (json_decode($defaultConfig, true) as $key => $config)
+                foreach ($config as $_key => $item)
+                    if (!isset($configs['ConfigFrontOffice'][$key][$_key]))
+                        $configs['ConfigFrontOffice'][$key][$_key] = $item;
 
         return $configs;
     }
@@ -120,25 +119,25 @@ class WSCMS
     public
     function ReseauxSociaux()
     {
-        return call_user_func($this->webService, 'CMS', 'ReseauxSociaux',[],true);
+        return call_user_func($this->webService, 'CMS', 'ReseauxSociaux', [], true);
     }
 
     public
     function Devise()
     {
-        return call_user_func($this->webService, 'CMS', 'Devise',[],true);
+        return call_user_func($this->webService, 'CMS', 'Devise', [], true);
     }
 
     public
     function SendMailLibre($params)
     {
-        return call_user_func($this->webService, 'CMS', 'SendMailLibre',$params);
+        return call_user_func($this->webService, 'CMS', 'SendMailLibre', $params);
     }
 
     public
     function ConditionVente($params)
     {
-        return call_user_func($this->webService,'CMS','ConditionVente',$params);
+        return call_user_func($this->webService, 'CMS', 'ConditionVente', $params);
     }
 }
 
