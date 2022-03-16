@@ -70,7 +70,7 @@ class IndexController extends AbstractController
             $trail->add($Request['name_hotel'], 'details_hotel', $Request['params_route_details_hotel']);
 
         $BookingCreation = $sejourHotel->BookingCreation($Request);
-dd($BookingCreation);
+//dd($BookingCreation);
         if (!$Request['HotelBooking']['PreBooking'] and !isset($BookingCreation['Error'])) {
             $idbook = $BookingCreation['BookingCreation']['Id'];
             $route_confir = $this->generateUrl('confirmation_sejour', ['id' => $idbook], 0);
