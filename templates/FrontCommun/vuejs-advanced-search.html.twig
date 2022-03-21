@@ -2,6 +2,8 @@
 <script type="text/javascript" src="{{ asset('assets-commun/js/daterangepicker.min.js') }}"></script>
 <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap3-typeahead.min.js') }}"></script>
 
+{#<script src="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.js') }}"></script>#}
+
 {% if destination is defined %}
     {% set villes_hotels = [] %}
     {% set selected_destination = destination %}
@@ -240,6 +242,7 @@
             window.checkout_en = this.checkout_en
 
             $('.typeahead.destination{{ produit }}').val(this.lbl_destination)
+            $('.js-typeahead-country_v2{{ produit }}').val(this.lbl_destination)
             this.Recap()
             $(this.$refs.select).selectpicker('refresh')
         },
@@ -250,7 +253,7 @@
             $(this.$refs.select).off().selectpicker('destroy')
         }
     })
-    var date=new Date();
+    var date = new Date();
     var currentMonth = date.getMonth();
     var currentDate = date.getDate();
     var currentYear = date.getFullYear();
@@ -260,7 +263,7 @@
             endDate: vjsAdvancedSearch{{ produit }}.checkout_fr,
             //locale: {format: 'DD/MM/YYYY'}
             locale: {
-                daysOfWeek: [ "Dim","Lun", "Mar", "Mer", "Jeu", "Ven", "Sam" ],
+                daysOfWeek: ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"],
                 monthNames: ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Aôu", "Sep", "Oct", "Nov", "Dec"],
                 format: "DD/MM/YYYY",
                 cancelLabel: "Effacer",
@@ -268,16 +271,16 @@
                 "firstDay": 1,
             },
             minDate: new Date(currentYear, currentMonth, currentDate),
-            beforeShowDay: function(d) {
-                var dmy = (d.getMonth()+1);
-                if(d.getMonth()<9)
-                    dmy="0"+dmy;
+            beforeShowDay: function (d) {
+                var dmy = (d.getMonth() + 1);
+                if (d.getMonth() < 9)
+                    dmy = "0" + dmy;
 
 
                 if ($.inArray(dmy, availableDates) != -1) {
-                    return [true, "","Available"];
-                } else{
-                    return [false,"","unAvailable"];
+                    return [true, "", "Available"];
+                } else {
+                    return [false, "", "unAvailable"];
                 }
             }
         },
@@ -296,7 +299,7 @@
     var $input = $("input.typeahead.destination{{ produit }}");
     window.query_cache = {};
     $input.typeahead({
-        limit: 30,
+        maxItem: 30,
         {% if produit == 'SHE' %}
         source: function (query, process) {
             if (query_cache[query]) {  // if in cache use cached value, if don't wanto use cache remove this if statement
@@ -326,7 +329,7 @@
             }, 300); // 300 ms only search if stop typing for 300ms aka fast typers
         },
         highlight: true,
-        minLength: 3,
+        minLength: 2,
         hint: true,
         {% else %}
         source: {{ villes_hotels|json_encode|raw }},
@@ -344,4 +347,125 @@
 
     });
 
+    {#var url = "{{ path('source_typeahead_ville_hotel') }}"#}
+    {#var produit="{{ produit }}"#}
+    {#var source={{ villes_hotels|json_encode|raw }}#}
+    {#{% verbatim %}#}
+    {#        //http://www.runningcoder.org/jquerytypeahead/demo#}
+    {#        $.typeahead({#}
+    {#            input: `.js-typeahead-country_v2${produit}`,#}
+    {#            minLength: 1,#}
+    {#            maxItem: 30,#}
+    {#            order: "asc",#}
+    {#            hint: true,#}
+    {#            backdrop: {#}
+    {#                "background-color": "#fff"#}
+    {#            },#}
+    {#            template: function (query, item) {#}
+    {#                return '<span class="row">' +#}
+    {#                    '<i color="grey" class="fa fa-map-marker"></i> {{name}}' +#}
+    {#                "</span>"#}
+    {#            },#}
+    {#            emptyTemplate: "Aucun résultat trouvé pour {{query}}",#}
+    {#            source: {#}
+    {#                ville: {#}
+    {#                    display: "name",#}
+    {#                    data:source#}
+    {#                }#}
+    {#            },#}
+    {#            callback: {#}
+    {#                onNavigateAfter: function (node, lis, a, item, query, event) {#}
+    {#                    if (~[38,40].indexOf(event.keyCode)) {#}
+    {#                        var resultList = node.closest("form").find("ul.typeahead__list"),#}
+    {#                            activeLi = lis.filter("li.active"),#}
+    {#                            offsetTop = activeLi[0] && activeLi[0].offsetTop - (resultList.height() / 2) || 0;#}
+
+    {#                        resultList.scrollTop(offsetTop);#}
+    {#                    }#}
+    {#                },#}
+    {#                onClick: function (node, a, item, event) {#}
+    {#                    $input.val(item.name).change();#}
+    {#                    window["vjsAdvancedSearch"+produit].destination = `${item.type}-${item.id}`#}
+    {#                    window["vjsAdvancedSearch"+produit].lbl_destination = item.name#}
+    {#                    // You can do a simple window.location of the item.href#}
+    {#                   // alert(JSON.stringify(item));#}
+
+    {#                },#}
+    {#                onSendRequest: function (node, query) {#}
+    {#                    console.log('request is sent')#}
+    {#                },#}
+    {#                onReceiveRequest: function (node, query) {#}
+    {#                    console.log('request is received')#}
+    {#                }#}
+    {#            },#}
+    {#            debug: true#}
+    {#        });#}
+    {#        $.typeahead({#}
+    {#            input: `.js-typeahead-country_v22${produit}`,#}
+    {#            minLength: 3,#}
+    {#            maxItem: 30,#}
+    {#            order: "asc",#}
+    {#            hint: true,#}
+    {#            dynamic: true,#}
+    {#            delay: 500,#}
+    {#            backdrop: {#}
+    {#                "background-color": "#fff"#}
+    {#            },#}
+    {#            template: function (query, item) {#}
+    {#                return '<span class="row">' +#}
+    {#                    '<i color="grey" class="fa fa-map-marker"></i> {{name}}<br><i color="blue"><small>{{destination}}</small></i>' +#}
+    {#                "</span>"#}
+    {#            },#}
+    {#            emptyTemplate: "Aucun résultat trouvé pour {{query}}",#}
+    {#            source: {#}
+    {#                ville: {#}
+    {#                    display: "name",#}
+    {#                    ajax: function (query) {#}
+    {#                        return {#}
+    {#                            type: "GET",#}
+    {#                            url: url,#}
+    {#                            path: "data",#}
+    {#                            data: {#}
+    {#                                Keywords: "{{query}}",#}
+    {#                                onlySearchCity:1#}
+    {#                            },#}
+    {#                            callback: {#}
+    {#                                done: function (data) {#}
+    {#                                    data.data=data#}
+    {#                                    return data;#}
+    {#                                }#}
+    {#                            }#}
+    {#                        }#}
+    {#                    }#}
+
+    {#                }#}
+    {#            },#}
+    {#            callback: {#}
+    {#                onNavigateAfter: function (node, lis, a, item, query, event) {#}
+    {#                    if (~[38,40].indexOf(event.keyCode)) {#}
+    {#                        var resultList = node.closest("form").find("ul.typeahead__list"),#}
+    {#                            activeLi = lis.filter("li.active"),#}
+    {#                            offsetTop = activeLi[0] && activeLi[0].offsetTop - (resultList.height() / 2) || 0;#}
+
+    {#                        resultList.scrollTop(offsetTop);#}
+    {#                    }#}
+    {#                },#}
+    {#                onClick: function (node, a, item, event) {#}
+    {#                    $input.val(item.name).change();#}
+    {#                    window["vjsAdvancedSearch"+produit].destination = `${item.type}-${item.id}`#}
+    {#                    window["vjsAdvancedSearch"+produit].lbl_destination = item.name#}
+    {#                    // You can do a simple window.location of the item.href#}
+    {#                   // alert(JSON.stringify(item));#}
+
+    {#                },#}
+    {#                onSendRequest: function (node, query) {#}
+    {#                    console.log('request is sent')#}
+    {#                },#}
+    {#                onReceiveRequest: function (node, query) {#}
+    {#                    console.log('request is received')#}
+    {#                }#}
+    {#            },#}
+    {#            debug: true#}
+    {#        });#}
+    {#    {% endverbatim %}#}
 </script>

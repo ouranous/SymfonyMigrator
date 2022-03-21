@@ -1,6 +1,7 @@
 <template id="item-hotel">
     {% if onlyHotelPrice is defined and onlyHotelPrice %}
-        <item-pension-room :id-hotel="hotel.id" :id-city="hotel.idville" :params-route-details="hotel.paramsRouteDetails" :price="response.Price"></item-pension-room>
+        <item-pension-room :id-hotel="hotel.id" :token="hotel.token" :stop-sales="hotel.StopSales" :id-city="hotel.idville" :params-route-details="hotel.paramsRouteDetails"
+                           :price="response.Price"></item-pension-room>
     {% else %}
         <div class="item-wrap">
             <div class="property-item table-list">
@@ -14,7 +15,8 @@
                                     <img :src="etiquette.icon"
                                          v-if="typeof etiquette.icon !== 'undefined' && etiquette.icon != null"
                                          :style="{ backgroundColor:etiquette.color }">
-                                ${etiquette.libelle}
+                                        <span v-if="etiquette.promotion !== undefined">-${etiquette.promotion}%</span>
+                                        <span v-else>${etiquette.libelle}</span>
                             </span>
                             <div class="price hide-on-list price-hide-on-list">
                                 <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media"
@@ -97,7 +99,10 @@
                                 {% endif %}
                                 <div class="label-wrap">
                                     <div class="label-status label" :style="{ backgroundColor:etiquette.color }"
-                                         v-for="etiquette in hotel.etiquettesSaison">${etiquette.libelle} <i
+                                         v-for="etiquette in hotel.etiquettesSaison">
+                                        <span v-if="etiquette.promotion !== undefined">-${etiquette.promotion}% au ${etiquette.fin}</span>
+                                        <span v-else>${etiquette.libelle}</span>
+                                        <i
                                                 v-if="typeof etiquette.hasCountDown !== 'undefined' && etiquette.hasCountDown"
                                                 ref="countdown" :data-time="etiquette.countdownDate.date"></i>
                                     </div>
