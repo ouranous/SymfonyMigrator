@@ -713,12 +713,7 @@ class IndexController extends AbstractController
                 'format' => 'yyyy-MM-dd',
                 'widget' => 'single_text',
             ))
-            ->add('cin', TextType::class, array(
-                'required' => TRUE,
-                'attr' => [
-                    'placeholder' => 'Entrer votre cin'
-                ]
-            ))
+
             ->add('arrive', TextType::class, array(
                 'required' => TRUE,
                 'attr' => [
@@ -752,16 +747,16 @@ class IndexController extends AbstractController
 
             ->add('classe', ChoiceType::class, [
                 'choices' => [
-                    'Economy' => null,
-                    'First' => true,
-                    'Business' => false,
+                    'Economy' => 'Economy',
+                    'First' => 'First',
+                    'Business' => 'Business',
                 ],
             ])
             ->add('vol', ChoiceType::class, [
                 'choices' => [
-                    'Aller-Retour' => null,
-                    'Aller-Simple' => true,
-                    'Multi-Segments' => false,
+                    'Aller-Retour' => 'Aller-Retour',
+                    'Aller-Simple' => 'Aller-Simple',
+                    'Multi-Segments' => 'Multi-Segments',
                 ],
             ])
             ->add('subject', TextareaType::class, array(
@@ -769,16 +764,15 @@ class IndexController extends AbstractController
                 'attr' => [
                     'placeholder' => 'Commentaire'
                 ]
-            ));
-        $form = $form->getForm();
+            ))
+            ->getForm();
         if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
 
             try {
                 parse_str($request->request->get('form'), $form);
                 $data = $form['form'];
 
-                /* dd($data);*/
-                $body = $this->renderView('FrontCommun/formulaire_mail_body.html.twig', array(
+                $body= $this->renderView('FrontCommun/formulaire_mail_vol.html.twig', array(
                     'nom' => $data['nom'],
                     'depart' => $data['depart'],
                     'email' => $data['email'],
@@ -788,10 +782,9 @@ class IndexController extends AbstractController
                     'classe' => $data['classe'],
                     'vol' => $data['vol'],
                     'company' => $data['company'],
-                    'cin' => $data['cin'],
                     'arrive' => $data['arrive'],
-                    'age' => $data['age'],
-                    'passager' => $data['passager'],
+                    'ages' => $data['age'],
+                    'passagers' => $data['passager'],
                     'subject' => $data['subject'],
                 ));
                 $params = array(
