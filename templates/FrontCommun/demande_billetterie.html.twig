@@ -10,7 +10,6 @@
 
 
     <div class="container">
-
         <div class="membership-content-area" id="form-billetterie">
             <div class="row">
                 <div class="col-lg-12 col-md-12 col-sm-12 ">
@@ -19,6 +18,10 @@
                         <form class="form" action="{{ path('vol') }}" method="post" name="form" enctype="multipart/form-data">
                             <div class="info-title">
                                 <h2 class="info-title-left"> Informations personnelles  </h2>
+
+
+
+
 
                             </div>
                             <div class="info-detail">
@@ -41,7 +44,7 @@
                                             {{ form_widget(form.email) }}
                                         </div>
                                     </div>
-                                   
+
                                 </div>
                             </div>
                             <div class="info-title">
@@ -105,11 +108,23 @@
 
 
                             <div class="info-title">
-                                <h2 class="info-title-left">  Passagers </h2>
 
-                            </div>
-                            <div class="info-detail tour_billetterie">
                                 <div class="row">
+                                <div class="col-md-9">
+                                <h2 class="info-title-left">  Passagers </h2>
+                                </div>
+                                <div class="col-md-3">
+                                   <span style="float: right">
+                                    <a href="javascript:void(0)" style="font-size: 11px;font-weight: 400;text-transform: none;margin-right: 5px;" id="addLigne"><i class="fa fa-plus"> </i> Ajouter un passager </a>
+                                    <a href="javascript:void(0)" style="font-size: 11px;font-weight: 400;text-transform: none" id="removeLigne"><i class="fa fa-trash-o"></i> Supprimer un passager</a>
+                                </span>
+                                </div>
+                                </div>
+                            </div>
+
+
+                            <div class="info-detail tour_billetterie" id="lignes">
+                                {# <div class="row">
                                     <div class="col-sm-6">
                                         <div class="form-group">
                                             <label for="first_name" class="required">passager <span class="text-danger">*</span></label>
@@ -123,7 +138,7 @@
                                         </div>
                                     </div>
 
-                                </div>
+                                </div>#}
                             </div>
 
 
@@ -199,4 +214,53 @@
             };
         </script>
     {% endif %}
+{% endblock %}
+{% block jquery %}
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("#addLigne").on('click', function () {
+                var nbrLigne = $("#lignes").children().length;
+                var contentForm =
+                    "<div class='row'>"+
+                    "<div class='col-md-6'>"+
+                    "<div class='form-group'>"+
+                    "<label for='first_name' class='required'>"+
+                    "passager"+
+                    "<span class='text-danger'>"+
+                    "*"+
+                    "</span>"+
+                    "</label>"+
+                    "<input type='text' id='form_passager' name='form[passager][]' required='required' placeholder='Nom passager' class='form-control'>"+
+                    "</div></div>"+
+                    "<div class='col-sm-6'>"+
+                    "<div class='form-group'>"+
+                    "<label for='tel'>"+
+                    "Age"+
+                    "<span class='text-danger'>"+
+                    "*"+
+                    "</span>"+
+                    "</label>"+
+                    "<input type='text' id='form_age' name='form[age][]' required='required' placeholder='Age passager' class='form-control'>"+
+                    "<div>"+
+                    "<div>"+
+
+
+
+
+
+
+                    "</div>";
+                $("#lignes").append(contentForm);
+            });
+            $("#removeLigne").on('click', function () {
+
+                var nbrLigne = $("#lignes").children().length;
+                if(nbrLigne > 1 ){
+                    $("#lignes").children().eq(nbrLigne - 1).remove();
+                }
+            });
+            $("#addLigne").trigger('click');
+        });
+    </script>
 {% endblock %}
