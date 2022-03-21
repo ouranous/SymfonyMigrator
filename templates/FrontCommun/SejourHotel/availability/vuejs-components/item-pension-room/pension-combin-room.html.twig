@@ -21,9 +21,8 @@
                             <tr class="tr-options" v-for="(chambre , idx_room) in occupation.Rooms"
                                 :key="idHotel + '-' + arrangement.Id + '-' + chambre.Id">
                                 <template>
-                                    <item-combin :combinaison="chambre" :stop-sales="stopSales" :token="token" :id-combin="chambre.Id" :paxs="paxs"
-                                                 :id-hotel="idHotel" :params-route-details="paramsRouteDetails" :id-city="idCity" :id-arrg="arrangement.Id"
-                                                 :vues_supps="vues_supps[idx_arr][idx_room]"></item-combin>
+                                    <item-combin :combinaison="chambre" :id-combin="chambre.Id" :paxs="paxs"
+                                                 :hotel="hotel" :id-arrg="arrangement.Id" :vues_supps="vues_supps[idx_arr][idx_room]"></item-combin>
                                 </template>
                             </tr>
                             </tbody>
@@ -36,29 +35,5 @@
 </template>
 
 {% include "FrontCommun/SejourHotel/availability/vuejs-components/item-pension-room/item-combin.html.twig" %}
-<script>
-    let itemPensionRoom = {
-        template: "#item-pension-room",
-        props: ['price', 'idHotel','token', 'idCity','stopSales', 'paramsRouteDetails'],
-        data: function () {
-            var vues_supps = []
-            this.price.Boarding.map((arr, idx_arr) => {
-                var _vues_supps = []
-                arr.Pax[0].Rooms.map((room, idx_room) => {
-                    _vues_supps[idx_room] = {
-                        'vues': [],
-                        'supps': []
-                    }
-                })
-                vues_supps[idx_arr] = _vues_supps
-            });
 
-            return {
-                vues_supps: vues_supps,
-                arrangements: this.price.Boarding,
-                paxs: this.price.Boarding[0].Pax[0]['Paxs']
-            }
-        },
-        components: {itemCombin}
-    }
-</script>
+{% include "FrontCommun/SejourHotel/availability/vuejs-components/item-pension-room/vuejs-pension-combin-room.html.twig" %}
