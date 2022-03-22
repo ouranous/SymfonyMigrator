@@ -267,7 +267,7 @@ class IndexController extends AbstractController
                     $file->move("$projectRoot/uploads", $file->getClientOriginalName());
                     $params['attach'] = realpath("uploads/{$file->getClientOriginalName()}");
                 }
-dd($params);
+
                 $result = $WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
