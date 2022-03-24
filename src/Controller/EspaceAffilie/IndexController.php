@@ -28,23 +28,8 @@ class IndexController extends AbstractController
      */
     public function reservations(WSCMS $WSCMS, WSEspaceAffilie $affilie, Request $request): Response
     {
-
-        if (isset($_GET['request'])){
-           /* $response=$affilie->Reservations(json_decode(base64_decode($_GET['request']), true));
-
-            $hotels=[];
-            foreach ($response as $item)
-            {
-                $ligne=array();
-                $ligne=$item;
-                $ligne['route']=$this->get('router')->generate('espace_affilie_reservations_detail', array('id' => $item['id']));
-                $hotels[]=$ligne;
-
-            }*/
-
-            return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true)));
-        }
-
+        if (isset($_GET['request']))
+          return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true)));
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationSHT/reservations.html.twig'), [
             'hotels' => isset($WSCMS->Hotel()['Hotels']) ? $WSCMS->Hotel()['Hotels']:[],

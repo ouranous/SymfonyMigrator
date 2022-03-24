@@ -62,6 +62,7 @@
                                     <label for="type">Hôtel</label>
                                     <select class="selectpicker" id="type" data-live-search="true" title="Liste hôtels"
                                             v-model="hotel">
+                                        <option value="">Liste hôtels</option>
                                         {% for hotel in hotels %}
                                             <option value="{{ hotel.id }}">{{ hotel.name }}</option>
                                         {% endfor %}
@@ -73,6 +74,7 @@
                                     <label for="type">Status</label>
                                     <select class="selectpicker" id="type" data-live-search="false" title="Liste états"
                                             v-model="etat">
+                                        <option value="">Liste états</option>
                                         <option value="1">Enregistrée</option>
                                         <option value="2">Validée</option>
                                         <option value="9">Annulée</option>
@@ -93,9 +95,9 @@
                                 <label for="fromDate">Création de-au</label>
                                 <div class="form-group " style="display: flex;">
                                     <input class="form-control" v-model="debut" id="debut"
-                                           type="datetime-local">
+                                           type="date">
                                     <input class="form-control" v-model="fin" id="fin" style="margin-left: 2px"
-                                           type="datetime-local">
+                                           type="date">
                                 </div>
                             </div>
 
@@ -131,7 +133,9 @@
                             </div>
                         </div>
                     </div>
+
                     <div class="invoice-list" id="vjs-list-book">
+                        <h4>Liste des réservations ${count}</h4>
                         <table class="table table-hover">
                             <thead>
                             <tr>
@@ -176,13 +180,7 @@
                         </table>
                     </div>
                 </div>
-                <hr>
                 <div class="simple-pagination"></div>
-                <!--start Pagination-->
-                <nav aria-label="Page navigation">
-                    <ul class="pagination" id="pagination"></ul>
-                </nav>
-                <!--start Pagination-->
             </div>
         </div>
     </div>
@@ -210,6 +208,7 @@
                 checkinA: '',
                 checkoutDe: '',
                 checkoutA: '',
+                count: '',
                 keyword: ''
             },
             methods: {
@@ -231,6 +230,7 @@
                 loadBook() {
                     this.load_book = true
                     this.books.length=0
+                    this.count=''
                     $('.simple-pagination').toggle(false)
                     axios
                         .get('{{ path('espace_affilie_reservations') }}',
@@ -263,6 +263,7 @@
                                     console.error(response.data.Error)
                                 } else {
                                     this.books = response.data.Reservations;
+                                    this.count=` (${this.books.length}/${response.data.CountResults})`
                                     console.log(this.books)
                                   /*  books=[];
 
