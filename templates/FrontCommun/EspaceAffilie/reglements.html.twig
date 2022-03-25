@@ -41,47 +41,13 @@
                     <div class="invoice-form"  id="vjs-filtre" style=" padding-left: 30px; padding-right: 30px; ">
 
                             <div class="row">
-                                <div class="col-sm-12 col-xs-12">
-                                    <h4>Liste des règlements</h4>
-                                </div>
-                               {# <div class="col-sm-2">
-                                    <div class="form-group">
-                                        <label for="facebook">N° reglement</label>
-                                        <input type="text" id="facebook" class="form-control" placeholder="entrez N° voucher" v-model="Booking">
-                                    </div>
-                                </div>
-
-                                <div class="col-sm-2">
-                                    <div class="form-group">
-                                        <label for="type">Mode reglement </label>
-                                        <select class="selectpicker" id="type" data-live-search="false" title="saisir état" v-model="State">
-                                            <option value="OnRequest">Enregistrée</option>
-                                            <option value="Validated">Validée</option>Validated
-                                            <option value="Cancelled">Annulée</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="col-sm-2">
-                                    <div class="form-group ">
-                                        <label for="fromDate">Libelle</label>
-                                        <div class="input-group input_date">
-
-                                            <input class="form-control"
-                                                   name="datepikerfrom"
-                                                   placeholder="Date et heure creation de">
-                                        </div>
-                                    </div>
-                                </div>#}
+                                <h4>Recherche règlement</h4>
                                 <div class="col-sm-6">
                                     <div class="form-group ">
                                         <label for="fromDate">Date Creation du</label>
-
-
                                             <input class="form-control" placeholder="Date et heure création à " type="date" v-model="FromDate">
-
                                     </div>
                                 </div>
-
 
                                 <div class="col-sm-6">
                                     <div class="form-group ">
@@ -90,14 +56,6 @@
 
                                     </div>
                                 </div>
-
-                               {# <div class="col-sm-12">
-                                    <div class="form-group">
-                                        <label for="twitter">Mot Clès</label>
-                                        <input type="text" id="twitter" class="form-control"
-                                               placeholder="entrez un mot clès,nom client,nom hôtel, nom occupant, téléphone, email, ..." v-model="keyword">
-                                    </div>
-                                </div>#}
                                 <div class="col-sm-12 col-xs-12 text-right">
                                     <div class="form-group ">
                                         <button type="button" class="btn btn-primary" @click="loadBook"> Recherche</button>
@@ -109,6 +67,7 @@
                     </div>
 
                     <div class="invoice-list" id="vjs-list-book">
+                        <h4>Liste des réglements ${count}</h4>
                         <table class="table table-hover">
                             <thead>
                             <tr>
@@ -167,15 +126,7 @@
 
 
                 </div>
-
-                <hr>
-
-                <!--start Pagination-->
-                <div class="pagination-main">
-                    <ul id="pagination-demo" class="pagination-sm"></ul>
-
-                </div>
-                <!--start Pagination-->
+                <div class="simple-pagination"></div>
             </div>
         </div>
         {#<div style="text-align: center" v-if="isActive">
@@ -213,12 +164,14 @@
                 load_book: false,
                 reglements: [],
                 page: 1,
+                count: '',
                 countPerPage: 10,
             },
             methods: {
                 loadBook() {
                     this.load_book = true
                     this.reglements.length=0
+                    this.count=''
                     $('.simple-pagination').toggle(false)
                     axios
                         .get('{{ path('espace_affilie_reglements') }}',
@@ -244,6 +197,7 @@
                                     console.error(response.data.Error)
                                 } else {
                                     this.reglements = response.data.Reglements.data;
+                                    this.count=` (${this.reglements.length}/${response.data.CountResults})`
                                     $('.simple-pagination').pagination({
                                         items: response.data.CountResults,
                                         currentPage: response.data.Page,
