@@ -156,7 +156,7 @@
                                         style="color: #f56a00;font-size: 24px;    font-weight: 500; "> Sur demande</span>
                                 {% else %}
                                     <span
-                                        style="color: #6cc607;font-size: 24px;    font-weight: 500; "> Disponible</span>
+                                            style="color: #6cc607;font-size: 24px;    font-weight: 500; "> Disponible</span>
                                 {% endif %}
                             </h2>
                         </div>
@@ -182,37 +182,40 @@
 
                             {% endfor %}
                             <li>
-                                <span class="pull-left">Achat:</span>
-                                <span class="pull-right"><strong>{{ details.TotalPurchase }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
-                                <br>
-
+                                {% if details.Commission > 0 %}
+                                    <span class="pull-left">Achat:</span>
+                                    <span class="pull-right"><strong>{{ details.SubTotal }} {{ deviseSelected().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.Commission > 0 %}
+                                    <span class="pull-left">Commission:</span>
+                                    <span class="pull-right"><strong> {{ details.Commission }} {{ deviseSelected().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.Timbre > 0 or details.Charge > 0 or details.Discount > 0 %}
+                                    <span class="pull-left">Sous Total:</span>
+                                    <span class="pull-right"><strong>{{ details.SubTotalB2B }} {{ deviseSelected().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
                                 {% if details.Timbre > 0 %}
                                     <span class="pull-left">Timbre:</span>
-                                    <span class="pull-right"><strong>{{ details.Timbre }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
+                                    <span class="pull-right"><strong>{{ details.Timbre }} {{ deviseSelected().symbole }}</strong></span>
                                     <br>
                                 {% endif %}
                                 {% if details.Charge > 0 %}
                                     <span class="pull-left">Frais du dossier:</span>
-                                    <span class="pull-right"><strong>{{ details.Charge }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
+                                    <span class="pull-right"><strong>{{ details.Charge }} {{ deviseSelected().symbole }}</strong></span>
                                     <br>
                                 {% endif %}
                                 {% if details.Discount > 0 %}
                                     <span class="pull-left">Remise Internet:</span>
-                                    <span class="pull-right"><strong>{{ details.Discount }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
+                                    <span class="pull-right"><strong>-{{ details.Discount }} {{ deviseSelected().symbole }}</strong></span>
                                     <br>
                                 {% endif %}
-
-                                <span class="pull-left">Commission:</span>
-                                <span class="pull-right"><strong> ({{ details.TotalPurchase - details.TotalPrice }}) {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</strong></span>
-                            </li>
-
-                            <li>
-                                <span class="pull-left">Sous Total:</span>
-                                <span class="pull-right">{{ details.TotalPurchase }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</span>
                             </li>
                             <li>
                                 <span class="pull-left">Total Réservation:</span>
-                                <span class="pull-right">{{ details.TotalPrice }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</span>
+                                <span class="pull-right">{{ details.TotalPriceB2B }} {{ deviseSelected().symbole }}</span>
                             </li>
                         </ul>
                         {% if details.CancellationPolicy|length>0 %}
@@ -330,14 +333,14 @@
                 var action = '{{ domaine_back }}/espace_amicale/send-demande-annulation/' + $(this).data('id');
 
                 $.ajax({
-                    url: '{{ domaine_back }}/espace_amicale/load-demande-annulation/' + $(this).data('id'),
+                    url: '/espace-affilie/load-demande-annulation/' + $(this).data('id'),
 
                     // data: {index: index},
                     dataType: 'html',
                     type: 'POST',
                     success: function (content) {
                         $('.modal#demande_annulation .modal-body').html(content);
-                        $('.modal#demande_annulation form').attr('action', action+'?client={{ app.session.get('client')['id'] }}&redirect={{ path(app.request.get('_route'),app.request.get('_route_params')) }}');
+                        $('.modal#demande_annulation form').attr('action', action + '?client={{ app.session.get('client')['id'] }}&redirect={{ path(app.request.get('_route'),app.request.get('_route_params')) }}');
                         $('.modal#demande_annulation .modal-footer').show();
                     },
                     error: function (jqXHR) {

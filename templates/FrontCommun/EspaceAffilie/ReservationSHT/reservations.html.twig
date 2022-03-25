@@ -155,25 +155,30 @@
                             </tr>
                             <tr v-for="(book , index) in books" id="td_cursor">
                                 <td>
-                                    <a> ${ book.id }</a><br/>
+                                    <a :href="'{{ path('espace_affilie_reservations_detail',{id: '_id_' }) }}'.replace('_id_',book.id)"
+                                       target="_blank"> ${ book.id }</a><br/>
                                     <span class="small">${ book.created }</span>
                                 </td>
 
-                                <td><a>${ book.hotel }</a></td>
-                                <td><a>${ book.checkIn } au ${ book.checkOut }</a><br/><span class="small">${ book.nuitees } nuitées</span>
+                                <td>${ book.hotel }</td>
+                                <td>
+                                    ${ book.checkIn } au ${ book.checkOut }<br/><span class="small">${ book.nuitees } nuitées</span>
                                 </td>
-                                <td>${ book.etat }</td>
-                                <td><a>${ book.total }<sup>{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</sup></a></td>
-
+                                <td>
+                                    <span class="label" :class="'label-'+{1:'primary',2:'success',9:'danger'}[book.etat]">${ book.showEtat }</span>
+                                    <span v-if="book.etat == 2" class="small"><br>${ book.validated }</span>
+                                    <span v-if="book.etat == 9" class="small"><br>${ book.cancellation }</span>
+                                </td>
+                                <td class="text-right">
+                                    <template v-if="book.commission > 0">
+                                        <span class="small">Achat: ${ book.achat }<sup>{{ deviseSelected().symbole }}</sup><br></span>
+                                        <span class="small">Comm.: ${ book.commission }<sup>{{ deviseSelected().symbole }}</sup><br></span>
+                                    </template>
+                                    <b>${ book.vente }<sup>{{ deviseSelected().symbole }}</sup></b>
+                                </td>
                                 <td class="text-center">
-                                    <div class="list-icons">
-                                        <div class="list-icons-item dropdown">
-                                            <a href="#" class="list-icons-item dropdown-toggle caret-0" data-toggle="dropdown"><i class="fa fa-navicon"></i></a>
-                                            <div class="dropdown-menu dropdown-menu-right">
-                                                <a :href="'{{ path('espace_affilie_reservations_detail',{id: '_id_' }) }}'.replace('_id_',book.id)" target="_blank" class="dropdown-item"><i class="fa fa-edit" style="margin-left: 20px"></i >consulter la réservation</a>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <a :href="'{{ path('espace_affilie_reservations_detail',{id: '_id_' }) }}'.replace('_id_',book.id)"
+                                       target="_blank"><i class="fa fa-eye" style="margin-left: 20px"></i></a>
                                 </td>
                             </tr>
                             </tbody>
@@ -229,8 +234,8 @@
             methods: {
                 loadBook() {
                     this.load_book = true
-                    this.books.length=0
-                    this.count=''
+                    this.books.length = 0
+                    this.count = ''
                     $('.simple-pagination').toggle(false)
                     axios
                         .get('{{ path('espace_affilie_reservations') }}',
@@ -263,18 +268,18 @@
                                     console.error(response.data.Error)
                                 } else {
                                     this.books = response.data.Reservations;
-                                    this.count=` (${this.books.length}/${response.data.CountResults})`
+                                    this.count = ` (${this.books.length}/${response.data.CountResults})`
                                     console.log(this.books)
-                                  /*  books=[];
+                                    /*  books=[];
 
-                                    for (book = 0; book <= this.books.length; book++) {
+                                      for (book = 0; book <= this.books.length; book++) {
 
-                                        books['route']="rr";/!*=Routing.generate('espace_affilie_reservations_detail', book['id'])*!/
+                                          books['route']="rr";/!*=Routing.generate('espace_affilie_reservations_detail', book['id'])*!/
 
-                                    }
+                                      }
 
-                                    */
-                                        $('.simple-pagination').pagination({
+                                      */
+                                    $('.simple-pagination').pagination({
                                         items: response.data.CountResults,
                                         currentPage: response.data.Page,
                                         itemsOnPage: response.data.CountPerPage,

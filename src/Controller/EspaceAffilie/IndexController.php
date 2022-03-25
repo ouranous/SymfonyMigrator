@@ -29,10 +29,10 @@ class IndexController extends AbstractController
     public function reservations(WSCMS $WSCMS, WSEspaceAffilie $affilie, Request $request): Response
     {
         if (isset($_GET['request']))
-          return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true)));
+            return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true)));
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationSHT/reservations.html.twig'), [
-            'hotels' => isset($WSCMS->Hotel()['Hotels']) ? $WSCMS->Hotel()['Hotels']:[],
+            'hotels' => isset($WSCMS->Hotel()['Hotels']) ? $WSCMS->Hotel()['Hotels'] : [],
         ]);
     }
 
@@ -50,6 +50,19 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/load-demande-annulation/{id}", name="espace_affilie_load_demande_annulation")
+     */
+    public function loadDemandeAnnulation($id): Response
+    {
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, "{$_SERVER['DOMAINE_BACK']}/espace_amicale/load-demande-annulation/$id");
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+        $output = curl_exec($ch);
+        curl_close($ch);
+        return new Response($output);
+    }
+
+    /**
      * @Route("/factures", name="espace_affilie_factures")
      */
     public function facteurs(WSEspaceAffilie $WSEspaceAffelie): Response
@@ -64,13 +77,13 @@ class IndexController extends AbstractController
                 'FromDate' => '',
                 'Facture' => '',
             ]];
-        $factures=$WSEspaceAffelie->Factures($params)['Factures'];
+        $factures = $WSEspaceAffelie->Factures($params)['Factures'];
         //dd($factures);
         if (isset($_GET['request']))
             return new JsonResponse($WSEspaceAffelie->Factures(json_decode(base64_decode($_GET['request']), true)));
 
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/factures.html.twig',[
-            'factures'=>$factures
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/factures.html.twig', [
+            'factures' => $factures
         ]));
         //return new JsonResponse($factures);
 
@@ -90,7 +103,7 @@ class IndexController extends AbstractController
                 'ToDate' => '',
             ]];
 
-        $reglements=$WSEspaceAffilie->Reglements($params)['Reglements'];
+        $reglements = $WSEspaceAffilie->Reglements($params)['Reglements'];
         //dd($reglements);
         if (isset($_GET['request']))
             return new JsonResponse($WSEspaceAffilie->Reglements(json_decode(base64_decode($_GET['request']), true)));
@@ -102,19 +115,19 @@ class IndexController extends AbstractController
     /**
      * @Route("/balance", name="espace_affilie_balance")
      */
-    public function balanceClient(WSEspaceAffilie $WSEspaceAffilie,Request $request): Response
+    public function balanceClient(WSEspaceAffilie $WSEspaceAffilie, Request $request): Response
     {
 
         if ($request->isMethod('POST')) {
-            $dateDebut=$request->request->get('dateDebut');
-            $dateFin=$request->request->get('dateFin');
+            $dateDebut = $request->request->get('dateDebut');
+            $dateFin = $request->request->get('dateFin');
 
 
-            $params=[
-               'dateDebut' =>$dateDebut,
-                'dateFin'=>$dateFin,
-                'type'=>$request->request->get('type'),
-                'masquerLettres'=>$request->request->get('masquerLettres')? '1' : '0',
+            $params = [
+                'dateDebut' => $dateDebut,
+                'dateFin' => $dateFin,
+                'type' => $request->request->get('type'),
+                'masquerLettres' => $request->request->get('masquerLettres') ? '1' : '0',
             ];
             return $this->redirect($WSEspaceAffilie->Balance($params)['route']);
         }
@@ -134,7 +147,7 @@ class IndexController extends AbstractController
             'Page' => 1,
             'CountPerPage' => 10
         ]];
-        $voyages=new JsonResponse($WSEspaceAffilie->ReservationsVO($params));
+        $voyages = new JsonResponse($WSEspaceAffilie->ReservationsVO($params));
 
         //dd($WSEspaceAffilie->ReservationsVO($params));
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationVO/reservations.html.twig'), [
