@@ -28,9 +28,9 @@ class AgenceController extends AbstractController
 
         if ($request->isMethod('POST')) {
             $file = $request->files->get('image');
-            $path=null;
-            if(isset($file))
-            $path = sha1(uniqid(mt_rand(), TRUE)) . '.' . $file->guessExtension();
+            $path = null;
+            if (isset($file))
+                $path = sha1(uniqid(mt_rand(), TRUE)) . '.' . $file->guessExtension();
             $agence = $affilie->ProfileAgence()['ProfileAgence'];
             $uploadRootDir = $agence['uploadRootDir'];
             $amicale = [
@@ -48,7 +48,9 @@ class AgenceController extends AbstractController
             $agence = $affilie->ProfileAgence($amicale);
             if (!isset($agence['Error']))
                 if (isset($file))
-                $file->move($uploadRootDir, $path);
+                    $file->move($uploadRootDir, $path);
+            $this->addFlash('success', 'Opération terminé avec succès');
+            return $this->redirectToRoute('espace_agence_profile');
         }
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/AgenceSHT/agence.html.twig'), [
             'etablissment' => $affilie->ProfileAgence()['ProfileAgence']
@@ -67,31 +69,30 @@ class AgenceController extends AbstractController
         }
 
         if ($request->isMethod('POST')) {
-            if(isset($_POST['responsable']))
-                $responsable=true;
+            if (isset($_POST['responsable']))
+                $responsable = true;
             else
-                $responsable=false;
-            if(!is_null($user)){
+                $responsable = false;
+            if (!is_null($user)) {
                 //dd($_POST);
                 $params = [
                     'nomPrenom' => $_POST['nomPrenom'],
                     'tel1' => $_POST['tel1'],
                     'tel2' => $_POST['tel2'],
-                    'responsable' =>  $responsable,
+                    'responsable' => $responsable,
                     'id' => $user['id'],
                     'adresse' => $_POST['adresse'],
 
 
                 ];
-            }
-            else{
+            } else {
                 $params = [
                     'nomPrenom' => $_POST['nomPrenom'],
 
                     'tel1' => $_POST['tel1'],
                     'tel2' => $_POST['tel2'],
-                    'responsable' =>  $responsable,
-                    'user'=>[
+                    'responsable' => $responsable,
+                    'user' => [
                         'email' => $_POST['email'],
                         'username' => $_POST['username'],
                         'password' => $_POST['password'],
@@ -104,19 +105,19 @@ class AgenceController extends AbstractController
             }
 
 
-             $affilie->personnelle($params);
+            $affilie->personnelle($params);
             /*if (!is_null($id)) {
                 $params = ['ClientId' => $id];
                 $user = $affilie->Utilisateurs($params)['clients'][0];
             }*/
-
+            $this->addFlash('success', 'Opération terminé avec succès');
+            return $this->redirectToRoute('espace_agence_utilisateurs');
         }
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Utilisateurs/utilisateurs.html.twig'), [
             'utlisateurs' => isset($affilie->Utilisateurs([])['clients']) ? $affilie->Utilisateurs([])['clients'] : [],
             'user' => $user ? $user : null
         ]);
     }
-
 
 
 }

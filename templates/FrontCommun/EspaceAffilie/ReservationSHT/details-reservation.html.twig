@@ -1,4 +1,9 @@
 {% extends 'FrontCommun/base.html.twig' %}
+{% block title %}
+    Détails Réservation
+    N° {{ details.Id }}
+{% endblock %}
+
 {% block body %}
     <style>
         .btn {
@@ -69,8 +74,10 @@
 
                                         <div>
                                             <span class="pull-left">Etat Réservation</span>
-                                            <span class="pull-right"
-                                                  style="color: #6bb31d;font-size: 14px;"><strong> {% if details.State=='Validated' %} Validée {% elseif details.State== 'OnRequest' %}Enregistrée{% else %}Annulée{% endif %} </strong></span>
+                                            {% set etat = {Validated:{txt:'Validée',color:'success'},OnRequest:{txt:'Enregistrée',color:'primary'},Cancelled:{txt:'Annulée',color:'danger'}} %}
+                                            <span class="pull-right label label-{{ etat[details.State].color }}">
+                                                <b style="font-size: 14px;">{{ etat[details.State].txt }}</b>
+                                            </span>
                                         </div>
                                         <br>
                                         <div>
@@ -117,7 +124,7 @@
                                         </div>
                                         <br>
                                         <div>
-                                            <span class="pull-left">séjour</span>
+                                            <span class="pull-left">Séjour</span>
                                             <span class="pull-right"><strong>Du <span id="checkin"
                                                                                       data-value="{{ details.CheckIn }}">{{ details.CheckIn|date('d/m/Y') }}</span> au <span
                                                             id="checkout"
@@ -136,7 +143,7 @@
                                         </div>
                                         <br>
                                         <div>
-                                            <span class="pull-left">téléphone</span>
+                                            <span class="pull-left">Téléphone</span>
                                             <span class="pull-right"><strong>{{ details.Client.Phone }}</strong></span>
                                         </div>
                                     </li>
@@ -184,38 +191,38 @@
                             <li>
                                 {% if details.Commission > 0 %}
                                     <span class="pull-left">Achat:</span>
-                                    <span class="pull-right"><strong>{{ details.SubTotal }} {{ deviseSelected().symbole }}</strong></span>
+                                    <span class="pull-right"><strong>{{ details.SubTotal }} {{ deviseAgence().symbole }}</strong></span>
                                     <br>
                                 {% endif %}
                                 {% if details.Commission > 0 %}
                                     <span class="pull-left">Commission:</span>
-                                    <span class="pull-right"><strong> {{ details.Commission }} {{ deviseSelected().symbole }}</strong></span>
+                                    <span class="pull-right"><strong> {{ details.Commission }} {{ deviseAgence().symbole }}</strong></span>
                                     <br>
                                 {% endif %}
                                 {% if details.Timbre > 0 or details.Charge > 0 or details.Discount > 0 %}
                                     <span class="pull-left">Sous Total:</span>
-                                    <span class="pull-right"><strong>{{ details.SubTotalB2B }} {{ deviseSelected().symbole }}</strong></span>
+                                    <span class="pull-right"><strong>{{ details.SubTotalB2B }} {{ deviseAgence().symbole }}</strong></span>
                                     <br>
                                 {% endif %}
                                 {% if details.Timbre > 0 %}
                                     <span class="pull-left">Timbre:</span>
-                                    <span class="pull-right"><strong>{{ details.Timbre }} {{ deviseSelected().symbole }}</strong></span>
+                                    <span class="pull-right"><strong>{{ details.Timbre }} {{ deviseAgence().symbole }}</strong></span>
                                     <br>
                                 {% endif %}
                                 {% if details.Charge > 0 %}
                                     <span class="pull-left">Frais du dossier:</span>
-                                    <span class="pull-right"><strong>{{ details.Charge }} {{ deviseSelected().symbole }}</strong></span>
+                                    <span class="pull-right"><strong>{{ details.Charge }} {{ deviseAgence().symbole }}</strong></span>
                                     <br>
                                 {% endif %}
                                 {% if details.Discount > 0 %}
                                     <span class="pull-left">Remise Internet:</span>
-                                    <span class="pull-right"><strong>-{{ details.Discount }} {{ deviseSelected().symbole }}</strong></span>
+                                    <span class="pull-right"><strong>-{{ details.Discount }} {{ deviseAgence().symbole }}</strong></span>
                                     <br>
                                 {% endif %}
                             </li>
                             <li>
                                 <span class="pull-left">Total Réservation:</span>
-                                <span class="pull-right">{{ details.TotalPriceB2B }} {{ deviseSelected().symbole }}</span>
+                                <span class="pull-right">{{ details.TotalPriceB2B }} {{ deviseAgence().symbole }}</span>
                             </li>
                         </ul>
                         {% if details.CancellationPolicy|length>0 %}

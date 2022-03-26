@@ -6,6 +6,7 @@ use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
 use App\Service\WSSejourHotel;
+use APY\BreadcrumbTrailBundle\BreadcrumbTrail\Trail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -39,8 +40,9 @@ class IndexController extends AbstractController
     /**
      * @Route("/reservation/detail/{id}", name="espace_affilie_reservations_detail")
      */
-    public function detailsReservations($id, WSSejourHotel $hotel): Response
+    public function detailsReservations($id, WSSejourHotel $hotel, Trail $trail): Response
     {
+        $trail->add('Liste Réservations', 'espace_affilie_reservations');
         $detailReservation = $hotel->BookingDetails(["Booking" => $id]);
         //dd($detailReservation);
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationSHT/details-reservation.html.twig'), [

@@ -44,7 +44,7 @@
     </style>
     <div class="container">
         <div class="user-dashboard-full">
-            {% include checkCustomTemplate('EspaceAffilie/ReservationSHT/header-reservation.html.twig') %}
+            {% include checkCustomTemplate('EspaceAffilie/header-espace-affilie.html.twig') %}
             <div class="profile-area-content">
                 <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
                     <div class="invoice-form" id="vjs-filtre" style=" padding-left: 30px; padding-right: 30px; ">
@@ -60,7 +60,8 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="type">Hôtel</label>
-                                    <select class="selectpicker" id="type" data-live-search="true" title="Liste hôtels"
+                                    <select class="selectpicker" id="hotel" data-live-search="true"
+                                            title="Liste hôtels"
                                             v-model="hotel">
                                         <option value="">Liste hôtels</option>
                                         {% for hotel in hotels %}
@@ -72,7 +73,8 @@
                             <div class="col-md-2">
                                 <div class="form-group">
                                     <label for="type">Status</label>
-                                    <select class="selectpicker" id="type" data-live-search="false" title="Liste états"
+                                    <select class="selectpicker" id="type" data-live-search="false"
+                                            title="Liste états"
                                             v-model="etat">
                                         <option value="">Liste états</option>
                                         <option value="1">Enregistrée</option>
@@ -126,8 +128,8 @@
                                     <button type="button" class="btn btn-primary" @click="loadBook">
                                         Recherche
                                     </button>
-                                    <button type="reset" class="btn btn-success" @click="loadBook">Effacer
-                                        le filtre
+                                    <button type="button" class="btn btn-success" @click="resetFiltre">Réinitialiser les
+                                        filtres
                                     </button>
                                 </div>
                             </div>
@@ -165,16 +167,17 @@
                                     ${ book.checkIn } au ${ book.checkOut }<br/><span class="small">${ book.nuitees } nuitées</span>
                                 </td>
                                 <td>
-                                    <span class="label" :class="'label-'+{1:'primary',2:'success',9:'danger'}[book.etat]">${ book.showEtat }</span>
+                                    <span class="label"
+                                          :class="'label-'+{1:'primary',2:'success',9:'danger'}[book.etat]">${ book.showEtat }</span>
                                     <span v-if="book.etat == 2" class="small"><br>${ book.validated }</span>
                                     <span v-if="book.etat == 9" class="small"><br>${ book.cancellation }</span>
                                 </td>
                                 <td class="text-right">
                                     <template v-if="book.commission > 0">
-                                        <span class="small">Achat: ${ book.achat }<sup>{{ deviseSelected().symbole }}</sup><br></span>
-                                        <span class="small">Comm.: ${ book.commission }<sup>{{ deviseSelected().symbole }}</sup><br></span>
+                                        <span class="small">Achat: ${ book.achat }<sup>{{ deviseAgence().symbole }}</sup><br></span>
+                                        <span class="small">Comm.: ${ book.commission }<sup>{{ deviseAgence().symbole }}</sup><br></span>
                                     </template>
-                                    <b>${ book.vente }<sup>{{ deviseSelected().symbole }}</sup></b>
+                                    <b>${ book.vente }<sup>{{ deviseAgence().symbole }}</sup></b>
                                 </td>
                                 <td class="text-center">
                                     <a :href="'{{ path('espace_affilie_reservations_detail',{id: '_id_' }) }}'.replace('_id_',book.id)"
@@ -201,25 +204,40 @@
 
 {% block jquery %}
     <script>
+        var dataFiltre = {
+            id: '',
+            etat: '',
+            hotel: '',
+            debut: '',
+            fin: '',
+            checkinDe: '',
+            checkinA: '',
+            checkoutDe: '',
+            checkoutA: '',
+            count: '',
+            keyword: ''
+        }
         var vjsFiltre = new Vue({
             el: "#vjs-filtre",
-            data: {
-                id: '',
-                etat: '',
-                hotel: '',
-                debut: '',
-                fin: '',
-                checkinDe: '',
-                checkinA: '',
-                checkoutDe: '',
-                checkoutA: '',
-                count: '',
-                keyword: ''
-            },
+            data: JSON.parse(JSON.stringify(dataFiltre)),
             methods: {
                 loadBook() {
                     vjsListBook.loadBook()
+                },
+                resetFiltre() {
+                    for (var key in dataFiltre)
+                        this[key] = dataFiltre[key]
+                    vjsListBook.loadBook()
                 }
+            },
+            mounted() {
+                $(".selectpicker").selectpicker('refresh')
+            },
+            updated() {
+                $(".selectpicker").selectpicker('refresh')
+            },
+            destroyed() {
+                $(".selectpicker").off().selectpicker('destroy')
             }
         })
 
@@ -298,7 +316,6 @@
                 this.loadBook()
             }
         })
-        $('.selectpicker').selectpicker();
 
         $(document).on('change', '#debut', function () {
             $('#fin').attr('min', $(this).val());

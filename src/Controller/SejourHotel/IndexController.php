@@ -126,6 +126,11 @@ class IndexController extends AbstractController
      */
     public function detailsHotel($id, $source, WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
     {
+        if(isset($_POST['BookingCreation'])){
+            $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
+            dd($Request);
+        }
+
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         $HotelDetail = $sejourHotel->HotelDetail(["Hotel" => $id, "Source" => $source]);
         return $this->render($this->service->checkCustomTemplate('SejourHotel/details-hotel.html.twig'), [

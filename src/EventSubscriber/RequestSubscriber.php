@@ -34,7 +34,7 @@ class RequestSubscriber implements EventSubscriberInterface
         $request = $event->getRequest();
 
         if (!$this->session->has('devise')) {
-            $devises = $this->WSCMS->Devise()['Devises'];
+            $devises = array_column($this->WSCMS->Devise()['Devises'], null, 'code');
             $devise =array_filter($devises, function ($devise) {
                 return $devise['default'];
             });
@@ -49,6 +49,9 @@ class RequestSubscriber implements EventSubscriberInterface
                     "tndToDevise" => true,
                     "periodes" => []
                 ]);
+
+            $agence = $this->WSCMS->Agence()['Agence'];
+            $this->session->set('devise-agence',$devises[$agence['devise']]);
         }
 
         $this->session->set('last_route_params.' . $request->get('_route'), $request->get('_route_params'));
