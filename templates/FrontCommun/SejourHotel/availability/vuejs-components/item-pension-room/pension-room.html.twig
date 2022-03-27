@@ -23,12 +23,12 @@
             });
 
             return {
-                price:this.hotel.Price,
-                idHotel:this.hotel.id,
-                idCity:this.hotel.idville,
-                token:this.hotel.token,
-                stopSales:this.hotel.StopSales,
-                paramsRouteDetails:this.hotel.paramsRouteDetails,
+                price: this.hotel.Price,
+                idHotel: this.hotel.id,
+                idCity: this.hotel.idville,
+                token: this.hotel.token,
+                stopSales: this.hotel.StopSales,
+                paramsRouteDetails: this.hotel.paramsRouteDetails,
 
                 indexOccp: 0,
                 arrangements: this.hotel.Price.Boarding,
@@ -136,8 +136,8 @@
                         allotement = false
                 })
 
-                if(this.stopSales !== undefined && this.stopSales.length>0)
-                    stopSales=this.stopSales
+                if (this.stopSales !== undefined && this.stopSales.length > 0)
+                    stopSales = this.stopSales
                 arrg.StopSales = stopSales
                 arrg.Total = total
                 arrg.chambreSurDemande = chambreSurDemande
@@ -160,6 +160,7 @@
             },
             tarifDispo: function () {
                 var BookingRooms = []
+                var result = this.result
 
                 arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
                 var chambres = JSON.parse(this.rooms)
@@ -173,6 +174,8 @@
 
                     BookingRooms.push({
                         Id: chbr.Id.split('_frontapi_')[0],
+                        RoomName: chbr.Name,
+                        Price: chbr.Price,
                         Boarding: arrg.Id,
                         Pax: {Adult: []}
                     })
@@ -195,6 +198,21 @@
                         })
                     }
 
+                    BookingRooms[index]._View = []
+                    BookingRooms[index]._Supplement = []
+
+                    if (chbr.Supplement !== undefined)
+                        $.each(chbr.Supplement, function (i, supp) {
+                            if (supp.Required || $.inArray(supp.Id, room['supps']) >= 0)
+                                BookingRooms[index]._Supplement.push(supp)
+                        })
+
+                    if (chbr.View !== undefined)
+                        $.each(chbr.View, function (i, vue) {
+                            if (vue.Required || $.inArray(vue.Id, room['vues']) >= 0)
+                                BookingRooms[index]._View.push(vue)
+                        })
+
                     BookingRooms[index].View = room['vues']
                     BookingRooms[index].Supplement = room['supps']
 
@@ -210,6 +228,8 @@
                     params_route_details_hotel: this.paramsRouteDetails,
                     HotelBooking: {
                         PreBooking: true,
+                        BoardingName: arrg.Name,
+                        Total: result.Total,
                         Client: {
                             Name: '',
                             Email: '',
@@ -235,10 +255,12 @@
                     }
                 }))
                 $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
-                //$(vjsListHotels.$refs.tarifDispo).attr('action',this.hotel.urlDetails)
+                {% if app.environment=='dev' %}
+                $(vjsListHotels.$refs.tarifDispo).attr('action', this.hotel.urlDetails)
+                {% endif %}
                 $(vjsListHotels.$refs.tarifDispo).submit()
             }
-        },$Request = json_decode(base64_decode($_POST['BookingCreation']), true);
+        },
         mounted() {
             $(this.$refs.select).selectpicker('refresh')
             $(this.$refs.required).prop('checked', true).prop('disabled', true)
