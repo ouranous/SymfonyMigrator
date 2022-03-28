@@ -35,13 +35,13 @@ class RequestSubscriber implements EventSubscriberInterface
 
         if (!$this->session->has('devise')) {
             $devises = array_column($this->WSCMS->Devise()['Devises'], null, 'code');
-            $devise =array_filter($devises, function ($devise) {
+            $devise = array_filter($devises, function ($devise) {
                 return $devise['default'];
             });
-            if(!empty($devise))
-                $this->session->set('devise',current($devise));
+            if (!empty($devise))
+                $this->session->set('devise', current($devise));
             else
-                $this->session->set('devise',[
+                $this->session->set('devise', [
                     "code" => "TND",
                     "montant" => 1,
                     "scale" => 3,
@@ -51,7 +51,7 @@ class RequestSubscriber implements EventSubscriberInterface
                 ]);
 
             $agence = $this->WSCMS->Agence()['Agence'];
-            $this->session->set('devise-agence',$devises[$agence['devise']]);
+            $this->session->set('devise-agence', $devises[isset($agence['devise']) ? $agence['devise'] : 'TND']);
         }
 
         $this->session->set('last_route_params.' . $request->get('_route'), $request->get('_route_params'));
