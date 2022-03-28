@@ -25,10 +25,11 @@ class AgenceController extends AbstractController
      */
     public function profile(Request $request, WSEspaceAffilie $affilie)
     {
+        $etablissment=$affilie->ProfileAgence()['ProfileAgence'];
 
         if ($request->isMethod('POST')) {
             $file = $request->files->get('image');
-            $path = null;
+            $path =str_replace('uploads/B2B/','',$etablissment['logo']) ;
             if (isset($file))
                 $path = sha1(uniqid(mt_rand(), TRUE)) . '.' . $file->guessExtension();
             $agence = $affilie->ProfileAgence()['ProfileAgence'];
@@ -53,7 +54,7 @@ class AgenceController extends AbstractController
             return $this->redirectToRoute('espace_agence_profile');
         }
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/AgenceSHT/agence.html.twig'), [
-            'etablissment' => $affilie->ProfileAgence()['ProfileAgence']
+            'etablissment' => $etablissment
         ]);
     }
 
