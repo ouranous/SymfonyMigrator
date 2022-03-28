@@ -77,6 +77,7 @@ class IndexController extends AbstractController
                 'Keyword' => '',
                 'State' => '',
                 'FromDate' => '',
+                'ToDate' => '',
                 'Facture' => '',
             ]];
         $factures = $WSEspaceAffelie->Factures($params)['Factures'];

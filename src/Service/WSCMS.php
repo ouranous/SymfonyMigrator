@@ -74,6 +74,12 @@ class WSCMS
     }
 
     public
+    function Amicale()
+    {
+        return call_user_func($this->webService, 'CMS', 'Amicale');
+    }
+
+    public
     function PointVente()
     {
         return call_user_func($this->webService, 'CMS', 'PointVente', [], true);

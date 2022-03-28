@@ -3,11 +3,21 @@
 {% endif %}
 {% set referencement = getReferencement() %}
 {% set agence = getAgence() %}
+{% set client = app.session.get('client') %}
+{% set amicale = app.session.get('amicale') %}
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <title>{% block title %}{% if agence is defined %}{{ agence.nom }}{% else %}Accueil{% endif %}{% endblock %}</title>
+    <title>{% block title %}
+            {% set client = app.session.get('client') %}
+
+            {% if client and client.amicale %}
+                {{ client.amicale.libelle }}
+            {% else %}
+                {{ getAgence().nom }}
+            {% endif %}
+        {% endblock %}</title>
     <!--Meta tags-->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

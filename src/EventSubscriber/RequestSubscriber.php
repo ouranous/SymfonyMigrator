@@ -33,6 +33,9 @@ class RequestSubscriber implements EventSubscriberInterface
     {
         $request = $event->getRequest();
 
+        if (isset($_SERVER['CHECK_CLIENT_BY_HOST']) and $_SERVER['CHECK_CLIENT_BY_HOST'] == "true" and !$this->session->has('amicale'))
+            $this->session->set('amicale', current($this->WSCMS->Amicale()));
+
         if (!$this->session->has('devise')) {
             $devises = array_column($this->WSCMS->Devise()['Devises'], null, 'code');
             $devise = array_filter($devises, function ($devise) {

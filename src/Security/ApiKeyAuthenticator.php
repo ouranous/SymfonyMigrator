@@ -68,11 +68,15 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                 $password
             );
 
-            $role=[];
-            if($checkCredential['client']){
-                $role=['ROLE_CLIENT_B2C'];
-                if($checkCredential['client']['amicale'])
-                    $role=['ROLE_CLIENT_B2B'];
+            $role = [];
+            if ($checkCredential['client']) {
+                $role[] = 'ROLE_CLIENT_B2C';
+                if ($checkCredential['client']['amicale']) {
+                    $role[] = 'ROLE_CLIENT_B2B';
+                    if ($checkCredential['client']['responsable'])
+                        $role[] = 'ROLE_CLIENT_B2B_RESPONSABLE';
+                }
+
             }
             $user
                 ->setNomPrenom($checkCredential['nomPrenom'])
