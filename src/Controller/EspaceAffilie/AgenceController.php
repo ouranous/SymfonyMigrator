@@ -25,11 +25,11 @@ class AgenceController extends AbstractController
      */
     public function profile(Request $request, WSEspaceAffilie $affilie)
     {
-        $etablissment=$affilie->ProfileAgence()['ProfileAgence'];
+        $etablissment = $affilie->ProfileAgence()['ProfileAgence'];
 
         if ($request->isMethod('POST')) {
             $file = $request->files->get('image');
-            $path =str_replace('uploads/B2B/','',$etablissment['logo']) ;
+            $path = str_replace('uploads/B2B/', '', $etablissment['logo']);
             if (isset($file))
                 $path = sha1(uniqid(mt_rand(), TRUE)) . '.' . $file->guessExtension();
             $agence = $affilie->ProfileAgence()['ProfileAgence'];
@@ -47,10 +47,13 @@ class AgenceController extends AbstractController
                 ]
             ];
             $agence = $affilie->ProfileAgence($amicale);
-            if (!isset($agence['Error']))
+            if (!isset($agence['Error'])) {
                 if (isset($file))
                     $file->move($uploadRootDir, $path);
-            $this->addFlash('success', 'Opération terminé avec succès');
+                $this->addFlash('success', 'Opération terminé avec succès');
+            } else
+                $this->addFlash('danger', $agence['Error']);
+
             return $this->redirectToRoute('espace_agence_profile');
         }
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/AgenceSHT/agence.html.twig'), [
@@ -106,12 +109,11 @@ class AgenceController extends AbstractController
             }
 
 
-            $affilie->personnelle($params);
-            /*if (!is_null($id)) {
-                $params = ['ClientId' => $id];
-                $user = $affilie->Utilisateurs($params)['clients'][0];
-            }*/
-            $this->addFlash('success', 'Opération terminé avec succès');
+            $result = $affilie->personnelle($params);
+            if (isset($result['Error']))
+                $this->addFlash('danger', $result['Error']);
+            else
+                $this->addFlash('success', 'Opération terminé avec succès');
             return $this->redirectToRoute('espace_agence_utilisateurs');
         }
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Utilisateurs/utilisateurs.html.twig'), [

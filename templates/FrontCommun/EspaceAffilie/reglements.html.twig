@@ -30,39 +30,40 @@
         .form-control {
             height: 35px !important;
         }
-        #td_cursor{cursor: pointer;}
+
+        #td_cursor {
+            cursor: pointer;
+        }
     </style>
     <div class="container">
-        <div class="user-dashboard-full" >
+        <div class="user-dashboard-full">
             {% include checkCustomTemplate('EspaceAffilie/header-espace-affilie.html.twig') %}
             <div class="profile-area-content">
                 <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
 
-                    <div class="invoice-form"  id="vjs-filtre" style=" padding-left: 30px; padding-right: 30px; ">
+                    <div class="invoice-form" id="vjs-filtre" style=" padding-left: 30px; padding-right: 30px; ">
 
-                            <div class="row">
-                                <h4>Recherche règlement</h4>
-                                <div class="col-sm-6">
-                                    <div class="form-group ">
-                                        <label for="fromDate">Date Creation du</label>
-                                            <input class="form-control" placeholder="Date et heure création à " type="date" v-model="FromDate">
-                                    </div>
-                                </div>
+                        <div class="row">
+                            <h4>Recherche règlement</h4>
+                            <div class="col-sm-4">
+                                <label for="fromDate">Date Creation de-au</label>
+                                <div class="form-group " style="display: flex;">
 
-                                <div class="col-sm-6">
-                                    <div class="form-group ">
-                                        <label for="fromDate">Date Creation au</label>
-                                            <input class="form-control" placeholder="Date et heure transfert" type="date" v-model="ToDate">
-
-                                    </div>
-                                </div>
-                                <div class="col-sm-12 col-xs-12 text-right">
-                                    <div class="form-group ">
-                                        <button type="button" class="btn btn-primary" @click="loadBook"> Recherche</button>
-                                        <button type="button" class="btn btn-success" @click="resetFiltre">Réinitialiser les filtres</button>
-                                    </div>
+                                    <input class="form-control" placeholder="Date et heure création à " type="date"
+                                           v-model="FromDate">
+                                    <input class="form-control" placeholder="Date et heure transfert"
+                                           style="margin-left: 2px" type="date" v-model="ToDate">
                                 </div>
                             </div>
+                            <div class="col-sm-12 col-xs-12 text-right">
+                                <div class="form-group ">
+                                    <button type="button" class="btn btn-primary" @click="loadBook"> Recherche</button>
+                                    <button type="button" class="btn btn-success" @click="resetFiltre">Réinitialiser les
+                                        filtres
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
 
                     </div>
 
@@ -92,15 +93,15 @@
                             <tr v-for="(reglement , index) in reglements">
 
                                 <td>
-                                    <a > ${reglement.reglement}</a><br/>
+                                    <a> ${reglement.reglement}</a><br/>
                                     <span class="small">Créé le: ${reglement.dateCreation} {#par Helmi ayari#}</span>
                                 </td>
                                 <td>
-                                    <a  ><span class="label label-info">${reglement.modeReglement}</span></a>
+                                    <a><span class="label label-info">${reglement.modeReglement}</span></a>
 
                                 </td>
                                 <td>
-                                   ${reglement.dateEcheance}
+                                    ${reglement.dateEcheance}
 
                                 </td>
                                 <td>
@@ -112,10 +113,10 @@
                                     ${reglement.montant} {{ deviseAgence().symbole }}
                                 </td>
                                 <td>
-                                   ${reglement.credit}
+                                    ${reglement.credit}
                                 </td>
-                                <td >
-                                   <p v-if="reglement.facture>0">${reglement.facture}</p>
+                                <td>
+                                    <p v-if="reglement.facture>0">${reglement.facture}</p>
                                 </td>
                             </tr>
 
@@ -141,7 +142,7 @@
 
 {% block jquery %}
     <script>
-        var dataFiltre={
+        var dataFiltre = {
             FromDate: '',
             ToDate: '',
         }
@@ -152,7 +153,7 @@
                 loadBook() {
                     vjsListBook.loadBook()
                 },
-                resetFiltre(){
+                resetFiltre() {
                     for (var key in dataFiltre)
                         this[key] = dataFiltre[key]
                     vjsListBook.loadBook()
@@ -172,8 +173,8 @@
             methods: {
                 loadBook() {
                     this.load_book = true
-                    this.reglements.length=0
-                    this.count=''
+                    this.reglements.length = 0
+                    this.count = ''
                     $('.simple-pagination').toggle(false)
                     axios
                         .get('{{ path('espace_affilie_reglements') }}',
@@ -198,8 +199,8 @@
                                     viewAlert('Erreur', 'danger')
                                     console.error(response.data.Error)
                                 } else {
-                                    this.reglements = response.data.Reglements.data;
-                                    this.count=` (${this.reglements.length}/${response.data.CountResults})`
+                                    this.reglements = response.data.Reglements;
+                                    this.count = ` (${this.reglements.length}/${response.data.CountResults})`
                                     $('.simple-pagination').pagination({
                                         items: response.data.CountResults,
                                         currentPage: response.data.Page,
