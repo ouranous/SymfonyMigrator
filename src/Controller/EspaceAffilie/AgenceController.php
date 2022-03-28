@@ -116,8 +116,9 @@ class AgenceController extends AbstractController
                 $this->addFlash('success', 'Opération terminé avec succès');
             return $this->redirectToRoute('espace_agence_utilisateurs');
         }
+        $utlisateurs=$affilie->Utilisateurs([]);
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Utilisateurs/utilisateurs.html.twig'), [
-            'utlisateurs' => isset($affilie->Utilisateurs([])['clients']) ? $affilie->Utilisateurs([])['clients'] : [],
+            'utlisateurs' => isset($utlisateurs['clients']) ? $utlisateurs['clients'] : [],
             'user' => $user ? $user : null
         ]);
     }
