@@ -3,7 +3,7 @@
 <script>
     let itemCombin = {
         template: "#item-combin",
-        props: ['hotel','combinaison', 'idCombin', 'idArrg','vues_supps',  'paxs'],
+        props: ['hotel','combinaison', 'idCombin','lblArrg', 'idArrg','vues_supps',  'paxs'],
         data: function () {
             var infos = []
             if (this.combinaison.CancellationPolicy)
@@ -36,11 +36,13 @@
                 var BookingRooms = []
                 var arrg = this.combinaison
                 var idArrg = this.idArrg
+                var lblArrg = this.lblArrg
                 var Paxs = this.paxs
 
                 this.idCombin.split('_combin_').map((idCh, idx) => {
                     BookingRooms.push({
                         Id: idCh,
+                        RoomName: arrg.Names[idx],
                         Boarding: idArrg,
                         Pax: {Adult: []},
                         View: [],
@@ -66,16 +68,35 @@
                         })
                     }
 
+                    BookingRooms[idx]._View = []
+                    BookingRooms[idx]._Supplement = []
+
+                    if (arrg.Supplement !== undefined)
+                        $.each(arrg.Supplement, function (i, supp) {
+                            if (supp.Required)
+                                BookingRooms[idx]._Supplement.push(supp)
+                        })
+
+                    if (arrg.View !== undefined)
+                        $.each(arrg.View, function (i, vue) {
+                            if (vue.Required)
+                                BookingRooms[idx]._View.push(vue)
+                        })
+
                     this.vues_supps['vues'].map(vue => {
                         vue = arrg.View.filter(i => i.Id === vue)[0];
-                        if ($.inArray(idx, vue.NumsPax) != -1)
+                        if ($.inArray(idx, vue.NumsPax) != -1){
                             BookingRooms[idx].View.push(vue.Id)
+                            BookingRooms[idx]._View.push(vue)
+                        }
                     })
 
                     this.vues_supps['supps'].map(supp => {
                         supp = arrg.Supplement.filter(i => i.Id === supp)[0];
-                        if ($.inArray(idx, supp.NumsPax) != -1)
+                        if ($.inArray(idx, supp.NumsPax) != -1){
                             BookingRooms[idx].Supplement.push(supp.Id)
+                            BookingRooms[idx]._Supplement.push(supp)
+                        }
                     })
                 })
 
@@ -87,12 +108,15 @@
                     params_route_details_hotel: this.paramsRouteDetails,
                     HotelBooking: {
                         PreBooking: true,
+                        BoardingName: lblArrg,
+                        Total: arrg.Price,
                         Client: {
                             Name: '',
                             Email: '',
                             GSM: '',
                             Adresse: '',
                             Comment: '',
+                            Matricule: ''
                         },
                         City: this.idCity,
                         Hotel: this.idHotel,
@@ -112,11 +136,17 @@
                     }
                 }))
                 $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
+                {% if app.request.get('_route')!='details_hotel' and app.environment=='dev' %}
+                $(vjsListHotels.$refs.tarifDispo).attr('action', this.hotel.urlDetails)
+                {% endif %}
                 $(vjsListHotels.$refs.tarifDispo).submit()
             },
         },
         mounted() {
-            $('[type="checkbox"]:disabled').prop('checked', true)
+            $(this.$refs.required).prop('checked', true).prop('disabled', true)
+        },
+        updated() {
+            $(this.$refs.required).prop('checked', true).prop('disabled', true)
         }
     }
 </script>

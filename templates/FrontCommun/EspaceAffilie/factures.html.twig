@@ -36,7 +36,7 @@
     </style>
     <div class="container">
         <div class="user-dashboard-full" >
-            {% include 'FrontCommun/EspaceAffilie/header-espace-affilie.html.twig' %}
+            {% include checkCustomTemplate('EspaceAffilie/header-espace-affilie.html.twig') %}
             <div class="profile-area-content">
                 <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
 
@@ -49,7 +49,7 @@
                                 <div class="col-sm-3">
                                     <div class="form-group">
                                         <label for="facebook">N° Facture</label>
-                                        <input type="text" id="facebook" class="form-control" placeholder="entrez N° voucher" v-model="id">
+                                        <input type="text" id="facebook" class="form-control" placeholder="entrez N° facture" v-model="num">
                                     </div>
                                 </div>
 
@@ -69,24 +69,14 @@
                                                type="date">
                                     </div>
                                 </div>
-                                <div class="col-md-5">
-                                    <div class="form-group">
-                                        <label for="twitter">Mot Clès</label>
-                                        <input type="text" id="twitter" class="form-control"
-                                               placeholder="entrez un mot clès,nom client,nom hôtel, nom occupant, téléphone, email, ..."
-                                               v-model="keyword">
-                                    </div>
-                                </div>
-
-
 
                                 <div class="col-sm-12 col-xs-12 text-right">
                                     <div class="form-group ">
                                         <button type="button" class="btn btn-primary" @click="loadBook">
                                             Recherche
                                         </button>
-                                        <button type="reset" class="btn btn-success" @click="loadBook">Effacer
-                                            le filtre
+                                        <button type="button" class="btn btn-success" @click="resetFiltre">Réinitialiser les
+                                            filtres
                                         </button>
                                     </div>
                                 </div>
@@ -94,6 +84,7 @@
                     </div>
 
                     <div class="invoice-list" id="vjs-list-book">
+                        <h4>Liste des factures ${count}</h4>
                         <table class="table table-hover">
                             <thead>
                             <tr>
@@ -118,7 +109,7 @@
                             <tr v-for="(facture , index) in factures">
 
                                 <td>
-                                    ${ facture.id }
+                                    ${ facture.code }
                                 </td>
                                 <td>
                                     <span class="label label-info">${facture.type}</span>
@@ -129,16 +120,16 @@
 
                                 </td>
                                 <td>
-                                    ${facture.totalTva}
+                                    ${facture.totalTva} <sup>{{ deviseAgence().symbole }}</sup>
                                 </td>
                                 <td>
-                                    ${facture.totalVente} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}
+                                    ${facture.totalVente} <sup>{{ deviseAgence().symbole }}</sup>
                                 </td>
                                 <td>
                                     ${facture.Nbrlignes}
                                 </td>
                                 <td>
-                                    ${facture.MontantPaye} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}
+                                    ${facture.MontantPaye} <sup>{{ deviseAgence().symbole }}</sup>
                                 </td>
                                 <td class="text-center">
                                     <a :href="facture.print" target="_blank"><i class="fa fa-print"></i> </a>
@@ -149,20 +140,10 @@
 
                             </tbody>
                         </table>
-
                     </div>
-
-
                 </div>
 
-                <hr>
-
                 <div class="simple-pagination"></div>
-                <!--start Pagination-->
-                <nav aria-label="Page navigation">
-                    <ul class="pagination" id="pagination"></ul>
-                </nav>
-                <!--start Pagination-->
             </div>
         </div>
         {#<div style="text-align: center" v-if="isActive">
@@ -181,18 +162,32 @@
 
 {% block jquery %}
     <script>
+        var dataFiltre={
+            num: '',
+            type: '',
+            validated: ''
+        }
         var vjsFiltre = new Vue({
             el: "#vjs-filtre",
-            data: {
-                id: '',
-                type: '',
-                validated: '',
-                keyword: ''
-            },
+            data: JSON.parse(JSON.stringify(dataFiltre)),
             methods: {
                 loadBook() {
                     vjsListBook.loadBook()
+                },
+                resetFiltre() {
+                    for (var key in dataFiltre)
+                        this[key] = dataFiltre[key]
+                    vjsListBook.loadBook()
                 }
+            },
+            mounted() {
+                $(".selectpicker").selectpicker('refresh')
+            },
+            updated() {
+                $(".selectpicker").selectpicker('refresh')
+            },
+            destroyed() {
+                $(".selectpicker").off().selectpicker('destroy')
             }
         })
 
@@ -202,6 +197,7 @@
                 load_book: false,
                 factures: [],
                 page: 1,
+                count: '',
                 countPerPage: 10,
             },
             methods: {
@@ -219,10 +215,9 @@
                                             CountPerPage: this.countPerPage
                                         },
                                         Filters: {
-                                            Facture: vjsFiltre.id,
+                                            Facture: vjsFiltre.num,
                                             State: vjsFiltre.type,
-                                            FromDate: vjsFiltre.validated,
-                                            Keyword: vjsFiltre.keyword,
+                                            FromDate: vjsFiltre.validated
                                         }
                                     }))
                                 }
@@ -233,9 +228,8 @@
                                     viewAlert('Erreur', 'danger')
                                     console.error(response.data.Error)
                                 } else {
-
                                     this.factures = response.data.Factures;
-
+                                    this.count=` (${this.factures.length}/${response.data.CountResults})`
                                     $('.simple-pagination').pagination({
                                         items: response.data.CountResults,
                                         currentPage: response.data.Page,
@@ -255,7 +249,6 @@
                 this.loadBook()
             }
         })
-        $('.selectpicker').selectpicker();
 
 
     </script>

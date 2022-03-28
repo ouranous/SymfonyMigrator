@@ -57,6 +57,8 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('ArticlesElement', [$this, 'ArticlesElement']),
             new TwigFunction('getReseauxSociaux', [$this, 'getReseauxSociaux']),
             new TwigFunction('getDevise', [$this, 'getDevise']),
+            new TwigFunction('deviseSelected', [$this, 'getDeviseSelected']),
+            new TwigFunction('deviseAgence', [$this, 'getDeviseAgence']),
             new TwigFunction('getCoursEchange', [$this, 'getCoursEchange']),
             new TwigFunction('getConfigAffichage', [$this, 'getConfigAffichage']),
             new TwigFunction('getLanguesTraduction', [$this, 'getLanguesTraduction']),
@@ -243,7 +245,16 @@ class GeneraleExtension extends AbstractExtension
     {
         $devise = $this->cms->Devise()['Devises'];
         return $devise;
+    }
 
+    public function getDeviseSelected()
+    {
+        return $this->session->get('devise');
+    }
+
+    public function getDeviseAgence()
+    {
+        return $this->session->get('devise-agence');
     }
 
     public function getLanguesTraduction()

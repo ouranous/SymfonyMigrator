@@ -128,8 +128,14 @@ class IndexController extends AbstractController
     {
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         $HotelDetail = $sejourHotel->HotelDetail(["Hotel" => $id, "Source" => $source]);
-        return $this->render($this->service->checkCustomTemplate('SejourHotel/details-hotel.html.twig'), [
-            'HotelDetail' => $HotelDetail['HotelDetail']
-        ]);
+        $params['HotelDetail']=$HotelDetail['HotelDetail'];
+
+        if(isset($_POST['BookingCreation'])){
+            $params['BookingDetails']=json_decode(base64_decode($_POST['BookingCreation']), true);
+            dd($params['BookingDetails']);
+            $params['Request']=$_POST['BookingCreation'];
+        }
+
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/details-hotel.html.twig'), $params);
     }
 }
