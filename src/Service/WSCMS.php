@@ -76,7 +76,7 @@ class WSCMS
     public
     function Amicale()
     {
-        return call_user_func($this->webService, 'CMS', 'Amicale');
+        return call_user_func($this->webService, 'CMS', 'InfosAmicale');
     }
 
     public
