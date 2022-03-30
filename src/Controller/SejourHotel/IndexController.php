@@ -132,7 +132,7 @@ class IndexController extends AbstractController
 
         if(isset($_POST['BookingCreation'])){
             $params['BookingDetails']=json_decode(base64_decode($_POST['BookingCreation']), true);
-            dd($params['BookingDetails']);
+          /*  dd($params['BookingDetails']);*/
             $params['Request']=$_POST['BookingCreation'];
         }
 
