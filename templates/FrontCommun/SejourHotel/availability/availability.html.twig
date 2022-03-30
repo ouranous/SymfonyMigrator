@@ -43,7 +43,12 @@
 {% endblock %}
 {% block meta %}
     {% if referencement.descriptionsSHT is defined and referencement.descriptionsSHT != null %}
-        <meta name="description" content="{{ referencement.descriptionsSHT|raw }}">{% endif %}
+        {% if '<meta ' in referencement.descriptionsSHT %}
+            {{ referencement.descriptionsSHT|raw }}
+        {% else %}
+            <meta name="description" content="{{ referencement.descriptionsSHT|raw }}">
+        {% endif %}
+    {% endif %}
 {% endblock %}
 {% block banner %}
     {% if configAffichage.HOTEL.BLOC_FILTRE==1 %}
