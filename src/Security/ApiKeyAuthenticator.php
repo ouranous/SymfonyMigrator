@@ -56,6 +56,9 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
             'password' => $password
         ]);
 
+        if (isset($this->session->get('amicale',[])['clients']) && isset($checkCredential['client']['id']) && !in_array($checkCredential['client']['id'],$this->session->get('amicale')['clients']))
+            throw new CustomUserMessageAuthenticationException('Client introuvable !!');
+
         if (isset($checkCredential['username'])) {
             $user = $this->em->getRepository(User::class)->findOneByUsername($username);
             if (!$user) {
@@ -88,6 +91,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
 
             $this->em->flush();
             $this->session->set('client', $checkCredential['client']);
+
         } elseif (isset($checkCredential['Error']))
             throw new CustomUserMessageAuthenticationException($checkCredential['Error']);
 
