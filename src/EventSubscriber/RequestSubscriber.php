@@ -32,8 +32,11 @@ class RequestSubscriber implements EventSubscriberInterface
     public function onKernelRequest(RequestEvent $event)
     {
         $request = $event->getRequest();
-        if (isset($_SERVER['CHECK_CLIENT_BY_HOST']) and $_SERVER['CHECK_CLIENT_BY_HOST'] == "true" and !$this->session->has('amicale'))
-            $this->session->set('amicale', current($this->WSCMS->Amicale()));
+        if (isset($_SERVER['CHECK_CLIENT_BY_HOST']) and
+            $_SERVER['CHECK_CLIENT_BY_HOST'] == "true" and
+            !$this->session->has('amicale') and
+            !empty($amicale = $this->WSCMS->Amicale()))
+            $this->session->set('amicale', $amicale);
 
         if (!$this->session->has('devise')) {
             $devises = array_column($this->WSCMS->Devise()['Devises'], null, 'code');
