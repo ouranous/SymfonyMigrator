@@ -68,11 +68,11 @@ class Generale
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
 
         $headers [] = "ClientIp:{$request->getClientIp()}";
-        if (isset($_SERVER['CHECK_CLIENT_BY_HOST']) and $_SERVER['CHECK_CLIENT_BY_HOST'] == "true")
-            $headers [] = "ClientHost:{$request->getSchemeAndHttpHost()}";
-
-        if ($this->security->getUser() and $this->session->get('client'))
+        if ($this->security->getUser())
             $headers [] = "ClientId:" . $this->session->get('client')['id'];
+        elseif (isset($_SERVER['CHECK_CLIENT_BY_HOST']) && $_SERVER['CHECK_CLIENT_BY_HOST'] == "true" && isset($this->session->get('amicale')['client']))
+            $headers [] = "ClientId:" . $this->session->get('amicale')['client'];
+
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
 
         if ($produit == "AUTH")
