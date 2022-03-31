@@ -1,3 +1,4 @@
+{% set configAffichage = getConfigAffichage() %}
 {% extends 'FrontCommun/base.html.twig' %}
 {% block title %}
     Détails Réservation
@@ -139,13 +140,20 @@
                                         <br>
                                         <div>
                                             <span class="pull-left">Email</span>
-                                            <span class="pull-right"><strong>{{ details.Client['email'] }}</strong></span>
+                                            <span class="pull-right"><strong>{{ details.Client.Email }}</strong></span>
                                         </div>
                                         <br>
                                         <div>
                                             <span class="pull-left">Téléphone</span>
                                             <span class="pull-right"><strong>{{ details.Client.Phone }}</strong></span>
                                         </div>
+                                        {% if configAffichage.HOTEL.INPUT_MATRICULE_TARIFS_DISPO == 'oui' %}
+                                            <br>
+                                            <div>
+                                                <span class="pull-left">Matricule</span>
+                                                <span class="pull-right"><strong>{{ details.Client.Matricule }}</strong></span>
+                                            </div>
+                                        {% endif %}
                                     </li>
 
                                     <li></li>
@@ -176,7 +184,7 @@
 
                                     <div>
                                         <span class="pull-left">Adultes</span>
-                                        <span class="pull-right"><strong>x {% if room.Pax.Adult is defined and room.Pax.Adult is not empty %} {{ room.Pax.Adult|length }} {% for adulte in room.Pax.Adult %}({{ adulte.Civility }} {{ adulte.Name }} {{ adulte.Name }}) {% endfor %}{% else %} 0 {% endif %}</strong></span>
+                                        <span class="pull-right"><strong>x {% if room.Pax.Adult is defined and room.Pax.Adult is not empty %} {{ room.Pax.Adult|length }} {% for adulte in room.Pax.Adult %}({{ adulte.Civility }} {{ adulte.Name }} {{ adulte.Surname }}) {% endfor %}{% else %} 0 {% endif %}</strong></span>
                                     </div>
 
                                     <br>
@@ -242,14 +250,25 @@
                                 </div>
                             {% endfor %}
                         {% endif %}
-                        {% if details.Option is defined and details.Option|length>0 %}
+
+                        {% if details.Observation or details.Option|length > 0 %}
                             <div class="alert alert-info">
-                                <p><strong>Options &amp; Commentaire:</strong></p>
-                                {% for option in details.Option %}
-                                    <p>- {{ option.Title }}</p>
-                                {% endfor %}
+
+                                {% if details.Observation %}
+                                    <p><strong>Commentaire:</strong></p>
+                                    {{ details.Observation|nl2br }}<hr>
+                                {% endif %}
+
+                                {% if details.Option|length > 0 %}
+                                    <p><strong>Options:</strong></p>
+                                    {% for option in details.Option %}
+                                        <p>- {{ option.Title }}</p>
+                                    {% endfor %}
+                                {% endif %}
+
                             </div>
                         {% endif %}
+
                         {% if details.Reglements|length > 0 %}
                             <div class="invoice-list">
                                 <div class="info-title">
