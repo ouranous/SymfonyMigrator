@@ -150,12 +150,11 @@ class IndexController extends AbstractController
     /**
      * @Route ("/create-file-condition-vente/{produit}", defaults={"produit"="all"})
      */
-    public function conditionVente($produit,WSCMS $WSCMS):Response
+    public function conditionVente($produit, WSCMS $WSCMS): Response
     {
         $projectDir = $this->getParameter('kernel.project_dir');
-        if(!is_null($produit) && $produit != "all")
-        {
-            file_put_contents( $projectDir . "/public/ConditionVente/condition_$produit.html",$WSCMS->ConditionVente(['produit'=>$produit])['ConditionVente']["texte"]);
+        if (!is_null($produit) && $produit != "all") {
+            file_put_contents($projectDir . "/public/ConditionVente/condition_$produit.html", $WSCMS->ConditionVente(['produit' => $produit])['ConditionVente']["texte"]);
             return new Response("Operation successfully completed");
         }
 
@@ -257,9 +256,9 @@ class IndexController extends AbstractController
                     'email' => $data['email'],
                 ));
                 $params = array(
-                    'email'=>$data['email'],
-                    'subject'=> $data['message'],
-                    'body'=>$body
+                    'email' => $data['email'],
+                    'subject' => $data['message'],
+                    'body' => $body
                 );
                 $file = $data['piecejoint'];
                 if ($file) {
@@ -312,7 +311,8 @@ class IndexController extends AbstractController
                     'image' => $hotel['image'],
                     'etiquetteHotel' => $hotel['etiquetteHotel'],
                     'star' => $hotel['hotel']['categorie']['nombre_etoiles'],
-                    'ville' => $hotel['hotel']['ville']['libelle']
+                    'ville' => $hotel['hotel']['ville']['libelle'],
+                    'checkin' => date('Y-m-d')
                     /*'source' => $hotel['hotel']['source'],*/
 
                 ];
@@ -324,7 +324,11 @@ class IndexController extends AbstractController
         } else {
             $flashPromo = $hotel->HotelFlashPromo(['slug' => $slug]);
             $banner = $flashPromo['FlashPromo']['bannier'];
+
             $details = $hotels = array_map(function ($hotel) {
+                $checkin = date('Y-m-d');
+                if ($hotel['firstCheckIn'] and new\DateTime($hotel['firstCheckIn']) >= new\DateTime())
+                    $checkin = $hotel['firstCheckIn'];
                 return [
                     'libelle' => $hotel['libelle'],
                     'sulg' => $hotel['slug'],
@@ -336,8 +340,8 @@ class IndexController extends AbstractController
                     'image' => $hotel['image'],
                     'etiquetteHotel' => $hotel['etiquetteHotel'],
                     'star' => $hotel['star'],
-                    'ville' => $hotel['ville']
-
+                    'ville' => $hotel['ville'],
+                    'checkin' => $checkin
                 ];
             },
                 $flashPromo['Hotels']);
@@ -713,7 +717,6 @@ class IndexController extends AbstractController
                 'format' => 'yyyy-MM-dd',
                 'widget' => 'single_text',
             ))
-
             ->add('arrive', TextType::class, array(
                 'required' => TRUE,
                 'attr' => [
@@ -744,7 +747,6 @@ class IndexController extends AbstractController
                     'placeholder' => 'Age passager'
                 ]
             ))
-
             ->add('classe', ChoiceType::class, [
                 'choices' => [
                     'Economy' => 'Economy',
@@ -772,7 +774,7 @@ class IndexController extends AbstractController
                 parse_str($request->request->get('form'), $form);
                 $data = $form['form'];
 
-                $body= $this->renderView('FrontCommun/formulaire_mail_vol.html.twig', array(
+                $body = $this->renderView('FrontCommun/formulaire_mail_vol.html.twig', array(
                     'nom' => $data['nom'],
                     'depart' => $data['depart'],
                     'email' => $data['email'],
@@ -856,7 +858,7 @@ class IndexController extends AbstractController
                 ]
             )
             ->add('typeReservation', ChoiceType::class, [
-                    'required'      => true,
+                    'required' => true,
                     'choices' => [
 
                         1 => 'Emission',
@@ -890,8 +892,6 @@ class IndexController extends AbstractController
                     ]
                 ]
             )
-
-
             ->add('passagers', ChoiceType::class, [
                     'choices' => [
                         1 => "Résident",
@@ -901,7 +901,6 @@ class IndexController extends AbstractController
                     ]
                 ]
             )
-
             ->add('lieuDepart', TextType::class, array(
                 'required' => TRUE,
                 'attr' => [
@@ -918,8 +917,7 @@ class IndexController extends AbstractController
                 'widget' => 'single_text',
                 'format' => 'yyyy-MM-dd',
             ))
-            ->add('commentaire', TextareaType::class,array('required'=>false))
-        ;
+            ->add('commentaire', TextareaType::class, array('required' => false));
         $form = $form->getForm();
         if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
 
@@ -969,6 +967,7 @@ class IndexController extends AbstractController
             'configAffichage' => $configAffichage,
         ));
     }
+
     /**
      * @Route("/location-bus", name="location_bus")
      */
@@ -1033,7 +1032,6 @@ class IndexController extends AbstractController
                     ]
                 ]
             )
-
             ->add('destination', TextType::class, array(
                 'required' => TRUE,
                 'attr' => [
@@ -1088,18 +1086,17 @@ class IndexController extends AbstractController
                 'format' => 'yyyy-MM-dd',
                 'required' => TRUE,
             ))
-            ->add('heureDepart',TimeType::class,array(
-                'input'  => 'datetime',
+            ->add('heureDepart', TimeType::class, array(
+                'input' => 'datetime',
                 'widget' => 'choice',
                 'required' => TRUE,
             ))
-            ->add('heureRetour',TimeType::class,array(
-                'input'  => 'datetime',
+            ->add('heureRetour', TimeType::class, array(
+                'input' => 'datetime',
                 'widget' => 'choice',
                 'required' => TRUE,
             ))
-            ->add('commentaire', TextareaType::class,array('required'=>true))
-        ;
+            ->add('commentaire', TextareaType::class, array('required' => true));
         $form = $form->getForm();
         if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
 
