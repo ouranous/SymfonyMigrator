@@ -241,6 +241,7 @@ class IndexController extends AbstractController
             ->add('email', EmailType::class, array('required' => TRUE))
             ->add('nom', TextType::class, array('required' => TRUE))
             ->add('gsm', TextType::class, array('required' => false))
+            ->add('objet', ChoiceType::class, ['choices' => ['reclamation' => 'reclamation', 'information' => 'information', 'demande' => 'demande',],])
             ->add('piecejoint', FileType::class, array('required' => false))
             ->add('message', TextareaType::class, array('required' => TRUE))
             ->getForm();
@@ -253,6 +254,7 @@ class IndexController extends AbstractController
                     'nom' => $data['nom'],
                     'gsm' => $data['gsm'],
                     'message' => $data['message'],
+                    'objet' => $data['objet'],
                     'email' => $data['email'],
                 ));
                 $params = array(
