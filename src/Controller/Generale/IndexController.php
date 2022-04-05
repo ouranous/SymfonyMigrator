@@ -1155,4 +1155,15 @@ class IndexController extends AbstractController
         ));
     }
 
+
+    /**
+     * @Route("/newsletter", name="newsletter")
+     */
+    public function newsletter(WSCMS $WSCMS): Response
+    {
+        $WSCMS->NewsLetter(['email' => $_POST['email']]);
+        return new Response(1);
+    }
+
+
 }
