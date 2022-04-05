@@ -86,6 +86,12 @@ class WSCMS
     }
 
     public
+    function NewsLetter($params)
+    {
+        return call_user_func($this->webService, 'CMS', 'NewsLetter', $params);
+    }
+
+    public
     function ModePayement($params)
     {
         return call_user_func($this->webService, 'CMS', 'ModePayement', $params);
