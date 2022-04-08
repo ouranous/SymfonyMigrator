@@ -152,6 +152,8 @@ class IndexController extends AbstractController
      */
     public function conditionVente($produit, WSCMS $WSCMS): Response
     {
+        if (!is_dir('ConditionVente'))
+            mkdir('ConditionVente', 777);
         $projectDir = $this->getParameter('kernel.project_dir');
         if (!is_null($produit) && $produit != "all") {
             file_put_contents($projectDir . "/public/ConditionVente/condition_$produit.html", $WSCMS->ConditionVente(['produit' => $produit])['ConditionVente']["texte"]);
