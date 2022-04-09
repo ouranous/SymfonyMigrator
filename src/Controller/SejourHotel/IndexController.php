@@ -119,21 +119,25 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/details-hotel/{source}/{id}-{slug}/{checkin}/{nuitees}/{rooms}",
+     * @Route("/details-hotel/{city}-{id}-{slug}+{source}/{checkin}/{nuitees}/{rooms}",
      *     options={"expose"=true},
      *     name="details_hotel",
-     *     defaults={"checkin":"now","nuitees":1,"rooms":"2","source":"all"})
+     *     defaults={"checkin":"now","nuitees":1,"rooms":"2","city":"~","source":"~"})
      */
-    public function detailsHotel($id, $source, WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
+    public function detailsHotel($id, $source, $city, WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
     {
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
-        $HotelDetail = $sejourHotel->HotelDetail(["Hotel" => $id, "Source" => $source]);
-        $params['HotelDetail']=$HotelDetail['HotelDetail'];
+        $prm = ["Hotel" => $id, "Source" => $source == "~" ? "all" : $source];
+        if ($source != '~' && $city != '~')
+            $prm['XMLCity'] = $city;
 
-        if(isset($_POST['BookingCreation'])){
-            $params['BookingDetails']=json_decode(base64_decode($_POST['BookingCreation']), true);
-          /*  dd($params['BookingDetails']);*/
-            $params['Request']=$_POST['BookingCreation'];
+        $HotelDetail = $sejourHotel->HotelDetail($prm);
+        $params['HotelDetail'] = $HotelDetail['HotelDetail'];
+
+        if (isset($_POST['BookingCreation'])) {
+            $params['BookingDetails'] = json_decode(base64_decode($_POST['BookingCreation']), true);
+            /*  dd($params['BookingDetails']);*/
+            $params['Request'] = $_POST['BookingCreation'];
         }
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/details-hotel.html.twig'), $params);
