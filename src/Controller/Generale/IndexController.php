@@ -316,6 +316,7 @@ class IndexController extends AbstractController
                     'etiquetteHotel' => $hotel['etiquetteHotel'],
                     'star' => $hotel['hotel']['categorie']['nombre_etoiles'],
                     'ville' => $hotel['hotel']['ville']['libelle'],
+                    'idVille' => $hotel['hotel']['ville']['id'],
                     'checkin' => date('Y-m-d')
                     /*'source' => $hotel['hotel']['source'],*/
 
@@ -327,6 +328,7 @@ class IndexController extends AbstractController
 
         } else {
             $flashPromo = $hotel->HotelFlashPromo(['slug' => $slug]);
+            dd($flashPromo);
             $banner = $flashPromo['FlashPromo']['bannier'];
 
             $details = $hotels = array_map(function ($hotel) {
@@ -345,6 +347,7 @@ class IndexController extends AbstractController
                     'etiquetteHotel' => $hotel['etiquetteHotel'],
                     'star' => $hotel['star'],
                     'ville' => $hotel['ville'],
+                    'idVille' => $hotel['idVille'],
                     'checkin' => $checkin
                 ];
             },
