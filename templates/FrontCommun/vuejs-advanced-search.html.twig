@@ -100,7 +100,7 @@
                     BookingDetails['Hotel'] = this.destination.split('-')[1]
 
                 {% if app.request.get('source','~') != '~' and app.request.get('city','~') != '~' %}
-                    BookingDetails['XMLCity'] = '{{ app.request.get('city') }}'
+                BookingDetails['XMLCity'] = '{{ app.request.get('city') }}'
                 {% endif %}
 
                 axios
@@ -116,7 +116,7 @@
                                         CombinationRooms: {{ resultView in ['pension-combin-room','combin-room-pension'] ? 'true' : 'false' }},
                                         BoardingByRooms: {{ resultView in ['room-pension','combin-room-pension'] ? 'true' : 'false' }},
                                         Filters: {
-                                            Source: "{{ app.request.get('source','all') }}"
+                                            Source: "{{ app.request.get('source','all')=='~'?'all':app.request.get('source','all') }}"
                                         }
                                     }
                                 }))
