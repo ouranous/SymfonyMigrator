@@ -29,10 +29,13 @@ class IndexController extends AbstractController
         7 => 'Omra À La Carte',
     );
 
-    public function listvoyages($type): Response
+    public function listvoyages($type,$themes,$destinations,$pays): Response
     {
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/listvoyages.html.twig'), [
             'title' => $this->typeVoyages[$type],
+            'themes'=>$themes,
+            'destinations'=>$destinations,
+            'pays'=>$pays,
             'type' => $type,
         ]);
 
