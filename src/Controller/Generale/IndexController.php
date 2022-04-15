@@ -316,7 +316,6 @@ class IndexController extends AbstractController
                     'etiquetteHotel' => $hotel['etiquetteHotel'],
                     'star' => $hotel['hotel']['categorie']['nombre_etoiles'],
                     'ville' => $hotel['hotel']['ville']['libelle'],
-                    'idVille' => $hotel['hotel']['ville']['id'],
                     'checkin' => date('Y-m-d')
                     /*'source' => $hotel['hotel']['source'],*/
 
@@ -346,7 +345,6 @@ class IndexController extends AbstractController
                     'etiquetteHotel' => $hotel['etiquetteHotel'],
                     'star' => $hotel['star'],
                     'ville' => $hotel['ville'],
-                    'idVille' => $hotel['idVille'],
                     'checkin' => $checkin
                 ];
             },
