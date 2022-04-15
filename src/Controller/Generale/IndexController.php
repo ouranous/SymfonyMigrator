@@ -328,7 +328,6 @@ class IndexController extends AbstractController
 
         } else {
             $flashPromo = $hotel->HotelFlashPromo(['slug' => $slug]);
-            dd($flashPromo);
             $banner = $flashPromo['FlashPromo']['bannier'];
 
             $details = $hotels = array_map(function ($hotel) {
