@@ -147,6 +147,12 @@ class WSCMS
     }
 
     public
+    function CouponReduction($params)
+    {
+        return call_user_func($this->webService, 'CMS', 'CouponReduction', $params);
+    }
+
+    public
     function ConditionVente($params)
     {
         return call_user_func($this->webService, 'CMS', 'ConditionVente', $params);
