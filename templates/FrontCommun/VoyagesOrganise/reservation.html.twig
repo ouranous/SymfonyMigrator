@@ -42,6 +42,9 @@
         </script>
     {% endif %}
     <script>
+
+
+
         function strReplaceAll(string, Find, Replace) {
             try {
                 return string.replace(new RegExp(Find, "g"), Replace);
@@ -49,6 +52,64 @@
                 return string;
             }
         }
+        var vjsRecap = new Vue({
+            el: "#vjs-recap",
+            data: {
+                total: "0.000",
+                sousTotal: "0.000",
+                remise: "0.000",
+                fraisDossier:"0.000",
+                timbre:"0.000",
+                chambres:[],
+
+
+            },
+
+        })
+
+        function calcTotal(){
+            setTimeout(function () {
+                var formData=new FormData(document.getElementById('form-reservation'))
+                formData.append('preReservation', true);
+                $.ajax({
+                    url: $('#form-reservation').attr("action"),
+                    type: $('#form-reservation').attr("method"),
+                    dataType: "JSON",
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (data, status)
+                    {
+                        console.log(data.Resultat)
+                        vjsRecap.total= parseFloat(data.Resultat.total).formatMoney(3, ',', ' ')
+                        vjsRecap.sousTotal= parseFloat(data.Resultat.sousTotal).formatMoney(3, ',', ' ')
+                        vjsRecap.remise= parseFloat(data.Resultat.remise).formatMoney(3, ',', ' ')
+                        vjsRecap.fraisDossier= parseFloat(data.Resultat.fraisDossier).formatMoney(3, ',', ' ')
+                        vjsRecap.timbre= parseFloat(data.Resultat.timbre).formatMoney(3, ',', ' ')
+                        vjsRecap.chambres= data.Resultat.chambres
+
+
+
+
+
+                    },
+                    error: function (xhr, desc, err)
+                    {
+
+
+                    }
+                });
+            }, 500);
+        }
+
+         $("#single,#double,#triple,#quadruple").on('change', function () {
+             calcTotal()
+        })
+
+        $("#frais,#excrsion,#supplements").on('click', function () {
+            calcTotal()
+        })
+
 
         $(document).ready(function () {
             var str = '{{ app.request.get('rooms') }}';
@@ -93,7 +154,7 @@
                 var occupants_type = ['2!1!1!0'];
 
                 var nbr_ch_single = 0;
-                var nbr_ch_double = 1;
+                var nbr_ch_double = 0;
                 var nbr_ch_triple = 0;
                 var nbr_ch_quadruple = 0;
 
@@ -281,6 +342,7 @@
             });
 
             $(document).on('click', '.delete-ligne', function () {
+                calcTotal()
                 if ($(this).parents('.ligne').siblings('.ligne').length > 0) {
                     name = $(this).parents('.occ').data('name');
                     occIndex = $(this).parents('.occ').index() + 1;
@@ -307,6 +369,7 @@
                 }
             });
             $(document).on('click', '.addPers', function () {
+                calcTotal()
                 occlen = $(this).parents('.occ').children('.ligne').length;
                 name = $(this).parents('.occ').data('name');
                 if (name == 'quadruple' && occlen < 4 || name == 'triple' && occlen < 3 || name == 'double' && occlen < 2 || name == 'single' && occlen < 1) {

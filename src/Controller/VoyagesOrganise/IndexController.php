@@ -197,7 +197,16 @@ class IndexController extends AbstractController
 
         }
 
+
+        foreach ($_POST['data'] as $key=>&$value)
+            if(strpos($key,'_nom_')!==false && $value=="")
+                $value="*";
+
+
         $res = $voyagesOrganise->saveReservation($_POST);
+
+        if($request->isXmlHttpRequest())
+            return new JsonResponse($res);
 
         if (isset($res['Resultat']['id']))
             if($request->files->get('fichier') != null)
@@ -207,6 +216,42 @@ class IndexController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/succes.html.twig'),
             [
                 'succes' => $res,
+                'detailreservation' => $_POST,
+            ]
+        );
+
+    }
+
+    /**
+     * @Route("/gettotal/{slug}",  name="gettotal")
+     */
+    public function getTotal($slug, WSVoyagesOrganise $voyagesOrganise, Request $request): Response
+    {
+        $uniqid = sha1(uniqid(mt_rand(), TRUE));
+        if($request->files->get('fichier')  != null){
+            foreach ($request->files->get('fichier') as $i => $file)
+                $_POST['data']['file-passeport'][] = [
+                    'nom' => "$i-$uniqid.{$file->guessExtension()}",
+                    'ordre' => 0,
+                    'nomOrigine' => $file->getClientOriginalName(),
+                    'taille' => '',
+                    'width' => getimagesize($file)[0],
+                    'height' => getimagesize($file)[1]
+                ];
+
+        }
+
+        $res = $voyagesOrganise->saveReservation($_POST);
+
+
+        if (isset($res['Resultat']['id']))
+            if($request->files->get('fichier') != null)
+                foreach ($request->files->get('fichier') as $i => $file)
+                    $file->move($res['uploadRootDir'], "$i-$uniqid.{$file->guessExtension()}");
+
+        return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/reservation-content.html.twig'),
+            [
+                'recap' => $res,
                 'detailreservation' => $_POST,
             ]
         );
