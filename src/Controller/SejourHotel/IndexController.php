@@ -3,6 +3,7 @@
 namespace App\Controller\SejourHotel;
 
 use App\Service\Generale;
+use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use APY\BreadcrumbTrailBundle\BreadcrumbTrail\Trail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -53,6 +54,16 @@ class IndexController extends AbstractController
     public function availabilityHotel(WSSejourHotel $sejourHotel): Response
     {
         return new JsonResponse($sejourHotel->HotelSearch(json_decode(base64_decode($_GET['HotelSearch']), true)));
+    }
+
+    /**
+     * @Route("/verif-couponreduction/{code}/{amount}",
+     *     options={"expose"=true},
+     *     name="verif_couponreduction")
+     */
+    public function verifCouponReduction($code,$amount,WSCMS $WSCMS): Response
+    {
+        return new JsonResponse($WSCMS->CouponReduction(['code'=>$code,'montant'=>$amount,'produit'=>'SHT']));
     }
 
     /**

@@ -374,9 +374,9 @@
                             villeHotel()
                             }</small>
                         </br>
-                        <small style="margin-top:10px">Du ${ sejour.checkin } Au ${
+                        <template style="margin-top:10px">Du ${ sejour.checkin } Au ${
                             sejour.checkout }, soit ${ sejour.nuitees }
-                            nuitée(s)</small>
+                            nuitée(s)</template>
                         <a href="" class="modifier_recherche"><i class="fa fa-angle-double-left"></i> Modifier votre
                             recherche</a>
                         <ul class="pkg-total-list">
@@ -437,14 +437,27 @@
                                 <template v-if="timbre != '0,000'">
                                     <span class="pull-left">Timbre fiscal:</span>
                                     <span class="pull-right"><strong>${ timbre } {{ deviseSelected().symbole }} </strong></span>
+                                    </br>
+                                </template>
+                                <template v-if="coupon.montant != '0,000'">
+                                    <span color="red" class="pull-left">Coupon Réduction (-${ coupon.reduction }):</span>
+                                    <span color="red" class="pull-right"><strong>-${ coupon.montant } {{ deviseSelected().symbole }} </strong></span>
                                 </template>
                             </li>
                             <li>
                                 <span class="pull-left">Total Réservation:</span>
                                 <span class="pull-right recap-total">${ total } {{ deviseSelected().symbole }} </span>
-
                             </li>
                         </ul>
+                        {% if configAffichage.GENERALE.COUPON_REDUCTION == 'oui' %}
+                            <div class="input-group" style="display: inline-flex;margin-top: 20px;width: 100%">
+                                <input type="text" placeholder="Coupon Réduction" v-model="coupon.code"
+                                       @input="onInputCoupon" class="form-control border-right-0">
+                                <span class="input-group-append">
+													<button class="btn btn-teal" @click="verifCoupon" type="button"><i id="load-coupon" class="fa fa-spinner fa-spin hidden"></i> OK</button>
+												</span>
+                            </div>
+                        {% endif %}
                     </div>
                 </aside>
             </div>

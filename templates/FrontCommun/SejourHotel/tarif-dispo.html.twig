@@ -71,6 +71,7 @@
         $('.modifier_recherche').attr("href", url);
 
         Request.HotelBooking.PreBooking = false
+
         if (Request.HotelBooking.PointVente == null && pointsVente.length > 0)
             Request.HotelBooking.PointVente = pointsVente[0].id
 
@@ -127,11 +128,18 @@
                 remise: parseFloat(BookingCreation.Discount).formatMoney(3, ',', ' '),
                 frais: parseFloat(BookingCreation.Charge).formatMoney(3, ',', ' '),
                 timbre: parseFloat(BookingCreation.Timbre).formatMoney(3, ',', ' '),
-                total: parseFloat(BookingCreation.TotalPrice).formatMoney(3, ',', ' '),
                 conditionsAnn: conditionsAnn,
+                coupon : {
+                    code: '',
+                    reduction: 0,
+                    montant: "0,000"
+                },
                 remarques: remarques
             },
             computed: {
+                total: function () {
+                    return (parseFloat(BookingCreation.TotalPrice) - parseFloat(this.coupon.montant)).formatMoney(3, ',', ' ');
+                },
                 sejour: function () {
                     if (BookingCreation.length == 0)
                         return false;
@@ -150,6 +158,29 @@
                 }
             },
             methods: {
+                onInputCoupon(){
+                    vjsForm.request.HotelBooking.DiscountCoupon=this.coupon.code
+                },
+                verifCoupon(){
+                    if (this.coupon.code == "")
+                        return;
+
+                    $("i#load-coupon").removeClass("hidden")
+                    this.coupon.montant = "0,000"
+
+                    $.get(Routing.generate('verif_couponreduction', {
+                        amount:this.total,
+                        code:encodeURIComponent(this.coupon.code)
+                    }), function (data) {
+                        if (data.error !== undefined)
+                            viewAlert('Code coupon invalid', "danger")
+                        else if (data.reduction !== undefined) {
+                            vjsRecap.coupon.montant = parseFloat(data.reduction).formatMoney(3, ',', ' ')
+                            vjsRecap.coupon.reduction = data.valeurPour ? data.valeur + '%' : (parseFloat(data.valeur).formatMoney(3, ',', ' ') +' {{ deviseSelected().symbole }}')
+                        }
+                        $("i#load-coupon").addClass("hidden")
+                    });
+                },
                 villeHotel() {
                     var ville = ''
                     if (hotel.City !== undefined) {
@@ -161,6 +192,7 @@
                 }
             }
         })
+
         function popup() {
             window.open("{{ asset('ConditionVente/condition_sht.html') }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
         }
