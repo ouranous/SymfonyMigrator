@@ -61,9 +61,9 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="verif_couponreduction")
      */
-    public function verifCouponReduction($code,$amount,WSCMS $WSCMS): Response
+    public function verifCouponReduction($code, $amount, WSCMS $WSCMS): Response
     {
-        return new JsonResponse($WSCMS->CouponReduction(['code'=>$code,'montant'=>$amount,'produit'=>'SHT']));
+        return new JsonResponse($WSCMS->CouponReduction(['code' => $code, 'montant' => $amount, 'produit' => 'SHT']));
     }
 
     /**
@@ -74,14 +74,13 @@ class IndexController extends AbstractController
     public function tarifDispo(WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
     {
         $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
-
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
 
         if (isset($Request['name_hotel']))
             $trail->add($Request['name_hotel'], 'details_hotel', $Request['params_route_details_hotel']);
 
         $BookingCreation = $sejourHotel->BookingCreation($Request);
-//dd($BookingCreation);
+
         if (!$Request['HotelBooking']['PreBooking'] and !isset($BookingCreation['Error'])) {
             $idbook = $BookingCreation['BookingCreation']['Id'];
             $route_confir = $this->generateUrl('confirmation_sejour', ['id' => $idbook], 0);
