@@ -210,25 +210,26 @@ class IndexController extends AbstractController
         $element = array();
         $element['desktop'] = array();
         $element['mobile'] = array();
-        $articlesDesktop = current($articles['desktop']);
-        $articlesMobile = current($articles['mobile']);
-        $element['desktop'] = current(array_filter($articlesDesktop['elements'], function ($item) use ($slug) {
-
-            return in_array($slug, $item);
-        }));
-
-        $element['mobile'] = current(array_filter($articlesMobile['elements'], function ($item) use ($slug) {
-
-            return in_array($slug, $item);
-        }));
-
-
-        if (!$element) {
-            throw $this->createNotFoundException('Article non trouvé');
+        foreach ( $articles['desktop'] as $item) {
+            foreach ($item['elements'] as $_element) {
+                if($_element['slug']==$slug){
+                    $element['desktop'] =$_element;
+                    break(1);
+                }
+            }
         }
-
-
-        return $this->render($this->service->checkCustomTemplate('articles/article.html.twig'), ['articleDesktop' => $element['desktop'], 'articleMobile' => $element['mobile']]);
+        foreach ( $articles['mobile'] as $item) {
+            foreach ($item['elements'] as $_element) {
+                if($_element['slug']==$slug){
+                    $element['mobile'] =$_element;
+                    break(1);
+                }
+            }
+        }
+        return $this->render($this->service->checkCustomTemplate('articles/article.html.twig'), [
+            'articleDesktop' => $element['desktop'],
+            'articleMobile' => $element['mobile']
+        ]);
     }
 
     /**
