@@ -42,6 +42,13 @@
                                     <a href="{{ details.Voucher.Url }}" class="btn btn-primary" target="_blank">Imprimer
                                         voucher</a>
                                 {% endif %}
+
+                                {% if is_granted('ROLE_CLIENT_B2B_RESPONSABLE') and details.ValidatedAmicale is not defined %}
+                                    <a href="{{ path('validation_amicale',{id:details.id , code:'SHT'}) }}" class="btn btn-success"
+                                       onclick="javascript:return(confirm('Etes-vous certain de vouloir valider cette réservation ?'))"
+                                    >Validation Responsable</a>
+                                {% endif %}
+
                                 {% if details.State != 'Cancelled' and not details.CancellationRequest is defined %}
                                     <a data-toggle="modal" href="#demande_annulation" class="demandeAnnulation"
                                        data-id="{{ details.Id }}"
@@ -84,25 +91,32 @@
                                         <br>
                                         <div>
                                             <span class="pull-left">Date Création</span>
-                                            <span class="pull-right"><strong>{{ details.Created| date("d/m/Y H:i") }}</strong></span>
+                                            <span class="pull-right"><strong>{{ details.Created }}</strong></span>
                                         </div>
                                         <br>
                                         <div>
                                             <span class="pull-left">Créée Par</span>
                                             <span class="pull-right"><strong>{{ details.Client.Name }}</strong></span>
                                         </div>
-                                        {% if details.Validated is defined and details.Validated!=null %}
+                                        {% if details.Validated is defined %}
                                             <br>
                                             <div>
                                                 <span class="pull-left">Validée Le</span>
-                                                <span class="pull-right"><strong>{{ details.Validated| date("d/m/Y H:i") }}</strong></span>
+                                                <span class="pull-right"><strong>{{ details.Validated }}</strong></span>
                                             </div>
                                         {% endif %}
-                                        {% if details.Cancelled is defined and details.Cancelled !=null %}
+                                        {% if details.ValidatedAmicale is defined %}
+                                            <br>
+                                            <div>
+                                                <span class="pull-left">Validée par responsable Le</span>
+                                                <span class="pull-right"><strong>{{ details.ValidatedAmicale }} par {{ details.ResponsableAmicale }}</strong></span>
+                                            </div>
+                                        {% endif %}
+                                        {% if details.Cancelled is defined %}
                                             <br>
                                             <div>
                                                 <span class="pull-left">Annulée Le</span>
-                                                <span class="pull-right"><strong>{{ details.Cancelled| date("d/m/Y H:i") }}</strong></span>
+                                                <span class="pull-right"><strong>{{ details.Cancelled }}</strong></span>
                                             </div>
                                         {% endif %}
                                     </li>

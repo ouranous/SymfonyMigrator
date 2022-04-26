@@ -44,7 +44,7 @@ class WSSejourHotel
     public
     function PackBonPlan()
     {
-        return call_user_func($this->webService, 'SHT', 'PackBonPlan', [], false);
+        return call_user_func($this->webService, 'SHT', 'PackBonPlan', [], true);
     }
 
     public

@@ -62,6 +62,20 @@ class AgenceController extends AbstractController
     }
 
     /**
+     * @Route("/validation-amicale/{id}/{code}" , name="validation_amicale")
+     */
+    public function validationAmicale(WSEspaceAffilie $affilie, $id,$code)
+    {
+        $affilie->validationAmicale(['id'=>$id,'code'=>$code]);
+        switch ($code){
+            case 'SHT':
+                $route_detail='espace_affilie_reservations_detail';
+                break;
+        }
+        return $this->redirectToRoute($route_detail,['id'=>$id]);
+    }
+
+    /**
      * @Route("/utlisateurs/{id}",defaults={"id": null} , name="espace_agence_utilisateurs")
      */
     public function utlisateurs(Request $request, WSEspaceAffilie $affilie, $id)
