@@ -43,8 +43,8 @@
                                         voucher</a>
                                 {% endif %}
 
-                                {% if is_granted('ROLE_CLIENT_B2B_RESPONSABLE') and details.ValidatedAmicale is not defined %}
-                                    <a href="{{ path('validation_amicale',{id:details.id , code:'SHT'}) }}" class="btn btn-success"
+                                {% if is_granted('ROLE_CLIENT_B2B_RESPONSABLE') and details.State == 'OnRequest' and details.ValidatedAmicale is not defined %}
+                                    <a href="{{ path('validation_amicale',{id:details.Id , code:'SHT'}) }}" class="btn btn-success"
                                        onclick="javascript:return(confirm('Etes-vous certain de vouloir valider cette réservation ?'))"
                                     >Validation Responsable</a>
                                 {% endif %}
@@ -108,8 +108,8 @@
                                         {% if details.ValidatedAmicale is defined %}
                                             <br>
                                             <div>
-                                                <span class="pull-left">Validée par responsable Le</span>
-                                                <span class="pull-right"><strong>{{ details.ValidatedAmicale }} par {{ details.ResponsableAmicale }}</strong></span>
+                                                <span class="pull-left">Validation Responsable</span>
+                                                <span class="pull-right"><strong>le {{ details.ValidatedAmicale.Date }} par {{ details.ValidatedAmicale.Responsable }}</strong></span>
                                             </div>
                                         {% endif %}
                                         {% if details.Cancelled is defined %}
@@ -253,7 +253,7 @@
                                 <span class="pull-right">{{ details.TotalPriceB2B }} {{ deviseAgence().symbole }}</span>
                             </li>
                         </ul>
-                        {% if details.CancellationPolicy|length>0 %}
+                        {% if details.CancellationPolicy is defined and details.CancellationPolicy|length>0 %}
                             <div class="alert alert-danger">
                                 <p><strong>Conditions d'annulation:</strong></p>
                                 {% for condition in details.CancellationPolicy %}
