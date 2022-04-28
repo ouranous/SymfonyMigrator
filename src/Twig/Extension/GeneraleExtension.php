@@ -144,7 +144,7 @@ class GeneraleExtension extends AbstractExtension
 
     public function devise($montant, $showSymbole = false, $round = false)
     {
-        if (!is_null($montant)) {
+        if (!is_null($montant) && (is_float($montant) || is_numeric($montant))) {
             $devise = self::getCoursEchange();
             if ($round)
                 $devise['scale'] = 0;
@@ -155,7 +155,8 @@ class GeneraleExtension extends AbstractExtension
 
             eval("\$montant = $montant{$devise['operation']}{$devise['montant']};");
             return number_format($montant, $devise['scale'], '.', '') . $symbole;
-        }
+        } else
+            return $montant;
     }
 
     public function getVillesHotels($produit, $onlySearchCity, $destination)
