@@ -356,7 +356,8 @@ class IndexController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('SejourHotel/landing-page.html.twig'),
             [
                 'details' => $details,
-                'banner' => $banner
+                'banner' => $banner,
+                'info' => $flashPromo
             ]);
     }
 
