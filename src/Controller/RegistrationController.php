@@ -54,15 +54,22 @@ class RegistrationController extends AbstractController
                 $entityManager = $this->getDoctrine()->getManager();
                 $entityManager->persist($user);
                 $entityManager->flush();
-                $agence=$WSCMS->Agence()['Agence'];
                 // generate a signed url and email it to the user
-                $this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
+
+                $WSCMS->SendMailLibre([
+                    'mailToClient'=>true,
+                   'email' => $user->getEmail(),
+                   'subject' => 'Veuillez confirmer votre email',
+                   'body' => $this->service->checkCustomTemplate('registration/confirmation_email.html.twig')
+               ]);
+
+                /*$this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
                     (new TemplatedEmail())
                         ->from(new Address($agence['contactEmail'], $agence['nom']))
                         ->to($user->getEmail())
                         ->subject('Veuillez confirmer votre email')
                         ->htmlTemplate($this->service->checkCustomTemplate('registration/confirmation_email.html.twig'))
-                );
+                );*/
 
                 $this->addFlash('info', 'un e-mail vient d\'être envoyé contenant un lien que vous pouvez utiliser pour validation du compte');
                 return $this->redirectToRoute('accueil');
