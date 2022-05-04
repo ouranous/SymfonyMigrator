@@ -7,6 +7,7 @@ use App\Form\RegistrationFormType;
 use App\Security\EmailVerifier;
 use App\Service\Generale;
 use App\Service\WSAuth;
+use App\Service\WSCMS;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,7 +30,7 @@ class RegistrationController extends AbstractController
     /**
      * @Route("/register", name="app_register")
      */
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasherInterface, WSAuth $auth): Response
+    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasherInterface, WSAuth $auth,WSCMS $WSCMS): Response
     {
         $user = new User();
         $form = $this->get('form.factory')->createNamed('', RegistrationFormType::class, $user);
@@ -53,17 +54,17 @@ class RegistrationController extends AbstractController
                 $entityManager = $this->getDoctrine()->getManager();
                 $entityManager->persist($user);
                 $entityManager->flush();
-
+                $agence=$WSCMS->Agence()['Agence'];
                 // generate a signed url and email it to the user
                 $this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
                     (new TemplatedEmail())
-                        ->from(new Address('hedhlimohamedali@gmail.com', 'mohamedali'))
+                        ->from(new Address($agence['contactEmail'], $agence['nom']))
                         ->to($user->getEmail())
-                        ->subject('Please Confirm your Email')
+                        ->subject('Veuillez confirmer votre email')
                         ->htmlTemplate($this->service->checkCustomTemplate('registration/confirmation_email.html.twig'))
                 );
 
-                $this->addFlash('info', 'do anything else you need here, like send an email');
+                $this->addFlash('info', 'un e-mail vient d\'être envoyé contenant un lien que vous pouvez utiliser pour validation du compte');
                 return $this->redirectToRoute('accueil');
             }
         }

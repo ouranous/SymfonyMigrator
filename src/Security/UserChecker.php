@@ -17,7 +17,7 @@ class UserChecker implements UserCheckerInterface
 
         if (!$user->isVerified()) {
             // the message passed to this exception is meant to be displayed to the user
-            throw new CustomUserMessageAccountStatusException('do anything else you need here, like send an email');
+            throw new CustomUserMessageAccountStatusException('un e-mail vient d\'être envoyé contenant un lien que vous pouvez utiliser pour validation du compte');
         }
     }
 
