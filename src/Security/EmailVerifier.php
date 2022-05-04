@@ -2,6 +2,7 @@
 
 namespace App\Security;
 
+use App\Service\WSCMS;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\Request;
@@ -14,12 +15,14 @@ class EmailVerifier
 {
     private $verifyEmailHelper;
     private $mailer;
+    private $WSCMS;
     private $entityManager;
 
-    public function __construct(VerifyEmailHelperInterface $helper, MailerInterface $mailer, EntityManagerInterface $manager)
+    public function __construct(VerifyEmailHelperInterface $helper, MailerInterface $mailer, EntityManagerInterface $manager,WSCMS $WSCMS)
     {
         $this->verifyEmailHelper = $helper;
         $this->mailer = $mailer;
+        $this->WSCMS = $WSCMS;
         $this->entityManager = $manager;
     }
 
@@ -38,10 +41,17 @@ class EmailVerifier
 
         $email->context($context);
 
-        $this->mailer->send($email);
+        $this->WSCMS->SendMailLibre([
+            'mailToClient' => true,
+            'email' => $email->getTo(),
+            'subject' => $email->getSubject(),
+            'body' => $email->getHtmlBody()
+        ]);
 
-        $query=parse_url($context['signedUrl'])['query'];
-        parse_str($query,$output);
+        //$this->mailer->send($email);
+
+        $query = parse_url($context['signedUrl'])['query'];
+        parse_str($query, $output);
         $user->setToken($output['token']);
         $this->entityManager->flush();
     }
