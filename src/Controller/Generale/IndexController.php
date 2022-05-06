@@ -327,8 +327,8 @@ class IndexController extends AbstractController
             $details = $hotels;
 
         } else {
-            $flashPromo = $hotel->HotelFlashPromo(['slug' => $slug]);
-            $banner = $flashPromo['FlashPromo']['bannier'];
+            $flashPromo = $hotel->FlashPromo()['FlashPromo'][$slug];
+            $banner = $flashPromo['bannier'];
 
             $details = $hotels = array_map(function ($hotel) {
                 $checkin = date('Y-m-d');
@@ -349,7 +349,7 @@ class IndexController extends AbstractController
                     'checkin' => $checkin
                 ];
             },
-                $flashPromo['Hotels']);
+                $flashPromo['hotels']);
         }
 
 

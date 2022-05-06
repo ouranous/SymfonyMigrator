@@ -24,8 +24,6 @@
 
             return {
                 price: this.hotel.Price,
-                idHotel: this.hotel.id,
-                idCity: this.hotel.idville,
                 token: this.hotel.token,
                 stopSales: this.hotel.StopSales,
                 paramsRouteDetails: this.hotel.paramsRouteDetails,
@@ -164,6 +162,8 @@
 
                 arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
                 var chambres = JSON.parse(this.rooms)
+                var idVille
+                var idHotel
 
                 $.each(chambres, function (index, room) {
 
@@ -172,11 +172,14 @@
                         return chambre.Id == room['chambre']
                     })[0]
 
+                    idVille = chbr.ville
+                    idHotel = chbr.hotel
+
                     BookingRooms.push({
                         Id: chbr.Id.split('_frontapi_')[0],
                         RoomName: chbr.Name,
                         Price: chbr.Price,
-                        Boarding: arrg.Id,
+                        Boarding: chbr.arrangement,
                         Pax: {Adult: []}
                     })
                     for (let i = 0; i < occp.Adult; i++)
@@ -238,8 +241,8 @@
                             Comment: '',
                             Matricule: ''
                         },
-                        City: this.idCity,
-                        Hotel: this.idHotel,
+                        City: idVille,
+                        Hotel: idHotel,
                         Option: [],
                         CheckIn: window.checkin_en,
                         CheckOut: window.checkout_en,
