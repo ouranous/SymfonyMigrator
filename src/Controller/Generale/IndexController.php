@@ -244,7 +244,7 @@ class IndexController extends AbstractController
             ->add('email', EmailType::class, array('required' => TRUE))
             ->add('nom', TextType::class, array('required' => TRUE))
             ->add('gsm', TextType::class, array('required' => false))
-            ->add('objet', ChoiceType::class, ['choices' => ['reclamation' => 'reclamation', 'information' => 'information', 'demande' => 'demande',],])
+            ->add('objet', ChoiceType::class, ['choices' => ['Demande information' => 'information','Reclamation' => 'reclamation', ],])
             ->add('piecejoint', FileType::class, array('required' => false))
             ->add('message', TextareaType::class, array('required' => TRUE))
             ->getForm();
