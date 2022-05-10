@@ -71,7 +71,7 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="tarif_dispo")
      */
-    public function tarifDispo(WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
+    public function tarifDispo(WSSejourHotel $sejourHotel, Trail $trail, Session $session,Request $request): Response
     {
         $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
@@ -100,6 +100,10 @@ class IndexController extends AbstractController
         }
 
         $BookingCreation['Request'] = $Request;
+
+        if($request->isXmlHttpRequest())
+            return new JsonResponse($BookingCreation);
+
         return $this->render($this->service->checkCustomTemplate('SejourHotel/tarif-dispo.html.twig'), $BookingCreation);
     }
 
