@@ -162,8 +162,8 @@
 
                 arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
                 var chambres = JSON.parse(this.rooms)
-                var idVille
-                var idHotel
+                var idVille=null
+                var idHotel=null
 
                 $.each(chambres, function (index, room) {
 
@@ -259,11 +259,28 @@
                         Rooms: BookingRooms
                     }
                 }))
-                $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
+
                 {% if app.request.get('_route') != 'details_hotel' and configAffichage.HOTEL.DETAILS_BEFORE_TARIFS_DISPO == 'oui' %}
                 $(vjsListHotels.$refs.tarifDispo).attr('action', this.hotel.urlDetails)
-                {% endif %}
                 $(vjsListHotels.$refs.tarifDispo).submit()
+                {% else %}
+                axios
+                    .get('{{ path('pre_booking') }}',
+                        {
+                            params: {
+                                BookingCreation: BookingCreation
+                            }
+                        })
+                    .then(response => {
+                        $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');
+                        if (response.data.Error !== undefined)
+                            viewAlert(response.data.Error, 'danger')
+                        else{
+                            $(vjsListHotels.$refs.requestBookingCreation).val(utf8_to_b64(JSON.stringify(response.data)))
+                            $(vjsListHotels.$refs.tarifDispo).submit()
+                        }
+                    });
+                {% endif %}
             }
         },
         mounted() {

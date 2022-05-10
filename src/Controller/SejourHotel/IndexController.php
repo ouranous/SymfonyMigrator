@@ -67,19 +67,31 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/pre-booking",
+     *     options={"expose"=true},
+     *     name="pre_booking")
+     */
+    public function preBooking(WSSejourHotel $sejourHotel, Trail $trail, Session $session, Request $request): Response
+    {
+        $Request = json_decode(base64_decode($_GET['BookingCreation']), true);
+        $BookingCreation = $sejourHotel->BookingCreation($Request);
+        $BookingCreation['Request'] = $Request;
+        return new JsonResponse($BookingCreation);
+    }
+
+    /**
      * @Route("/tarif-dispo",
      *     options={"expose"=true},
      *     name="tarif_dispo")
      */
-    public function tarifDispo(WSSejourHotel $sejourHotel, Trail $trail, Session $session,Request $request): Response
+    public function tarifDispo(WSSejourHotel $sejourHotel, Trail $trail, Session $session, Request $request): Response
     {
-        $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
+        $BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
+        $Request = $BookingCreation['Request'];
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
 
         if (isset($Request['name_hotel']))
             $trail->add($Request['name_hotel'], 'details_hotel', $Request['params_route_details_hotel']);
-
-        $BookingCreation = $sejourHotel->BookingCreation($Request);
 
         if (!$Request['HotelBooking']['PreBooking'] and !isset($BookingCreation['Error'])) {
             $idbook = $BookingCreation['BookingCreation']['Id'];
@@ -98,11 +110,6 @@ class IndexController extends AbstractController
 
             return $this->redirect($route_confir);
         }
-
-        $BookingCreation['Request'] = $Request;
-
-        if($request->isXmlHttpRequest())
-            return new JsonResponse($BookingCreation);
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/tarif-dispo.html.twig'), $BookingCreation);
     }
