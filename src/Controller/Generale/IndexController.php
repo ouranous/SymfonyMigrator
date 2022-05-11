@@ -71,6 +71,14 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/admin", name="admin")
+     */
+    public function admin()
+    {
+        return $this->redirect("{$_SERVER['DOMAINE_BACK']}/admin");
+    }
+
+    /**
      * @Route("/change-devise/{code}", name="change_devise")
      */
     public function changeDevise($code, WSCMS $WSCMS, SessionInterface $session): Response
