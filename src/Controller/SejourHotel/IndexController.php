@@ -94,22 +94,23 @@ class IndexController extends AbstractController
         if (isset($Request['name_hotel']))
             $trail->add($Request['name_hotel'], 'details_hotel', $Request['params_route_details_hotel']);
 
-        $idbook = $BookingCreation['BookingCreation']['Id'];
-        $route_confir = $this->generateUrl('confirmation_sejour', ['id' => $idbook], 0);
-        $url_echec = $this->generateUrl('echec_sejour', [], 0);
+        if (!$Request['HotelBooking']['PreBooking']) {
+            $idbook = $BookingCreation['BookingCreation']['Id'];
+            $route_confir = $this->generateUrl('confirmation_sejour', ['id' => $idbook], 0);
+            $url_echec = $this->generateUrl('echec_sejour', [], 0);
 
-        if (isset($Request['name_hotel'])) {
-            $BookingCreation['params_route_details_hotel'] = $Request['params_route_details_hotel'];
-            $BookingCreation['name_hotel'] = $Request['name_hotel'];
+            if (isset($Request['name_hotel'])) {
+                $BookingCreation['params_route_details_hotel'] = $Request['params_route_details_hotel'];
+                $BookingCreation['name_hotel'] = $Request['name_hotel'];
+            }
+
+            $session->set('BookingDetails#' . $idbook, $BookingCreation);
+
+            if ($BookingCreation['BookingCreation']['PaymentOnline'])
+                return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=$url_echec");
+
+            return $this->redirect($route_confir);
         }
-
-        $session->set('BookingDetails#' . $idbook, $BookingCreation);
-
-        if ($BookingCreation['BookingCreation']['PaymentOnline'])
-            return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=$url_echec");
-
-        return $this->redirect($route_confir);
-
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/tarif-dispo.html.twig'), $BookingCreation);
     }
