@@ -87,29 +87,29 @@ class IndexController extends AbstractController
     public function tarifDispo(WSSejourHotel $sejourHotel, Trail $trail, Session $session, Request $request): Response
     {
         $BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
+
         $Request = $BookingCreation['Request'];
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
 
         if (isset($Request['name_hotel']))
             $trail->add($Request['name_hotel'], 'details_hotel', $Request['params_route_details_hotel']);
 
-        if (!$Request['HotelBooking']['PreBooking'] and !isset($BookingCreation['Error'])) {
-            $idbook = $BookingCreation['BookingCreation']['Id'];
-            $route_confir = $this->generateUrl('confirmation_sejour', ['id' => $idbook], 0);
-            $url_echec = $this->generateUrl('echec_sejour', [], 0);
+        $idbook = $BookingCreation['BookingCreation']['Id'];
+        $route_confir = $this->generateUrl('confirmation_sejour', ['id' => $idbook], 0);
+        $url_echec = $this->generateUrl('echec_sejour', [], 0);
 
-            if (isset($Request['name_hotel'])) {
-                $BookingCreation['params_route_details_hotel'] = $Request['params_route_details_hotel'];
-                $BookingCreation['name_hotel'] = $Request['name_hotel'];
-            }
-
-            $session->set('BookingDetails#' . $idbook, $BookingCreation);
-
-            if ($BookingCreation['BookingCreation']['PaymentOnline'])
-                return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=$url_echec");
-
-            return $this->redirect($route_confir);
+        if (isset($Request['name_hotel'])) {
+            $BookingCreation['params_route_details_hotel'] = $Request['params_route_details_hotel'];
+            $BookingCreation['name_hotel'] = $Request['name_hotel'];
         }
+
+        $session->set('BookingDetails#' . $idbook, $BookingCreation);
+
+        if ($BookingCreation['BookingCreation']['PaymentOnline'])
+            return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=$url_echec");
+
+        return $this->redirect($route_confir);
+
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/tarif-dispo.html.twig'), $BookingCreation);
     }
