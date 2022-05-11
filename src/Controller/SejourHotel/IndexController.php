@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\String\Slugger\SluggerInterface;
 
 /**
  * @Route("/sejour-hotel")
@@ -71,7 +72,7 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="pre_booking")
      */
-    public function preBooking(WSSejourHotel $sejourHotel, Trail $trail, Session $session, Request $request): Response
+    public function preBooking(WSSejourHotel $sejourHotel): Response
     {
         $Request = json_decode(base64_decode($_GET['BookingCreation']), true);
         $BookingCreation = $sejourHotel->BookingCreation($Request);
@@ -84,7 +85,7 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="tarif_dispo")
      */
-    public function tarifDispo(WSSejourHotel $sejourHotel, Trail $trail, Session $session, Request $request): Response
+    public function tarifDispo(WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
     {
         $BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
 
