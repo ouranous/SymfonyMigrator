@@ -458,6 +458,24 @@ class IndexController extends AbstractController
 
     }
 
+
+
+    public function showFlashPromo(WSCMS $WSCMS, WSSejourHotel $hotel): Response
+    {
+        $groupeCategories = $WSCMS->Element()['Elements'];
+        $elements = array();
+        foreach ($groupeCategories as $groupeCategory) {
+            if ($groupeCategory['groupeCategorie'] == 'FlashPromo') {
+                foreach ($groupeCategory['categories'] as $category) {
+                    $elements['titreBloc'] = $groupeCategory['titre'];
+                    $elements['description'] = $groupeCategory['description'];
+                    $elements['image1'] = $groupeCategory['image1'];
+                }
+            }
+        }
+        return $this->render($this->service->checkCustomTemplate('show-flash-promo.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->FlashPromo()['FlashPromo']]);
+    }
+
     public function showOmra(WSCMS $WSCMS): Response
     {
         $groupeCategories = $WSCMS->Element()['Elements'];
