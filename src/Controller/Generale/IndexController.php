@@ -1196,4 +1196,20 @@ class IndexController extends AbstractController
     }
 
 
+    /**
+     * @Route ("/gallery", name="gallery")
+     */
+    public function gallery( WSCMS $WSCMS): Response
+    {
+        $gallery = $WSCMS->Gallery()['Gallery'];
+
+
+        return $this->render($this->service->checkCustomTemplate('gallery.html.twig'), [
+
+            'gallery' => $gallery
+        ]);
+    }
+
+
+
 }
