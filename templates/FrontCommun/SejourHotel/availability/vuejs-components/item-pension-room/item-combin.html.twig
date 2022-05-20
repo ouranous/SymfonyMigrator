@@ -135,20 +135,47 @@
                     }
                 }))
                 {% if app.request.get('_route') != 'details_hotel' and configAffichage.HOTEL.DETAILS_BEFORE_TARIFS_DISPO == 'oui' %}
-                    $(vjsListHotels.$refs.tarifDispo).attr('action', this.hotel.urlDetails)
-                    $(vjsListHotels.$refs.tarifDispo).submit()
+                $(vjsListHotels.$refs.tarifDispo).attr('action', this.hotel.urlDetails)
+                $(vjsListHotels.$refs.tarifDispo).submit()
                 {% else %}
-                    $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
-                    $(vjsListHotels.$refs.tarifDispo).submit()
-                    {#$.get('{{ path('pre_booking') }}?BookingCreation='+BookingCreation,function (data) {#}
-                    {#    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');#}
-                    {#    if (data.Error !== undefined)#}
-                    {#        viewAlert(data.Error, 'danger')#}
-                    {#    else{#}
-                    {#        #}
-                    {#        $(vjsListHotels.$refs.tarifDispo).unbind('submit').submit()#}
-                    {#    }#}
-                    {#})#}
+
+
+
+                $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
+                $(vjsListHotels.$refs.tarifDispo).on('submit', function(e) {
+                    e.preventDefault();
+                    // cache the current form so you make sure to only have data from this one
+                    var form = this,
+                        $form = $(form);
+                    $.ajax({
+                        url: form.action,
+                        type: form.method,
+                        data: $form.serialize(),
+                        success: function(data) {
+                            $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');
+                            if (data.Error !== undefined)
+                                viewAlert(data.Error, 'danger')
+                            else{
+                                // $(vjsListHotels.$refs.requestBookingCreation).val(utf8_to_b64(JSON.stringify(data)))
+                                $form.attr('action','{{ path('tarif_dispo') }}').off('submit').submit();
+                            }
+                        }
+                    });
+                });
+                $(vjsListHotels.$refs.tarifDispo).submit()
+
+
+
+
+                {#$.get('{{ path('pre_booking') }}?BookingCreation='+BookingCreation,function (data) {#}
+                {#    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');#}
+                {#    if (data.Error !== undefined)#}
+                {#        viewAlert(data.Error, 'danger')#}
+                {#    else{#}
+                {#        #}
+                {#        $(vjsListHotels.$refs.tarifDispo).unbind('submit').submit()#}
+                {#    }#}
+                {#})#}
                 {% endif %}
             },
         },
