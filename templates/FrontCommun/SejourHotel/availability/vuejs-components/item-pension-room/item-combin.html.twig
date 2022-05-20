@@ -1,9 +1,9 @@
 {% include checkCustomTemplate("SejourHotel/availability/vuejs-components/item-pension-room/item-combin-content.html.twig") %}
 
-<script>
+<script language=javascript>
     let itemCombin = {
         template: "#item-combin",
-        props: ['hotel','combinaison', 'idCombin','lblArrg', 'idArrg','vues_supps',  'paxs'],
+        props: ['hotel', 'combinaison', 'idCombin', 'lblArrg', 'idArrg', 'vues_supps', 'paxs'],
         data: function () {
             var infos = []
             if (this.combinaison.CancellationPolicy)
@@ -11,12 +11,12 @@
             if (this.combinaison.Remarks)
                 infos.push("<h3>Remarque</h3>" + this.combinaison.Remarks)
 
-            if(this.hotel.StopSales !== undefined && this.hotel.StopSales.length>0)
-                this.combinaison.StopSales=this.hotel.StopSales
+            if (this.hotel.StopSales !== undefined && this.hotel.StopSales.length > 0)
+                this.combinaison.StopSales = this.hotel.StopSales
 
             return {
-                token:this.hotel.token,
-                paramsRouteDetails:this.hotel.paramsRouteDetails,
+                token: this.hotel.token,
+                paramsRouteDetails: this.hotel.paramsRouteDetails,
 
                 infos: infos.join('<br>'),
                 btnReserver: (this.combinaison.MinStay === undefined && this.combinaison.StopSales === undefined)
@@ -83,7 +83,7 @@
 
                     this.vues_supps['vues'].map(vue => {
                         vue = arrg.View.filter(i => i.Id === vue)[0];
-                        if ($.inArray(idx, vue.NumsPax) != -1){
+                        if ($.inArray(idx, vue.NumsPax) != -1) {
                             BookingRooms[idx].View.push(vue.Id)
                             BookingRooms[idx]._View.push(vue)
                         }
@@ -91,7 +91,7 @@
 
                     this.vues_supps['supps'].map(supp => {
                         supp = arrg.Supplement.filter(i => i.Id === supp)[0];
-                        if ($.inArray(idx, supp.NumsPax) != -1){
+                        if ($.inArray(idx, supp.NumsPax) != -1) {
                             BookingRooms[idx].Supplement.push(supp.Id)
                             BookingRooms[idx]._Supplement.push(supp)
                         }
@@ -140,42 +140,15 @@
                 {% else %}
 
 
-
-                $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
-                $(vjsListHotels.$refs.tarifDispo).on('submit', function(e) {
-                    e.preventDefault();
-                    // cache the current form so you make sure to only have data from this one
-                    var form = this,
-                        $form = $(form);
-                    $.ajax({
-                        url: form.action,
-                        type: form.method,
-                        data: $form.serialize(),
-                        success: function(data) {
-                            $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');
-                            if (data.Error !== undefined)
-                                viewAlert(data.Error, 'danger')
-                            else{
-                                // $(vjsListHotels.$refs.requestBookingCreation).val(utf8_to_b64(JSON.stringify(data)))
-                                $form.attr('action','{{ path('tarif_dispo') }}').off('submit').submit();
-                            }
-                        }
-                    });
-                });
-                $(vjsListHotels.$refs.tarifDispo).submit()
-
-
-
-
-                {#$.get('{{ path('pre_booking') }}?BookingCreation='+BookingCreation,function (data) {#}
-                {#    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');#}
-                {#    if (data.Error !== undefined)#}
-                {#        viewAlert(data.Error, 'danger')#}
-                {#    else{#}
-                {#        #}
-                {#        $(vjsListHotels.$refs.tarifDispo).unbind('submit').submit()#}
-                {#    }#}
-                {#})#}
+                $.get('{{ path('pre_booking') }}?BookingCreation='+BookingCreation,function (data) {
+                    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');
+                    if (data.Error !== undefined)
+                        viewAlert(data.Error, 'danger')
+                    else{
+                        $(vjsListHotels.$refs.requestBookingCreationV2).val(utf8_to_b64(JSON.stringify(data)))
+                        $(vjsListHotels.$refs.tarifDispoV2).submit()
+                    }
+                })
                 {% endif %}
             },
         },
