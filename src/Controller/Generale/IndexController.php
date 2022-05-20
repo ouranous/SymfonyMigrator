@@ -309,7 +309,7 @@ class IndexController extends AbstractController
      */
     public function landingPage($slug, WSSejourHotel $hotel): Response
     {
-        $banner = null;
+        $banner = "{$_SERVER['DOMAINE_BACK']}/file_manager/source/landing.webp";
         if (strpos($slug, '-pack-bon-plan') !== false) {
             $hotels = array_column($hotel->PackBonPlan()['PackBonPlan'], null, 'categorieId')[explode('-', $slug)[0]]['element'];
             $hotels = array_map(function ($hotel) {
