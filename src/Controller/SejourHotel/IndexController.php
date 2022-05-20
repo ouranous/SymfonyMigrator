@@ -74,6 +74,12 @@ class IndexController extends AbstractController
      */
     public function preBooking(WSSejourHotel $sejourHotel): Response
     {
+        if (isset($_GET['ResponseBooking'])){
+            dd(base64_decode($_GET['ResponseBooking']));
+            $Response = json_decode(base64_decode($_GET['ResponseBooking']), true);
+            dd($Response);
+        }
+
         $Request = json_decode(base64_decode($_GET['BookingCreation']), true);
         $BookingCreation = $sejourHotel->BookingCreation($Request);
         $BookingCreation['Request'] = $Request;
@@ -87,6 +93,7 @@ class IndexController extends AbstractController
      */
     public function tarifDispo(WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
     {
+
         $BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
 
         $Request = $BookingCreation['Request'];

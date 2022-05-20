@@ -260,48 +260,21 @@
                     }
                 }))
 
-                function fetchMe(url) {
-                    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');
-                    return $.ajax({
-                        url: url,
-                        method: 'get'
-                    });
-                }
-
-
-
-
                 {% if app.request.get('_route') != 'details_hotel' and configAffichage.HOTEL.DETAILS_BEFORE_TARIFS_DISPO == 'oui' %}
                 $(vjsListHotels.$refs.tarifDispo).attr('action', this.hotel.urlDetails)
                 $(vjsListHotels.$refs.tarifDispo).submit()
                 {% else %}
-
-
-                $.when(fetchMe('{{ path('pre_booking') }}?BookingCreation='+BookingCreation))
-                    .then(function(data) { // Resolve
-                        if (data.Error !== undefined)
-                            viewAlert(data.Error, 'danger')
-                        else{
+                $.get('{{ path('pre_booking') }}?BookingCreation='+BookingCreation,function (data) {
+                    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');
+                    if (data.Error !== undefined)
+                        viewAlert(data.Error, 'danger')
+                    else{
+                        setTimeout(function () {
                             $(vjsListHotels.$refs.requestBookingCreation).val(utf8_to_b64(JSON.stringify(data)))
-                            // document.forms['tarif-dispo'].submit()
                             $(vjsListHotels.$refs.tarifDispo).submit()
-                        }
-                    }, function(){ // Reject!
-                        console.log('Something broke!');
-                    });
-
-
-
-                {#$.get('{{ path('pre_booking') }}?BookingCreation='+BookingCreation,function (data) {#}
-                {#    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');#}
-                {#    if (data.Error !== undefined)#}
-                {#        viewAlert(data.Error, 'danger')#}
-                {#    else{#}
-                {#        $(vjsListHotels.$refs.requestBookingCreation).val(utf8_to_b64(JSON.stringify(data)))#}
-                {#        document.forms['tarif-dispo'].submit()#}
-                {#        // $(vjsListHotels.$refs.tarifDispo).submit()#}
-                {#    }#}
-                {#})#}
+                        },1000)
+                    }
+                })
                 {% endif %}
             }
         },
