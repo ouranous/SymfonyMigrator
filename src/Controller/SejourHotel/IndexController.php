@@ -72,29 +72,29 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="pre_booking")
      */
-    public function preBooking(WSSejourHotel $sejourHotel): Response
+    public function preBooking(WSSejourHotel $sejourHotel, Session $session,SluggerInterface $slugger): Response
     {
-        if (isset($_GET['ResponseBooking'])){
-            dd(base64_decode($_GET['ResponseBooking']));
-            $Response = json_decode(base64_decode($_GET['ResponseBooking']), true);
-            dd($Response);
-        }
-
         $Request = json_decode(base64_decode($_GET['BookingCreation']), true);
         $BookingCreation = $sejourHotel->BookingCreation($Request);
+        if (isset($BookingCreation['Error']))
+            return new JsonResponse(['Error' => $BookingCreation['Error']]);
+
         $BookingCreation['Request'] = $Request;
-        return new JsonResponse($BookingCreation);
+        $uniqid = $slugger->slug($BookingCreation['BookingCreation']['Hotel']['Name'])->lower()->toString().'-'.uniqid();
+        $session->set("BookingCreation#$uniqid", $BookingCreation);
+        return new JsonResponse(['uniqid' => $uniqid]);
     }
 
     /**
-     * @Route("/tarif-dispo",
+     * @Route("/tarif-dispo/{uniqid}",
      *     options={"expose"=true},
      *     name="tarif_dispo")
      */
-    public function tarifDispo(WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
+    public function tarifDispo($uniqid,WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
     {
 
-        $BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
+        $BookingCreation = $session->get("BookingCreation#$uniqid");
+        //$BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
 
         $Request = $BookingCreation['Request'];
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));

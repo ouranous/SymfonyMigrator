@@ -162,8 +162,8 @@
 
                 arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
                 var chambres = JSON.parse(this.rooms)
-                var idVille=null
-                var idHotel=null
+                var idVille = null
+                var idHotel = null
 
                 $.each(chambres, function (index, room) {
 
@@ -264,15 +264,14 @@
                 $(vjsListHotels.$refs.tarifDispo).attr('action', this.hotel.urlDetails)
                 $(vjsListHotels.$refs.tarifDispo).submit()
                 {% else %}
-                $.get('{{ path('pre_booking') }}?BookingCreation='+BookingCreation,function (data) {
+                $.get('{{ path('pre_booking') }}?BookingCreation=' + BookingCreation, function (data) {
                     $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');
                     if (data.Error !== undefined)
                         viewAlert(data.Error, 'danger')
-                    else{
-                        setTimeout(function () {
-                            $(vjsListHotels.$refs.requestBookingCreation).val(utf8_to_b64(JSON.stringify(data)))
-                            $(vjsListHotels.$refs.tarifDispo).submit()
-                        },1000)
+                    else {
+                        window.open(Routing.generate('tarif_dispo', {uniqid: data.uniqid}), '_blank')
+                        // $(vjsListHotels.$refs.requestBookingCreation).val(utf8_to_b64(JSON.stringify(data)))
+                        // $(vjsListHotels.$refs.tarifDispo).submit()
                     }
                 })
                 {% endif %}
