@@ -61,25 +61,4 @@
         },
         components: {itemHotel}
     })
-
-    $('form#tarif-dispo').on('submit', function(e) {
-        e.preventDefault();
-        // cache the current form so you make sure to only have data from this one
-        var form = this,
-            $form = $(form);
-        $.ajax({
-            url: form.action,
-            type: form.method,
-            data: $form.serialize(),
-            success: function(data) {
-                $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');
-                if (data.Error !== undefined)
-                    viewAlert(data.Error, 'danger')
-                else{
-                    $form.find('[name="BookingCreation"]').val(utf8_to_b64(JSON.stringify(data)))
-                    $form.attr('action','{{ path('tarif_dispo') }}').off('submit').submit();
-                }
-            }
-        });
-    });
 </script>
