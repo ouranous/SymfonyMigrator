@@ -133,7 +133,6 @@ class IndexController extends AbstractController
     public function tarifDispoV2(WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
     {
         $BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
-
         $Request = $BookingCreation['Request'];
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
 
