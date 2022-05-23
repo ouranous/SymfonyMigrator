@@ -309,7 +309,7 @@ class IndexController extends AbstractController
      */
     public function landingPage($slug, WSSejourHotel $hotel): Response
     {
-        $banner = null;
+        $banner = "{$_SERVER['DOMAINE_BACK']}/file_manager/source/landing.webp";
         if (strpos($slug, '-pack-bon-plan') !== false) {
             $hotels = array_column($hotel->PackBonPlan()['PackBonPlan'], null, 'categorieId')[explode('-', $slug)[0]]['element'];
             $hotels = array_map(function ($hotel) {
@@ -1194,6 +1194,22 @@ class IndexController extends AbstractController
         $WSCMS->NewsLetter(['email' => $_POST['email']]);
         return new Response(1);
     }
+
+
+    /**
+     * @Route ("/gallery", name="gallery")
+     */
+    public function gallery( WSCMS $WSCMS): Response
+    {
+        $gallery = $WSCMS->Gallery()['Gallery'];
+
+
+        return $this->render($this->service->checkCustomTemplate('gallery.html.twig'), [
+
+            'gallery' => $gallery
+        ]);
+    }
+
 
 
 }

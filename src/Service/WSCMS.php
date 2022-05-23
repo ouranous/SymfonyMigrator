@@ -157,7 +157,15 @@ class WSCMS
     {
         return call_user_func($this->webService, 'CMS', 'ConditionVente', $params);
     }
+    public
+    function Gallery()
+    {
+        return call_user_func($this->webService, 'CMS', 'Gallery', [], true);
+
+    }
+
 }
+
 
 
 
