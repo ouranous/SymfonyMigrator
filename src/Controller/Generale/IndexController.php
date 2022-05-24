@@ -7,11 +7,13 @@ use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
 use App\Service\WSSejourHotel;
 use App\Twig\Extension\GeneraleExtension;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
+use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\TimeType;
@@ -20,6 +22,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Validator\Constraints\Choice;
@@ -74,8 +77,13 @@ class IndexController extends AbstractController
     /**
      * @Route("/maintenance-site", name="maintenance_site")
      */
-    public function maintenanceSite(Request $request)
+    public function maintenanceSite(Request $request, Session $session)
     {
+        if ($request->get('password') == 'adminoctasoft'){
+            $session->set('password', 'adminoctasoft');
+            return $this->redirectToRoute('maintenance_site');
+        }
+
         $checked = false;
         $ips = '';
         $dateF = null;
@@ -85,16 +93,22 @@ class IndexController extends AbstractController
             $ips = implode(';', $result['ips']);
             $dateF = $result['dateFin'];
         }
-        $form = $this->createFormBuilder()->add('maintenance', 'checkbox', ['label' => 'Site en maintenance', 'required' => false, 'data' => $checked])->add('ips', 'text', ['required' => false, 'data' => $ips, 'attr' => ['placeholder' => 'exp:127.255.255.1;127.255.255.2']])->add('dateFin', 'datetime', ['required' => false, 'widget' => 'single_text', 'date_format' => DateTimeType::HTML5_FORMAT, 'data' => $dateF])->getForm();
+        $form = $this->createFormBuilder()
+            ->add('maintenance', CheckboxType::class, ['label' => 'Site en maintenance', 'required' => false, 'data' => $checked])
+            ->add('ips', TextType::class, ['required' => false, 'data' => $ips, 'attr' => ['placeholder' => 'exp:127.255.255.1;127.255.255.2']])
+            ->add('dateFin', DateTimeType::class, ['required' => false, 'widget' => 'single_text', 'format' => DateTimeType::HTML5_FORMAT, 'data' => $dateF])
+            ->getForm();
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
             if ($data['maintenance']) {
                 $array = ['ips' => explode(';', $data['ips']), 'dateFin' => $data['dateFin']];
-                file_put_contents('uploads/site-en-maintenance.php', '<?php return ' . var_export($array, true) . ';');
-            } elseif (file_exists('uploads/site-en-maintenance.php')) unlink('uploads/site-en-maintenance.php');
+                file_put_contents('cache-webservices/site-en-maintenance.php', '<?php return ' . var_export($array, true) . ';');
+            } elseif (file_exists('cache-webservices/site-en-maintenance.php')) unlink('cache-webservices/site-en-maintenance.php');
             $this->addFlash('success', "Opération terminé avec succès");
+            return $this->redirectToRoute('maintenance_site');
         }
+
         return $this->render('maintenance_site.html.twig', ['form' => $form->createView(), 'ip' => $request->getClientIp()]);
     }
 
@@ -247,18 +261,18 @@ class IndexController extends AbstractController
         $element = array();
         $element['desktop'] = array();
         $element['mobile'] = array();
-        foreach ( $articles['desktop'] as $item) {
+        foreach ($articles['desktop'] as $item) {
             foreach ($item['elements'] as $_element) {
-                if($_element['slug']==$slug){
-                    $element['desktop'] =$_element;
+                if ($_element['slug'] == $slug) {
+                    $element['desktop'] = $_element;
                     break(1);
                 }
             }
         }
-        foreach ( $articles['mobile'] as $item) {
+        foreach ($articles['mobile'] as $item) {
             foreach ($item['elements'] as $_element) {
-                if($_element['slug']==$slug){
-                    $element['mobile'] =$_element;
+                if ($_element['slug'] == $slug) {
+                    $element['mobile'] = $_element;
                     break(1);
                 }
             }
@@ -281,7 +295,7 @@ class IndexController extends AbstractController
             ->add('email', EmailType::class, array('required' => TRUE))
             ->add('nom', TextType::class, array('required' => TRUE))
             ->add('gsm', TextType::class, array('required' => false))
-            ->add('objet', ChoiceType::class, ['choices' => ['Demande information' => 'information','Reclamation' => 'reclamation', ],])
+            ->add('objet', ChoiceType::class, ['choices' => ['Demande information' => 'information', 'Reclamation' => 'reclamation',],])
             ->add('piecejoint', FileType::class, array('required' => false))
             ->add('message', TextareaType::class, array('required' => TRUE))
             ->getForm();
@@ -486,7 +500,6 @@ class IndexController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('show-hotels-recommande.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->PackBonPlan()['PackBonPlan']]);
 
     }
-
 
 
     public function showFlashPromo(WSCMS $WSCMS, WSSejourHotel $hotel): Response
@@ -1228,7 +1241,7 @@ class IndexController extends AbstractController
     /**
      * @Route ("/gallery", name="gallery")
      */
-    public function gallery( WSCMS $WSCMS): Response
+    public function gallery(WSCMS $WSCMS): Response
     {
         $gallery = $WSCMS->Gallery()['Gallery'];
 
@@ -1238,7 +1251,6 @@ class IndexController extends AbstractController
             'gallery' => $gallery
         ]);
     }
-
 
 
 }

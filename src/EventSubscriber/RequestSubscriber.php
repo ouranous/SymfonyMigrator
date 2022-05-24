@@ -36,8 +36,8 @@ class RequestSubscriber implements EventSubscriberInterface
     {
         $request = $event->getRequest();
 
-        if (!in_array($request->get('_route'),['back_maintenance_site','fos_user_security_login']) and file_exists('uploads/site-en-maintenance.php')) {
-            $result = include 'uploads/site-en-maintenance.php';
+        if (!in_array($request->get('_route'),['maintenance_site']) and file_exists('cache-webservices/site-en-maintenance.php')) {
+            $result = include 'cache-webservices/site-en-maintenance.php';
             $ips = $result['ips'];
             $dateF = $result['dateFin'];
             $datetime = new \DateTime();
@@ -45,7 +45,6 @@ class RequestSubscriber implements EventSubscriberInterface
             $datetime->setTimezone($timezone);
 
             if (!$request->isXmlHttpRequest() and
-                $request->get('_controller')!='BackCaisseBundle:Caisse:notification' and
                 !in_array($request->getClientIp(), $ips) and
                 (is_null($dateF) or new \DateTime($dateF->format('Y-m-d H:i')) > new \DateTime($datetime->format('Y-m-d H:i'))))
                 $event->setResponse(new Response($this->twig->render("maintenance.html.twig", ['dateFin' => $dateF])));
