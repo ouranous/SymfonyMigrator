@@ -24,6 +24,7 @@
 
             return {
                 price: this.hotel.Price,
+                idHotel: this.hotel.Id,
                 token: this.hotel.token,
                 stopSales: this.hotel.StopSales,
                 paramsRouteDetails: this.hotel.paramsRouteDetails,
@@ -162,8 +163,8 @@
 
                 arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
                 var chambres = JSON.parse(this.rooms)
-                var idVille=null
-                var idHotel=null
+                var idVille = null
+                var idHotel = null
 
                 $.each(chambres, function (index, room) {
 
@@ -261,20 +262,20 @@
                 }))
 
                 {% if app.request.get('_route') != 'details_hotel' and configAffichage.HOTEL.DETAILS_BEFORE_TARIFS_DISPO == 'oui' %}
-                $(vjsListHotels.$refs.tarifDispo).attr('action', this.hotel.urlDetails)
-                $(vjsListHotels.$refs.tarifDispo).submit()
+                    $(vjsListHotels.$refs.tarifDispo).attr('action', this.hotel.urlDetails)
+                    $(vjsListHotels.$refs.tarifDispo).submit()
                 {% else %}
-                $.get('{{ path('pre_booking') }}?BookingCreation='+BookingCreation,function (data) {
-                    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');
-                    if (data.Error !== undefined)
-                        viewAlert(data.Error, 'danger')
-                    else{
-                        setTimeout(function () {
-                            $(vjsListHotels.$refs.requestBookingCreation).val(utf8_to_b64(JSON.stringify(data)))
-                            $(vjsListHotels.$refs.tarifDispo).submit()
-                        },1000)
-                    }
-                })
+                    $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
+                    $(vjsListHotels.$refs.tarifDispo).submit()
+                    {#$.get('{{ path('pre_booking') }}?BookingCreation=' + BookingCreation, function (data) {#}
+                    {#    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');#}
+                    {#    if (data.Error !== undefined)#}
+                    {#        viewAlert(data.Error, 'danger')#}
+                    {#    else {#}
+                    {#        window.open(Routing.generate('tarif_dispo', {uniqid: data.uniqid}), '_blank')#}
+                    {#        #}
+                    {#    }#}
+                    {#})#}
                 {% endif %}
             }
         },

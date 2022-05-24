@@ -4,6 +4,7 @@ namespace App\Security;
 
 use App\Entity\User;
 use App\Service\WSAuth;
+use App\Service\WSCMS;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -26,13 +27,14 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
     /**
      * ApiKeyAuthenticator constructor.
      */
-    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, WSAuth $auth, UrlGeneratorInterface $router, SessionInterface $session)
+    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, WSAuth $auth, WSCMS $WSCMS, UrlGeneratorInterface $router, SessionInterface $session)
     {
         $this->passwordHasher = $passwordHasher;
         $this->auth = $auth;
         $this->em = $em;
         $this->router = $router;
         $this->session = $session;
+        $this->WSCMS = $WSCMS;
     }
 
 
@@ -56,7 +58,8 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
             'password' => $password
         ]);
 
-        if (isset($this->session->get('amicale',[])['clients']) && isset($checkCredential['client']['id']) && !in_array($checkCredential['client']['id'],$this->session->get('amicale')['clients']))
+        $infosAmicale = $this->WSCMS->Amicale();
+        if (isset($infosAmicale['clients']) && isset($checkCredential['client']['id']) && !in_array($checkCredential['client']['id'], $infosAmicale['clients']))
             throw new CustomUserMessageAuthenticationException('Client introuvable !!');
 
         if (isset($checkCredential['username'])) {

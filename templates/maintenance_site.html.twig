@@ -1,0 +1,71 @@
+{% extends "FrontCommun/base.html.twig" %}
+{% block title %}{{ "Maintenance Site"|trans }}{% endblock %}
+{% block body %}
+    <div class="row">
+        <div class="col-md-8 col-md-offset-2">
+            {% if app.session.get('password') != 'adminoctasoft' %}
+                <form method="post">
+                    <input type="password" autofocus name="password"
+                           placeholder="Taper le mot de passe puis cliquer sur entrer" class="form-control">
+                </form>
+            {% else %}
+                <div class="panel panel-default">
+                    {{ form_start(form) }}
+                    <div class="panel-body">
+                        <div class="row">
+
+
+                            <div class="col-md-2">
+                                <div class="form-group"><label class="control-label"></label>
+                                    <div class="checkbox">
+                                        <label for="form_maintenance">
+                                            {{ form_widget(form.maintenance) }}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="col-md-8">
+                                <div class="form-group">
+                                    <label class="control-label">
+                                        IPs Accepter <a href="javascript:void(0);" id="mon-ip">(Mon
+                                            IP)</a></label>
+                                    {{ form_widget(form.ips) }}
+                                    <small>Plusieurs adresses IP sont
+                                        séparés par ;</small>
+                                </div>
+                            </div>
+
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="control-label">Date fin maintenance </label>
+                                    {{ form_widget(form.dateFin) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-footer paddingFooterc">
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <button class="btn btn-primary pull-right" type="submit">
+                                    Enregistrer
+                                    <i class="fa fa-arrow-circle-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    {{ form_end(form) }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+{% block jquery %}
+    <script>
+        $('a#mon-ip').click(function () {
+            alert('Mon IP: {{ ip }}');
+        });
+    </script>
+{% endblock %}

@@ -5,8 +5,9 @@
         data: {
             paginate: ['pagin_hotels'],
             hotels: [],
+            BookingCreation: [],
             hotel_loading: 1,
-            paginate_per: {{ paginate_per }},
+            paginate_per: 10,
             recap: {
                 checkin: '',
                 checkout: '',
@@ -61,4 +62,27 @@
         },
         components: {itemHotel}
     })
+
+    $("form#tarif-dispo-v2").submit(function (e) {
+        e.preventDefault();
+
+        var self = this;
+        $.ajax({
+            type: "GET",
+            url: "{{ path('pre_booking') }}",
+            data: {BookingCreation: vjsListHotels.BookingCreation},
+            cache: false
+        }).done(function (result) {
+            $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');
+            vjsListHotels.BookingCreation = utf8_to_b64(JSON.stringify(result))
+            if (result.Error === undefined)
+                setTimeout(function () {
+                    self.submit();
+                },500)
+            else
+                viewAlert(result.Error, 'danger')
+        }).fail(function () {
+            alert('error');
+        });
+    });
 </script>
