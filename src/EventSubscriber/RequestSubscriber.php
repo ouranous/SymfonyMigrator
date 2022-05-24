@@ -3,8 +3,10 @@
 namespace App\EventSubscriber;
 
 use App\Service\WSCMS;
+use Twig\Environment;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Routing\RouterInterface;
@@ -13,10 +15,11 @@ use Symfony\Component\Security\Core\Security;
 
 class RequestSubscriber implements EventSubscriberInterface
 {
-    public function __construct(AuthorizationCheckerInterface $authorizationChecker, RouterInterface $router, Security $security, SessionInterface $session, WSCMS $WSCMS)
+    public function __construct(AuthorizationCheckerInterface $authorizationChecker, RouterInterface $router, Security $security, SessionInterface $session, WSCMS $WSCMS,Environment $twig)
     {
         $this->authorizationChecker = $authorizationChecker;
         $this->router = $router;
+        $this->twig = $twig;
         $this->security = $security;
         $this->session = $session;
         $this->WSCMS = $WSCMS;
@@ -32,6 +35,22 @@ class RequestSubscriber implements EventSubscriberInterface
     public function onKernelRequest(RequestEvent $event)
     {
         $request = $event->getRequest();
+
+        if (!in_array($request->get('_route'),['back_maintenance_site','fos_user_security_login']) and file_exists('uploads/site-en-maintenance.php')) {
+            $result = include 'uploads/site-en-maintenance.php';
+            $ips = $result['ips'];
+            $dateF = $result['dateFin'];
+            $datetime = new \DateTime();
+            $timezone = new \DateTimeZone('Africa/Tunis');
+            $datetime->setTimezone($timezone);
+
+            if (!$request->isXmlHttpRequest() and
+                $request->get('_controller')!='BackCaisseBundle:Caisse:notification' and
+                !in_array($request->getClientIp(), $ips) and
+                (is_null($dateF) or new \DateTime($dateF->format('Y-m-d H:i')) > new \DateTime($datetime->format('Y-m-d H:i'))))
+                $event->setResponse(new Response($this->twig->render("maintenance.html.twig", ['dateFin' => $dateF])));
+        }
+
         if (isset($_SERVER['CHECK_CLIENT_BY_HOST']) and
             $_SERVER['CHECK_CLIENT_BY_HOST'] == "true" and
             !$this->session->has('amicale') and

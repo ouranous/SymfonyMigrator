@@ -8,6 +8,7 @@ use App\Service\WSEspaceAffilie;
 use App\Service\WSSejourHotel;
 use App\Twig\Extension\GeneraleExtension;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
@@ -69,6 +70,34 @@ class IndexController extends AbstractController
         ]);
 
     }
+
+    /**
+     * @Route("/maintenance-site", name="maintenance_site")
+     */
+    public function maintenanceSite(Request $request)
+    {
+        $checked = false;
+        $ips = '';
+        $dateF = null;
+        if (file_exists('cache-webservices/site-en-maintenance.php')) {
+            $checked = true;
+            $result = include 'cache-webservices/site-en-maintenance.php';
+            $ips = implode(';', $result['ips']);
+            $dateF = $result['dateFin'];
+        }
+        $form = $this->createFormBuilder()->add('maintenance', 'checkbox', ['label' => 'Site en maintenance', 'required' => false, 'data' => $checked])->add('ips', 'text', ['required' => false, 'data' => $ips, 'attr' => ['placeholder' => 'exp:127.255.255.1;127.255.255.2']])->add('dateFin', 'datetime', ['required' => false, 'widget' => 'single_text', 'date_format' => DateTimeType::HTML5_FORMAT, 'data' => $dateF])->getForm();
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $data = $form->getData();
+            if ($data['maintenance']) {
+                $array = ['ips' => explode(';', $data['ips']), 'dateFin' => $data['dateFin']];
+                file_put_contents('uploads/site-en-maintenance.php', '<?php return ' . var_export($array, true) . ';');
+            } elseif (file_exists('uploads/site-en-maintenance.php')) unlink('uploads/site-en-maintenance.php');
+            $this->addFlash('success', "Opération terminé avec succès");
+        }
+        return $this->render('maintenance_site.html.twig', ['form' => $form->createView(), 'ip' => $request->getClientIp()]);
+    }
+
 
     /**
      * @Route("/admin", name="admin")
