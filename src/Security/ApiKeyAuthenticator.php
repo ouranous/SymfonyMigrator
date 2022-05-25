@@ -117,6 +117,9 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
     {
         $request->getSession()->set(Security::AUTHENTICATION_ERROR, $exception);
 
+        if(isset($_POST['http_referer']))
+            return new RedirectResponse($_SERVER['HTTP_REFERER']);
+
         return new RedirectResponse(
             $this->router->generate('app_login')
         );
