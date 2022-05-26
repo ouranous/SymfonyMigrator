@@ -65,7 +65,7 @@ class RegistrationController extends AbstractController
                         ->htmlTemplate($this->service->checkCustomTemplate('registration/confirmation_email.html.twig'))
                 );
 
-                $this->addFlash('info', 'un e-mail vient d\'être envoyé contenant un lien que vous pouvez utiliser pour validation du compte');
+                $this->addFlash('info', 'Un message avec un lien de confirmation vous a été envoyé par mail. Veuillez suivre ce lien pour activer votre compte.');
                 return $this->redirectToRoute('accueil');
             }
         }
