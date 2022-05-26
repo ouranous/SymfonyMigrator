@@ -23,9 +23,14 @@ class LoginController extends AbstractController
         $error = $authenticationUtils->getLastAuthenticationError();
         $lastUsername = $authenticationUtils->getLastUsername();
 
+        if($error)
+            $this->addFlash('danger',$error->getMessage());
+
+        if(isset($_GET['http_referer']))
+            return $this->redirect($_GET['http_referer']);
+
         return $this->render($this->service->checkCustomTemplate('login/index.html.twig'), [
-            'last_username' => $lastUsername,
-            'error'         => $error
+            'last_username' => $lastUsername
         ]);
     }
 }

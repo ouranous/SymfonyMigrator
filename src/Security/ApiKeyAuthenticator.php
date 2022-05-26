@@ -117,12 +117,14 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
     {
         $request->getSession()->set(Security::AUTHENTICATION_ERROR, $exception);
 
-        if(isset($_POST['http_referer']))
-            return new RedirectResponse($_SERVER['HTTP_REFERER']);
-
-        return new RedirectResponse(
-            $this->router->generate('app_login')
-        );
+        if (isset($_POST['http_referer']))
+            return new RedirectResponse(
+                $this->router->generate('app_login', ['http_referer' => $_SERVER['HTTP_REFERER']])
+            );
+        else
+            return new RedirectResponse(
+                $this->router->generate('app_login')
+            );
         /*$data = [
             // you may want to customize or obfuscate the message first
             'message' => strtr($exception->getMessageKey(), $exception->getMessageData())
