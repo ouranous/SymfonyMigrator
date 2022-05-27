@@ -1,7 +1,6 @@
 {% extends 'FrontCommun/base.html.twig' %}
 {% block title %}
-    Landing
-{% endblock %}
+    {{ info.libelle|raw }}{% endblock %}
 {% block stylesheets %}
     {{ parent() }}
     <style>
@@ -14,16 +13,11 @@
 
 {% endblock %}
 
-
-
-
 {% block body %}
-
-    <div class="header-media">
+    <div id ="loading" class="header-media">
         <div class="banner-parallax">
             <div class="banner-bg-wrap">
-                <div class="banner-inner" style="background-image: url({{ domaine_back }}{{ asset(image|default('/file_manager/source/landing.webp')) }});height: 500px"></div>
-
+                <div class="banner-inner" style="background-image: url({{ banner }});height: 500px"></div>
             </div>
         </div>
 
@@ -38,14 +32,7 @@
         <div class="houzez-module carousel-module">
             <div class="container">
                 <div class="row">
-                    {#<div class="col-sm-12">
-                        <div class="module-title-nav clearfix">
-                            <div>
-                                <h2>Latest for Sale</h2>
-                            </div>
 
-                        </div>
-                    </div>#}
                     <div class="col-sm-12">
                         <div class="row grid-row">
 
@@ -60,11 +47,11 @@
                                                     {% endif %}
 
                                                     <div class="price hide-on-list">
-                                                        <h3> dés {{ item.prix }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</h3>
+                                                        <h3> dés {{ item.prix }} {{ deviseSelected().symbole }}</h3>
                                                         {# <p class="rant">$21,000/mo</p>#}
                                                     </div>
-                                                    <a href="{{ path('details_hotel',{id:item.idhotel,slug:item.sulg}) }}" class="hover-effect">
-                                                        <img src="{{ item.image }}" alt="thumb">
+                                                    <a href="{{ path('details_hotel',{id:item.idhotel,checkin:item.checkin,slug:item.sulg}) }}" class="hover-effect">
+                                                        <img style="height: 230px" src="{{ item.image }}" alt="thumb">
                                                     </a>
                                                 </figure>
                                             </div>
@@ -72,7 +59,7 @@
 
                                                 <div class="body-left">
                                                     <div class="info-row">
-                                                        <h2 class="property-title"><a href="{{ path('details_hotel',{id:item.idhotel,slug:item.sulg}) }}">{{ item.libelle }}</a>
+                                                        <h2 class="property-title"><a href="{{ path('details_hotel',{id:item.idhotel,checkin:item.checkin,slug:item.sulg}) }}">{{ item.libelle }}</a>
                                                         </h2>
                                                         <p>{{ item.ville }}</p>
 
@@ -93,7 +80,7 @@
 
                                                         <div class="cell">
                                                             <div class="phone">
-                                                                <a href="{{ path('details_hotel',{id:item.idhotel,slug:item.sulg}) }}" class="btn btn-primary">Details
+                                                                <a href="{{ path('details_hotel',{id:item.idhotel,checkin:item.checkin,slug:item.sulg}) }}" class="btn btn-primary">Details
                                                                     <i class="fa fa-angle-right fa-right"></i>
                                                                 </a>
 
@@ -124,7 +111,6 @@
 
 
 {% endblock %}
-{% block javascripts %}
-    {{ parent() }}
 
-{% endblock %}
+
+

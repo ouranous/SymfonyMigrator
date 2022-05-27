@@ -68,8 +68,14 @@ class Generale
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
 
         $headers [] = "ClientIp:{$request->getClientIp()}";
-        if ($this->security->getUser() and $this->session->get('client'))
+        $headers [] = "ClientHost:{$request->getSchemeAndHttpHost()}";
+        if (isset($this->session->get('client', [])['id']))
             $headers [] = "ClientId:" . $this->session->get('client')['id'];
+        elseif (isset($this->session->get('amicale', [])['clients'][0])) {
+            $headers [] = "ClientId:" . $this->session->get('amicale')['clients'][0];
+            $headers [] = "ClientAnonyme: True";
+        }
+
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
 
         if ($produit == "AUTH")
@@ -94,7 +100,7 @@ class Generale
         }
 
         $response = json_decode($output, true);
-
+        //dd($response);
         if (isset($response["ErrorMessage"]["Description"]))
             return array("Error" => "Error XML: " . $response["ErrorMessage"]["Description"]); //throw new \Exception()
 

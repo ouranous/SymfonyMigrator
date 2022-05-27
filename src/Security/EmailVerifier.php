@@ -2,6 +2,7 @@
 
 namespace App\Security;
 
+use App\Service\WSCMS;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\Request;
@@ -9,17 +10,22 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use SymfonyCasts\Bundle\VerifyEmail\Exception\VerifyEmailExceptionInterface;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
+use Twig\Environment;
 
 class EmailVerifier
 {
     private $verifyEmailHelper;
     private $mailer;
+    private $WSCMS;
+    private $twig;
     private $entityManager;
 
-    public function __construct(VerifyEmailHelperInterface $helper, MailerInterface $mailer, EntityManagerInterface $manager)
+    public function __construct(VerifyEmailHelperInterface $helper, MailerInterface $mailer, EntityManagerInterface $manager,WSCMS $WSCMS, Environment $twig)
     {
         $this->verifyEmailHelper = $helper;
         $this->mailer = $mailer;
+        $this->WSCMS = $WSCMS;
+        $this->twig = $twig;
         $this->entityManager = $manager;
     }
 
@@ -38,10 +44,17 @@ class EmailVerifier
 
         $email->context($context);
 
-        $this->mailer->send($email);
+        $this->WSCMS->SendMailLibre([
+            'mailToClient' => true,
+            'email' => $email->getTo()[0]->getAddress(),
+            'subject' => $email->getSubject(),
+            'body' => $this->twig->render($email->getHtmlTemplate(),$email->getContext())
+        ]);
 
-        $query=parse_url($context['signedUrl'])['query'];
-        parse_str($query,$output);
+        //$this->mailer->send($email);
+
+        $query = parse_url($context['signedUrl'])['query'];
+        parse_str($query, $output);
         $user->setToken($output['token']);
         $this->entityManager->flush();
     }

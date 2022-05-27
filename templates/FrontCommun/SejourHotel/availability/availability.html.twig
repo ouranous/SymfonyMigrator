@@ -1,9 +1,5 @@
-{% set resultView = 'pension-room' %}
 {% set configAffichage = getConfigAffichage() %}
-{% if configAffichage %}
-    {% set resultView = configAffichage.chambresTarifsHotel %}
-    {#    {% set resultView = {1:'pension-room',2:'combin-room-pension',3:'pension-combin-room'}[configAffichage.configChambreSHT] %}#}
-{% endif %}
+{% set resultView = {1:'pension-room',2:'pension-combin-room',3:'combin-room-pension','pension-room':'pension-room','pension-combin-room':'pension-combin-room','combin-room-pension':'combin-room-pension'}[app.request.get('modele',configAffichage.HOTEL.BLOC_CHAMBRE_TARIFS)] %}
 
 {% extends 'FrontCommun/base.html.twig' %}
 {% block title %}
@@ -21,12 +17,13 @@
 
     <link rel="stylesheet" href="{{ asset('assets-commun/css/vuejs-component/vue-slider.css') }}">
     <link rel="stylesheet" href="{{ asset('assets-commun/css/vuejs-component/vue-multiselect.min.css') }}">
-<link rel="stylesheet" href="{{ asset('assets-commun/css/mobile-sidebar.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/mobile-sidebar.css') }}">
     <style>
-        span.lbl-etiquette img{
+        span.lbl-etiquette img {
             height: 20px;
             width: 20px;
         }
+
         .tripAdvisor {
             max-width: 150px;
         }
@@ -46,86 +43,22 @@
 {% endblock %}
 {% block meta %}
     {% if referencement.descriptionsSHT is defined and referencement.descriptionsSHT != null %}
-        <meta name="description" content="{{ referencement.descriptionsSHT|raw }}">{% endif %}
+        {% if '<meta ' in referencement.descriptionsSHT %}
+            {{ referencement.descriptionsSHT|raw }}
+        {% else %}
+            <meta name="description" content="{{ referencement.descriptionsSHT|raw }}">
+        {% endif %}
+    {% endif %}
 {% endblock %}
 {% block banner %}
-    {% if not configAffichage or configAffichage.filtreSHT==1 or configAffichage.filtreSHT == null %}
-            {% include checkCustomTemplate('advanced-search.html.twig') with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT') } %}
+    {% if configAffichage.HOTEL.BLOC_FILTRE==1 %}
+        {% include checkCustomTemplate('advanced-search.html.twig') with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT') } %}
     {% endif %}
 {% endblock %}
 
 
 {% block body %}
-    <div class="container" id="container">
-        <div class="page-title breadcrumb-top">
-            <div class="row">
-
-                <div class="col-sm-12" id="vjs-sort-hotels">
-                    <div class="ssc-head-line mb" v-if="hotel_loading>0"></div>
-                    <template v-else>
-                        <div class="col-sm-10 no-padding  page-title-left">
-                            <h1 class="title-head">${recapSearch}</h1>
-                        </div>
-                        <div class="col-sm-2 no-padding list-tabs text-end">
-                            <div class="sort-tab table-cell" v-show="visible">
-                                Trier par:
-                                <select class="selectpicker bs-select-hidden" v-model="trie" ref="select"
-                                        @change="selectTrie">
-                                    <option data-sort="1" value="prix" selected
-                                            data-content="Prix ASC <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
-                                    <option data-sort="-1" value="prix"
-                                            data-content="Prix DESC <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
-                                    <option data-sort="1" value="etoiles"
-                                            data-content="Catégorie ASC <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
-                                    <option data-sort="-1" value="etoiles"
-                                            data-content="Catégorie DESC <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
-                                </select>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </div>
-        </div>
-        <div class="row">
-
-
-            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 mt-2">
-                {#                    {% include checkCustomTemplate('SejourHotel/availability/filtre-form.html.twig') %}#}
-                {% if configAffichage and configAffichage.filtreSHT==2 %}
-                    {% include checkCustomTemplate('advanced-search-v2.html.twig') with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT') } %}
-                {% endif %}
-                {% include checkCustomTemplate('SejourHotel/availability/filtre.html.twig') %}
-
-            </div>
-
-            <div class="col-lg-9 col-md-9 col-sm-12 col-xs-12  mt-2">
-
-                <div id="content-area">
-                    <!--start property items-->
-                    <div class="row">
-                        <div class="col-sm-12 col-xs-12">
-                            <div class="form-group" id="vjs-search-noms-hotels" v-show="visible">
-                                <div class="ssc-head-line mb" v-if="hotel_loading>0"></div>
-                                <template v-else>
-                                    <multiselect v-model="filtre_noms" :options="liste_noms" :searchable="true"
-                                                 :close-on-select="false" :show-labels="false" :multiple="true"
-                                                 placeholder="Recherchez un hôtel dans la liste"></multiselect>
-                                </template>
-
-                                {#<select v-else class="form-control search-hotel" id="choices-multiple-remove-button"
-                                        v-model="filtre_noms"
-                                        placeholder="Recherchez un hôtel dans la liste" multiple>
-                                    <option v-for="nom in liste_noms">${nom}</option>
-                                </select>#}
-                            </div>
-                        </div>
-                    </div>
-
-                    {% include checkCustomTemplate('SejourHotel/availability/list-hotels.html.twig') %}
-                </div>
-            </div>
-        </div>
-    </div>
+    {% include checkCustomTemplate('SejourHotel/availability/availability-content.html.twig') %}
 {% endblock %}
 
 {% block javascripts %}
@@ -139,12 +72,48 @@
     <script src="{{ asset('assets-commun/js/vuejs-component/vue-slider.min.js') }}"></script>
     <script src="{{ asset('assets-commun/js/vuejs-component/vue-multiselect.min.js') }}"></script>
 
-    {% include checkCustomTemplate('vuejs-advanced-search.html.twig') with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT'), onlySearchCity:(app.request.get('hotelMonde') ? '1' : '0') } %}
-    {% include checkCustomTemplate('SejourHotel/availability/vuejs-list-hotels.html.twig') %}
-    {% include checkCustomTemplate('SejourHotel/availability/vuejs-filtre.html.twig') %}
-    {% include checkCustomTemplate('SejourHotel/availability/filtre-form.html.twig') %}
+    {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT'), onlySearchCity:(app.request.get('hotelMonde') ? '1' : '0') } %}
+    {% include 'FrontCommun/SejourHotel/availability/vuejs-list-hotels.html.twig' %}
 
     <script>
+        var vjsRefineResult = new Vue({
+            el: "#vjs-refine-result",
+            data: {
+                min_prix: 0,
+                max_prix: 0,
+                filre_prix: [0, 0],
+                hotel_loading: 0,
+                filtre_promo: false,
+                filtre_enfant_gratuit: false,
+                filtre_rembourssable: false,
+                filtre_disponible: false,
+                nbr_promo: 0,
+                nbr_enfant_gratuit: 0,
+                nbr_rembourssable: 0,
+                nbr_disponible: 0,
+                liste_tags: [],
+                liste_etoiles: [],
+                liste_zones: [],
+                liste_arrangements: [],
+                liste_chambres: [],
+                collect_chambre: 1,
+                filtre_tags: [],
+                filtre_etoiles: [],
+                filtre_zones: [],
+                filtre_arrangements: [],
+                filtre_chambres: [],
+                visible: true,
+                Tformatter: val => {
+                    return val + ' DT';
+                }
+            },
+            components: {
+                'vueSlider': window['vue-slider-component'],
+            },
+            updated() {
+                $('aside#sidebar').toggle(this.visible)
+            }
+        })
 
         $(document).on('click', '.pagination-main li', function () {
             $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 500, 'swing');
@@ -165,8 +134,8 @@
         var vjsSortResult = new Vue({
             el: "#vjs-sort-hotels",
             data: {
-                trie: 'prix',
-                direction: '1',
+                trie: '{{ configAffichage.HOTEL.TRI_RESULTAT|split('-')[0] }}',
+                direction: {{ configAffichage.HOTEL.TRI_RESULTAT|split('-')[1] == 'asc' ? 1 : -1 }},
                 recapSearch: '',
                 visible: true,
                 hotel_loading: 0
@@ -176,17 +145,27 @@
                     this.direction = event.target.options[event.target.selectedIndex].dataset.sort
                 }
             },
+            computed: {
+                paginate_per: {
+                    get () {
+                        return vjsListHotels.paginate_per
+                    },
+                    set (val) {
+                        vjsListHotels.paginate_per = parseInt(val)
+                    }
+                }
+            },
             mounted() {
-                $('select').selectpicker('refresh'),
-                    $(this.$refs.select).selectpicker('refresh')
+                $('#vjs-sort-hotels select').selectpicker('refresh')
+                    //$(this.$refs.select).selectpicker('refresh')
             },
             updated() {
-                $('select').selectpicker('refresh'),
-                    $(this.$refs.select).selectpicker('refresh')
+                $('#vjs-sort-hotels select').selectpicker('refresh')
+                    //$(this.$refs.select).selectpicker('refresh')
             },
             destroyed() {
-                $('select').selectpicker('refresh'),
-                    $(this.$refs.select).off().selectpicker('destroy')
+                $('#vjs-sort-hotels select').off().selectpicker('destroy')
+                    //$(this.$refs.select).off().selectpicker('destroy')
             }
         })
 
@@ -195,5 +174,6 @@
         {% else %}
         vjsAdvancedSearchSHT.callAvailabilitySHT()
         {% endif %}
+
     </script>
 {% endblock %}

@@ -10,43 +10,41 @@
 
 
     <div class="container">
-
-        <div class="membership-content-area">
+        <div class="membership-content-area" id="form-billetterie">
             <div class="row">
                 <div class="col-lg-12 col-md-12 col-sm-12 ">
                     <div class="membership-content">
                         {#     {{ form_start(form) }}#}
                         <form class="form" action="{{ path('vol') }}" method="post" name="form" enctype="multipart/form-data">
                             <div class="info-title">
-                                <h2 class="info-title-left"> Informations personnelles </h2>
+                                <h2 class="info-title-left"> Informations personnelles  </h2>
+
+
+
+
 
                             </div>
                             <div class="info-detail">
                                 <div class="row">
-                                    <div class="col-sm-3">
+                                    <div class="col-sm-4">
                                         <div class="form-group">
                                             <label for="first_name" class="required">Nom & Prénom <span class="text-danger">*</span></label>
                                             {{ form_widget(form.nom) }}
                                         </div>
                                     </div>
-                                    <div class="col-sm-3">
+                                    <div class="col-sm-4">
                                         <div class="form-group">
                                             <label for="tel"> Téléphone <span class="text-danger">*</span></label>
                                             {{ form_widget(form.tel) }}
                                         </div>
                                     </div>
-                                    <div class="col-sm-3">
+                                    <div class="col-sm-4">
                                         <div class="form-group">
                                             <label for="email_address"> Email <span class="text-danger">*</span> </label>
                                             {{ form_widget(form.email) }}
                                         </div>
                                     </div>
-                                    <div class="col-sm-3">
-                                        <div class="form-group">
-                                            <label for="address"> CIN <span class="text-danger">*</span> </label>
-                                            {{ form_widget(form.cin) }}
-                                        </div>
-                                    </div>
+
                                 </div>
                             </div>
                             <div class="info-title">
@@ -110,31 +108,37 @@
 
 
                             <div class="info-title">
-                                <h2 class="info-title-left">  Passagers </h2>
 
-                            </div>
-                            <div class="info-detail tour_billetterie">
                                 <div class="row">
-                                    <div class="col-sm-4">
+                                <div class="col-md-9">
+                                <h2 class="info-title-left">  Passagers </h2>
+                                </div>
+                                <div class="col-md-3">
+                                   <span style="float: right">
+                                    <a href="javascript:void(0)" style="font-size: 11px;font-weight: 400;text-transform: none;margin-right: 5px;" id="addLigne"><i class="fa fa-plus"> </i> Ajouter un passager </a>
+                                    <a href="javascript:void(0)" style="font-size: 11px;font-weight: 400;text-transform: none" id="removeLigne"><i class="fa fa-trash-o"></i> Supprimer un passager</a>
+                                </span>
+                                </div>
+                                </div>
+                            </div>
+
+
+                            <div class="info-detail tour_billetterie" id="lignes">
+                                {# <div class="row">
+                                    <div class="col-sm-6">
                                         <div class="form-group">
                                             <label for="first_name" class="required">passager <span class="text-danger">*</span></label>
                                             {{ form_widget(form.passager) }}
                                         </div>
                                     </div>
-                                    <div class="col-sm-4">
+                                    <div class="col-sm-6">
                                         <div class="form-group">
                                             <label for="tel"> Age <span class="text-danger">*</span></label>
                                            {{ form_widget(form.age) }}
                                         </div>
                                     </div>
-                                    <div class="col-sm-4">
-                                        <div class="form-group">
-                                            <label for="email_address"> Passport <span class="text-danger">*</span> </label>
-                                            {{ form_widget(form.passport) }}
-                                        </div>
-                                    </div>
 
-                                </div>
+                                </div>#}
                             </div>
 
 
@@ -146,6 +150,12 @@
                                         {{ form_widget(form.subject) }}
                                     </div>
                                 </div>
+                                {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                                    <div class="col-md-12">
+                                        <div class="g-recaptcha" data-sitekey="6Ldp77sUAAAAADzeN66607CmWjlHTCiaLgqeuAyG" ></div>
+                                    </div>
+
+                                {% endif %}
                                 <div class="col-md-4">
                                     <button type="submit" class="btn btn-secondary btn-long"> Envoyer demande </button>
                                 </div>
@@ -191,5 +201,66 @@
                 });
             });
         })
+    </script>
+    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        <script type="text/javascript">
+            window.onload = function() {
+                var $recaptcha = document.querySelector('#g-recaptcha-response');
+
+                if($recaptcha) {
+                    $recaptcha.setAttribute("required", "required");
+                }
+            };
+        </script>
+    {% endif %}
+{% endblock %}
+{% block jquery %}
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("#addLigne").on('click', function () {
+                var nbrLigne = $("#lignes").children().length;
+                var contentForm =
+                    "<div class='row'>"+
+                    "<div class='col-md-6'>"+
+                    "<div class='form-group'>"+
+                    "<label for='first_name' class='required'>"+
+                    "passager"+
+                    "<span class='text-danger'>"+
+                    "*"+
+                    "</span>"+
+                    "</label>"+
+                    "<input type='text' id='form_passager' name='form[passager][]' required='required' placeholder='Nom passager' class='form-control'>"+
+                    "</div></div>"+
+                    "<div class='col-sm-6'>"+
+                    "<div class='form-group'>"+
+                    "<label for='tel'>"+
+                    "Age"+
+                    "<span class='text-danger'>"+
+                    "*"+
+                    "</span>"+
+                    "</label>"+
+                    "<input type='text' id='form_age' name='form[age][]' required='required' placeholder='Age passager' class='form-control'>"+
+                    "<div>"+
+                    "<div>"+
+
+
+
+
+
+
+                    "</div>";
+                $("#lignes").append(contentForm);
+            });
+            $("#removeLigne").on('click', function () {
+
+                var nbrLigne = $("#lignes").children().length;
+                if(nbrLigne > 1 ){
+                    $("#lignes").children().eq(nbrLigne - 1).remove();
+                }
+            });
+            $("#addLigne").trigger('click');
+        });
     </script>
 {% endblock %}

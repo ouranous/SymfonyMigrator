@@ -6,15 +6,16 @@
 {% endblock %}
 {% block stylesheets %}
     {{ parent() }}
+
     <link rel="stylesheet" href="{{ asset('assets-commun/css/choices.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets-commun/css/slick.css') }}">
     <link rel="stylesheet" href="{{ asset('assets-commun/css/slick-theme.css') }}">
     <link rel="stylesheet" href="{{ asset('assets-commun/css/prettyPhoto.css') }}">
 
 
-    {% if configAffichage is defined and configAffichage!= null and configAffichage.configVoCarnet is defined and configAffichage.configVoCarnet ==2 %}
+    {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOC_CARNET is defined and configAffichage.VOYAGE.BLOC_CARNET ==2 %}
     <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-02.css') }}">
-    {% elseif configAffichage is defined and configAffichage!= null and configAffichage.configVoCarnet is defined and configAffichage.configVoCarnet == 3 %}
+    {% elseif configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOC_CARNET is defined and configAffichage.VOYAGE.BLOC_CARNET == 3 %}
     <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-03.css') }}">
     {% else  %}
         <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-01.css') }}">
@@ -22,6 +23,7 @@
     <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-pricing-01.css') }}">
 
     <link href="{{ asset('assets-commun/css/icones.css') }}" rel="stylesheet" type="text/css" />
+
 
     <script>(function (d, s, id) {
             var js, fjs = d.getElementsByTagName(s)[0];
@@ -89,7 +91,7 @@
                             <li><a href="#">Liste Voyages</a></li>
                             <li class="active">{{ details.libelle }}</li>
                         </ol>#}
-                        {% if  configAffichage!= null and configAffichage.configDetailsVo is defined and configAffichage.configDetailsVo == 2 %}
+                        {% if  configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 2 %}
                             <div class="header-left">
 
                                 <div>
@@ -106,7 +108,7 @@
                             </div>
                             <div class="header-right price">
                                 <p class="price-start">A partir de</p>
-                                <span class="item-price">{{ details.prix|devise(false,true) }}{#<span style=" font-size: 16px; ">000</span>#}<sup style=" font-size: 60%; ">{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</sup></span>
+                                <span class="item-price">{{ details.prix|devise(false,true) }}{#<span style=" font-size: 16px; ">000</span>#}<sup style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup></span>
 
                                 <p class="rant">par personne</p>
                             </div>
@@ -175,7 +177,7 @@
                             </div>
                         </div>
                     </div>#}
-                    {% if configAffichage is defined and configAffichage!= null and configAffichage.configDetailsVo is defined and configAffichage.configDetailsVo == 2 %}
+                    {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 2 %}
                         {% for description in details.descriptionsNonLateral %}
                             {% if description.type.libelle=="Autre" %}
 
@@ -183,7 +185,7 @@
                             {% endif %}
                         {% endfor %}
                     {% endif %}
-                    {% if configAffichage is defined and configAffichage!= null and configAffichage.configDetailsVo is defined and configAffichage.configDetailsVo == 2 %}
+                    {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 2 %}
                             <div class="detail-media detail-top-slideshow" id="galleries">
                                 <div class="tab-content">
                                     <div id="gallery" class="tab-pane fade in active">
@@ -260,19 +262,20 @@
         <section class="section-detail-content">
             <div class="container">
                 <div class="row">
-                    <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 container-contentbar">
+                    <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 container-contentbar ">
 
-                        <div class="detail-bar">
-                            {% if  configAffichage!= null and configAffichage.configDetailsVo is defined and configAffichage.configDetailsVo == 1 %}
+                        <div class="detail-bar example">
+                            {% if  configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 1 %}
+                               <div class="a">
                                 {% for description in details.descriptionsNonLateral %}
                                     {% if description.type.libelle=="Autre" %}
-
                                         {{ description.texte |raw }}
                                     {% endif %}
                                 {% endfor %}
+                               </div>
                             {% endif %}
                             {% if configAffichage == null %}
-                                <div class="detail-media detail-top-slideshow" id="galleries">
+                                <div class="detail-media detail-top-slideshow" id="galleries ">
 
                                     <div class="tab-content">
                                         <div id="gallery" class="tab-pane fade in active">
@@ -327,9 +330,9 @@
                                                 </div>
                                                 <span data-placement="right" data-toggle="tooltip" data-original-title="share"><i class="fa fa-share-alt"></i></span>
                                             </li>
-                                            <li>
+                                          {#  <li>
                                                 <span><i class="fa fa-heart-o"></i></span>
-                                            </li>
+                                            </li>#}
                                         </ul>
                                     </div>
                                 </div>
@@ -350,15 +353,15 @@
                                     </div>
                                     <div class="header-right price">
                                         <p class="price-start">A partir de</p>
-                                        <span class="item-price">  {{ details.prix|devise(false,true) }}{#<span style=" font-size: 16px; ">000</span>#}<sup style=" font-size: 60%; ">{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</sup></span>
+                                        <span class="item-price">  {{ details.prix|devise(false,true) }}{#<span style=" font-size: 16px; ">000</span>#}<sup style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup></span>
 
                                         <p class="rant">par personne</p>
                                     </div>
                                 </div>
-                            {% elseif configAffichage!= null and configAffichage.configDetailsVo is defined and  (configAffichage.configDetailsVo == 1 or configAffichage.configDetailsVo == 3) %}
-                                <div class="detail-media detail-top-slideshow" id="galleries">
+                            {% elseif configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and  (configAffichage.VOYAGE.BLOCS_DETAILS == 1 or configAffichage.VOYAGE.BLOCS_DETAILS == 3) %}
+                                <div class="detail-media detail-top-slideshow b" id="galleries">
 
-                                    <div class="tab-content">
+                                    <div class="tab-content" >
                                         <div id="gallery" class="tab-pane fade in active">
 
 
@@ -418,7 +421,7 @@
                                     </div>
                                 </div>
 
-                                <div class="header-detail table-list">
+                                <div class="header-detail table-list c" >
                                     <div class="header-left">
 
                                         <div>
@@ -434,38 +437,40 @@
                                     </div>
                                     <div class="header-right price">
                                         <p class="price-start">A partir de</p>
-                                        <span class="item-price">  {{ details.prix|devise(false,true) }}{#<span style=" font-size: 16px; ">000</span>#}<sup style=" font-size: 60%; ">{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</sup></span>
+                                        <span class="item-price">  {{ details.prix|devise(false,true) }}{#<span style=" font-size: 16px; ">000</span>#}<sup style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup></span>
 
                                         <p class="rant">par personne</p>
                                     </div>
                                 </div>
                             {% endif %}
-                            {% if details.themes|length>0 %}
-                                <div id="services-module-3" class="detail-block services-module style3">
+                            {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOC_THEMES_VO == "afficher-theme" %}
+                                {% if details.themes|length>0 %}
+                                    <div id="services-module-3" class="detail-block services-module style3 d">
 
 
-                                            <div class="row">
-                                                {% for theme in details.themes %}
-                                                <div class="col-md-4 col-sm-6 col-xs-12">
-                                                    <div class="service-block">
-                                                        <div class="block-icon">
-                                                            {% if theme.path != null %}
-                                                                <img src="{{ theme.path }}" width="30" height="30" alt="{{ theme.libelle }}">
-                                                            {% endif %}
-                                                        </div>
-                                                        <div class="block-content">
-                                                            <h3>{{ theme.libelle }}</h3>
+                                                <div class="row">
+                                                    {% for theme in details.themes %}
+                                                    <div class="col-md-4 col-sm-6 col-xs-12">
+                                                        <div class="service-block">
+                                                            <div class="block-icon">
+                                                                {% if theme.path != null %}
+                                                                    <img src="{{ theme.path }}" width="30" height="30" alt="{{ theme.libelle }}">
+                                                                {% endif %}
+                                                            </div>
+                                                            <div class="block-content">
+                                                                <h3>{{ theme.libelle }}</h3>
 
 
+                                                            </div>
                                                         </div>
                                                     </div>
+                                                    {% endfor %}
                                                 </div>
-                                                {% endfor %}
-                                            </div>
 
 
-                                </div>
+                                    </div>
 
+                                {% endif %}
                             {% endif %}
 
 
@@ -478,7 +483,7 @@
                     </div>
                     <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3 container-sidebar">
                         <aside id="sidebar" class="sidebar-white">
-                            {% if configAffichage is defined and configAffichage!= null and configAffichage.configDetailsVo == 3 %}
+                            {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS == 3 %}
 
                             {% for description in details.descriptionsLateral %}
                                 {% if description.type.libelle=="Autre" %}
@@ -589,7 +594,7 @@
 
                             </ul>
                             {% if facebook and facebook!=null %}
-                            <div class="widget" style="padding:10px">
+                            <div class="widget fb-version" style="padding:10px">
                                 <div class="fb-page"
                                      data-tabs="timeline,events,messages"
                                      data-href="{{  facebook }}"
@@ -601,6 +606,45 @@
                                 <div class="clearfix"></div>
                             </div>
                                 {% endif %}
+                        {% for article in ArticlesElement().desktop %}
+                          {% if article.code=="infovoyage" %}
+                              {% for ele in article.elements %}
+                            <div class="widget " style="height: 490px">
+                                    <div class="widget-top" >
+                                        <h3 class="widget-title" style="color: #e41f26;font-weight: 600;text-align: center;">Besoin  de plus d'informations</h3>
+                                    </div>
+                                <div class="widget-top" style="padding: 0px 50px 0px 50px;">
+                                    <h3 class="widget-title" style="background: red;color: white; padding: 5px 5px 5px 5px;  border-radius: 17px;text-align: center;" >Contactez-Nous</h3>
+                                </div>
+                                <div class="widget-body ">
+                                    <a href="tel:{{ agence.tel1 }}">
+                                    <img src="{{ domaine_back }}/{{ ele.photo }}" alt="" class="">
+                                    </a>
+                                    <div class="container-ramco" style="float: left; {% if is_mobile() %} position: relative;top: 300px; {% endif %}">
+                                        <a style="color: black" href="tel:{{ ele.metaDescriptions }}">
+                                            <img style="box-shadow: 0px 10px 15px -3px rgb(0 0 0 / 30%);border-radius: 50%;" src="{{ asset('assets-commun/images/icons/phonevo-ramco.svg') }}" alt="" class="ramco-image">
+                                        </a>
+                                        {% if not is_mobile() %}
+                                        <div class="middle">
+                                            <div class="text-ramco">{{ ele.metaDescriptions }}</div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="container-ramco2"  style="float: right">
+                                        <a style="color: black" href="tel:{{ ele.texte }}">
+                                            <img style=" box-shadow: 0px 10px 15px -3px rgb(0 0 0 / 30%);border-radius: 50%;" src="{{ asset('assets-commun/images/icons/portable-vo-ramco.svg') }}" alt="" class="ramco-image2">
+                                        </a>
+                                        {% if not is_mobile() %}
+                                        <div class="middle2">
+                                            <div class="text-ramco2">{{ ele.texte }}</div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                              {% endfor %}
+                             {% endif %}
+                           {% endfor %}
                         </aside>
                     </div>
                 </div>

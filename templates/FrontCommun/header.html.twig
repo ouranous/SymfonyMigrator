@@ -10,7 +10,11 @@
             <div class="header-left">
                 <div class="logo">
                     <a href="{{ path('accueil') }}">
-                        <img src="{{ domaine_back }}{{ '/file_manager/source/logo.webp' }}" alt="{{ agence.nom }}">
+                        {% if amicale and amicale.path %}
+                            <img src="{{ domaine_back }}/uploads/B2B/{{ amicale.path }}" alt="{{ amicale.libelle }}">
+                        {% else %}
+                            <img src="{{ domaine_back }}{{ '/file_manager/source/logo.webp' }}" alt="{{ agence.nom }}">
+                        {% endif %}
                     </a>
                 </div>
                 <nav class="navi main-nav">
@@ -52,8 +56,25 @@
             </div>
             <div class="header-right">
                 <div class="user">
-                    <a href="#" data-toggle="modal" data-target="#pop-login">Se connecter / S'inscrire</a>
+                    {% if not is_granted('IS_AUTHENTICATED_FULLY') %}
+                    <a href="{{ path('app_login') }}" >Se connecter</a><a href="{{ path('app_register') }}">/ S'inscrire</a>
+                      {% else %}
+                          <ul class="account-action">
+                              <li>
+                                  <span class="hidden-sm hidden-xs">Mon espace <i class="fa fa-angle-down"></i></span>
 
+
+                                  <div class="account-dropdown">
+                                      <ul>
+                                          <li><a href="{{ path('espace_affilie_reservations') }}">Tableau de bord</a></li>
+                                          <li><a href="{{ path('app_logout') }}">Se déconnecter</a></li>
+                                      </ul>
+                                  </div>
+
+                              </li>
+                          </ul>
+
+{% endif %}
                 </div>
             </div>
         </div>

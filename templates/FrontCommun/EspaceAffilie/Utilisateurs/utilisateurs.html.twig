@@ -1,7 +1,17 @@
 {% extends 'FrontCommun/base.html.twig' %}
-{% block body %}
+{% block title %}
+    Informations Personnelles
+{% endblock %}
 
+{% block body %}
     <style>
+        .not_confirm_password{
+            border: 2px solid red !important;
+        }
+
+        .confirm_password{
+            border: 2px solid green !important;
+        }
         .invoice-list .table-hover > thead > tr > th, .invoice-list .table-hover > tbody > tr > td, .invoice-list .widget_calendar table .table-hover > tbody > tr > th, .widget_calendar table .invoice-list .table-hover > tbody > tr > th {
             padding: 8px 30px;
             font-size: 14px;
@@ -43,6 +53,7 @@
                                 <th>Email</th>
                                 <th>Tel1</th>
                                 <th>Tel2</th>
+                                <th>Adresse</th>
                                 <th>Actions</th>
 
                             </tr>
@@ -72,3 +83,22 @@
 {% endblock %}
 
 
+{% block jquery %}
+    <script>
+        var password = document.getElementById("plainPassword")
+            , confirm_password = document.getElementById("confirm_password");
+
+        function validatePassword(){
+            if(password.value != confirm_password.value) {
+                confirm_password.setCustomValidity("Les mots de passe ne correspondent pas");
+                confirm_password.setAttribute('class','not_confirm_password')
+            } else {
+                confirm_password.setCustomValidity('');
+                confirm_password.setAttribute('class','confirm_password')
+            }
+        }
+
+        password.onchange = validatePassword;
+        confirm_password.onkeyup = validatePassword;
+    </script>
+{% endblock %}

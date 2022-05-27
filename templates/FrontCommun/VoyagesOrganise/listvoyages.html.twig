@@ -9,7 +9,7 @@
     {% elseif type == 5 %}
         {% if referencement.titleCroisiere is defined and referencement.titleCroisiere != null %}{{ referencement.titleCroisiere|raw }}{% else %}Liste {{ title }}{% endif %}
 
-    {% elseif type==6   %}
+    {% elseif type==6 %}
         {% if referencement.titleOmra is defined and referencement.titleOmra != null %}{{ referencement.titleOmra|raw }}{% else %}Liste {{ title }}{% endif %}
     {% else %}
         {% if referencement.titleOmra is defined and referencement.titleOmra != null %}{{ referencement.titleOmra|raw }}{% else %}Liste {{ title }}{% endif %}
@@ -18,9 +18,9 @@
 
 {% block stylesheets %}
     {{ parent() }}
-  <link rel="stylesheet" href="{{ asset('assets-commun/css/mobile-sidebar.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/mobile-sidebar.css') }}">
 
-  <link rel="stylesheet" href="{{ asset('assets-commun/css/choices.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/choices.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/loading.css') }}"/>
 
     <style>
@@ -32,19 +32,39 @@
             margin-right: 5px;
         }
     </style>
+    <style>
+        .loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            z-index: 99999999999;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+    </style
 {% endblock %}
 
 {% block meta %}
     {% if type == 1 %}
-        {% if referencement.descriptionsVE is defined and referencement.descriptionsVE != null %}<meta name="description" content="{{ referencement.descriptionsVE|raw }}">{% endif %}
+        {% if referencement.descriptionsVE is defined and referencement.descriptionsVE != null %}
+            <meta name="description" content="{{ referencement.descriptionsVE|raw }}">{% endif %}
     {% elseif type == 2 %}
-        {% if referencement.descriptionsVC is defined and referencement.descriptionsVC != null %}<meta name="description" content="{{ referencement.descriptionsVC|raw }}">{% endif %}
+        {% if referencement.descriptionsVC is defined and referencement.descriptionsVC != null %}
+            <meta name="description" content="{{ referencement.descriptionsVC|raw }}">{% endif %}
     {% elseif type ==3 or type==4 %}
-        {% if referencement.descriptionsCE is defined and referencement.descriptionsCE != null %}<meta name="description" content="{{ referencement.descriptionsCE|raw }}">{% endif %}
+        {% if referencement.descriptionsCE is defined and referencement.descriptionsCE != null %}
+            <meta name="description" content="{{ referencement.descriptionsCE|raw }}">{% endif %}
     {% elseif type == 5 %}
-            {% if referencement.descriptionsCroisiere is defined and referencement.descriptionsCroisiere != null %}<meta name="description" content="{{ referencement.descriptionsCroisiere|raw }}">{% endif %}
+        {% if referencement.descriptionsCroisiere is defined and referencement.descriptionsCroisiere != null %}
+            <meta name="description" content="{{ referencement.descriptionsCroisiere|raw }}">{% endif %}
     {% elseif type == 6 or type ==7 %}
-                {% if referencement.descriptionsOmra is defined and referencement.descriptionsOmra != null %}<meta name="description" content="{{ referencement.descriptionsOmra|raw }}">{% endif %}
+        {% if referencement.descriptionsOmra is defined and referencement.descriptionsOmra != null %}
+            <meta name="description" content="{{ referencement.descriptionsOmra|raw }}">{% endif %}
     {% endif %}
 {% endblock %}
 
@@ -57,7 +77,15 @@
 
                 <div class="col-sm-12" id="vjs-sort-voyages">
 
-{#                    <ol class="breadcrumb"><li><a href="{{ path('accueil') }}"><i class="fa fa-home"></i></a></li><li class="active">{{ block('title') }}</li></ol>#}
+                    {#                    <ol class="breadcrumb"><li><a href="{{ path('accueil') }}"><i class="fa fa-home"></i></a></li><li class="active">{{ block('title') }}</li></ol>#}
+
+                    {% for article in ArticlesElement().desktop %}
+                        {% if article.code=="loading" %}
+                            <div class="loader-wrapper" v-if="voyage_loading>0">
+                                <img src="{{ domaine_back }}{{ '/file_manager/source/loader-aval.gif' }}" class="my-loding">
+                            </div>
+                        {% endif %}
+                    {% endfor %}
 
 
                     <div class="ssc-head-line mb" v-if="voyage_loading>0"></div>
@@ -68,7 +96,7 @@
                         <div class="col-sm-8 col-md-7 col-xs-12 no-padding  page-title-left">
                             <h1 class="title-head">${nbr_voyages} {{ title }}</h1>
                         </div>
-                        <div class="col-sm-4 col-md-5 col-xs-12 no-padding list-tabs text-end">
+                        <div class="col-sm-4 col-md-5 col-xs-12 no-padding list-tabs text-end" v-show="visible">
                             <div class="sort-tab table-cell">
                                 Trier par:
                                 <select v-model="trie" ref="select"
@@ -88,7 +116,7 @@
         </div>
         <div class="row">
 
-             <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 mt-2">
+            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 mt-2">
                 {% include checkCustomTemplate('VoyagesOrganise/filtre.html.twig') %}
 
             </div>
@@ -100,24 +128,44 @@
 
             </div>
 
-           
+
         </div>
     </div>
 {% endblock %}
 
 {% block javascripts %}
-
- <script src="https://cdnjs.cloudflare.com/ajax/libs/malihu-custom-scrollbar-plugin/3.1.5/jquery.mCustomScrollbar.concat.min.js"></script>
     {{ parent() }}
+    <script src="{{ asset('assets-commun/js/jquery.mCustomScrollbar.concat.min.js') }}"></script>
     <script src="{{ asset('assets-commun/js/vuejs-component/vue-paginate.js') }}"></script>
     <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
     <script>
+        var vjsRefineResult = new Vue({
+            el: "#vjs-refine-result",
+            data: {
+                voyage_loading: 0,
+                liste_destinations: [],
+                liste_themes: [],
+                liste_pays: [],
+                filtre_destinations: [],
+                filtre_themes: [],
+                filtre_pays: [],
+                visible: true,
+            },
+            components: {
+                'vueSlider': window['vue-slider-component'],
+            },
+            updated() {
+                $('aside#sidebar').toggle(this.visible)
+            }
+        })
+
         var vjsSortResult = new Vue({
             el: "#vjs-sort-voyages",
             data: {
                 nbr_voyages: 0,
                 trie: 'prix',
                 direction: '1',
+                visible: true,
                 voyage_loading: 0
             },
             methods: {
@@ -135,12 +183,7 @@
                 $(this.$refs.select).off().selectpicker('destroy')
             }
         })
-
-
     </script>
-
-    {% include checkCustomTemplate('VoyagesOrganise/vuejs-list-voyages.html.twig') %}
-    {% include checkCustomTemplate('VoyagesOrganise/vuejs-filtre.html.twig') %}
-
+    {% include 'FrontCommun/VoyagesOrganise/item-voyages.html.twig' %}
 {% endblock %}
 

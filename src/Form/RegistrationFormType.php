@@ -28,6 +28,9 @@ class RegistrationFormType extends AbstractType
             ->add('email',EmailType::class,[
                 'attr'=>['placeholder'=>'Email']
             ])
+            ->add('usertel',TextType::class,[
+                'attr'=>['placeholder'=>'Téléphone']
+            ])
             /*->add('agreeTerms', CheckboxType::class, [
                 'mapped' => false,
                 'label'=>'I agree with your',

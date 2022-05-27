@@ -2,6 +2,8 @@
 
 namespace App\Service;
 
+use function SebastianBergmann\Type\TestFixture\callback_function;
+
 class WSEspaceAffilie
 {
     private $webService;
@@ -87,6 +89,36 @@ class WSEspaceAffilie
     function Utilisateurs($params)
     {
         return call_user_func($this->webService, 'AFFILIE', 'Utilisateurs',$params);
+    }
+
+    public
+    function personnelle($params)
+    {
+        return call_user_func($this->webService,'AFFILIE','personnelle',$params);
+    }
+
+    public
+    function Balance($params)
+    {
+      return call_user_func($this->webService,'AFFILIE','Balance',$params);
+    }
+
+    public
+    function ReservationsVO($params)
+    {
+        return call_user_func($this->webService,'AFFILIE','ReservationsVO',$params);
+    }
+
+    public
+    function marge($params)
+    {
+        return call_user_func($this->webService,'AFFILIE','marge',$params);
+    }
+
+    public
+    function validationAmicale($params)
+    {
+        return call_user_func($this->webService,'AFFILIE','validationAmicale',$params);
     }
 }
 

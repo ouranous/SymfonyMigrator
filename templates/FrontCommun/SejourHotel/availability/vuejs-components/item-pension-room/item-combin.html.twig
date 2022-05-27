@@ -1,112 +1,9 @@
-<template id="item-combin">
-    <td colspan="3" class="options">
-        <table>
-            <tbody>
-            <tr class="">
-                <td class="td-boardtype">
+{% include checkCustomTemplate("SejourHotel/availability/vuejs-components/item-pension-room/item-combin-content.html.twig") %}
 
-                    <p class="boardtype">${ combinaison.Name } </p>
-
-                    <div class="checkbox" v-for="(vue , index_vue) in combinaison.View"
-                         :key="idCombin + '-v' + vue.Id">
-                        <label>
-                            <input type="checkbox" :value="vue.Id"
-                                   v-model="vues_supps['vues']"
-                                   @change="updatePrice" :data-price="vue.Price"
-                                   :ref="vue.Required ? 'required' : 'nrequired'">
-                            ${vue.Name}: +${ parseFloat(vue.Price).formatMoney(3, ',', ' ') }
-                        </label>
-                    </div>
-                    <div class="checkbox" v-for="(supp , index_supp) in combinaison.Supplement"
-                         :key="idCombin + '-s' + supp.Id">
-                        <label>
-                            <input type="checkbox" :value="supp.Id"
-                                   v-model="vues_supps['supps']"
-                                   @change="updatePrice" :data-price="supp.Price"
-                                   :ref="supp.Required ? 'required' : 'nrequired'">
-                            ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
-                        </label>
-                    </div>
-
-                    <span class="label label-danger"
-                          v-if="combinaison.NotRefundable"><span
-                                class="room-info">NRF</span></span>
-                    <span class="label label-success"
-                          v-if="combinaison.CancellationDeadline"><span
-                                class="room-info">Annulation gratuite avant ${ combinaison.CancellationDeadline }</span></span>
-
-                    <span class="label label-danger" v-for="(stopSale , index) in combinaison.StopSales"
-                          :key="index"><span
-                                class="room-info"><a href="#"
-                                                     class="room-info">${ stopSale }</a></span></span>
-
-                    <span class="label label-danger" v-if="combinaison.MinStay"><span
-                                class="room-info"><a href="#"
-                                                     class="room-info">Min Stay de ${ combinaison.MinStay } jours requis</a></span></span>
-                    <span class="label label-warning" v-if="combinaison.retrocession > 0"><span
-                                class="room-info"><a href="#"
-                                                     class="room-info">${combinaison.retrocession } jours rétrocession</a></span></span>
-
-                    <span class="label label-warning" v-if="combinaison.surDemande"><span
-                                class="room-info">Chambre sur demande</span></span>
-                    <span class="label label-success" v-else-if="combinaison.disponible"><span
-                                class="room-info">Disponible</span></span>
-                    <span class="label label-warning" v-else><span
-                                class="room-info"><a href="#"
-                                                     class="room-info">Pas d'allotement</a></span></span>
-
-                    <span class="label label-info" v-if="infos"
-                          @click="popupInfos()"><i
-                                class="fa fa-info room-info-badge"></i><a href="javascript:void(0);"
-                                                                          class="room-info">Info</a></span>
-                </td>
-                <td class="td-promos">
-                    <div class="wrap-mo-com-upside-promos hotel">
-                        <div>
-                        </div>
-                    </div>
-                </td>
-                <td class="td-price">
-                    <div class="media">
-                        <div class="media-left">
-                            <p class="box-price">
-                                                <span class="d-flex justify-content-end"><span
-                                                            class="ico-price-up"></span> </span>
-
-                                <span class="price">${ combinaison.Price.formatMoney(3, ',', ' ') } <small>DT</small></span>
-
-
-                            </p>
-                        </div>
-                        <div class="media-body"></div>
-                        <div class="media-right">
-                            <button rel="popover" data-trigger="hover" v-if="btnReserver"
-                                    data-placement="left" @click="tarifDispo"
-                                    data-popover-content="#mo-hotel-popover-details"
-                                    class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2">
-                                Réserver
-                            </button>
-                            <div class="mo-hotel-popover-details hide"><span>Détails</span>
-                                <p><strong>Date d´arrivée à l'hôtel :</strong> 26/10/2021
-                                </p>
-                                <p><strong>Date de départ de
-                                        l&amp;#39;hôtel:</strong> 28/10/2021</p>
-                                <p><strong>Forfait:</strong> Petit-déjeuner</p>
-
-                            </div>
-                        </div>
-                    </div>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </td>
-</template>
-
-<script>
+<script language=javascript>
     let itemCombin = {
         template: "#item-combin",
-        props: ['vues_supps', 'combinaison', 'idCombin', 'idArrg', 'paxs', 'idHotel', 'idCity'],
+        props: ['hotel', 'combinaison', 'idCombin', 'lblArrg', 'idArrg', 'vues_supps', 'paxs'],
         data: function () {
             var infos = []
             if (this.combinaison.CancellationPolicy)
@@ -114,7 +11,13 @@
             if (this.combinaison.Remarks)
                 infos.push("<h3>Remarque</h3>" + this.combinaison.Remarks)
 
+            if (this.hotel.StopSales !== undefined && this.hotel.StopSales.length > 0)
+                this.combinaison.StopSales = this.hotel.StopSales
+
             return {
+                token: this.hotel.token,
+                paramsRouteDetails: this.hotel.paramsRouteDetails,
+
                 infos: infos.join('<br>'),
                 btnReserver: (this.combinaison.MinStay === undefined && this.combinaison.StopSales === undefined)
             }
@@ -131,12 +34,14 @@
                 var BookingRooms = []
                 var arrg = this.combinaison
                 var idArrg = this.idArrg
+                var lblArrg = this.lblArrg
                 var Paxs = this.paxs
 
                 this.idCombin.split('_combin_').map((idCh, idx) => {
                     BookingRooms.push({
                         Id: idCh,
-                        Boarding: idArrg,
+                        RoomName: arrg.Names[idx],
+                        Boarding: arrg.arrangement,
                         Pax: {Adult: []},
                         View: [],
                         Supplement: []
@@ -161,40 +66,63 @@
                         })
                     }
 
+                    BookingRooms[idx]._View = []
+                    BookingRooms[idx]._Supplement = []
+
+                    if (arrg.Supplement !== undefined)
+                        $.each(arrg.Supplement, function (i, supp) {
+                            if (supp.Required)
+                                BookingRooms[idx]._Supplement.push(supp)
+                        })
+
+                    if (arrg.View !== undefined)
+                        $.each(arrg.View, function (i, vue) {
+                            if (vue.Required)
+                                BookingRooms[idx]._View.push(vue)
+                        })
+
                     this.vues_supps['vues'].map(vue => {
                         vue = arrg.View.filter(i => i.Id === vue)[0];
-                        if ($.inArray(idx, vue.NumsPax) != -1)
+                        if ($.inArray(idx, vue.NumsPax) != -1) {
                             BookingRooms[idx].View.push(vue.Id)
+                            BookingRooms[idx]._View.push(vue)
+                        }
                     })
 
                     this.vues_supps['supps'].map(supp => {
                         supp = arrg.Supplement.filter(i => i.Id === supp)[0];
-                        if ($.inArray(idx, supp.NumsPax) != -1)
+                        if ($.inArray(idx, supp.NumsPax) != -1) {
                             BookingRooms[idx].Supplement.push(supp.Id)
+                            BookingRooms[idx]._Supplement.push(supp)
+                        }
                     })
                 })
 
                 var BookingCreation = utf8_to_b64(JSON.stringify({
                     dev: true,
                     {% if app.request.get('_route') == 'details_hotel' %}
-                    details_route_params:{{ app.request.get('_route_params')|json_encode|raw }},
-                    name_hotel:name_hotel,
+                    name_hotel: name_hotel,
                     {% endif %}
+                    params_route_details_hotel: this.paramsRouteDetails,
                     HotelBooking: {
                         PreBooking: true,
+                        BoardingName: lblArrg,
+                        Total: arrg.Price,
                         Client: {
                             Name: '',
                             Email: '',
                             GSM: '',
                             Adresse: '',
                             Comment: '',
+                            Matricule: ''
                         },
-                        City: this.idCity,
-                        Hotel: this.idHotel,
+                        City: arrg.ville,
+                        Hotel: arrg.hotel,
                         Option: [],
                         CheckIn: window.checkin_en,
                         CheckOut: window.checkout_en,
                         Source: arrg.Source,
+                        DiscountCoupon: '',
                         MethodPayment: 1,
                         AdrsLivraison: {
                             Adresse: '',
@@ -202,15 +130,38 @@
                             CodePostal: ''
                         },
                         PointVente: null,
+                        Token: this.token,
                         Rooms: BookingRooms
                     }
                 }))
-                $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
+                {% if app.request.get('_route') != 'details_hotel' and configAffichage.HOTEL.DETAILS_BEFORE_TARIFS_DISPO == 'oui' %}
+                $(vjsListHotels.$refs.tarifDispo).attr('action', this.hotel.urlDetails)
                 $(vjsListHotels.$refs.tarifDispo).submit()
+                {% else %}
+
+
+                    vjsListHotels.BookingCreation=BookingCreation
+                    $(vjsListHotels.$refs.tarifDispoV2).submit()
+
+                    {#$.get('{{ path('pre_booking') }}?BookingCreation='+BookingCreation,function (data) {#}
+                    {#    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');#}
+                    {#    if (data.Error !== undefined)#}
+                    {#        viewAlert(data.Error, 'danger')#}
+                    {#    else{#}
+                    {#        $(vjsListHotels.$refs.requestBookingCreationV2).val(utf8_to_b64(JSON.stringify(data)))#}
+                    {#        $(vjsListHotels.$refs.tarifDispoV2).submit()#}
+                    {#    }#}
+                    {#})#}
+
+
+                {% endif %}
             },
         },
         mounted() {
-            $('[type="checkbox"]:disabled').prop('checked', true)
+            $(this.$refs.required).prop('checked', true).prop('disabled', true)
+        },
+        updated() {
+            $(this.$refs.required).prop('checked', true).prop('disabled', true)
         }
     }
 </script>

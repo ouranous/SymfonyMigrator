@@ -26,7 +26,7 @@ class GeneraleExtension extends AbstractExtension
      * @param $sejourHotel
      * @param $cms
      */
-    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, SessionInterface $session,Generale $service)
+    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, SessionInterface $session, Generale $service)
     {
         $this->em = $em;
         $this->service = $service;
@@ -57,6 +57,8 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('ArticlesElement', [$this, 'ArticlesElement']),
             new TwigFunction('getReseauxSociaux', [$this, 'getReseauxSociaux']),
             new TwigFunction('getDevise', [$this, 'getDevise']),
+            new TwigFunction('deviseSelected', [$this, 'getDeviseSelected']),
+            new TwigFunction('deviseAgence', [$this, 'getDeviseAgence']),
             new TwigFunction('getCoursEchange', [$this, 'getCoursEchange']),
             new TwigFunction('getConfigAffichage', [$this, 'getConfigAffichage']),
             new TwigFunction('getLanguesTraduction', [$this, 'getLanguesTraduction']),
@@ -66,17 +68,16 @@ class GeneraleExtension extends AbstractExtension
         ];
     }
 
-    public function method_exists($object, $method_name){
+    public function method_exists($object, $method_name)
+    {
         return method_exists($object, $method_name);
     }
-
 
 
     public function checkActionInIndexController($action)
     {
         return method_exists(IndexController::class, $action);
     }
-
 
 
     public function roomsToArray($rooms)
@@ -135,7 +136,7 @@ class GeneraleExtension extends AbstractExtension
 
         return [
             'operation' => $devise['tndToDevise'] ? '*' : '/',
-            'montant' => $devise['montant']?$devise['montant']:1,
+            'montant' => $devise['montant'] ? $devise['montant'] : 1,
             'symbole' => $devise['symbole'],
             'scale' => $devise['scale']
         ];
@@ -143,16 +144,19 @@ class GeneraleExtension extends AbstractExtension
 
     public function devise($montant, $showSymbole = false, $round = false)
     {
-        $devise = self::getCoursEchange();
-        if ($round)
-            $devise['scale'] = 0;
+        if (!is_null($montant) && (is_float($montant) || is_numeric($montant))) {
+            $devise = self::getCoursEchange();
+            if ($round)
+                $devise['scale'] = 0;
 
-        $symbole = "";
-        if ($showSymbole)
-            $symbole = " {$devise['symbole']}";
+            $symbole = "";
+            if ($showSymbole)
+                $symbole = " {$devise['symbole']}";
 
-        eval("\$montant = $montant{$devise['operation']}{$devise['montant']};");
-        return number_format($montant, $devise['scale'], '.', '') . $symbole;
+            eval("\$montant = $montant{$devise['operation']}{$devise['montant']};");
+            return number_format($montant, $devise['scale'], '.', '') . $symbole;
+        } else
+            return $montant;
     }
 
     public function getVillesHotels($produit, $onlySearchCity, $destination)
@@ -202,8 +206,7 @@ class GeneraleExtension extends AbstractExtension
 
     public function getAgence()
     {
-        $agence = $this->cms->Agence()['Agence'];
-        return $agence;
+        return $this->cms->Agence()['Agence'];
     }
 
     public function getPointVente()
@@ -241,7 +244,16 @@ class GeneraleExtension extends AbstractExtension
     {
         $devise = $this->cms->Devise()['Devises'];
         return $devise;
+    }
 
+    public function getDeviseSelected()
+    {
+        return $this->session->get('devise');
+    }
+
+    public function getDeviseAgence()
+    {
+        return $this->session->get('devise-agence');
     }
 
     public function getLanguesTraduction()

@@ -7,6 +7,7 @@ use App\Form\RegistrationFormType;
 use App\Security\EmailVerifier;
 use App\Service\Generale;
 use App\Service\WSAuth;
+use App\Service\WSCMS;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,9 +19,9 @@ use SymfonyCasts\Bundle\VerifyEmail\Exception\VerifyEmailExceptionInterface;
 
 class RegistrationController extends AbstractController
 {
-     private $emailVerifier;
+    private $emailVerifier;
 
-    public function __construct(EmailVerifier $emailVerifier,Generale $service)
+    public function __construct(EmailVerifier $emailVerifier, Generale $service)
     {
         $this->emailVerifier = $emailVerifier;
         $this->service = $service;
@@ -29,7 +30,7 @@ class RegistrationController extends AbstractController
     /**
      * @Route("/register", name="app_register")
      */
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasherInterface, WSAuth $auth): Response
+    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasherInterface, WSAuth $auth, WSCMS $WSCMS): Response
     {
         $user = new User();
         $form = $this->get('form.factory')->createNamed('', RegistrationFormType::class, $user);
@@ -53,17 +54,18 @@ class RegistrationController extends AbstractController
                 $entityManager = $this->getDoctrine()->getManager();
                 $entityManager->persist($user);
                 $entityManager->flush();
-
                 // generate a signed url and email it to the user
+
+                $agence = $WSCMS->Agence()['Agence'];
                 $this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
                     (new TemplatedEmail())
-                        ->from(new Address('hedhlimohamedali@gmail.com', 'mohamedali'))
+                        ->from(new Address($agence['contactEmail'], $agence['nom']))
                         ->to($user->getEmail())
-                        ->subject('Please Confirm your Email')
-                        ->htmlTemplate('registration/confirmation_email.html.twig')
+                        ->subject('Veuillez confirmer votre email')
+                        ->htmlTemplate($this->service->checkCustomTemplate('registration/confirmation_email.html.twig'))
                 );
 
-                $this->addFlash('info', 'do anything else you need here, like send an email');
+                $this->addFlash('info', 'Un message avec un lien de confirmation vous a été envoyé par mail. Veuillez suivre ce lien pour activer votre compte.');
                 return $this->redirectToRoute('accueil');
             }
         }
@@ -79,7 +81,7 @@ class RegistrationController extends AbstractController
     public function verifyUserEmail(Request $request): Response
     {
         $entityManager = $this->getDoctrine()->getManager();
-        $user=$entityManager->getRepository(User::class)->findOneByToken($request->query->get('token'));
+        $user = $entityManager->getRepository(User::class)->findOneByToken($request->query->get('token'));
 //        $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
 
         // validate email confirmation link, sets User::isVerified=true and persists
@@ -94,7 +96,7 @@ class RegistrationController extends AbstractController
         }
 
         // @TODO Change the redirect on success and handle or remove the flash message in your templates
-        $this->addFlash('success', 'Your email address has been verified.');
+        $this->addFlash('success', 'Votre adresse e-mail a été vérifiée.');
 
         return $this->redirectToRoute('app_login');
     }

@@ -1,11 +1,19 @@
-{% include checkCustomTemplate('SejourHotel/availability/vuejs-components/item-hotel.html.twig') %}
+{% include 'FrontCommun/SejourHotel/availability/vuejs-components/item-hotel.html.twig' %}
 <script>
     var vjsListHotels = new Vue({
         el: "#vjs-list-hotels",
         data: {
             paginate: ['pagin_hotels'],
             hotels: [],
-            hotel_loading: 1
+            BookingCreation: [],
+            hotel_loading: 1,
+            paginate_per: 10,
+            recap: {
+                checkin: '',
+                checkout: '',
+                destination: '',
+                occupations: ''
+            }
         },
         computed: {
             filteredHotels() {
@@ -54,4 +62,27 @@
         },
         components: {itemHotel}
     })
+
+    $("form#tarif-dispo-v2").submit(function (e) {
+        e.preventDefault();
+
+        var self = this;
+        $.ajax({
+            type: "GET",
+            url: "{{ path('pre_booking') }}",
+            data: {BookingCreation: vjsListHotels.BookingCreation},
+            cache: false
+        }).done(function (result) {
+            $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');
+            vjsListHotels.BookingCreation = utf8_to_b64(JSON.stringify(result))
+            if (result.Error === undefined)
+                setTimeout(function () {
+                    self.submit();
+                },500)
+            else
+                viewAlert(result.Error, 'danger')
+        }).fail(function () {
+            alert('error');
+        });
+    });
 </script>

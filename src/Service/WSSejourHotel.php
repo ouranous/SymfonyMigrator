@@ -59,6 +59,11 @@ class WSSejourHotel
         return call_user_func($this->webService, 'SHT', 'BookingCreation', $params);
     }
 
+    public
+    function BookingDetails($params)
+    {
+        return call_user_func($this->webService,'SHT','BookingDetails', $params);
+    }
 
 
 }

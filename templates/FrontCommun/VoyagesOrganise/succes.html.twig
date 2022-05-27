@@ -2,23 +2,9 @@
 {% block title %}Succés{% endblock %}
 
 {% block body %}
-    {{ dump(succes) }}
-   {#{{ succes.Resultat.id }}
-    {{ dump(detailreservation) }}#}
+
     <section id="section-body">
         <div class="container">
-            {#<div class="page-title breadcrumb-top">
-                <div class="row">
-                    <div class="col-sm-12">
-                        <ol class="breadcrumb">
-                            <li><a href="#"><i class="fa fa-home"></i></a></li>
-                            <li><a href="#">Liste Voyages</a></li>
-                            <li class="active">Succès Réservation {{ succes.Resultat.voyage }}</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>#}
-
             <div class="membership-content-area" style="box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);">
                 <div class="membership-done-block white-block">
                     <div class="done-block-inner">
@@ -26,7 +12,7 @@
                         <h2> Demande de réservation effectuée avec succès! </h2>
                         <p> Cher(e) Mr/ Mme{{ succes.Resultat.client }}</p>
                         <p style=" margin-bottom: 0px; "> Nous avons bien pris en considération votre demande de réservation à voyage {{ succes.Resultat.voyage }} du {{ succes.Resultat.periode.du }} Au {{ succes.Resultat.periode.au }}   ce comme suit:</p>
-                        <p style=" margin-top: 25px; ">Un agent de Voyages Privés va prendre contact avec vous afin de finaliser votre choix. Pour plus d'informations vous pouvez nous contacter aux 71 90 56 56 ou au 58 341 886</p>
+                        <p style=" margin-top: 25px; ">Un agent de {{ agence.nom }} va prendre contact avec vous afin de finaliser votre choix. Pour plus d'informations vous pouvez nous contacter aux {{ agence.tel1 }} ou au {{ agence.tel2 }}</p>
 
                         <ul class="pkg-total-list">
                             {% for ch in  succes.Resultat.chambres %}
@@ -35,21 +21,6 @@
                             </li>
                             {% for oc in ch.occupants %}
                             <li>
-                               {# {% set nbadulte =0 %}
-                                {% set nbenfant =0 %}
-                                {% for oc in ch.occupants %}
-                                   {% if oc.type=="Adulte"   %}
-                                        {% set  nbadulte = nbadulte + 1 %}
-                                        adulte= {{ nbadulte }}
-                                    {% endif %}
-                                   {% if oc.type=="Enfant" %}
-                                        {% set  nbenfant = nbenfant + 1 %}
-                                       enfant= {{ nbenfant }}
-                                    {% endif %}
-
-
-                                {% endfor %}#}
-
                                 <div>
 
                                     <span class="pull-left">{{ oc['nom-prenom'] }} </span>
@@ -57,10 +28,6 @@
 
                                 </div>
                                 <br>
-                               {# <div>
-                                    <span class="pull-left">Enfants</span>
-                                    <span class="pull-right"><strong>x0</strong></span>
-                                </div>#}
                             </li>
                             {% endfor %}
                             {% endfor %}
@@ -69,25 +36,25 @@
                             {% if succes.Resultat.total  != succes.Resultat.sousTotal %}
                             <li>
                                 <span class="pull-left">Sous Total:</span>
-                                <span class="pull-right"><strong>{{ succes.Resultat.sousTotal }}{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </strong></span>
+                                <span class="pull-right"><strong>{{ succes.Resultat.sousTotal }}{{ deviseSelected().symbole }} </strong></span>
                                  {% if succes.Resultat.remiseInternet  >0 %} <br>
                                 <span class="pull-left">Remise internet:</span>
-                                <span class="pull-right"><strong>- {{ succes.Resultat.remiseInternet }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </strong></span>
+                                <span class="pull-right"><strong>- {{ succes.Resultat.remiseInternet }} {{ deviseSelected().symbole }} </strong></span>
                                 {% endif %}
                                 <br> {% if succes.Resultat.fraisDossier  >0 %}
                                 <span class="pull-left">Frais de dossier:</span>
-                                <span class="pull-right"><strong>{{ succes.Resultat.fraisDossier }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </strong></span>
+                                <span class="pull-right"><strong>{{ succes.Resultat.fraisDossier }} {{ deviseSelected().symbole }} </strong></span>
                                 <br>
                                 {% endif %}
                                 {% if succes.Resultat.timbre  >0 %}
                                 <span class="pull-left">Timbre fiscal:</span>
-                                <span class="pull-right"><strong>{{ succes.Resultat.timbre }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </strong></span>
+                                <span class="pull-right"><strong>{{ succes.Resultat.timbre }} {{ deviseSelected().symbole }} </strong></span>
                                 {% endif %}
                             </li>
                             {% endif %}
                             <li>
-                                <span class="pull-left" style=" text-align: left; ">Total Réservation:</br>Modalité de paiement choisie:</span>
-                                <span class="pull-right" style=" text-align: right; ">{{ succes.Resultat.total }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} </br> {% if detailreservation.payment_type == "option2" %} A l'agence {% else %} Paiement en ligne {% endif %} </span>
+                                <span class="pull-left" style=" text-align: left; ">Total Réservation:</br>{% if detailreservation.payment_type is defined %}Modalité de paiement choisie:{% endif %}</span>
+                                <span class="pull-right" style=" text-align: right; ">{{ succes.Resultat.total }} {{ deviseSelected().symbole }} </br> {% if detailreservation.payment_type is defined and detailreservation.payment_type == "option2" %} Paiement en ligne {% else %} A l'agence  {% endif %} </span>
                             </li>
                         </ul>
 
