@@ -5,10 +5,12 @@ namespace App\Controller\VoyagesOrganise;
 use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSVoyagesOrganise;
+use APY\BreadcrumbTrailBundle\BreadcrumbTrail\Trail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\Routing\Annotation\Route;
 
 
@@ -96,8 +98,9 @@ class IndexController extends AbstractController
         return new JsonResponse($voyages);
     }
 
-    public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS): Response
+    public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
     {
+        $trail->add('Liste Voyages', 'front_voyageorganise_liste', $session->get('last_route_params.front_voyageorganise_liste', []));
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
         $configAffichage = array();
         if (!is_null($WSCMS->ConfigFrontOffice()))
@@ -120,8 +123,10 @@ class IndexController extends AbstractController
     /**
      * @Route("/reservation/{slug}/{pack}/{periode}",  name="reservation")
      */
-    public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS): Response
+    public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
     {
+        $trail->add('Liste Voyages', 'front_voyageorganise_liste', $session->get('last_route_params.front_voyageorganise_liste', []));
+
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
         $_pack = array();
         $_periode = array();
@@ -207,8 +212,8 @@ class IndexController extends AbstractController
 
         if (isset($res['Resultat']['id']))
             if($request->files->get('fichier') != null)
-            foreach ($request->files->get('fichier') as $i => $file)
-                $file->move($res['uploadRootDir'], "$i-$uniqid.{$file->guessExtension()}");
+                foreach ($request->files->get('fichier') as $i => $file)
+                    $file->move($res['uploadRootDir'], "$i-$uniqid.{$file->guessExtension()}");
 
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/succes.html.twig'),
             [
