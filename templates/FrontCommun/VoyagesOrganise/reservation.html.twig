@@ -29,20 +29,20 @@
 {% endblock %}
 
 {% block jquery %}
+    <script type="text/javascript" src="{{ asset("assets-commun/js/loadingoverlay.min.js") }}"></script>
     {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
         <script src="https://www.google.com/recaptcha/api.js" async defer></script>
         <script type="text/javascript">
-            window.onload = function() {
+            window.onload = function () {
                 var $recaptcha = document.querySelector('#g-recaptcha-response');
 
-                if($recaptcha) {
+                if ($recaptcha) {
                     $recaptcha.setAttribute("required", "required");
                 }
             };
         </script>
     {% endif %}
     <script>
-
 
 
         function strReplaceAll(string, Find, Replace) {
@@ -52,24 +52,29 @@
                 return string;
             }
         }
+
         var vjsRecap = new Vue({
             el: "#vjs-recap",
             data: {
                 total: "0.000",
                 sousTotal: "0.000",
                 remise: "0.000",
-                fraisDossier:"0.000",
-                timbre:"0.000",
-                chambres:[],
+                fraisDossier: "0.000",
+                timbre: "0.000",
+                chambres: [],
 
 
             },
 
         })
 
-        function calcTotal(){
+        function calcTotal() {
+            $('#vjs-recap').LoadingOverlay("show", {
+                image: "",
+                fontawesome: "fa fa-spinner fa-spin"
+            });
             setTimeout(function () {
-                var formData=new FormData(document.getElementById('form-reservation'))
+                var formData = new FormData(document.getElementById('form-reservation'))
                 formData.append('preReservation', true);
                 $.ajax({
                     url: $('#form-reservation').attr("action"),
@@ -78,23 +83,19 @@
                     data: formData,
                     processData: false,
                     contentType: false,
-                    success: function (data, status)
-                    {
-                        console.log(data.Resultat)
-                        vjsRecap.total= parseFloat(data.Resultat.total).formatMoney(3, ',', ' ')
-                        vjsRecap.sousTotal= parseFloat(data.Resultat.sousTotal).formatMoney(3, ',', ' ')
-                        vjsRecap.remise= parseFloat(data.Resultat.remise).formatMoney(3, ',', ' ')
-                        vjsRecap.fraisDossier= parseFloat(data.Resultat.fraisDossier).formatMoney(3, ',', ' ')
-                        vjsRecap.timbre= parseFloat(data.Resultat.timbre).formatMoney(3, ',', ' ')
-                        vjsRecap.chambres= data.Resultat.chambres
-
-
-
-
-
+                    complete: function () {
+                        $("#vjs-recap").LoadingOverlay("hide", true);
                     },
-                    error: function (xhr, desc, err)
-                    {
+                    success: function (data, status) {
+                        console.log(data.Resultat)
+                        vjsRecap.total = parseFloat(data.Resultat.total).formatMoney(3, ',', ' ')
+                        vjsRecap.sousTotal = parseFloat(data.Resultat.sousTotal).formatMoney(3, ',', ' ')
+                        vjsRecap.remise = parseFloat(data.Resultat.remise).formatMoney(3, ',', ' ')
+                        vjsRecap.fraisDossier = parseFloat(data.Resultat.fraisDossier).formatMoney(3, ',', ' ')
+                        vjsRecap.timbre = parseFloat(data.Resultat.timbre).formatMoney(3, ',', ' ')
+                        vjsRecap.chambres = data.Resultat.chambres
+                    },
+                    error: function (xhr, desc, err) {
 
 
                     }
@@ -102,8 +103,8 @@
             }, 500);
         }
 
-         $("#single,#double,#triple,#quadruple").on('change', function () {
-             calcTotal()
+        $(document).on('change', "#single,#double,#triple,#quadruple,select.age", function () {
+            calcTotal()
         })
 
         $("#frais,#excrsion,#supplements").on('click', function () {
@@ -413,15 +414,15 @@
 
         function popup() {
             {% if details.type==3 or details.type==4 %}
-               /* {%if (file_exists("{{ asset('ConditionVente/condition_circuit.html') }}"))%}*/
-                window.open("{{ asset('ConditionVente/condition_circuit.html') }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
-                {#{% endif %}#}
+            /* {% if (file_exists("{{ asset('ConditionVente/condition_circuit.html') }}")) %}*/
+            window.open("{{ asset('ConditionVente/condition_circuit.html') }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+            {#{% endif %}#}
             {% elseif details.type==6 or details.type==7 %}
 
-                window.open("{{ asset('ConditionVente/condition_omra.html') }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
-                {% endif %}
+            window.open("{{ asset('ConditionVente/condition_omra.html') }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+            {% endif %}
             {% else %}
-                window.open("{{ asset('ConditionVente/condition_vo.html') }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+            window.open("{{ asset('ConditionVente/condition_vo.html') }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
             {% endif %}
         }
 
