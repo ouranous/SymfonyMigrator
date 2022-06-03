@@ -1,70 +1,163 @@
-
 {% if hotels|length>0 %}
     <!--start Taxonomy Tabs Module-->
-    <div class="houzez-module module-title text-center">
-        <div class="container">
-            <div class="row">
-                <div class="col-sm-12 col-xs-12">
-                    <h1> Hôtels recommandés </h1>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="houzez-module taber-module">
+    <section class="meilleur-module  text-center" id="recommandés">
         <div class="container">
             <div class="row">
                 <div class="col-sm-12">
-                    <div class="houzez-taber-wrap">
-                        <ul class="houzez-tabs">
-                            {% for categorie in hotels %}
-                                <li {% if loop.first  %}class="active"{% endif %}>{{ categorie.categorie }}  </li>
-                            {% endfor %}
-                        </ul>
-                        <div class="houzez-taber-body">
-                            <div class="tab-content">
+                    <div class="module-title-nav clearfix text-center">
+
+                        <h2><span>Meilleurs</span> {{ groupe.titreBloc|raw }}</h2>
+                        {% if groupe.description != null %} <p>{{ groupe.description|raw }}</p>{% endif %}
+
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="taber-module">
+
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="houzez-taber-wrap">
+                            <ul class="houzez-tabs">
                                 {% for categorie in hotels %}
-                                    <div class="tab-pane fade {% if loop.first  %}active in{% endif %}">
-                                        <div class="row">
-                                            <div class="col-sm-12">
-                                                <div class="row grid-row">
-                                                    <div class="carousel properties-carousel-grid-1 slide-animated">
-                                                        {% for element in categorie.element %}
-                                                                    <div class="item">
+                                    <li {% if loop.first %}class="active"{% endif %}>{{ categorie.categorie }}  </li>
+                                {% endfor %}
+                            </ul>
+                            <div class="houzez-taber-body">
+                                <div class="tab-content">
+                                    {% for categorie in hotels %}
+                                        <div class="tab-pane fade {% if loop.first %}active in{% endif %}">
+                                            <div class="row">
+                                                <div class="col-sm-12">
+                                                    <div class="row grid-row">
+                                                        {% if is_mobile() %}
+
+                                                           <div class="carousel properties-carousel-grid-1 slide-animated">
+                                                            {% for element in categorie.element %}
+                                                                <div class="col-md-4 col-sm-6 col-xs-12">
+                                                                <div class="item">
                                                                     <div class="item-wrap item-hotel-recommande">
-                                                                    <div class="property-item item-grid">
-                                                                        <div class="figure-block">
-                                                                            <figure class="item-thumb">
-                                                                                {% if element.etiquetteHotel is not null %} <span class="label-featured label"> {{ element.etiquetteHotel }}  </span>{% endif %}
+                                                                        <div class="property-item item-grid">
+                                                                            <div class="figure-block">
+                                                                                <figure class="item-thumb">
+                                                                                    {% if element.etiquetteHotel is not null %}
+                                                                                        <span class="label-featured label"> {{ element.etiquetteHotel }}  </span>{% endif %}
+                                                                                    <div class="overlay-hotel">
+                                                                                        <div class="price-hotel">
+                                                                                            <h3>
+                                                                                                <span>à partir de </span>{{ element.prix|devise }}
+                                                                                                <sup> {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</sup>
+                                                                                            </h3>
+                                                                                            <p class="rant">
+                                                                                                en {{ element.libelle_arrg }}</p>
+                                                                                        </div>
+                                                                                        <a href=""
+                                                                                           class="btn btn-list">RÉSERVEZ </a>
+                                                                                    </div>
+                                                                                    <a href="{{ path('details_hotel',{id:element.hotel.id,slug:element.hotel.slug}) }}"
+                                                                                       class="hover-effect">
+                                                                                        <img src="{{ element.image }}"
+                                                                                             alt="{{ element.hotel.libelle }}"
+                                                                                             class="height-img-bloc-hotel-recommande">
+                                                                                    </a>
 
-                                                                                <div class="price hide-on-list">
-                                                                                    <h3>{{ element.prix|devise }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</h3>
-                                                                                    <p class="rant">en {{  element.libelle_arrg }}</p>
-                                                                                </div>
-                                                                                <a href="{{ path('details_hotel',{id:element.hotel.id,slug:element.hotel.slug}) }}" class="hover-effect">
-                                                                                    <img src="{{ element.image }}" alt="{{ element.hotel.libelle }}" class="height-img-bloc-hotel-recommande">
-                                                                                </a>
+                                                                                </figure>
+                                                                            </div>
 
-                                                                            </figure>
-                                                                        </div>
-                                                                        <div class="item-body">
+                                                                            <div class="item-body">
+                                                                                <div class="body-left">
+                                                                                    <div class="info-row">
 
-                                                                            <div class="body-left">
-                                                                                <div class="info-row">
-                                                                                    <div class="rating">
-                                                                                <span data-title="{{ element.hotel.libelle }}" class="bottom-ratings tip">
 
-                                                                                    <span style="width: 70%" class="top-ratings">
+                                                                                        <h2 class="property-title"><a
+                                                                                                    href="{{ path('details_hotel',{id:element.hotel.id,slug:element.hotel.slug}) }}">{{ element.hotel.libelle }}</a>
+                                                                                            <span data-title="{{ element.hotel.libelle }}"
+                                                                                                  class="bottom-ratings tip">
+
+                                                                                    <span style="width: 70%"
+                                                                                          class="top-ratings">
                                                                                         {% if element.hotel.categorie.nombre_etoiles>0 %}
-                                                                                            {% for etoile in 1..element.hotel.categorie.nombre_etoiles %}<span class="fa fa-star"></span>{% endfor %}
+                                                                                            {% for etoile in 1..element.hotel.categorie.nombre_etoiles %}
+                                                                                                <span class="fa fa-star"></span>{% endfor %}
                                                                                         {% else %}
                                                                                             {{ element.hotel.categorie.libelle }}
                                                                                         {% endif %}
 
                                                                                     </span>
                                                                                 </span>
+                                                                                        </h2>
+                                                                                        <h4 class="property-location">
+                                                                                                    {{ element.hotel.ville.libelle }}
+                                                                                        </h4>
                                                                                     </div>
-                                                                                    <h2 class="property-title"><a href="{{ path('details_hotel',{id:element.hotel.id,slug:element.hotel.slug}) }}">{{ element.hotel.libelle }}</a></h2>
-                                                                                    <h4 class="property-location"><i class="fa fa-map-marker"></i> {{ element.hotel.ville.libelle }} </h4>
+
+                                                                                </div>
+
+                                                                            </div>
+                                                                        </div>
+
+                                                                    </div>
+                                                                </div>
+                                                                </div>
+                                                            {% endfor %}
+                                                          </div>
+                                                     {% else %}
+                                                        {#<div class="carousel properties-carousel-grid-1 slide-animated">#}
+                                                        {% for element in categorie.element %}
+                                                            <div class="item col-md-4">
+                                                                <div class="item-wrap item-hotel-recommande">
+                                                                    <div class="property-item item-grid">
+                                                                        <div class="figure-block">
+                                                                            <figure class="item-thumb">
+                                                                                {% if element.etiquetteHotel is not null %}
+                                                                                    <span class="label-featured label"> {{ element.etiquetteHotel }}  </span>{% endif %}
+                                                                                <div class="overlay-hotel">
+                                                                                    <div class="price-hotel">
+                                                                                        <h3>
+                                                                                            <span>à partir de </span>{{ element.prix|devise }}
+                                                                                            <sup> {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</sup>
+                                                                                        </h3>
+                                                                                        <p class="rant">
+                                                                                            en {{ element.libelle_arrg }}</p>
+                                                                                    </div>
+                                                                                    <a href=""
+                                                                                       class="btn btn-list">RÉSERVEZ </a>
+                                                                                </div>
+                                                                                <a href="{{ path('details_hotel',{id:element.hotel.id,slug:element.hotel.slug}) }}"
+                                                                                   class="hover-effect">
+                                                                                    <img src="{{ element.image }}"
+                                                                                         alt="{{ element.hotel.libelle }}"
+                                                                                         class="height-img-bloc-hotel-recommande">
+                                                                                </a>
+
+                                                                            </figure>
+                                                                        </div>
+
+                                                                        <div class="item-body">
+                                                                            <div class="body-left">
+                                                                                <div class="info-row">
+
+
+                                                                                    <h2 class="property-title"><a
+                                                                                                href="{{ path('details_hotel',{id:element.hotel.id,slug:element.hotel.slug}) }}">{{ element.hotel.libelle }}</a>
+                                                                                        <span data-title="{{ element.hotel.libelle }}"
+                                                                                              class="bottom-ratings tip">
+
+                                                                                    <span style="width: 70%"
+                                                                                          class="top-ratings">
+                                                                                        {% if element.hotel.categorie.nombre_etoiles>0 %}
+                                                                                            {% for etoile in 1..element.hotel.categorie.nombre_etoiles %}
+                                                                                                <span class="fa fa-star"></span>{% endfor %}
+                                                                                        {% else %}
+                                                                                            {{ element.hotel.categorie.libelle }}
+                                                                                        {% endif %}
+
+                                                                                    </span>
+                                                                                </span>
+                                                                                    </h2>
+                                                                                    <h4 class="property-location">{{ element.hotel.ville.libelle }}
+                                                                                    </h4>
                                                                                 </div>
 
                                                                             </div>
@@ -73,21 +166,25 @@
                                                                     </div>
 
                                                                 </div>
-                                                                </div>
+                                                            </div>
                                                         {% endfor %}
-                                                     </div>
+                                                        {#</div>#}
+                                                        {% endif %}
 
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-                                {% endfor %}
+                                    {% endfor %}
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
+
             </div>
         </div>
-    </div>
-    <!--end Taxonomy Tabs Module-->
+        <!--end Taxonomy Tabs Module-->
+    </section>
+
 {% endif %}

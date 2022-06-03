@@ -1,20 +1,18 @@
-{% if app.request.get('_route') != 'accueil' %}
-    {% do breadcrumb_trail.add(block('title')) %}
-{% endif %}
+
 {% set referencement = getReferencement() %}
 {% set agence = getAgence() %}
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <title>{% block title %}Welcome!{% endblock %}</title>
+    <title>{% block title %}{{ getAgence().nom }}{% endblock %}</title>
     <!--Meta tags-->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {% block meta %}{% endblock %}
 
     {% block stylesheets %}
-        {#{{ encore_entry_link_tags('app') }}#}
+
         <link rel="apple-touch-icon" sizes="144x144"
               href="{{ domaine_back }}{{ '/file_manager/source/favicons/apple-touch-icon.png' }}">
         <link rel="icon" type="image/png"
@@ -34,9 +32,10 @@
         <link href="{{ asset('assets-commun/css/styles.css') }}" rel="stylesheet" type="text/css"/>
         <link rel="stylesheet" href="{{ asset('assets-commun/css/jquery-confirm.min.css') }}">
 
-            <link href="{{ asset('assets/css/custom-styles.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('assets/css/base.css') }}" rel="stylesheet" type="text/css"/>
 
-        <link rel="stylesheet" href="{{ asset('assets-commun/css/flags.css') }}" type="text/css">
+        <link href="{{ asset('assets/css/custom-styles.css') }}" rel="stylesheet" type="text/css"/>
+
     {% endblock %}
     <style>
         input[type*="date"]::-webkit-inner-spin-button,
@@ -74,118 +73,7 @@
 {{ referencement.googleanalyticsbody|raw }}
 {% block injection_body %}{% endblock %}
 <button class="btn scrolltop-btn back-top"><i class="fa fa-angle-up"></i></button>
-<div class="modal fade" id="pop-login" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-sm">
-        <div class="modal-content">
-            <div class="modal-header">
-                <ul class="login-tabs">
-                    <li class="active">Login</li>
-                    <li>Register</li>
-                </ul>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
-                </button>
 
-            </div>
-            <div class="modal-body login-block">
-                <div class="tab-content">
-                    <div class="tab-pane fade in active">
-                        <div class="message">
-                            <p class="error text-danger"><i class="fa fa-close"></i> You are not Logedin</p>
-                            <p class="success text-success"><i class="fa fa-check"></i> You are not Logedin</p>
-                        </div>
-                        <form>
-                            <div class="form-group field-group">
-                                <div class="input-user input-icon">
-                                    <input type="text" placeholder="Username">
-                                </div>
-                                <div class="input-pass input-icon">
-                                    <input type="password" placeholder="Password">
-                                </div>
-                            </div>
-                            <div class="forget-block clearfix">
-                                <div class="form-group pull-left">
-                                    <div class="checkbox">
-                                        <label>
-                                            <input type="checkbox">
-                                            Remember me
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="form-group pull-right">
-                                    <a href="#" data-toggle="modal" data-dismiss="modal" data-target="#pop-reset-pass">I
-                                        forgot username and password</a>
-                                </div>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary btn-block">Login</button>
-                        </form>
-                        <hr>
-                        <a href="#" class="btn btn-social btn-bg-facebook btn-block"><i class="fa fa-facebook"></i>
-                            login with facebook</a>
-                        <a href="#" class="btn btn-social btn-bg-linkedin btn-block"><i class="fa fa-linkedin"></i>
-                            login with linkedin</a>
-                        <a href="#" class="btn btn-social btn-bg-google-plus btn-block"><i
-                                    class="fa fa-google-plus"></i> login with Google</a>
-                    </div>
-                    <div class="tab-pane fade">
-                        <form>
-                            <div class="form-group field-group">
-                                <div class="input-user input-icon">
-                                    <input type="text" placeholder="Username">
-                                </div>
-                                <div class="input-email input-icon">
-                                    <input type="email" placeholder="Email">
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <div class="checkbox">
-                                    <label>
-                                        <input type="checkbox">
-                                        I agree with your <a href="#">Terms & Conditions</a>.
-                                    </label>
-                                </div>
-                            </div>
-                            <button type="submit" class="btn btn-primary btn-block">Register</button>
-                        </form>
-                        <hr>
-
-                        <a href="#" class="btn btn-social btn-bg-facebook btn-block"><i class="fa fa-facebook"></i>
-                            login with facebook</a>
-                        <a href="#" class="btn btn-social btn-bg-linkedin btn-block"><i class="fa fa-linkedin"></i>
-                            login with linkedin</a>
-                        <a href="#" class="btn btn-social btn-bg-google-plus btn-block"><i
-                                    class="fa fa-google-plus"></i> login with Google</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="modal fade" id="pop-reset-pass" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-sm">
-        <div class="modal-content">
-            <div class="modal-header">
-                <ul class="login-tabs">
-                    <li class="active">Reset Password</li>
-                </ul>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p>Please enter your username or email address. You will receive a link to create a new password via
-                    email.</p>
-                <form>
-                    <div class="form-group">
-                        <div class="input-user input-icon">
-                            <input placeholder="Enter your username or email" class="form-control">
-                        </div>
-                    </div>
-                    <button class="btn btn-primary btn-block">Get new password</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
 
 <!--start header section header v1-->
     {% include checkCustomTemplate('header.html.twig') %}
@@ -196,12 +84,32 @@
 <!--end banner module-->
 
 <!--start section page body-->
-<section id="section-body">
+<body id="main-meilleur">
+<div id="loader" class="loader-wrapper" >
+    <div class="words words-1">
+        <span>M</span>
+        <span>E</span>
+        <span>I</span>
+        <span style="color:#f90155;">L</span>
+        <span style="color:#f90155;">L</span>
+        <span>E</span>
+        <span>U</span>
+        <span>R</span>
+    </div>
+    <div class="words words-1">
+        <span>V</span>
+        <span>O</span>
+        <span>Y</span>
+        <span>A</span>
+        <span>G</span>
+        <span>E</span>
+    </div>
+</div>
     {% block header_media %}{% endblock %}
     {{ apy_breadcrumb_trail_render() }}
 
     {% block body %}{% endblock %}
-</section>
+</body>
 <!--end section page body-->
 
 <!--start footer section-->
@@ -219,10 +127,11 @@
     <script type="text/javascript" src="{{ asset('assets-commun/js/owl.carousel.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.matchHeight-min.js') }}"></script>
 
-    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery-ui.js') }}"></script>
+
     <script type="text/javascript" src="{{ asset('assets-commun/js/isotope.pkgd.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.nicescroll.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('assets-commun/js/custom.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets/js/custom.js') }}"></script>
+
     <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap-select.min.js') }}"></script>
 
     <script src="{{ asset('assets-commun/js/jquery-confirm.min.js') }}"></script>

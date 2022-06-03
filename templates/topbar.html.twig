@@ -1,66 +1,78 @@
-<div class="top-bar">
+<div class="top-bar" id="top-meilleur">
     <div class="container">
         <div class="row">
             <div class="col-sm-12">
-                <div class="top-bar-left">
+                <div class="col-sm-5">
                     <ul class="top-drop-downs">
-                        <li class="btn-price-lang btn-price">
-                            <button class="btn dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">Devise ({{ app.session.get('devise',{'symbole':'DT'})['symbole'] }})<i class="fa fa-sort"></i></button>
+                        <li class="btn-price-lang btn-area">
+
+                            <div id="google_translate_element"></div>
+                        </li>
+
+                        {#<li class="btn-price-lang btn-price">
+                            <button class="btn dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                Devise ({{ app.session.get('devise',{'symbole':'DT'})['symbole'] }})<i class="fa fa-sort"></i></button>
                             <ul class="dropdown-menu" aria-labelledby="dropdown">
                                 {% for devise in getDevise() %}
                                     <li><a href="{{ path('change_devise',{code:devise.code}) }}"> {{ devise.symbole }}</a></li>
                                 {% endfor %}
                             </ul>
-                        </li>
-                        <li class="btn-price-lang btn-area">
-                            {#<button class="btn dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">Square feet <i class="fa fa-sort"></i></button>
-                            <ul class="dropdown-menu" aria-labelledby="dropdown">
-                                <li>200sqf</li>
-                                <li>200sqf</li>
-                                <li>200sqf</li>
-                            </ul>#}
-                            <div id="google_translate_element"></div>
-                        </li>
-                        {#<li class="btn-price-lang btn-lang">
-                            <button href="#" class="btn dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">{{ app.request.locale|upper }} <i class="fa fa-sort"></i></button>
-                            <ul class="dropdown-menu" aria-labelledby="dropdown">
-                                {% for langue in agence.langues|split(',') %}
-                                    <li><a  href="{{ path('change_langue',{langue:langue}) }}"><span class="flag flag-{{ getLanguesTraduction()[langue].flag }}"></span> {% if getLanguesTraduction()[langue].libelle == 'Anglais' %}English {% else %}{{ getLanguesTraduction()[langue].libelle }}{% endif %}</a></li>
-                                {% endfor %}
-                            </ul>
                         </li>#}
-                    </ul>
-                </div>
-
-                <div class="top-bar-right">
-                    <div class="top-contact">
-                        <ul>
-                            {% if agence.tel1 !=null %}
-                            <li class="top-bar-phone">
-                                <a href="tel:{{ agence.tel1 }}"><i class="fa fa-phone"></i> <span>{{ agence.tel1 }}</span></a>
+                        {% if getDevise()|length>0 %}
+                            <li class="btn-price-lang btn-price">
+                                <select name="countries" class="selectpicker bs-select-hidden"
+                                        onchange="window.location.href='{{ path("change_devise",{code:'_code_'}) }}'.replace('_code_',$(this).val())" data-live-search="false" title="{{ app.session.get('devise',{'symbole':'TND'})['symbole'] }}">
+                                    {% for devise in getDevise() %}
+                                        <option value="{{ devise.code }}"><a href="{{ path('change_devise',{code:devise.code}) }}"> {{ devise.symbole }}</a></option>
+                                    {% endfor %}
+                                </select>
                             </li>
-                            {% endif %}
-                            {% if agence.contactEmail !=null %}
-                            <li class="top-bar-contact">
-                                <a href="mailto:{{ agence.contactEmail }}"><i class="fa fa-envelope-o"></i><span>{{ agence.contactEmail }}</span></a>
-                            </li>
-                            {% endif %}
-                            {% if getReseauxSociaux()|length>0 %}
+                        {% endif %}
+                        {% if getReseauxSociaux()|length>0 %}
                             <li class="top-bar-social">
                                 {% for social in ['facebook','instagram','google','linkedIn','twitter'] %}
                                     {% if attribute(getReseauxSociaux(),social) is not null %}
-                                    {% if social == "google" %}
-                                        <a target="_blank" class="btn-google-plus" href="{{ attribute(getReseauxSociaux(),social) }}"><i class="fa fa-google-plus-square"></i></a>
+                                        {% if social == "instagram" %}
+                                            <a target="_blank" class="instagram" href="{{ attribute(getReseauxSociaux(),social) }}">
+                                                <img src="{{ asset('assets/img/instagram.svg') }}" class="top-icon" alt="{{ agence.nom }}">
+                                            </a>
 
-                                    {% elseif social == "linkedIn" %}
-                                        <a target="_blank" class="btn-linkedin" href="{{ attribute(getReseauxSociaux(),social) }}"><i class="fa fa-linkedin-square"></i></a>
-                                    {% else %}
-                                <a target="_blank" class="btn-{{ social }}" href="{{ attribute(getReseauxSociaux(),social) }}"><i class="fa fa-{{ social }}-square"></i></a>
-                                {% endif %}
-                                {% endif %}
+                                        {% elseif social == "twitter" %}
+                                            <a target="_blank" class="twitter" href="{{ attribute(getReseauxSociaux(),social) }}">
+                                                <img src="{{ asset('assets/img/twitter.svg') }}" class="top-icon" alt="{{ agence.nom }}">
+                                            </a>
+                                        {% else %}
+                                            <a target="_blank" class="facebook" href="{{ attribute(getReseauxSociaux(),social) }}">
+                                                <img src="{{ asset('assets/img/facebook.svg') }}" class="top-icon" alt="{{ agence.nom }}">
+                                            </a>
+                                        {% endif %}
+                                    {% endif %}
                                 {% endfor %}
                             </li>
+                        {% endif %}
+
+                    </ul>
+                </div>
+
+                <div class="col-sm-7 text-right">
+                    <div class="top-contact">
+                        <ul>
+                            {% if agence.contactEmail !=null %}
+                                <li class="top-bar-contact">
+                                    <a href="mailto:{{ agence.contactEmail }}">
+
+                                        <img src="{{ asset('assets/img/mail.svg') }}" class="top-icon-18" alt="icon">
+                                        <span>{{ agence.contactEmail }}</span></a>
+                                </li>
                             {% endif %}
+                            {% if agence.tel1 !=null %}
+                            <li class="top-bar-phone">
+                                <a href="tel:{{ agence.tel1 }}"> <img src="{{ asset('assets/img/phone.svg') }}" class="top-icon-18" alt="{{ agence.nom }}"> <span>{{ agence.tel1 }}</span></a>
+                            </li>
+                            {% endif %}
+
+
+                            <li><a href="#" data-toggle="modal" data-target="#pop-login">Se connecter / S'inscrire</a></li>
                         </ul>
                     </div>
                 </div>
