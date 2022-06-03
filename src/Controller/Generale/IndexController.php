@@ -354,7 +354,11 @@ class IndexController extends AbstractController
     {
         $banner = "{$_SERVER['DOMAINE_BACK']}/file_manager/source/landing.webp";
         if (strpos($slug, '-pack-bon-plan') !== false) {
-            $hotels = array_column($hotel->PackBonPlan()['PackBonPlan'], null, 'categorieId')[explode('-', $slug)[0]]['element'];
+
+            $packBonPlan = array_column($hotel->PackBonPlan()['PackBonPlan'], null, 'categorieId')[explode('-', $slug)[0]];
+            $flashPromo=['libelle'=>$packBonPlan['categorie']];
+            $hotels =$packBonPlan['element'];
+
             $hotels = array_map(function ($hotel) {
                 return [
                     'libelle' => $hotel['hotel']['libelle'],

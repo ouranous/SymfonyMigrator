@@ -4,7 +4,7 @@
             <ul class="nav nav-tabs">
                 <li :class="{ active: index_arr == 0 }"
                     v-for="(arrangement , index_arr) in arrangements"
-                    :key="arrangement.Id">
+                    :key="idHotel + '-' + arrangement.Id">
                     <a data-toggle="tab" :href="'#' + idHotel + '-' + arrangement.Id"
                        @click="selectedArr(index_arr)"><b>${ arrangement.Name }</b></a>
                 </li>
@@ -13,7 +13,7 @@
         <div class="tab-content room-select">
             <div v-for="(arrangement , index_arr) in arrangements"
                  :id="idHotel + '-' + arrangement.Id"
-                 :key="arrangement.Id"
+                 :key="idHotel + '-' + arrangement.Id"
                  :class="{ 'in active': index_arr == 0 }" class="tab-pane fade">
                 <div class="row" v-for="(occupation , index_occp) in arrangement.Pax">
                     <div class="col-sm-12 padding-8">
@@ -55,7 +55,7 @@
                             <select ref="select" v-model="chambres[index_arr]['rooms'][index_occp]['chambre']"
                                     @change="selectedRoom(index_occp)">
                                 <option v-for="(chambre , index_chbr) in occupation.Rooms"
-                                        :key="arrangement.Id + '-' + index_occp + '-' + chambre.Id"
+                                        :key="idHotel + '-' + arrangement.Id + '-' + index_occp + '-' + chambre.Id"
                                         :data-content="`<span style='display: inline-block;min-width:80px;'>${ chambre.Name }{% if app.request.get('provider') %} <i><small color='blue'>${ chambre.Provider }</small></i>{% endif %}</span>
                                                                 {% if configAffichage.HOTEL.INFO_SELECT_CHAMBRE == 'dans-select-chambre' %}
                                                                     ${ chambre.NotRefundable ? `<span class='label label-danger' style='margin-left: 15px;'>non remboursable</span>` : ''}
@@ -73,7 +73,7 @@
                                 </option>
                             </select>
                             <div class="checkbox" v-for="(vue , index_vue) in result.Pax[index_occp].Room.View"
-                                 :key="arrangement.Id + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-v' + vue.Id">
+                                 :key="idHotel + '-' + arrangement.Id + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-v' + vue.Id">
                                 <label>
                                     <input type="checkbox" :value="vue.Id" @change="selectedRoom(index_occp)"
                                            v-model="chambres[index_arr]['rooms'][index_occp]['vues']"
@@ -83,7 +83,7 @@
                             </div>
                             <div class="checkbox"
                                  v-for="(supp , index_supp) in result.Pax[index_occp].Room.Supplement"
-                                 :key="arrangement.Id + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-s' + supp.Id">
+                                 :key="idHotel + '-' + arrangement.Id + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-s' + supp.Id">
                                 <label>
                                     <input type="checkbox" :value="supp.Id" @change="selectedRoom(index_occp)"
                                            v-model="chambres[index_arr]['rooms'][index_occp]['supps']"
@@ -111,7 +111,7 @@
                     <div class="col-md-12 padding-8">
                         <hr class="list-hotels-separator">
                         <span class="label label-danger" v-for="(stopSale , index) in result.StopSales"
-                              :key="index"><span
+                              :key="idHotel + '-' + index"><span
                                     class="room-info"><a href="#"
                                                          class="room-info">${ stopSale }</a></span></span>
 
