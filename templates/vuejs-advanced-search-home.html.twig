@@ -1,7 +1,3 @@
-<script type="text/javascript" src="{{ asset('assets-commun/js/moment.min.js') }}"></script>
-<script type="text/javascript" src="{{ asset('assets-commun/js/daterangepicker.min.js') }}"></script>
-<script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap3-typeahead.min.js') }}"></script>
-
 {% set villes_hotels = getVillesHotels('SHT',false,app.request.get('destination')) %}
 {% set selected_destination = villes_hotels.selected_destination %}
 {% set villes_hotels = villes_hotels.destinations %}
@@ -11,8 +7,9 @@
 <script>
     var vjsAdvancedSearch = new Vue({
         el: '#vjs-advanced-search',
+        delimiters:  ['${', '}'],
         data: {
-            rooms:{{ rooms|json_encode|raw }},
+            rooms: {{ rooms|json_encode|raw }},
             checkin_fr: '{{ checkin|date('d/m/Y') }}',
             checkout_fr: '{{ checkin|date_modify("+" ~ nuitees ~ " day")|date('d/m/Y') }}',
             checkin_en: '{{ checkin|date('Y-m-d') }}',
@@ -22,7 +19,6 @@
             lbl_destination: '{{ selected_destination ? selected_destination.name : '' }}',
             occupations: '',
             recap_occupations: '',
-            _recap_occupations: '',
         },
         methods: {
             callAvailability() {
@@ -55,13 +51,10 @@
                     rooms.push(([x['Adult']].concat(x['Child'])).join(','))
                 });
                 let text = (nbrR == 1 ? 'une' : nbrR) + ' chambre' + (nbrR > 1 ? 's' : '') + ': ' + (nbrA == 1 ? 'un' : nbrA) + ' adulte' + (nbrA > 1 ? 's' : '') + ' et ' + (nbrC == 1 ? 'un' : nbrC) + ' enfant' + (nbrC > 1 ? 's' : '')
-                let _text = (nbrA == 1 ? 'un' : nbrA) + ' adulte' + (nbrA > 1 ? 's' : '')
-                if (nbrC > 0)
-                    _text += ' et ' + (nbrC == 1 ? 'un' : nbrC) + ' enfant' + (nbrC > 1 ? 's' : '')
+
                 $('[data-target="#occupations"]').val(text);
                 this.occupations = rooms.join(';')
                 this.recap_occupations = text
-                this._recap_occupations = _text
                 $('#occupations').modal('hide')
             },
             editChildren(index) {
@@ -87,9 +80,6 @@
 
         },
         mounted() {
-            window.checkin_en = this.checkin_en
-            window.checkout_en = this.checkout_en
-
             $('.typeahead.destination').val(this.lbl_destination)
             this.Recap()
             $(this.$refs.select).selectpicker('refresh')
@@ -100,30 +90,13 @@
         destroyed() {
             $(this.$refs.select).off().selectpicker('destroy')
         }
-    })
+    });
 
-    $('input[name="daterange"]').daterangepicker({
-            opens: 'left',
-            startDate: vjsAdvancedSearch.checkin_fr,
-            endDate: vjsAdvancedSearch.checkout_fr,
-            locale: {format: 'DD/MM/YYYY'}
-        },
-        function (start, end, label) {
-            vjsAdvancedSearch.checkin_en = start.format('YYYY-MM-DD')
-            vjsAdvancedSearch.checkout_en = end.format('YYYY-MM-DD')
 
-            window.checkin_en = start.format('YYYY-MM-DD')
-            window.checkout_en = end.format('YYYY-MM-DD')
-
-            vjsAdvancedSearch.checkin_fr = start.format('DD/MM/YYYY')
-            vjsAdvancedSearch.checkout_fr = end.format('DD/MM/YYYY')
-            vjsAdvancedSearch.nuitees = parseInt((end - start) / 1000 / 60 / 60 / 24)
-        });
 
     var $input = $("input.typeahead.destination");
-    window.query_cache = {};
     $input.typeahead({
-        limit: 30,
+        limit: 20,
         source: {{ villes_hotels|json_encode|raw }},
         autoSelect: true,
         displayText: function (item) {
@@ -137,5 +110,197 @@
         }
 
     });
+    $(function() {
+        $(window).on("load", function() {
+            "use strict";
 
+            var today=new Date();
+            var shorthand= ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+            var monthName = ['Jan', 'Fev', 'Mars', 'Avr', 'Mai', 'Jui', 'Juil', 'Auo', 'Sep', 'Oct', 'Nov', 'Dec'];
+            var check_in = $("#check_in").val().split('/');
+            var check_out = $("#check_out").val().split('/');
+            vjsAdvancedSearch.checkin_en = check_in[2] + '-' + check_in[1] + '-' + check_in[0];
+            vjsAdvancedSearch.checkout_en = check_out[2] + '-' + check_out[1] + '-' + check_out[0];
+            vjsAdvancedSearch.checkin_fr = check_in[1] + '/' + check_in[0] + '/' + check_in[2];
+            vjsAdvancedSearch.checkout_fr = check_out[1] + '/' + check_out[0] + '/' + check_out[2];
+
+            check_in = new Date(new Date(check_in[2] + '/' + check_in[1] + '/' + check_in[0]));
+            let monthIn = monthName[check_in.getMonth()];
+            let dayIn = shorthand[check_in.getDay()];
+            if(check_in < 10)
+                check_in =  '0'+check_in;
+            document.getElementById("month-in").innerHTML = monthIn+'. ';
+            document.getElementById("cr-date").innerHTML = check_in.getDate();
+            document.getElementById("cr-year").innerHTML = check_in.getFullYear();
+
+            check_out = new Date(new Date(check_out[2] + '/' + check_out[1] + '/' + check_out[0]));
+            var diffDays = (check_out.getTime() - check_in.getTime()) / 86400000;
+
+            vjsAdvancedSearch.nuitees = diffDays;
+            $('#nuitees').val(diffDays);
+            let monthInOut = monthName[check_out.getMonth()];
+            let dayOut = shorthand[check_out.getDay()];
+            document.getElementById("tm-date").innerHTML = check_out.getDate();
+            document.getElementById("month-out").innerHTML = monthInOut+'. ';
+            document.getElementById("tm-year").innerHTML = check_out.getFullYear();
+
+        });
+        let nowDate = new Date();
+        let tomorrow = nowDate.getDate() + 1;
+        let today = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate(), 0, 0, 0, 0);
+        var monthName = ['Jan', 'Fev', 'Mar', 'Avr', 'Mai', 'Jui', 'Juil', 'Auo', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var shorthand= ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+        /*  var check_in = $("#check_in").val().split('/');
+          check_in = new Date(new Date(check_in[2]+'/'+check_in[1]+'/'+check_in[0]));*/
+        let checkin = flatpickr('#check_in', {
+            inline: Boolean($('#check_in').data('rp-is-inline')), // boolean
+            mode: $('#check_in').data('rp-type') ? $('#check_in').data('rp-type') : 'single', // 'single', 'multiple', 'range'
+            dateFormat: $('#check_in').data('rp-date-format') ? $('#check_in').data('rp-date-format') : 'd M Y',
+            /*defaultDate: optDefaultDate,*/
+            singleDatePicker: true,
+            appendTo: $($('#check_in').data('rp-wrapper'))[0],
+            /*numberOfMonths: 1,*/
+            maxDate: $('#check_in').data('rp-is-disable-future-dates') ? 'today' : false,
+            minDate: today,
+            beforeShowDay: function (d) {
+                var dmy = (d.getMonth() + 1);
+                if (d.getMonth() < 9)
+                    dmy = "0" + dmy;
+
+
+                if ($.inArray(dmy, availableDates) != -1) {
+                    return [true, "", "Available"];
+                } else {
+                    return [false, "", "unAvailable"];
+                }
+            },
+            locale: {
+                firstDayOfWeek: 1,
+                weekdays: {
+                    shorthand: ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"]
+                },
+                rangeSeparator: ' - ',
+                months: {
+                    shorthand: ["Jan", "Fév", "Mar", "Avr", "Mai", "Jui", "Juil", "Auo", "Sep", "Oct", "Nov", "Déc"],
+                    longhand: ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"],
+                }
+
+            },
+            onChange: function (selectedDates, dateStr, instance) {
+                let check_in = new Date(selectedDates);
+                let date = check_in.getDate();
+                let month = monthName[check_in.getMonth()];
+                let year = check_in.getFullYear();
+                let day = shorthand[check_in.getDay()];
+                if(date < 10)
+                    date =  '0'+date;
+                $(instance.element).parents('.check-form').find('#cr-date').html(date);
+                $(instance.element).parents('.check-form').find('#month-in').html(month+'. ');
+                $(instance.element).parents('.check-form').find('#cr-year').html(year);
+
+
+                $('input[name="check_in"]').val(check_in.getDate() + '/' + (check_in.getMonth() + 1) + '/' + check_in.getFullYear());
+            },
+            onClose: function (selectedDates, dateStr, instance) {
+                var date = dateStr.split('/');
+                date = new Date(date[1] + '/' + date[0] + '/' + date[2]);
+                date.setDate(date.getDate() + 1);
+                checkout.set('minDate', date);
+                checkout.setDate(date.getDate() + '/' + (date.getMonth() + 1) + '/' + date.getFullYear());
+                checkout.open();
+            },
+        });
+        let checkout = flatpickr('#check_out', {
+            inline: Boolean($('#check_out').data('rp-is-inline')), // boolean
+            mode: $('#check_out').data('rp-type') ? $('#check_out').data('rp-type') : 'single', // 'single', 'multiple', 'range'
+            dateFormat: $('#check_out').data('rp-date-format') ? $('#check_out').data('rp-date-format') : 'd M Y',
+            /*defaultDate: optDefaultDate,*/
+            singleDatePicker: true,
+            appendTo: $($('#check_out').data('rp-wrapper'))[0],
+            /*numberOfMonths: 1,*/
+            maxDate: $('#check_out').data('rp-is-disable-future-dates') ? 'today' : false,
+            minDate: $('#check_out').val(),
+            beforeShowDay: function (d) {
+                var dmy = (d.getMonth() + 1);
+                if (d.getMonth() < 9)
+                    dmy = "0" + dmy;
+
+
+                if ($.inArray(dmy, availableDates) != -1) {
+                    return [true, "", "Available"];
+                } else {
+                    return [false, "", "unAvailable"];
+                }
+            },
+            locale: {
+                firstDayOfWeek: 1,
+                weekdays: {
+                    shorthand: ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"]
+                },
+                rangeSeparator: ' - ',
+                months: {
+                    shorthand: ["Jan", "Fév", "Mar", "Avr", "Mai", "Jui", "Juil", "Auo", "Sep", "Oct", "Nov", "Déc"],
+                    longhand: ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"],
+                }
+
+            },
+            onChange: function (selectedDates, dateStr, instance) {
+                let check_out = new Date(selectedDates);
+                console.log(check_out);
+            },
+            onClose: function (selectedDates, dateStr, instance) {
+
+                var check_in = $('#check_in').val().split('/');
+                var check_out = $('#check_out').val().split('/');
+                vjsAdvancedSearch.checkin_en = check_in[2] + '-' + check_in[1] + '-' + check_in[0]
+                vjsAdvancedSearch.checkout_en = check_out[2] + '-' + check_out[1] + '-' + check_out[0]
+                vjsAdvancedSearch.checkin_fr = check_in[1] + '/' + check_in[0] + '/' + check_in[2]
+                vjsAdvancedSearch.checkout_fr = check_out[1] + '/' + check_out[0] + '/' + check_out[2]
+
+                check_in = new Date(check_in[1] + '/' + check_in[0] + '/' + check_in[2]);
+                check_out = new Date(check_out[1] + '/' + check_out[0] + '/' + check_out[2]);
+                var diffDays = (check_out.getTime() - check_in.getTime()) / 86400000;
+
+                vjsAdvancedSearch.nuitees = diffDays;
+                $('#nuitees').val(diffDays);
+
+                let date = check_out.getDate();
+                let month = monthName[check_out.getMonth()];
+                let year = check_out.getFullYear();
+                let day = shorthand[check_out.getDay()];
+                if(date < 10)
+                    date='0'+date;
+                $(instance.element).parents('.check-form').find('#tm-date').html(date);
+                $(instance.element).parents('.check-form').find('#month-out').html(month+'. ');
+                $(instance.element).parents('.check-form').find('#tm-year').html(year);
+            },
+        });
+
+        $('#nuitees').on('change', function () {
+            var check_in = $('#check_in').val().split('/');
+            var check_inC = $('#check_in').val().split('/');
+
+            vjsAdvancedSearch.checkin_en = check_inC[2] + '-' + check_inC[1] + '-' + check_inC[0]
+            vjsAdvancedSearch.checkin_fr = check_inC[1] + '/' + check_inC[0] + '/' + check_inC[2]
+            check_inn = new Date(check_in[1] + '/' + check_in[0] + '/' + check_in[2]);
+            check_in = new Date(check_in[1] + '/' + check_in[0] + '/' + check_in[2]);
+
+            check_in.setDate(check_in.getDate() + parseInt($(this).val(), 10));
+            check_inn.setDate(check_inn.getDate() + parseInt($(this).val(), 10));
+            check_in = ("0" + check_in.getDate()).slice(-2) + "/" + (check_in.getMonth() + 1) + "/" + check_in.getFullYear();
+            $('#check_out').val(check_in).trigger('change');
+            //console.log($('#check_out').val());
+            var check_out= $('#check_out').val().split('/');
+            vjsAdvancedSearch.checkout_en = check_out[2] + '-' + check_out[1] + '-' + check_out[0]
+            vjsAdvancedSearch.checkout_fr = check_out[1] + '/' + check_out[0] + '/' + check_out[2]
+            check_inC = new Date(check_inC[1] + '/' + check_inC[0] + '/' + check_inC[2]);
+            check_out = new Date(check_out[1] + '/' + check_out[0] + '/' + check_out[2]);
+            var diffDays = (check_out.getTime() - check_inC.getTime()) / 86400000;
+
+            vjsAdvancedSearch.nuitees = diffDays;
+            $('.check-form').find('#tm-date').html(check_inn.getDate());
+            $('.check-form').find('#month-out').html(monthName[check_inn.getMonth()]+'. ');
+            $('.check-form').find('#tm-year').html(check_inn.getFullYear());
+        }).trigger('change');
+    })
 </script>

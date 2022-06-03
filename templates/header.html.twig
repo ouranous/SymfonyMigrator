@@ -5,14 +5,19 @@
     {% include checkCustomTemplate('topbar.html.twig') %}
 
     <!--end top bar-->
-
+{#
+   {{ dump(getVille()) }}#}
     <div class="container">
         <div class="row" >
             <div class="col-md-12" id="align-header">
             <div class="col-md-2">
                 <div class="logo">
                     <a href="{{ path('accueil') }}">
+                        {% if amicale and amicale.path %}
+                        <img src="{{ domaine_back }}/uploads/B2B/{{ amicale.path }}" alt="{{ amicale.libelle }}">
+                        {% else %}
                         <img src="{{ domaine_back }}{{ '/file_manager/source/logo.svg' }}" alt="{{ agence.nom }}">
+                        {% endif %}
                     </a>
                 </div>
             </div>
@@ -23,15 +28,11 @@
                         <li><a href="{{ path('sejour_hotel_availability') }}">
                                 Hôtels en tunisie</a>
                             <ul class="sub-menu">
-                                <li><a href="property-detail.html">Single Property v1</a></li>
-                                <li><a href="property-detail-v2.html">Single Property v2</a></li>
-                                <li><a href="property-detail-v3.html">Single Property v3</a></li>
-                                <li><a href="property-detail-landing-page.html">Property Landing Page</a></li>
-                                <li><a href="property-detail-full-width-gallery.html">Property Full Width Gallery</a></li>
-                                <li><a href="property-detail-tabs.html">Single Property Tabs v1</a></li>
-                                <li><a href="property-detail-tabs-vertical.html">Single Property Tabs v2</a></li>
-                                <li><a href="property-detail-multi-properties.html">Multi Units / Sub listing</a></li>
-                                <li><a href="property-nav-on-scroll.html">Property Nav On Scroll</a></li>
+                                {% for ville in getVille()  %}
+                                <li><a href=" {{ path('sejour_hotel_availability',{'destination':ville.type~'-'~ville.id}) }}">{{ ville.name }}</a></li>
+
+                                {% endfor %}
+
                             </ul></li>
 
 

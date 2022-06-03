@@ -42,15 +42,14 @@
     <div class="search">
         <div class="container-search ">
 
-            <form method="POST" action="#">
+            <div >
                 <div class="row">
                     <div class="col-md-12">
                         <label class="label">Destination</label>
                         <div class="input-right">
                             <img src={{ asset('assets/img/search.svg') }}>
 
-                            <input class="form-control" type="text" name="from" placeholder="Ville ou Hôtel"
-                                   required="required">
+                            <input class="form-control typeahead destination" type="text" name="from" placeholder="Ville ou Hôtel" required="required" onclick="this.value=''">
 
                         </div>
                     </div>
@@ -61,8 +60,8 @@
                         <div class="input-right">
                             <img src={{ asset('assets/img/calendar.svg') }}>
 
-                            <input class="form-control" type="text" name="depart" placeholder="01/05/2022"
-                                   id="input-start">
+                            <input class="date-pick form-control bg-input" type="text" name="check_in" name="depart" id="check_in" readonly="readonly"  value="{{ "now"|date("d/m/Y") }}" data-rp-wrapper="#datepickerWrapperFromOne" data-rp-type="single" data-rp-date-format="d/m/Y" id="input-start">
+
                         </div>
 
                     </div>
@@ -71,8 +70,8 @@
                         <div class="input-right">
                             <img src={{ asset('assets/img/calendar.svg') }}>
 
-                            <input class="form-control" type="text" name="return" placeholder="02/05/2022"
-                                   id="input-end">
+                            <input class="date-pick form-control bg-input"  name="check_out" value="{{ "now"|date_modify("+1 day")|date("d/m/Y") }}" type="text" name="return" readonly="readonly"  id="check_out" data-rp-wrapper="#datepickerWrapperFromTwo" data-rp-type="single" data-rp-date-format="d/m/Y" id="input-end">
+
                         </div>
                     </div>
 
@@ -83,123 +82,96 @@
 
                         <div class="input-group-icon">
 
-                            <input class="form-control input--text-small" type="text" readonly="readonly"
-                                   href="#passagers" data-toggle="collapse" value="2 adultes et un enfant">
+                            <input class="form-control input--text-small read-only bg-input" type="text" readonly="readonly" href="#occupations" data-toggle="collapse" value="2 adultes et un enfant">
+
                             <i class="fa  fa-caret-down input-icon"></i>
                         </div>
 
 
                     </div>
-                    <div id="passagers" class="collapse dropdown-select-open" aria-hidden="true">
+                    <div id="occupations" class="collapse dropdown-select-open" aria-hidden="true">
 
 
-                        <h5>Chambre 1</h5>
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <div class="col-sm-6 col-xs-6">
-                                    <div class="form-group">
-                                        <label>Adultes</label>
-                                        <select class="selectpicker" data-live-search="false">
-                                            <option>1</option>
-                                            <option>2</option>
-                                            <option>3</option>
-                                            <option>4</option>
-                                            <option>5</option>
-                                        </select>
+                        <div class="modal-body"  id="vjs-advanced-search">
+                            <template v-for="(room,index) in rooms">
+                                <h5 style=" margin-bottom: 0px; font-weight: bold">Chambre ${index + 1} <i v-if="rooms.length>1"
+                                                                                                           title="Supprimer chambre"
+                                                                                                           @click="removeRoom(index)"
+                                                                                                           class="fa fa-trash" style="color: #d20a06"></i></h5>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                    <div class="col-sm-6">
+                                        <div class="form-group">
+                                            <label style="font-weight: bold">Adultes</label>
+                                            <select class="selectpicker form-control" v-model="room.Adult" ref="select"
+                                                    data-live-search="false">
+                                                <option v-if="index == 0" v-for="item in 10">${item}</option>
+                                                <option v-if="index > 0" v-for="item in 11">${item-1}</option>
+                                            </select>
+                                        </div>
                                     </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label style="font-weight: bold">Enfants</label>
+                                            <select class="selectpicker form-control" v-model="room.children" @change="editChildren(index)"
+                                                    ref="select" data-live-search="false">
+                                                <option v-for="item in 5">${item-1}</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    </div>
+
                                 </div>
-                                <div class="col-sm-6 col-xs-6">
-                                    <div class="form-group">
-                                        <label>Enfants</label>
-                                        <select class="selectpicker" data-live-search="false">
-                                            <option>1</option>
-                                            <option>2</option>
-                                            <option>3</option>
-                                            <option>4</option>
-                                            <option>5</option>
-                                        </select>
-                                    </div>
+<div class="row">
+    <div class="col-md-12">
+            <div v-for="(item , index) in room.Child" class="col-sm-3">
+                <div class="form-group">
+                    <label style=" white-space: nowrap;font-weight: bold ">Age ${index+1}</label>
+                    <select class="selectpicker form-control" ref="select" data-live-search="false"
+                            v-model="room.Child[index]">
+                        <option v-for="age in 17">${age}</option>
+                    </select>
+                </div>
+
+        </div>
+    </div>
+</div>
+                                <hr style=" margin-top: 0px;margin-bottom: 15px; ">
+                            </template>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <button class="btn btn-warning btn-block" @click="addRoom">+ Ajouter une chambre</button>
                                 </div>
-                            </div>
-
-                        </div>
-
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <label>Age des enfants</label>
-                            </div>
-                        </div>
-
-                        <div class="row">
-
-
-                            <div class="col-xs-12">
-                                <div class="col-sm-6 col-xs-6">
-
-                                    <div class="form-group">
-
-                                        <select class="selectpicker age-enfants" data-live-search="false" title="—">
-                                            <option>1</option>
-                                            <option>2</option>
-                                            <option>3</option>
-                                            <option>4</option>
-                                            <option>5</option>
-                                            <option>6</option>
-                                            <option>7</option>
-                                            <option>8</option>
-                                            <option>9</option>
-                                            <option>10</option>
-                                            <option>11</option>
-                                            <option>12</option>
-                                            <option>13</option>
-                                            <option>14</option>
-                                            <option>15</option>
-                                            <option>16</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="col-sm-6 col-xs-6">
-                                    <div class="form-group">
-
-                                        <select class="selectpicker age-enfants" data-live-search="false" title="—">
-                                            <option>1</option>
-                                            <option>2</option>
-                                            <option>3</option>
-                                            <option>4</option>
-                                            <option>5</option>
-                                        </select>
-                                    </div>
+                                <div class="col-md-6">
+                                    <button class="btn btn-primary btn-block" @click="Recap">Demander</button>
                                 </div>
 
                             </div>
+                            <button hidden @click="callAvailability" id="callAvailability"></button>
+
+
                         </div>
-                        <hr style=" margin-top: 0px;margin-bottom: 15px; ">
-
-
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="col-md-6 col-sm-6 col-xs-6">
-                                    <div class="btn btn-outline "> + Ajouter une chambre</div>
-                                </div>
-                                <div class="col-md-6 col-sm-6 col-xs-6 text-center">
-                                    <div class="btn btn-list">Valider</div>
-                                </div>
-                            </div>
-                        </div>
-
 
                     </div>
                     <div class="col-md-12 text-center">
-                        <div class="btn-submit" type="submit">Rechercher</div>
+
+                        <div  class="btn-submit" type="submit"  onclick="$('button#callAvailability').click()" id="btnSearch">Rechercher</div>
+
+{#
+                        <button type="button" class="btn-submit" onclick="$('button#callAvailability').click()" id="btnSearch"> Rechercher</button>
+#}
                     </div>
 
 
                 </div>
-            </form>
+            </div>
         </div>
 
     </div>
 </div>
+
+
 
 
 
