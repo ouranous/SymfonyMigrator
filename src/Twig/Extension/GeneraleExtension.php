@@ -64,7 +64,9 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('getLanguesTraduction', [$this, 'getLanguesTraduction']),
             new TwigFunction('checkCustomTemplate', [$this, 'checkCustomTemplate']),
             new TwigFunction('method_exists', [$this, 'method_exists']),
-            new TwigFunction('checkActionInIndexController', [$this, 'checkActionInIndexController'])
+            new TwigFunction('checkActionInIndexController', [$this, 'checkActionInIndexController']),
+            new TwigFunction('getVille', [$this, 'getVille']),
+
         ];
     }
 
@@ -244,6 +246,11 @@ class GeneraleExtension extends AbstractExtension
     {
         $devise = $this->cms->Devise()['Devises'];
         return $devise;
+    }
+    public function getVille()
+    {
+        $ville = $this->cms->Ville()['Villes'];
+        return $ville;
     }
 
     public function getDeviseSelected()
