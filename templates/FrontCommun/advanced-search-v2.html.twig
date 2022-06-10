@@ -1,3 +1,6 @@
+{% if not configAffichage is defined %}
+    {% set configAffichage = getConfigAffichage() %}
+{% endif %}
 <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/daterangepicker.css') }}"/>
 <!--start advanced search section-->
 <div class="modal fade" id="occupations{{ produit }}" tabindex="-1" role="dialog">
@@ -20,8 +23,8 @@
                                 <label>Adultes</label>
                                 <select class="selectpicker" v-model="room.Adult" ref="select"
                                         data-live-search="false">
-                                    <option v-if="index == 0" v-for="item in 10">${item}</option>
-                                    <option v-if="index > 0" v-for="item in 11">${item-1}</option>
+                                    <option v-if="index == 0" v-for="item in {{ configAffichage.HOTEL.MAX_ADULTE }}">${item}</option>
+                                    <option v-if="index > 0" v-for="item in ({{ configAffichage.HOTEL.MAX_ADULTE }}+1)">${item-1}</option>
                                 </select>
                             </div>
                         </div>
@@ -30,7 +33,7 @@
                                 <label>Enfants</label>
                                 <select class="selectpicker" v-model="room.children" @change="editChildren(index)"
                                         ref="select" data-live-search="false">
-                                    <option v-for="item in 5">${item-1}</option>
+                                    <option v-for="item in ({{ configAffichage.HOTEL.MAX_ENFANT }}+1)">${item-1}</option>
                                 </select>
                             </div>
                         </div>
@@ -40,7 +43,7 @@
                                     <label style=" white-space: nowrap; ">Age ${index+1}</label>
                                     <select class="selectpicker" ref="select" data-live-search="false"
                                             v-model="room.Child[index]">
-                                        <option v-for="age in 17">${age}</option>
+                                        <option v-for="age in {{ configAffichage.HOTEL.MAX_AGE_ENFANT }}" v-if="age >= {{ configAffichage.HOTEL.MIN_AGE_ENFANT }}">${age}</option>
                                     </select>
                                 </div>
                             </div>
