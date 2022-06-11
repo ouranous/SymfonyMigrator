@@ -82,7 +82,8 @@
                     {% for article in ArticlesElement().desktop %}
                         {% if article.code=="loading" %}
                             <div class="loader-wrapper" v-if="voyage_loading>0">
-                                <img src="{{ domaine_back }}{{ '/file_manager/source/loader-aval.gif' }}" class="my-loding">
+                                <img src="{{ domaine_back }}{{ '/file_manager/source/loader-aval.gif' }}"
+                                     class="my-loding">
                             </div>
                         {% endif %}
                     {% endfor %}
@@ -153,6 +154,15 @@
             },
             components: {
                 'vueSlider': window['vue-slider-component'],
+            },
+            computed: {
+                routeFiltre() {
+                    return Routing.generate('{{ app.request.get('_route') }}', {
+                        themes: this.filtre_themes.length == 0 ? 'all' : this.filtre_themes.join('-'),
+                        destinations: this.filtre_destinations.length == 0 ? 'all' : this.filtre_destinations.join('-'),
+                        pays: this.filtre_pays.length == 0 ? 'all' : this.filtre_pays.join('-')
+                    }, true)
+                }
             },
             updated() {
                 $('aside#sidebar').toggle(this.visible)

@@ -32,13 +32,13 @@ class IndexController extends AbstractController
     );
 
     /**
-     * @Route("/circuits-en-tunisie-organise/liste/{type}/{themes}/{destinations}/{pays}", name="front_circuitorganise_liste", defaults={"type":3,"themes":"all","destinations":"all","pays":"all"})
-     * @Route("/croisieres/liste/{type}/{themes}/{destinations}/{pays}", name="front_croisieres_liste", defaults={"type":5,"themes":"all","destinations":"all","pays":"all"})
-     * @Route("/voyages-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", name="front_voyagecarte_liste", defaults={"type":2,"themes":"all","destinations":"all","pays":"all"})
-     * @Route("/circuits-en-tunisie-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", name="front_circuitcarte_liste", defaults={"type":4,"themes":"all","destinations":"all","pays":"all"})
-     * @Route("/voyages-organises/liste/{type}/{themes}/{destinations}/{pays}", name="front_voyageorganise_liste", defaults={"type":1,"themes":"all","destinations":"all","pays":"all"})
-     * @Route("/omra-organisee/liste/{type}/{themes}/{destinations}/{pays}", name="front_omraorganise_liste", defaults={"type":6,"themes":"all","destinations":"all","pays":"all"})
-     * @Route("/omra-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", name="front_omracarte_liste", defaults={"type":7,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/circuits-en-tunisie-organise/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_circuitorganise_liste", defaults={"type":3,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/croisieres/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_croisieres_liste", defaults={"type":5,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/voyages-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_voyagecarte_liste", defaults={"type":2,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/circuits-en-tunisie-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_circuitcarte_liste", defaults={"type":4,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/voyages-organises/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_voyageorganise_liste", defaults={"type":1,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/omra-organisee/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_omraorganise_liste", defaults={"type":6,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/omra-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_omracarte_liste", defaults={"type":7,"themes":"all","destinations":"all","pays":"all"})
      */
     public function listvoyages($type,$themes,$destinations,$pays): Response
     {
@@ -95,6 +95,7 @@ class IndexController extends AbstractController
 
         }
         $voyages['filtre'] = $listeVoyages['filtre'];
+        $voyages['referentielle'] = $listeVoyages['referentielle'];
         return new JsonResponse($voyages);
     }
 
