@@ -140,6 +140,10 @@
     <script src="{{ asset('assets-commun/js/vuejs-component/vue-paginate.js') }}"></script>
     <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
     <script>
+        function changeurl(url, title) {
+            var new_url = '/' + url;
+            history.pushState('data', title, new_url);
+        }
         var vjsRefineResult = new Vue({
             el: "#vjs-refine-result",
             data: {
@@ -157,11 +161,24 @@
             },
             computed: {
                 routeFiltre() {
-                    return Routing.generate('{{ app.request.get('_route') }}', {
-                        themes: this.filtre_themes.length == 0 ? 'all' : this.filtre_themes.join('-'),
-                        destinations: this.filtre_destinations.length == 0 ? 'all' : this.filtre_destinations.join('-'),
-                        pays: this.filtre_pays.length == 0 ? 'all' : this.filtre_pays.join('-')
-                    }, true)
+                    var themes = []
+                    var destinations = []
+                    var pays = []
+
+                    for (let valeur of this.filtre_themes)
+                        themes.push(vjsListvoyages.referentielle.themes[valeur])
+                    for (let valeur of this.filtre_destinations)
+                        destinations.push(vjsListvoyages.referentielle.destinations[valeur])
+                    for (let valeur of this.filtre_pays)
+                        pays.push(vjsListvoyages.referentielle.pays[valeur])
+
+                    var url = Routing.generate('{{ app.request.get('_route') }}', {
+                        themes: themes.length == 0 ? 'all' : themes.join('-'),
+                        destinations: destinations.length == 0 ? 'all' : destinations.join('-'),
+                        pays: pays.length == 0 ? 'all' : pays.join('-')
+                    }, false)
+
+                    return url;
                 }
             },
             updated() {

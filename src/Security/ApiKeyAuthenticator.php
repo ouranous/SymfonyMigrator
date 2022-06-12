@@ -75,6 +75,8 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
             );
 
             $role = [];
+            if ($checkCredential['administrateur'])
+                $role[] = 'ROLE_ADMIN';
             if ($checkCredential['client']) {
                 $role[] = 'ROLE_CLIENT_B2C';
                 if ($checkCredential['client']['amicale']) {
