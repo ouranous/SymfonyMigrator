@@ -141,8 +141,7 @@
     <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
     <script>
         function changeurl(url, title) {
-            var new_url = '/' + url;
-            history.pushState('data', title, new_url);
+            window.history.pushState('data', title, url);
         }
         var vjsRefineResult = new Vue({
             el: "#vjs-refine-result",
@@ -159,7 +158,7 @@
             components: {
                 'vueSlider': window['vue-slider-component'],
             },
-            computed: {
+            methods: {
                 routeFiltre() {
                     var themes = []
                     var destinations = []
@@ -173,9 +172,9 @@
                         pays.push(vjsListvoyages.referentielle.pays[valeur])
 
                     var url = Routing.generate('{{ app.request.get('_route') }}', {
-                        themes: themes.length == 0 ? 'all' : themes.join('-'),
-                        destinations: destinations.length == 0 ? 'all' : destinations.join('-'),
-                        pays: pays.length == 0 ? 'all' : pays.join('-')
+                        themes: themes.length == 0 ? 'all' : themes.join(','),
+                        destinations: destinations.length == 0 ? 'all' : destinations.join(','),
+                        pays: pays.length == 0 ? 'all' : pays.join(',')
                     }, false)
 
                     return url;
