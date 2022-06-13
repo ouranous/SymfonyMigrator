@@ -162,26 +162,20 @@
     viewAlert("{{ flashError }}", 'danger');
     {% endfor %}
 
-    //================== Text Crope ==========================================
-    $.fn.extend({
-        toggleHtml: function (a, b) {
-            return this.html(this.html() == b ? a : b);
-        }
-    });
+    var password = document.getElementById("plainPassword")
+        , confirm_password = document.getElementById("confirm_password");
 
-    function checkEllipsisActive(){
-        var a=`<a href="javascript:void(0)" class="lire-la-suite" onclick="$(this).toggleHtml('Suite','Moins'); $(this).prev().toggleClass('text-crope')"><i>Suite</i></a>`
-        setTimeout(function () {
-            $('.text-crope').each(function(i) {
-                if ($(this).innerHeight() < $(this)[0].scrollHeight)
-                    $(a).insertAfter($(this));
-            });
-            $('.text-inline').each(function(i) {
-                if ($(this).innerWidth() < $(this)[0].scrollWidth)
-                    $(this).attr('title',$(this).html())
-            });
-        },500)
+    function validatePassword(){
+        if(password.value != confirm_password.value) {
+            confirm_password.setCustomValidity("Les mots de passe ne correspondent pas");
+            confirm_password.setAttribute('class','not_confirm_password')
+        } else {
+            confirm_password.setCustomValidity('');
+            confirm_password.setAttribute('class','confirm_password')
+        }
     }
-    checkEllipsisActive()
-    //================================================================================
-</script> 
+
+    password.onchange = validatePassword;
+    confirm_password.onkeyup = validatePassword;
+
+</script>

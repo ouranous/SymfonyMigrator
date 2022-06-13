@@ -94,10 +94,10 @@
                         <h1 class="title-head">${ nbr_voyages } {{ title }} </h1>
                     </div>#}
                     <template v-else>
-                        <div class="col-sm-8 col-md-7 col-xs-12 no-padding  page-title-left">
+                        <div class=" col-lg-7 col-md-6 col-xs-12 no-padding  page-title-left">
                             <h1 class="title-head">${nbr_voyages} {{ title }}</h1>
                         </div>
-                        <div class="col-sm-4 col-md-5 col-xs-12 no-padding list-tabs text-end" v-show="visible">
+                        <div class=" col-lg-2 col-md-3 col-xs-6 no-padding list-tabs" v-show="visible">
                             <div class="sort-tab table-cell">
                                 Trier par:
                                 <select v-model="trie" ref="select"
@@ -109,6 +109,19 @@
 
                                 </select>
                             </div>
+                        </div>
+                        <div class=" col-lg-3 col-md-3  col-xs-6 no-padding list-tabs text-end">
+                            <div class="sort-tab table-cell" v-show="visible">
+                                Afficher par:
+                                <select style="display: block !important;" class="selectpicker bs-select-hidden" v-model="paginate_per">
+                                    <option value="8" selected data-content="8 éléments"></option>
+                                    <option value="12" data-content="12 éléments"></option>
+
+
+                                </select>
+                            </div>
+
+
                         </div>
                     </template>
 
@@ -140,6 +153,9 @@
     <script src="{{ asset('assets-commun/js/vuejs-component/vue-paginate.js') }}"></script>
     <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
     <script>
+        function changeurl(url, title) {
+            window.history.pushState('data', title, url);
+        }
         var vjsRefineResult = new Vue({
             el: "#vjs-refine-result",
             data: {
@@ -155,18 +171,34 @@
             components: {
                 'vueSlider': window['vue-slider-component'],
             },
-            computed: {
+            methods: {
                 routeFiltre() {
-                    return Routing.generate('{{ app.request.get('_route') }}', {
-                        themes: this.filtre_themes.length == 0 ? 'all' : this.filtre_themes.join('-'),
-                        destinations: this.filtre_destinations.length == 0 ? 'all' : this.filtre_destinations.join('-'),
-                        pays: this.filtre_pays.length == 0 ? 'all' : this.filtre_pays.join('-')
-                    }, true)
+                    var themes = []
+                    var destinations = []
+                    var pays = []
+
+                    for (let valeur of this.filtre_themes)
+                        themes.push(vjsListvoyages.referentielle.themes[valeur])
+                    for (let valeur of this.filtre_destinations)
+                        destinations.push(vjsListvoyages.referentielle.destinations[valeur])
+                    for (let valeur of this.filtre_pays)
+                        pays.push(vjsListvoyages.referentielle.pays[valeur])
+
+                    var url = Routing.generate('{{ app.request.get('_route') }}', {
+                        themes: themes.length == 0 ? 'all' : themes.join(','),
+                        destinations: destinations.length == 0 ? 'all' : destinations.join(','),
+                        pays: pays.length == 0 ? 'all' : pays.join(',')
+                    })
+
+                    return url;
                 }
             },
             updated() {
                 $('aside#sidebar').toggle(this.visible)
             }
+        })
+        $(document).on('click', '.pagination-main li', function () {
+            $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 700, 'swing');
         })
 
         var vjsSortResult = new Vue({
@@ -183,14 +215,24 @@
                     this.direction = event.target.options[event.target.selectedIndex].dataset.sort
                 }
             },
+            computed: {
+                paginate_per: {
+                    get () {
+                        return vjsListvoyages.paginate_per
+                    },
+                    set (val) {
+                        vjsListvoyages.paginate_per = parseInt(val)
+                    }
+                }
+            },
             mounted() {
-                $(this.$refs.select).selectpicker('refresh')
+                $('#vjs-sort-voyages select').selectpicker('refresh')
             },
             updated() {
-                $(this.$refs.select).selectpicker('refresh')
+                $('#vjs-sort-voyages select').selectpicker('refresh')
             },
             destroyed() {
-                $(this.$refs.select).off().selectpicker('destroy')
+                $('#vjs-sort-voyages select').off().selectpicker('destroy')
             }
         })
     </script>

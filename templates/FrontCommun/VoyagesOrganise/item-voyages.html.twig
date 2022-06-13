@@ -52,17 +52,20 @@
 			paginate: ['pagin_voyages'],
 			voyages: [],
 			referentielle: [],
-			voyage_loading: 0
+			voyage_loading: 0,
+			paginate_per:8
 		},
 		computed: {
 			filteredVoyages() {
 
 				return this.voyages
 						.filter(voyage => {
-
+							{% if app.request.get('themes') == 'all' and app.request.get('destinations') == 'all' and app.request.get('pays') == 'all' %}
+							window.history.pushState('data', 'title', vjsRefineResult.routeFiltre());
+							{% endif %}
 							return (
 									(vjsRefineResult.filtre_destinations.length == 0 || $.inArray(voyage.destination, vjsRefineResult.filtre_destinations) != -1) &&
-									(vjsRefineResult.filtre_themes.length == 0 || ($(voyage._themes).filter(vjsRefineResult.filtre_themes)).length > 0) &&
+									(vjsRefineResult.filtre_themes.length == 0 || (Object.values(voyage._themes).filter(x =>vjsRefineResult.filtre_themes.includes(x))).length > 0) &&
 									(vjsRefineResult.filtre_pays.length == 0 || $.inArray(voyage.pays, vjsRefineResult.filtre_pays) != -1)
 
 							)
