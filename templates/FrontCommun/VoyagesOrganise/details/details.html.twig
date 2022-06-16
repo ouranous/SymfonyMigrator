@@ -80,6 +80,7 @@
     </div>
     {% if details|length>0 %}
     <!--end property menu-->
+    {% if  configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 2 %}
     <div class="detail-top">
         <div class="container">
             <div class="row">
@@ -93,14 +94,8 @@
                         </ol>#}
                         {% if  configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 2 %}
                             <div class="header-left">
-
-                                <div>
-
-                                </div>
-
                                 <h1>
                                     {{ details.libelle }}
-
                                 </h1>
                                 {% if details.villes is not null %}
                                 <address class="property-address"><i class="fa fa-map-marker fa-1" aria-hidden="true" style="margin-right: 5px;margin-left: 1px;"></i>{{ details.villes }}</address>
@@ -108,7 +103,7 @@
                             </div>
                             <div class="header-right price">
                                 <p class="price-start">A partir de</p>
-                                <span class="item-price">{{ details.prix|devise(false,true) }}{#<span style=" font-size: 16px; ">000</span>#}<sup style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup></span>
+                                <span class="item-price">{{ details.prix|devise(false,true) }}<sup style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup></span>
 
                                 <p class="rant">par personne</p>
                             </div>
@@ -252,6 +247,7 @@
             </div>
         </div>
     </div>
+        {% endif %}
 
 
 
@@ -488,7 +484,16 @@
                             {% for description in details.descriptionsLateral %}
                                 {% if description.type.libelle=="Autre" %}
 
-                                    {{ description.texte |raw }}
+                                    <div class="widget widget-categories">
+                                        {% if description.libelle is not null %}
+                                            <div class="widget-top">
+                                                <h3 class="widget-title">{{ description.libelle }}</h3>
+                                            </div>
+                                        {% endif %}
+                                        <div class="widget-body">
+                                            <p>{{ description.texte |raw }}</p>
+                                        </div>
+                                    </div>
                                 {% endif %}
                             {% endfor %}
 
