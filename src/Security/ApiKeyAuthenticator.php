@@ -93,11 +93,11 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                 ->setPassword($hashedPassword)
                 ->setRoles($roles);
 
-            foreach ($this->userRepository->findByEmail($checkCredential['email']) as &$user1)
-                $this->em->remove($user1);
-            foreach ($this->userRepository->findByUsername($username) as &$user2)
-                $this->em->remove($user2);
-            $this->em->flush();
+//            foreach ($this->userRepository->findByEmail($checkCredential['email']) as &$user1)
+//                $this->em->remove($user1);
+//            foreach ($this->userRepository->findByUsername($username) as &$user2)
+//                $this->em->remove($user2);
+//            $this->em->flush();
 
             $this->em->persist($user);
             $this->em->flush();
