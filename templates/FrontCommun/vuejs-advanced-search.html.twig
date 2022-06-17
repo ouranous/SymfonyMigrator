@@ -1,8 +1,11 @@
 <script type="text/javascript" src="{{ asset('assets-commun/js/moment.min.js') }}"></script>
 <script type="text/javascript" src="{{ asset('assets-commun/js/daterangepicker.min.js') }}"></script>
-{#<script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap3-typeahead.min.js') }}"></script>#}
 
+{% if is_mobile() %}
+<script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap3-typeahead.min.js') }}"></script>
+{% else %}
 <script src="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.js') }}"></script>
+{% endif %}
 
 {% if destination is defined %}
     {% set villes_hotels = [] %}
@@ -250,6 +253,7 @@
             window.checkout_en = this.checkout_en
 
             $('.typeahead_destination{{ produit }}').val(this.lbl_destination)
+            $('.typeahead.destination{{ produit }}').val(this.lbl_destination)
             this.Recap()
             $(this.$refs.select).selectpicker('refresh')
         },
@@ -302,6 +306,59 @@
             vjsAdvancedSearch{{ produit }}.checkout_fr = end.format('DD/MM/YYYY')
             vjsAdvancedSearch{{ produit }}.nuitees = parseInt((end - start) / 1000 / 60 / 60 / 24)
         });
+
+    {% if is_mobile() %}
+    var $input = $("input.typeahead.destination{{ produit }}");
+    window.query_cache = {};
+    $input.typeahead({
+        maxItem: 30,
+        {% if produit == 'SHE' %}
+        source: function (query, process) {
+            if (query_cache[query]) {  // if in cache use cached value, if don't wanto use cache remove this if statement
+                process(query_cache[query]);
+                return;
+            }
+            if (typeof searching != "undefined") {
+                clearTimeout(searching);
+                process([]);
+            }
+            searching = setTimeout(function () {
+                $.ajax({
+                    url: "{{ path('source_typeahead_ville_hotel') }}",
+                    data: {Keywords: query, onlySearchCity: {{ onlySearchCity }} },
+                    dataType: "json",
+                    beforeSend: function () {
+                        $input.parent().removeClass('input-marker').addClass('input-spinner');
+                    },
+                    success: function (data) {
+                        query_cache[query] = data;  // save result to cache, remove next line if you don't want to use cache
+                        process(data);
+                    },
+                    complete: function () {
+                        $input.parent().addClass('input-marker').removeClass('input-spinner');
+                    }
+                });
+            }, 300); // 300 ms only search if stop typing for 300ms aka fast typers
+        },
+        highlight: true,
+        minLength: 2,
+        hint: true,
+        {% else %}
+        source: {{ villes_hotels|json_encode|raw }},
+        {% endif %}
+        autoSelect: true,
+        displayText: function (item) {
+            return item.name
+        },
+        //highlighter: Object,
+        afterSelect: function (item) {
+            $input.val(item.name).change();
+            vjsAdvancedSearch{{ produit }}.destination = `${item.type}-${item.id}`
+            vjsAdvancedSearch{{ produit }}.lbl_destination = item.name
+        }
+
+    });
+    {% endif %}
 
     window.query_cache = {};
     //http://www.runningcoder.org/jquerytypeahead/demo
