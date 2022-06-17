@@ -3,6 +3,7 @@
 namespace App\Security;
 
 use App\Entity\User;
+use App\Repository\UserRepository;
 use App\Service\WSAuth;
 use App\Service\WSCMS;
 use Doctrine\ORM\EntityManagerInterface;
@@ -27,7 +28,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
     /**
      * ApiKeyAuthenticator constructor.
      */
-    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, WSAuth $auth, WSCMS $WSCMS, UrlGeneratorInterface $router, SessionInterface $session)
+    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, WSAuth $auth, WSCMS $WSCMS, UrlGeneratorInterface $router, SessionInterface $session, UserRepository $userRepository)
     {
         $this->passwordHasher = $passwordHasher;
         $this->auth = $auth;
@@ -35,6 +36,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
         $this->router = $router;
         $this->session = $session;
         $this->WSCMS = $WSCMS;
+        $this->userRepository = $userRepository;
     }
 
 
@@ -63,7 +65,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
             throw new CustomUserMessageAuthenticationException('Client introuvable !!');
 
         if (isset($checkCredential['username'])) {
-            $user = $this->em->getRepository(User::class)->findOneByUsername($username);
+            $user=$this->userRepository->findOneBy(['username'=>$username,'email'=>$checkCredential['email']]);
             if (!$user) {
                 $user = new User();
                 $user->setIsVerified(true);
@@ -90,9 +92,10 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                 ->setUsername($username)
                 ->setPassword($hashedPassword)
                 ->setRoles($roles);
-            $this->em->persist($user);
 
+            $this->em->persist($user);
             $this->em->flush();
+
             $this->session->set('client', $checkCredential['client']);
 
         } elseif (isset($checkCredential['Error']))
