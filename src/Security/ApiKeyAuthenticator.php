@@ -65,7 +65,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
             throw new CustomUserMessageAuthenticationException('Client introuvable !!');
 
         if (isset($checkCredential['username'])) {
-            $user=$this->userRepository->findOneBy(['username'=>$username,'email'=>$checkCredential['email']]);
+            $user=$this->userRepository->findOneBy([/*'username'=>$username,*/'email'=>$checkCredential['email']]);
             if (!$user) {
                 $user = new User();
                 $user->setIsVerified(true);
