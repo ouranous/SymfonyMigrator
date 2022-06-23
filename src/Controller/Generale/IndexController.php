@@ -26,6 +26,7 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Validator\Constraints\Choice;
+use Symfony\Component\Yaml\Yaml;
 
 class IndexController extends AbstractController
 {
@@ -129,6 +130,44 @@ class IndexController extends AbstractController
         $devises = array_column($WSCMS->Devise()['Devises'], null, 'code');
         $session->set('devise', $devises[$code]);
         return $this->redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    /**
+     * @Route("/config-traduction/{langue}", name="config_traduction")
+     */
+    public function configTraduction($langue,Request $request)
+    {
+        $allTranslations = array();
+        $langues = $_POST['langues'];
+        $langues = explode(",", $langues);
+
+        if ($request->isMethod('POST')) {
+            $traductions = json_decode($_POST['data']);
+            foreach ($langues as $langue) {
+                $trd = array();
+                foreach ($traductions as $traduction) {
+                    $k = "Traduction " . strtoupper($langue);
+                    $trd[$traduction->Mots] = $traduction->$k;
+                }
+                file_put_contents($this->get('kernel')->getRootDir() . "/Resources/translations/messages.$langue.yml", Yaml::dump($trd));
+            }
+            shell_exec("cd ..&&rm -rf var/cache");
+            return new Response(1);
+        }
+
+        foreach ($langues as $langue) {
+            $allTranslations[$langue] = array();
+            if (file_exists($this->get('kernel')->getRootDir() . "/Resources/translations/messages.$langue.yml"))
+                $allTranslations[$langue] = Yaml::parse(file_get_contents($this->get('kernel')->getRootDir() . "/Resources/translations/messages.$langue.yml"));
+        }
+        $translation=[];
+        if (file_exists($this->get('kernel')->getRootDir() . "/Resources/translations/messages.yml"))
+            $translation = Yaml::parse(file_get_contents($this->get('kernel')->getRootDir() . "/Resources/translations/messages.yml"));
+
+        return new JsonResponse([
+            'translation' => $translation,
+            'allTranslations' => $allTranslations
+        ]);
     }
 
     /**
