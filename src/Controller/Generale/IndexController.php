@@ -135,7 +135,7 @@ class IndexController extends AbstractController
     /**
      * @Route("/config-traduction/{langues}", name="config_traduction")
      */
-    public function configTraduction($langues, Request $request)
+    public function configTraduction($langues, Request $request)// php bin/console translation:update --domain=messages --format=yaml all --force
     {
         if ($request->isXmlHttpRequest()) {
             $traductions = json_decode($_POST['data']);
@@ -145,7 +145,7 @@ class IndexController extends AbstractController
                     $k = "Traduction " . strtoupper($langue);
                     $trd[$traduction->Mots] = $traduction->$k;
                 }
-                file_put_contents($this->get('kernel')->getRootDir() . "/Resources/translations/messages.$langue.yml", Yaml::dump($trd));
+                file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump($trd));
             }
             shell_exec("cd ..&&rm -rf var/cache");
             return new Response(1);
@@ -155,11 +155,12 @@ class IndexController extends AbstractController
         $translation = [];
         foreach (explode(",", $langues) as $langue) {
             $allTranslations[$langue] = array();
-            if (file_exists($this->get('kernel')->getRootDir() . "/Resources/translations/messages.$langue.yml"))
-                $allTranslations[$langue] = Yaml::parse(file_get_contents($this->get('kernel')->getRootDir() . "/Resources/translations/messages.$langue.yml"));
+            if (file_exists($this->getParameter('kernel.project_dir') . "/translations/messages.$langue.yml"))
+                $allTranslations[$langue] = Yaml::parse(file_get_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml"));
         }
-        if (file_exists($this->get('kernel')->getRootDir() . "/Resources/translations/messages.yml"))
-            $translation = Yaml::parse(file_get_contents($this->get('kernel')->getRootDir() . "/Resources/translations/messages.yml"));
+        dd($this->getParameter('kernel.project_dir'));
+        if (file_exists($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.all.yaml"))
+            $translation = Yaml::parse(file_get_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.all.yaml"));
         return new JsonResponse([
             'translation' => $translation,
             'allTranslations' => $allTranslations
