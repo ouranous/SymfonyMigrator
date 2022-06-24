@@ -144,13 +144,12 @@ class IndexController extends AbstractController
 
                     $trd = array();
                     foreach ($traductions as $traduction) {
-                        return new JsonResponse(['status'=>1,'error'=>$langue]);
                         $k = "Traduction " . strtoupper($langue);
-                        $trd[$traduction->Mots] = $traduction->$k;
+                        $trd[$traduction["Mots"]] = $traduction[$k];
                     }
                     file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump($trd));
                 }
-                shell_exec("cd ..&&rm -rf var/cache");
+                //shell_exec("cd ..&&rm -rf var/cache");
                 return new JsonResponse(['status'=>1,'error'=>'']);
             } catch (\Exception $exception) {
                 return new JsonResponse(['status'=>0,'error'=>$exception->getMessage() . " - File: " . $exception->getFile() . " - Line: " . $exception->getLine()]);
@@ -162,7 +161,7 @@ class IndexController extends AbstractController
         $translation = [];
         foreach (explode(",", $langues) as $langue) {
             $allTranslations[$langue] = array();
-            if (file_exists($this->getParameter('kernel.project_dir') . "/translations/messages.$langue.yml"))
+            if (file_exists($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml"))
                 $allTranslations[$langue] = Yaml::parse(file_get_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml"));
         }
 

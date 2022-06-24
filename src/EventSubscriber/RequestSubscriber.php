@@ -36,6 +36,9 @@ class RequestSubscriber implements EventSubscriberInterface
     {
         $request = $event->getRequest();
 
+        if ($this->session->has('langue-translat'))
+            $request->setLocale($this->session->get('langue-translat'));
+
         if (!in_array($request->get('_route'),['maintenance_site']) and file_exists('cache-webservices/site-en-maintenance.php')) {
             $result = include 'cache-webservices/site-en-maintenance.php';
             $ips = $result['ips'];
