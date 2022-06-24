@@ -80,7 +80,7 @@ class IndexController extends AbstractController
      */
     public function maintenanceSite(Request $request, Session $session)
     {
-        if ($request->get('password') == 'adminoctasoft'){
+        if ($request->get('password') == 'adminoctasoft') {
             $session->set('password', 'adminoctasoft');
             return $this->redirectToRoute('maintenance_site');
         }
@@ -133,15 +133,11 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/config-traduction/{langue}", name="config_traduction")
+     * @Route("/config-traduction/{langues}", name="config_traduction")
      */
-    public function configTraduction($langue,Request $request)
+    public function configTraduction($langues, Request $request)
     {
-        $allTranslations = array();
-        $langues = $_POST['langues'];
-        $langues = explode(",", $langues);
-
-        if ($request->isMethod('POST')) {
+        if ($request->isXmlHttpRequest()) {
             $traductions = json_decode($_POST['data']);
             foreach ($langues as $langue) {
                 $trd = array();
@@ -155,15 +151,15 @@ class IndexController extends AbstractController
             return new Response(1);
         }
 
-        foreach ($langues as $langue) {
+        $allTranslations = [];
+        $translation = [];
+        foreach (explode(",", $langues) as $langue) {
             $allTranslations[$langue] = array();
             if (file_exists($this->get('kernel')->getRootDir() . "/Resources/translations/messages.$langue.yml"))
                 $allTranslations[$langue] = Yaml::parse(file_get_contents($this->get('kernel')->getRootDir() . "/Resources/translations/messages.$langue.yml"));
         }
-        $translation=[];
         if (file_exists($this->get('kernel')->getRootDir() . "/Resources/translations/messages.yml"))
             $translation = Yaml::parse(file_get_contents($this->get('kernel')->getRootDir() . "/Resources/translations/messages.yml"));
-
         return new JsonResponse([
             'translation' => $translation,
             'allTranslations' => $allTranslations
@@ -395,8 +391,8 @@ class IndexController extends AbstractController
         if (strpos($slug, '-pack-bon-plan') !== false) {
 
             $packBonPlan = array_column($hotel->PackBonPlan()['PackBonPlan'], null, 'categorieId')[explode('-', $slug)[0]];
-            $flashPromo=['libelle'=>$packBonPlan['categorie']];
-            $hotels =$packBonPlan['element'];
+            $flashPromo = ['libelle' => $packBonPlan['categorie']];
+            $hotels = $packBonPlan['element'];
 
             $hotels = array_map(function ($hotel) {
                 return [
