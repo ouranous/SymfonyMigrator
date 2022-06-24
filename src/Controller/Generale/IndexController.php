@@ -137,18 +137,25 @@ class IndexController extends AbstractController
      */
     public function configTraduction($langues, Request $request)// php bin/console translation:update --domain=messages --format=yaml all --force
     {
-        if ($request->isXmlHttpRequest()) {
-            $traductions = json_decode($_POST['data']);
-            foreach ($langues as $langue) {
-                $trd = array();
-                foreach ($traductions as $traduction) {
-                    $k = "Traduction " . strtoupper($langue);
-                    $trd[$traduction->Mots] = $traduction->$k;
+        $traductions=json_decode($request->getContent(),true);
+        if ($traductions) {
+            try {
+                foreach (explode(",", $langues) as $langue) {
+
+                    $trd = array();
+                    foreach ($traductions as $traduction) {
+                        return new JsonResponse(['status'=>1,'error'=>$langue]);
+                        $k = "Traduction " . strtoupper($langue);
+                        $trd[$traduction->Mots] = $traduction->$k;
+                    }
+                    file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump($trd));
                 }
-                file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump($trd));
+                shell_exec("cd ..&&rm -rf var/cache");
+                return new JsonResponse(['status'=>1,'error'=>'']);
+            } catch (\Exception $exception) {
+                return new JsonResponse(['status'=>0,'error'=>$exception->getMessage() . " - File: " . $exception->getFile() . " - Line: " . $exception->getLine()]);
             }
-            shell_exec("cd ..&&rm -rf var/cache");
-            return new Response(1);
+
         }
 
         $allTranslations = [];
@@ -158,7 +165,7 @@ class IndexController extends AbstractController
             if (file_exists($this->getParameter('kernel.project_dir') . "/translations/messages.$langue.yml"))
                 $allTranslations[$langue] = Yaml::parse(file_get_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml"));
         }
-        dd($this->getParameter('kernel.project_dir'));
+
         if (file_exists($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.all.yaml"))
             $translation = Yaml::parse(file_get_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.all.yaml"));
         return new JsonResponse([
