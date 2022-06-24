@@ -46,6 +46,13 @@ class WSEspaceAffilie
 
 
     public
+    function Solde()
+    {
+        return call_user_func($this->webService, 'AFFILIE', 'Solde');
+    }
+
+
+    public
     function Reservations($params)
     {
         return call_user_func($this->webService, 'AFFILIE', 'Reservations',$params);

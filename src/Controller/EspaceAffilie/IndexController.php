@@ -15,7 +15,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Validator\Constraints\Date;
 
 /**
- * @Route("/espace-affilie")
+ * @Route("/espace-affilie" ,name="espace_affilie_")
  */
 class IndexController extends AbstractController
 {
@@ -25,7 +25,17 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/reservations", name="espace_affilie_reservations")
+     * @Route("/solde", name="solde")
+     */
+    public function solde(WSEspaceAffilie $affilie): Response
+    {
+        $solde=$affilie->Solde();
+        $this->get('session')->set('solde', $solde);
+        return new JsonResponse($solde);
+    }
+
+    /**
+     * @Route("/reservations", name="reservations")
      */
     public function reservations(WSCMS $WSCMS, WSEspaceAffilie $affilie, Request $request): Response
     {
@@ -38,7 +48,7 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/reservation/detail/{id}", name="espace_affilie_reservations_detail")
+     * @Route("/reservation/detail/{id}", name="reservations_detail")
      */
     public function detailsReservations($id, WSSejourHotel $hotel, Trail $trail): Response
     {
@@ -52,7 +62,7 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/load-demande-annulation/{id}", name="espace_affilie_load_demande_annulation")
+     * @Route("/load-demande-annulation/{id}", name="load_demande_annulation")
      */
     public function loadDemandeAnnulation($id): Response
     {
@@ -65,7 +75,7 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/factures", name="espace_affilie_factures")
+     * @Route("/factures", name="factures")
      */
     public function facteurs(WSEspaceAffilie $WSEspaceAffelie): Response
     {
@@ -93,7 +103,7 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/reglements", name="espace_affilie_reglements")
+     * @Route("/reglements", name="reglements")
      */
     public function reglements(WSEspaceAffilie $WSEspaceAffilie): Response
     {
@@ -116,7 +126,7 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/balance", name="espace_affilie_balance")
+     * @Route("/balance", name="balance")
      */
     public function balanceClient(WSEspaceAffilie $WSEspaceAffilie, Request $request): Response
     {
@@ -140,9 +150,8 @@ class IndexController extends AbstractController
         ]));
     }
 
-
     /**
-     * @Route("/voyage", name="espace_affilie_voyages")
+     * @Route("/voyage", name="voyages")
      */
     public function voyages(WSEspaceAffilie $WSEspaceAffilie): Response
     {
