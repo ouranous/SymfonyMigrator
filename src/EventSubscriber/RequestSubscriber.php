@@ -35,7 +35,6 @@ class RequestSubscriber implements EventSubscriberInterface
     public function onKernelRequest(RequestEvent $event)
     {
         $request = $event->getRequest();
-
         if ($this->session->has('langue-translat'))
             $request->setLocale($this->session->get('langue-translat'));
 

@@ -179,7 +179,7 @@ class IndexController extends AbstractController
     public function changeLangue($langue, SessionInterface $session)
     {
         $session->set('langue-translat', $langue);
-        return $this->redirect($_SERVER['HTTP_REFERER']);
+        return $this->redirect(isset($_SERVER['HTTP_REFERER'])?$_SERVER['HTTP_REFERER']:'/');
     }
 
     /**
