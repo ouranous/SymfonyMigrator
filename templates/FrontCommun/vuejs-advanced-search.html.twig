@@ -2,9 +2,9 @@
 <script type="text/javascript" src="{{ asset('assets-commun/js/daterangepicker.min.js') }}"></script>
 
 {% if is_mobile() %}
-<script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap3-typeahead.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap3-typeahead.min.js') }}"></script>
 {% else %}
-<script src="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.js') }}"></script>
+    <script src="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.js') }}"></script>
 {% endif %}
 
 {% if destination is defined %}
@@ -47,7 +47,7 @@
                 $('#mobile-sejour').html(`Du ${this.checkin_fr.substr(0, 5)} au ${this.checkout_fr.substr(0, 5)} soit ${this.nuitees == 1 ? 'une' : this.nuitees} nuitée${this.nuitees > 1 ? 's' : ''}`);
                 $('#mobile-occupations').html(this.recap_occupations);
 
-                var routeFiltre=Routing.generate('sejour_hotel_availability', {
+                var routeFiltre = Routing.generate('sejour_hotel_availability', {
                     checkin: this.checkin_en,
                     nuitees: this.nuitees,
                     rooms: this.occupations,
@@ -59,7 +59,11 @@
                 {% if app.request.get('_route') in ['accueil'] %}
                 window.location = routeFiltre
                 {% else %}
+
+                {% if app.request.get('_route') == 'sejour_hotel_availability' %}
                 window.history.pushState('data', 'title', routeFiltre);
+                {% endif %}
+
                 vjsListHotels.hotels = []
 
                 var hotel_loading = this.destination.split('-')[0] == 'v' ? vjsListHotels.paginate_per : 1
