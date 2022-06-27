@@ -13,6 +13,7 @@ use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -66,6 +67,7 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('method_exists', [$this, 'method_exists']),
             new TwigFunction('checkActionInIndexController', [$this, 'checkActionInIndexController']),
             new TwigFunction('getVille', [$this, 'getVille']),
+            new TwigFunction('loadMacro', [$this, 'loadMacro']),
 
         ];
     }
@@ -247,6 +249,7 @@ class GeneraleExtension extends AbstractExtension
         $devise = $this->cms->Devise()['Devises'];
         return $devise;
     }
+
     public function getVille()
     {
         $ville = $this->cms->Ville()['Villes'];
@@ -632,5 +635,4 @@ class GeneraleExtension extends AbstractExtension
 
         return $langues;
     }
-
 }
