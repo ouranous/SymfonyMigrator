@@ -45,8 +45,9 @@ class MacroWrapperContainer
 
     protected function loadMacro($file)
     {
-        $name = pathinfo($file, PATHINFO_FILENAME);
-        if (!isset($this->macros[$name])) {
+        $name = pathinfo($file);
+        $name=implode('.',array_merge($name['dirname']=='.'?[]:explode('/',$name['dirname']),[$name['filename']]));
+            if (!isset($this->macros[$name])) {
             $_template_wrapper = file_exists(__DIR__ .'/../../../templates/'.self::_FOLDER . '/' . $file) ? $this->getTwig()->load(self::_FOLDER . '/' . $file) : null;
             $this->macros[$name] = new MacroWrapper($this->getTwig()->load(self::FOLDER . '/' . $file), $_template_wrapper);
         }
