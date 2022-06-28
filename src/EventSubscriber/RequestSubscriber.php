@@ -83,7 +83,7 @@ class RequestSubscriber implements EventSubscriberInterface
         if (
             isset($_SERVER['FORCE_AUTH_CLIENT_B2B']) and $_SERVER['FORCE_AUTH_CLIENT_B2B'] == "true" and
             !is_null($event->getRequest()->get('_route')) and
-            !in_array($event->getRequest()->get('_route'), ['app_login', 'app_register','fos_js_routing_js']) and
+            !in_array($event->getRequest()->get('_route'), ['app_login', 'app_register','fos_js_routing_js','config_traduction','check_cache_webservices']) and
             !$this->authorizationChecker->isGranted('ROLE_CLIENT_B2B')
         )
             $event->setResponse(new RedirectResponse($this->router->generate('app_login')));

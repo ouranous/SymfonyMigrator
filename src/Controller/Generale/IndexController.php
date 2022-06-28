@@ -210,7 +210,7 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/check-cache-webservices")
+     * @Route("/check-cache-webservices",name="check_cache_webservices")
      */
     public function checkCacheWebservices(): Response
     {
