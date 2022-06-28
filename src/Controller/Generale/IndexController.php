@@ -80,7 +80,7 @@ class IndexController extends AbstractController
      */
     public function maintenanceSite(Request $request, Session $session)
     {
-        if ($request->get('password') == 'adminoctasoft'){
+        if ($request->get('password') == 'adminoctasoft') {
             $session->set('password', 'adminoctasoft');
             return $this->redirectToRoute('maintenance_site');
         }
@@ -133,37 +133,40 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/config-traduction/{langue}", name="config_traduction")
+     * @Route("/config-traduction/{langues}", name="config_traduction")
      */
-    public function configTraduction($langue,Request $request)
+    public function configTraduction($langues, Request $request)// php bin/console translation:update --domain=messages --format=yaml all --force
     {
-        $allTranslations = array();
-        $langues = $_POST['langues'];
-        $langues = explode(",", $langues);
+        $traductions=json_decode($request->getContent(),true);
+        if ($traductions) {
+            try {
+                foreach (explode(",", $langues) as $langue) {
 
-        if ($request->isMethod('POST')) {
-            $traductions = json_decode($_POST['data']);
-            foreach ($langues as $langue) {
-                $trd = array();
-                foreach ($traductions as $traduction) {
-                    $k = "Traduction " . strtoupper($langue);
-                    $trd[$traduction->Mots] = $traduction->$k;
+                    $trd = array();
+                    foreach ($traductions as $traduction) {
+                        $k = "Traduction " . strtoupper($langue);
+                        $trd[$traduction["Mots"]] = $traduction[$k];
+                    }
+                    file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump($trd));
                 }
-                file_put_contents($this->get('kernel')->getRootDir() . "/Resources/translations/messages.$langue.yml", Yaml::dump($trd));
+                //shell_exec("cd ..&&rm -rf var/cache");
+                return new JsonResponse(['status'=>1,'error'=>'']);
+            } catch (\Exception $exception) {
+                return new JsonResponse(['status'=>0,'error'=>$exception->getMessage() . " - File: " . $exception->getFile() . " - Line: " . $exception->getLine()]);
             }
-            shell_exec("cd ..&&rm -rf var/cache");
-            return new Response(1);
+
         }
 
-        foreach ($langues as $langue) {
+        $allTranslations = [];
+        $translation = [];
+        foreach (explode(",", $langues) as $langue) {
             $allTranslations[$langue] = array();
-            if (file_exists($this->get('kernel')->getRootDir() . "/Resources/translations/messages.$langue.yml"))
-                $allTranslations[$langue] = Yaml::parse(file_get_contents($this->get('kernel')->getRootDir() . "/Resources/translations/messages.$langue.yml"));
+            if (file_exists($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml"))
+                $allTranslations[$langue] = Yaml::parse(file_get_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml"));
         }
-        $translation=[];
-        if (file_exists($this->get('kernel')->getRootDir() . "/Resources/translations/messages.yml"))
-            $translation = Yaml::parse(file_get_contents($this->get('kernel')->getRootDir() . "/Resources/translations/messages.yml"));
 
+        if (file_exists($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.all.yaml"))
+            $translation = Yaml::parse(file_get_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.all.yaml"));
         return new JsonResponse([
             'translation' => $translation,
             'allTranslations' => $allTranslations
@@ -176,7 +179,7 @@ class IndexController extends AbstractController
     public function changeLangue($langue, SessionInterface $session)
     {
         $session->set('langue-translat', $langue);
-        return $this->redirect($_SERVER['HTTP_REFERER']);
+        return $this->redirect(isset($_SERVER['HTTP_REFERER'])?$_SERVER['HTTP_REFERER']:'/');
     }
 
     /**
@@ -395,8 +398,8 @@ class IndexController extends AbstractController
         if (strpos($slug, '-pack-bon-plan') !== false) {
 
             $packBonPlan = array_column($hotel->PackBonPlan()['PackBonPlan'], null, 'categorieId')[explode('-', $slug)[0]];
-            $flashPromo=['libelle'=>$packBonPlan['categorie']];
-            $hotels =$packBonPlan['element'];
+            $flashPromo = ['libelle' => $packBonPlan['categorie']];
+            $hotels = $packBonPlan['element'];
 
             $hotels = array_map(function ($hotel) {
                 return [

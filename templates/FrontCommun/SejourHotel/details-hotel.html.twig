@@ -109,16 +109,21 @@
     <script>
         var name_hotel = "{{ HotelDetail.Name }}"
         {% if HotelDetail.min_price is defined %}
-        new Vue({
+        var vjsMinPrice = new Vue({
             el: "#vjs-min-price1",
             data: {
-                min_arrangement: {{ HotelDetail.min_price|json_encode|raw }},
+                {#min_arrangement: {{ HotelDetail.min_price|json_encode|raw }},#}
+                min_arrangement: [],
+                Recap: ''
             },
             computed: {
                 minPrix: function () {
+                    return parseFloat(this.min_arrangement.min_prices).formatMoney(3, ',', ' ')
+                },
+                minPrixSingle: function () {
                     return (parseFloat(this.min_arrangement.min_prices) / 2).formatMoney(3, ',', ' ')
                 },
-                minBasePrix: function () {
+                minBasePrixSingle: function () {
                     return (parseFloat(this.min_arrangement.price) / 2).formatMoney(3, ',', ' ')
                 }
             }
@@ -126,15 +131,17 @@
         {% endif %}
 
         if ($("#vjs-min-price2").length == 1)
-            var vjsMinPrice = new Vue({
+            new Vue({
                 el: "#vjs-min-price2",
-                data: {
-                    min_arrangement: [],
-                    Recap: ''
-                },
                 computed: {
+                    min_arrangement: function () {
+                        return vjsMinPrice.min_arrangement
+                    },
+                    Recap: function () {
+                        return vjsMinPrice.Recap
+                    },
                     minPrix: function () {
-                        return parseFloat(this.min_arrangement.min_prices).formatMoney(3, ',', ' ')
+                        return vjsMinPrice.minPrix
                     }
                 }
             })
