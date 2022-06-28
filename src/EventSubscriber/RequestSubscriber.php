@@ -82,6 +82,7 @@ class RequestSubscriber implements EventSubscriberInterface
         $this->session->set('last_route_params.' . $request->get('_route'), $request->get('_route_params'));
         if (
             isset($_SERVER['FORCE_AUTH_CLIENT_B2B']) and $_SERVER['FORCE_AUTH_CLIENT_B2B'] == "true" and
+            !is_null($event->getRequest()->get('_route')) and
             !in_array($event->getRequest()->get('_route'), ['app_login', 'app_register','fos_js_routing_js']) and
             !$this->authorizationChecker->isGranted('ROLE_CLIENT_B2B')
         )
