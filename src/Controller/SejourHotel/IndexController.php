@@ -85,19 +85,25 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="tarif_dispo")
      */
-    public function tarifDispo(WSSejourHotel $sejourHotel, Trail $trail, Session $session, Request $request): Response
+    public function tarifDispo(WSSejourHotel $sejourHotel, Trail $trail, Session $session, Request $request, SluggerInterface $slugger): Response
     {
         $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
-        if(isset($Request['Request']))
-            $Request=$Request['Request'];
-
-        $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
-
-        if (isset($Request['name_hotel']))
-            $trail->add($Request['name_hotel'], 'details_hotel', $Request['params_route_details_hotel']);
-
+        if (isset($Request['Request']))
+            $Request = $Request['Request'];
         $BookingCreation = $sejourHotel->BookingCreation($Request);
 
+        $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
+        if (isset($Request['name_hotel']))
+            $trail->add($Request['name_hotel'], 'details_hotel', $Request['params_route_details_hotel']);
+        else
+            $trail->add($BookingCreation['BookingCreation']['Hotel']['Name'], 'details_hotel', [
+                'id' => $BookingCreation['BookingCreation']['Hotel']['Id'],
+                'slug' => $slugger->slug($BookingCreation['BookingCreation']['Hotel']['Name'])->lower(),
+                'checkin' => $BookingCreation['BookingCreation']['CheckIn'],
+                'nuitees' => (new\DateTime($BookingCreation['BookingCreation']['CheckIn']))->diff(new\DateTime($BookingCreation['BookingCreation']['CheckOut']))->d,
+                'city' => $BookingCreation['BookingCreation']['Hotel']['City']['Id'],
+                'source' => $BookingCreation['BookingCreation']['Source'],
+            ]);
 
         if (!$Request['HotelBooking']['PreBooking'] and !isset($BookingCreation['Error'])) {
             $idbook = $BookingCreation['BookingCreation']['Id'];
