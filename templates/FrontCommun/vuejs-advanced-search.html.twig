@@ -48,12 +48,13 @@
                 $('#mobile-occupations').html(this.recap_occupations);
 
                 var routeFiltre = Routing.generate('sejour_hotel_availability', {
-                    checkin: this.checkin_en,
-                    nuitees: this.nuitees,
-                    rooms: this.occupations,
-                    destination: this.destination,
-                    source: "{{ app.request.get('source','all') }}",
-                    hotelMonde: "{{ app.request.get('hotelMonde','0') }}"
+                    ...{ checkin: this.checkin_en,
+                        nuitees: this.nuitees,
+                        rooms: this.occupations,
+                        destination: this.destination,
+                        source: "{{ app.request.get('source','all') }}",
+                        hotelMonde: "{{ app.request.get('hotelMonde','0') }}"
+                    },...{{ app.request.query.all|json_encode|raw }}
                 })
 
                 {% if app.request.get('_route') in ['accueil'] %}
