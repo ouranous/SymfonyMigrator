@@ -2,6 +2,23 @@
     {% set configAffichage = getConfigAffichage() %}
 {% endif %}
 <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/daterangepicker.css') }}"/>
+<link href="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.css') }}" rel="stylesheet"
+      type="text/css"/>
+<link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/typeaheadcss.css') }}"/>
+
+<style>
+    .typeahead__container.destination{
+        width: 100%;
+    }
+    input.typeahead_destination{{ produit }} {
+        padding-left: 35px !important;
+        color: #959595;
+    }
+    .typeahead__container.destination .input-icon:before{
+        font-size: 20px;
+        top:-5px;
+    }
+</style>
 <!--start advanced search section-->
 <div class="modal fade" id="occupations{{ produit }}" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-lg">
@@ -14,7 +31,7 @@
             <div class="modal-body" id="vjs-advanced-search-{{ produit|lower }}">
                 <template v-for="(room,index) in rooms">
                     <h5 style=" margin-bottom: 0px; "> {{"Chambre"|trans}} ${index + 1} <i v-if="rooms.length>1"
-                                                                              title="Supprimer chambre"
+                                                                              title="{{ "Supprimer chambre"|trans }}"
                                                                               @click="removeRoom(index)"
                                                                               class="fa fa-trash"></i></h5>
                     <div class="row">
@@ -81,8 +98,18 @@
                             <div class="form-group">
                                 <label> {{"Hôtel ou ville"|trans}}</label>
                                 <div class="search input-search input-icon">
-                                    <input class="form-control typeahead destination{{ produit }}" autocomplete="off"
-                                           type="text" placeholder="Ville ou hôtel" onclick="this.value=''">
+                                    <div class="typeahead__container destination">
+                                        <div class="typeahead__field">
+                                            <div class="typeahead__query input-marker input-icon">
+                                                <input class="typeahead_destination{{ produit }}"
+                                                       placeholder="Ville ou hôtel" onclick="this.value=''"
+                                                       autocomplete="off">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {#<input class="form-control typeahead destination{{ produit }}" autocomplete="off"
+                                           type="text" placeholder="Ville ou hôtel" onclick="this.value=''">#}
+
                                 </div>
 
                             </div>
