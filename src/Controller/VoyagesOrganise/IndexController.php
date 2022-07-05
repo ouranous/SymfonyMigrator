@@ -38,7 +38,7 @@ class IndexController extends AbstractController
         ],
         2 => [
             'libelle' => 'Voyages à la carte',
-            'route' => 'front_voyageorganise_liste'
+            'route' => 'front_voyagecarte_liste'
         ],
         3 => [
             'libelle' => 'Circuits en tunisie organisés',
@@ -160,6 +160,7 @@ class IndexController extends AbstractController
     public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
     {
         $type = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['type'];
+
         $libelle = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['libelle'];
         $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
         $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
