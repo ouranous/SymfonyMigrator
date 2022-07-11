@@ -76,6 +76,22 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/header", name="header")
+     */
+    public function header()
+    {
+        return $this->render($this->service->checkCustomTemplate('header.html.twig'));
+    }
+
+    /**
+     * @Route("/footer", name="footer")
+     */
+    public function footer()
+    {
+        return $this->render($this->service->checkCustomTemplate('footer.html.twig'));
+    }
+
+    /**
      * @Route("/maintenance-site", name="maintenance_site")
      */
     public function maintenanceSite(Request $request, Session $session)
@@ -137,7 +153,7 @@ class IndexController extends AbstractController
      */
     public function configTraduction($langues, Request $request)// php bin/console translation:update --domain=messages --format=yaml all --force
     {
-        $traductions=json_decode($request->getContent(),true);
+        $traductions = json_decode($request->getContent(), true);
         if ($traductions) {
             try {
                 foreach (explode(",", $langues) as $langue) {
@@ -150,9 +166,9 @@ class IndexController extends AbstractController
                     file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump($trd));
                 }
                 //shell_exec("cd ..&&rm -rf var/cache");
-                return new JsonResponse(['status'=>1,'error'=>'']);
+                return new JsonResponse(['status' => 1, 'error' => '']);
             } catch (\Exception $exception) {
-                return new JsonResponse(['status'=>0,'error'=>$exception->getMessage() . " - File: " . $exception->getFile() . " - Line: " . $exception->getLine()]);
+                return new JsonResponse(['status' => 0, 'error' => $exception->getMessage() . " - File: " . $exception->getFile() . " - Line: " . $exception->getLine()]);
             }
 
         }
@@ -179,7 +195,7 @@ class IndexController extends AbstractController
     public function changeLangue($langue, SessionInterface $session)
     {
         $session->set('langue-translat', $langue);
-        return $this->redirect(isset($_SERVER['HTTP_REFERER'])?$_SERVER['HTTP_REFERER']:'/');
+        return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
     }
 
     /**
