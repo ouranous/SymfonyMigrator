@@ -13,6 +13,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Security\Core\Security;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 
 class Generale
@@ -20,9 +21,10 @@ class Generale
     /**
      * GeneraleExtension constructor.
      */
-    public function __construct(EntityManagerInterface $em, ContainerInterface $container, RequestStack $requestStack, Security $security, SessionInterface $session)
+    public function __construct(EntityManagerInterface $em,HttpClientInterface $client, ContainerInterface $container, RequestStack $requestStack, Security $security, SessionInterface $session)
     {
         $this->em = $em;
+        $this->client = $client;
         $this->security = $security;
         $this->container = $container;
         $this->requestStack = $requestStack;
@@ -82,6 +84,20 @@ class Generale
             curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
         else
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
+
+
+
+//dump(date('H:i:s'));
+//        $response = $this->client->request(
+//            'POST',
+//            $this->$url . $service,
+//            [
+//                'body'=>$param
+//            ]
+//        );
+//dd($response->toArray());
+
+
 
         $output = curl_exec($ch);
         $info = curl_getinfo($ch);
