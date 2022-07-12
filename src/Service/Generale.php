@@ -70,6 +70,7 @@ class Generale
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
 
         $headers [] = "ClientIp:{$request->getClientIp()}";
+        $headers [] = "Language:{$request->getLocale()}";
         $headers [] = "ClientHost:{$request->getSchemeAndHttpHost()}";
         if (isset($this->session->get('client', [])['id']))
             $headers [] = "ClientId:" . $this->session->get('client')['id'];
