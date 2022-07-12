@@ -221,8 +221,15 @@ class IndexController extends AbstractController
     /**
      * @Route("/confirmation/{slug}",  name="confirmation")
      */
-    public function saveReservation($slug, WSVoyagesOrganise $voyagesOrganise, Request $request): Response
+    public function saveReservation($slug, WSVoyagesOrganise $voyagesOrganise, Request $request,Trail $trail): Response
     {
+        $type = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['type'];
+
+        $libelle = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['libelle'];
+        $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
+        $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
+
+        $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
         $uniqid = sha1(uniqid(mt_rand(), TRUE));
         if ($request->files->get('fichier') != null) {
             foreach ($request->files->get('fichier') as $i => $file)

@@ -172,13 +172,20 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="confirmation_sejour")
      */
-    public function confirmation($id, Trail $trail, Session $session): Response
+    public function confirmation($id, Trail $trail, Session $session, SluggerInterface $slugger): Response
     {
         $BookingDetails = $session->get("BookingDetails#$id");
+     
 
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
-        if (isset($BookingDetails['name_hotel']))
-            $trail->add($BookingDetails['name_hotel'], 'details_hotel', $BookingDetails['params_route_details_hotel']);
+        $trail->add($BookingDetails['BookingCreation']['Hotel']['Name'], 'details_hotel', [
+            'id' => $BookingDetails['BookingCreation']['Hotel']['Id'],
+            'slug' => $slugger->slug($BookingDetails['BookingCreation']['Hotel']['Name'])->lower(),
+            'checkin' => $BookingDetails['BookingCreation']['CheckIn'],
+            'nuitees' => (new\DateTime($BookingDetails['BookingCreation']['CheckIn']))->diff(new\DateTime($BookingDetails['BookingCreation']['CheckOut']))->d,
+            'city' => $BookingDetails['BookingCreation']['Hotel']['City']['Id'],
+            'source' => $BookingDetails['BookingCreation']['Source'],
+        ]);
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/confirmation.html.twig'), $BookingDetails);
     }
