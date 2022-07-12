@@ -95,7 +95,7 @@ class IndexController extends AbstractController
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         if (isset($Request['name_hotel']))
             $trail->add($Request['name_hotel'], 'details_hotel', $Request['params_route_details_hotel']);
-        else
+        elseif(!isset($BookingCreation['Error']))
             $trail->add($BookingCreation['BookingCreation']['Hotel']['Name'], 'details_hotel', [
                 'id' => $BookingCreation['BookingCreation']['Hotel']['Id'],
                 'slug' => $slugger->slug($BookingCreation['BookingCreation']['Hotel']['Name'])->lower(),
