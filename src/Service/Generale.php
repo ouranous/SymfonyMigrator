@@ -44,7 +44,7 @@ class Generale
     public function WebService($produit, $service, $param = array(), $cache = false)
     {
         $request = $this->requestStack->getCurrentRequest();
-        $path_json_file = "cache-webservices/{$service}.json";
+        $path_json_file = "cache-webservices/{$service}_{$request->getLocale()}.json";
 
         if ($cache and file_exists($path_json_file) and !$request->get('not-cache'))
             return json_decode(file_get_contents($path_json_file), true);

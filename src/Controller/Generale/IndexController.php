@@ -248,8 +248,8 @@ class IndexController extends AbstractController
             return new Response("Operation successfully completed");
         }
 
-        if (file_exists("cache-webservices/{$name}.json")) {
-            unlink("cache-webservices/{$name}.json");
+        if (file_exists("cache-webservices/{$name}_*.json")) {
+            unlink("cache-webservices/{$name}_*.json");
             return new Response("Operation successfully completed");
         }
 
