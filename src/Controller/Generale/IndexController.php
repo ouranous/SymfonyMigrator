@@ -165,7 +165,10 @@ class IndexController extends AbstractController
                     }
                     file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump($trd));
                 }
-                //shell_exec("cd ..&&rm -rf var/cache");
+
+                shell_exec("rm -rf ../var/cache/prod");
+                shell_exec("rm -rf ../var/cache/dev");
+
                 return new JsonResponse(['status' => 1, 'error' => '']);
             } catch (\Exception $exception) {
                 return new JsonResponse(['status' => 0, 'error' => $exception->getMessage() . " - File: " . $exception->getFile() . " - Line: " . $exception->getLine()]);
@@ -216,12 +219,6 @@ class IndexController extends AbstractController
         if (isset($_GET['domaine-back']))
             return new Response($_SERVER['DOMAINE_BACK']);
 
-        $email = $WSCMS->SendMailLibre([
-            'email' => 'mohamedalihedhli@gmail.com',
-            'subject' => 'subject test',
-            'body' => 'body test'
-        ]);
-        dd($email);
         return new Response(1);
     }
 
@@ -243,17 +240,12 @@ class IndexController extends AbstractController
      */
     public function resetCacheWebServices($name): Response
     {
-        if ($name == "all") {
+        if ($name == "all")
             shell_exec("rm -rf cache-webservices/*.json");
-            return new Response("Operation successfully completed");
-        }
+        else
+            shell_exec("rm -rf cache-webservices/{$name}_*.json");
 
-        if (file_exists("cache-webservices/{$name}_*.json")) {
-            unlink("cache-webservices/{$name}_*.json");
-            return new Response("Operation successfully completed");
-        }
-
-        return new Response("File not found");
+        return new Response("Operation successfully completed");
     }
 
     /**
