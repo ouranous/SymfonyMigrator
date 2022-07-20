@@ -40,6 +40,8 @@ class Generale
 
     public function WebService($produit, $service, $param = array(), $cache = false)
     {
+        if(is_null($param))
+            $param=[];
         //if($this->container->getParameter('kernel.debug'));
         $request = $this->requestStack->getCurrentRequest();
         $path_json_file = "cache-webservices/{$service}_{$request->getLocale()}.json";
