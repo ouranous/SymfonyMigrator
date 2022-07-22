@@ -156,18 +156,26 @@ class IndexController extends AbstractController
         $traductions = json_decode($request->getContent(), true);
         if ($traductions) {
             try {
-                foreach (explode(",", $langues) as $langue) {
+                $data = array_slice($traductions, 1);
+                $mots = array_column($data, 0);
+                foreach (explode(",", $langues) as $i=>$langue)
+                    file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump(array_combine($mots, array_column($data, $i + 1))));
+                file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump(array_combine($mots, $mots)));
+//                    $trd = array();
+//                    foreach ($traductions as $traduction) {
+//                        $k = "Traduction " . strtoupper($langue);
+//                        $trd[$traduction["Mots"]] = $traduction[$k];
+//                    }
+//                    file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump($trd));
+//                }
 
-                    $trd = array();
-                    foreach ($traductions as $traduction) {
-                        $k = "Traduction " . strtoupper($langue);
-                        $trd[$traduction["Mots"]] = $traduction[$k];
-                    }
-                    file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump($trd));
-                }
+                do {
+                    $result = shell_exec("rm -rf ../var/cache/prod");
+                } while ($result != "");
 
-                shell_exec("rm -rf ../var/cache/prod");
-                shell_exec("rm -rf ../var/cache/dev");
+                do {
+                    $result = shell_exec("rm -rf ../var/cache/dev");
+                } while ($result != "");
 
                 return new JsonResponse(['status' => 1, 'error' => '']);
             } catch (\Exception $exception) {
