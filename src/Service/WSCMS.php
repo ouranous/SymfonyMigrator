@@ -14,6 +14,12 @@ class WSCMS
 
 
     public
+    function Pays()
+    {
+        return call_user_func($this->webService, 'CMS', 'Pays', [], true);
+    }
+
+    public
     function Ville()
     {
         return call_user_func($this->webService, 'CMS', 'Ville', [], true);
