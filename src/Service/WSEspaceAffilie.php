@@ -13,7 +13,11 @@ class WSEspaceAffilie
         $this->webService = [$generale, 'WebService'];
     }
 
-   public function ProfileAgence($params=[]){
+   public function Subscribe($params=[]){
+        return call_user_func($this->webService, 'AFFILIE', 'Subscribe',$params);
+    }
+
+    public function ProfileAgence($params=[]){
         return call_user_func($this->webService, 'AFFILIE', 'ProfileAgence',$params);
         /*$request=[
             'amicale'=>[
