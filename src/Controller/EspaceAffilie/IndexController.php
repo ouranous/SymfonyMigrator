@@ -166,5 +166,4 @@ class IndexController extends AbstractController
             'voyages' => isset($WSEspaceAffilie->ReservationsVO($params)['Voyages']) ? $WSEspaceAffilie->ReservationsVO($params)['Voyages'] : [],
         ]);
     }
-
 }
