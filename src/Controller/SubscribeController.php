@@ -6,6 +6,7 @@ use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -26,7 +27,9 @@ class SubscribeController extends AbstractController
             ->add('file', FileType::class, array('required' => false))
             ->add('nomprenom')
             ->add('nomagence')
-            ->add('adresse')
+            ->add('adresse',TextType::class,[
+                'required'=>false
+            ])
             ->add('categorie', ChoiceType::class, array(
                 'choices' => array(
                     'A' => 'A',
@@ -34,12 +37,18 @@ class SubscribeController extends AbstractController
                 ),
                 'required' => true
             ))
-            ->add('email')
+            ->add('email',EmailType::class)
             ->add('tel')
             ->add('fax')
-            ->add('tel2')
-            ->add('registre')
-            ->add('emailAgence')
+            ->add('tel2',TextType::class,[
+                'required'=>false
+            ])
+            ->add('registre',TextType::class,[
+                'required'=>false
+            ])
+            ->add('emailAgence',TextType::class,[
+                'required'=>false
+            ])
             ->add('ville')
             ->add('pays', ChoiceType::class, [
                 'choices' => $pays,
@@ -91,15 +100,19 @@ class SubscribeController extends AbstractController
             ->add('message', TextareaType::class, array(
                 'required' => false
             ))
-            ->add('pattente')
+            ->add('pattente',TextType::class,[
+                'required'=>false
+            ])
             ->getForm();
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            dd($form->getData(), $_POST);
-            $subscribe = $affilie->Subscribe($subscribeClient);
+            $subscribe = $affilie->Subscribe($form->getData());
+            dd($form->getData(),$subscribe);
             if (isset($subscribe['Erreur']))
                 $this->addFlash('danger', $subscribe['Erreur']);
+            elseif (isset($subscribe['Error']))
+                $this->addFlash('danger', $subscribe['Error']);
             elseif (isset($subscribe['succes']) && $subscribe['succes'] == 'ok')
                 return $this->redirectToRoute('sucess_subscribe');
         }
