@@ -81,7 +81,7 @@ class Generale
 
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
 
-        if ($produit == "AUTH")
+        if ($produit == "AUTH" || ($produit == "AFFILIE" && $service=='Subscribe'))
             curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
         else
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
