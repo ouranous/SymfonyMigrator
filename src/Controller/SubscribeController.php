@@ -20,7 +20,7 @@ class SubscribeController extends AbstractController
     /**
      * @Route("/subscribe", name="subscribe")
      */
-    public function register(WSCMS $WSCMS, WSEspaceAffilie $affilie, Request $request): Response
+    public function subscribe(WSCMS $WSCMS, WSEspaceAffilie $affilie, Request $request): Response
     {
         $pays = array_column($WSCMS->Pays()['Pays'], 'id', 'name');
         $form = $this->createFormBuilder()
