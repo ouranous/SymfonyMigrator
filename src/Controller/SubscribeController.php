@@ -107,8 +107,11 @@ class SubscribeController extends AbstractController
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $subscribe = $affilie->Subscribe($form->getData());
-            dd($form->getData(),$subscribe);
+            $data=$form->getData();
+            if($data['file'])//$data['file']->getClientOriginalName()
+                $data['file']=base64_encode(file_get_contents($data['file']->getPathName()));
+
+            $subscribe = $affilie->Subscribe($data);
             if (isset($subscribe['Erreur']))
                 $this->addFlash('danger', $subscribe['Erreur']);
             elseif (isset($subscribe['Error']))
