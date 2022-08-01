@@ -24,10 +24,10 @@ class SecurityController extends AbstractController
     {
         $res = $auth->changePassword([
             "current_password" => "testpass",
-            "plainPassword" => [
+            "plainPassword" =>json_encode ([
                 "first" => "new password",
                 "second" => "new password"
-            ]
+            ])
         ]);
         dd($res);
     }
