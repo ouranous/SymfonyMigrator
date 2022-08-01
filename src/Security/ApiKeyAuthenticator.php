@@ -94,6 +94,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
             }
 
             $user
+                ->setUserId($checkCredential['id'])
                 ->setNomPrenom($checkCredential['nomPrenom'])
                 ->setEmail($checkCredential['email'])
                 ->setUsername($username)

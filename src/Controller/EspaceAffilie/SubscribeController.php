@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controller;
+namespace App\Controller\EspaceAffilie;
 
 use App\Service\Generale;
 use App\Service\WSCMS;
@@ -135,9 +135,9 @@ class SubscribeController extends AbstractController
             }
         }
 
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Subscribe/subscribe.html.twig', [
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Subscribe/subscribe.html.twig'), [
             'form' => $form->createView()
-        ]));
+        ]);
     }
 
     /**
