@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Controller;
+namespace App\Controller\EspaceAffilie;
 
+use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -17,6 +18,11 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class SubscribeController extends AbstractController
 {
+    public function __construct(Generale $service)
+    {
+        $this->service = $service;
+    }
+
     /**
      * @Route("/subscribe", name="subscribe")
      */
@@ -118,16 +124,18 @@ class SubscribeController extends AbstractController
                 ]);
 
             $subscribe = $affilie->Subscribe($data);
-            dd($subscribe);
+
             if (isset($subscribe['Erreur']))
                 $this->addFlash('danger', $subscribe['Erreur']);
             elseif (isset($subscribe['Error']))
                 $this->addFlash('danger', $subscribe['Error']);
-            elseif (isset($subscribe['succes']) && $subscribe['succes'] == 'ok')
+            elseif (isset($subscribe['succes']) && $subscribe['succes'] == 'ok'){
+                $this->addFlash('success', "Votre Inscription a été  effectuée avec succés");
                 return $this->redirectToRoute('sucess_subscribe');
+            }
         }
 
-        return $this->render('FrontCommun/subscribe/subscribe.html.twig', [
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Subscribe/subscribe.html.twig'), [
             'form' => $form->createView()
         ]);
     }
@@ -135,30 +143,8 @@ class SubscribeController extends AbstractController
     /**
      * @Route("/sucess-subscribe", name="sucess_subscribe")
      */
-    public function ConfirmEmailAction($SubscribeClient)
-    {
-
-        $em = $this->getDoctrine()->getManager();
-        $SubscribeClient = $em->getRepository(SubscribeClient::class)->findBy(array('message' => $SubscribeClient));
-        $message = 'Confirmation du mail d\'inscription par L\'agence ' . $SubscribeClient[0]->getNomagence();
-        $users = $em->getRepository(User::class)->findAll();
-        foreach ($users as $user) {
-            if ($user->isEnabled()) {
-                $notif = new Notification($user, 4, $message, null, $user);
-                $em->persist($notif);
-            }
-
-        }
-        $em->flush();
-        $this->addFlash('success', "Confirmation email a été  effectuée avec succés");
-        return $this->render(':FrontCommun/EspaceAffilie:confirm_email.html.twig', array());
-    }
-
-    /**
-     * @Route("/sucess-subscribe", name="sucess_subscribe")
-     */
     public function showSuccesAction()
     {
-        return $this->render(':FrontCommun/EspaceAffilie:sucess_subscribe.html.twig', array());
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Subscribe/sucess_subscribe.html.twig'));
     }
 }
