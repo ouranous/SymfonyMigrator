@@ -76,6 +76,22 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/header", name="header")
+     */
+    public function header()
+    {
+        return $this->render($this->service->checkCustomTemplate('header.html.twig'));
+    }
+
+    /**
+     * @Route("/footer", name="footer")
+     */
+    public function footer()
+    {
+        return $this->render($this->service->checkCustomTemplate('footer.html.twig'));
+    }
+
+    /**
      * @Route("/maintenance-site", name="maintenance_site")
      */
     public function maintenanceSite(Request $request, Session $session)
@@ -137,22 +153,33 @@ class IndexController extends AbstractController
      */
     public function configTraduction($langues, Request $request)// php bin/console translation:update --domain=messages --format=yaml all --force
     {
-        $traductions=json_decode($request->getContent(),true);
+        $traductions = json_decode($request->getContent(), true);
         if ($traductions) {
             try {
-                foreach (explode(",", $langues) as $langue) {
+                $data = array_slice($traductions, 1);
+                $mots = array_column($data, 0);
+                foreach (explode(",", $langues) as $i=>$langue)
+                    file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump(array_combine($mots, array_column($data, $i + 1))));
+                file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump(array_combine($mots, $mots)));
+//                    $trd = array();
+//                    foreach ($traductions as $traduction) {
+//                        $k = "Traduction " . strtoupper($langue);
+//                        $trd[$traduction["Mots"]] = $traduction[$k];
+//                    }
+//                    file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump($trd));
+//                }
 
-                    $trd = array();
-                    foreach ($traductions as $traduction) {
-                        $k = "Traduction " . strtoupper($langue);
-                        $trd[$traduction["Mots"]] = $traduction[$k];
-                    }
-                    file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump($trd));
-                }
-                //shell_exec("cd ..&&rm -rf var/cache");
-                return new JsonResponse(['status'=>1,'error'=>'']);
+                do {
+                    $result = shell_exec("rm -rf ../var/cache/prod");
+                } while ($result != "");
+
+                do {
+                    $result = shell_exec("rm -rf ../var/cache/dev");
+                } while ($result != "");
+
+                return new JsonResponse(['status' => 1, 'error' => '']);
             } catch (\Exception $exception) {
-                return new JsonResponse(['status'=>0,'error'=>$exception->getMessage() . " - File: " . $exception->getFile() . " - Line: " . $exception->getLine()]);
+                return new JsonResponse(['status' => 0, 'error' => $exception->getMessage() . " - File: " . $exception->getFile() . " - Line: " . $exception->getLine()]);
             }
 
         }
@@ -179,7 +206,7 @@ class IndexController extends AbstractController
     public function changeLangue($langue, SessionInterface $session)
     {
         $session->set('langue-translat', $langue);
-        return $this->redirect(isset($_SERVER['HTTP_REFERER'])?$_SERVER['HTTP_REFERER']:'/');
+        return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
     }
 
     /**
@@ -200,12 +227,6 @@ class IndexController extends AbstractController
         if (isset($_GET['domaine-back']))
             return new Response($_SERVER['DOMAINE_BACK']);
 
-        $email = $WSCMS->SendMailLibre([
-            'email' => 'mohamedalihedhli@gmail.com',
-            'subject' => 'subject test',
-            'body' => 'body test'
-        ]);
-        dd($email);
         return new Response(1);
     }
 
@@ -223,21 +244,16 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/reset-cache-webservices/{name}", defaults={"name"="all"})
+     * @Route("/reset-cache-webservices/{name}", name="reset_cache_webservices", defaults={"name"="all"})
      */
     public function resetCacheWebServices($name): Response
     {
-        if ($name == "all") {
+        if ($name == "all")
             shell_exec("rm -rf cache-webservices/*.json");
-            return new Response("Operation successfully completed");
-        }
+        else
+            shell_exec("rm -rf cache-webservices/{$name}_*.json");
 
-        if (file_exists("cache-webservices/{$name}.json")) {
-            unlink("cache-webservices/{$name}.json");
-            return new Response("Operation successfully completed");
-        }
-
-        return new Response("File not found");
+        return new Response("Operation successfully completed");
     }
 
     /**

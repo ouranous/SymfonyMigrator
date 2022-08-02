@@ -2,67 +2,112 @@
 {% block title %}Succés{% endblock %}
 
 {% block body %}
-
     <section id="section-body">
         <div class="container">
-            <div class="membership-content-area" style="box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);">
+            <div class="membership-content-area"
+                 style="box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);">
                 <div class="membership-done-block white-block">
                     <div class="done-block-inner">
                         <div class="done-icon"><i class="fa fa-check"></i></div>
-                        <h2>  {{"Demande de réservation effectuée avec succès!"|trans}}  </h2>
-                        <p>  {{"Cher(e) Mr/ Mme"|trans}} {{ succes.Resultat.client }}</p>
-                        <p style=" margin-bottom: 0px; ">  {{"Nous avons bien pris en considération votre demande de réservation à voyage"|trans}}  {{ succes.Resultat.voyage }}  {{"du"|trans}} {{ succes.Resultat.periode.du }}  {{"au"|trans}} {{ succes.Resultat.periode.au }}    {{"ce comme suit:"|trans}}</p>
-                        <p style=" margin-top: 25px; ">  {{"Un conseiller de"|trans}} {{ agence.nom }}   {{"vous contactera afin de finaliser votre demande. Pour plus d'informations veuillez nous contacter aux"|trans}} {{ agence.tel1 }}   {{"ou au"|trans}} {{ agence.tel2 }}</p>
+                        <h2>  {{ "Demande de réservation effectuée avec succès!"|trans }}  </h2>
+                        <p>  {{ "Cher(e) Mr/ Mme"|trans }} {{ succes.Resultat.client }}</p>
+                        <p style=" margin-bottom: 0px; ">  {{ "Nous avons bien pris en considération votre demande de réservation à voyage"|trans }}  {{ succes.Resultat.voyage }}  {{ "du"|trans }} {{ succes.Resultat.periode.du }}  {{ "au"|trans }} {{ succes.Resultat.periode.au }}    {{ "ce comme suit:"|trans }}</p>
+                        <p style=" margin-top: 25px; ">  {{ "Un conseiller de"|trans }} {{ agence.nom }}   {{ "vous contactera afin de finaliser votre demande. Pour plus d'informations veuillez nous contacter aux"|trans }} {{ agence.tel1 }}   {{ "ou au"|trans }} {{ agence.tel2 }}</p>
 
                         <ul class="pkg-total-list">
                             {% for ch in  succes.Resultat.chambres %}
-                            <li class="total-list-head" style=" padding-bottom: 0px; ">
-                                <span class="pull-left">{{ loop.index}}.  {{"Chambre"|trans}} {{ ch.chambre }}</span>
-                            </li>
-                            {% for oc in ch.occupants %}
-                            <li>
-                                <div>
+                                <li class="total-list-head" style=" padding-bottom: 0px; ">
+                                    <span class="pull-left">{{ loop.index }}.  {{ "Chambre"|trans }} {{ ch.chambre }}</span>
+                                </li>
+                                {% for oc in ch.occupants %}
+                                    <li>
+                                        <div>
 
-                                    <span class="pull-left">{{ oc['nom-prenom'] }} </span>
-                                    <span class="pull-right"><strong>{{ oc.type }}</strong></span>
+                                            <span class="pull-left">{{ oc['nom-prenom'] }} </span>
+                                            <span class="pull-right"><strong>{{ oc.type }}</strong></span>
 
-                                </div>
-                                <br>
-                            </li>
-                            {% endfor %}
+                                        </div>
+                                        <br>
+                                    </li>
+                                {% endfor %}
                             {% endfor %}
 
 
                             {% if succes.Resultat.total  != succes.Resultat.sousTotal %}
-                            <li>
-                                <span class="pull-left"> {{"Sous Total:"|trans}}</span>
-                                <span class="pull-right"><strong>{{ succes.Resultat.sousTotal }}{{ deviseSelected().symbole }} </strong></span>
-                                 {% if succes.Resultat.remiseInternet  >0 %} <br>
-                                <span class="pull-left"> {{"Remise internet:"|trans}}</span>
-                                <span class="pull-right"><strong>- {{ succes.Resultat.remiseInternet }} {{ deviseSelected().symbole }} </strong></span>
-                                {% endif %}
-                                <br> {% if succes.Resultat.fraisDossier  >0 %}
-                                <span class="pull-left"> {{"Frais de dossier:"|trans}}</span>
-                                <span class="pull-right"><strong>{{ succes.Resultat.fraisDossier }} {{ deviseSelected().symbole }} </strong></span>
-                                <br>
-                                {% endif %}
-                                {% if succes.Resultat.timbre  >0 %}
-                                <span class="pull-left"> {{"Timbre fiscal:"|trans}}</span>
-                                <span class="pull-right"><strong>{{ succes.Resultat.timbre }} {{ deviseSelected().symbole }} </strong></span>
-                                {% endif %}
-                            </li>
+                                <li>
+                                    <span class="pull-left"> {{ "Sous Total:"|trans }}</span>
+                                    <span class="pull-right"><strong>{{ succes.Resultat.sousTotal }}{{ deviseSelected().symbole }} </strong></span>
+                                    {% if succes.Resultat.remiseInternet  >0 %} <br>
+                                        <span class="pull-left"> {{ "Remise internet:"|trans }}</span>
+                                        <span class="pull-right"><strong>- {{ succes.Resultat.remiseInternet }} {{ deviseSelected().symbole }} </strong></span>
+                                    {% endif %}
+                                    <br> {% if succes.Resultat.fraisDossier  >0 %}
+                                        <span class="pull-left"> {{ "Frais de dossier:"|trans }}</span>
+                                        <span class="pull-right"><strong>{{ succes.Resultat.fraisDossier }} {{ deviseSelected().symbole }} </strong></span>
+                                        <br>
+                                    {% endif %}
+                                    {% if succes.Resultat.timbre  >0 %}
+                                        <span class="pull-left"> {{ "Timbre fiscal:"|trans }}</span>
+                                        <span class="pull-right"><strong>{{ succes.Resultat.timbre }} {{ deviseSelected().symbole }} </strong></span>
+                                    {% endif %}
+                                </li>
                             {% endif %}
                             <li>
-                                <span class="pull-left" style=" text-align: left; "> {{"Total Réservation:"|trans}}</br>{% if detailreservation.payment_type is defined %} {{"Modalité de paiement choisie:"|trans}}{% endif %}</span>
-                                <span class="pull-right" style=" text-align: right; ">{{ succes.Resultat.total }} {{ deviseSelected().symbole }} </br> {% if detailreservation.payment_type is defined and detailreservation.payment_type == "option2" %}  {{"Paiement en ligne"|trans}} {% else %}  {{"A l'agence"|trans}}  {% endif %} </span>
+                                <span class="pull-left"
+                                      style=" text-align: left; "> {{ "Total Réservation:"|trans }}</br>{% if detailreservation.payment_type is defined %} {{ "Modalité de paiement choisie:"|trans }}{% endif %}</span>
+                                <span class="pull-right"
+                                      style=" text-align: right; ">{{ succes.Resultat.total }} {{ deviseSelected().symbole }} </br> {% if detailreservation.payment_type is defined and detailreservation.payment_type == "option2" %}  {{ "Paiement en ligne"|trans }} {% else %}  {{ "A l'agence"|trans }}  {% endif %} </span>
                             </li>
                         </ul>
 
-                        <a href="/" class="btn btn-primary btn-long">  {{"Revenir à la page d'accueil"|trans}} </a>
+                        <a href="/" class="btn btn-primary btn-long">  {{ "Revenir à la page d'accueil"|trans }} </a>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 {% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('assets-commun/js/confetti.browser.min.js') }}"></script>
+    <script>
+        // ************************* BEGIN confetti ********************************
+        var count = 200;
+        var defaults = {
+            origin: {y: 0.7}
+        };
+
+        function fire(particleRatio, opts) {
+            confetti(Object.assign({}, defaults, opts, {
+                particleCount: Math.floor(count * particleRatio)
+            }));
+        }
+
+        fire(0.25, {
+            spread: 26,
+            startVelocity: 55,
+        });
+        fire(0.2, {
+            spread: 60,
+        });
+        fire(0.35, {
+            spread: 100,
+            decay: 0.91,
+            scalar: 0.8
+        });
+        fire(0.1, {
+            spread: 120,
+            startVelocity: 25,
+            decay: 0.92,
+            scalar: 1.2
+        });
+        fire(0.1, {
+            spread: 120,
+            startVelocity: 45,
+        });
+        // ************************* END confetti ********************************
+    </script>
+{% endblock %}
+
 

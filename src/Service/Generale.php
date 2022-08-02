@@ -14,7 +14,6 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Security\Core\Security;
 
-
 class Generale
 {
     /**
@@ -41,8 +40,11 @@ class Generale
 
     public function WebService($produit, $service, $param = array(), $cache = false)
     {
+        if(is_null($param))
+            $param=[];
+        //if($this->container->getParameter('kernel.debug'));
         $request = $this->requestStack->getCurrentRequest();
-        $path_json_file = "cache-webservices/{$service}.json";
+        $path_json_file = "cache-webservices/{$service}_{$request->getLocale()}.json";
 
         if ($cache and file_exists($path_json_file) and !$request->get('not-cache'))
             return json_decode(file_get_contents($path_json_file), true);
@@ -68,6 +70,7 @@ class Generale
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
 
         $headers [] = "ClientIp:{$request->getClientIp()}";
+        $headers [] = "Language:{$request->getLocale()}";
         $headers [] = "ClientHost:{$request->getSchemeAndHttpHost()}";
         if (isset($this->session->get('client', [])['id']))
             $headers [] = "ClientId:" . $this->session->get('client')['id'];
@@ -78,7 +81,7 @@ class Generale
 
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
 
-        if ($produit == "AUTH")
+        if ($produit == "AUTH" || ($produit == "AFFILIE" && $service=='Subscribe'))
             curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
         else
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));

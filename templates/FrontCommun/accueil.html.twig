@@ -2,10 +2,18 @@
 {% block title %}{% if referencement.title is defined and referencement.title != null %}{{ referencement.title|raw }}{% else %}Accueil{% endif %}{% endblock %}
 {% block meta %}
     {% if referencement.keywords is defined and referencement.keywords != null %}
-        <meta name="keywords" content="{{ referencement.keywords|raw }}">
+        {% if '<meta' in referencement.keywords %}
+            {{ referencement.keywords|raw }}
+        {% else %}
+            <meta name="keywords" content="{{ referencement.keywords|raw }}">
+        {% endif %}
     {% endif %}
     {% if referencement.descriptions is defined and referencement.descriptions != null %}
-        <meta name="description" content="{{ referencement.descriptions|raw }}">
+        {% if '<meta' in referencement.descriptions %}
+            {{ referencement.descriptions|raw }}
+        {% else %}
+            <meta name="description" content="{{ referencement.descriptions|raw }}">
+        {% endif %}
     {% endif %}
 
 {% endblock %}

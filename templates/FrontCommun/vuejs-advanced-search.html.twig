@@ -184,6 +184,15 @@
                                         vjsRefineResult.liste_arrangements = filtres.arrangements;
                                         vjsRefineResult.liste_zones = filtres.zones;
                                         vjsRefineResult.liste_chambres = Object.entries(filtres.chambres);
+
+                                        {% if app.request.get('export-rooms') %}
+                                            var encodedUri = encodeURI("data:text/csv;charset=utf-8,"+vjsRefineResult.liste_chambres.map(x => x[0]).toString().replaceAll(',',"\n"));
+                                            var link = document.createElement("a");
+                                            link.setAttribute("href", encodedUri);
+                                            link.setAttribute("download", "list-rooms.csv");
+                                            document.body.appendChild(link);
+                                            link.click();
+                                        {% endif %}
                                     }
                                 }
 
@@ -221,11 +230,12 @@
                     nbrC += parseInt(x['children']);
                     rooms.push(([x['Adult']].concat(x['Child'])).join(','))
                 });
-                let text = (nbrR == 1 ? 'une' : nbrR) + ' chambre' + (nbrR > 1 ? 's' : '') + ': ' + (nbrA == 1 ? 'un' : nbrA) + ' adulte' + (nbrA > 1 ? 's' : '') + ' et ' + (nbrC == 1 ? 'un' : nbrC) + ' enfant' + (nbrC > 1 ? 's' : '')
-                let _text = (nbrA == 1 ? 'un' : nbrA) + ' adulte' + (nbrA > 1 ? 's' : '')
+                let text = {{ macro('sejour-hotel.availability').recapOccupation(app.request.get('_route')) }};
+                let _text = (nbrA == 1 ? '{{ "un"|trans }}' : nbrA) + ' {{ "adulte"|trans }}' + (nbrA > 1 ? '{{ "s"|trans }}' : '')
                 if (nbrC > 0)
-                    _text += ' et ' + (nbrC == 1 ? 'un' : nbrC) + ' enfant' + (nbrC > 1 ? 's' : '')
+                    _text += ' et ' + (nbrC == 1 ? '{{ "un"|trans }}' : nbrC) + ' {{ "enfant"|trans }}' + (nbrC > 1 ? '{{ "s"|trans }}' : '')
                 $('[data-target="#occupations{{ produit }}"]').val(text);
+                $('.rooms-descSHT').html(text);
                 this.occupations = rooms.join(';')
                 this.recap_occupations = text
                 this._recap_occupations = _text
@@ -279,11 +289,11 @@
             endDate: vjsAdvancedSearch{{ produit }}.checkout_fr,
             //locale: {format: 'DD/MM/YYYY'}
             locale: {
-                daysOfWeek: ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"],
-                monthNames: ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Aôu", "Sep", "Oct", "Nov", "Dec"],
+                daysOfWeek: ['{{ "Dim"|trans }}', '{{ "Lun"|trans }}', '{{ "Mar"|trans }}', '{{ "Mer"|trans }}', '{{ "Jeu"|trans }}', '{{ "Ven"|trans }}', '{{ "Sam"|trans }}'],
+                monthNames: ['{{ "Jan"|trans }}', '{{ "Fév"|trans }}', '{{ "Mar"|trans }}', '{{ "Avr"|trans }}', '{{ "Mai"|trans }}', '{{ "Juin"|trans }}', '{{ "Juil"|trans }}', '{{ "Aoû"|trans }}', '{{ "Sep"|trans }}', '{{ "Oct"|trans }}', '{{ "Nov"|trans }}', '{{ "Dec"|trans }}'],
                 format: "DD/MM/YYYY",
-                cancelLabel: "Effacer",
-                applyLabel: "Valider",
+                cancelLabel: '{{ "Effacer"|trans }}',
+                applyLabel: '{{ "Valider"|trans }}',
                 "firstDay": 1,
             },
             minDate: new Date(currentYear, currentMonth, currentDate),
@@ -317,6 +327,7 @@
     window.query_cache = {};
     $input.typeahead({
         maxItem: 30,
+        accent: true,
         {% if produit == 'SHE' %}
         source: function (query, process) {
             if (query_cache[query]) {  // if in cache use cached value, if don't wanto use cache remove this if statement
@@ -373,6 +384,7 @@
         maxItem: 30,
         order: "asc",
         hint: true,
+        accent: true,
         dynamic: true,
         loadingAnimation: false,
         cancelButton: false,
