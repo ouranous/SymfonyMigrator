@@ -38,10 +38,10 @@ class Generale
         $this->urlAFFILIE = "$endpoint/api-espace-affilie/";
     }
 
-    public function WebService($produit, $service, $param = array(), $cache = false)
+    public function WebService($produit, $service, $param = array(), $cache = false, $headers = [])
     {
-        if(is_null($param))
-            $param=[];
+        if (is_null($param))
+            $param = [];
         //if($this->container->getParameter('kernel.debug'));
         $request = $this->requestStack->getCurrentRequest();
         $path_json_file = "cache-webservices/{$service}_{$request->getLocale()}.json";
@@ -79,13 +79,12 @@ class Generale
             $headers [] = "ClientAnonyme: True";
         }
 
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-
-        if ($produit == "AUTH" || ($produit == "AFFILIE" && $service=='Subscribe'))
+        if ($produit == "AUTH" || ($produit == "AFFILIE" && $service == 'Subscribe'))
             curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
         else
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
 
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         $output = curl_exec($ch);
         $info = curl_getinfo($ch);
         $curl_error = curl_error($ch);

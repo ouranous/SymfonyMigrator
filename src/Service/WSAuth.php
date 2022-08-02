@@ -2,18 +2,13 @@
 
 namespace App\Service;
 
-use Symfony\Component\Security\Core\Security;
-
 class WSAuth
 {
     private $webService;
-    private $idUser = 4;
 
-    public function __construct(Security $security, Generale $generale)
+    public function __construct( Generale $generale)
     {
         $this->webService = [$generale, 'WebService'];
-        if ($security->getUser())
-            $this->idUser = $security->getUser()->getUserId();
     }
 
     public
@@ -29,9 +24,9 @@ class WSAuth
     }
 
     public
-    function changePassword($params)
+    function changePassword($params,$userId,$username)
     {
-        return call_user_func($this->webService, 'AUTH', "password/{$this->idUser}/change", $params);
+        return call_user_func($this->webService, 'AUTH', "password/{$userId}/change", json_encode($params),false,["USERNAME:{$username}","Content-Type: application/json"]);
     }
 }
 

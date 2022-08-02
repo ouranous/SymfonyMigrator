@@ -23,12 +23,12 @@ class SecurityController extends AbstractController
     public function changePassword(WSAuth $auth)
     {
         $res = $auth->changePassword([
-            "current_password" => "testpass",
-            "plainPassword" =>json_encode ([
-                "first" => "new password",
-                "second" => "new password"
-            ])
-        ]);
+            "current_password" => "adminostravel202",
+            "plainPassword" =>[
+                "first" => "adminostravel2019",
+                "second" => "adminostravel2019"
+            ]
+        ],$this->getUser()->getUserId(),$this->getUser()->getUserIdentifier());
         dd($res);
     }
 }
