@@ -1,4 +1,8 @@
+{% if not configAffichage is defined %}
+    {% set configAffichage = getConfigAffichage() %}
+{% endif %}
 <script type="text/javascript" src="{{ asset('assets-commun/js/moment.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('assets-commun/js/moment-with-locales.min.js') }}"></script>
 <script type="text/javascript" src="{{ asset('assets-commun/js/daterangepicker.min.js') }}"></script>
 
 {#{% if is_mobile() %}
@@ -283,14 +287,15 @@
     var currentMonth = date.getMonth();
     var currentDate = date.getDate();
     var currentYear = date.getFullYear();
+    moment.locale('{{ app.request.locale }}')
     $('input[name="daterange{{ produit }}"]').daterangepicker({
             opens: 'left',
             startDate: vjsAdvancedSearch{{ produit }}.checkin_fr,
             endDate: vjsAdvancedSearch{{ produit }}.checkout_fr,
             //locale: {format: 'DD/MM/YYYY'}
             locale: {
-                daysOfWeek: ['{{ "Dim"|trans }}', '{{ "Lun"|trans }}', '{{ "Mar"|trans }}', '{{ "Mer"|trans }}', '{{ "Jeu"|trans }}', '{{ "Ven"|trans }}', '{{ "Sam"|trans }}'],
-                monthNames: ['{{ "Jan"|trans }}', '{{ "Fév"|trans }}', '{{ "Mar"|trans }}', '{{ "Avr"|trans }}', '{{ "Mai"|trans }}', '{{ "Juin"|trans }}', '{{ "Juil"|trans }}', '{{ "Aoû"|trans }}', '{{ "Sep"|trans }}', '{{ "Oct"|trans }}', '{{ "Nov"|trans }}', '{{ "Dec"|trans }}'],
+                // daysOfWeek: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
+                // monthNames: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Aoû', 'Sep', 'Oct', 'Nov', 'Dec'],
                 format: "DD/MM/YYYY",
                 cancelLabel: '{{ "Effacer"|trans }}',
                 applyLabel: '{{ "Valider"|trans }}',
