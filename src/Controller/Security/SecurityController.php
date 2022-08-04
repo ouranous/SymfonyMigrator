@@ -30,15 +30,13 @@ class SecurityController extends AbstractController
     public function changePassword(WSAuth $auth,Request $request)
     {
         if($request->isMethod('POST')){
-            dd($_POST);
-            $res = $auth->changePassword([
-                "current_password" => "adminostravel202",
-                "plainPassword" =>[
-                    "first" => "adminostravel2019",
-                    "second" => "adminostravel2019"
-                ]
-            ],$this->getUser()->getUserId(),$this->getUser()->getUserIdentifier());
-            dd($res);
+            $changePassword = $auth->changePassword($_POST,$this->getUser()->getUserId(),$this->getUser()->getUserIdentifier());
+            if(isset($changePassword['Error']))
+                $this->addFlash('danger',$changePassword['Error']);
+            else{
+                $this->addFlash('success',$changePassword);
+                return $this->redirect('/');
+            }
         }
         return $this->render($this->service->checkCustomTemplate('Security/change-password/index.html.twig'));
     }
@@ -48,6 +46,8 @@ class SecurityController extends AbstractController
      */
     public function resetPassword(WSAuth $auth)
     {
+        $resetPassword = $auth->resetPassword($_POST);
+        dd($resetPassword);
         return $this->render($this->service->checkCustomTemplate('Security/reset-password/index.html.twig'));
     }
 
