@@ -37,17 +37,11 @@
 
                                     <template v-if="result.btnReserver">
                                     <span class="label label-warning"
-                                          v-if="result.Pax[index_occp].Room.surDemande"><span
+                                          v-if="result.Pax[index_occp].Room.OnRequest"><span
                                                 class="room-info"> {{ "Sur Demande"|trans }}</span></span>
-                                        <span class="label label-success"
-                                              v-else-if="result.Pax[index_occp].Room.disponible > 0"><span
-                                                    class="room-info">{#${ result.Pax[index_occp].Room.disponible } #} {{ "Disponible"|trans }}</span></span>
-                                        <span class="label label-warning" v-else><span
-                                                    class="room-info">{#Non Disponible#} {{ "Sur Demande"|trans }}</span></span>
+                                        <span class="label label-success" v-else><span
+                                                    class="room-info">{{ "Disponible"|trans }}</span></span>
                                     </template>
-                                    {#<span class="label label-success"><span class="room-info">Remboursable</span></span>#}
-
-
                                 {% endif %}
 
                             </label>
@@ -66,12 +60,8 @@
                                                                 {% if configAffichage.HOTEL.INFO_SELECT_CHAMBRE == 'dans-select-chambre' %}
                                                                     ${ chambre.NotRefundable ? `<span class='label label-danger mr-2'>{{ "non remboursable"|trans }}</span>` : ''}
 
-                                                                    ${ chambre.CancellationDeadline ? `<span class='label label-success mr-2'>{{ "Annulation gratuite avant"|trans }} ${ chambre.CancellationDeadline }</span>` : ''}
-                                                                    ${ chambre.surDemande ?
-                                                                            `<span class='label label-warning mr-2'>{{ "Sur demande"|trans }}</span>` :
-                                                                             ((chambre.disponible > 0 && result.btnReserver) ?
-                                                                                      `<span class='label label-success mr-2'>${ chambre.disponible } {{ "Disponible"|trans }}</span>` :
-                                                                                      `<span class='label label-warning mr-2'>Non Disponible{{ "Sur demande"|trans }}</span>`) }
+                                                                    ${ chambre.CancellationDeadline ? `<span class='label label-success' style='margin-left: 15px;'>{{ "Annulation gratuite avant"|trans }} ${ chambre.CancellationDeadline }</span>` : ''}
+                                                                    ${ chambre.OnRequest ? `<span class='label label-warning' style='margin-left: 5px;'>{{ "Sur demande"|trans }}</span>` : `<span class='label label-success' style='margin-left: 15px;'>${ chambre.disponible } {{ "Disponible"|trans }}</span>`}
                                                                 {% endif %}
                                                                     <span  class='price-check' style=' {% if  is_mobile() %} margin-right: 12px; {% endif %} float: right;'>${ parseFloat(chambre.Price).formatMoney(3, ',', ' ') }</span>
                                                                     `"></span>
@@ -109,11 +99,7 @@
                                                                     ${ chambre.NotRefundable ? `<span class='label label-danger' style='margin-left: 15px;'>{{ "non remboursable"|trans }}</span>` : ''}
 
                                                                     ${ chambre.CancellationDeadline ? `<span class='label label-success' style='margin-left: 15px;'>{{ "Annulation gratuite avant"|trans }} ${ chambre.CancellationDeadline }</span>` : ''}
-                                                                    ${ chambre.surDemande ?
-                                                                            `<span class='label label-warning' style='margin-left: 5px;'>{{ "Sur demande"|trans }}</span>` :
-                                                                             ((chambre.disponible > 0 && result.btnReserver) ?
-                                                                                      `<span class='label label-success' style='margin-left: 15px;'>${ chambre.disponible } {{ "Disponible"|trans }}</span>` :
-                                                                                      `<span class='label label-warning' style='margin-left: 15px;'>Non Disponible{{ "Sur demande"|trans }}</span>`) }
+                                                                    ${ chambre.OnRequest ? `<span class='label label-warning' style='margin-left: 5px;'>{{ "Sur demande"|trans }}</span>` : `<span class='label label-success' style='margin-left: 15px;'>${ chambre.disponible } {{ "Disponible"|trans }}</span>`}
                                                                 {% endif %}
                                                                     <span style=' {% if  is_mobile() %} margin-right: 12px; {% endif %} float: right;'>${ parseFloat(chambre.Price).formatMoney(3, ',', ' ') }</span>
                                                                     `"
