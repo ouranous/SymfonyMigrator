@@ -28,6 +28,12 @@ class WSAuth
     {
         return call_user_func($this->webService, 'AUTH', "password/{$userId}/change", json_encode($params),false,["USERNAME:{$username}","Content-Type: application/json"]);
     }
+
+    public
+    function resetPassword($params)
+    {
+        return call_user_func($this->webService, 'AUTH', "password/reset/request",$params);
+    }
 }
 
 

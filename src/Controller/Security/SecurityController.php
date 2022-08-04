@@ -46,6 +46,8 @@ class SecurityController extends AbstractController
      */
     public function resetPassword(WSAuth $auth)
     {
+        $resetPassword = $auth->resetPassword($_POST);
+        dd($resetPassword);
         return $this->render($this->service->checkCustomTemplate('Security/reset-password/index.html.twig'));
     }
 
