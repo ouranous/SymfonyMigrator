@@ -31,14 +31,19 @@ class SecurityController extends AbstractController
     {
         if($request->isMethod('POST')){
             dd($_POST);
-            $res = $auth->changePassword([
+            $changePassword = $auth->changePassword([
                 "current_password" => "adminostravel202",
                 "plainPassword" =>[
                     "first" => "adminostravel2019",
                     "second" => "adminostravel2019"
                 ]
             ],$this->getUser()->getUserId(),$this->getUser()->getUserIdentifier());
-            dd($res);
+            if(isset($changePassword['Error']))
+                $this->addFlash('danger',$changePassword['Error']);
+            else{
+                $this->addFlash('success',$changePassword);
+                $this->redirect('/');
+            }
         }
         return $this->render($this->service->checkCustomTemplate('Security/change-password/index.html.twig'));
     }
