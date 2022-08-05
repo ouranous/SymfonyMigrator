@@ -34,6 +34,12 @@ class WSAuth
     {
         return call_user_func($this->webService, 'AUTH', "password/reset/request",$params);
     }
+
+    public
+    function confirmResetPassword($token,$params)
+    {
+        return call_user_func($this->webService, 'AUTH', "password/reset/confirm/$token",$params);
+    }
 }
 
 

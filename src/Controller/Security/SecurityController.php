@@ -27,14 +27,14 @@ class SecurityController extends AbstractController
     /**
      * @Route("/change-password", name="app_change_password")
      */
-    public function changePassword(WSAuth $auth,Request $request)
+    public function changePassword(WSAuth $auth, Request $request)
     {
-        if($request->isMethod('POST')){
-            $changePassword = $auth->changePassword($_POST,$this->getUser()->getUserId(),$this->getUser()->getUserIdentifier());
-            if(isset($changePassword['Error']))
-                $this->addFlash('danger',$changePassword['Error']);
-            else{
-                $this->addFlash('success',$changePassword);
+        if ($request->isMethod('POST')) {
+            $changePassword = $auth->changePassword($_POST, $this->getUser()->getUserId(), $this->getUser()->getUserIdentifier());
+            if (isset($changePassword['Error']))
+                $this->addFlash('danger', $changePassword['Error']);
+            else {
+                $this->addFlash('success', $changePassword);
                 return $this->redirect('/');
             }
         }
@@ -46,9 +46,18 @@ class SecurityController extends AbstractController
      */
     public function resetPassword(WSAuth $auth)
     {
-        $resetPassword = $auth->resetPassword($_POST);
-        dd($resetPassword);
-        return $this->render($this->service->checkCustomTemplate('login/reset-password/index.html.twig'));
+        $this->addFlash('info',$auth->resetPassword($_POST));
+        return $this->redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    /**
+     * @Route("/resetting/reset/{token}", name="app_confirm_reset_password")
+     */
+    public function confirmResetPassword($token,WSAuth $auth)
+    {
+        $confirmResetPassword = $auth->confirmResetPassword($token,$_POST);
+        dd($confirmResetPassword);
+        return $this->redirectToRoute("app_login");
     }
 
 
