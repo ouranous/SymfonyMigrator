@@ -29,7 +29,7 @@ class LoginController extends AbstractController
         if(isset($_GET['http_referer']))
             return $this->redirect($_GET['http_referer']);
 
-        return $this->render($this->service->checkCustomTemplate('Security/login/index.html.twig'), [
+        return $this->render($this->service->checkCustomTemplate('login/index.html.twig'), [
             'last_username' => $lastUsername
         ]);
     }

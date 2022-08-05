@@ -38,7 +38,7 @@ class SecurityController extends AbstractController
                 return $this->redirect('/');
             }
         }
-        return $this->render($this->service->checkCustomTemplate('Security/change-password/index.html.twig'));
+        return $this->render($this->service->checkCustomTemplate('login/change-password/index.html.twig'));
     }
 
     /**
@@ -48,7 +48,7 @@ class SecurityController extends AbstractController
     {
         $resetPassword = $auth->resetPassword($_POST);
         dd($resetPassword);
-        return $this->render($this->service->checkCustomTemplate('Security/reset-password/index.html.twig'));
+        return $this->render($this->service->checkCustomTemplate('login/reset-password/index.html.twig'));
     }
 
 

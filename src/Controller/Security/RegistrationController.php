@@ -70,7 +70,7 @@ class RegistrationController extends AbstractController
             }
         }
 
-        return $this->render($this->service->checkCustomTemplate('Security/registration/register.html.twig'), [
+        return $this->render($this->service->checkCustomTemplate("registration/register.html.twig"), [
             'registrationForm' => $form->createView(),
         ]);
     }
