@@ -2,13 +2,17 @@
 
 namespace App\Service;
 
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+
 class WSAuth
 {
     private $webService;
+    private $router;
 
-    public function __construct( Generale $generale)
+    public function __construct( Generale $generale,UrlGeneratorInterface $router)
     {
         $this->webService = [$generale, 'WebService'];
+        $this->router=$router;
     }
 
     public
@@ -36,9 +40,13 @@ class WSAuth
     }
 
     public
-    function confirmResetPassword($token,$params)
+    function confirmResetPassword($params)
     {
-        return call_user_func($this->webService, 'AUTH', "password/reset/confirm/$token",$params);
+        $params['plainPassword']=[
+          'first'=>'azerty',
+          'second'=>'azerty'
+        ];
+        return call_user_func($this->webService, 'AUTH', "password/reset/confirm",json_encode($params),false,["Content-Type: application/json"]);
     }
 }
 

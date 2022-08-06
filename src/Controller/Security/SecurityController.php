@@ -46,8 +46,9 @@ class SecurityController extends AbstractController
      */
     public function resetPassword(WSAuth $auth)
     {
+        dd($auth->resetPassword($_POST));
         $this->addFlash('info',$auth->resetPassword($_POST));
-        return $this->redirect($_SERVER['HTTP_REFERER']);
+        return $this->redirectToRoute('app_login');
     }
 
     /**
@@ -55,7 +56,7 @@ class SecurityController extends AbstractController
      */
     public function confirmResetPassword($token,WSAuth $auth)
     {
-        $confirmResetPassword = $auth->confirmResetPassword($token,$_POST);
+        $confirmResetPassword = $auth->confirmResetPassword(array_merge($_POST,['token'=>$token]));
         dd($confirmResetPassword);
         return $this->redirectToRoute("app_login");
     }
