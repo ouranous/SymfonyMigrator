@@ -38,7 +38,7 @@ class SecurityController extends AbstractController
                 return $this->redirect('/');
             }
         }
-        return $this->render($this->service->checkCustomTemplate('login/change-password/index.html.twig'));
+        return $this->render($this->service->checkCustomTemplate('login/change-password.html.twig'));
     }
 
     /**
@@ -57,16 +57,17 @@ class SecurityController extends AbstractController
     {
         $confirmResetPassword = $auth->confirmResetPassword(array_merge($_POST, ['token' => $token]));
 
-        if ($confirmResetPassword == "success check token")
-            return $this->render($this->service->checkCustomTemplate('login/reset-password/index.html.twig'));
+        if (isset($confirmResetPassword['Error']))
+            $this->addFlash('danger', $confirmResetPassword['Error']);
+
+        if ($confirmResetPassword == "success check token" || isset($confirmResetPassword['Error']))
+            return $this->render($this->service->checkCustomTemplate('login/reset-password.html.twig'));
 
         if (is_null($confirmResetPassword))
             $this->addFlash('danger', "Une erreur est survenue lors de la réinitialisation du mot de passe");
-
-        if (isset($confirmResetPassword['Error']))
-            $this->addFlash('danger', $confirmResetPassword['Error']);
         else
-            $this->addFlash('success', $confirmResetPassword);
+            $this->addFlash('info', $confirmResetPassword);
 
         return $this->redirectToRoute('app_login');
     }
+}

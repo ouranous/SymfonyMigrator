@@ -42,10 +42,6 @@ class WSAuth
     public
     function confirmResetPassword($params)
     {
-        $params['plainPassword']=[
-          'first'=>'azerty',
-          'second'=>'azerty'
-        ];
         return call_user_func($this->webService, 'AUTH', "password/reset/confirm",json_encode($params),false,["Content-Type: application/json"]);
     }
 }
