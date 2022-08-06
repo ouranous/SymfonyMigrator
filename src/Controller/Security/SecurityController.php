@@ -46,20 +46,27 @@ class SecurityController extends AbstractController
      */
     public function resetPassword(WSAuth $auth)
     {
-        dd($auth->resetPassword($_POST));
-        $this->addFlash('info',$auth->resetPassword($_POST));
+        $this->addFlash('info', $auth->resetPassword($_POST));
         return $this->redirectToRoute('app_login');
     }
 
     /**
      * @Route("/resetting/reset/{token}", name="app_confirm_reset_password")
      */
-    public function confirmResetPassword($token,WSAuth $auth)
+    public function confirmResetPassword($token, WSAuth $auth)
     {
-        $confirmResetPassword = $auth->confirmResetPassword(array_merge($_POST,['token'=>$token]));
-        dd($confirmResetPassword);
-        return $this->redirectToRoute("app_login");
+        $confirmResetPassword = $auth->confirmResetPassword(array_merge($_POST, ['token' => $token]));
+
+        if ($confirmResetPassword == "success check token")
+            return $this->render($this->service->checkCustomTemplate('login/reset-password/index.html.twig'));
+
+        if (is_null($confirmResetPassword))
+            $this->addFlash('danger', "Une erreur est survenue lors de la réinitialisation du mot de passe");
+
+        if (isset($confirmResetPassword['Error']))
+            $this->addFlash('danger', $confirmResetPassword['Error']);
+        else
+            $this->addFlash('success', $confirmResetPassword);
+
+        return $this->redirectToRoute('app_login');
     }
-
-
-}
