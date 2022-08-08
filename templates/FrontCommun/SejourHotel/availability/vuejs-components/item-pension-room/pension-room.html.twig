@@ -1,7 +1,6 @@
 {% include checkCustomTemplate("SejourHotel/availability/vuejs-components/item-pension-room/pension-room-content.html.twig") %}
 
 <script>
-    var max_collapsed = 1
     let itemPensionRoom = {
         template: "#item-pension-room",
         props: ['hotel'],
@@ -11,9 +10,6 @@
             this.hotel.Price.Boarding.map((arr, idx) => {
                 var rooms = []
                 arr.Pax.map((occp, idx) => {
-                    occp.Rooms.map((room, i) => {
-                        room.collapsed = (i <= (max_collapsed - 1));
-                    })
                     rooms.push({
                         'chambre': occp.Rooms[0].Id,
                         'vues': [],
@@ -27,6 +23,7 @@
             });
 
             return {
+                max_collapsed:1,
                 price: this.hotel.Price,
                 idHotel: this.hotel.id,
                 token: this.hotel.token,
@@ -150,12 +147,6 @@
             }
         },
         methods: {
-            collapseOne: function (index_occp) {
-                this.arrangements[this.arrangement].Pax[index_occp].Rooms.map((room, i) => {
-                    if (i > (max_collapsed - 1))
-                        room.collapsed = !room.collapsed;
-                })
-            },
             popupInfosChbr: function (index_occp) {
                 viewAlert(this.result.Pax[index_occp].Room.infos, '')
             },
