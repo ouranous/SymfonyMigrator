@@ -12,24 +12,15 @@
 
 {% block jquery %}
     <script>
-        (function(document) {
+        function polyfillAutocomplete(nodes) {
+            for (var i = 0, length = nodes.length; i < length; i++)
+                if (nodes[i].getAttribute('autocomplete') === 'off')
+                    nodes[i].value = '';
+        }
 
-            function polyfillAutocomplete(nodes) {
-
-                for(var i = 0, length = nodes.length; i < length; i++) {
-
-                    if(nodes[i].getAttribute('autocomplete') === 'off') {
-
-                        nodes[i].value = '';
-                    }
-                }
-            }
-
-            setTimeout(function() {
-                polyfillAutocomplete(document.getElementsByTagName('input'));
-            }, 1);
-
-        })(window.document);
+        setTimeout(function () {
+            polyfillAutocomplete(document.getElementsByTagName('input'));
+        }, 500);
 
         var BookingCreation = []
         var chambres = []
@@ -113,7 +104,7 @@
             computed: {
                 BookingCreation() {
                     //return JSON.stringify(this.request)
-                    return utf8_to_b64(JSON.stringify({Request:this.request}))
+                    return utf8_to_b64(JSON.stringify({Request: this.request}))
                 },
                 viewPointVente() {
                     return [1, 12, 10].includes(this.request.HotelBooking.MethodPayment)
@@ -149,7 +140,7 @@
                 frais: parseFloat(BookingCreation.Charge).formatMoney(3, ',', ' '),
                 timbre: parseFloat(BookingCreation.Timbre).formatMoney(3, ',', ' '),
                 conditionsAnn: conditionsAnn,
-                coupon : {
+                coupon: {
                     code: '',
                     reduction: 0,
                     montant: "0,000"
@@ -178,10 +169,10 @@
                 }
             },
             methods: {
-                onInputCoupon(){
-                    vjsForm.request.HotelBooking.DiscountCoupon=this.coupon.code
+                onInputCoupon() {
+                    vjsForm.request.HotelBooking.DiscountCoupon = this.coupon.code
                 },
-                verifCoupon(){
+                verifCoupon() {
                     if (this.coupon.code == "")
                         return;
 
@@ -189,14 +180,14 @@
                     this.coupon.montant = "0,000"
 
                     $.get(Routing.generate('verif_couponreduction', {
-                        amount:this.total,
-                        code:encodeURIComponent(this.coupon.code)
+                        amount: this.total,
+                        code: encodeURIComponent(this.coupon.code)
                     }), function (data) {
                         if (data.error !== undefined)
                             viewAlert('Code coupon invalid', "danger")
                         else if (data.reduction !== undefined) {
                             vjsRecap.coupon.montant = parseFloat(data.reduction).formatMoney(3, ',', ' ')
-                            vjsRecap.coupon.reduction = data.valeurPour ? data.valeur + '%' : (parseFloat(data.valeur).formatMoney(3, ',', ' ') +' {{ deviseSelected().symbole }}')
+                            vjsRecap.coupon.reduction = data.valeurPour ? data.valeur + '%' : (parseFloat(data.valeur).formatMoney(3, ',', ' ') + ' {{ deviseSelected().symbole }}')
                         }
                         $("i#load-coupon").addClass("hidden")
                     });
