@@ -47,6 +47,7 @@ class GeneraleExtension extends AbstractExtension
     public function getFunctions()
     {
         return [
+            new TwigFunction('rand_chaine', [$this, 'genererChaineAleatoire']),
             new TwigFunction('getVillesHotels', [$this, 'getVillesHotels']),
             new TwigFunction('getReferencement', [$this, 'getReferencement']),
             new TwigFunction('roomsToArray', [$this, 'roomsToArray']),
@@ -634,5 +635,15 @@ class GeneraleExtension extends AbstractExtension
             $langues = include "langues-traduction.php";
 
         return $langues;
+    }
+
+    function genererChaineAleatoire($longueur = 10)
+    {
+        $caracteres = 'abcdefghijklmnopqrstuvwxyz';
+        $chaineAleatoire = '';
+        for ($i = 0; $i < $longueur; $i++)
+            $chaineAleatoire .= $caracteres[rand(0, strlen($caracteres) - 1)];
+
+        return $chaineAleatoire;
     }
 }

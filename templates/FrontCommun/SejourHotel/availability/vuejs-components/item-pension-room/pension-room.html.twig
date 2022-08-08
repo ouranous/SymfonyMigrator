@@ -1,6 +1,7 @@
 {% include checkCustomTemplate("SejourHotel/availability/vuejs-components/item-pension-room/pension-room-content.html.twig") %}
 
 <script>
+    var max_collapsed = 1
     let itemPensionRoom = {
         template: "#item-pension-room",
         props: ['hotel'],
@@ -10,6 +11,9 @@
             this.hotel.Price.Boarding.map((arr, idx) => {
                 var rooms = []
                 arr.Pax.map((occp, idx) => {
+                    occp.Rooms.map((room, i) => {
+                        room.collapsed = (i <= (max_collapsed - 1));
+                    })
                     rooms.push({
                         'chambre': occp.Rooms[0].Id,
                         'vues': [],
@@ -146,6 +150,12 @@
             }
         },
         methods: {
+            collapseOne: function (index_occp) {
+                this.arrangements[this.arrangement].Pax[index_occp].Rooms.map((room, i) => {
+                    if (i > (max_collapsed - 1))
+                        room.collapsed = !room.collapsed;
+                })
+            },
             popupInfosChbr: function (index_occp) {
                 viewAlert(this.result.Pax[index_occp].Room.infos, '')
             },
@@ -262,20 +272,20 @@
                 }))
 
                 {% if app.request.get('_route') != 'details_hotel' and configAffichage.HOTEL.DETAILS_BEFORE_TARIFS_DISPO == 'oui' %}
-                    $(vjsListHotels.$refs.tarifDispo).attr('action', this.hotel.urlDetails)
-                    $(vjsListHotels.$refs.tarifDispo).submit()
+                $(vjsListHotels.$refs.tarifDispo).attr('action', this.hotel.urlDetails)
+                $(vjsListHotels.$refs.tarifDispo).submit()
                 {% else %}
-                    $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
-                    $(vjsListHotels.$refs.tarifDispo).submit()
-                    {#$.get('{{ path('pre_booking') }}?BookingCreation=' + BookingCreation, function (data) {#}
-                    {#    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');#}
-                    {#    if (data.Error !== undefined)#}
-                    {#        viewAlert(data.Error, 'danger')#}
-                    {#    else {#}
-                    {#        window.open(Routing.generate('tarif_dispo', {uniqid: data.uniqid}), '_blank')#}
-                    {#        #}
-                    {#    }#}
-                    {#})#}
+                $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
+                $(vjsListHotels.$refs.tarifDispo).submit()
+                {#$.get('{{ path('pre_booking') }}?BookingCreation=' + BookingCreation, function (data) {#}
+                {#    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');#}
+                {#    if (data.Error !== undefined)#}
+                {#        viewAlert(data.Error, 'danger')#}
+                {#    else {#}
+                {#        window.open(Routing.generate('tarif_dispo', {uniqid: data.uniqid}), '_blank')#}
+                {#        #}
+                {#    }#}
+                {#})#}
                 {% endif %}
             }
         },
