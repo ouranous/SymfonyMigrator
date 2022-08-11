@@ -1,0 +1,123 @@
+{% if app.request.get('_route') != 'accueil' %}
+    {% do breadcrumb_trail.add(block('breadcrumb_title')) %}
+{% endif %}
+{% set referencement = getReferencement() %}
+{% set agence = getAgence() %}
+{% set client = app.session.get('client') %}
+{% set amicale = app.session.get('amicale') %}
+{% if client and client.amicale %}
+    {% set amicale = client.amicale %}
+{% endif %}
+
+{% set src_logo = domaine_back ~ '/' ~ agence.logo %}
+{% set alt_logo = agence.nom %}
+{% if amicale and amicale.path %}
+    {% set src_logo = domaine_back ~ '/uploads/B2B/' ~ amicale.path %}
+    {% set alt_logo = amicale.libelle %}
+{% endif %}
+
+<!DOCTYPE html>
+<html lang="Fr">
+
+<head>
+    <title>{% block title %} {{ getAgence().nom }} {% endblock %} </title>
+    <!--Meta tags-->
+    <meta charset="UTF-8">
+
+    {% block meta %}
+
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no">
+
+    {% endblock %}
+
+    {% block stylesheets %}
+
+        <link rel="apple-touch-icon" sizes="144x144"
+              href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}">
+        <link rel="icon" type="image/png"
+              href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}" sizes="32x32">
+        <link rel="icon" type="image/png"
+              href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}" sizes="16x16">
+        <link rel="manifest" href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}">
+        <link rel="mask-icon" href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}">
+        <meta name="theme-color" content="#ffffff">
+
+        <link href="{{ asset('front-assets/css/bootstrap.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('front-assets/css/bootstrap-select.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('front-assets/css/font-awesome.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('front-assets/css/owl.carousel.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('front-assets/css/owl.theme.default.min.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('front-assets/css/tws.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('front-assets/css/header-tws.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('front-assets/css/footer-tws.css') }}" rel="stylesheet" type="text/css"/>
+
+
+
+        <link rel="stylesheet" type="text/css" href="{{ asset('front-assets/css/daterangepicker.css') }}"/>
+{#
+        <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+#}
+        <link href="{{ asset('front-assets/flatpickr/dist/flatpickr.min.css') }}" rel="stylesheet" type="text/css"/>
+
+
+    {% endblock %}
+
+    {{ referencement.googleanalytics|raw }}
+    {% block injection_head %}{% endblock %}
+
+</head>
+
+<body id="body-book">
+
+{{ referencement.googleanalyticsbody|raw }}
+{#<div id="loader" class="loader-wrapper" >#}
+{#    <div class="middle">#}
+{#        <h2>T.W.S</h2>#}
+{#    </div>#}
+{#</div>#}
+{#
+<button class="btn scrolltop-btn back-top"><i class="fa fa-angle-up"></i></button>
+#}
+
+<!--start header section header v1-->
+    {% include checkCustomTemplate('header.html.twig') %}
+<!--end header section header v1-->
+
+<!--start banner module-->
+{% block banner %}{% endblock %}
+<!--end banner module-->
+{% block body %}
+
+
+    <main id="section-body">
+
+
+    </main>
+    <!--end main page body-->
+{% endblock %}
+<!--start footer section-->
+    {% include checkCustomTemplate('footer.html.twig') %}
+<!--end footer section-->
+
+<!--Start Scripts-->
+{% block javascripts %}
+    <!--Start Scripts-->
+    <script type="text/javascript" src="{{ asset('front-assets/js/jquery.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('front-assets/js/bootstrap.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('front-assets/js/owl.carousel.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap-select.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('front-assets/js/custom.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('front-assets/flatpickr/dist/flatpickr.min.js')}}"></script>
+
+    <script type="text/javascript" src="{{ asset('front-assets/js/bootstrap3-typeahead.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('front-assets/js/moment.min.js') }}"></script>
+
+    <script type="text/javascript" src="{{ asset('front-assets/js/daterangepicker.min.js') }}"></script>
+    <script src="{{ asset('assets-commun/js/vue.js') }}"></script>
+    {% include 'FrontCommun/javascript-base.html.twig' %}
+{% endblock %}
+
+{% block jquery %}{% endblock %}
+</body>
+</html>
