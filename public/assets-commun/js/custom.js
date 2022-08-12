@@ -1237,6 +1237,9 @@ var nice = false;
             navText: ["<i class='fa fa-angle-left'></i>", "<i class='fa fa-angle-right'></i>"],
             addClassActive: true,
             callbacks: true,
+            autoplay:true,
+            autoplayTimeout:1000,
+            autoplayHoverPause:true,
             responsive:{
                 0:{
                     items:1,
