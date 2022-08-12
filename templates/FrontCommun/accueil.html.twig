@@ -37,26 +37,31 @@
 
 
     {##}
-
-  {#  <div class="modal fade" id="myModal">
-        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title">My Modal</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <h5>Add content here.</h5>
-                    <p>This is a vertically centered modal. Modal body text goes here. This content can be whatever you'd like. Text, images, forms, etc.. can be added here in the modal body.</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary mx-auto" data-dismiss="modal">Close</button>
+    {% for article in ArticlesElement().desktop %}
+    {% if article.code=="promo" %}
+    {% for ele in article.elements %}
+        <div class="modal fade" id="myModal">
+            <div class="modal-dialog modal-lg modal-dialog-centered" role="document" style="top: 30%;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title">{{ ele.titre }}</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">×</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        {{ ele.texte|raw }}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary mx-auto" data-dismiss="modal">Close</button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>#}
+    {% endfor %}
+    {% endif %}
+    {% endfor %}
+
 
     {##}
     {% for groupe in elements %}
@@ -81,9 +86,10 @@
     {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:'', onlySearchCity:false } %}
 {#        {% include 'vuejs-filtre-home.html.twig' %}#}
 
+    {# js modal promo #}
 <script>
     $(window).on('load',function(){
-        var delayMs = 1500; // delay in milliseconds
+        var delayMs = 1500;
 
         setTimeout(function(){
             $('#myModal').modal('show');
