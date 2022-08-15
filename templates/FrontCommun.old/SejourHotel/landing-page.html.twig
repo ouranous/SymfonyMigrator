@@ -1,0 +1,116 @@
+{% extends 'FrontCommun/base.html.twig' %}
+{% block title %}
+    {{ info.libelle|raw }}{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .grid-row div[class*="col-"] {
+            padding-left: 7px;
+            padding-right: 7px;
+            padding-bottom: 20px;
+        }
+    </style>
+
+{% endblock %}
+
+{% block body %}
+    <div id ="loading" class="header-media">
+        <div class="banner-parallax">
+            <div class="banner-bg-wrap">
+                <div class="banner-inner" style="background-image: url({{ banner }});height: 500px"></div>
+            </div>
+        </div>
+
+
+
+
+    </div>
+
+
+
+    <div class="houzez-module-main">
+        <div class="houzez-module carousel-module">
+            <div class="container">
+                <div class="row">
+
+                    <div class="col-sm-12">
+                        <div class="row grid-row">
+
+                            {% for item in details %}
+                                <div class="col-md-4">
+                                    <div class="item-wrap">
+                                        <div class="property-item item-grid">
+                                            <div class="figure-block">
+                                                <figure class="item-thumb">
+                                                    {% if item.etiquetteHotel is defined and item.etiquetteHotel is not null  %}
+                                                        <span class="label-featured label label-success">{{ item.etiquetteHotel }}</span>
+                                                    {% endif %}
+
+                                                    <div class="price hide-on-list">
+                                                        <h3>  {{ "dés"|trans }} {{ item.prix }} {{ deviseSelected().symbole }}</h3>
+                                                        {# <p class="rant">$21,000/mo</p>#}
+                                                    </div>
+                                                    <a href="{{ path('details_hotel',{id:item.idhotel,checkin:item.checkin,slug:item.sulg}) }}" class="hover-effect">
+                                                        <img style="height: 230px" src="{{ item.image }}" alt="thumb">
+                                                    </a>
+                                                </figure>
+                                            </div>
+                                            <div class="item-body">
+
+                                                <div class="body-left">
+                                                    <div class="info-row">
+                                                        <h2 class="property-title"><a href="{{ path('details_hotel',{id:item.idhotel,checkin:item.checkin,slug:item.sulg}) }}">{{ item.libelle }}</a>
+                                                        </h2>
+                                                        <p>{{ item.ville }}</p>
+
+                                                        <div class="rating">
+                                                            <span class="bottom-ratings">
+                                                                 {% for star in 1..item.star %}
+                                                                     <span class="fa fa-star"></span>
+                                                                 {% endfor %}
+
+
+                                                            </span>
+                                                            <span class="star-text-right">en {{ item.code_arrangement }} </span>
+                                                        </div>
+
+
+                                                    </div>
+                                                    <div class="table-list full-width info-row">
+
+                                                        <div class="cell">
+                                                            <div class="phone">
+                                                                <a href="{{ path('details_hotel',{id:item.idhotel,checkin:item.checkin,slug:item.sulg}) }}" class="btn btn-primary"> {{ "Details"|trans }}
+                                                                    <i class="fa fa-angle-right fa-right"></i>
+                                                                </a>
+
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            {% endfor %}
+
+
+
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+{% endblock %}
+
+
+

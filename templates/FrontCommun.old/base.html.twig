@@ -1,0 +1,270 @@
+{% if app.request.get('_route') != 'accueil' %}
+    {% do breadcrumb_trail.add(block('breadcrumb_title')) %}
+{% endif %}
+{% set referencement = getReferencement() %}
+{% set agence = getAgence() %}
+{% set client = app.session.get('client') %}
+{% set amicale = app.session.get('amicale') %}
+{% if client and client.amicale %}
+    {% set amicale = client.amicale %}
+{% endif %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{% block title %}
+            {% set client = app.session.get('client') %}
+
+            {% if client and client.amicale %}
+                {{ client.amicale.libelle }}
+            {% else %}
+                {{ getAgence().nom }}
+            {% endif %}
+        {% endblock %}</title>
+    <div hidden>{% block breadcrumb_title %}{{ block('title') }}{% endblock %}</div>
+
+    <!--Meta tags-->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% block meta %}{% endblock %}
+
+    {% block stylesheets %}
+        {#{{ encore_entry_link_tags('app') }}#}
+        <link rel="icon" type="image/png" href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}">
+        <link rel="mask-icon" href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}">
+
+        <link href="{{ asset('assets-commun/css/bootstrap.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('assets-commun/css/bootstrap-select.min.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('assets-commun/css/font-awesome.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('assets-commun/css/owl.carousel.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('assets-commun/css/jquery-ui.css') }}" rel="stylesheet" type="text/css"/>
+        <link href="{{ asset('assets-commun/css/styles.css') }}" rel="stylesheet" type="text/css"/>
+        {% if file_exists('front-assets/css/custom-styles.css') %}
+            <link href="{{ asset('front-assets/css/custom-styles.css') }}" rel="stylesheet" type="text/css"/>
+        {% else %}
+            <link href="{{ asset('assets-commun/css/custom-styles.css') }}" rel="stylesheet" type="text/css"/>
+        {% endif %}
+        <link rel="stylesheet" href="{{ asset('assets-commun/css/flags.css') }}" type="text/css">
+        <style>
+            b{
+                font-weight: bold !important;
+            }
+            span.status-recommander{
+                font-size: 60px;
+                color: #0caf0c;
+            }
+            input[type*="date"]::-webkit-inner-spin-button,
+            input[type*="date"]::-webkit-calendar-picker-indicator {
+                margin-left: 4px !important;
+            }
+
+            input[type*="date"] {
+                padding: 6px !important;
+            }
+
+            .fa.fa-trash {
+                color: red;
+                cursor: pointer;
+            }
+
+            span.form_errors{
+                font-size: 12px;
+                color: red;
+                text-align: center;
+            }
+
+            .not_confirm_password{
+                border: 2px solid red !important;
+            }
+
+            .confirm_password{
+                border: 2px solid green !important;
+            }
+            .form-horizontal .form-group{margin-right: 0;margin-left: 0}
+        </style>
+    {% endblock %}
+
+
+    <script type="text/javascript"
+            src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    {{ referencement.googleanalytics|raw }}
+    {% block injection_head %}{% endblock %}
+    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>
+
+</head>
+<body>
+
+{{ referencement.googleanalyticsbody|raw }}
+{% block injection_body %}{% endblock %}
+<button class="btn scrolltop-btn back-top"><i class="fa fa-angle-up"></i></button>
+<div class="modal fade" id="pop-login" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <ul class="login-tabs">
+                    <li class="active">  {{"Login"|trans}}</li>
+                    <li>  {{"Register"|trans}}</li>
+                </ul>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
+                </button>
+
+            </div>
+            <div class="modal-body login-block">
+                <div class="tab-content">
+                    <div class="tab-pane fade in active">
+                        <div class="message">
+                            <p class="error text-danger"><i class="fa fa-close"></i>   {{"You are not Logedin"|trans}}</p>
+                            <p class="success text-success"><i class="fa fa-check"></i>  {{"You are not Logedin "|trans}}</p>
+                        </div>
+                        <form>
+                            <div class="form-group field-group">
+                                <div class="input-user input-icon">
+                                    <input type="text" placeholder="Username">
+                                </div>
+                                <div class="input-pass input-icon">
+                                    <input type="password" placeholder="Password">
+                                </div>
+                            </div>
+                            <div class="forget-block clearfix">
+                                <div class="form-group pull-left">
+                                    <div class="checkbox">
+                                        <label>
+                                            <input type="checkbox">
+                                             {{" Remember me"|trans}}
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="form-group pull-right">
+                                    <a href="#" data-toggle="modal" data-dismiss="modal" data-target="#pop-reset-pass">I
+                                        {{" forgot username and password "|trans}} </a>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">Login</button>
+                        </form>
+                        <hr>
+                        <a href="#" class="btn btn-social btn-bg-facebook btn-block"><i class="fa fa-facebook"></i>
+                              {{"login with facebook"|trans}}</a>
+                        <a href="#" class="btn btn-social btn-bg-linkedin btn-block"><i class="fa fa-linkedin"></i>
+                              {{"login with linkedin"|trans}}</a>
+                        <a href="#" class="btn btn-social btn-bg-google-plus btn-block"><i
+                                    class="fa fa-google-plus"></i>   {{"login with Google"|trans}}</a>
+                    </div>
+                    <div class="tab-pane fade">
+                        <form>
+                            <div class="form-group field-group">
+                                <div class="input-user input-icon">
+                                    <input type="text" placeholder="Username">
+                                </div>
+                                <div class="input-email input-icon">
+                                    <input type="email" placeholder="Email">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="checkbox">
+                                    <label>
+                                        <input type="checkbox">
+                                         {{" I agree with your"|trans}} <a href="#"> {{"Terms & Conditions "|trans}}</a>.
+                                    </label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">  {{"Register"|trans}}</button>
+                        </form>
+                        <hr>
+
+                        <a href="#" class="btn btn-social btn-bg-facebook btn-block"><i class="fa fa-facebook"></i>
+                              {{"login with facebook"|trans}}</a>
+                        <a href="#" class="btn btn-social btn-bg-linkedin btn-block"><i class="fa fa-linkedin"></i>
+                             {{"login with linkedin "|trans}}</a>
+                        <a href="#" class="btn btn-social btn-bg-google-plus btn-block"><i
+                                    class="fa fa-google-plus"></i>   {{"login with Google"|trans}}</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="pop-reset-pass" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <ul class="login-tabs">
+                    <li class="active">  {{"réinitialiser votre mot de passe"|trans}}</li>
+                </ul>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>  {{"Veuillez saisir votre identifiant ou adresse mail. Vous recevrez un lien pour créer un nouveau mot de passe via
+                    e-mail."|trans}}</p>
+                <form action="{{ path('app_reset_password') }}" method="post">
+                    <div class="form-group">
+                        <div class="input-user input-icon">
+                            <input placeholder="{{ "Entrez votre login ou adresse mail"|trans }}" name="username" class="form-control">
+                            <input type="hidden" name="front_confirm_reset_password" value="{{ absolute_url(path('app_confirm_reset_password',{token:'token'})) }}">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-block">  {{"réinitialiser nouveau mot de passe"|trans}} </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--start header section header v1-->
+{% include checkCustomTemplate('header.html.twig') %}
+<!--end header section header v1-->
+
+<!--start banner module-->
+{% block banner %}{% endblock %}
+<!--end banner module-->
+
+<!--start section page body-->
+<section id="section-body">
+    {% block header_media %}{% endblock %}
+    {{ apy_breadcrumb_trail_render() }}
+
+    {% block body %}{% endblock %}
+</section>
+<!--end section page body-->
+
+<!--start footer section-->
+{% include checkCustomTemplate('footer.html.twig') %}
+<!--end footer section-->
+
+<!--Start Scripts-->
+{% block javascripts %}
+    {#{{ encore_entry_script_tags('app') }}#}
+    <script src="{{ asset('bundles/fosjsrouting/js/router.js') }}"></script>
+    <script src="{{ path('fos_js_routing_js', { callback: 'fos.Router.setData' }) }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/modernizr.custom.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/slick.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/owl.carousel.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.matchHeight-min.js') }}"></script>
+
+    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery-ui.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/isotope.pkgd.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.nicescroll.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/custom.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap-select.min.js') }}"></script>
+
+    <script src="{{ asset('assets-commun/js/vue.js') }}"></script> <!--Vue JS Dev-->
+    {#<script src="{{ asset('assets-commun/js/vue@2.6.0') }}"></script> <!--Vue JS Prod-->#}
+    {% include 'FrontCommun/javascript-base.html.twig' %}
+
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'fr',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
+        }
+    </script>
+{% endblock %}
+
+{% block jquery %}{% endblock %}
+
+</body>
+</html>

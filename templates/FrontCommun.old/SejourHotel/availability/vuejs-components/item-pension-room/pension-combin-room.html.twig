@@ -1,0 +1,30 @@
+{% include checkCustomTemplate("SejourHotel/availability/vuejs-components/item-pension-room/pension-combin-room-content.html.twig") %}
+{% include "FrontCommun/SejourHotel/availability/vuejs-components/item-pension-room/item-combin.html.twig" %}
+
+<script>
+    let itemPensionRoom = {
+        template: "#item-pension-room",
+        props: ['hotel'],
+        data: function () {
+            var vues_supps = []
+            this.hotel.Price.Boarding.map((arr, idx_arr) => {
+                var _vues_supps = []
+                arr.Pax[0].Rooms.map((room, idx_room) => {
+                    _vues_supps[idx_room] = {
+                        'vues': [],
+                        'supps': []
+                    }
+                })
+                vues_supps[idx_arr] = _vues_supps
+            });
+
+            return {
+                idHotel:this.hotel.id,
+                vues_supps: vues_supps,
+                arrangements: this.hotel.Price.Boarding,
+                paxs: this.hotel.Price.Boarding[0].Pax[0]['Paxs']
+            }
+        },
+        components: {itemCombin}
+    }
+</script>

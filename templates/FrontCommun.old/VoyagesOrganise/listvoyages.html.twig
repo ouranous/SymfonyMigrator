@@ -1,0 +1,240 @@
+{% extends 'FrontCommun/base.html.twig' %}
+{% block title %}
+    {% if type == 1 %}
+        {% if referencement.titleVO is defined and referencement.titleVO != null %}{{ referencement.titleVO|raw }}{% else %}Liste {{ title }}{% endif %}
+    {% elseif type == 2 %}
+        {% if referencement.titleVC is defined and referencement.titleVC != null %}{{ referencement.titleVC|raw }}{% else %}Liste {{ title }}{% endif %}
+    {% elseif type ==3 or type ==4 %}
+        {% if referencement.titleCE is defined and referencement.titleCE != null %}{{ referencement.titleCE|raw }}{% else %}Liste {{ title }}{% endif %}
+    {% elseif type == 5 %}
+        {% if referencement.titleCroisiere is defined and referencement.titleCroisiere != null %}{{ referencement.titleCroisiere|raw }}{% else %}Liste {{ title }}{% endif %}
+
+    {% elseif type==6 %}
+        {% if referencement.titleOmra is defined and referencement.titleOmra != null %}{{ referencement.titleOmra|raw }}{% else %}Liste {{ title }}{% endif %}
+    {% else %}
+        {% if referencement.titleOmra is defined and referencement.titleOmra != null %}{{ referencement.titleOmra|raw }}{% else %}Liste {{ title }}{% endif %}
+    {% endif %}
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/mobile-sidebar.css') }}">
+
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/choices.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/loading.css') }}"/>
+
+    <style>
+        ul.pagination li a {
+            cursor: pointer;
+        }
+
+        .info-row .tagcloud a {
+            margin-right: 5px;
+        }
+    </style>
+    <style>
+        .loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            z-index: 99999999999;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+    </style
+{% endblock %}
+
+{% block meta %}
+    {% if type == 1 %}
+        {% if referencement.descriptionsVE is defined and referencement.descriptionsVE != null %}
+            <meta name="description" content="{{ referencement.descriptionsVE|raw }}">{% endif %}
+    {% elseif type == 2 %}
+        {% if referencement.descriptionsVC is defined and referencement.descriptionsVC != null %}
+            <meta name="description" content="{{ referencement.descriptionsVC|raw }}">{% endif %}
+    {% elseif type ==3 or type==4 %}
+        {% if referencement.descriptionsCE is defined and referencement.descriptionsCE != null %}
+            <meta name="description" content="{{ referencement.descriptionsCE|raw }}">{% endif %}
+    {% elseif type == 5 %}
+        {% if referencement.descriptionsCroisiere is defined and referencement.descriptionsCroisiere != null %}
+            <meta name="description" content="{{ referencement.descriptionsCroisiere|raw }}">{% endif %}
+    {% elseif type == 6 or type ==7 %}
+        {% if referencement.descriptionsOmra is defined and referencement.descriptionsOmra != null %}
+            <meta name="description" content="{{ referencement.descriptionsOmra|raw }}">{% endif %}
+    {% endif %}
+{% endblock %}
+
+
+
+{% block body %}
+    <div class="container" id="container">
+        <div class="page-title breadcrumb-top">
+            <div class="row">
+
+                <div class="col-sm-12" id="vjs-sort-voyages">
+
+                    {#                    <ol class="breadcrumb"><li><a href="{{ path('accueil') }}"><i class="fa fa-home"></i></a></li><li class="active">{{ block('title') }}</li></ol>#}
+
+                    {% for article in ArticlesElement().desktop %}
+                        {% if article.code=="loading" %}
+                            <div class="loader-wrapper" v-if="voyage_loading>0">
+                                <img src="{{ domaine_back }}{{ '/file_manager/source/loader-aval.gif' }}"
+                                     class="my-loding">
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+
+
+                    <div class="ssc-head-line mb" v-if="voyage_loading>0"></div>
+                    {#<div class="page-title-left" v-else>
+                        <h1 class="title-head">${ nbr_voyages } {{ title }} </h1>
+                    </div>#}
+                    <template v-else>
+                        <div class=" col-lg-7 col-md-6 col-xs-12 no-padding  page-title-left">
+                            <h1 class="title-head">${nbr_voyages} {{ title }}</h1>
+                        </div>
+                        <div class=" col-lg-2 col-md-3 col-xs-6 no-padding list-tabs" v-show="visible">
+                            <div class="sort-tab table-cell">
+                                 {{"Trier par:"|trans}}
+                                <select v-model="trie" ref="select"
+                                        @change="selectTrieVO">
+                                    <option data-sort="1" value="prix"
+                                            data-content="Prix ASC <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
+                                    <option data-sort="-1" value="prix"
+                                            data-content="Prix DESC <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
+
+                                </select>
+                            </div>
+                        </div>
+                        <div class=" col-lg-3 col-md-3  col-xs-6 no-padding list-tabs text-end">
+                            <div class="sort-tab table-cell" v-show="visible">
+                                 {{"Afficher par:"|trans}}
+                                <select style="display: block !important;" class="selectpicker bs-select-hidden" v-model="paginate_per">
+                                    <option value="10" selected data-content="10 éléments"></option>
+                                    <option value="30" data-content="30 éléments"></option>
+                                    <option value="50" data-content="50 éléments"></option>
+                                    <option value="100" data-content="100 éléments"></option>
+
+
+                                </select>
+                            </div>
+
+
+                        </div>
+                    </template>
+
+                </div>
+            </div>
+        </div>
+        <div class="row">
+
+            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 mt-2">
+                {% include checkCustomTemplate('VoyagesOrganise/filtre.html.twig') %}
+
+            </div>
+
+            <div class="col-lg-9 col-md-9 col-sm-12 col-xs-12  mt-2">
+
+                {% include checkCustomTemplate('VoyagesOrganise/list-voyages-organise.html.twig') %}
+
+
+            </div>
+
+
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('assets-commun/js/jquery.mCustomScrollbar.concat.min.js') }}"></script>
+    <script src="{{ asset('assets-commun/js/vuejs-component/vue-paginate.js') }}"></script>
+    <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
+    <script>
+        var vjsRefineResult = new Vue({
+            el: "#vjs-refine-result",
+            data: {
+                voyage_loading: 0,
+                liste_destinations: [],
+                liste_themes: [],
+                liste_pays: [],
+                filtre_destinations: [],
+                filtre_themes: [],
+                filtre_pays: [],
+                visible: true,
+            },
+            components: {
+                'vueSlider': window['vue-slider-component'],
+            },
+            methods: {
+                routeFiltre() {
+                    var themes = []
+                    var destinations = []
+                    var pays = []
+
+                    for (let valeur of this.filtre_themes)
+                        themes.push(vjsListvoyages.referentielle.themes[valeur])
+                    for (let valeur of this.filtre_destinations)
+                        destinations.push(vjsListvoyages.referentielle.destinations[valeur])
+                    for (let valeur of this.filtre_pays)
+                        pays.push(vjsListvoyages.referentielle.pays[valeur])
+
+                    var url = Routing.generate('{{ app.request.get('_route') }}', {
+                        themes: themes.length == 0 ? 'all' : themes.join(','),
+                        destinations: destinations.length == 0 ? 'all' : destinations.join(','),
+                        pays: pays.length == 0 ? 'all' : pays.join(',')
+                    })
+
+                    return url;
+                }
+            },
+            updated() {
+                $('aside#sidebar').toggle(this.visible)
+            }
+        })
+        $(document).on('click', '.pagination-main li', function () {
+            $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 700, 'swing');
+        })
+
+        var vjsSortResult = new Vue({
+            el: "#vjs-sort-voyages",
+            data: {
+                nbr_voyages: 0,
+                trie: 'prix',
+                direction: '1',
+                visible: true,
+                voyage_loading: 0
+            },
+            methods: {
+                selectTrieVO(event) {
+                    this.direction = event.target.options[event.target.selectedIndex].dataset.sort
+                }
+            },
+            computed: {
+                paginate_per: {
+                    get () {
+                        return vjsListvoyages.paginate_per
+                    },
+                    set (val) {
+                        vjsListvoyages.paginate_per = parseInt(val)
+                    }
+                }
+            },
+            mounted() {
+                $('#vjs-sort-voyages select').selectpicker('refresh')
+            },
+            updated() {
+                $('#vjs-sort-voyages select').selectpicker('refresh')
+            },
+            destroyed() {
+                $('#vjs-sort-voyages select').off().selectpicker('destroy')
+            }
+        })
+    </script>
+    {% include 'FrontCommun/VoyagesOrganise/item-voyages.html.twig' %}
+{% endblock %}
+

@@ -1314,5 +1314,15 @@ class IndexController extends AbstractController
         ]);
     }
 
-
+    /**
+     * @Route(" /redirect-dev-route", name="redirect_dev_route")
+     */
+    public function redirectDevRouteAction()
+    {
+        $HTTP_HOST = $_SERVER['HTTP_HOST'];
+        $HTTP_REFERER = $_SERVER['HTTP_REFERER'];
+        if (strpos($HTTP_REFERER, "index_dev.php/")) $HTTP_REFERER = str_replace('/index_dev.php', '', $HTTP_REFERER); else
+            $HTTP_REFERER = str_replace($HTTP_HOST, $HTTP_HOST . '/index_dev.php', $HTTP_REFERER);
+        return $this->redirect($HTTP_REFERER);
+    }
 }

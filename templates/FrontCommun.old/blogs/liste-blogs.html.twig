@@ -1,0 +1,169 @@
+{% extends 'FrontCommun/base.html.twig' %}
+
+{% block title %}
+    {% if referencement.titleBlog is defined and referencement.titleBlog != null %}{{ referencement.titleBlog|raw }}{% else %}blogs{% endif %}
+{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/loading.css') }}"/>
+
+
+{% endblock %}
+{% block meta %}
+    {% if referencement.descriptionsBlog is defined and referencement.descriptionsBlog != null %}
+        <meta name="description" content="{{ referencement.descriptionsBlog|raw }}">
+    {% endif %}
+{% endblock %}
+{% block body %}
+
+    <section id="section-body">
+        <section class="section-detail-content">
+            <div class="container">
+                {#<div class="page-title breadcrumb-top">
+                    <div class="row">
+                        <div class="col-sm-12" id="vjs-sort-hotels">
+                            <ol class="breadcrumb">
+                                <li><a href="/"><i class="fa fa-home"></i></a></li>
+                                <li class="active">Blogs</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>#}
+                <div class="row row-blog-reverse">
+                    <div class="col-lg-9 col-md-8 col-sm-12 col-xs-12 container-contentbar">
+                        <div class="article-main">
+                            {% for article in articles %}
+
+
+                                <article class="blog-article">
+                                    <div class="article-media">
+                                        {% if article.photoPrincipal is not null %}
+                                            <img src="{{ domaine_back }}/{{ article.photoPrincipal }}"
+                                                 alt="Blog Image" style="width: 100%">
+                                        {% endif %}
+                                    </div>
+                                    <div class="article-detail detail-article-new" style="background: none !important;">
+                                        <h1>{{ article.titre }} </h1>
+                                        <p>{{ article.resume|raw }}</p>
+                                    </div>
+                                    <div class="article-footer footer-blog">
+
+                                        <ul class="author-meta">
+                                            {% if article.dateAffiche is not null or article.auteurAffiche is not null %}
+                                                <li>
+                                                    <span><i class="fa fa-user"></i>  {{ "Auteur:"|trans }}</span>
+                                                    {{ article.auteurAffiche }}
+                                                </li>
+                                                <li>
+                                                    <i class="fa fa-calendar"></i> {{ article.dateAffiche|date('d-m-Y') }}
+                                                </li>
+                                            {% else %}
+                                                <li>
+                                                    <span><i class="fa fa-user"></i> {{ "Auteur:"|trans }}</span>
+                                                    {{ article.createdBy }}
+                                                </li>
+                                                <li><i class="fa fa-calendar"></i> {{ article.createdAt|date('d-m-Y') }}
+                                                </li>
+                                            {% endif %}
+                                            <li><i class="fa fa-check"></i>
+                                                {% for cat in article.categories %}
+                                                    {{ cat.libelle }}
+                                                    {% if not loop.last %},{% endif %}
+                                                {% endfor %}</li>
+                                            <li><i class="fa fa-check"></i>
+                                                {% for tags in article.motcles %}
+                                                    {{ tags.libelle }}
+                                                    {% if not loop.last %},{% endif %}
+                                                {% endfor %}
+                                            </li>
+                                        </ul>
+
+                                        <div class="article-footer-right">
+                                            <a href="{{ path('details_blog',{id:article.id}) }}" class="btn btn-primary"> {{ "Lire la suite"|trans }}</a>
+                                        </div>
+                                    </div>
+                                </article>
+                            {% endfor %}
+
+                            <hr>
+                            <!--start pagination-->
+                            <div class="pagination-main">
+                                <ul class="pagination">
+                                    <li class="disabled"><a aria-label="Previous" href="#"><span aria-hidden="true"><i
+                                                        class="fa fa-angle-left"></i></span></a></li>
+                                    <li class="active"><a href="#">1 <span class="sr-only">(current)</span></a></li>
+                                    {#<li><a href="#">2</a></li>#}
+                                    <li><a aria-label="Next" href="#"><span aria-hidden="true"><i
+                                                        class="fa fa-angle-right"></i></span></a></li>
+                                </ul>
+                            </div>
+                            <!--end pagination-->
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-sm-12 col-xs-12 container-sidebar">
+                        <aside id="sidebar" class="sidebar-white">
+                            <div class="widget widget-categories">
+                                <div class="widget-top">
+                                    <h3 class="widget-title"> {{ "Catégories" |trans}} </h3>
+                                </div>
+                                <div class="widget-body">
+                                    <ul>
+
+                                        {% for ca in categories %}
+                                            <li><a href="{{ path('blogs',{categorie:ca.id}) }}">{{ ca.libelle }}</a>
+                                                <span class="cat-count"></span></li>
+                                        {% endfor %}
+
+
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="widget widget_tag_cloud">
+                                <div class="widget-top">
+                                    <h3 class="widget-title"> {{ "Mots Clés" |trans}} </h3>
+                                </div>
+                                <div class="tagcloud">
+                                    {% for mt in motcles %}
+                                        <a href="{{ path('blogs',{motcle:mt.id}) }}">{{ mt.libelle }}</a>
+                                    {% endfor %}
+
+                                </div>
+                            </div>
+                            <div class="widget widget-recommend">
+                                <div class="widget-top">
+                                    <h3 class="widget-title"> {{ "Les derniers Blogs" |trans}} </h3>
+                                </div>
+                                <div class="widget-body">
+                                    {% for article in articles %}
+                                        <div class="media">
+                                            <div class="media-body">
+                                                <h3 class="media-heading"><a
+                                                            href="{{ path('details_blog',{id:article.id}) }}"> {{ article.titre|slice(0,64)|raw }}  </a></h3>
+                                                <div class="amenities">
+                                                    {% if article.dateAffiche is not null %}
+                                                        <p>
+                                                            <i class="fa fa-calendar"></i> {{ article.dateAffiche|date('d-m-Y') }}
+                                                        </p>
+                                                    {% else %}
+                                                        <p>
+                                                            <i class="fa fa-calendar"></i> {{ article.createdAt|date('d-m-Y') }}
+                                                        </p>
+                                                    {% endif %}
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                        </aside>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!--end detail content-->
+
+    </section>
+
+{% endblock %}

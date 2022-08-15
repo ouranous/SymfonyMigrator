@@ -1,0 +1,104 @@
+{% extends 'FrontCommun/base.html.twig' %}
+{% block title %}
+    Informations Personnelles
+{% endblock %}
+
+{% block body %}
+    <style>
+        .not_confirm_password{
+            border: 2px solid red !important;
+        }
+
+        .confirm_password{
+            border: 2px solid green !important;
+        }
+        .invoice-list .table-hover > thead > tr > th, .invoice-list .table-hover > tbody > tr > td, .invoice-list .widget_calendar table .table-hover > tbody > tr > th, .widget_calendar table .invoice-list .table-hover > tbody > tr > th {
+            padding: 8px 30px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 5px 15px;
+        }
+
+        .small {
+            font-size: 9px;
+        }
+
+        .small-inline {
+            font-size: 10px;
+            min-width: 80px !important;
+            display: inline-block;
+        }
+
+        .form-control {
+            height: 35px !important;
+        }
+        #td_cursor{cursor: pointer;}
+    </style>
+    <div class="container">
+        <div class="user-dashboard-full" id="vjs-list-book">
+            {% include checkCustomTemplate('EspaceAffilie/header-espace-affilie.html.twig') %}
+            <div class="profile-area-content">
+                <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
+
+                    {% include checkCustomTemplate('EspaceAffilie/Utilisateurs/form.html.twig') with{'user':user} %}
+
+                    <div class="invoice-list">
+                        <table class="table table-hover">
+                            <thead>
+                            <tr>
+                                <th> {{ "Profile"|trans }}</th>
+                                <th> {{ "Nom & Prénom"|trans }} </th>
+                                <th> {{ "Email"|trans }} </th>
+                                <th> {{ "Tel1"|trans }} </th>
+                                <th> {{ "Tel2"|trans }} </th>
+                                <th> {{ "Adresse"|trans }} </th>
+                                <th> {{ "Actions"|trans }} </th>
+
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for user in utlisateurs %}
+
+                            {% include checkCustomTemplate('EspaceAffilie/Utilisateurs/item.html.twig')  with {'user':user} %}
+
+                            {% endfor %}
+
+                            </tbody>
+                        </table>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+        </div>
+        {#<div style="text-align: center" v-if="isActive">
+            <img src={{ asset('assets-commun/images/Spin-1s-200px.svg') }}>
+        </div>#}
+    </div>
+
+{% endblock %}
+
+
+{% block jquery %}
+    <script>
+        var password = document.getElementById("plainPassword")
+            , confirm_password = document.getElementById("confirm_password");
+
+        function validatePassword(){
+            if(password.value != confirm_password.value) {
+                confirm_password.setCustomValidity("Les mots de passe ne correspondent pas");
+                confirm_password.setAttribute('class','not_confirm_password')
+            } else {
+                confirm_password.setCustomValidity('');
+                confirm_password.setAttribute('class','confirm_password')
+            }
+        }
+
+        password.onchange = validatePassword;
+        confirm_password.onkeyup = validatePassword;
+    </script>
+{% endblock %}

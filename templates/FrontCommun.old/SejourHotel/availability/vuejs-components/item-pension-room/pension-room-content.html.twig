@@ -1,0 +1,161 @@
+<template id="item-pension-room">
+    <div class="hotel-prices">
+        <div class="liste-pensions">
+            <ul class="nav nav-tabs">
+                <li :class="{ active: index_arr == 0 }"
+                    v-for="(arrangement , index_arr) in arrangements"
+                    :key="idHotel + '-' + arrangement.Id">
+                    <a data-toggle="tab" :href="'#' + idHotel + '-' + arrangement.Id"
+                       @click="selectedArr(index_arr)"><b>${ arrangement.Name }</b></a>
+                </li>
+            </ul>
+        </div>
+        <div class="tab-content room-select">
+            <div v-for="(arrangement , index_arr) in arrangements"
+                 :id="idHotel + '-' + arrangement.Id"
+                 :key="idHotel + '-' + arrangement.Id"
+                 :class="{ 'in active': index_arr == 0 }" class="tab-pane fade">
+                <div class="row" v-for="(occupation , index_occp) in arrangement.Pax">
+                    <div class="col-sm-12 padding-8 bg-radio">
+                        <div class="form-group">
+                            <label for="property-type">
+                                {{ "Chambre"|trans }} ${ index_occp + 1 } : <span
+                                        class="fs-11">${ result.Pax[index_occp].recapOcc }</span>
+
+                                {% if configAffichage.HOTEL.INFO_SELECT_CHAMBRE == 'sur-select-chambre' %}
+                                    <span class="label label-info boutonarticle"
+                                          v-if="result.Pax[index_occp].Room.infos"
+                                          @click="popupInfosChbr(index_occp)"><i
+                                                class="fa fa-info room-info-badge"></i><a href="javascript:void(0);"
+                                                                                          class="room-info">{{ "Info"|trans }}</a></span>
+                                    <span class="label label-danger"
+                                          v-if="result.Pax[index_occp].Room.NotRefundable"><span
+                                                class="room-info"> {{ "non remboursable"|trans }}</span></span>
+                                    <span class="label label-success"
+                                          v-if="result.Pax[index_occp].Room.CancellationDeadline"><span
+                                                class="room-info"> {{ "Annulation gratuite avant"|trans }} ${ result.Pax[index_occp].Room.CancellationDeadline }</span></span>
+
+                                    <template v-if="result.btnReserver">
+                                    <span class="label label-warning"
+                                          v-if="result.Pax[index_occp].Room.OnRequest"><span
+                                                class="room-info"> {{ "Sur Demande"|trans }}</span></span>
+                                        <span class="label label-success" v-else><span
+                                                    class="room-info">{{ "Disponible"|trans }}</span></span>
+                                    </template>
+                                {% endif %}
+
+                            </label>
+
+
+                            {% if configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'radiobox' %}
+                                <div class="checkbox" v-for="(chambre , index_chbr) in occupation.Rooms" type="radio"
+                                     :key="idHotel + '-' + arrangement.Id + '-' + index_occp + '-' + chambre.Id" v-if="index_chbr <= (max_collapsed-1)"
+                                     id="radio-button">
+                                    {{ macro('sejour-hotel.availability').inputChambreRodio(configAffichage) }}
+                                </div>
+
+
+
+                                <div :id="'collapse' + idHotel + '-' + arrangement.Id + '-' + index_occp" class="collapse" data-parent="#accordion">
+                                    <div class="checkbox" v-for="(chambre , index_chbr) in occupation.Rooms" type="radio"
+                                         :key="idHotel + '-' + arrangement.Id + '-' + index_occp + '-' + chambre.Id" v-if="index_chbr > (max_collapsed-1)"
+                                         id="radio-button">
+                                        {{ macro('sejour-hotel.availability').inputChambreRodio(configAffichage) }}
+                                    </div>
+                                </div>
+
+                                <div v-if="occupation.Rooms.length > max_collapsed" class="btn btn-light collapsed center-item" data-toggle="collapse" :href="'#collapse' + idHotel + '-' + arrangement.Id + '-' + index_occp">
+                                    <a class="card-title" onclick="$(this).toggle();$(this).next().toggle()"> Voir les chambres et les prix  <i class="fa fa-chevron-circle-down" aria-hidden="true"></i></a>
+                                    <a class="card-title" onclick="$(this).toggle();$(this).prev().toggle()" style="display: none"> Masquer les chambres et les prix <i class="fa fa-chevron-circle-up" aria-hidden="true"></i></a>
+                                </div>
+                            {% elseif configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'select' %}
+                                <select ref="select" v-model="chambres[index_arr]['rooms'][index_occp]['chambre']"
+                                        @change="selectedRoom(index_occp)">
+                                    <option v-for="(chambre , index_chbr) in occupation.Rooms"
+                                            :key="idHotel + '-' + arrangement.Id + '-' + index_occp + '-' + chambre.Id"
+                                            :data-content="`<span style='display: inline-block;min-width:80px;'>${ chambre.Name }{% if app.request.get('provider') %} <i><small color='blue'>${ chambre.Provider }</small></i>{% endif %}</span>
+                                                                {% if configAffichage.HOTEL.INFO_SELECT_CHAMBRE == 'dans-select-chambre' %}
+                                                                    ${ chambre.NotRefundable ? `<span class='label label-danger' style='margin-left: 15px;'>{{ "non remboursable"|trans }}</span>` : ''}
+
+                                                                    ${ chambre.CancellationDeadline ? `<span class='label label-success' style='margin-left: 15px;'>{{ "Annulation gratuite avant"|trans }} ${ chambre.CancellationDeadline }</span>` : ''}
+                                                                    ${ chambre.OnRequest ? `<span class='label label-warning' style='margin-left: 5px;'>{{ "Sur demande"|trans }}</span>` : `<span class='label label-success' style='margin-left: 15px;'>${ chambre.disponible } {{ "Disponible"|trans }}</span>`}
+                                                                {% endif %}
+                                                                    <span style=' {% if  is_mobile() %} margin-right: 12px; {% endif %} float: right;'>${ parseFloat(chambre.Price).formatMoney(3, ',', ' ') }</span>
+                                                                    `"
+                                            :value="chambre.Id">
+                                    </option>
+                                </select>
+
+
+                                <div class="checkbox" v-for="(vue , index_vue) in result.Pax[index_occp].Room.View"
+                                     :key="idHotel + '-' + arrangement.Id + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-v' + vue.Id">
+                                    <label>
+                                        <input type="checkbox" :value="vue.Id" @change="selectedRoom(index_occp)"
+                                               v-model="chambres[index_arr]['rooms'][index_occp]['vues']"
+                                               :ref="vue.Required ? 'required' : 'nrequired'">
+                                        ${vue.Name}: +${ parseFloat(vue.Price).formatMoney(3, ',', ' ') }
+                                    </label>
+                                </div>
+                                <div class="checkbox"
+                                     v-for="(supp , index_supp) in result.Pax[index_occp].Room.Supplement"
+                                     :key="idHotel + '-' + arrangement.Id + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-s' + supp.Id">
+                                    <label>
+                                        <input type="checkbox" :value="supp.Id" @change="selectedRoom(index_occp)"
+                                               v-model="chambres[index_arr]['rooms'][index_occp]['supps']"
+                                               :ref="supp.Required ? 'required' : 'nrequired'">
+                                        ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
+                                    </label>
+                                </div>
+                            {% endif %}
+
+
+                        </div>
+                    </div>
+                    {#<div class="col-md-2">
+                        <div class="info-row price  pc-mt-25">
+                            <h3>${ result.Pax[index_occp].Room.Price.formatMoney(3, ',', ' ').split(',')[0] },
+                                <span style=" font-size: 12px; ">${ result.Pax[index_occp].Room.Price.formatMoney(3, ',', ' ').split(',')[1] }</span>
+
+                            </h3>
+                            <p class="rant old-price"
+                               v-if="result.Pax[index_occp].Room.Price != result.Pax[index_occp].Room.BasePrice">
+                                ${ result.Pax[index_occp].Room.BasePrice.formatMoney(3, ',', ' ') }</p>
+                        </div>
+                    </div>#}
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-12 padding-8">
+                        <hr class="list-hotels-separator">
+                        <span class="label label-danger" v-for="(stopSale , index) in result.StopSales"
+                              :key="idHotel + '-' + index"><span
+                                    class="room-info"><a href="#"
+                                                         class="room-info">${ stopSale }</a></span></span>
+
+                        <span class="label label-danger" v-if="result.MinStay"><span
+                                    class="room-info"><a href="#"
+                                                         class="room-info"> {{ "Min Stay de"|trans }} ${ result.MinStay }   {{ "jours requis"|trans }}</a></span></span>
+                        <span class="label label-warning" v-if="result.retrocession > 0"><span
+                                    class="room-info"><a href="#"
+                                                         class="room-info">${result.retrocession }   {{ "jours rétrocession"|trans }}</a></span></span>
+                        <span class="label label-warning" v-if="!result.allotement"><span
+                                    class="room-info"><a href="#"
+                                                         class="room-info">  {{ "Pas d'allotement"|trans }}</a></span></span>
+                        <span class="label label-warning" v-if="result.chambreSurDemande"><span
+                                    class="room-info"><a href="#"
+                                                         class="room-info">  {{ "Chambre sur demande"|trans }}</a></span></span>
+
+                        <button type="button" v-if="result.btnReserver" @click="tarifDispo"
+                                onclick0="$(this).find('i').removeClass('fa-angle-rconsommeeight').addClass('fa-spinner fa-spin')"
+                                class="btn btn-primary btn-reservation-liste">  {{ "Réserver"|trans }}
+                            : <span class="prix-list-sht"><span> ${ result.Total.formatMoney(3, ',', ' ') } </span><sup
+                                        style=" font-size: 75%; ">{{ deviseSelected().symbole }} </sup>
+                                <i class="fa fa-angle-right fa-right"></i>
+                            </span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

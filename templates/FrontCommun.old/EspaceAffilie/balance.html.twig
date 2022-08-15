@@ -1,0 +1,134 @@
+{% extends 'FrontCommun/base.html.twig' %}
+{#{% block title %}#}
+{#    Balance débit crédit#}
+{#{% endblock %}#}
+
+{% block body %}
+    <link rel="stylesheet" type="text/css"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css"/>
+    <style>
+        .invoice-list .table-hover > thead > tr > th, .invoice-list .table-hover > tbody > tr > td, .invoice-list .widget_calendar table .table-hover > tbody > tr > th, .widget_calendar table .invoice-list .table-hover > tbody > tr > th {
+            padding: 8px 30px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 5px 15px;
+        }
+
+        .small {
+            font-size: 9px;
+        }
+
+        .small-inline {
+            font-size: 10px;
+            min-width: 80px !important;
+            display: inline-block;
+        }
+
+        .form-control {
+            height: 35px !important;
+        }
+        #td_cursor{cursor: pointer;}
+        .radio, .checkbox {
+            position: relative;
+            display: block;
+            margin-top: 0px;
+            margin-bottom: 0px;
+        }
+    </style>
+    <div class="container">
+        <div class="user-dashboard-full" id="vjs-list-book">
+            {% include checkCustomTemplate('EspaceAffilie/header-espace-affilie.html.twig') %}
+            <div class="profile-area-content">
+                <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
+
+                    <div class="invoice-form" style=" padding-left: 30px; padding-right: 30px; ">
+                        <form action="{{ path('espace_affilie_balance') }}" target="_blank" method="post">
+                            <div class="row">
+                                <div class="col-sm-12 col-xs-12">
+                                    <h4>   {{ "Balance débit crédit"|trans }} </h4>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="form-group ">
+                                        <label for="fromDate">  {{ "Date création de-au"|trans }}  <span class="obligatoire">*</span></label>
+                                        <div class="form-group" style="display: flex;">
+                                            <input class="form-control" type="date" required
+                                                   name="dateDebut">
+                                            <input class="form-control" required
+                                                   name="dateFin" type="date"
+                                                   style="margin-left: 2px">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2">
+                                    <div class="form-group">
+                                        <label>{{ "Type"|trans }}</label>
+                                        <div id="reporting_reservation_client_type">
+                                            <div class="radio"><label for="reporting_reservation_client_type_0" class="required"><input
+                                                            type="radio" id="reporting_reservation_client_type_0"
+                                                            name="type" required="required" value="F,A">
+                                                      {{ "Factures &amp; Avoirs"|trans }} </label></div>
+                                            <div class="radio"><label for="reporting_reservation_client_type_1" class="required"><input
+                                                            type="radio" id="reporting_reservation_client_type_1"
+                                                            name="type" required="required" value="R"
+                                                            checked="checked">   {{ "Réservation"|trans }} </label></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="form-group">
+                                        <label for="facebook">  {{ "Masquer"|trans }} </label>
+                                        <div class="checkbox"><label for="back_userbundle_client_responsable"><input type="checkbox"
+                                                                                                                     id="back_userbundle_client_responsable"
+                                                                                                                     class="i-check"
+                                                                                                                     value="1" name="masquerLettres">   {{ "Masquer réservations et pièces lettrés"|trans }}</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <div class="col-sm-12 col-xs-12 text-right">
+                                    <div class="form-group ">
+                                        <button type="submit" class="btn btn-primary" >  {{ "Génerer un rapport"|trans }}</button>
+                                        {#
+                                                            <button type="submit" class="btn btn-success" @click="initForm">Effacer le filtre</button>
+                                        #}
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+
+
+
+                </div>
+
+                <hr>
+
+
+            </div>
+        </div>
+        {#<div style="text-align: center" v-if="isActive">
+            <img src={{ asset('assets-commun/images/Spin-1s-200px.svg') }}>
+        </div>#}
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.13.0/moment.min.js"></script>
+    <script type="text/javascript"
+            src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/twbs-pagination/1.4.2/jquery.twbsPagination.js"></script>
+    <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
+
+{% endblock %}
+
+{% block jquery %}
+
+{% endblock %}
+

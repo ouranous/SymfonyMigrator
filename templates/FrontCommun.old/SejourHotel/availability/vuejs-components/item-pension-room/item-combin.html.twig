@@ -1,0 +1,169 @@
+{% include checkCustomTemplate("SejourHotel/availability/vuejs-components/item-pension-room/item-combin-content.html.twig") %}
+
+<script language=javascript>
+    let itemCombin = {
+        template: "#item-combin",
+        props: ['hotel', 'combinaison', 'idCombin', 'lblArrg', 'idArrg', 'vues_supps', 'paxs'],
+        data: function () {
+            var infos = []
+            if (this.combinaison.CancellationPolicy)
+                infos.push("<h3>Conditions d'annulation</h3>" + this.combinaison.CancellationPolicy)
+            if (this.combinaison.Remarks)
+                infos.push("<h3>Remarque</h3>" + this.combinaison.Remarks)
+
+            if (this.hotel.StopSales !== undefined && this.hotel.StopSales.length > 0)
+                this.combinaison.StopSales = this.hotel.StopSales
+
+            return {
+                idHotel: this.hotel.id,
+                token: this.hotel.token,
+                paramsRouteDetails: this.hotel.paramsRouteDetails,
+
+                infos: infos.join('<br>'),
+                btnReserver: (this.combinaison.MinStay === undefined && this.combinaison.StopSales === undefined)
+            }
+        },
+        methods: {
+            popupInfos: function () {
+                viewAlert(this.infos, '')
+            },
+            updatePrice: function (event) {
+                var price = event.target.dataset.price
+                this.combinaison.Price += price * (event.target.checked ? 1 : -1)
+            },
+            tarifDispo: function () {
+                var BookingRooms = []
+                var arrg = this.combinaison
+                var idArrg = this.idArrg
+                var lblArrg = this.lblArrg
+                var Paxs = this.paxs
+
+                this.idCombin.split('_combin_').map((idCh, idx) => {
+                    BookingRooms.push({
+                        Id: idCh,
+                        RoomName: arrg.Names[idx],
+                        Boarding: arrg.arrangement,
+                        Pax: {Adult: []},
+                        View: [],
+                        Supplement: []
+                    })
+
+                    for (let i = 0; i < Paxs[idx].Adult; i++)
+                        BookingRooms[idx].Pax.Adult.push({
+                            Civility: "Ms",
+                            Name: "",
+                            Surname: "",
+                            Holder: (i === 0 && idx === 0)
+                        })
+
+                    if (Paxs[idx].Child !== undefined) {
+                        BookingRooms[idx].Pax.Child = []
+                        Paxs[idx].Child.map(age => {
+                            BookingRooms[idx].Pax.Child.push({
+                                Name: "",
+                                Surname: "",
+                                Age: age
+                            })
+                        })
+                    }
+
+                    BookingRooms[idx]._View = []
+                    BookingRooms[idx]._Supplement = []
+
+                    if (arrg.Supplement !== undefined)
+                        $.each(arrg.Supplement, function (i, supp) {
+                            if (supp.Required)
+                                BookingRooms[idx]._Supplement.push(supp)
+                        })
+
+                    if (arrg.View !== undefined)
+                        $.each(arrg.View, function (i, vue) {
+                            if (vue.Required)
+                                BookingRooms[idx]._View.push(vue)
+                        })
+
+                    this.vues_supps['vues'].map(vue => {
+                        vue = arrg.View.filter(i => i.Id === vue)[0];
+                        if ($.inArray(idx, vue.NumsPax) != -1) {
+                            BookingRooms[idx].View.push(vue.Id)
+                            BookingRooms[idx]._View.push(vue)
+                        }
+                    })
+
+                    this.vues_supps['supps'].map(supp => {
+                        supp = arrg.Supplement.filter(i => i.Id === supp)[0];
+                        if ($.inArray(idx, supp.NumsPax) != -1) {
+                            BookingRooms[idx].Supplement.push(supp.Id)
+                            BookingRooms[idx]._Supplement.push(supp)
+                        }
+                    })
+                })
+
+                var BookingCreation = utf8_to_b64(JSON.stringify({
+                    dev: true,
+                    {% if app.request.get('_route') == 'details_hotel' %}
+                    name_hotel: name_hotel,
+                    {% endif %}
+                    params_route_details_hotel: this.paramsRouteDetails,
+                    HotelBooking: {
+                        PreBooking: true,
+                        BoardingName: lblArrg,
+                        Total: arrg.Price,
+                        Client: {
+                            Name: '',
+                            Email: '',
+                            GSM: '',
+                            Adresse: '',
+                            Comment: '',
+                            Matricule: ''
+                        },
+                        City: arrg.ville,
+                        Hotel: arrg.hotel,
+                        Option: [],
+                        CheckIn: window.checkin_en,
+                        CheckOut: window.checkout_en,
+                        Source: arrg.Source,
+                        DiscountCoupon: '',
+                        MethodPayment: 1,
+                        AdrsLivraison: {
+                            Adresse: '',
+                            Ville: '',
+                            CodePostal: ''
+                        },
+                        PointVente: null,
+                        Token: this.token,
+                        Rooms: BookingRooms
+                    }
+                }))
+                {% if app.request.get('_route') != 'details_hotel' and configAffichage.HOTEL.DETAILS_BEFORE_TARIFS_DISPO == 'oui' %}
+                $(vjsListHotels.$refs.tarifDispo).attr('action', this.hotel.urlDetails)
+                $(vjsListHotels.$refs.tarifDispo).submit()
+                {% else %}
+                    // $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
+                    // $(vjsListHotels.$refs.tarifDispo).submit()
+
+                    vjsListHotels.BookingCreation=BookingCreation
+                    $(vjsListHotels.$refs.tarifDispoV2).submit()
+
+                    {#$.get('{{ path('pre_booking') }}?BookingCreation='+BookingCreation,function (data) {#}
+                    {#    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');#}
+                    {#    if (data.Error !== undefined)#}
+                    {#        viewAlert(data.Error, 'danger')#}
+                    {#    else{#}
+                    {#        $(vjsListHotels.$refs.requestBookingCreationV2).val(utf8_to_b64(JSON.stringify(data)))#}
+                    {#        $(vjsListHotels.$refs.tarifDispoV2).submit()#}
+                    {#    }#}
+                    {#})#}
+
+
+                {% endif %}
+            },
+        },
+        mounted() {
+            $(this.$refs.required).prop('checked', true).prop('disabled', true)
+        },
+        updated() {
+            $(this.$refs.required).prop('checked', true).prop('disabled', true)
+        }
+    }
+</script>

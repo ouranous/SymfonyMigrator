@@ -1,0 +1,264 @@
+{% extends 'FrontCommun/base.html.twig' %}
+{% block title %}
+    Liste factures
+{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/loading.css') }}"/>
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/simplePagination.css') }}">
+{% endblock %}
+{% block body %}
+
+    <style>
+        .invoice-list .table-hover > thead > tr > th, .invoice-list .table-hover > tbody > tr > td, .invoice-list .widget_calendar table .table-hover > tbody > tr > th, .widget_calendar table .invoice-list .table-hover > tbody > tr > th {
+            padding: 8px 30px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 5px 15px;
+        }
+
+        .small {
+            font-size: 9px;
+        }
+
+        .small-inline {
+            font-size: 10px;
+            min-width: 80px !important;
+            display: inline-block;
+        }
+
+        .form-control {
+            height: 35px !important;
+        }
+        #td_cursor{cursor: pointer;}
+    </style>
+    <div class="container">
+        <div class="user-dashboard-full" >
+            {% include checkCustomTemplate('EspaceAffilie/header-espace-affilie.html.twig') %}
+            <div class="profile-area-content">
+                <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
+
+                    <div class="invoice-form" id="vjs-filtre" style=" padding-left: 30px; padding-right: 30px; ">
+
+                            <div class="row">
+                                <div class="col-sm-12 col-xs-12">
+                                    <h4> {{ "Liste des factures et avoir"|trans }} </h4>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form-group">
+                                        <label for="facebook"> {{ "N° Facture"|trans }} </label>
+                                        <input type="text" id="facebook" class="form-control" placeholder="{{"entrez N° facture"|trans}}" v-model="num">
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2">
+                                    <div class="form-group">
+                                        <label for="type">  {{ "Type Facture"|trans }} </label>
+                                        <select class="selectpicker" id="type" data-live-search="false" title="{{"saisir état"|trans}}" v-model="type">
+                                            <option value="F"> {{ "Facture"|trans }} </option>
+                                            <option value="A"> {{ "Avoir "|trans }} </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <label for="type"> {{ "Date de validation de-au"|trans }} </label>
+                                    <div class="form-group " style="display: flex;">
+
+                                        <input class="form-control" v-model="validated_du"
+                                               type="date">
+                                        <input class="form-control" v-model="validated_au"
+                                               style="margin-left: 2px"
+                                               type="date">
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-12 col-xs-12 text-right">
+                                    <div class="form-group ">
+                                        <button type="button" class="btn btn-primary" @click="loadBook">
+                                             {{ "Recherche"|trans }}
+                                        </button>
+                                        <button type="button" class="btn btn-success" @click="resetFiltre"> {{ "Réinitialiser les filtres"|trans }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                    </div>
+
+                    <div class="invoice-list" id="vjs-list-book">
+                        <h4> {{ "Liste des factures"|trans }} ${count}</h4>
+                        <table class="table table-hover">
+                            <thead>
+                            <tr>
+                                <th> {{ "N° Facture."|trans }} </th>
+
+                                <th> {{ "Type"|trans }} </th>
+                                <th> {{ "Date de validation"|trans }} </th>
+                                <th> {{ "Total TVA"|trans }} </th>
+                                <th> {{ "Total Vente"|trans }} </th>
+                                <th> {{ "NBR lignes"|trans }}</th>
+                                <th> {{ "Montant payé"|trans }}</th>
+                                <th> {{ "Actions"|trans }}</th>
+
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr v-if="load_book" v-for="item in countPerPage">
+                                <td colspan="8">
+                                    <div class="ssc-line mb"></div>
+                                </td>
+                            </tr>
+                            <tr v-for="(facture , index) in factures">
+
+                                <td>
+                                    ${ facture.code }
+                                </td>
+                                <td>
+                                    <span class="label label-info">${facture.type}</span>
+
+                                </td>
+                                <td>
+                                    ${facture.validated}
+
+                                </td>
+                                <td>
+                                    ${facture.totalTva} <sup>{{ deviseAgence().symbole }}</sup>
+                                </td>
+                                <td>
+                                    ${facture.totalVente} <sup>{{ deviseAgence().symbole }}</sup>
+                                </td>
+                                <td>
+                                    ${facture.Nbrlignes}
+                                </td>
+                                <td>
+                                    ${facture.MontantPaye} <sup>{{ deviseAgence().symbole }}</sup>
+                                </td>
+                                <td class="text-center">
+                                    <a :href="facture.print" target="_blank"><i class="fa fa-print"></i> </a>
+                                </td>
+
+                            </tr>
+
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="simple-pagination"></div>
+            </div>
+        </div>
+        {#<div style="text-align: center" v-if="isActive">
+            <img src={{ asset('assets-commun/images/Spin-1s-200px.svg') }}>
+        </div>#}
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('assets-commun/js/jquery.simplePagination.js') }}"></script>
+    <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
+
+{% endblock %}
+
+{% block jquery %}
+    <script>
+        var dataFiltre={
+            num: '',
+            type: '',
+            validated_du: '',
+            validated_au: ''
+        }
+        var vjsFiltre = new Vue({
+            el: "#vjs-filtre",
+            data: JSON.parse(JSON.stringify(dataFiltre)),
+            methods: {
+                loadBook() {
+                    vjsListBook.loadBook()
+                },
+                resetFiltre() {
+                    for (var key in dataFiltre)
+                        this[key] = dataFiltre[key]
+                    vjsListBook.loadBook()
+                }
+            },
+            mounted() {
+                $(".selectpicker").selectpicker('refresh')
+            },
+            updated() {
+                $(".selectpicker").selectpicker('refresh')
+            },
+            destroyed() {
+                $(".selectpicker").off().selectpicker('destroy')
+            }
+        })
+
+        var vjsListBook = new Vue({
+            el: "#vjs-list-book",
+            data: {
+                load_book: false,
+                factures: [],
+                page: 1,
+                count: '',
+                countPerPage: 10,
+            },
+            methods: {
+                loadBook() {
+                    this.load_book = true
+                    this.factures.length=0
+                    this.count=''
+                    $('.simple-pagination').toggle(false)
+                    axios
+                        .get('{{ path('espace_affilie_factures') }}',
+                            {
+                                params: {
+                                    request: utf8_to_b64(JSON.stringify({
+                                        Paginator: {
+                                            Page: this.page,
+                                            CountPerPage: this.countPerPage
+                                        },
+                                        Filters: {
+                                            Facture: vjsFiltre.num,
+                                            State: vjsFiltre.type,
+                                            FromDate: vjsFiltre.validated_du,
+                                            ToDate: vjsFiltre.validated_au
+                                        }
+                                    }))
+                                }
+                            })
+                        .then(response => {
+                                this.load_book = false
+                                if (response.data.Error !== undefined) {
+                                    viewAlert('Erreur', 'danger')
+                                    console.error(response.data.Error)
+                                } else {
+                                    this.factures = response.data.Factures;
+                                    this.count=` (${this.factures.length}/${response.data.CountResults})`
+                                    $('.simple-pagination').pagination({
+                                        items: response.data.CountResults,
+                                        currentPage: response.data.Page,
+                                        itemsOnPage: response.data.CountPerPage,
+                                        cssStyle: 'light-theme',
+                                        onPageClick: function (pageNumber, event) {
+                                            vjsListBook.page = pageNumber
+                                            vjsListBook.loadBook()
+                                        }
+                                    }).toggle(response.data.CountPage > 1);
+                                }
+                            }
+                        );
+                }
+            },
+            mounted() {
+                this.loadBook()
+            }
+        })
+
+
+    </script>
+
+
+{% endblock %}
+
