@@ -36,34 +36,41 @@
     {% block injection_body %}{% if referencement.SEOBodyHomepage is defined and referencement.SEOBodyHomepage != null %}{{ referencement.SEOBodyHomepage|raw }}{% endif %}{% endblock %}
 
 
-    {##}
     {% for article in ArticlesElement().desktop %}
-    {% if article.code=="promo" %}
+    {% if article.code=="promo-popup-home" %}
     {% for ele in article.elements %}
-        <div class="modal fade" id="myModal">
-            <div class="modal-dialog modal-lg modal-dialog-centered" role="document" style="top: 30%;">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h4 class="modal-title">{{ ele.titre }}</h4>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">×</span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        {{ ele.texte|raw }}
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary mx-auto" data-dismiss="modal">Close</button>
+    <div class="  modal fade" id="myModal">
+        <div class="swal2-container swal2-center modal swal2-show modal-dialog modal-lg modal-dialog-centered" role="document" style="overflow-y: auto;">
+            <div aria-labelledby="swal2-title" aria-describedby="swal2-html-container" class="swal2-popup swal2-modal modal_popup modal_popup--promo fadeIn" tabindex="-1" role="dialog" aria-live="assertive" aria-modal="true" style="display: grid;">
+                <button type="button" class="swal2-close modal_popup-close close" data-dismiss="modal" aria-label="Close" style="display: flex;background: transparent">
+                    <i class="fa fa-close"></i>
+                </button>
+                <div class="swal2-html-container modal_popup-content" id="swal2-html-container" style="display: block;">
+                    <div class="modal_popup-wrapper d-lg-flex">
+                        {% if ele.texte is not null %}
+                        <div class="main  {% if ele.photo is not null %} col-lg-6 {% endif %}" style="padding: 60px;">
+                            {{ ele.texte|raw }}
+                        </div>
+                        {% endif %}
+                        {% if ele.photo is not null %}
+                        <div class=" {% if ele.texte is not null %} media col-lg-6 {% endif %}" style="margin-top: 0 !important;">
+                            <picture>
+                                <source data-srcset="{{ domaine_back }}/{{ ele.photo}}" srcset="{{ domaine_back }}/{{ ele.photo}}">
+                                <img class="lazy" data-src="{{ domaine_back }}/{{ ele.photo}}" src="{{ domaine_back }}/{{ ele.photo}}" alt="media">
+                            </picture>
+                        </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>
         </div>
+    </div>
     {% endfor %}
     {% endif %}
     {% endfor %}
 
 
-    {##}
+
     {% for groupe in elements %}
 
         {% if groupe.groupeCategorie!='indépendant' %}
