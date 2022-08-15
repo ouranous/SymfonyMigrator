@@ -1,0 +1,160 @@
+<template id="item-hotel">
+    {% if onlyHotelPrice is defined and onlyHotelPrice %}
+        <item-pension-room :hotel="hotel"></item-pension-room>
+    {% else %}
+        <div class="item-wrap">
+            <div class="property-item table-list">
+                <div class="hotel-header" id="hotel">
+
+                    <div class="image-block">
+                        <figure class="item-thumb">
+                            <span class="label-featured label label-success lbl-etiquette"
+                                  :style="{ backgroundColor:etiquette.color2 , top:etiquette.top+'px' }"
+                                  v-for="etiquette in hotel.etiquettes">
+                                    <img :src="etiquette.icon"
+                                         v-if="typeof etiquette.icon !== 'undefined' && etiquette.icon != null"
+                                         :style="{ backgroundColor:etiquette.color }">
+                                        <span v-if="etiquette.promotion !== undefined">-${etiquette.promotion}%</span>
+                                        <span v-else>${etiquette.libelle}</span>
+                            </span>
+                            <div class="price  price-hide-on-list-new etiq-mobile">
+                                <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media"
+                                     style="max-height: 48px">
+                            </div>
+                            <div class="price hide-on-list price-hide-on-list">
+                                <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media"
+                                     style="max-height: 48px">
+                                <template v-html="hotel.tripAdvisor"></template>
+                                <p class="price-start"> {{ "à partir de"|trans }}</p>
+                                <h3 class="price-start">${ hotel.minPrix
+                                    } {{ deviseSelected().symbole }} </h3>
+                                <p class="rant old-price" v-if="hotel.minPrix != hotel.minBasePrix">
+                                    ${ hotel.minBasePrix } {{ deviseSelected().symbole }}
+                                </p>
+                                <p class="rant price-start">${ hotel.minArrangement }</p>
+                            </div>
+                            <a :href="hotel.urlDetails" target="_blank" class="hover-img-mobile">
+                                <img :src="hotel.photo" class="photo-hotel"
+                                     onerror="javascript:this.src='{{ asset('assets-commun/images/img_placeholder.jpg') }}"
+                                     alt="thumb">
+                            </a>
+                            {#<ul class="actions">
+                                <li>
+                                    <span title="" data-placement="top" data-toggle="tooltip" data-original-title="Map">
+                                        <i class="fa fa-map-o"></i>
+                                    </span>
+                                </li>
+                                <li class="share-btn">
+                                    <span title="" data-placement="top" data-toggle="tooltip" data-original-title="Détails hôtel">
+                                        <i class="fa fa-file-text-o"></i>
+                                    </span>
+                                </li>
+                                <li>
+                                    <span data-toggle="tooltip" data-placement="top" title="Photos (12)">
+                                        <i class="fa fa-camera"></i>
+                                    </span>
+                                </li>
+                            </ul>#}
+
+                        </figure>
+                    </div>
+
+                    <div class="item-body">
+
+                        <div class="col table-cell">
+                            <div class="info-row">
+
+
+                                <h2 class="property-title">
+                                    <a :href="hotel.urlDetails" target="_blank">${ hotel.nom }{% if app.request.get('recommander') %} <span v-if="hotel.recommander" class="status-recommander">.</span>{% endif %}</a>
+
+                                </h2>
+                                <div class="rating">
+										<span class="bottom-ratings" v-if="hotel.etoile > 0">
+											<span v-for="star in hotel.etoile" class="fa fa-star-o"></span>
+											<span style="width: 100%" class="top-ratings">
+												<span v-for="star in hotel.etoile" class="fa fa-star"></span>
+											</span>
+										</span>
+                                    <span v-else>${ hotel.etoile }</span>
+                                </div>
+                                <h4 class="property-location">
+                                    <i class="fa fa-map-marker fa-1" aria-hidden="true" style=" margin-left: 1px;"></i>
+                                    ${ hotel.ville }</h4>
+
+                                {% if 'description' in configAffichage.HOTEL.DESCRIPTION_BLOC_HOTEL %}
+                                    <p class="text-crope" v-html="hotel.description"></p>
+                                {% endif %}
+
+
+                                <div class="tagcloud">
+                                    <a href="#" v-for="tag in hotel.tags">${ tag.libelle }</a>
+                                </div>
+
+
+
+                                {% if 'icons' in configAffichage.HOTEL.DESCRIPTION_BLOC_HOTEL %}
+                                    <ul class="actions">
+                                        <li v-for="amenagement in hotel.amenagements">
+                                            <img data-toggle="tooltip" data-placement="top" class="amenagement"
+                                                 v-if="amenagement.icone"
+                                                 :title="amenagement.libelle"
+                                                 :src="`{{ domaine_back }}/${ amenagement.icone }`">
+                                        </li>
+                                    </ul>
+                                {% endif %}
+                                <div class="label-wrap">
+                                    <div class="label-status label" :style="{ backgroundColor:etiquette.color }"
+                                         v-for="etiquette in hotel.etiquettesSaison">
+                                        <span v-if="etiquette.promotion !== undefined">-${etiquette.promotion}% {{ "au"|trans }} ${etiquette.fin}</span>
+                                        <span v-else>${etiquette.libelle}</span>
+                                        <i
+                                                v-if="typeof etiquette.hasCountDown !== 'undefined' && etiquette.hasCountDown"
+                                                ref="countdown" :data-time="etiquette.countdownDate.date"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="table-cell hidden-gird-cell">
+                            <div class="info-row price">
+                                {% if configAffichage.HOTEL.CHECK_IMG_RECOMMANDED %}
+                                    <p><img v-if="hotel.recommander" src="{{ domaine_back ~ '/file_manager/source/hotel_recommanded.svg' }}"/></p>
+                                {% endif %}
+                                <p class="tripAdvisor" v-html="hotel.tripAdvisor"></p>
+                                <p class="price-start">{{"à partir de"|trans}}</p>
+                                <h3>${ hotel.minPrix.split(',')[0]},<span style=" font-size: 12px; ">${ hotel.minPrix.split(',')[1] }</span>
+                                    <sup style=" font-size: 60%; ">{{ deviseSelected().symbole }} </sup>
+                                </h3>
+                                <p class="rant old-price" v-if="hotel.minBasePrix != hotel.minPrix">
+                                    ${ hotel.minBasePrix
+                                    } {{ deviseSelected().symbole }} </p>
+                                <p class="rant">${ hotel.minArrangement }</p>
+                            </div>
+
+                            <a class="btn btn-primary" data-toggle="collapse" :href="`#tarifs-hotel-${index_hotel}`"
+                               role="button" aria-expanded="false" aria-controls="collapseExample">{{"Tarifs & Chambres"|trans}}<i class="fa fa-angle-right fa-right"></i>
+                            </a>
+                        </div>
+
+
+                        <div class="table-list full-width hide-on-list">
+                            <div class="cell">
+                                <div class="phone">
+                                    <a class="btn btn-primary" data-toggle="collapse"
+                                       :href="`#tarifs-hotel-${index_hotel}`" role="button" aria-expanded="false"
+                                       aria-controls="collapseExample">{{"Tarifs & Chambres"|trans}}
+                                        <i class="fa fa-angle-right fa-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="collapse {%if configAffichage.HOTEL.DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS=='open'%} in {% endif %}" :id="`tarifs-hotel-${index_hotel}`">
+                    <item-pension-room :hotel="hotel"></item-pension-room>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</template>

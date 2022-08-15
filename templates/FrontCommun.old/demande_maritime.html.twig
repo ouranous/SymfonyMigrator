@@ -1,0 +1,179 @@
+{% extends 'FrontCommun/base.html.twig' %}
+
+{% block title %} {{"Maritime"|trans}} {% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+
+{% endblock %}
+{% block body %}
+
+
+
+    <div class="container">
+
+        <div class="membership-content-area" id="form-maritime">
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 ">
+                    <div class="membership-content">
+                        <form class="form" action="{{ path('maritime') }}" method="post" name="form" enctype="multipart/form-data">
+                            <div class="info-title">
+                                <h2 class="info-title-left">  {{"Informations personnelles"|trans}} </h2>
+
+                            </div>
+                            <div class="info-detail">
+                                <div class="row">
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label for="first_name" class="required"> {{"Nom & Prénom"|trans}} <span class="text-danger">*</span></label>
+                                            {{ form_widget(form.nomPrenom) }}
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label for="tel">  {{"GSM"|trans}} <span class="text-danger">*</span></label>
+                                            {{ form_widget(form.gsm) }}
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label for="email_address">  {{"Email"|trans}} <span class="text-danger">*</span> </label>
+                                            {{ form_widget(form.email) }}
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label for="address">  {{"CIN"|trans}} <span class="text-danger">*</span> </label>
+                                            {{ form_widget(form.cin) }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="info-title">
+                                <h2 class="info-title-left">  {{"Maritime & Déstination"|trans}}</h2>
+
+                            </div>
+                         <div class="info-detail">
+                                <div class="row">
+                                    <div class="col-sm-4">
+                                        <div class="form-group">
+                                            <label for="first_name" class="required">  {{"Type de voyage"|trans}} <span class="text-danger">*</span></label>
+                                            {{ form_widget(form.typeVoyage) }}
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="form-group">
+                                            <label for="first_name" class="required"> {{"type de réservation"|trans}} <span class="text-danger">*</span></label>
+                                            {{ form_widget(form.typeReservation) }}
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="form-group">
+                                            <label for="first_name" class="required"> {{"Cabine souhaitée"|trans}} <span class="text-danger">*</span></label>
+                                            {{ form_widget(form.cabine) }}
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label for="first_name" class="required"> {{"Passagers"|trans}} <span class="text-danger">*</span></label>
+                                            {{ form_widget(form.passagers) }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label for="first_name" class="required"> {{"Lieu de départ"|trans}} <span class="text-danger">*</span></label>
+                                            {{ form_widget(form.lieuDepart) }}
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label for="tel">  {{"Lieu d'arrivée"|trans}} <span class="text-danger">*</span></label>
+                                            {{ form_widget(form.lieuArrivee) }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label for="address">  {{"Date départ"|trans}} <span class="text-danger">*</span> </label>
+                                            {{ form_widget(form.dateDepart) }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-12">
+                                        <div class="form-group">
+                                            <label for="address">  {{"Commentaire"|trans}} </label>
+                                            {{ form_widget(form.commentaire) }}
+                                        </div>
+                                    </div>
+
+                                    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                                        <div class="col-md-12">
+                                            <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}" ></div>
+                                        </div>
+
+                                    {% endif %}
+
+                                </div>
+                            </div>
+
+
+                            <div class="row">
+
+                                <div class="col-md-2">
+                                    <button type="submit" class="btn btn-secondary ">  {{"Envoyer demande"|trans}} </button>
+                                </div>
+                                <div class="col-md-10">
+                                    <p class="status-message"></p>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
+
+    <script>
+        $(function ($) {
+            $('[name="form"]').on('submit', function (e) {
+                e.preventDefault();
+                formData = $(this).serializeArray();
+                stat_contact = $(this).find('.status-message');
+                $.ajax({
+                    url: $(this).attr('action'),
+                    data: {form: $.param(formData)},
+                    type: 'POST',
+                    dataType: 'html',
+                    beforeSend: function () {
+                        stat_contact.removeClass('success').removeClass('echec').addClass('processing');
+                        stat_contact.html('<span>Envoi en cours</span>');
+                    },
+                    success: function (html) {
+                        stat_contact.removeClass('echec').removeClass('processing').addClass('success');
+                        stat_contact.html(html);
+                    },
+                    fail: function (html) {
+                        stat_contact.addClass('success').removeClass('processing').addClass('echec');
+                        stat_contact.html('<span>Echèc d\'envoi</span>');
+                    }
+                });
+            });
+        })
+    </script>
+    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        <script type="text/javascript">
+            window.onload = function() {
+                var $recaptcha = document.querySelector('#g-recaptcha-response');
+
+                if($recaptcha) {
+                    $recaptcha.setAttribute("required", "required");
+                }
+            };
+        </script>
+    {% endif %}
+{% endblock %}

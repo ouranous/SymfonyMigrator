@@ -1,0 +1,60 @@
+{% macro recapSearch() %}
+    `${vjsListHotels.hotels.length} {{"hôtels trouvés à"|trans}} ${this.lbl_destination} {{"du"|trans}} ${this.checkin_fr} {{"au"|trans}} ${this.checkout_fr} {{"pour"|trans}} ${this.recap_occupations}`
+{#    vjsListHotels.hotels.length >0 ? `${vjsListHotels.hotels.length} hôtels trouvés à ${this.lbl_destination} du ${this.checkin_fr} au ${this.checkout_fr} pour ${this.recap_occupations}`:`<b color="red">empty</b>`#}
+{% endmacro recapSearch %}
+
+{% macro inputChambreRodio(configAffichage) %}
+    <label class="row col-md-12 col-sm-12 col-xs-12">
+
+        <div class="col-md-1 col-xs-2">
+            <input type="radio"
+                   v-model="chambres[index_arr]['rooms'][index_occp]['chambre']"
+                   @change="selectedRoom(index_occp)"
+                   :value="chambre.Id"
+            >
+        </div>
+        <div v-html="`<div class='col-md-5 col-xs-10'>
+                      <span class='label-chambre-radio'>${ chambre.Name }</span>
+
+                       </div>
+                       <div class='col-md-4 col-xs-7'>
+                         {% if app.request.get('provider') %}
+                      <span>   <i><small color='blue'>${ chambre.Provider }</small></i>{% endif %}</span>
+                      {% if configAffichage.HOTEL.INFO_SELECT_CHAMBRE == 'dans-select-chambre' %}
+                      ${ chambre.NotRefundable ? `<span class='label label-danger mr-2'>{{ "non remboursable"|trans }}</span>` : ''}
+
+                      ${ chambre.CancellationDeadline ? `<span class='label label-success mr-2'>{{ "Annulation gratuite avant"|trans }} ${ chambre.CancellationDeadline }</span>` : ''}
+                      ${ chambre.OnRequest ? `<span class='label label-warning mr-2'>{{ "Sur demande"|trans }}</span>` :
+                      `<span class='label label-success' style='margin-left: 15px;'>${ chambre.disponible } {{ "Disponible"|trans }}</span>`}
+                      {% endif %}
+                    </div>`"></div>
+        <div class="col-md-2 align-small">
+            <span class='checkbox-price'>${ parseFloat(chambre.Price).formatMoney(3, ',', ' ') }</span>
+        </div>
+    </label>
+
+    <div class="checkbox" v-for="(vue , index_vue) in chambre.View"
+         :key="idHotel + '-' + arrangement.Id + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-v' + vue.Id">
+        <label>
+            <input type="checkbox" :value="vue.Id" @change="selectedRoom(index_occp)"
+                   v-model="chambres[index_arr]['rooms'][index_occp]['vues']"
+                   :ref="vue.Required ? 'required' : 'nrequired'">
+            ${vue.Name}: +${ parseFloat(vue.Price).formatMoney(3, ',', ' ') }
+        </label>
+    </div>
+
+    <div class="checkbox"
+         v-for="(supp , index_supp) in chambre.Supplement"
+         :key="idHotel + '-' + arrangement.Id + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-s' + supp.Id">
+        <label>
+            <input type="checkbox" :value="supp.Id" @change="selectedRoom(index_occp)"
+                   v-model="chambres[index_arr]['rooms'][index_occp]['supps']"
+                   :ref="supp.Required ? 'required' : 'nrequired'">
+            ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
+        </label>
+    </div>
+{% endmacro inputChambreRodio %}
+
+{% macro recapOccupation() %}
+    (nbrR == 1 ? '{{ "une"|trans }}' : nbrR) + ' {{ "chambre"|trans }}' + (nbrR > 1 ? '{{ "s"|trans }}' : '') + ': ' + (nbrA == 1 ? '{{ "un"|trans }}' : nbrA) + ' {{ "adulte"|trans }}' + (nbrA > 1 ? '{{ "s"|trans }}' : '') + ' {{ "et"|trans }} ' + (nbrC == 1 ? '{{ "un"|trans }}' : nbrC) + ' {{ "enfant"|trans }}' + (nbrC > 1 ? '{{ "s"|trans }}' : '')
+{% endmacro recapOccupation %}

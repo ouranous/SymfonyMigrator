@@ -1,0 +1,40 @@
+<template id="item-pension-room">
+    <div class="row" id="tarifs2">
+        <div class="col-md-12" style="padding: 0px 7px 0px 8px;">
+            <table class="table table-general">
+                <thead class="tableFloatingHeader">
+                <tr>
+                    <th class="th-room"> {{ "Type de chambre"|trans }}</th>
+                    <th class="th-regime"> {{ "Régime"|trans }}</th>
+                    <th class="th-price">
+                        {{ " Détails des prix"|trans }}
+                    </th>
+                </tr>
+                </thead>
+                <tbody v-for="(room , idx_room) in rooms">
+                <tr class="empty">
+                    <td colspan="4"></td>
+                </tr>
+
+                <tr class="tr-options">
+                    <template>
+                        <td :rowspan="room.Boarding.length" class="name-room">
+                            <p>${ room.Name }</p>
+                        </td>
+                        <item-combin :combinaison="room.Boarding[0]" :id-combin="room.Boarding[0].IdRoom" :paxs="paxs"
+                                     :hotel="hotel" :id-arrg="room.Boarding[0].Id" :lbl-arrg="room.Boarding[0].Name" :vues_supps="vues_supps[idx_room][0]"></item-combin>
+                    </template>
+                </tr>
+
+                <tr class="tr-options" v-for="(arrangement , idx_arr) in room.Boarding" v-if="idx_arr != 0"
+                    :key="idHotel + '-' + arrangement.Id + '-' + arrangement.IdRoom">
+                    <template>
+                        <item-combin :combinaison="arrangement" :id-combin="arrangement.IdRoom" :paxs="paxs"
+                                     :hotel="hotel" :id-arrg="arrangement.Id" :lbl-arrg="arrangement.Name" :vues_supps="vues_supps[idx_room][idx_arr]"></item-combin>
+                    </template>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</template>
