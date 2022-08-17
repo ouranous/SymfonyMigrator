@@ -18,16 +18,17 @@
     input.typeahead_destination{{ produit }} {
         padding-left: 35px !important;
         color: #959595;
+        height: 42px;
+        border-radius: 0px;
     }
 
     .typeahead__container.destination .input-icon:before {
         font-size: 20px;
-        top: -5px;
     }
 
     .search {
         background-color: #fff;
-        border: 1px solid #cccccc;
+        border: none;
         border-right: 0;
         border-radius: 4px 0 0 4px;
         display: flex;
@@ -128,8 +129,8 @@
         <div class="row">
             <div class="col-sm-12">
                 <form>
-                    <div class="form-group ">
-                        <div class="search ">
+                    <div class="form-group search-long ">
+                        <div class="search display-grid-mobile ">
                             {% if not modele2 %}
                                 {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
                                     <div id="dropdown"></div>
@@ -157,12 +158,10 @@
                                        readonly>
                             </div>
                             <div class="input-users input-icon">
-                                <input class="form-control read-only" type="text" readonly="readonly"
-                                       onclick="$('#occupations{{ produit }}').modal('show')"
-                                       value="">
+                                <input  class="form-control read-only" type="text" readonly="readonly" data-toggle="modal" data-target="#occupations{{ produit }}" value="">
                             </div>
                             <div class="search-btn display-grid-mobile">
-                                <button class="btn btn-secondary" type="button"
+                                <button class="btn btn-secondary filtre-v2" type="button"
                                         onclick="$('button#callAvailability{{ produit }}').click()">
                                     {{ "Recherche"|trans }}
                                 </button>
@@ -180,7 +179,7 @@
 
 {% if not modele2 %}
     {% if app.request.get('_route') != 'accueil' %}
-        <section class="advanced-search-mobile visible-xs visible-sm" id="navbar">
+        <section class="advanced-search-mobile visible-xs visible-sm " id="navbar">
             <div{% if not modele2 %} class="container"{% endif %}>
 
                 <div class="row">
@@ -247,11 +246,7 @@
                                     </div>
                                     <div class="col-sm-6 col-xs-12">
                                         <div class="form-group">
-                                            <input class="form-control read-only" type="text" readonly="readonly"
-                                                   onclick="$('#occupations{{ produit }}').modal('show')"
-                                                   value=""
-                                                   style=" background-color: #fff; border: none; ">
-
+                                            <input class="form-control read-only" type="text" readonly="readonly"data-toggle="modal" data-target="#occupations{{ produit }}" value="" style=" background-color: #fff; border: none; ">
                                         </div>
                                     </div>
 
@@ -334,7 +329,17 @@
         z-index: 999;
         left: 0px;
     }
+    .sticky-advanced-search {
+        position: fixed;
+        top: 66px;
+        left: 0;
+        width: 100%;
+        background-color: #fff;
+        z-index: 10000;
+        border-bottom: 1px solid #e59300;
+    }
 </style>
+<script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.5/jquery.min.js"></script>
 
 <script>
 
@@ -344,6 +349,20 @@
             $('#navbar').addClass('stikynavbar');
         } else {
             $('#navbar').removeClass('stikynavbar');
+        }
+    });
+    $(window).scroll(function() {
+        if ($(this).scrollTop() > 100) {
+            $('.advanced-search-mobile').addClass('sticky-advanced-search')
+        } else {
+            $('.advanced-search-mobile').removeClass('sticky-advanced-search')
+        }
+    });
+    $(window).scroll(function() {
+        if ($(this).scrollTop() > 100) {
+            $('.advance-search-header').addClass('sticky-advanced-search')
+        } else {
+            $('.advance-search-header').removeClass('sticky-advanced-search')
         }
     });
 </script>

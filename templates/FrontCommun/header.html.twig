@@ -26,6 +26,8 @@
             border-bottom: 1px solid #e59300;
 
     </style>
+    <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.5/jquery.min.js"></script>
+
     <script>
 
         $(window).scroll(function() {
@@ -82,6 +84,8 @@
                         </li>#}
 
 
+
+
                         {% if getReseauxSociaux().facebook  is not null %}
 
                             <li class="list-inline-item">
@@ -133,6 +137,35 @@
                             <li><a href="/">Bienvenue {{ client.nomPrenom }}</a></li>
                             <li><a href="{{ path('espace_affilie_reservations') }}">Votre Espace</a></li>
                             <li><a href="{{ path('app_logout') }}">Se déconnecter</a></li>
+                        {% endif %}
+                        {% if app.session.get('solde') %}
+                            {% set solde = app.session.get('solde') %}
+                            <div class="header-right header-right-solde">
+                                <div class="navi background-solde ">
+                                    <p style="color: #00aae3;text-align: left;margin: 10px 10px 0 10px;font-size: 18px;padding-top: 5px;">
+                                        <a href="javascript:void(0);">
+                                <span style="color: #00aae3;" class="glyphicon glyphicon-refresh"
+                                      onclick="var $this=$(this);$this.addClass('fa-spin'); $.get('{{ path('espace_affilie_solde') }}',function(data) {
+                                              $this.removeClass('fa-spin');
+                                              $('.header-right-solde #date').html(data.date)
+                                              $('.header-right-solde #time').html(data.time)
+                                              $('.header-right-solde #solde').html(`${parseFloat(data.solde).toFixed({{ deviseAgence().scale }})} {{ deviseAgence().symbole }}`)
+                                              $('.header-right-solde #disponible').html(`${parseFloat(data.disponible).toFixed({{ deviseAgence().scale }})} {{ deviseAgence().symbole }}`)
+                                              viewAlert(`Votre solde actuel est ${parseFloat(data.solde).toFixed({{ deviseAgence().scale }})} {{ deviseAgence().symbole }}`,'success')
+                                              })"></span>
+                                        </a> Votre solde
+                                        <sub style="color: #00aae3;padding: 0 5px;margin: 0;font-size: 12px"> le <span id="date">{{ solde.date }}</span>
+                                            à <span id="time">{{ solde.time }}</span></sub>
+                                    </p>
+                                    <hr class="style-hr " style="margin: 0 5px;border-color: #00aae3;">
+
+                                    <h1 style="color: #00aae3;padding: 0 5px;text-align: center;margin:0;font-size: 23px;margin-top: 0 !important;">
+                                        Solde <span id="solde">{{ solde.solde|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span>
+                                        <div style="font-size: 11px;color: #00aae3">Montant
+                                            disponible <span id="disponible">{{ solde.disponible|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span></div>
+                                    </h1>
+                                </div>
+                            </div>
                         {% endif %}
                     </ul>
 
