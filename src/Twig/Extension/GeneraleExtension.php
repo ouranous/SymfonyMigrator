@@ -198,15 +198,22 @@ class GeneraleExtension extends AbstractExtension
             $selected_destination = $key ? $villes_hotels[$key] : null;
         }
 
-        if ($format == 'jsuites')
-            $villes_hotels = array_map(function ($item) {
+        if ($format == 'jsuites') {
+            function format_jsuites($item)
+            {
                 return [
                     'group' => ['v' => 'Ville', 'h' => 'Hôtel'][$item['type']],
                     'value' => "{$item['type']}-{$item['id']}",
                     'text' => $item['name'],
                     'image' => ['v' => '', 'h' => ''][$item['type']],
                 ];
-            }, $villes_hotels);
+            }
+
+            $villes_hotels = array_merge(
+                $this->cms->GroupeVillesHotels()['GroupeVillesHotels'],
+                array_map("format_jsuites", $villes_hotels)
+            );
+        }
 
         return [
             'destinations' => $villes_hotels,

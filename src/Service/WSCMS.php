@@ -32,6 +32,12 @@ class WSCMS
     }
 
     public
+    function GroupeVillesHotels()
+    {
+        return call_user_func($this->webService, 'CMS', 'GroupeVillesHotels', [], true);
+    }
+
+    public
     function BlocBootstrap()
     {
         return call_user_func($this->webService, 'CMS', 'BlocBootstrap', [], true);
