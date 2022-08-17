@@ -54,6 +54,8 @@ var nice = false;
         html: true
     });
 
+
+
     /* ------------------------------------------------------------------------ */
     /*  BOOTSTRAP TOOLTIP
      /* ------------------------------------------------------------------------ */
@@ -732,6 +734,7 @@ var nice = false;
     /* MODULE TABER
      /* ------------------------------------------------------------------------ */
     houzez_tabers('.houzez-tabs > li', '.houzez-taber-body .tab-pane', 100);
+    houzez_tabers('.tab-filtre > li', '.tab-filtre-body .tab-pane', 100);
 
     /* ------------------------------------------------------------------------ */
     /* PROFILE DETAIL TABER
@@ -1224,26 +1227,29 @@ var nice = false;
     if (banner_slider.length > 0) {
         banner_slider.owlCarousel({
             rtl: houzez_rtl,
-            loop: true,
+            loop:  ( $('.owl-carousel .item').length > 1 ),
             dots: false,
             slideBy: 1,
             items: 1,
             smartSpeed: 1000,
-            nav: true,
+            singleItem: true,
+            /*nav: true,*/
             navText: ["<i class='fa fa-angle-left'></i>", "<i class='fa fa-angle-right'></i>"],
             addClassActive: true,
             callbacks: true,
-            autoplay:true,
-            autoplayTimeout:5000,
-            autoplayHoverPause:true,
-            responsive: {
-                0: {
-                    items: 1,
-                    nav: false,
+            responsive:{
+                0:{
+                    items:1,
+                    nav:true
                 },
-
-                992: {
-                    items: 1
+                600:{
+                    items:1,
+                    nav:false
+                },
+                1000:{
+                    items:1,
+                    nav:true,
+                    loop:false
                 }
             }
         });
@@ -1293,7 +1299,7 @@ var nice = false;
         });
     }
 
-    var p_carousel_4 = $("#properties-carousel-voyages");
+    var p_carousel_4 = $("#properties-carousel-4");
     if (p_carousel_4.length > 0) {
 
         p_carousel_4.owlCarousel({
@@ -1318,7 +1324,7 @@ var nice = false;
                     items: 2
                 },
                 991: {
-                    items: 3
+                    items: 4
                 }
             }
         });
@@ -1331,17 +1337,16 @@ var nice = false;
         });
     }
 
-    var p_carousel_3 = $("#properties-carousel-promo");
+    var p_carousel_3 = $("#properties-carousel-3");
     if (p_carousel_3.length > 0) {
 
         p_carousel_3.owlCarousel({
             rtl: houzez_rtl,
             loop: true,
-            dots: false,
+            dots: true,
             items: 3,
             slideBy: 1,
-            nav: true,
-            navText: ["<i class='fa fa-angle-left'></i>", "<i class='fa fa-angle-right'></i>"],
+            nav: false,
             smartSpeed: 600,
             responsive: {
                 0: {
@@ -1350,16 +1355,14 @@ var nice = false;
                 320: {
                     items: 1
                 },
+                480: {
+                    items: 1
+                },
                 767: {
                     items: 2
                 },
-                992: {
-                    items: 3,
-                    nav: false,
-                },
-                1124: {
-                    items: 3,
-
+                991: {
+                    items: 3
                 }
             }
         });
@@ -1372,7 +1375,7 @@ var nice = false;
         });
     }
 
-    var p_carousel_2 = $("#properties-carousel-circuits");
+    var p_carousel_2 = $("#properties-carousel-2");
     if (p_carousel_2.length > 0) {
 
         p_carousel_2.owlCarousel({
@@ -1391,10 +1394,10 @@ var nice = false;
                     items: 1
                 },
                 480: {
-                    items: 2
+                    items: 1
                 },
                 767: {
-                    items: 3
+                    items: 2
                 }
             }
         });
@@ -1428,17 +1431,16 @@ var nice = false;
         });
     }
 
-    var p_carousel_grid = $(".properties-carousel-circuits");
+    var p_carousel_grid = $(".properties-carousel-grid");
     if (p_carousel_grid.length > 0) {
 
         p_carousel_grid.owlCarousel({
             rtl: houzez_rtl,
             loop: true,
-            dots: false,
+            dots: true,
             items: 3,
             slideBy: 1,
-            nav: true,
-            navText: ["<i class='fa fa-angle-left'></i>", "<i class='fa fa-angle-right'></i>"],
+            nav: false,
             smartSpeed: 600,
             responsive: {
                 0: {
@@ -1505,6 +1507,43 @@ var nice = false;
         });
     }
 
+    var p_carousel_grid_2 = $(".properties-carousel-grid-2");
+    if (p_carousel_grid_2.length > 0) {
+
+        p_carousel_grid_2.owlCarousel({
+            rtl: houzez_rtl,
+            loop: true,
+            dots: true,
+            items: 3,
+            slideBy: 1,
+            nav: false,
+            smartSpeed: 600,
+            responsive: {
+                0: {
+                    items: 1
+                },
+                320: {
+                    items: 1
+                },
+                480: {
+                    items: 1
+                },
+                767: {
+                    items: 2
+                },
+                991: {
+                    items: 3
+                }
+            }
+        });
+
+        $('.btn-crl-pprt-2-prev').on('click', function() {
+            p_carousel_grid_2.trigger('prev.owl.carousel', [600])
+        });
+        $('.btn-crl-pprt-2-next').on('click', function() {
+            p_carousel_grid_2.trigger('next.owl.carousel', [600])
+        });
+    }
 
     var p_post_card = $("#carousel-post-card");
     if (p_post_card.length > 0) {
@@ -1512,10 +1551,9 @@ var nice = false;
         p_post_card.owlCarousel({
             rtl: houzez_rtl,
             loop: true,
-            dots: false,
+            dots: true,
             slideBy: 1,
-            nav: true,
-            navText: ["<i class='fa fa-angle-left'></i>", "<i class='fa fa-angle-right'></i>"],
+            nav: false,
             smartSpeed: 600,
             responsive: {
                 0: {
@@ -1531,11 +1569,10 @@ var nice = false;
                     items: 2
                 },
                 1000: {
-                    items: 2,
-
+                    items: 3
                 },
                 1280: {
-                    items: 2
+                    items: 4
                 }
             }
         });
@@ -1555,10 +1592,9 @@ var nice = false;
         p_post_card_block.owlCarousel({
             rtl: houzez_rtl,
             loop: true,
-            dots: false,
+            dots: true,
             slideBy: 1,
-            nav: true,
-            navText: ["<i class='fa fa-angle-left'></i>", "<i class='fa fa-angle-right'></i>"],
+            nav: false,
             responsive: {
                 0: {
                     items: 1
@@ -1769,6 +1805,13 @@ var nice = false;
         }
     }
 
+    function property_detail_slideshow() {
+        slide_show.slick(houzez_detail_slider_main_settings());
+        slide_show_nav.slick(houzez_detail_slider_nav_settings());
+    }
+    if (slide_show.length) {
+        property_detail_slideshow();
+    }
 
     /* ------------------------------------------------------------------------ */
     /*  Change listing fee for featured
@@ -2136,34 +2179,5 @@ var nice = false;
         })
     }
 
+
 })(jQuery);
-
-$(window).scroll(function() {
-    if ($(this).scrollTop() > 100) {
-        $('#tws-sticky').addClass('sticky')
-    } else {
-        $('#tws-sticky').removeClass('sticky')
-    }
-});
-$(window).scroll(function() {
-    if ($(this).scrollTop() > 400) {
-        $('#search-body').addClass('sticky-search')
-    } else {
-        $('#search-body').removeClass('sticky-search')
-    }
-});
-$(window).scroll(function () {
-    if ($(window).scrollTop() >= 400) {
-        $('#search-body').addClass('d-none');
-
-
-    } else {
-        $('#search-body').removeClass('d-none');
-
-    }
-});
-
-
-$(window).on("load", function() {
-    $(".loader-wrapper").fadeOut("slow");
-});
