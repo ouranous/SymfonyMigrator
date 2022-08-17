@@ -11,7 +11,7 @@
     {#{% if is_mobile() %}
         <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap3-typeahead.min.js') }}"></script>
     {% else %}#}
-        <script src="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.js') }}"></script>
+    <script src="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.js') }}"></script>
     {#{% endif %}#}
 {% endif %}
 
@@ -19,7 +19,7 @@
     {% set villes_hotels = [] %}
     {% set selected_destination = destination %}
 {% else %}
-    {% set villes_hotels = getVillesHotels(produit==''?'SHT':produit,onlySearchCity, app.request.get('destination')) %}
+    {% set villes_hotels = getVillesHotels(produit==''?'SHT':produit,onlySearchCity, app.request.get('destination'), configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL) %}
     {% set selected_destination = villes_hotels.selected_destination %}
     {% set villes_hotels = villes_hotels.destinations %}
 {% endif %}
@@ -56,13 +56,14 @@
                 $('#mobile-occupations').html(this.recap_occupations);
 
                 var routeFiltre = Routing.generate('sejour_hotel_availability', {
-                    ...{ checkin: this.checkin_en,
+                    ...{
+                        checkin: this.checkin_en,
                         nuitees: this.nuitees,
                         rooms: this.occupations,
                         destination: this.destination,
                         source: "{{ app.request.get('source','all') }}",
                         hotelMonde: "{{ app.request.get('hotelMonde','0') }}"
-                    },...{{ app.request.query.all|json_encode|raw }}
+                    }, ...{{ app.request.query.all|json_encode|raw }}
                 })
 
                 {% if app.request.get('_route') in ['accueil'] %}
@@ -195,12 +196,12 @@
                                         vjsRefineResult.liste_chambres = Object.entries(filtres.chambres);
 
                                         {% if app.request.get('export-rooms') %}
-                                            var encodedUri = encodeURI("data:text/csv;charset=utf-8,"+vjsRefineResult.liste_chambres.map(x => x[0]).toString().replaceAll(',',"\n"));
-                                            var link = document.createElement("a");
-                                            link.setAttribute("href", encodedUri);
-                                            link.setAttribute("download", "list-rooms.csv");
-                                            document.body.appendChild(link);
-                                            link.click();
+                                        var encodedUri = encodeURI("data:text/csv;charset=utf-8," + vjsRefineResult.liste_chambres.map(x => x[0]).toString().replaceAll(',', "\n"));
+                                        var link = document.createElement("a");
+                                        link.setAttribute("href", encodedUri);
+                                        link.setAttribute("download", "list-rooms.csv");
+                                        document.body.appendChild(link);
+                                        link.click();
                                         {% endif %}
                                     }
                                 }
@@ -219,7 +220,7 @@
 
                                 if (typeof vjsSortResult !== 'undefined') {
                                     vjsSortResult.recapSearch = {{ macro('sejour-hotel.availability').recapSearch() }}
-                                    vjsSortResult.visible = (hotels.length > 0)
+                                        vjsSortResult.visible = (hotels.length > 0)
                                 }
 
                                 var totalTime = new Date().getTime() - ajaxTime;
@@ -327,24 +328,23 @@
             vjsAdvancedSearch{{ produit }}.checkout_fr = end.format('DD/MM/YYYY')
             vjsAdvancedSearch{{ produit }}.nuitees = parseInt((end - start) / 1000 / 60 / 60 / 24)
         });
-    
+
     {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
 
-    jSuites.dropdown(document.getElementById('dropdown'), {
-        data:[
-            { group:'Top destinations', value:'1', text:'sousse',image:'https://cdn.jsdelivr.net/npm/svg-country-flags@1.2.10/svg/af.svg' },
-            { group:'Top destinations', value:'2', text:'sfax' },
-            { group:'Top destinations', value:'3', text:'mounastir' },
-            { group:'ville', value:'4', text:'djerba' },
-            { group:'ville ', value:'5', text:'bizert' },
-
-            { group:'hotel', value:'7',  text:'laico' },
-            { group:'hotel', value:'8', text:'romane' },
-
-        ],
-        width:'280px',
+    var jSuites = jSuites.dropdown(document.getElementById('dropdown'), {
+        data:{{ villes_hotels|json_encode|raw }},
+        width: '280px',
         autocomplete: true,
+        onchange: function (el, val) {
+            if (val.currentIndex === undefined)
+                return
+
+            var item = val.items[val.currentIndex].data
+            vjsAdvancedSearch{{ produit }}.destination = item.value
+            vjsAdvancedSearch{{ produit }}.lbl_destination = item.text
+        }
     });
+    jSuites.setValue('{{ selected_destination.type }}-{{ selected_destination.id }}')
 
     {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
 
@@ -408,7 +408,6 @@
         input: '.typeahead_destination{{ produit }}',
         minLength: 1,
         maxItem: 30,
-        order: "asc",
         hint: true,
         accent: true,
         dynamic: true,

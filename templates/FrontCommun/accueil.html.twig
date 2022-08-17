@@ -1,3 +1,7 @@
+{% if not configAffichage is defined %}
+    {% set configAffichage = getConfigAffichage() %}
+{% endif %}
+
 {% extends 'FrontCommun/base.html.twig' %}
 {% block title %}{% if referencement.title is defined and referencement.title != null %}{{ getAgence().nom }}{% endif %}{% endblock %}
 
@@ -22,7 +26,14 @@
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/daterangepicker.css') }}"/>
-    <link href="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.css') }}" rel="stylesheet" type="text/css"/>
+
+    {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
+        <link href="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.css') }}" rel="stylesheet"
+              type="text/css"/>
+    {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
+        <link rel="stylesheet" href="{{ asset('assets-commun/css/jsuites.css') }}" type="text/css"/>
+    {% endif %}
+
 {% endblock %}
 
 
