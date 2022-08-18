@@ -1,26 +1,28 @@
+{#
 {% extends 'FrontCommun/base.html.twig' %}
-{% block title %}{{ "Login"|trans }}{% endblock %}
+#}
+{#{% block title %}{{ "Login"|trans }}{% endblock %}#}
+{% set agence = getAgence() %}
+{% set src_logo = domaine_back ~ '/' ~ agence.logo %}
+{% block stylesheets %}
+
+<link href="{{ asset('assets-commun/css/bootstrap.css') }}" rel="stylesheet" type="text/css"/>
+<link href="{{ asset('assets-commun/css/font-awesome.css') }}" rel="stylesheet" type="text/css"/>
+<link href="{{ asset('assets-commun/login/font/flaticon.css') }}" rel="stylesheet" type="text/css"/>
+<link href="{{ asset('assets-commun/login/css/fontawesome-all.min.css') }}" rel="stylesheet" type="text/css"/>
+
+<link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&amp;display=swap" rel="stylesheet">
+
+<link href="{{ asset('assets-commun/login/style.css') }}" rel="stylesheet" type="text/css"/>
+{% endblock %}
 {% block body %}
-    <div class="container">
-        {#<div class="page-title page-title-center breadcrumb-top">
-            <div class="row">
-                <div class="col-sm-12">
-                    <ol class="breadcrumb">
-                        <li><a href="http://houzez.favethemes.com/"><i class="fa fa-home"></i></a></li>
-                        <li class="active">Login</li>
-                    </ol>
-                    <div class="page-title-left">
-                        <h2>Login</h2>
-                    </div>
-                </div>
-            </div>
-        </div>#}
+    {#<div class="container">
+
         <div class="row">
             <div class="col-sm-12">
                 <div class="login-register-block login-block">
                     <div class="login-register-title clearfix">
                         <h2 class="pull-left"> {{ "Se connecter"|trans }}</h2>
-                        {# <a href="#" class="pull-right"> Vous n'avez pas de compte? </a>#}
                     </div>
                     <form action="{{ path('app_login') }}" method="post">
                         <div class="form-group field-group">
@@ -52,5 +54,58 @@
                 </div>
             </div>
         </div>
+    </div>#}
+
+    <section class="fxt-template-animation fxt-template-layout33">
+    <div class="fxt-content-wrap">
+        <div class="fxt-heading-content">
+            <div class="fxt-inner-wrap fxt-transformX-R-50 fxt-transition-delay-3">
+                <div class="fxt-transformX-R-50 fxt-transition-delay-10">
+                    <a href="/" class="fxt-logo"><img src="{{ src_logo }}" alt="Logo"></a>
+                </div>
+                <div class="fxt-transformX-R-50 fxt-transition-delay-10">
+                    <div class="fxt-middle-content">
+                        <div class="fxt-sub-title">Welcome to {{ getAgence().nom }}</div>
+                        <h1 class="fxt-main-title">We're a Digital Agency.</h1>
+                        <p class="fxt-description">We are glad to see you again! Get access to your Orders, Wishlist and Recommendations.</p>
+                    </div>
+                </div>
+                <div class="fxt-transformX-R-50 fxt-transition-delay-10">
+                    <div class="fxt-switcher-description">Vous n’avez pas de compte ?<a href="{{ path('app_register') }}" class="fxt-switcher-text">S'inscrire</a></div>
+                </div>
+            </div>
+        </div>
+        <div class="fxt-form-content">
+            <div class="fxt-main-form">
+                <div class="fxt-inner-wrap fxt-opacity fxt-transition-delay-13">
+                    <h2 class="fxt-page-title">{{ "Se connecter"|trans }}</h2>
+                    <form action="{{ path('app_login') }}" method="post">
+                        <div class="form-group">
+                            <label for="email" class="fxt-label">{{ "Nom"|trans }}</label>
+                            <input type="text"  class="form-control" placeholder="Username" id="username" name="_username" value="{{ last_username }}" required="required">
+                        </div>
+                        <div class="form-group">
+                            <label for="password" class="fxt-label">{{ "Mot de passe"|trans }}</label>
+                            <input type="password" placeholder="Mot de passe" id="password" name="_password"/ class="form-control"  required="required">
+                        </div>
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                        <div class="form-group">
+                            <a href="{{ path('app_request_reset_password') }}"  class="fxt-switcher-text">{{ "Mot de passe oublié"|trans }}</a>
+                        </div>
+                        <div class="form-group mb-3">
+                            <button type="submit" class="fxt-btn-fill">{{ "Se connecter"|trans }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
+    </section>
+{% endblock %}
+{% block javascripts %}
+<script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>
+<script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap.js') }}"></script>
+<script type="text/javascript" src="{{ asset('assets-commun/login/js/imagesloaded.pkgd.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('assets-commun/login/js/validator.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('assets-commun/login/js/main.js') }}"></script>
 {% endblock %}
