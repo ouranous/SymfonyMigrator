@@ -199,25 +199,24 @@ class GeneraleExtension extends AbstractExtension
         }
 
         if ($format == 'jsuites') {
-            function format_jsuites($item)
-            {
-                return [
-                    'group' => ['v' => 'Ville', 'h' => 'Hôtel'][$item['type']],
-                    'value' => "{$item['type']}-{$item['id']}",
-                    'text' => $item['name'],
-                    'image' => ['v' => '', 'h' => ''][$item['type']],
-                ];
-            }
-
             $villes_hotels = array_merge(
                 $this->cms->GroupeVillesHotels()['GroupeVillesHotels'],
-                array_map("format_jsuites", $villes_hotels)
+                array_map("self::format_jsuites", $villes_hotels)
             );
         }
 
         return [
             'destinations' => $villes_hotels,
             'selected_destination' => $selected_destination
+        ];
+    }
+    function format_jsuites($item)
+    {
+        return [
+            'group' => ['v' => 'Ville', 'h' => 'Hôtel'][$item['type']],
+            'value' => "{$item['type']}-{$item['id']}",
+            'text' => $item['name'],
+            'image' => ['v' => "/assets-commun/images/icons/map.png", 'h' => "/assets-commun/images/icons/hotel.png"][$item['type']],
         ];
     }
 
