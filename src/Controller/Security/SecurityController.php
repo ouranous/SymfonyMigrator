@@ -42,6 +42,14 @@ class SecurityController extends AbstractController
     }
 
     /**
+     * @Route("/request-reset-password", name="app_request_reset_password")
+     */
+    public function requestResetPassword()
+    {
+        return $this->render($this->service->checkCustomTemplate('login/request-reset-password.html.twig'));
+    }
+
+    /**
      * @Route("/reset-password", name="app_reset_password")
      */
     public function resetPassword(WSAuth $auth)
