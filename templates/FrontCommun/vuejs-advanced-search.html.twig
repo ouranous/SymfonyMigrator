@@ -33,6 +33,7 @@
     var vjsAdvancedSearch{{ produit }} = new Vue({
         el: '#vjs-advanced-search{{ produit!=''?'-'~produit|lower:'' }}',
         data: {
+            module: "hotel",
             rooms:{{ rooms|json_encode|raw }},
             checkin_fr: '{{ checkin|date('d/m/Y') }}',
             checkout_fr: '{{ checkin|date_modify("+" ~ nuitees ~ " day")|date('d/m/Y') }}',
@@ -55,16 +56,25 @@
                 $('#mobile-sejour').html(`Du ${this.checkin_fr.substr(0, 5)} au ${this.checkout_fr.substr(0, 5)} soit ${this.nuitees == 1 ? 'une' : this.nuitees} nuitée${this.nuitees > 1 ? 's' : ''}`);
                 $('#mobile-occupations').html(this.recap_occupations);
 
-                var routeFiltre = Routing.generate('sejour_hotel_availability', {
-                    ...{
-                        checkin: this.checkin_en,
-                        nuitees: this.nuitees,
-                        rooms: this.occupations,
-                        destination: this.destination,
-                        source: "{{ app.request.get('source','all') }}",
-                        hotelMonde: "{{ app.request.get('hotelMonde','0') }}"
-                    }, ...{{ app.request.query.all|json_encode|raw }}
-                })
+                if (vjsFormSearch !== undefined && vjsFormSearch.module == 'voyages')
+                    var routeFiltre = Routing.generate('front_voyagecarte_liste', {
+                        ...{
+                            debut: this.checkin_en,
+                            fin: this.checkout_en,
+                            occupations: this.occupations
+                        }, ...{{ app.request.query.all|json_encode|raw }}
+                    })
+                else
+                    var routeFiltre = Routing.generate('sejour_hotel_availability', {
+                        ...{
+                            checkin: this.checkin_en,
+                            nuitees: this.nuitees,
+                            rooms: this.occupations,
+                            destination: this.destination,
+                            source: "{{ app.request.get('source','all') }}",
+                            hotelMonde: "{{ app.request.get('hotelMonde','0') }}"
+                        }, ...{{ app.request.query.all|json_encode|raw }}
+                    })
 
                 {% if app.request.get('_route') in ['accueil'] %}
                 window.location = routeFiltre

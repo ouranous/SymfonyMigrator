@@ -38,7 +38,7 @@
 
 
 {% block banner %}
-        {% include checkCustomTemplate('banner.html.twig') %}
+    {% include checkCustomTemplate('banner.html.twig') %}
 {% endblock %}
 
 {% block injection_head %}{% if referencement.SEOHomepage is defined and referencement.SEOHomepage != null %}{{ referencement.SEOHomepage|raw }}{% endif %}{% endblock %}
@@ -48,36 +48,46 @@
 
 
     {% for article in ArticlesElement().desktop %}
-    {% if article.code=="promo-popup-home" %}
-    {% for ele in article.elements %}
-    <div class="  modal fade" id="myModal">
-        <div class="  swal2-container swal2-center modal swal2-show modal-dialog modal-lg modal-dialog-centered" role="document" style="overflow-y: auto;">
-            <div aria-labelledby="swal2-title" aria-describedby="swal2-html-container" class="swal2-popup swal2-modal modal_popup modal_popup--promo fadeIn" tabindex="-1" role="dialog" aria-live="assertive" aria-modal="true" style="display: grid;">
-                <button type="button" class="swal2-close modal_popup-close close popup-home-close" data-dismiss="modal" aria-label="Close" style="display: flex;background: transparent">
-                    <i class="fa fa-close"></i>
-                </button>
-                <div class="swal2-html-container modal_popup-content" id="swal2-html-container" style="display: block;">
-                    <div class="modal_popup-wrapper d-lg-flex">
-                        {% if ele.texte is not null %}
-                        <div class="main  popup-promo {% if ele.photo is not null %} col-lg-6 {% endif %}" style="padding: 15px;">
-                            {{ ele.texte|raw }}
+        {% if article.code=="promo-popup-home" %}
+            {% for ele in article.elements %}
+                <div class="  modal fade" id="myModal">
+                    <div class="  swal2-container swal2-center modal swal2-show modal-dialog modal-lg modal-dialog-centered"
+                         role="document" style="overflow-y: auto;">
+                        <div aria-labelledby="swal2-title" aria-describedby="swal2-html-container"
+                             class="swal2-popup swal2-modal modal_popup modal_popup--promo fadeIn" tabindex="-1"
+                             role="dialog" aria-live="assertive" aria-modal="true" style="display: grid;">
+                            <button type="button" class="swal2-close modal_popup-close close popup-home-close"
+                                    data-dismiss="modal" aria-label="Close"
+                                    style="display: flex;background: transparent">
+                                <i class="fa fa-close"></i>
+                            </button>
+                            <div class="swal2-html-container modal_popup-content" id="swal2-html-container"
+                                 style="display: block;">
+                                <div class="modal_popup-wrapper d-lg-flex">
+                                    {% if ele.texte is not null %}
+                                        <div class="main  popup-promo {% if ele.photo is not null %} col-lg-6 {% endif %}"
+                                             style="padding: 15px;">
+                                            {{ ele.texte|raw }}
+                                        </div>
+                                    {% endif %}
+                                    {% if ele.photo is not null %}
+                                        <div class=" popup-promo {% if ele.texte is not null %} media col-lg-6 {% endif %}"
+                                             style="margin-top: 0 !important;">
+                                            <picture>
+                                                <source data-srcset="{{ domaine_back }}/{{ ele.photo }}"
+                                                        srcset="{{ domaine_back }}/{{ ele.photo }}">
+                                                <img class="lazy" data-src="{{ domaine_back }}/{{ ele.photo }}"
+                                                     src="{{ domaine_back }}/{{ ele.photo }}" alt="media">
+                                            </picture>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
                         </div>
-                        {% endif %}
-                        {% if ele.photo is not null %}
-                        <div class=" popup-promo {% if ele.texte is not null %} media col-lg-6 {% endif %}" style="margin-top: 0 !important;">
-                            <picture>
-                                <source data-srcset="{{ domaine_back }}/{{ ele.photo}}" srcset="{{ domaine_back }}/{{ ele.photo}}">
-                                <img class="lazy" data-src="{{ domaine_back }}/{{ ele.photo}}" src="{{ domaine_back }}/{{ ele.photo}}" alt="media">
-                            </picture>
-                        </div>
-                        {% endif %}
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
-    {% endfor %}
-    {% endif %}
+            {% endfor %}
+        {% endif %}
     {% endfor %}
 
 
@@ -96,19 +106,36 @@
 
 {% endblock %}
 
-{% block javascripts %}
-    {{ parent() }}
+{% block jquery %}
+    <script>
+        var vjsFormSearch = new Vue({
+            el: '#vjs-form-search',
+            data: {
+                module: "hotel",
+                colmdDateRange: 3,
+                colmdOccp: 4,
+            },
+            methods: {
+                changeModule(module) {
+                    $('#vjs-form-search').hide()
+                    setTimeout(function () {
+                        vjsFormSearch.module = module
+                        vjsFormSearch.colmdDateRange = (module == 'hotel' ? 3 : 4)
+                        vjsFormSearch.colmdOccp = (module == 'hotel' ? 4 : 6)
+                        $('#vjs-form-search').show()
+                    },100)
+                }
+            }
+        });
+
+        $(window).on('load', function () {
+            var delayMs = 1500;
+
+            setTimeout(function () {
+                $('#myModal').modal('show');
+            }, delayMs);
+        });
+    </script>
     {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:'', onlySearchCity:false } %}
-    {# js modal promo #}
-<script>
-    $(window).on('load',function(){
-        var delayMs = 1500;
-
-        setTimeout(function(){
-            $('#myModal').modal('show');
-        }, delayMs);
-    });
-</script>
-
 
 {% endblock %}
