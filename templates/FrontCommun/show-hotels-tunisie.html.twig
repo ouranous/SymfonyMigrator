@@ -27,6 +27,13 @@
 
                     <div class="item item-hotel">
                         <div class="card">
+                            {% if   is_granted('IS_AUTHENTICATED_FULLY') %}
+                            <div class="etiquettes-home card-overlay-hotel ">
+                            {% for et in  hotel.etiquettes %}
+                                <div class="label label-success ">{{ et.libelle }} </div>
+                            {% endfor %}
+                            </div>
+                            {% endif %}
 
                             <img src="{{ hotel.image }}" alt="thumbnail" class="img-hotel">
 
@@ -49,6 +56,8 @@
                                     <div class="pull-left">
                                         {% if  not is_granted('IS_AUTHENTICATED_FULLY') %}
                                         <div class="btn btn-light">dès {{ hotel.prix }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }} / {{ hotel.code_arrg }}</div>
+
+
                                         {% endif %}
                                     </div>
                                     <div class="pull-right">

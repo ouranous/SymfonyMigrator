@@ -8,24 +8,33 @@
           type="text/css"/>
 {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
     <link rel="stylesheet" href="{{ asset('assets-commun/css/jsuites.css') }}" type="text/css"/>
+    <style>
+        @media (max-width: 767px) {
+            .jsuite-liste-mobile{
+                width: 100%;
+            }
+            .jsuite-liste-mobile .jdropdown-header{
+                background: white;
+                color: #959595!important;
+                border: 1px solid;
+            }
+        }
+    </style>
 {% endif %}
 
 <style>
     .typeahead__container.destination {
         width: 30%;
     }
-
     input.typeahead_destination{{ produit }} {
         padding-left: 35px !important;
         color: #959595;
         height: 42px;
         border-radius: 0px;
     }
-
     .typeahead__container.destination .input-icon:before {
         font-size: 20px;
     }
-
     .search {
         background-color: #fff;
         border: none;
@@ -33,15 +42,12 @@
         border-radius: 4px 0 0 4px;
         display: flex;
     }
-
     .search > div {
         flex: auto;
     }
-
     .w100 {
         width: 100%;
     }
-
     #dropdown input {
         color: #95a2c1;
         height: 42px;
@@ -125,8 +131,9 @@
         </div>
     </div>
 </div>
-
 {% set modele2 = (modele is defined and modele == 2) %}
+
+{% if not is_mobile() %}
 
 <section class="advanced-search{% if not modele2 %} advance-search-header{% endif %}">
     <div{% if not modele2 %} class="container"{% endif %}>
@@ -180,7 +187,7 @@
     </div>
 </section>
 
-
+{% else %}
 {% if not modele2 %}
     {% if app.request.get('_route') != 'accueil' %}
         <section class="advanced-search-mobile visible-xs visible-sm " id="navbar">
@@ -218,7 +225,7 @@
                                         <div class="col-sm-6 col-xs-12">
 
                                             {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
-                                                <div id="dropdown" class="test"></div>
+                                                <div id="dropdown" class="jsuite-liste-mobile form-group"></div>
                                             {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
                                                 <div class="form-group" id="scrollable-dropdown-menu">
                                                     <div class="typeahead__container destination" style="width:100%">
@@ -321,6 +328,7 @@
             </div>
         </section>
     {% endif %}
+{% endif %}
 {% endif %}
 
 <!--end advanced search section-->
