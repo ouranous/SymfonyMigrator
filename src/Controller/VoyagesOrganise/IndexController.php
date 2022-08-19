@@ -84,12 +84,15 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/voyages-organises/liste/{debut}/{fin}/{occupations}/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_voyageorganise_liste", defaults={"type":1,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/voyages-organises/liste/{debut}/{fin}/{occupations}/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_voyageorganise_liste", defaults={"type":1,"themes":"all","destinations":"all","pays":"all","occupations":"2"})
      */
-    public function listpackages($type, $themes, $destinations, $pays): Response
+    public function listpackages($debut,$fin,$occupations,$type, $themes, $destinations, $pays): Response
     {
-        return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/listvoyages.html.twig'), [
+        return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/listpackages.html.twig'), [
             'title' => $this->typeVoyages[$type],
+            'debut' => $debut,
+            'fin' => $fin,
+            'occupations' => $occupations,
             'themes' => $themes,
             'destinations' => $destinations,
             'pays' => $pays,
