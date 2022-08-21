@@ -67,7 +67,7 @@ class IndexController extends AbstractController
      */
     public function listpackages($debut,$fin,$occupations,$type, $themes, $destinations, $pays): Response
     {
-        return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/listpackages.html.twig'), [
+        return $this->render($this->service->checkCustomTemplate('Package/listvoyages.html.twig'), [
             'title' => $this->typeVoyages[$type],
             'debut' => $debut,
             'fin' => $fin,
@@ -140,7 +140,7 @@ class IndexController extends AbstractController
 
         if (isset($detailsVoyages['Resultat'])) {
             $detailsVoyages = $detailsVoyages['Resultat'];
-            return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/details/details.html.twig'),
+            return $this->render($this->service->checkCustomTemplate('Package/details/details.html.twig'),
                 [
                     'details' => $detailsVoyages,
                     'configAffichage' => $configAffichage,
@@ -200,7 +200,7 @@ class IndexController extends AbstractController
         if (!is_null($WSCMS->ConfigFrontOffice()))
             $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         $facebook = $WSCMS->ReseauxSociaux()['ReseauxSociaux']['facebook'];
-        return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/reservation.html.twig'),
+        return $this->render($this->service->checkCustomTemplate('Package/reservation.html.twig'),
             [
                 'details' => $detailsVoyages['Resultat'],
                 'pointsventes' => $pointsventes,
@@ -257,7 +257,7 @@ class IndexController extends AbstractController
                 foreach ($request->files->get('fichier') as $i => $file)
                     $file->move($res['uploadRootDir'], "$i-$uniqid.{$file->guessExtension()}");
 
-        return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/succes.html.twig'),
+        return $this->render($this->service->checkCustomTemplate('Package/succes.html.twig'),
             [
                 'succes' => $res,
                 'detailreservation' => $_POST,
@@ -293,7 +293,7 @@ class IndexController extends AbstractController
                 foreach ($request->files->get('fichier') as $i => $file)
                     $file->move($res['uploadRootDir'], "$i-$uniqid.{$file->guessExtension()}");
 
-        return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/reservation-content.html.twig'),
+        return $this->render($this->service->checkCustomTemplate('Package/reservation-content.html.twig'),
             [
                 'recap' => $res,
                 'detailreservation' => $_POST,
