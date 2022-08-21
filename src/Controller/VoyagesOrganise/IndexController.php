@@ -103,7 +103,8 @@ class IndexController extends AbstractController
 
     public function jsonVoyages($type, WSVoyagesOrganise $voyagesOrganise)
     {
-        $listeVoyages = $voyagesOrganise->getListe($_GET);
+        //$listeVoyages = $voyagesOrganise->getListe($_GET);
+        $listeVoyages = $voyagesOrganise->ListePackage($_GET);
         $voyages = array();
         foreach ($listeVoyages['Resultat'] as $voyage) {
             if ($voyage['type'] == 1) {
