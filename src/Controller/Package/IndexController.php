@@ -82,7 +82,6 @@ class IndexController extends AbstractController
 
     public function jsonPackage($type, WSVoyagesOrganise $voyagesOrganise)
     {
-        dd("jsonPackage");
         $listeVoyages = $voyagesOrganise->ListePackage($_GET);
         $voyages = array();
         foreach ($listeVoyages['Resultat'] as $voyage) {
