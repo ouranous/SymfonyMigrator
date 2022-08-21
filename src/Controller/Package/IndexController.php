@@ -63,7 +63,7 @@ class IndexController extends AbstractController
     );
 
     /**
-     * @Route("/voyages-organises/liste/{debut}/{fin}/{occupations}/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_package_liste", defaults={"type":1,"themes":"all","destinations":"all","pays":"all","occupations":"2"})
+     * @Route("/voyages-organises/list/{debut}/{fin}/{occupations}/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_package_liste", defaults={"type":1,"themes":"all","destinations":"all","pays":"all","occupations":"2"})
      */
     public function listpackages($debut,$fin,$occupations,$type, $themes, $destinations, $pays): Response
     {
@@ -80,7 +80,7 @@ class IndexController extends AbstractController
 
     }
 
-    public function jsonVoyages($type, WSVoyagesOrganise $voyagesOrganise)
+    public function jsonPackage($type, WSVoyagesOrganise $voyagesOrganise)
     {
         $listeVoyages = $voyagesOrganise->ListePackage($_GET);
         $voyages = array();
