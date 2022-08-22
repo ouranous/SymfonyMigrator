@@ -14,30 +14,32 @@ class WSVoyagesOrganise
     public
     function getListe($params)
     {
-        return call_user_func($this->webService, 'VO', 'getListe',$params);
-    }
-
-    public
-    function ListePackage($params)
-    {
-        return call_user_func($this->webService, 'VO', 'ListePackage',$params);
+        return call_user_func($this->webService, 'VO', 'getListe', $params);
     }
 
     public
     function getDetails($params)
     {
-        return call_user_func($this->webService, 'VO', 'getDetails',$params);
+        return call_user_func($this->webService, 'VO', 'getDetails', $params);
     }
 
+    public
+    function ListePackage($params)
+    {
+        return call_user_func($this->webService, 'VO', 'ListePackage', $params);
+    }
+
+    public
+    function DetailsPackage($params)
+    {
+        return call_user_func($this->webService, 'VO', 'DetailsPackage', $params);
+    }
 
     public
     function saveReservation($params)
     {
-        return call_user_func($this->webService, 'VO', 'saveReservation',$params);
+        return call_user_func($this->webService, 'VO', 'saveReservation', $params);
     }
-
-
-
 
 
 }

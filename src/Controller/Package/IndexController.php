@@ -23,50 +23,55 @@ class IndexController extends AbstractController
 
     private $typeVoyages = array(
         1 => 'Voyages Organisés',
-        2 => 'voyages à la carte',
-        3 => 'circuits en tunisie organisés',
-        4 => 'circuits en tunisie  à la carte',
-        5 => 'croisières',
+        2 => 'Voyages à la carte',
+        3 => 'Circuits en tunisie organisés',
+        4 => 'Circuits en tunisie  à la carte',
+        5 => 'Croisières',
         6 => 'Omra',
         7 => 'Omra À La Carte',
     );
 
-    private $routeListeVoyageByType = array(
+    private $routesPackageByType = array(
         1 => [
-            'libelle' => 'Voyages Organisés',
-            'route' => 'front_voyagecarte_liste'
+            'liste' => 'front_package_liste',
+            'details' => 'front_package_details'
         ],
         2 => [
-            'libelle' => 'Voyages à la carte',
-            'route' => 'front_voyagecarte_liste'
+            'liste' => 'front_voyagecarte_liste',
+            'details' => 'front_voyagecarte_details'
         ],
         3 => [
-            'libelle' => 'Circuits en tunisie organisés',
-            'route' => 'front_circuitorganise_liste'
+            'liste' => 'front_circuitorganise_liste',
+            'details' => 'front_circuitorganise_details'
         ],
         4 => [
-            'libelle' => 'Circuits en tunisie  à la carte',
-            'route' => ''
+            'liste' => '',
+            'details' => 'front_circuitcarte_details'
         ],
         5 => [
-            'libelle' => 'Croisières',
-            'route' => 'front_croisieres_liste'
+            'liste' => 'front_croisieres_liste',
+            'details' => 'front_croisieres_details'
         ],
         6 => [
-            'libelle' => 'Omra',
-            'route' => 'front_omraorganise_liste'
+            'liste' => 'front_omraorganise_liste',
+            'details' => 'front_omraorganise_details'
         ],
         7 => [
-            'libelle' => 'Omra À La Carte',
-            'route' => 'front_omracarte_liste'
+            'liste' => 'front_omracarte_liste',
+            'details' => 'front_omracarte_details'
         ]
     );
 
     /**
-     * @Route("/voyages-organises/list/{debut}/{fin}/{occupations}/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_package_liste", defaults={"type":1,"themes":"all","destinations":"all","pays":"all","occupations":"2"})
+     * @Route("/voyages-organises/list/{debut}/{fin}/{occupations}/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_package_liste", defaults={"type":1,"themes":"all","destinations":"all","pays":"all","occupations":"2","debut":"now","fin":null})
      */
-    public function listpackages($debut,$fin,$occupations,$type, $themes, $destinations, $pays): Response
+    public function listPackages($debut, $fin, $occupations, $type, $themes, $destinations, $pays): Response
     {
+        if ($debut == "now")
+            $debut = date('Y-m-d');
+        if (!$fin)
+            $fin = (new\DateTime("+3 month"))->format('Y-m-d');
+
         return $this->render($this->service->checkCustomTemplate('Package/listvoyages.html.twig'), [
             'title' => $this->typeVoyages[$type],
             'debut' => $debut,
@@ -80,59 +85,33 @@ class IndexController extends AbstractController
 
     }
 
+    /**
+     * @Route("/json-packages/{type}", options={"expose"=true}, name="front_json_packages_liste")
+     */
     public function jsonPackage($type, WSVoyagesOrganise $voyagesOrganise)
     {
         $listeVoyages = $voyagesOrganise->ListePackage($_GET);
         $voyages = array();
         foreach ($listeVoyages['Resultat'] as $voyage) {
-            if ($voyage['type'] == 1) {
-                $_voyages = $voyage;
-                $_voyages['route'] = $this->get('router')->generate('front_voyageorganise_details', array('slug' => $voyage['slug']));
-                $voyages['Voyage'][] = $_voyages;
-            }
-            if ($voyage['type'] == 2) {
-                $_voyages = $voyage;
-                $_voyages['route'] = $this->get('router')->generate('front_voyagecarte_details', array('slug' => $voyage['slug']));
-                $voyages['Voyage'][] = $_voyages;
-            }
-            if ($voyage['type'] == 3) {
-                $_voyages = $voyage;
-                $_voyages['route'] = $this->get('router')->generate('front_circuitorganise_details', array('slug' => $voyage['slug']));
-                $voyages['Voyage'][] = $_voyages;
-            }
-            if ($voyage['type'] == 4) {
-                $_voyages = $voyage;
-                $_voyages['route'] = $this->get('router')->generate('front_circuitcarte_details', array('slug' => $voyage['slug']));
-                $voyages['Voyage'][] = $_voyages;
-            }
-            if ($voyage['type'] == 5) {
-                $_voyages = $voyage;
-                $_voyages['route'] = $this->get('router')->generate('front_croisieres_details', array('slug' => $voyage['slug']));
-                $voyages['Voyage'][] = $_voyages;
-            }
-            if ($voyage['type'] == 6) {
-                $_voyages = $voyage;
-                $_voyages['route'] = $this->get('router')->generate('front_omraorganise_details', array('slug' => $voyage['slug']));
-                $voyages['Voyage'][] = $_voyages;
-            }
-            if ($voyage['type'] == 7) {
-                $_voyages = $voyage;
-                $_voyages['route'] = $this->get('router')->generate('front_omracarte_details', array('slug' => $voyage['slug']));
-                $voyages['Voyage'][] = $_voyages;
-            }
-
+            $_voyages = $voyage;
+            $_voyages['route'] = $this->get('router')->generate($this->routesPackageByType[$voyage['type']]['details'], array('slug' => $voyage['slug'], 'occupations' => $_GET['occupations']));
+            $voyages['Voyage'][] = $_voyages;
         }
         $voyages['filtre'] = $listeVoyages['filtre'];
         $voyages['referentielle'] = $listeVoyages['referentielle'];
         return new JsonResponse($voyages);
     }
 
-    public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
+    /**
+     * @Route("/package/{slug}/{occupations}", options={"expose"=true}, name="front_package_details", defaults={"occupations":"2"})
+     */
+    public function detailsPackage($slug, $occupations, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
     {
-        $type = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['type'];
+        $detailsVoyages = $voyagesOrganise->DetailsPackage(['slug' => $slug, 'occupations' => $occupations]);
+        $type = $detailsVoyages['Resultat'] ['type'];
 
-        $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
-        $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
+        $trail->add($this->typeVoyages[$type], $this->routesPackageByType[$type]['liste']);
+
         $configAffichage = array();
         if (!is_null($WSCMS->ConfigFrontOffice()))
             $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
@@ -156,10 +135,10 @@ class IndexController extends AbstractController
      */
     public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
     {
-        $type = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['type'];
+        $type = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['type'];
 
-        $libelle = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['libelle'];
-        $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
+        $libelle = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['libelle'];
+        $trail->add($this->typeVoyages[$type], $this->routesPackageByType[$type]['liste']);
         $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
 
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
@@ -218,12 +197,12 @@ class IndexController extends AbstractController
     /**
      * @Route("/confirmation/{slug}",  name="confirmation")
      */
-    public function saveReservation($slug, WSVoyagesOrganise $voyagesOrganise, Request $request,Trail $trail): Response
+    public function saveReservation($slug, WSVoyagesOrganise $voyagesOrganise, Request $request, Trail $trail): Response
     {
-        $type = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['type'];
+        $type = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['type'];
 
-        $libelle = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['libelle'];
-        $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
+        $libelle = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['libelle'];
+        $trail->add($this->typeVoyages[$type], $this->routesPackageByType[$type]['liste']);
         $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
 
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);

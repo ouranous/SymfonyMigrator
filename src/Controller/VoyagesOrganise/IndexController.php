@@ -132,10 +132,11 @@ class IndexController extends AbstractController
 
     public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
     {
-        $type = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['type'];
+        $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
+        $type = $detailsVoyages['Resultat'] ['type'];
 
         $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
-        $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
+
         $configAffichage = array();
         if (!is_null($WSCMS->ConfigFrontOffice()))
             $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];

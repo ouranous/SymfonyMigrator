@@ -164,7 +164,7 @@ class GeneraleExtension extends AbstractExtension
             return $montant;
     }
 
-    public function getVillesHotels($produit = 'SHT', $onlySearchCity = false, $destination = 'v-10', $format = 'typeahead')
+    public function getVillesHotels($produit = 'SHT', $onlySearchCity = false, $destination = '', $format = 'typeahead')
     {
         $villes_hotels = [];
         if ($produit == 'SHT') {
@@ -194,7 +194,8 @@ class GeneraleExtension extends AbstractExtension
         if (!empty($array_filter))
             $selected_destination = current($array_filter);
         else {
-            $key = array_search('Hammamet', array_column($villes_hotels, 'name'));
+            $search_recommended = $this->cms->ConfigFrontOffice()['ConfigFrontOffice']['HOTEL']['SEARCH_RECOMMENDED'];
+            $key = array_search($search_recommended, array_column($villes_hotels, 'name'));
             $selected_destination = $key ? $villes_hotels[$key] : null;
         }
 
@@ -210,6 +211,7 @@ class GeneraleExtension extends AbstractExtension
             'selected_destination' => $selected_destination
         ];
     }
+
     function format_jsuites($item)
     {
         return [

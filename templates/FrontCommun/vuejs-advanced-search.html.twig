@@ -48,15 +48,8 @@
         },
         methods: {
             callAvailability{{ produit }}() {
-                if ($('.typeahead_destination{{ produit }}').val() == '') {
-                    viewAlert('Veuillez choisir une ville ou un hôtel', 'danger')
-                    return
-                }
-                $('#mobile-destination').html(`<i class="fa fa-${this.destination.split('-')[0] == 'v' ? 'map-marker' : 'hotel'} fa-1" aria-hidden="true" style=" margin-left: 1px;"></i> ` + this.lbl_destination);
-                $('#mobile-sejour').html(`Du ${this.checkin_fr.substr(0, 5)} au ${this.checkout_fr.substr(0, 5)} soit ${this.nuitees == 1 ? 'une' : this.nuitees} nuitée${this.nuitees > 1 ? 's' : ''}`);
-                $('#mobile-occupations').html(this.recap_occupations);
 
-                if (typeof vjsFormSearch !== 'undefined' && vjsFormSearch.module == 'voyages')
+               if (typeof vjsFormSearch !== 'undefined' && vjsFormSearch.module == 'voyages')
                     var routeFiltre = Routing.generate('front_package_liste', {
                         ...{
                             debut: this.checkin_en,
@@ -64,7 +57,11 @@
                             occupations: this.occupations
                         }, ...{{ app.request.query.all|json_encode|raw }}
                     })
-                else
+                else {
+                    if ($('.typeahead_destination{{ produit }}').val() == '') {
+                        viewAlert('Veuillez choisir une ville ou un hôtel', 'danger')
+                        return
+                    }
                     var routeFiltre = Routing.generate('sejour_hotel_availability', {
                         ...{
                             checkin: this.checkin_en,
@@ -75,6 +72,13 @@
                             hotelMonde: "{{ app.request.get('hotelMonde','0') }}"
                         }, ...{{ app.request.query.all|json_encode|raw }}
                     })
+                }
+
+                $('#mobile-destination').html(`<i class="fa fa-${this.destination.split('-')[0] == 'v' ? 'map-marker' : 'hotel'} fa-1" aria-hidden="true" style=" margin-left: 1px;"></i> ` + this.lbl_destination);
+                $('#mobile-sejour').html(`Du ${this.checkin_fr.substr(0, 5)} au ${this.checkout_fr.substr(0, 5)} soit ${this.nuitees == 1 ? 'une' : this.nuitees} nuitée${this.nuitees > 1 ? 's' : ''}`);
+                $('#mobile-occupations').html(this.recap_occupations);
+
+
 
                 {% if app.request.get('_route') in ['accueil'] %}
                 window.location = routeFiltre
@@ -486,14 +490,14 @@
             $('#navbar').removeClass('stikynavbar');
         }
     });
-    $(window).scroll(function() {
+    $(window).scroll(function () {
         if ($(this).scrollTop() > 100) {
             $('.advanced-search-mobile').addClass('sticky-advanced-search')
         } else {
             $('.advanced-search-mobile').removeClass('sticky-advanced-search')
         }
     });
-    $(window).scroll(function() {
+    $(window).scroll(function () {
         if ($(this).scrollTop() > 100) {
             $('.advance-search-header').addClass('sticky-advanced-search')
         } else {
