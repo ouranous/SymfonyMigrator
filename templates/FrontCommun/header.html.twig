@@ -71,18 +71,26 @@
                                     S'inscrire</a>
                             </li>
                         {% else %}
-                            <li><a href="/">Bienvenue {{ client.nomPrenom }}</a></li>
-                            <li><a href="{{ path('espace_affilie_reservations') }}">Votre Espace</a></li>
-                            <li><a href="{{ path('app_logout') }}">Se déconnecter</a></li>
+
+                            <div class="btn-group" id="dropdown-login">
+                                <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <img src="{{ asset('assets-commun/images/icons/connect-new.svg') }}" class="social-icon-svg" alt=""> Bienvenue  {{ client.nomPrenom }} <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a href="{{ path('espace_affilie_reservations') }}">Votre Espace</a></li>
+                                    <li><a href="{{ path('app_logout') }}">Se déconnecter</a></li>
+                                </ul>
+                            </div>
                         {% endif %}
+
                         {% if app.session.get('solde') %}
                             {% set solde = app.session.get('solde') %}
                             <div class="header-right header-right-solde">
-                                <div class="navi background-solde ">
-                                    <p style="color: #00aae3;text-align: left;margin: 10px 10px 0 10px;font-size: 18px;padding-top: 5px;">
+                                <div class="navi background-solde d-flex align-items-center">
+                                    <p style="color: #00aae3;text-align: left;font-size: 18px;margin: 0 0 0px;">
                                         <a href="javascript:void(0);">
-                                <span style="color: #00aae3;" class="glyphicon glyphicon-refresh"
-                                      onclick="var $this=$(this);$this.addClass('fa-spin'); $.get('{{ path('espace_affilie_solde') }}',function(data) {
+                                         <span style="color: #00aae3;" class="glyphicon glyphicon-refresh"
+                                             onclick="var $this=$(this);$this.addClass('fa-spin'); $.get('{{ path('espace_affilie_solde') }}',function(data) {
                                               $this.removeClass('fa-spin');
                                               $('.header-right-solde #date').html(data.date)
                                               $('.header-right-solde #time').html(data.time)
@@ -90,17 +98,25 @@
                                               $('.header-right-solde #disponible').html(`${parseFloat(data.disponible).toFixed({{ deviseAgence().scale }})} {{ deviseAgence().symbole }}`)
                                               viewAlert(`Votre solde actuel est ${parseFloat(data.solde).toFixed({{ deviseAgence().scale }})} {{ deviseAgence().symbole }}`,'success')
                                               })"></span>
-                                        </a> Votre solde
-                                        <sub style="color: #00aae3;padding: 0 5px;margin: 0;font-size: 12px"> le <span id="date">{{ solde.date }}</span>
-                                            à <span id="time">{{ solde.time }}</span></sub>
-                                    </p>
-                                    <hr class="style-hr " style="margin: 0 5px;border-color: #00aae3;">
+                                        </a>
+                                        {##}
+                                    <div class="btn-group" id="dropdown-login">
+                                        <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn dropdown-login-solde" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            Montant disponible <span id="disponible">{{ solde.disponible|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span>    <span class="caret"></span>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a href=""> Votre solde  le <span id="date">{{ solde.date }}</span>à <span id="time">{{ solde.time }}</span></a></li>
+                                            <hr class="style-hr " style="margin: 0 5px;border-color: #00aae3;">
+                                            <li><a href="">  Solde <span id="solde">{{ solde.solde|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span></a></li>
+                                            <hr class="style-hr " style="margin: 0 5px;border-color: #00aae3;">
+                                            <li><a href="">  Montant disponible <span id="disponible">{{ solde.disponible|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span></a></li>
 
-                                    <h1 style="color: #00aae3;padding: 0 5px;text-align: center;margin:0;font-size: 23px;margin-top: 0 !important;">
-                                        Solde <span id="solde">{{ solde.solde|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span>
-                                        <div style="font-size: 11px;color: #00aae3">Montant
-                                            disponible <span id="disponible">{{ solde.disponible|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span></div>
-                                    </h1>
+                                        </ul>
+                                    </div>
+                                        {##}
+                                      {#  Montant disponible <span id="disponible">{{ solde.disponible|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span>#}
+                                    </p>
+
                                 </div>
                             </div>
                         {% endif %}

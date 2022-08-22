@@ -36,6 +36,9 @@
             max-width: initial !important;
             width: 100%;
         }
+        .fxt-template-layout33 .fxt-heading-content:before {
+            background-image: url('{{ domaine_back }}{{'/file_manager/source/login.jpg'}}');
+        }
     </style>
 {% endblock %}
 
@@ -223,11 +226,13 @@
                         <a href="/" class="fxt-logo"><img src="{{ src_logo }}" alt="Logo"></a>
                     </div>
                     <div class="fxt-transformX-R-50 fxt-transition-delay-10">
-                        <div class="fxt-middle-content">
-                            <div class="fxt-sub-title">Welcome to {{ getAgence().nom }}</div>
-                            <h1 class="fxt-main-title">We're a Digital Agency.</h1>
-                            <p class="fxt-description">We are glad to see you again! Get access to your Orders, Wishlist and Recommendations.</p>
-                        </div>
+                        {% for article in ArticlesElement().desktop %}
+                            {% if article.code=="login" %}
+                                {% for ele in article.elements %}
+                                    {{ ele.texte|raw}}
+                                {% endfor %}
+                            {% endif %}
+                        {% endfor %}
                     </div>
                     <div class="fxt-transformX-R-50 fxt-transition-delay-10">
                         <div class="fxt-switcher-description">Vous avez un compte ?<a href="{{ path('app_login') }}" class="fxt-switcher-text">Se Connecter</a></div>
@@ -394,7 +399,7 @@
                             </div>
                             <div class="row">
                                 <div class="col-md-4 col-sm-6 col-xs-6">
-                                    <button type="submit" class="btn btn-primary btn-block background-orange-btn hideBtn"
+                                    <button type="submit" class="fxt-btn-fill hideBtn"
                                             style="padding: 8px 15px !important;">s'inscrire
                                     </button>
                                 </div>

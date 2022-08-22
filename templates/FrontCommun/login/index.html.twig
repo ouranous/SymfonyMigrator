@@ -14,6 +14,11 @@
 <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&amp;display=swap" rel="stylesheet">
 
 <link href="{{ asset('assets-commun/login/style.css') }}" rel="stylesheet" type="text/css"/>
+    <style>
+        .fxt-template-layout33 .fxt-heading-content:before {
+            background-image: url('{{ domaine_back }}{{'/file_manager/source/login.jpg'}}');
+           }
+    </style>
 {% endblock %}
 {% block body %}
     {#<div class="container">
@@ -64,17 +69,21 @@
                     <a href="/" class="fxt-logo"><img src="{{ src_logo }}" alt="Logo"></a>
                 </div>
                 <div class="fxt-transformX-R-50 fxt-transition-delay-10">
-                    <div class="fxt-middle-content">
-                        <div class="fxt-sub-title">Welcome to {{ getAgence().nom }}</div>
-                        <h1 class="fxt-main-title">We're a Digital Agency.</h1>
-                        <p class="fxt-description">We are glad to see you again! Get access to your Orders, Wishlist and Recommendations.</p>
-                    </div>
+                    {% for article in ArticlesElement().desktop %}
+                        {% if article.code=="login" %}
+                            {% for ele in article.elements %}
+                                {{ ele.texte|raw}}
+                            {% endfor %}
+                        {% endif %}
+                    {% endfor %}
                 </div>
                 <div class="fxt-transformX-R-50 fxt-transition-delay-10">
                     <div class="fxt-switcher-description">Vous n’avez pas de compte ?
-                        <a href="{{ path('app_register') }}" class="fxt-switcher-text">S'inscrire</a>
+
                         {% if app.request.server.get('APP_ACCESS_CONTROL') == 'ROLE_CLIENT_B2B' %}
-                        <a href="{{ path('subscribe') }}" class="fxt-switcher-text">S'inscrire B2B</a>
+                        <a href="{{ path('subscribe') }}" class="fxt-switcher-text">S'inscrire</a>
+                            {% else %}
+                                <a href="{{ path('app_register') }}" class="fxt-switcher-text">S'inscrire</a>
                         {% endif %}
                     </div>
                 </div>
@@ -86,12 +95,12 @@
                     <h2 class="fxt-page-title">{{ "Se connecter"|trans }}</h2>
                     <form action="{{ path('app_login') }}" method="post">
                         <div class="form-group">
-                            <label for="email" class="fxt-label">{{ "Nom"|trans }}</label>
-                            <input type="text"  class="form-control" placeholder="Username" id="username" name="_username" value="{{ last_username }}" required="required">
+                            <label for="email" class="fxt-label">{{ "Nom d'utilisateur"|trans }}</label>
+                            <input type="text"  class="form-control" placeholder="Nom d'utilisateur" id="username" name="_username" value="{{ last_username }}" required="required">
                         </div>
                         <div class="form-group">
                             <label for="password" class="fxt-label">{{ "Mot de passe"|trans }}</label>
-                            <input type="password" placeholder="Mot de passe" id="password" name="_password"/ class="form-control"  required="required">
+                            <input type="password" placeholder="Mot de passe" id="password" name="_password" class="form-control"  required="required">
                         </div>
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
                         <div class="form-group">
