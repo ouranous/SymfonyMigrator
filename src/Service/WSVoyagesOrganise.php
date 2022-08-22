@@ -18,6 +18,12 @@ class WSVoyagesOrganise
     }
 
     public
+    function ListePackage($params)
+    {
+        return call_user_func($this->webService, 'VO', 'ListePackage',$params);
+    }
+
+    public
     function getDetails($params)
     {
         return call_user_func($this->webService, 'VO', 'getDetails',$params);
