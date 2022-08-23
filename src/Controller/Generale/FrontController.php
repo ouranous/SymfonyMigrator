@@ -14,12 +14,11 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Yaml\Yaml;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
 
 /**
- * @IsGranted("IS_AUTHENTICATED_ANONYMOUSLY")
+ * @Route("/front")
  */
-class ScriptController extends AbstractController
+class FrontController extends AbstractController
 {
     /**
      * @Route("/maintenance-site", name="maintenance_site")
@@ -57,14 +56,6 @@ class ScriptController extends AbstractController
         }
 
         return $this->render('maintenance_site.html.twig', ['form' => $form->createView(), 'ip' => $request->getClientIp()]);
-    }
-
-    /**
-     * @Route("/admin", name="admin")
-     */
-    public function admin()
-    {
-        return $this->redirect("{$_SERVER['DOMAINE_BACK']}/admin");
     }
 
     /**
@@ -149,9 +140,9 @@ class ScriptController extends AbstractController
     private $key_crypt = '$octa|soft@os#travel';
 
     /**
-     * @Route("/")
+     * @Route("/script")
      */
-    public function script(WSCMS $WSCMS): Response
+    public function script(WSCMS $WSCMS,Request $request): Response
     {
         if (isset($_GET['domaine-back']))
             return new Response($_SERVER['DOMAINE_BACK']);
@@ -170,19 +161,6 @@ class ScriptController extends AbstractController
             'fileperms' => substr(sprintf('%o', fileperms('cache-webservices')), -3),
             'realpath' => realpath('cache-webservices')
         ]);
-    }
-
-    /**
-     * @Route("/reset-cache-webservices/{name}", name="reset_cache_webservices", defaults={"name"="all"})
-     */
-    public function resetCacheWebServices($name): Response
-    {
-        if ($name == "all")
-            shell_exec("rm -rf cache-webservices/*.json");
-        else
-            shell_exec("rm -rf cache-webservices/{$name}_*.json");
-
-        return new Response("Operation successfully completed");
     }
 
     /**
