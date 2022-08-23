@@ -110,6 +110,12 @@ class WSCMS
     }
 
     public
+    function ConfigurationPayement()
+    {
+        return call_user_func($this->webService, 'CMS', 'ConfigurationPayement', [],true);
+    }
+
+    public
     function Referencement()
     {
         return call_user_func($this->webService, 'CMS', 'Referencement', [], true);
