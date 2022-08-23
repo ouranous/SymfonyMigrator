@@ -191,4 +191,17 @@ class FrontController extends AbstractController
             $HTTP_REFERER = str_replace($HTTP_HOST, $HTTP_HOST . '/index_dev.php', $HTTP_REFERER);
         return $this->redirect($HTTP_REFERER);
     }
+
+    /**
+     * @Route("/reset-cache-webservices/{name}", name="reset_cache_webservices", defaults={"name"="all"})
+     */
+    public function resetCacheWebServices($name): Response
+    {
+        if ($name == "all")
+            shell_exec("rm -rf cache-webservices/*.json");
+        else
+            shell_exec("rm -rf cache-webservices/{$name}_*.json");
+
+        return new Response("Operation successfully completed");
+    }
 }
