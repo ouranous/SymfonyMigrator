@@ -1132,4 +1132,12 @@ class IndexController extends AbstractController
     {
         return $this->redirect("{$_SERVER['DOMAINE_BACK']}/admin");
     }
+
+    /**
+     * @Route("/reset-cache-webservices/{name}", defaults={"name"="all"})
+     */
+    public function resetCacheWebServices($name): Response
+    {
+        return $this->redirectToRoute('reset_cache_webservices',['name'=>$name]);
+    }
 }
