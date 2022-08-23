@@ -164,9 +164,9 @@ class WSCMS
     }
 
     public
-    function ConditionVente($params)
+    function ConditionVente()
     {
-        return call_user_func($this->webService, 'CMS', 'ConditionVente', $params);
+        return call_user_func($this->webService, 'CMS', 'ConditionVente', [], true);
     }
     public
     function Gallery()

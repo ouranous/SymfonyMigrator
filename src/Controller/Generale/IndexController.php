@@ -450,6 +450,14 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route ("/condition-vente/{produit}",name="condition_vente")
+     */
+    public function conditionVente($produit, WSCMS $WSCMS): Response
+    {
+        return new Response($WSCMS->ConditionVente()['ConditionVente'][$produit]["texte"]);
+    }
+
+    /**
      * @Route("/voyage-carte", name="voyage-carte")
      */
     public function voyagecarte(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response

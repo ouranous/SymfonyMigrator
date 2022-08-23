@@ -168,6 +168,7 @@ class FrontController extends AbstractController
      */
     public function conditionVente($produit, WSCMS $WSCMS): Response
     {
+        sleep(2);
         file_put_contents("{$this->getParameter('kernel.project_dir')}/public/ConditionVente/condition_$produit.html", $WSCMS->ConditionVente(['produit' => $produit])['ConditionVente']["texte"]);
         return new Response("Operation successfully completed");
     }
