@@ -16,6 +16,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
+/**
+ * @Route("/subscribe")
+ */
 class SubscribeController extends AbstractController
 {
     public function __construct(Generale $service)
@@ -24,7 +27,7 @@ class SubscribeController extends AbstractController
     }
 
     /**
-     * @Route("/subscribe", name="subscribe")
+     * @Route("/", name="subscribe")
      */
     public function subscribe(WSCMS $WSCMS, WSEspaceAffilie $affilie, Request $request): Response
     {
@@ -141,7 +144,7 @@ class SubscribeController extends AbstractController
     }
 
     /**
-     * @Route("/sucess-subscribe", name="sucess_subscribe")
+     * @Route("/sucess", name="sucess_subscribe")
      */
     public function showSuccesAction()
     {
