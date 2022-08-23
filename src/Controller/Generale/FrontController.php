@@ -78,7 +78,7 @@ class FrontController extends AbstractController
             try {
                 $data = array_slice($traductions, 1);
                 $mots = array_column($data, 0);
-                foreach (explode(",", $langues) as $i=>$langue)
+                foreach (explode(",", $langues) as $i => $langue)
                     file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump(array_combine($mots, array_column($data, $i + 1))));
                 file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump(array_combine($mots, $mots)));
 //                    $trd = array();
@@ -142,7 +142,7 @@ class FrontController extends AbstractController
     /**
      * @Route("/script")
      */
-    public function script(WSCMS $WSCMS,Request $request): Response
+    public function script(WSCMS $WSCMS, Request $request): Response
     {
         if (isset($_GET['domaine-back']))
             return new Response($_SERVER['DOMAINE_BACK']);
@@ -164,20 +164,12 @@ class FrontController extends AbstractController
     }
 
     /**
-     * @Route ("/create-file-condition-vente/{produit}", defaults={"produit"="all"})
+     * @Route ("/create-file-condition-vente/{produit}")
      */
     public function conditionVente($produit, WSCMS $WSCMS): Response
     {
-        if (!is_dir('ConditionVente'))
-            mkdir('ConditionVente', 777);
-
-        if (!is_null($produit) && $produit != "all") {
-            file_put_contents( "{$this->getParameter('kernel.project_dir')}/public/ConditionVente/condition_$produit.html", $WSCMS->ConditionVente(['produit' => $produit])['ConditionVente']["texte"]);
-            return new Response("{$this->getParameter('kernel.project_dir')}/public/ConditionVente/condition_$produit.html");
-            return new Response("Operation successfully completed");
-        }
-
-        return new Response("erreur");
+        file_put_contents("{$this->getParameter('kernel.project_dir')}/public/ConditionVente/condition_$produit.html", $WSCMS->ConditionVente(['produit' => $produit])['ConditionVente']["texte"]);
+        return new Response("Operation successfully completed");
     }
 
     /**
