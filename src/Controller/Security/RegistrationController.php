@@ -70,8 +70,12 @@ class RegistrationController extends AbstractController
             }
         }
 
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         return $this->render($this->service->checkCustomTemplate("registration/register.html.twig"), [
             'registrationForm' => $form->createView(),
+            'configAffichage' => $configAffichage,
         ]);
     }
 
