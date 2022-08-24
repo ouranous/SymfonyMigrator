@@ -85,7 +85,7 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="tarif_dispo")
      */
-    public function tarifDispo(WSSejourHotel $sejourHotel, Trail $trail, Session $session, Request $request, SluggerInterface $slugger): Response
+    public function tarifDispo(WSSejourHotel $sejourHotel, WSCMS $WSCMS, Trail $trail, Session $session, Request $request, SluggerInterface $slugger): Response
     {
         $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
         if (isset($Request['Request']))
@@ -95,7 +95,7 @@ class IndexController extends AbstractController
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         if (isset($Request['name_hotel']))
             $trail->add($Request['name_hotel'], 'details_hotel', $Request['params_route_details_hotel']);
-        elseif(!isset($BookingCreation['Error']))
+        elseif (!isset($BookingCreation['Error']))
             $trail->add($BookingCreation['BookingCreation']['Hotel']['Name'], 'details_hotel', [
                 'id' => $BookingCreation['BookingCreation']['Hotel']['Id'],
                 'slug' => $slugger->slug($BookingCreation['BookingCreation']['Hotel']['Name'])->lower(),
@@ -116,13 +116,13 @@ class IndexController extends AbstractController
             }
 
             $session->set('BookingDetails#' . $idbook, $BookingCreation);
-
             if ($BookingCreation['BookingCreation']['PaymentOnline'])
-                return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=$url_echec");
+                return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=$url_echec&configPayement={$Request['HotelBooking']['ConfigurationPayement']}");
 
             return $this->redirect($route_confir);
         }
 
+        $BookingCreation['ConfigurationPayement'] = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
         $BookingCreation['Request'] = $Request;
 
         if ($request->isXmlHttpRequest())
@@ -175,7 +175,7 @@ class IndexController extends AbstractController
     public function confirmation($id, Trail $trail, Session $session, SluggerInterface $slugger): Response
     {
         $BookingDetails = $session->get("BookingDetails#$id");
-     
+
 
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         $trail->add($BookingDetails['BookingCreation']['Hotel']['Name'], 'details_hotel', [

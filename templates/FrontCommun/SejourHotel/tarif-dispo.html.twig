@@ -13,7 +13,7 @@
 {% block jquery %}
     <script>
         function validateGSM() {
-            vjsForm.request.HotelBooking.Client.GSM = $('#gsm').val().replace(/[^0-9 ]/g,'')
+            vjsForm.request.HotelBooking.Client.GSM = $('#gsm').val().replace(/[^0-9 ]/g, '')
         }
 
         var BookingCreation = []
@@ -54,6 +54,7 @@
             remarques = BookingCreation.Remarks
 
         pointsVente = BookingCreation.PointVente
+        configurationPayement = {{ ConfigurationPayement|json_encode|raw }}
         methodPayment = BookingCreation.MethodPayment
         typePayment = BookingCreation.TypePayment
         corrdBancaire = BookingCreation.BankingDetails
@@ -79,6 +80,9 @@
         if (Request.HotelBooking.PointVente == null && pointsVente.length > 0)
             Request.HotelBooking.PointVente = pointsVente[0].id
 
+        if (Request.HotelBooking.ConfigurationPayement == null && configurationPayement.length > 0)
+            Request.HotelBooking.ConfigurationPayement = configurationPayement[0].id
+
         var vjsForm = new Vue({
             el: "#vjs-form",
             data: {
@@ -87,6 +91,7 @@
                 options1: options.slice(0, Math.ceil(options.length / 2)),
                 options2: options.slice(Math.ceil(options.length / 2)),
                 pointsVente: pointsVente,
+                configurationPayement: configurationPayement,
                 methodPayment: methodPayment,
                 typePayment: typePayment,
                 corrdBancaire: corrdBancaire,
@@ -105,6 +110,9 @@
                 },
                 viewCorrdBancaire() {
                     return [6, 13].includes(this.request.HotelBooking.MethodPayment)
+                },
+                viewConfigurationPayement() {
+                    return [3, 2, 11, 12].includes(this.request.HotelBooking.MethodPayment)
                 },
                 viewAdresseLivraison() {
                     return this.request.HotelBooking.MethodPayment === 8

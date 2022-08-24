@@ -64,7 +64,6 @@ class IndexController extends AbstractController
                 $file->move($uploadRootDir, $path);
         }
 
-
         return $this->render($this->service->checkCustomTemplate('accueil.html.twig'), [
             'elements' => $WSCMS->Element()['Elements'],
             'sliders' => $WSCMS->Slider()['Sliders'],

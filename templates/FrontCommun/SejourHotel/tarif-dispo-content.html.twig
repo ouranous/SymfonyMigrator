@@ -268,8 +268,6 @@
                                 {{ "Mode de paiement"|trans }}</h2>
                         </div>
                         <div class="step">
-
-
                             <ul class="nav nav-tabs">
                                 <li :class="{ active: typePayment[index_mode].map(x => x['value']).includes(request.HotelBooking.MethodPayment) }"
                                     v-for="(mode , index_mode) in methodPayment"
@@ -299,12 +297,26 @@
                                 <div v-show="viewPointVente" class="custom-control custom-radio"
                                      v-for="(point_vente , index) in pointsVente">
                                     <input type="radio" :id="'pointvente' + index" :value="point_vente.id"
-                                           name="customRadio" v-model="request.HotelBooking.PointVente"
+                                           name="pointvente" v-model="request.HotelBooking.PointVente"
                                            class="custom-control-input pointvente">
                                     <label class="custom-control-label" :for="'pointvente' + index">${
                                         point_vente.libelle }</label>
                                 </div>
                             </template>
+
+                            <template v-if="configurationPayement.length > 0">
+                                <h5 v-show="viewConfigurationPayement && configurationPayement.length > 1">  {{ "Veuillez sélectionner un mode de paiement éléctronique :"|trans }}</h5>
+                                <div v-show="viewConfigurationPayement && configurationPayement.length > 1" class="custom-control custom-radio"
+                                     v-for="(configuration , index) in configurationPayement">
+                                    <input type="radio" :id="'configuration' + index" :value="configuration.id"
+                                           name="configuration" v-model="request.HotelBooking.ConfigurationPayement"
+                                           class="custom-control-input pointvente">
+                                    <label class="custom-control-label" :for="'configuration' + index">
+                                        <img :src="configuration.logo" width="35" v-if="configuration.logo && configuration.logo!=''">
+                                        ${ configuration.libelle }</label>
+                                </div>
+                            </template>
+                            <p v-show="viewConfigurationPayement" v-if="configurationPayement.length == 1">Paiement éléctronique par <b>${ configurationPayement[0].libelle }</b> <img :src="configurationPayement[0].logo" width="35" v-if="configurationPayement[0].logo && configurationPayement[0].logo!=''"></p>
 
                             <template v-if="corrdBancaire">
                                 <h5 v-show="viewCorrdBancaire"> {{ "Coordonnées bancaire "|trans }}</h5>
