@@ -34,8 +34,8 @@
     <!--Meta tags-->
     <meta charset="UTF-8">
     <meta name="theme-color" content="#ffffff">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no">
 
     {% block meta %}{% endblock %}
 
@@ -58,8 +58,8 @@
             <link href="{{ asset('assets-commun/css/styles.css') }}" rel="stylesheet" type="text/css"/>
         {% endif %}
 
-        <link href="{{ asset('assets-commun/css/header-commun.css') }}" rel="stylesheet" type="text/css"/>
-        <link href="{{ asset('assets-commun/css/footer-commun.css') }}" rel="stylesheet" type="text/css"/>
+        {# <link href="{{ asset('assets-commun/css/header-commun.css') }}" rel="stylesheet" type="text/css"/>
+         <link href="{{ asset('assets-commun/css/footer-commun.css') }}" rel="stylesheet" type="text/css"/>#}
 
         <link href="{{ asset('assets-commun/flatpickr/dist/flatpickr.min.css') }}" rel="stylesheet" type="text/css"/>
 
@@ -113,7 +113,7 @@
 
     {{ referencement.googleanalytics|raw }}
     {% block injection_head %}{% endblock %}
-{#    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>#}
+    {#    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>#}
 </head>
 
 <body id="body-book">
@@ -125,6 +125,45 @@
         <h2>T.W.S</h2>
     </div>
 </div>#}
+{% for article in ArticlesElement().desktop %}
+    {% if article.code=="social-commun" %}
+        <ul class="social-commun">
+            {% if getReseauxSociaux().facebook is defined and getReseauxSociaux().facebook is not null %}
+                <li>
+                    <a href="{{ getReseauxSociaux().facebook }}" class="btn-facebook" target="_blank">
+                        <img src="{{ asset('assets-commun/images/icons/fb-white.svg') }}" class="social-icon-svg" alt="">
+                    </a>
+                </li>
+            {% endif %}
+            {% if getReseauxSociaux().twitter is defined and getReseauxSociaux().twitter is not null %}
+                <li>
+                    <a href="{{ getReseauxSociaux().twitter }}" class="btn-twitter" target="_blank">
+                        <img src="{{ asset('assets-commun/images/icons/twitter.svg') }}" class="social-icon-svg" alt="">
+                    </a>
+                </li>
+            {% endif %}
+            {% if getReseauxSociaux().instagram is defined and getReseauxSociaux().instagram is not null %}
+                <li>
+                    <a href="{{ getReseauxSociaux().instagram }}" class="btn-instagram" target="_blank">
+                        <img src="{{ asset('assets-commun/images/icons/insta-white.svg') }}" class="social-icon-svg" alt="">
+                    </a>
+                </li>
+            {% endif %}
+            {% if getReseauxSociaux().youtube is defined and getReseauxSociaux().youtube is not null %}
+                <li>
+                    <a href="{{ getReseauxSociaux().youtube }}" class="btn-youtube" target="_blank">
+                        <img src="{{ asset('assets-commun/images/icons/youtube.svg') }}" class="social-icon-svg" alt="">
+                    </a>
+                </li>
+            {% endif %}
+            <li>
+                <a href="https://wa.me/21628640520?text=Bienvenue" class="btn-whatsup" target="_blank">
+                    <img  style="width: 26px" src="{{ asset('assets-commun/images/icons/iconwhats-white.svg') }} " class="social-icon-svg " alt=" ">
+                </a>
+            </li>
+        </ul>
+    {% endif %}
+{% endfor %}
 {#<button class="btn scrolltop-btn back-top"><i class="fa fa-angle-up"></i></button>#}
 <div class="modal fade" id="pop-reset-pass" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-sm">
@@ -159,13 +198,13 @@
 <!--start banner module-->
 {% block banner %}{% endblock %}
 <!--end banner module-->
-    <main id="section-body">
-        {% block header_media %}{% endblock %}
-        {{ apy_breadcrumb_trail_render() }}
+<main id="section-body">
+    {% block header_media %}{% endblock %}
+    {{ apy_breadcrumb_trail_render() }}
 
-        {% block body %}{% endblock %}
-    </main>
-    <!--end main page body-->
+    {% block body %}{% endblock %}
+</main>
+<!--end main page body-->
 <!--start footer section-->
 {% include checkCustomTemplate('footer.html.twig') %}
 <!--end footer section-->
@@ -174,9 +213,13 @@
 {% block javascripts %}
     <!--Start Scripts-->
     {#{{ encore_entry_script_tags('app') }}#}
+
     <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/modernizr.custom.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/owl.carousel.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.matchHeight-min.js') }}"></script>
+
     <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap-select.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/slick.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/custom.js') }}"></script>
@@ -188,7 +231,6 @@
     <script src="{{ path('fos_js_routing_js', { callback: 'fos.Router.setData' }) }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/modernizr.custom.js') }}"></script>
 
-    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.matchHeight-min.js') }}"></script>
 
     <script type="text/javascript" src="{{ asset('assets-commun/js/jquery-ui.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/isotope.pkgd.min.js') }}"></script>
