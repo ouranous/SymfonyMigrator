@@ -63,9 +63,9 @@
             <div class="modal-body" id="vjs-advanced-search-{{ produit|lower }}">
                 <template v-for="(room,index) in rooms">
                     <h5 style=" margin-bottom: 0px; "> {{"Chambre"|trans}} ${index + 1} <i v-if="rooms.length>1"
-                                                                              title="{{ "Supprimer chambre"|trans }}"
-                                                                              @click="removeRoom(index)"
-                                                                              class="fa fa-trash"></i></h5>
+                                                                                           title="{{ "Supprimer chambre"|trans }}"
+                                                                                           @click="removeRoom(index)"
+                                                                                           class="fa fa-trash"></i></h5>
                     <div class="row">
                         <div class="col-sm-3">
                             <div class="form-group">
@@ -117,91 +117,207 @@
     </div>
 </div>
 
-<aside class="sidebar-white ">
-    <div class="widget widget-range bg-filtre">
-        <div class="widget-body">
+{% if  not is_mobile() %}
+    <aside class="sidebar-white ">
+        <div class="widget widget-range bg-filtre">
+            <div class="widget-body">
 
-            <form>
-                <h2 class="filtrerSHT vision-filter"> <img src="{{ asset('assets-commun/images/filtrer.svg') }}" class="mr-2 filter-img">  {{"Rechercher"|trans}} </h2>
-                <div class="range-block rang-form-block">
-                    <div class="row">
-                        <div class="col-sm-12 col-xs-12">
-                            <div class="form-group">
-                                <label> {{"Hôtel ou ville"|trans}}</label>
-                                {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
-                                <div id="dropdown" class="input-marker input-icon jdropdown-model2"></div>
-                                {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
-                                <div class="search  input-icon">
-                                    <div class="typeahead__container destination">
-                                        <div class="typeahead__field">
-                                            <div class="typeahead__query input-marker input-icon">
-                                                <input class="typeahead_destination{{ produit }}"
-                                                       placeholder="{{"Ville ou hôtel"|trans}}" onclick="this.value=''"
-                                                       autocomplete="off">
+                <form>
+                    <h2 class="filtrerSHT vision-filter"> <img src="{{ asset('assets-commun/images/filtrer.svg') }}" class="mr-2 filter-img">  {{"Rechercher"|trans}} </h2>
+                    <div class="range-block rang-form-block">
+                        <div class="row">
+                            <div class="col-sm-12 col-xs-12">
+                                <div class="form-group">
+                                    <label> {{"Hôtel ou ville"|trans}}</label>
+                                    {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
+                                        <div id="dropdown" class="input-marker input-icon jdropdown-model2"></div>
+                                    {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
+                                        <div class="search  input-icon">
+                                            <div class="typeahead__container destination">
+                                                <div class="typeahead__field">
+                                                    <div class="typeahead__query input-marker input-icon">
+                                                        <input class="typeahead_destination{{ produit }}"
+                                                               placeholder="{{"Ville ou hôtel"|trans}}" onclick="this.value=''"
+                                                               autocomplete="off">
+                                                    </div>
+                                                </div>
                                             </div>
+                                            {#<input class="form-control typeahead destination{{ produit }}" autocomplete="off"
+                                                   type="text" placeholder="Ville ou hôtel" onclick="this.value=''">#}
+
                                         </div>
+                                    {% endif %}
+
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-xs-12">
+                                <div class="form-group">
+                                    <label> {{"Arrivée-Départ"|trans}}</label>
+                                    <div class="input-calendar input-icon">
+                                        <input class="form-control read-only" type="text" name="daterange{{ produit }}" readonly>
                                     </div>
-                                    {#<input class="form-control typeahead destination{{ produit }}" autocomplete="off"
-                                           type="text" placeholder="Ville ou hôtel" onclick="this.value=''">#}
 
                                 </div>
-                                {% endif %}
-
                             </div>
-                        </div>
-                        <div class="col-sm-12 col-xs-12">
-                            <div class="form-group">
-                                <label> {{"Arrivée-Départ"|trans}}</label>
-                                <div class="input-calendar input-icon">
-                                    <input class="form-control read-only" type="text" name="daterange{{ produit }}" readonly>
+
+                            <div class="col-sm-12 col-xs-12">
+                                <div class="form-group">
+                                    <label> {{"Chambres"|trans}} </label>
+                                    <div class="input-bed input-icon">
+                                        <input class="form-control read-only" type="text" readonly="readonly"
+                                               data-toggle="modal" data-target="#occupations{{ produit }}"
+                                               value="">
+                                    </div>
+
                                 </div>
+                            </div>
+
+
+                            <div class="col-sm-12 col-xs-12">
+                                <button class="btn btn-secondary btn-block" type="button"
+                                        onclick="$('button#callAvailability{{ produit }}').click()">
+                                    {{"Recherche"|trans}}
+                                </button>
+                            </div>
+                            <div class="col-sm-12 col-xs-12">
+                                {% for article in ArticlesElement().desktop %}
+                                    {% if article.code=="filtre1" %}
+                                        {% for ele in article.elements %}
+                                            <div class="info-line">
+                                                <div class="info-line-phone">
+                                                    <i class="fa fa-phone info-phone"></i>
+                                                </div>
+                                                <h3 class="title-info-line"> {{"Réserver par téléphone"|trans}} </h3>
+                                                <p class="tel-info-line"> {{ agence.tel1 }}</p>
+                                                <p class="text-info-line">{{ ele.texte }}</p>
+                                            </div>
+                                        {% endfor %}
+                                    {% endif %}
+                                {% endfor %}
+
 
                             </div>
-                        </div>
-
-                        <div class="col-sm-12 col-xs-12">
-                            <div class="form-group">
-                                <label> {{"Chambres"|trans}} </label>
-                                <div class="input-bed input-icon">
-                                    <input class="form-control read-only" type="text" readonly="readonly"
-                                           data-toggle="modal" data-target="#occupations{{ produit }}"
-                                           value="">
-                                </div>
-
-                            </div>
-                        </div>
-
-
-                        <div class="col-sm-12 col-xs-12">
-                            <button class="btn btn-secondary btn-block" type="button"
-                                    onclick="$('button#callAvailability{{ produit }}').click()">
-                                 {{"Recherche"|trans}}
-                            </button>
-                        </div>
-                        <div class="col-sm-12 col-xs-12">
-                            {% for article in ArticlesElement().desktop %}
-                               {% if article.code=="filtre1" %}
-                                  {% for ele in article.elements %}
-                                     <div class="info-line">
-                                         <div class="info-line-phone">
-                                         <i class="fa fa-phone info-phone"></i>
-                                         </div>
-                                          <h3 class="title-info-line"> {{"Réserver par téléphone"|trans}} </h3>
-                                          <p class="tel-info-line"> {{ agence.tel1 }}</p>
-                                          <p class="text-info-line">{{ ele.texte }}</p>
-                                     </div>
-                                  {% endfor %}
-                                {% endif %}
-                            {% endfor %}
-
-
                         </div>
                     </div>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
-    </div>
-</aside>
+    </aside>
+{% else %}
+
+
+    <aside class="sidebar-white" >
+        <div class="widget widget-range bg-filtre" id="filtre-v2-list">
+            <div class="widget-body advanced-search-mobile-v2">
+
+                <form>
+                    <div class="single-search-wrap" id="filtre-v2-list-scroll">
+                        <div class="single-search-inner single-search">
+                            <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; ">
+                                <span id="mobile-destination">{{ app.request.get('destination') }}</span>
+                            </p>
+                            <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; "><i
+                                        class="fa fa-calendar fa-1" aria-hidden="true"
+                                        style=" margin-left: 1px;"></i>
+                                <span id="mobile-sejour">Du {{ "now"|date("d/m/Y") }} Au {{ "now"|date_modify("+1 day")|date("d/m/Y") }}</span>
+                            </p>
+                            <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; "><i
+                                        class="fa fa-users fa-1" aria-hidden="true"
+                                        style=" margin-left: 1px;"></i>
+                                <span id="mobile-occupations">{{ "une chambre: 2 adultes et 0 enfant"|trans }}</span>
+                            </p>
+                        </div>
+                        <div class="single-search-inner advance-btn">
+                            <a href="#" class="btn btn-primary btn-v2-mobile" id="edit-search-mobile">{{ "Modifier"|trans }}
+                                <i class="fa fa-angle-right fa-right"></i></a>
+                        </div>
+                    </div>
+                    <div class="range-block rang-form-block advance-fields">
+                        <h2 class="filtrerSHT vision-filter "> <img src="{{ asset('assets-commun/images/filtrer.svg') }}" class="mr-2 filter-img">  {{"Rechercher"|trans}} </h2>
+
+                        <div class="row">
+                            <div class="col-sm-12 col-xs-12">
+                                <div class="form-group">
+                                    <label> {{"Hôtel ou ville"|trans}}</label>
+                                    {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
+                                        <div id="dropdown" class="input-marker input-icon jdropdown-model2"></div>
+                                    {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
+                                        <div class="search  input-icon">
+                                            <div class="typeahead__container destination">
+                                                <div class="typeahead__field">
+                                                    <div class="typeahead__query input-marker input-icon">
+                                                        <input class="typeahead_destination{{ produit }}"
+                                                               placeholder="{{"Ville ou hôtel"|trans}}" onclick="this.value=''"
+                                                               autocomplete="off">
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+                                    {% endif %}
+
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-xs-12">
+                                <div class="form-group">
+                                    <label> {{"Arrivée-Départ"|trans}}</label>
+                                    <div class="input-calendar input-icon">
+                                        <input class="form-control read-only" type="text" name="daterange{{ produit }}" readonly>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-xs-12">
+                                <div class="form-group">
+                                    <label> {{"Chambres"|trans}} </label>
+                                    <div class="input-bed input-icon">
+                                        <input class="form-control read-only" type="text" readonly="readonly"
+                                               data-toggle="modal" data-target="#occupations{{ produit }}"
+                                               value="">
+                                    </div>
+
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-12 col-xs-12">
+                                <button class="btn btn-secondary btn-block" type="button"
+                                        onclick="$('button#callAvailability{{ produit }}').click()">
+                                    {{"Recherche"|trans}}
+                                </button>
+                            </div>
+                            <div class="col-sm-12 col-xs-12">
+                                {% for article in ArticlesElement().desktop %}
+                                    {% if article.code=="filtre1" %}
+                                        {% for ele in article.elements %}
+                                            <div class="info-line">
+                                                <div class="info-line-phone">
+                                                    <i class="fa fa-phone info-phone"></i>
+                                                </div>
+                                                <h3 class="title-info-line"> {{"Réserver par téléphone"|trans}} </h3>
+                                                <p class="tel-info-line"> {{ agence.tel1 }}</p>
+                                                <p class="text-info-line">{{ ele.texte }}</p>
+                                            </div>
+                                        {% endfor %}
+                                    {% endif %}
+                                {% endfor %}
+
+
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+{% endif %}
+
+
+
+
 <div class="line-image">
     {% for article in ArticlesElement().desktop %}
         {% if article.code=="filtre2" %}

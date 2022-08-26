@@ -22,6 +22,7 @@ var nice = false;
     var search_bar = $('.advance-search-header');
     var header_mobile = $('.header-mobile');
     var search_bar_mobile = $('.advanced-search-mobile');
+    var search_bar_mobile_v2 = $('.advanced-search-mobile-v2');
     var splash_footer = $('.splash-footer');
 
 
@@ -1187,6 +1188,16 @@ var nice = false;
             mobile_trigger_this.closest('.advanced-search-mobile').find('.advance-fields').slideUp();
         }
     });
+    var search_mobile_trigger_v2 = $('.advanced-search-mobile-v2 .advance-btn');
+    search_mobile_trigger_v2.on('click', function() {
+        var mobile_trigger_this_v2 = $(this);
+        mobile_trigger_this_v2.toggleClass('active');
+        if (mobile_trigger_this_v2.hasClass('active')) {
+            mobile_trigger_this_v2.closest('.advanced-search-mobile-v2').find('.advance-fields').slideDown();
+        } else {
+            mobile_trigger_this_v2.closest('.advanced-search-mobile-v2').find('.advance-fields').slideUp();
+        }
+    });
 
     var advance_trigger = $('.advance-trigger');
     var field_expand = $('.field-expand');
@@ -2171,4 +2182,15 @@ $(window).scroll(function () {
 
 $(window).on("load", function() {
     $(".loader-wrapper").fadeOut("slow");
+});
+
+$(window).scroll(function () {
+    if ($(window).scrollTop() >= 400) {
+        $('#filtre-v2-list-scroll').addClass('sticky-liste');
+
+
+    } else {
+        $('#filtre-v2-list-scroll').removeClass('sticky-liste');
+
+    }
 });
