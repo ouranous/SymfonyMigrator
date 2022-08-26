@@ -19,6 +19,7 @@ class ThemesTemplateExtention extends AbstractExtension
     {
         return array(
             //===================== MACROS =================================
+            new TwigFunction('macro', [$this, 'macro'], ['needs_environment' => true,]),
             new TwigFunction('macro_boutton', [$this, 'macro_boutton']),
             new TwigFunction('macro_bouttonBlank', [$this, 'macro_bouttonBlank']),
             new TwigFunction('macro_bouttonModal', [$this, 'macro_bouttonModal']),
@@ -66,6 +67,17 @@ class ThemesTemplateExtention extends AbstractExtension
             new TwigFunction('tpl_subcontent', [$this, 'tpl_subcontent']),
             new TwigFunction('tpl_subHeader', [$this, 'tpl_subHeader']),
         );
+    }
+
+    protected $container = null;
+
+    public function macro(Environment $twig, $template) {
+        return $this->getContainer($twig)->get($template);
+    }
+
+    private function getContainer(Environment $twig) {
+        if ($this->container === null) $this->container = new MacroWrapperContainer($twig);
+        return $this->container;
     }
 
     //===================== MACROS =================================
