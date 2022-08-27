@@ -4,6 +4,7 @@ namespace App\Controller\SejourHotel;
 
 use App\Service\Generale;
 use App\Service\WSCMS;
+use App\Service\WSEspaceAffilie;
 use App\Service\WSSejourHotel;
 use APY\BreadcrumbTrailBundle\BreadcrumbTrail\Trail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -172,9 +173,10 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="confirmation_sejour")
      */
-    public function confirmation($id, Trail $trail, Session $session, SluggerInterface $slugger): Response
+    public function confirmation($id,WSSejourHotel $sejourHotel, Trail $trail, Session $session, SluggerInterface $slugger): Response
     {
         $BookingDetails = $session->get("BookingDetails#$id");
+//        $_BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id]);
 
 
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
@@ -186,7 +188,7 @@ class IndexController extends AbstractController
             'city' => $BookingDetails['BookingCreation']['Hotel']['City']['Id'],
             'source' => $BookingDetails['BookingCreation']['Source'],
         ]);
-
+//dd($BookingDetails,$_BookingDetails);
         return $this->render($this->service->checkCustomTemplate('SejourHotel/confirmation.html.twig'), $BookingDetails);
     }
 
