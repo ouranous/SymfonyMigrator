@@ -157,10 +157,10 @@ class IndexController extends AbstractController
                 $BookingCreation['name_hotel'] = $Request['name_hotel'];
             }
 
-            $session->set('BookingDetails#' . $idbook, $BookingCreation);
-
             if ($BookingCreation['BookingCreation']['PaymentOnline'])
                 return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=$url_echec");
+            else
+                $session->set("BookingDetails#$idbook", $BookingCreation);
 
             return $this->redirect($route_confir);
         }
@@ -173,11 +173,17 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="confirmation_sejour")
      */
-    public function confirmation($id,WSSejourHotel $sejourHotel, Trail $trail, Session $session, SluggerInterface $slugger): Response
+    public function confirmation($id, WSSejourHotel $sejourHotel, Trail $trail, Session $session, SluggerInterface $slugger): Response
     {
-        $BookingDetails = $session->get("BookingDetails#$id");
-//        $_BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id]);
 
+        if ($session->has("BookingDetails#$id"))
+            $BookingDetails = $session->get("BookingDetails#$id");
+        else {
+            $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id]);
+            $BookingDetails['BookingCreation'] = $BookingDetails['Booking'];
+            unset($BookingDetails['Booking']);
+            $session->set("BookingDetails#$id", $BookingDetails);
+        }
 
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         $trail->add($BookingDetails['BookingCreation']['Hotel']['Name'], 'details_hotel', [
@@ -188,7 +194,7 @@ class IndexController extends AbstractController
             'city' => $BookingDetails['BookingCreation']['Hotel']['City']['Id'],
             'source' => $BookingDetails['BookingCreation']['Source'],
         ]);
-//dd($BookingDetails,$_BookingDetails);
+
         return $this->render($this->service->checkCustomTemplate('SejourHotel/confirmation.html.twig'), $BookingDetails);
     }
 

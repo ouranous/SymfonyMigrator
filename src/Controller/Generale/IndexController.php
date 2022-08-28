@@ -75,6 +75,17 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/recu-paiement",
+     *     options={"expose"=true},
+     *     name="recu_paiement")
+     */
+    public function recuPaiement(): Response
+    {
+        dd($_GET);
+        return $this->render($this->service->checkCustomTemplate('recu-paiement.html.twig'));
+    }
+
+    /**
      * @Route("/header", name="header")
      */
     public function header()

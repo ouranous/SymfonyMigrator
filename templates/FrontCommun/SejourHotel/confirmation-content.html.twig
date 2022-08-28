@@ -3,9 +3,11 @@
         <div class="membership-done-block white-block">
             <div class="done-block-inner">
                 <div class="done-icon"><i class="fa fa-check"></i></div>
-                <h2>  {{ "Demande de réservation N°"|trans}} {{ app.request.get('id')}}  {{ "effectuée avec succès!"|trans}} </h2>
-                <p> {{ " Cher(e) Mr/ Mme"|trans}} ${ client }</p>
-                <p style=" margin-bottom: 0px; ">  {{ "Nous avons bien pris en considération votre demande de réservation à l'hôtel"|trans}} ${ hotel }   {{ "du"|trans}} ${ sejour.checkin } {{ "au"|trans}} ${ sejour.checkout }  {{ "soit pour"|trans}} ${ sejour.nuitees }  {{ "nuitée(s)   et ce comme suit:"|trans}}</p>
+                <h2>  {{ "Demande de réservation N°"|trans }} {{ app.request.get('id') }}  {{ "effectuée avec succès!"|trans }} </h2>
+                <p> {{ " Cher(e) Mr/ Mme"|trans }} ${ client }</p>
+                <p style=" margin-bottom: 0px; ">  {{ "Nous avons bien pris en considération votre demande de réservation à l'hôtel"|trans }}
+                    ${ hotel } {{ "du"|trans }} ${ sejour.checkin } {{ "au"|trans }} ${ sejour.checkout
+                    } {{ "soit pour"|trans }} ${ sejour.nuitees } {{ "nuitée(s)   et ce comme suit:"|trans }}</p>
 
                 <ul class="pkg-total-list">
                     <template v-for="(chambre , index_chbr) in chambres">
@@ -27,40 +29,68 @@
 
                     <li>
                         <template v-if="sousTotal != total">
-                            <span class="pull-left">{{ "Sous Total:"|trans}}</span>
+                            <span class="pull-left">{{ "Sous Total:"|trans }}</span>
                             <span class="pull-right"><strong>${ sousTotal } {{ deviseSelected().symbole }} </strong></span>
                             </br>
                         </template>
                         <template v-if="remise > 0">
-                            <span class="pull-left">{{ "Remise internet:"|trans}}</span>
+                            <span class="pull-left">{{ "Remise internet:"|trans }}</span>
                             <span class="pull-right"><strong>- ${ remise } {{ deviseSelected().symbole }} </strong></span>
                             </br>
                         </template>
                         <template v-if="frais > 0">
-                            <span class="pull-left"> {{ "Frais de dossier:"|trans}}</span>
+                            <span class="pull-left"> {{ "Frais de dossier:"|trans }}</span>
                             <span class="pull-right"><strong>${ frais } {{ deviseSelected().symbole }} </strong></span>
                             </br>
                         </template>
                         <template v-if="timbre > 0">
-                            <span class="pull-left"> {{"Timbre fiscal:"|trans}}</span>
+                            <span class="pull-left"> {{ "Timbre fiscal:"|trans }}</span>
                             <span class="pull-right"><strong>${ timbre } {{ deviseSelected().symbole }} </strong></span>
                             <br>
                         </template>
                         <template v-if="typeof coupon !== 'undefined' && coupon.Amount > 0">
-                            <span color="red" class="pull-left">{{"Coupon Réduction"|trans}} (-${ coupon.Discount }):</span>
-                            <span color="red" class="pull-right"><strong>-${ coupon.Amount } {{ deviseSelected().symbole }} </strong></span>
+                            <span color="red"
+                                  class="pull-left">{{ "Coupon Réduction"|trans }} (-${ coupon.Discount }):</span>
+                            <span color="red"
+                                  class="pull-right"><strong>-${ coupon.Amount } {{ deviseSelected().symbole }} </strong></span>
                         </template>
                     </li>
                     <li>
-                        <span class="pull-left" style=" text-align: left; "> {{ "Total Réservation:"|trans}}</br> {{ "Modalité de paiement choisie:"|trans}}</span>
-                        <span class="pull-right" style=" text-align: right; ">${ total } {{ deviseSelected().symbole }} </br>${ typePaiement }</span>
+                        <span class="pull-left"
+                              style=" text-align: left; "> {{ "Total Réservation:"|trans }}</br> {{ "Modalité de paiement choisie:"|trans }}</span>
+                        <span class="pull-right"
+                              style=" text-align: right; ">${ total } {{ deviseSelected().symbole }} </br>${ typePaiement }</span>
                     </li>
                 </ul>
-
-                <p style=" margin-top: 25px; "> {{ "Un conseiller de"|trans}} {{ agence.nom }}  {{ "vous contactera afin de finaliser votre demande.  Pour plus d'informations veuillez nous contacter aux"|trans}} {{ agence.tel1 }}
+                <br>
+                <table class="table table-hover" v-if="detailsPayement">
+                    <thead>
+                    <tr>
+                        <th colspan="2" style="text-align: center;background: gray;">
+                            <h4 style="color: white;margin-bottom: 0">{{ "Détails Paiement"|trans }}</h4>
+                        </th>
+                    </tr>
+                    </thead>
+                    <tbody style="font-size: 16px">
+                    <tr v-for="(value , key) in detailsPayement">
+                        <th>${ key }</th>
+                        <td v-html="value" class="text-left"></td>
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                    <tr>
+                        <td colspan="2">
+                            <a href="javascript:void(0)" onclick="saveReçu()" class="btn btn-danger"><i class="fa fa-download"></i> {{"Télécharger"|trans}}</a>
+                            <a href="javascript:void(0)" onclick="printReçu()" class="btn btn-danger"><i class="fa fa-print"></i> {{"Imprimer"|trans}}</a>
+                            <a href="/" class="btn btn-danger"><i class="fa fa-envelope"></i> {{"Envoyer par email"|trans}}</a>
+                        </td>
+                    </tr>
+                    </tfoot>
+                </table>
+                <p style=" margin-top: 25px; "> {{ "Un conseiller de"|trans }} {{ agence.nom }}  {{ "vous contactera afin de finaliser votre demande.  Pour plus d'informations veuillez nous contacter aux"|trans }} {{ agence.tel1 }}
                     {{ "ou au"|trans }} {{ agence.tel2 }}</p>
 
-                <a href="/" class="btn btn-primary btn-long">  {{ "Revenir à la page d'accueil"|trans}} </a>
+                <a href="/" class="btn btn-primary btn-long">  {{ "Revenir à la page d'accueil"|trans }} </a>
             </div>
         </div>
     </div>
