@@ -82,14 +82,25 @@ class IndexController extends AbstractController
     public function recuPaiement(): Response
     {
         return $this->render($this->service->checkCustomTemplate('recu-paiement.html.twig'));
+    }
 
-        $html = $_POST['data'];
-        $pdf = html2pdf($html);
+    /**
+     * @Route("/pdf-recu-paiement",
+     *     name="pdf_recu_paiement")
+     */
+    public function pdfRecuPaiement(): Response
+    {
+        $url = $_SERVER['HTTP_HOST'].$this->generateUrl('recu_paiement', $_GET);
+        $file = realpath("uploads");
+        $wk = realpath("WK/wkhtmltopdf");
 
-        header("Content-Type: application/pdf"); //check this is the proper header for pdf
-        header("Content-Disposition: attachment; filename='some.pdf';");
-        echo $pdf;
-
+        exec("$wk $url $file/reçu-paiement.pdf");
+        header('Content-Description: File Transfer');
+        header('Content-Disposition: attachment; filename=reçu-paiement.pdf');
+        header("Content-Type: application/pdf");
+        readfile("$file/reçu-paiement.pdf");
+        unlink("$file/reçu-paiement.pdf");
+        return new Response(" ");
     }
 
     /**
@@ -1163,6 +1174,6 @@ class IndexController extends AbstractController
      */
     public function resetCacheWebServices($name): Response
     {
-        return $this->redirectToRoute('reset_cache_webservices',['name'=>$name]);
+        return $this->redirectToRoute('reset_cache_webservices', ['name' => $name]);
     }
 }
