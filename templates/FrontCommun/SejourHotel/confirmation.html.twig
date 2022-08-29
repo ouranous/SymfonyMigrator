@@ -7,12 +7,13 @@
 
 {% block javascripts %}
     {{ parent() }}
+    <script src="{{ asset('assets-commun/js/jspdf.min.js') }}"></script>
     <script src="{{ asset('assets-commun/js/confetti.browser.min.js') }}"></script>
     <script>
         // ************************* BEGIN confetti ********************************
         var count = 200;
         var defaults = {
-            origin: { y: 0.7 }
+            origin: {y: 0.7}
         };
 
         function fire(particleRatio, opts) {
@@ -58,7 +59,8 @@
                 coupon: BookingCreation.CouponDiscount,
                 hotel: BookingCreation.Hotel.Name,
                 client: BookingCreation.Client.Name,
-                typePaiement: BookingCreation.TypePayment
+                typePaiement: BookingCreation.TypePayment,
+                detailsPayement: typeof BookingCreation.DetailsPayement !== 'undefined' ? BookingCreation.DetailsPayement : null
             },
             computed: {
                 sejour: function () {
@@ -76,5 +78,40 @@
                 }
             }
         })
+
+        var recuHTML
+        if (typeof BookingCreation.DetailsPayement !== 'undefined')
+            $.get(Routing.generate("recu_paiement",BookingCreation.DetailsPayement), function (data) {
+                recuHTML = `<html><body>` + data + `</body></html>`
+            })
+
+        function printReçu() {
+
+            let mywindow = window.open('', 'PRINT', 'height=650,width=900,top=100,left=150');
+
+            mywindow.document.write(recuHTML);
+
+            mywindow.document.close(); // necessary for IE >= 10
+            mywindow.focus(); // necessary for IE >= 10*/
+
+            mywindow.print();
+            mywindow.close();
+
+            return true;
+        }
+
+        var doc = new jsPDF();
+
+        function saveReçu() {
+            var options = {
+                "url": "/pdf/generate/convert_to_pdf.php",
+                "data": "data=" + $("#content").html(),
+                "type": "post",
+            }
+            $.ajax(options)
+
+            doc.fromHTML( recuHTML );
+            doc.save('reçu_paiement.pdf');
+        }
     </script>
 {% endblock %}

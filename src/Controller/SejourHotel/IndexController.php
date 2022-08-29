@@ -156,8 +156,6 @@ class IndexController extends AbstractController
                 $BookingCreation['name_hotel'] = $Request['name_hotel'];
             }
 
-            $session->set('BookingDetails#' . $idbook, $BookingCreation);
-
             if ($BookingCreation['BookingCreation']['PaymentOnline'])
                 return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=$url_echec");
 
@@ -172,10 +170,17 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="confirmation_sejour")
      */
-    public function confirmation($id, Trail $trail, Session $session, SluggerInterface $slugger): Response
+    public function confirmation($id, WSSejourHotel $sejourHotel, Trail $trail, Session $session, SluggerInterface $slugger): Response
     {
-        $BookingDetails = $session->get("BookingDetails#$id");
 
+        $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id]);
+        $BookingDetails['BookingCreation'] = $BookingDetails['Booking'];
+        unset($BookingDetails['Booking']);
+
+        if(isset($BookingDetails['BookingCreation']['DetailsPayement']['Status'])){
+            $this->addFlash('success',$BookingDetails['BookingCreation']['DetailsPayement']['Status']);
+            unset($BookingDetails['BookingCreation']['DetailsPayement']['Status']);
+        }
 
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         $trail->add($BookingDetails['BookingCreation']['Hotel']['Name'], 'details_hotel', [

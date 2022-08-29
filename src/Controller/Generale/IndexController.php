@@ -75,6 +75,24 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/recu-paiement",
+     *     options={"expose"=true},
+     *     name="recu_paiement")
+     */
+    public function recuPaiement(): Response
+    {
+        return $this->render($this->service->checkCustomTemplate('recu-paiement.html.twig'));
+
+        $html = $_POST['data'];
+        $pdf = html2pdf($html);
+
+        header("Content-Type: application/pdf"); //check this is the proper header for pdf
+        header("Content-Disposition: attachment; filename='some.pdf';");
+        echo $pdf;
+
+    }
+
+    /**
      * @Route("/header", name="header")
      */
     public function header()
