@@ -4,7 +4,6 @@ namespace App\Controller\SejourHotel;
 
 use App\Service\Generale;
 use App\Service\WSCMS;
-use App\Service\WSEspaceAffilie;
 use App\Service\WSSejourHotel;
 use APY\BreadcrumbTrailBundle\BreadcrumbTrail\Trail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -159,8 +158,6 @@ class IndexController extends AbstractController
 
             if ($BookingCreation['BookingCreation']['PaymentOnline'])
                 return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=$url_echec");
-            else
-                $session->set("BookingDetails#$idbook", $BookingCreation);
 
             return $this->redirect($route_confir);
         }
@@ -176,13 +173,13 @@ class IndexController extends AbstractController
     public function confirmation($id, WSSejourHotel $sejourHotel, Trail $trail, Session $session, SluggerInterface $slugger): Response
     {
 
-        if ($session->has("BookingDetails#$id"))
-            $BookingDetails = $session->get("BookingDetails#$id");
-        else {
-            $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id]);
-            $BookingDetails['BookingCreation'] = $BookingDetails['Booking'];
-            unset($BookingDetails['Booking']);
-            $session->set("BookingDetails#$id", $BookingDetails);
+        $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id]);
+        $BookingDetails['BookingCreation'] = $BookingDetails['Booking'];
+        unset($BookingDetails['Booking']);
+
+        if(isset($BookingDetails['BookingCreation']['DetailsPayement']['Status'])){
+            $this->addFlash('success',$BookingDetails['BookingCreation']['DetailsPayement']['Status']);
+            unset($BookingDetails['BookingCreation']['DetailsPayement']['Status']);
         }
 
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));

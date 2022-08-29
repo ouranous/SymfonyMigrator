@@ -81,18 +81,15 @@
 
         var recuHTML
         if (typeof BookingCreation.DetailsPayement !== 'undefined')
-            $.get(Routing.generate("{{ path('recu_paiement') }}",BookingCreation.DetailsPayement), function (data) {
-                recuHTML = data
+            $.get(Routing.generate("recu_paiement",BookingCreation.DetailsPayement), function (data) {
+                recuHTML = `<html><body>` + data + `</body></html>`
             })
 
         function printReçu() {
 
             let mywindow = window.open('', 'PRINT', 'height=650,width=900,top=100,left=150');
 
-            mywindow.document.write(`<html>`);
-            mywindow.document.write('</head><body >');
             mywindow.document.write(recuHTML);
-            mywindow.document.write('</body></html>');
 
             mywindow.document.close(); // necessary for IE >= 10
             mywindow.focus(); // necessary for IE >= 10*/
@@ -106,8 +103,15 @@
         var doc = new jsPDF();
 
         function saveReçu() {
-            doc.fromHTML(`<html><body>` + recuHTML + `</body></html>`);
-            doc.save('div.pdf');
+            var options = {
+                "url": "/pdf/generate/convert_to_pdf.php",
+                "data": "data=" + $("#content").html(),
+                "type": "post",
+            }
+            $.ajax(options)
+
+            doc.fromHTML( recuHTML );
+            doc.save('reçu_paiement.pdf');
         }
     </script>
 {% endblock %}
