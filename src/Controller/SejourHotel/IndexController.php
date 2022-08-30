@@ -176,7 +176,7 @@ class IndexController extends AbstractController
         $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id]);
         $BookingDetails['BookingCreation'] = $BookingDetails['Booking'];
         unset($BookingDetails['Booking']);
-        $BookingDetails['BookingCreation']['Client']['Email']="hedhlimohamedali@gmail.com";
+
         if (isset($BookingDetails['BookingCreation']['DetailsPayement']['Status'])) {
             $this->addFlash('success', $BookingDetails['BookingCreation']['DetailsPayement']['Status']);
             unset($BookingDetails['BookingCreation']['DetailsPayement']['Status']);
@@ -196,12 +196,26 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/echec",
-     *     name="echec_sejour")
+     * @Route("/echec/{id}",
+     *     name="echec_sejour"
+     *     defaults={"id"=null}
+     * )
      */
-    public function echec(): Response
+    public function echec($id,WSSejourHotel $sejourHotel): Response
     {
-        return $this->render($this->service->checkCustomTemplate('SejourHotel/echec.html.twig'));
+        $detailsPayement=[];
+        if($id){
+            $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id]);
+            if (isset($BookingDetails['Booking']['DetailsPayement']['Status'])) {
+                $this->addFlash('danger', $BookingDetails['Booking']['DetailsPayement']['Status']);
+                unset($BookingDetails['Booking']['DetailsPayement']['Status']);
+                $detailsPayement=$BookingDetails['Booking']['DetailsPayement'];
+            }
+        }
+
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/echec.html.twig'),[
+            'detailsPayement'=>$detailsPayement
+        ]);
     }
 
     /**
