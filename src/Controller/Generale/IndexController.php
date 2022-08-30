@@ -79,9 +79,19 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="recu_paiement")
      */
-    public function recuPaiement(): Response
+    public function recuPaiement( Request $request, WSCMS $WSCMS): Response
     {
-        return $this->render($this->service->checkCustomTemplate('recu-paiement.html.twig'));
+        if ($request->get('email')){
+            $res=$WSCMS->SendMailLibre([
+                'mailToClient' => true,
+                'email' => $request->get('email'),
+                'subject' => "Reçu de paiement",
+                'body' => $this->renderView($this->service->checkCustomTemplate('recu-paiement.html.twig'), $_GET)
+            ]);
+            return new Response($res['SendMail']) ;
+        }
+
+        return $this->render($this->service->checkCustomTemplate('recu-paiement.html.twig'), $_GET);
     }
 
     /**
@@ -90,16 +100,16 @@ class IndexController extends AbstractController
      */
     public function pdfRecuPaiement(): Response
     {
-        $url = $_SERVER['HTTP_HOST'].$this->generateUrl('recu_paiement', $_GET);
+        $url = urldecode($this->generateUrl('recu_paiement',$_GET, 0));
         $file = realpath("uploads");
         $wk = realpath("WK/wkhtmltopdf");
 
-        exec("$wk $url $file/reçu-paiement.pdf");
+        exec("$wk '$url' $file/recu-paiement.pdf 2>&1"); //2>&1 pour comprendre l'erreur exacte.
         header('Content-Description: File Transfer');
         header('Content-Disposition: attachment; filename=reçu-paiement.pdf');
         header("Content-Type: application/pdf");
-        readfile("$file/reçu-paiement.pdf");
-        unlink("$file/reçu-paiement.pdf");
+        readfile("$file/recu-paiement.pdf");
+        unlink("$file/recu-paiement.pdf");
         return new Response(" ");
     }
 

@@ -7,7 +7,6 @@
 
 {% block javascripts %}
     {{ parent() }}
-    <script src="{{ asset('assets-commun/js/jspdf.min.js') }}"></script>
     <script src="{{ asset('assets-commun/js/confetti.browser.min.js') }}"></script>
     <script>
         // ************************* BEGIN confetti ********************************
@@ -81,7 +80,7 @@
 
         var recuHTML
         if (typeof BookingCreation.DetailsPayement !== 'undefined')
-            $.get(Routing.generate("recu_paiement",BookingCreation.DetailsPayement), function (data) {
+            $.get(Routing.generate("recu_paiement", BookingCreation.DetailsPayement), function (data) {
                 recuHTML = `<html><body>` + data + `</body></html>`
             })
 
@@ -100,18 +99,17 @@
             return true;
         }
 
-        var doc = new jsPDF();
-
-        function saveReçu() {
-            var options = {
-                "url": "/pdf/generate/convert_to_pdf.php",
-                "data": "data=" + $("#content").html(),
-                "type": "post",
-            }
-            $.ajax(options)
-
-            doc.fromHTML( recuHTML );
-            doc.save('reçu_paiement.pdf');
+        function emailReçu() {
+            $('i#emailReçu').toggleClass('fa-envelope').toggleClass('fa-spinner fa-spin')
+            var params = BookingCreation.DetailsPayement
+            params.email = "{{ BookingCreation.Client.Email }}"
+            $.get(Routing.generate("recu_paiement", params), function (data) {
+                $('i#emailReçu').toggleClass('fa-envelope').toggleClass('fa-spinner fa-spin')
+                if (data == 1)
+                    viewAlert("Un email a été envoyer vers l'adresse <b>{{ BookingCreation.Client.Email }}</b> contient le reçu de paiement", 'success')
+                else
+                    viewAlert("Échec d'envoi mail, veuillez réessayer", 'danger')
+            })
         }
     </script>
 {% endblock %}

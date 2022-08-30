@@ -176,9 +176,9 @@ class IndexController extends AbstractController
         $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id]);
         $BookingDetails['BookingCreation'] = $BookingDetails['Booking'];
         unset($BookingDetails['Booking']);
-
-        if(isset($BookingDetails['BookingCreation']['DetailsPayement']['Status'])){
-            $this->addFlash('success',$BookingDetails['BookingCreation']['DetailsPayement']['Status']);
+        $BookingDetails['BookingCreation']['Client']['Email']="hedhlimohamedali@gmail.com";
+        if (isset($BookingDetails['BookingCreation']['DetailsPayement']['Status'])) {
+            $this->addFlash('success', $BookingDetails['BookingCreation']['DetailsPayement']['Status']);
             unset($BookingDetails['BookingCreation']['DetailsPayement']['Status']);
         }
 
