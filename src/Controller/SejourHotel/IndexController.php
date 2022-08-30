@@ -177,10 +177,13 @@ class IndexController extends AbstractController
         $BookingDetails['BookingCreation'] = $BookingDetails['Booking'];
         unset($BookingDetails['Booking']);
 
-        if (isset($BookingDetails['BookingCreation']['DetailsPayement']['Status'])) {
-            $this->addFlash('success', $BookingDetails['BookingCreation']['DetailsPayement']['Status']);
-            unset($BookingDetails['BookingCreation']['DetailsPayement']['Status']);
-        }
+        if (isset($BookingDetails['BookingCreation']['DetailsPayement']['Success'])) {
+            $this->addFlash('success', $BookingDetails['BookingCreation']['DetailsPayement']['Success']);
+            unset($BookingDetails['BookingCreation']['DetailsPayement']['Success']);
+        } elseif (isset($BookingDetails['BookingCreation']['DetailsPayement']['Echec']))
+            return $this->redirectToRoute('echec_sejour', [
+                'detailsPayement' => base64_encode(json_encode($BookingDetails['BookingCreation']['DetailsPayement']))
+            ]);
 
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         $trail->add($BookingDetails['BookingCreation']['Hotel']['Name'], 'details_hotel', [
@@ -196,25 +199,22 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/echec/{id}",
-     *     name="echec_sejour"
-     *     defaults={"id"=null}
+     * @Route("/echec/{detailsPayement}",
+     *     name="echec_sejour",
+     *     defaults={"detailsPayement"=null}
      * )
      */
-    public function echec($id,WSSejourHotel $sejourHotel): Response
+    public function echec($detailsPayement): Response
     {
-        $detailsPayement=[];
-        if($id){
-            $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id]);
-            if (isset($BookingDetails['Booking']['DetailsPayement']['Status'])) {
-                $this->addFlash('danger', $BookingDetails['Booking']['DetailsPayement']['Status']);
-                unset($BookingDetails['Booking']['DetailsPayement']['Status']);
-                $detailsPayement=$BookingDetails['Booking']['DetailsPayement'];
-            }
-        }
+        if ($detailsPayement) {
+            $detailsPayement = json_decode(base64_decode($detailsPayement), true);
+            $this->addFlash('danger', $detailsPayement['Echec']);
+            unset($detailsPayement['Echec']);
+        } else
+            $detailsPayement = [];
 
-        return $this->render($this->service->checkCustomTemplate('SejourHotel/echec.html.twig'),[
-            'detailsPayement'=>$detailsPayement
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/echec.html.twig'), [
+            'detailsPayement' => $detailsPayement
         ]);
     }
 
