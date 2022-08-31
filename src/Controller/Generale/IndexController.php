@@ -260,6 +260,8 @@ class IndexController extends AbstractController
         ));
     }
 
+
+
     /**
      * @Route("/landing-page/{slug}",  name="landing_page")
      */
