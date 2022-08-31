@@ -62,32 +62,36 @@
                               style=" text-align: right; ">${ total } {{ deviseSelected().symbole }} </br>${ typePaiement }</span>
                     </li>
                 </ul>
-                <br>
-                <table class="table table-hover" v-if="detailsPayement">
-                    <thead>
-                    <tr>
-                        <th colspan="2" style="text-align: center;background: gray;">
-                            <h4 style="color: white;margin-bottom: 0">{{ "Détails Paiement"|trans }}</h4>
-                        </th>
-                    </tr>
-                    </thead>
-                    <tbody style="font-size: 16px">
-                    <tr v-for="(value , key) in detailsPayement" v-if="key != 'Client'">
-                        <th>${ key }</th>
-                        <td v-html="value" class="text-left"></td>
-                    </tr>
-                    </tbody>
-                    <tfoot>
-                    <tr>
-                        <td colspan="2">
 
-                             <a href="{{ path('pdf_recu_paiement',BookingCreation.DetailsPayement) }}" class="btn btn-danger"><i class="fa fa-download"></i> {{"Télécharger"|trans}}</a>
-                            <a href="javascript:void(0)" onclick="printReçu()" class="btn btn-danger"><i class="fa fa-print"></i> {{"Imprimer"|trans}}</a>
-                            <a href="javascript:void(0)" onclick="emailReçu()" class="btn btn-danger"><i class="fa fa-envelope" id="emailReçu"></i> {{"Envoyer par email"|trans}}</a>
-                        </td>
-                    </tr>
-                    </tfoot>
-                </table>
+                {% if BookingCreation.DetailsPayement is defined %}
+                    <br>
+                    <table class="table table-hover" v-if="detailsPayement">
+                        <thead>
+                        <tr>
+                            <th colspan="2" style="text-align: center;background: gray;">
+                                <h4 style="color: white;margin-bottom: 0">{{ "Détails Paiement"|trans }}</h4>
+                            </th>
+                        </tr>
+                        </thead>
+                        <tbody style="font-size: 16px">
+                        <tr v-for="(value , key) in detailsPayement" v-if="key != 'Client'">
+                            <th>${ key }</th>
+                            <td v-html="value" class="text-left"></td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <td colspan="2">
+
+                                <a href="{{ path('pdf_recu_paiement',BookingCreation.DetailsPayement) }}" class="btn btn-danger"><i class="fa fa-download"></i> {{"Télécharger"|trans}}</a>
+                                <a href="javascript:void(0)" onclick="printReçu()" class="btn btn-danger"><i class="fa fa-print"></i> {{"Imprimer"|trans}}</a>
+                                <a href="javascript:void(0)" onclick="emailReçu()" class="btn btn-danger"><i class="fa fa-envelope" id="emailReçu"></i> {{"Envoyer par email"|trans}}</a>
+                            </td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                {% endif %}
+
                 <p style=" margin-top: 25px; "> {{ "Un conseiller de"|trans }} {{ agence.nom }}  {{ "vous contactera afin de finaliser votre demande.  Pour plus d'informations veuillez nous contacter aux"|trans }} {{ agence.tel1 }}
                     {{ "ou au"|trans }} {{ agence.tel2 }}</p>
 
