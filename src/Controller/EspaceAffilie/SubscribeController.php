@@ -61,6 +61,7 @@ class SubscribeController extends AbstractController
             ->add('ville')
             ->add('pays', ChoiceType::class, [
                 'choices' => $pays,
+                'required'=>true,
                 'data' => 219
             ])
             ->add('matriculeFiscale')
@@ -126,6 +127,10 @@ class SubscribeController extends AbstractController
                     'mimeType'=>$data['file']->getMimeType()
                 ]);
 
+
+            $country=strtoupper($pays[$data['pays']]);
+            if(isset($_SERVER["DOMAINE_BACK_$country"]))
+                $this->get('session')->set('DOMAINE_BACK',"DOMAINE_BACK_$country");
             $subscribe = $affilie->Subscribe($data);
 
             if (isset($subscribe['Erreur']))

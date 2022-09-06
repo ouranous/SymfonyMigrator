@@ -190,10 +190,16 @@ class FrontController extends AbstractController
      */
     public function resetCacheWebServices($name): Response
     {
+        $endpoint="";
+        $sub_dir=array_search($endpoint,$_SERVER);
+        $sub_dir=str_replace('DOMAINE_BACK','',$sub_dir);
+        if($sub_dir!='')
+            $sub_dir ="/$sub_dir";
+
         if ($name == "all")
-            shell_exec("rm -rf cache-webservices/*.json");
+            shell_exec("rm -rf cache-webservices/*");
         else
-            shell_exec("rm -rf cache-webservices/{$name}_*.json");
+            shell_exec("rm -rf cache-webservices/{$name}{$sub_dir}");
 
         return new Response("Operation successfully completed");
     }

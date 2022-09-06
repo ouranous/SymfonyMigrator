@@ -68,8 +68,7 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('method_exists', [$this, 'method_exists']),
             new TwigFunction('checkActionInIndexController', [$this, 'checkActionInIndexController']),
             new TwigFunction('getVille', [$this, 'getVille']),
-            new TwigFunction('loadMacro', [$this, 'loadMacro']),
-
+            new TwigFunction('domaineBack', [$this, 'domaineBack']),
         ];
     }
 
@@ -230,6 +229,11 @@ class GeneraleExtension extends AbstractExtension
     public function getAgence()
     {
         return $this->cms->Agence()['Agence'];
+    }
+
+    public function domaineBack()
+    {
+        return $this->session->get('DOMAINE_BACK',$_SERVER['DOMAINE_BACK']);
     }
 
     public function getPointVente()

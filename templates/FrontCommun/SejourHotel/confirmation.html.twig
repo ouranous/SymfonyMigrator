@@ -79,10 +79,15 @@
         })
 
         var recuHTML
-        if (typeof BookingCreation.DetailsPayement !== 'undefined')
-            $.get(Routing.generate("recu_paiement", BookingCreation.DetailsPayement), function (data) {
+
+        if (typeof BookingCreation.DetailsPayement !== 'undefined'){
+            var params_recu_paiement=BookingCreation.DetailsPayement
+            params_recu_paiement.Reference="SHT-{{ BookingCreation.Id }}"
+            $.get(Routing.generate("recu_paiement", params_recu_paiement), function (data) {
                 recuHTML = `<html><body>` + data + `</body></html>`
             })
+        }
+
 
         function printReçu() {
 
@@ -101,9 +106,8 @@
 
         function emailReçu() {
             $('i#emailReçu').toggleClass('fa-envelope').toggleClass('fa-spinner fa-spin')
-            var params = BookingCreation.DetailsPayement
-            params.email = "{{ BookingCreation.Client.Email }}"
-            $.get(Routing.generate("recu_paiement", params), function (data) {
+            params_recu_paiement.email = "{{ BookingCreation.Client.Email }}"
+            $.get(Routing.generate("recu_paiement", params_recu_paiement), function (data) {
                 $('i#emailReçu').toggleClass('fa-envelope').toggleClass('fa-spinner fa-spin')
                 if (data == 1)
                     viewAlert("Un email a été envoyer vers l'adresse <b>{{ BookingCreation.Client.Email }}</b> contient le reçu de paiement", 'success')

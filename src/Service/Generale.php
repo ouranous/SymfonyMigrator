@@ -26,44 +26,50 @@ class Generale
         $this->container = $container;
         $this->requestStack = $requestStack;
         $this->session = $session;
-
-        $endpoint = $_SERVER['DOMAINE_BACK'];
-        $this->login = $_SERVER['LOGIN_XML'];
-        $this->pwd = $_SERVER['PWD_XML'];
-
-        $this->urlSHT = "$endpoint/api/hotel/";
-        $this->urlVO = "$endpoint/api-vo/";
-        $this->urlCMS = "$endpoint/api-cms/";
-        $this->urlAUTH = "$endpoint/api-auth/";
-        $this->urlAFFILIE = "$endpoint/api-espace-affilie/";
     }
 
     public function WebService($produit, $service, $param = array(), $cache = false, $headers = [])
     {
+        $endpoint =$this->session->get('DOMAINE_BACK',$_SERVER['DOMAINE_BACK'])  ;
+        $login = $_SERVER['LOGIN_XML'];
+        $pwd = $_SERVER['PWD_XML'];
+
+        $urlSHT = "$endpoint/api/hotel/";
+        $urlVO = "$endpoint/api-vo/";
+        $urlCMS = "$endpoint/api-cms/";
+        $urlAUTH = "$endpoint/api-auth/";
+        $urlAFFILIE = "$endpoint/api-espace-affilie/";
+
         if (is_null($param))
             $param = [];
-        //if($this->container->getParameter('kernel.debug'));
+        //if($container->getParameter('kernel.debug'));
         $request = $this->requestStack->getCurrentRequest();
-        $path_json_file = "cache-webservices/{$service}_{$request->getLocale()}.json";
+
+        $sub_dir=array_search($endpoint,$_SERVER);
+        $sub_dir=str_replace('DOMAINE_BACK','',$sub_dir);
+        if($sub_dir!='')
+            $sub_dir ="/$sub_dir";
+        $folder_json_file = "cache-webservices/{$service}{$sub_dir}";
+        $path_json_file = "{$folder_json_file}/{$request->getLocale()}.json";
+        //$path_json_file = "cache-webservices/{$service}_{$request->getLocale()}.json";
 
         if ($cache and file_exists($path_json_file) and !$request->get('not-cache'))
             return json_decode(file_get_contents($path_json_file), true);
 
         $connexion = [
-            'login' => $this->login,
-            'pwd' => $this->pwd
+            'login' => $login,
+            'pwd' => $pwd
         ];
         if ($produit == "SHT")
             $connexion = array(
                 'Credential' => [
-                    'Login' => $this->login,
-                    'Password' => $this->pwd
+                    'Login' => $login,
+                    'Password' => $pwd
                 ]
             );
 
-        $url = "url$produit";
         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $this->$url . $service);
+        curl_setopt($ch, CURLOPT_URL, ${"url$produit"} . $service);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
         curl_setopt($ch, CURLOPT_ENCODING, '');
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
@@ -94,8 +100,8 @@ class Generale
 
         try {
             if ($cache and self::isJson($output)) {
-                if (!is_dir('cache-webservices'))
-                    mkdir('cache-webservices', 777);
+                if (!is_dir($folder_json_file))
+                    mkdir($folder_json_file, 777,true);
                 file_put_contents($path_json_file, $output);
             }
         } catch (\Exception $exception) {

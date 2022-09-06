@@ -81,17 +81,34 @@ class IndexController extends AbstractController
      */
     public function recuPaiement( Request $request, WSCMS $WSCMS): Response
     {
+        $params=$_GET;
+        $client=$params['Client'];
+        $reference=$params['Reference'];
+        $date=$params['Date_et_l’heure_de_la_transaction'];
+        $montant=$params['Montant_de_paiement'];
+        unset($params['Client'],$params['Date_et_l’heure_de_la_transaction'],$params['Montant_de_paiement']);
         if ($request->get('email')){
             $res=$WSCMS->SendMailLibre([
                 'mailToClient' => true,
                 'email' => $request->get('email'),
                 'subject' => "Reçu de paiement",
-                'body' => $this->renderView($this->service->checkCustomTemplate('recu-paiement.html.twig'), $_GET)
+                'body' => $this->renderView($this->service->checkCustomTemplate('recu-paiement.html.twig'), [
+                    'client'=>$client,
+                    'date'=>$date,
+                    'reference'=>$reference,
+                    'montant'=>$montant,
+                    'params'=>$params,
+                ])
             ]);
             return new Response($res['SendMail']) ;
         }
 
-        return $this->render($this->service->checkCustomTemplate('recu-paiement.html.twig'), $_GET);
+        return $this->render($this->service->checkCustomTemplate('recu-paiement.html.twig'), [
+            'client'=>$client,
+            'date'=>$date,
+            'montant'=>$montant,
+            'params'=>$params,
+        ]);
     }
 
     /**
