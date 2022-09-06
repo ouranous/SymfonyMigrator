@@ -80,14 +80,16 @@
 
         var recuHTML
 
-        if (typeof BookingCreation.DetailsPayement !== 'undefined'){
-            var params_recu_paiement=BookingCreation.DetailsPayement
-            params_recu_paiement.Reference="SHT-{{ BookingCreation.Id }}"
-            $.get(Routing.generate("recu_paiement", params_recu_paiement), function (data) {
+        if (typeof BookingCreation.DetailsPayement !== 'undefined') {
+            var params_recu_paiement = utf8_to_b64(JSON.stringify(BookingCreation.DetailsPayement))
+            $.get(Routing.generate("recu_paiement", {params: params_recu_paiement}), function (data) {
                 recuHTML = `<html><body>` + data + `</body></html>`
             })
         }
 
+        function pdfReçu() {
+            window.location=Routing.generate("pdf_recu_paiement", {params: params_recu_paiement})
+        }
 
         function printReçu() {
 
@@ -106,8 +108,10 @@
 
         function emailReçu() {
             $('i#emailReçu').toggleClass('fa-envelope').toggleClass('fa-spinner fa-spin')
-            params_recu_paiement.email = "{{ BookingCreation.Client.Email }}"
-            $.get(Routing.generate("recu_paiement", params_recu_paiement), function (data) {
+            $.get(Routing.generate("recu_paiement", {
+                params: params_recu_paiement,
+                email: "{{ BookingCreation.Client.Email }}"
+            }), function (data) {
                 $('i#emailReçu').toggleClass('fa-envelope').toggleClass('fa-spinner fa-spin')
                 if (data == 1)
                     viewAlert("Un email a été envoyer vers l'adresse <b>{{ BookingCreation.Client.Email }}</b> contient le reçu de paiement", 'success')

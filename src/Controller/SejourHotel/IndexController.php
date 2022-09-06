@@ -174,6 +174,7 @@ class IndexController extends AbstractController
     {
         $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id]);
         $BookingDetails['BookingCreation'] = $BookingDetails['Booking'];
+        $BookingDetails['BookingCreation']['Client']['Email'] ="hedhlimohamedali@gmail.com";
         unset($BookingDetails['Booking']);
 
         if (isset($BookingDetails['BookingCreation']['DetailsPayement']['Success'])) {

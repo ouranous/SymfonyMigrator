@@ -79,45 +79,47 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="recu_paiement")
      */
-    public function recuPaiement( Request $request, WSCMS $WSCMS): Response
+    public function recuPaiement(Request $request, WSCMS $WSCMS): Response
     {
-        $params=$_GET;
-        $client=$params['Client'];
-        $reference=$params['Reference'];
-        $date=$params['Date_et_l’heure_de_la_transaction'];
-        $montant=$params['Montant_de_paiement'];
-        unset($params['Client'],$params['Date_et_l’heure_de_la_transaction'],$params['Montant_de_paiement']);
-        if ($request->get('email')){
-            $res=$WSCMS->SendMailLibre([
+        $params = json_decode(base64_decode($_GET['params']), true);
+        $client = $params['Client'];
+        $reference = $params['Numéro de commande'];
+        $date = $params['Date et l’heure de la transaction'];
+        $montant = $params['Montant de paiement'];
+        unset($params['Client'], $params['Date et l’heure de la transaction'], $params['Montant de paiement'], $params['Numéro de commande'], $params['Status']);
+        if ($request->get('email')) {
+            $res = $WSCMS->SendMailLibre([
                 'mailToClient' => true,
                 'email' => $request->get('email'),
                 'subject' => "Reçu de paiement",
                 'body' => $this->renderView($this->service->checkCustomTemplate('recu-paiement.html.twig'), [
-                    'client'=>$client,
-                    'date'=>$date,
-                    'reference'=>$reference,
-                    'montant'=>$montant,
-                    'params'=>$params,
+                    'client' => $client,
+                    'date' => $date,
+                    'reference' => $reference,
+                    'montant' => $montant,
+                    'params' => $params,
                 ])
             ]);
-            return new Response($res['SendMail']) ;
+            return new Response($res['SendMail']);
         }
 
         return $this->render($this->service->checkCustomTemplate('recu-paiement.html.twig'), [
-            'client'=>$client,
-            'date'=>$date,
-            'montant'=>$montant,
-            'params'=>$params,
+            'client' => $client,
+            'date' => $date,
+            'reference' => $reference,
+            'montant' => $montant,
+            'params' => $params,
         ]);
     }
 
     /**
      * @Route("/pdf-recu-paiement",
+     *     options={"expose"=true},
      *     name="pdf_recu_paiement")
      */
     public function pdfRecuPaiement(): Response
     {
-        $url = urldecode($this->generateUrl('recu_paiement',$_GET, 0));
+        $url = $this->generateUrl('recu_paiement', $_GET, 0);
         $file = realpath("uploads");
         $wk = realpath("WK/wkhtmltopdf");
 
@@ -276,7 +278,6 @@ class IndexController extends AbstractController
 
         ));
     }
-
 
 
     /**
