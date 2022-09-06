@@ -233,7 +233,7 @@ class GeneraleExtension extends AbstractExtension
 
     public function domaineBack()
     {
-        return $this->session->get('DOMAINE_BACK',$_SERVER['DOMAINE_BACK']);
+        return $_SERVER[$this->session->get('DOMAINE_BACK','DOMAINE_BACK')];
     }
 
     public function getPointVente()
