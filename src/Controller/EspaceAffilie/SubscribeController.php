@@ -32,6 +32,9 @@ class SubscribeController extends AbstractController
     public function subscribe(WSCMS $WSCMS, WSEspaceAffilie $affilie, Request $request): Response
     {
         $pays = array_column($WSCMS->Pays()['Pays'], 'id', 'name');
+        $_pays = array_column($WSCMS->Pays()['Pays'], 'id', 'code');
+        $agence=$WSCMS->Agence()['Agence'];
+        
         $form = $this->createFormBuilder()
             ->add('file', FileType::class, array('required' => false))
             ->add('nomprenom')
@@ -62,7 +65,7 @@ class SubscribeController extends AbstractController
             ->add('pays', ChoiceType::class, [
                 'choices' => $pays,
                 'required'=>true,
-                'data' => 219
+                'data' => $_pays[$agence['nationalite']]
             ])
             ->add('matriculeFiscale')
             ->add('localite')
