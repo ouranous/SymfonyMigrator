@@ -30,7 +30,7 @@ class Generale
 
     public function WebService($produit, $service, $param = array(), $cache = false, $headers = [])
     {
-        $endpoint =$this->session->get('DOMAINE_BACK',$_SERVER['DOMAINE_BACK'])  ;
+        $endpoint=$_SERVER[$this->session->get('DOMAINE_BACK','DOMAINE_BACK')];
         $login = $_SERVER['LOGIN_XML'];
         $pwd = $_SERVER['PWD_XML'];
 
@@ -51,7 +51,6 @@ class Generale
             $sub_dir ="/$sub_dir";
         $folder_json_file = "cache-webservices/{$service}{$sub_dir}";
         $path_json_file = "{$folder_json_file}/{$request->getLocale()}.json";
-        //$path_json_file = "cache-webservices/{$service}_{$request->getLocale()}.json";
 
         if ($cache and file_exists($path_json_file) and !$request->get('not-cache'))
             return json_decode(file_get_contents($path_json_file), true);
@@ -101,7 +100,7 @@ class Generale
         try {
             if ($cache and self::isJson($output)) {
                 if (!is_dir($folder_json_file))
-                    mkdir($folder_json_file, 777,true);
+                    exec("mkdir -p -m 777 $folder_json_file");
                 file_put_contents($path_json_file, $output);
             }
         } catch (\Exception $exception) {

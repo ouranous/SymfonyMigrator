@@ -188,19 +188,27 @@ class FrontController extends AbstractController
     /**
      * @Route("/reset-cache-webservices/{name}", name="reset_cache_webservices", defaults={"name"="all"})
      */
-    public function resetCacheWebServices($name): Response
+    public function resetCacheWebServices($name, Request $request): Response
     {
-        $endpoint="";
-        $sub_dir=array_search($endpoint,$_SERVER);
-        $sub_dir=str_replace('DOMAINE_BACK','',$sub_dir);
-        if($sub_dir!='')
-            $sub_dir ="/$sub_dir";
+        $endpoint = $request->headers->get('clienthost');
+
+        $sub_dir = array_filter($_SERVER, function ($v, $k) use ($endpoint) {
+            return strpos($k, 'DOMAINE_BACK') !== false && $v == $endpoint;
+        }, ARRAY_FILTER_USE_BOTH);
+        if (!empty($sub_dir))
+            $sub_dir = key($sub_dir);
+        else
+            $sub_dir = "";
+
+        $sub_dir = str_replace('DOMAINE_BACK', '', $sub_dir);
+        if ($sub_dir != '')
+            $sub_dir = "/$sub_dir";
 
         if ($name == "all")
             shell_exec("rm -rf cache-webservices/*");
         else
             shell_exec("rm -rf cache-webservices/{$name}{$sub_dir}");
 
-        return new Response("Operation successfully completed");
+        return new Response("Operation successfully completed : rm -rf cache-webservices/{$name}{$sub_dir}");
     }
 }

@@ -128,7 +128,7 @@ class SubscribeController extends AbstractController
                 ]);
 
 
-            $country=strtoupper($pays[$data['pays']]);
+            $country=strtoupper(array_search($data['pays'],$pays));
             if(isset($_SERVER["DOMAINE_BACK_$country"]))
                 $this->get('session')->set('DOMAINE_BACK',"DOMAINE_BACK_$country");
             $subscribe = $affilie->Subscribe($data);
