@@ -33,7 +33,7 @@ class GeneraleExtension extends AbstractExtension
         $this->service = $service;
         $this->sejourHotel = $sejourHotel;
         $this->cms = $cms;
-        $this->session = $requestStack->getSession();
+        $this->requestStack = $requestStack;
 
     }
 
@@ -124,7 +124,7 @@ class GeneraleExtension extends AbstractExtension
             "periodes" => []
         ];
         $devises = array_column($this->cms->Devise()['Devises'], null, 'code');
-        $devise = $this->session->get('devise', $default_devise);
+        $devise = $this->requestStack->getSession()->get('devise', $default_devise);
         if (isset($devises[$devise['code']]))
             $devise = $devises[$devise['code']];
 
@@ -233,7 +233,7 @@ class GeneraleExtension extends AbstractExtension
 
     public function domaineBack()
     {
-        return $_SERVER[$this->session->get('DOMAINE_BACK','DOMAINE_BACK')];
+        return $_SERVER[$this->requestStack->getSession()->get('DOMAINE_BACK','DOMAINE_BACK')];
     }
 
     public function getPointVente()
@@ -281,12 +281,12 @@ class GeneraleExtension extends AbstractExtension
 
     public function getDeviseSelected()
     {
-        return $this->session->get('devise');
+        return $this->requestStack->getSession()->get('devise');
     }
 
     public function getDeviseAgence()
     {
-        return $this->session->get('devise-agence');
+        return $this->requestStack->getSession()->get('devise-agence');
     }
 
     public function getLanguesTraduction()

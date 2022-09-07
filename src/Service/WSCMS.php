@@ -2,14 +2,11 @@
 
 namespace App\Service;
 
-use Symfony\Component\HttpFoundation\RequestStack;
-
 class WSCMS
 {
-    public function __construct(Generale $generale, RequestStack $requestStack)
+    public function __construct(Generale $generale)
     {
         $this->webService = [$generale, 'WebService'];
-        $this->session = $requestStack->getSession();
     }
 
 
