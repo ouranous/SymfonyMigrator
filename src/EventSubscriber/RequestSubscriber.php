@@ -6,7 +6,7 @@ use App\Service\WSCMS;
 use Twig\Environment;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -14,13 +14,13 @@ use Symfony\Component\Security\Core\Security;
 
 class RequestSubscriber implements EventSubscriberInterface
 {
-    public function __construct(AuthorizationCheckerInterface $authorizationChecker, RouterInterface $router, Security $security, SessionInterface $session, WSCMS $WSCMS,Environment $twig)
+    public function __construct(AuthorizationCheckerInterface $authorizationChecker, RouterInterface $router, Security $security, RequestStack $requestStack, WSCMS $WSCMS,Environment $twig)
     {
         $this->authorizationChecker = $authorizationChecker;
         $this->router = $router;
         $this->twig = $twig;
         $this->security = $security;
-        $this->session = $session;
+        $this->session = $requestStack->getSession();
         $this->WSCMS = $WSCMS;
     }
 

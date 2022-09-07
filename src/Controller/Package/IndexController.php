@@ -10,7 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Annotation\Route;
 
 
@@ -105,7 +105,7 @@ class IndexController extends AbstractController
     /**
      * @Route("/package/{slug}/{occupations}", options={"expose"=true}, name="front_package_details", defaults={"occupations":"2"})
      */
-    public function detailsPackage($slug, $occupations, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, SessionInterface $session): Response
+    public function detailsPackage($slug, $occupations, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, RequestStack $requestStack): Response
     {
         $detailsVoyages = $voyagesOrganise->DetailsPackage(['slug' => $slug, 'occupations' => $occupations]);
         $type = $detailsVoyages['Resultat'] ['type'];
@@ -133,7 +133,7 @@ class IndexController extends AbstractController
     /**
      * @Route("/reservation/{slug}/{pack}/{periode}",  name="reservation")
      */
-    public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, SessionInterface $session): Response
+    public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, RequestStack $requestStack): Response
     {
         $type = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['type'];
 

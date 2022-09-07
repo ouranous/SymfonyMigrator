@@ -14,7 +14,7 @@ use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\Extension\AbstractExtension;
@@ -27,13 +27,13 @@ class GeneraleExtension extends AbstractExtension
      * @param $sejourHotel
      * @param $cms
      */
-    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, SessionInterface $session, Generale $service)
+    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, RequestStack $requestStack, Generale $service)
     {
         $this->em = $em;
         $this->service = $service;
         $this->sejourHotel = $sejourHotel;
         $this->cms = $cms;
-        $this->session = $session;
+        $this->session = $requestStack->getSession();
 
     }
 

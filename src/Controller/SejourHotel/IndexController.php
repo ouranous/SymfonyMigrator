@@ -10,7 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
@@ -85,14 +85,14 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="tarif_dispo")
      */
-    public function tarifDispo(WSSejourHotel $sejourHotel, WSCMS $WSCMS, Trail $trail, SessionInterface $session, Request $request, SluggerInterface $slugger): Response
+    public function tarifDispo(WSSejourHotel $sejourHotel, WSCMS $WSCMS, Trail $trail, RequestStack $requestStack, Request $request, SluggerInterface $slugger): Response
     {
         $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
         if (isset($Request['Request']))
             $Request = $Request['Request'];
         $BookingCreation = $sejourHotel->BookingCreation($Request);
 
-        $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
+        $trail->add('Liste Hôtels', 'sejour_hotel_availability', $requestStack->getSession()->get('last_route_params.sejour_hotel_availability', []));
         if (isset($Request['name_hotel']))
             $trail->add($Request['name_hotel'], 'details_hotel', $Request['params_route_details_hotel']);
         elseif (!isset($BookingCreation['Error']))
@@ -115,7 +115,7 @@ class IndexController extends AbstractController
                 $BookingCreation['name_hotel'] = $Request['name_hotel'];
             }
 
-            $session->set('BookingDetails#' . $idbook, $BookingCreation);
+            $requestStack->getSession()->set('BookingDetails#' . $idbook, $BookingCreation);
             if ($BookingCreation['BookingCreation']['PaymentOnline'])
                 return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=$url_echec&configPayement={$Request['HotelBooking']['ConfigurationPayement']}");
 
@@ -136,11 +136,11 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="tarif_dispo_v2")
      */
-    public function tarifDispoV2(WSSejourHotel $sejourHotel, Trail $trail, SessionInterface $session): Response
+    public function tarifDispoV2(WSSejourHotel $sejourHotel, Trail $trail, RequestStack $requestStack): Response
     {
         $BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
         $Request = $BookingCreation['Request'];
-        $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
+        $trail->add('Liste Hôtels', 'sejour_hotel_availability', $requestStack->getSession()->get('last_route_params.sejour_hotel_availability', []));
 
         if (isset($Request['name_hotel']))
             $trail->add($Request['name_hotel'], 'details_hotel', $Request['params_route_details_hotel']);
@@ -170,7 +170,7 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="confirmation_sejour")
      */
-    public function confirmation($id, WSSejourHotel $sejourHotel, Trail $trail, SessionInterface $session, SluggerInterface $slugger): Response
+    public function confirmation($id, WSSejourHotel $sejourHotel, Trail $trail, RequestStack $requestStack, SluggerInterface $slugger): Response
     {
         $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id]);
         $BookingDetails['BookingCreation'] = $BookingDetails['Booking'];
@@ -184,7 +184,7 @@ class IndexController extends AbstractController
                 'detailsPayement' => base64_encode(json_encode($BookingDetails['BookingCreation']['DetailsPayement']))
             ]);
 
-        $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
+        $trail->add('Liste Hôtels', 'sejour_hotel_availability', $requestStack->getSession()->get('last_route_params.sejour_hotel_availability', []));
         $trail->add($BookingDetails['BookingCreation']['Hotel']['Name'], 'details_hotel', [
             'id' => $BookingDetails['BookingCreation']['Hotel']['Id'],
             'slug' => $slugger->slug($BookingDetails['BookingCreation']['Hotel']['Name'])->lower(),
@@ -223,9 +223,9 @@ class IndexController extends AbstractController
      *     name="details_hotel",
      *     defaults={"checkin":"now","nuitees":1,"rooms":"2","city":"~","source":"~"})
      */
-    public function detailsHotel($id, $source, $city, WSSejourHotel $sejourHotel, Trail $trail, SessionInterface $session): Response
+    public function detailsHotel($id, $source, $city, WSSejourHotel $sejourHotel, Trail $trail, RequestStack $requestStack): Response
     {
-        $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
+        $trail->add('Liste Hôtels', 'sejour_hotel_availability', $requestStack->getSession()->get('last_route_params.sejour_hotel_availability', []));
         $prm = ["Hotel" => $id, "Source" => $source == "~" ? "all" : $source];
         if ($source != '~' && $city != '~')
             $prm['XMLCity'] = $city;

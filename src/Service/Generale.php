@@ -11,7 +11,7 @@ namespace App\Service;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Security;
 
 class Generale
@@ -19,13 +19,13 @@ class Generale
     /**
      * GeneraleExtension constructor.
      */
-    public function __construct(EntityManagerInterface $em, ContainerInterface $container, RequestStack $requestStack, Security $security, SessionInterface $session)
+    public function __construct(EntityManagerInterface $em, ContainerInterface $container, RequestStack $requestStack, Security $security, RequestStack $requestStack)
     {
         $this->em = $em;
         $this->security = $security;
         $this->container = $container;
         $this->requestStack = $requestStack;
-        $this->session = $session;
+        $this->session = $requestStack->getSession();
     }
 
     public function WebService($produit, $service, $param = array(), $cache = false, $headers = [])

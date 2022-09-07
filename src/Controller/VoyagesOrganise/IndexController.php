@@ -10,7 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Annotation\Route;
 
 
@@ -130,7 +130,7 @@ class IndexController extends AbstractController
         return new JsonResponse($voyages);
     }
 
-    public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, SessionInterface $session): Response
+    public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, RequestStack $requestStack): Response
     {
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
         $type = $detailsVoyages['Resultat'] ['type'];
@@ -158,7 +158,7 @@ class IndexController extends AbstractController
     /**
      * @Route("/reservation/{slug}/{pack}/{periode}",  name="reservation")
      */
-    public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, SessionInterface $session): Response
+    public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, RequestStack $requestStack): Response
     {
         $type = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['type'];
 

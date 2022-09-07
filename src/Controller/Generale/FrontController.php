@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Yaml\Yaml;
 
@@ -22,10 +22,10 @@ class FrontController extends AbstractController
     /**
      * @Route("/maintenance-site", name="maintenance_site")
      */
-    public function maintenanceSite(Request $request, SessionInterface $session)
+    public function maintenanceSite(Request $request, RequestStack $requestStack)
     {
         if ($request->get('password') == 'adminoctasoft') {
-            $session->set('password', 'adminoctasoft');
+            $requestStack->getSession()->set('password', 'adminoctasoft');
             return $this->redirectToRoute('maintenance_site');
         }
 
@@ -60,10 +60,10 @@ class FrontController extends AbstractController
     /**
      * @Route("/change-devise/{code}", name="change_devise")
      */
-    public function changeDevise($code, WSCMS $WSCMS, SessionInterface $session): Response
+    public function changeDevise($code, WSCMS $WSCMS, RequestStack $requestStack): Response
     {
         $devises = array_column($WSCMS->Devise()['Devises'], null, 'code');
-        $session->set('devise', $devises[$code]);
+        $requestStack->getSession()->set('devise', $devises[$code]);
         return $this->redirect($_SERVER['HTTP_REFERER']);
     }
 
@@ -122,9 +122,9 @@ class FrontController extends AbstractController
     /**
      * @Route("/change-langue/{langue}", name="change_langue")
      */
-    public function changeLangue($langue, SessionInterface $session)
+    public function changeLangue($langue, RequestStack $requestStack)
     {
-        $session->set('langue-translat', $langue);
+        $requestStack->getSession()->set('langue-translat', $langue);
         return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
     }
 
