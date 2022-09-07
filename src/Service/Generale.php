@@ -9,7 +9,6 @@
 namespace App\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Security;
 
@@ -18,19 +17,17 @@ class Generale
     /**
      * GeneraleExtension constructor.
      */
-    public function __construct(EntityManagerInterface $em, ContainerInterface $container, RequestStack $requestStack, Security $security)
+    public function __construct(EntityManagerInterface $em, RequestStack $requestStack, Security $security)
     {
         $this->em = $em;
         $this->security = $security;
-        $this->container = $container;
         $this->requestStack = $requestStack;
     }
 
     public function WebService($produit, $service, $param = array(), $cache = false, $headers = [])
     {
         $session = $this->requestStack->getSession();
-        $this->
-        $endpoint=$_SERVER[$session->get('DOMAINE_BACK','DOMAINE_BACK')];
+        $endpoint = $_SERVER[$session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
         $login = $_SERVER['LOGIN_XML'];
         $pwd = $_SERVER['PWD_XML'];
 
@@ -45,10 +42,10 @@ class Generale
         //if($container->getParameter('kernel.debug'));
         $request = $this->requestStack->getCurrentRequest();
 
-        $sub_dir=array_search($endpoint,$_SERVER);
-        $sub_dir=str_replace('DOMAINE_BACK','',$sub_dir);
-        if($sub_dir!='')
-            $sub_dir ="/$sub_dir";
+        $sub_dir = array_search($endpoint, $_SERVER);
+        $sub_dir = str_replace('DOMAINE_BACK', '', $sub_dir);
+        if ($sub_dir != '')
+            $sub_dir = "/$sub_dir";
         $folder_json_file = "cache-webservices/{$service}{$sub_dir}";
         $path_json_file = "{$folder_json_file}/{$request->getLocale()}.json";
 
@@ -135,7 +132,7 @@ class Generale
 
     public function saveTiming($operation, $step = "begin")
     {
-        $session = $this->container->get('session');
+        $session = $this->requestStack->getSession();
         $timing = $session->get('timing', []);
         $timing[$operation][$step] = microtime(true);
         $session->set('timing', $timing);
@@ -147,7 +144,7 @@ class Generale
             if (is_array($operation))
                 return (int)number_format($operation['end'] - $operation['begin'], 3, '', '') . " ms";
 
-            $session = $this->container->get('session');
+            $session = $this->requestStack->getSession();
             $timing = $session->get('timing', []);
             if (isset($timing[$operation]))
                 return (int)number_format($timing[$operation]['end'] - $timing[$operation]['begin'], 3, '', '') . " ms";
