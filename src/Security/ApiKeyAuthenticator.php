@@ -122,6 +122,8 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
 
             $this->em->persist($user);
             $this->em->flush();
+            $this->session->remove('devise');
+            $this->session->remove('devise-agence');
         } elseif (isset($checkCredential['Error']))
             throw new CustomUserMessageAuthenticationException($checkCredential['Error']);
 
