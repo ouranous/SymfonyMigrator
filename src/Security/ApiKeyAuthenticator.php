@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -29,7 +29,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
     /**
      * ApiKeyAuthenticator constructor.
      */
-    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, WSEspaceAffilie $espaceAffilie, WSAuth $auth, WSCMS $WSCMS, UrlGeneratorInterface $router, SessionInterface $session, UserRepository $userRepository)
+    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, WSEspaceAffilie $espaceAffilie, WSAuth $auth, WSCMS $WSCMS, UrlGeneratorInterface $router, Session $session, UserRepository $userRepository)
     {
         $this->passwordHasher = $passwordHasher;
         $this->auth = $auth;
