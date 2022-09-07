@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -79,16 +80,8 @@ class SubscribeController extends AbstractController
                 ]
             ])
             ->add('confirmpass', PasswordType::class)
-            ->add('type', ChoiceType::class, array(
-                'required' => true,
-                'choices' => array(
-                    6 => "Agence B2B",
-                    1 => "Association",
-                    2 => "Amicale",
-                    3 => "Établissement public",
-                    4 => "Fondation",
-                    5 => "Société"
-                )
+            ->add('type', HiddenType::class, array(
+                'data' => 6
             ))
             ->add('langue', ChoiceType::class, array(
                 'required' => true,
@@ -135,7 +128,6 @@ class SubscribeController extends AbstractController
             if(isset($_SERVER["DOMAINE_BACK_$country"]))
                 $this->get('session')->set('DOMAINE_BACK',"DOMAINE_BACK_$country");
             $subscribe = $affilie->Subscribe($data);
-
             if (isset($subscribe['Erreur']))
                 $this->addFlash('danger', $subscribe['Erreur']);
             elseif (isset($subscribe['Error']))
