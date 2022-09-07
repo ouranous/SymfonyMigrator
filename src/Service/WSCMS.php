@@ -2,11 +2,11 @@
 
 namespace App\Service;
 
-use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 class WSCMS
 {
-    public function __construct(Generale $generale, Session $session)
+    public function __construct(Generale $generale, SessionInterface $session)
     {
         $this->webService = [$generale, 'WebService'];
         $this->session = $session;

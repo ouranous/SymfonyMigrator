@@ -10,7 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
@@ -85,7 +85,7 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="tarif_dispo")
      */
-    public function tarifDispo(WSSejourHotel $sejourHotel, WSCMS $WSCMS, Trail $trail, Session $session, Request $request, SluggerInterface $slugger): Response
+    public function tarifDispo(WSSejourHotel $sejourHotel, WSCMS $WSCMS, Trail $trail, SessionInterface $session, Request $request, SluggerInterface $slugger): Response
     {
         $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
         if (isset($Request['Request']))
@@ -136,7 +136,7 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="tarif_dispo_v2")
      */
-    public function tarifDispoV2(WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
+    public function tarifDispoV2(WSSejourHotel $sejourHotel, Trail $trail, SessionInterface $session): Response
     {
         $BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
         $Request = $BookingCreation['Request'];
@@ -170,7 +170,7 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="confirmation_sejour")
      */
-    public function confirmation($id, WSSejourHotel $sejourHotel, Trail $trail, Session $session, SluggerInterface $slugger): Response
+    public function confirmation($id, WSSejourHotel $sejourHotel, Trail $trail, SessionInterface $session, SluggerInterface $slugger): Response
     {
         $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id]);
         $BookingDetails['BookingCreation'] = $BookingDetails['Booking'];
@@ -223,7 +223,7 @@ class IndexController extends AbstractController
      *     name="details_hotel",
      *     defaults={"checkin":"now","nuitees":1,"rooms":"2","city":"~","source":"~"})
      */
-    public function detailsHotel($id, $source, $city, WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
+    public function detailsHotel($id, $source, $city, WSSejourHotel $sejourHotel, Trail $trail, SessionInterface $session): Response
     {
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         $prm = ["Hotel" => $id, "Source" => $source == "~" ? "all" : $source];

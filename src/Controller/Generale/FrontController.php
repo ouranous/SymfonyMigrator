@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Yaml\Yaml;
 
@@ -22,7 +22,7 @@ class FrontController extends AbstractController
     /**
      * @Route("/maintenance-site", name="maintenance_site")
      */
-    public function maintenanceSite(Request $request, Session $session)
+    public function maintenanceSite(Request $request, SessionInterface $session)
     {
         if ($request->get('password') == 'adminoctasoft') {
             $session->set('password', 'adminoctasoft');
@@ -60,7 +60,7 @@ class FrontController extends AbstractController
     /**
      * @Route("/change-devise/{code}", name="change_devise")
      */
-    public function changeDevise($code, WSCMS $WSCMS, Session $session): Response
+    public function changeDevise($code, WSCMS $WSCMS, SessionInterface $session): Response
     {
         $devises = array_column($WSCMS->Devise()['Devises'], null, 'code');
         $session->set('devise', $devises[$code]);
@@ -122,7 +122,7 @@ class FrontController extends AbstractController
     /**
      * @Route("/change-langue/{langue}", name="change_langue")
      */
-    public function changeLangue($langue, Session $session)
+    public function changeLangue($langue, SessionInterface $session)
     {
         $session->set('langue-translat', $langue);
         return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
