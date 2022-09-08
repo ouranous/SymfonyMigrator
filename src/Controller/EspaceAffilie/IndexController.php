@@ -54,7 +54,12 @@ class IndexController extends AbstractController
     {
         $trail->add('Liste Réservations', 'espace_affilie_reservations');
         $detailReservation = $hotel->BookingDetails(["Booking" => $id]);
-        //dd($detailReservation);
+
+        if(isset($detailReservation['Error'])){
+            $this->addFlash('danger',$detailReservation['Error']);
+            return $this->redirectToRoute('espace_affilie_reservations');
+        }
+
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationSHT/details-reservation.html.twig'), [
             'details' => isset($detailReservation['Booking']) ? $detailReservation['Booking'] : [],
 
