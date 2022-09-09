@@ -11,7 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\SessionInterface As Session;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -28,13 +28,13 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
     /**
      * ApiKeyAuthenticator constructor.
      */
-    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, WSEspaceAffilie $espaceAffilie, WSAuth $auth, WSCMS $WSCMS, UrlGeneratorInterface $router, RequestStack $requestStack, UserRepository $userRepository)
+    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, WSEspaceAffilie $espaceAffilie, WSAuth $auth, WSCMS $WSCMS, UrlGeneratorInterface $router, Session $session, UserRepository $userRepository)
     {
         $this->passwordHasher = $passwordHasher;
         $this->auth = $auth;
         $this->em = $em;
         $this->router = $router;
-        $this->session = $requestStack->getSession();
+        $this->session = $session;
         $this->WSCMS = $WSCMS;
         $this->espaceAffilie = $espaceAffilie;
         $this->userRepository = $userRepository;

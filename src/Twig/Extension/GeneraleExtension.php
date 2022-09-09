@@ -14,7 +14,7 @@ use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\SessionInterface As Session;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\Extension\AbstractExtension;
@@ -27,13 +27,13 @@ class GeneraleExtension extends AbstractExtension
      * @param $sejourHotel
      * @param $cms
      */
-    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, RequestStack $requestStack, Generale $service)
+    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, Session $session, Generale $service)
     {
         $this->em = $em;
         $this->service = $service;
         $this->sejourHotel = $sejourHotel;
         $this->cms = $cms;
-        $this->requestStack = $requestStack;
+        $this->session = $session;
 
     }
 
@@ -124,7 +124,7 @@ class GeneraleExtension extends AbstractExtension
             "periodes" => []
         ];
         $devises = array_column($this->cms->Devise()['Devises'], null, 'code');
-        $devise = $this->requestStack->getSession()->get('devise', $default_devise);
+        $devise = $this->session->get('devise', $default_devise);
         if (isset($devises[$devise['code']]))
             $devise = $devises[$devise['code']];
 
@@ -233,7 +233,7 @@ class GeneraleExtension extends AbstractExtension
 
     public function domaineBack()
     {
-        return $_SERVER[$this->requestStack->getSession()->get('DOMAINE_BACK','DOMAINE_BACK')];
+        return $_SERVER[$this->session->get('DOMAINE_BACK','DOMAINE_BACK')];
     }
 
     public function getPointVente()
@@ -281,12 +281,12 @@ class GeneraleExtension extends AbstractExtension
 
     public function getDeviseSelected()
     {
-        return $this->requestStack->getSession()->get('devise');
+        return $this->session->get('devise');
     }
 
     public function getDeviseAgence()
     {
-        return $this->requestStack->getSession()->get('devise-agence');
+        return $this->session->get('devise-agence');
     }
 
     public function getLanguesTraduction()

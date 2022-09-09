@@ -10,6 +10,7 @@ namespace App\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\SessionInterface As Session;
 use Symfony\Component\Security\Core\Security;
 
 class Generale
@@ -17,17 +18,17 @@ class Generale
     /**
      * GeneraleExtension constructor.
      */
-    public function __construct(EntityManagerInterface $em, RequestStack $requestStack, Security $security)
+    public function __construct(EntityManagerInterface $em, Session $session,RequestStack $requestStack, Security $security)
     {
         $this->em = $em;
         $this->security = $security;
+        $this->session = $session;
         $this->requestStack = $requestStack;
     }
 
     public function WebService($produit, $service, $param = array(), $cache = false, $headers = [])
     {
-        $session = $this->requestStack->getSession();
-        $endpoint = $_SERVER[$session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
+        $endpoint = $_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
         $login = $_SERVER['LOGIN_XML'];
         $pwd = $_SERVER['PWD_XML'];
 
@@ -74,10 +75,10 @@ class Generale
         $headers [] = "ClientIp:{$request->getClientIp()}";
         $headers [] = "Language:{$request->getLocale()}";
         $headers [] = "ClientHost:{$request->getSchemeAndHttpHost()}";
-        if (isset($session->get('client', [])['id']))
-            $headers [] = "ClientId:" . $session->get('client')['id'];
-        elseif (isset($session->get('amicale', [])['clients'][0])) {
-            $headers [] = "ClientId:" . $session->get('amicale')['clients'][0];
+        if (isset($this->session->get('client', [])['id']))
+            $headers [] = "ClientId:" . $this->session->get('client')['id'];
+        elseif (isset($this->session->get('amicale', [])['clients'][0])) {
+            $headers [] = "ClientId:" . $this->session->get('amicale')['clients'][0];
             $headers [] = "ClientAnonyme: True";
         }
 
@@ -132,10 +133,9 @@ class Generale
 
     public function saveTiming($operation, $step = "begin")
     {
-        $session = $this->requestStack->getSession();
-        $timing = $session->get('timing', []);
+        $timing = $this->session->get('timing', []);
         $timing[$operation][$step] = microtime(true);
-        $session->set('timing', $timing);
+        $this->session->set('timing', $timing);
     }
 
     public function getTiming($operation)
@@ -144,8 +144,7 @@ class Generale
             if (is_array($operation))
                 return (int)number_format($operation['end'] - $operation['begin'], 3, '', '') . " ms";
 
-            $session = $this->requestStack->getSession();
-            $timing = $session->get('timing', []);
+            $timing = $this->session->get('timing', []);
             if (isset($timing[$operation]))
                 return (int)number_format($timing[$operation]['end'] - $timing[$operation]['begin'], 3, '', '') . " ms";
         } catch (\Exception $exception) {
