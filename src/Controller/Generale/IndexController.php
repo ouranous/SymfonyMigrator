@@ -311,7 +311,7 @@ class IndexController extends AbstractController
 
             $details = $hotels = array_map(function ($hotel) {
                 $checkin = date('Y-m-d');
-                if ($hotel['firstCheckIn'] and new\DateTime($hotel['firstCheckIn']) >= new\DateTime())
+                if ($hotel['firstCheckIn'] and new \DateTime($hotel['firstCheckIn']) >= new \DateTime())
                     $checkin = $hotel['firstCheckIn'];
                 return [
                     'libelle' => $hotel['libelle'],

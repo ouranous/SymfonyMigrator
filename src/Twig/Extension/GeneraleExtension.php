@@ -129,7 +129,7 @@ class GeneraleExtension extends AbstractExtension
             $devise = $devises[$devise['code']];
 
         $_devise = array_filter($devise['periodes'], function ($d) {
-            $today = new\DateTime();
+            $today = new \DateTime();
             return new \DateTime($d['dateDebut']) <= $today && new \DateTime($d['dateFin']) >= $today;
         });
 

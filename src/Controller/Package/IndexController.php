@@ -70,7 +70,7 @@ class IndexController extends AbstractController
         if ($debut == "now")
             $debut = date('Y-m-d');
         if (!$fin)
-            $fin = (new\DateTime("+3 month"))->format('Y-m-d');
+            $fin = (new \DateTime("+3 month"))->format('Y-m-d');
 
         return $this->render($this->service->checkCustomTemplate('Package/listvoyages.html.twig'), [
             'title' => $this->typeVoyages[$type],

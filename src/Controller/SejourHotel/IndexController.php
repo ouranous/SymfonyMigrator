@@ -100,7 +100,7 @@ class IndexController extends AbstractController
                 'id' => $BookingCreation['BookingCreation']['Hotel']['Id'],
                 'slug' => $slugger->slug($BookingCreation['BookingCreation']['Hotel']['Name'])->lower(),
                 'checkin' => $BookingCreation['BookingCreation']['CheckIn'],
-                'nuitees' => (new\DateTime($BookingCreation['BookingCreation']['CheckIn']))->diff(new\DateTime($BookingCreation['BookingCreation']['CheckOut']))->d,
+                'nuitees' => (new \DateTime($BookingCreation['BookingCreation']['CheckIn']))->diff(new \DateTime($BookingCreation['BookingCreation']['CheckOut']))->d,
                 'city' => $BookingCreation['BookingCreation']['Hotel']['City']['Id'],
                 'source' => $BookingCreation['BookingCreation']['Source'],
             ]);
@@ -189,7 +189,7 @@ class IndexController extends AbstractController
             'id' => $BookingDetails['BookingCreation']['Hotel']['Id'],
             'slug' => $slugger->slug($BookingDetails['BookingCreation']['Hotel']['Name'])->lower(),
             'checkin' => $BookingDetails['BookingCreation']['CheckIn'],
-            'nuitees' => (new\DateTime($BookingDetails['BookingCreation']['CheckIn']))->diff(new\DateTime($BookingDetails['BookingCreation']['CheckOut']))->d,
+            'nuitees' => (new \DateTime($BookingDetails['BookingCreation']['CheckIn']))->diff(new \DateTime($BookingDetails['BookingCreation']['CheckOut']))->d,
             'city' => $BookingDetails['BookingCreation']['Hotel']['City']['Id'],
             'source' => $BookingDetails['BookingCreation']['Source'],
         ]);
