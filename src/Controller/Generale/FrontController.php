@@ -173,7 +173,7 @@ class FrontController extends AbstractController
     }
 
     /**
-     * @Route(" /redirect-dev-route", name="redirect_dev_route")
+     * @Route("/redirect-dev-route", name="redirect_dev_route")
      */
     public function redirectDevRouteAction()
     {

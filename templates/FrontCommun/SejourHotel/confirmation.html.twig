@@ -107,17 +107,52 @@
         }
 
         function emailReçu() {
-            $('i#emailReçu').toggleClass('fa-envelope').toggleClass('fa-spinner fa-spin')
-            $.get(Routing.generate("recu_paiement", {
-                params: params_recu_paiement,
-                email: "{{ BookingCreation.Client.Email }}"
-            }), function (data) {
-                $('i#emailReçu').toggleClass('fa-envelope').toggleClass('fa-spinner fa-spin')
-                if (data == 1)
-                    viewAlert("Un email a été envoyer vers l'adresse <b>{{ BookingCreation.Client.Email }}</b> contient le reçu de paiement", 'success')
-                else
-                    viewAlert("Échec d'envoi mail, veuillez réessayer", 'danger')
-            })
+            $.confirm({
+                title: '{{"Envoyer reçu par email"|trans}}',
+                content: '' +
+                    '<form action="" class="formName">' +
+                    '<div class="form-group">' +
+                    '<label>{{ "Entrer votre adresse mail"|trans }}</label>' +
+                    '<input type="email" placeholder="{{ "Votre e-mail"|trans }}" class="name form-control" required />' +
+                    '</div>' +
+                    '</form>',
+                buttons: {
+                    formSubmit: {
+                        text: 'Submit',
+                        btnClass: 'btn-blue',
+                        action: function () {
+                            var email = this.$content.find('.name').val();
+                            if(!email){
+                                $.alert('provide a valid name');
+                                return false;
+                            }
+                            $('i#emailReçu').toggleClass('fa-envelope').toggleClass('fa-spinner fa-spin')
+                            $.get(Routing.generate("recu_paiement", {
+                                params: params_recu_paiement,
+                                email: email
+                            }), function (data) {
+                                $('i#emailReçu').toggleClass('fa-envelope').toggleClass('fa-spinner fa-spin')
+                                if (data == 1)
+                                    viewAlert(`Un email a été envoyer vers l'adresse <b>${email}</b> contient le reçu de paiement`, 'success')
+                                else
+                                    viewAlert("Échec d'envoi mail, veuillez réessayer", 'danger')
+                            })
+                        }
+                    },
+                    cancel: function () {
+                        //close
+                    },
+                },
+                onContentReady: function () {
+                    // bind to events
+                    var jc = this;
+                    this.$content.find('form').on('submit', function (e) {
+                        // if the user submits the form by pressing enter in the field.
+                        e.preventDefault();
+                        jc.$$formSubmit.trigger('click'); // reference the button and click it
+                    });
+                }
+            });
         }
     </script>
 {% endblock %}
