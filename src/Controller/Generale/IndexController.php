@@ -77,12 +77,18 @@ class IndexController extends AbstractController
         $reference = $params['Numéro de commande'];
         $date = $params['Date et l’heure de la transaction'];
         $montant = $params['Montant de paiement'];
-        unset($params['Client'], $params['Date et l’heure de la transaction'], $params['Montant de paiement'], $params['Numéro de commande'], $params['Status']);
+        unset($params['Client'], $params['Date et l’heure de la transaction'], $params['Montant de paiement'], $params['Numéro de commande']);
         if ($request->get('email')) {
+            $pdf = self::genererPDFRecuPaiement(['params' => $_GET['params']]);
             $res = $WSCMS->SendMailLibre([
                 'mailToClient' => true,
                 'email' => $request->get('email'),
                 'subject' => "Reçu de paiement",
+                'attach_base64' => [
+                    'data' => base64_encode(file_get_contents($pdf)),
+                    'filename' => 'reçu-paiement.pdf',
+                    'contentType' => mime_content_type($pdf)
+                ],
                 'body' => $this->renderView($this->service->checkCustomTemplate('recu-paiement.html.twig'), [
                     'client' => $client,
                     'date' => $date,
@@ -91,6 +97,9 @@ class IndexController extends AbstractController
                     'params' => $params,
                 ])
             ]);
+            unlink($pdf);
+            if (isset($res['SendMail']['Error']))
+                return new Response(0);
             return new Response($res['SendMail']);
         }
 
@@ -110,17 +119,25 @@ class IndexController extends AbstractController
      */
     public function pdfRecuPaiement(): Response
     {
-        $url = $this->generateUrl('recu_paiement', $_GET, 0);
-        $file = realpath("uploads");
-        $wk = realpath("WK/wkhtmltopdf");
-
-        exec("$wk '$url' $file/recu-paiement.pdf 2>&1"); //2>&1 pour comprendre l'erreur exacte.
+        $pdf = self::genererPDFRecuPaiement($_GET);
         header('Content-Description: File Transfer');
         header('Content-Disposition: attachment; filename=reçu-paiement.pdf');
         header("Content-Type: application/pdf");
-        readfile("$file/recu-paiement.pdf");
-        unlink("$file/recu-paiement.pdf");
+        readfile($pdf);
+        unlink($pdf);
         return new Response(" ");
+    }
+
+    function genererPDFRecuPaiement($data)
+    {
+        $url = $this->generateUrl('recu_paiement', $data, 0);
+        $file = realpath("uploads");
+        $ref = uniqid();
+        $file .= "/recu-paiement-$ref.pdf";
+        $wk = realpath("WK/wkhtmltopdf");
+
+        exec("$wk '$url' $file 2>&1"); //2>&1 pour comprendre l'erreur exacte.
+        return $file;
     }
 
     /**

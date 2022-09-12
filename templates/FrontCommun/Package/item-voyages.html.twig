@@ -53,7 +53,10 @@
 			voyages: [],
 			referentielle: [],
 			voyage_loading: 0,
-			paginate_per:10
+			paginate_per:10,
+			debut: "{{ debut }}",
+			fin: "{{ fin }}",
+			occupations: "{{ occupations }}",
 		},
 		computed: {
 			filteredVoyages() {
@@ -90,58 +93,62 @@
 				}
 			}
 		},
-		methods: {},
+		methods: {
+			callAvailability(){
+				this.voyage_loading = 5
+				vjsSortResult.voyage_loading = 5
+				vjsRefineResult.visible=true
+				vjsSortResult.visible=true
+				axios
+						.get('{{ path('front_json_packages_liste',{type:type}) }}',
+								{
+									params: {
+										debut: this.debut,
+										fin: this.fin,
+										occupations: this.occupations,
+										type: {{ type }},
+										themes: '{{ themes }}',
+										destinations: '{{ destinations }}',
+										pays: '{{ pays }}'
+									}
+								})
+						.then(response => {
+							vjsRefineResult.filtre_destinations.length = 0
+							vjsRefineResult.filtre_themes.length = 0
+							vjsRefineResult.filtre_pays.length = 0
+							this.voyage_loading = 0
+							vjsSortResult.voyage_loading = 0
+							vjsRefineResult.voyage_loading = 0
+
+							vjsRefineResult.visible=false
+							vjsSortResult.visible=false
+							if (response.data.Voyage !== undefined) {
+								var voyages = response.data.Voyage
+
+								vjsRefineResult.visible=(voyages.length >0)
+								vjsSortResult.visible=(voyages.length >0)
+
+								var filtres = response.data.filtre
+								vjsListvoyages.voyages = voyages;
+								vjsRefineResult.liste_destinations = filtres.destinations;
+								vjsRefineResult.liste_themes = filtres.themes;
+								vjsRefineResult.liste_pays = filtres.pays;
+
+								vjsListvoyages.voyages = voyages;
+								vjsListvoyages.referentielle = response.data.referentielle;
+
+
+								/* this.voyages = response.data
+                                 console.log(this.voyages)
+                                 this.filtre = response.data.fitre*/
+								vjsSortResult.nbr_voyages = voyages.length
+							}
+
+						});
+			}
+		},
 		mounted() {
-			this.voyage_loading = 5
-			vjsSortResult.voyage_loading = 5
-			vjsRefineResult.visible=true
-			vjsSortResult.visible=true
-			axios
-					.get('{{ path('front_json_packages_liste',{type:type}) }}',
-							{
-								params: {
-									debut: "{{ debut }}",
-									fin: "{{ fin }}",
-									occupations: "{{ occupations }}",
-									type: {{ type }},
-									themes: '{{ themes }}',
-									destinations: '{{ destinations }}',
-									pays: '{{ pays }}'
-								}
-							})
-					.then(response => {
-						vjsRefineResult.filtre_destinations.length = 0
-						vjsRefineResult.filtre_themes.length = 0
-						vjsRefineResult.filtre_pays.length = 0
-						this.voyage_loading = 0
-						vjsSortResult.voyage_loading = 0
-						vjsRefineResult.voyage_loading = 0
-
-						vjsRefineResult.visible=false
-						vjsSortResult.visible=false
-						if (response.data.Voyage !== undefined) {
-							var voyages = response.data.Voyage
-
-							vjsRefineResult.visible=(voyages.length >0)
-							vjsSortResult.visible=(voyages.length >0)
-
-							var filtres = response.data.filtre
-							vjsListvoyages.voyages = voyages;
-							vjsRefineResult.liste_destinations = filtres.destinations;
-							vjsRefineResult.liste_themes = filtres.themes;
-							vjsRefineResult.liste_pays = filtres.pays;
-
-							vjsListvoyages.voyages = voyages;
-							vjsListvoyages.referentielle = response.data.referentielle;
-
-
-							/* this.voyages = response.data
-                             console.log(this.voyages)
-                             this.filtre = response.data.fitre*/
-							vjsSortResult.nbr_voyages = voyages.length
-						}
-
-					});
+			this.callAvailability()
 		},
 		components: {itemVoyage}
 	})

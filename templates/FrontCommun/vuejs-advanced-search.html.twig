@@ -1,4 +1,20 @@
-{% if not configAffichage is defined %}
+{% set nuitees = app.request.get('nuitees',1) %}
+{% set checkin = app.request.get('checkin',"now"|date('Y-m-d')) %}
+{% set rooms = roomsToArray(app.request.get('rooms','2')) %}
+
+{% if searchPackageVoyages is defined %}
+    {% set produit = "" %}
+    {% set resultView = "" %}
+    {% set onlySearchCity = 0 %}
+
+    {% set rooms = roomsToArray(app.request.get('occupations','2')) %}
+    {% set checkin = app.request.get('debut',"now"|date('Y-m-d')) %}
+    {% set checkout = app.request.get('fin',"now"|date('Y-m-d')) %}
+    {% set difference = date(checkout).diff(date(checkin)) %}
+    {% set nuitees = difference.days %}
+{% endif %}
+
+{% if configAffichage is not defined %}
     {% set configAffichage = getConfigAffichage() %}
 {% endif %}
 
@@ -21,11 +37,6 @@
     {% set villes_hotels = villes_hotels.destinations %}
 {% endif %}
 
-
-
-{% set nuitees = app.request.get('nuitees',1) %}
-{% set checkin = app.request.get('checkin',date('now')) %}
-{% set rooms = roomsToArray(app.request.get('rooms','2')) %}
 <script>
     var vjsAdvancedSearch{{ produit }} = new Vue({
         el: '#vjs-advanced-search{{ produit!=''?'-'~produit|lower:'' }}',
@@ -44,6 +55,12 @@
             _recap_occupations: '',
         },
         methods: {
+            callAvailabilityVoyages(){
+                vjsListvoyages.debut=this.checkin_en
+                vjsListvoyages.fin=this.checkout_en
+                vjsListvoyages.occupations=this.occupations
+                vjsListvoyages.callAvailability()
+            },
             callAvailability{{ produit }}() {
 
                if (typeof vjsFormSearch !== 'undefined' && vjsFormSearch.module == 'voyages')
@@ -304,6 +321,7 @@
     var currentMonth = date.getMonth();
     var currentDate = date.getDate();
     var currentYear = date.getFullYear();
+
     $('input[name="daterange{{ produit }}"]').daterangepicker({
             opens: 'left',
             startDate: vjsAdvancedSearch{{ produit }}.checkin_fr,

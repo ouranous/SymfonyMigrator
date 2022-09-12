@@ -1,0 +1,233 @@
+{% if not configAffichage is defined %}
+    {% set configAffichage = getConfigAffichage() %}
+{% endif %}
+<!--start advanced search section-->
+<div class="modal fade" id="occupations" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <p style=" color: #fff; position: absolute; left: 15px; top: 20px; "> {{"Chambres et occupations"|trans}}</p>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="vjs-advanced-search">
+                <template v-for="(room,index) in rooms">
+                    <h5 style=" margin-bottom: 0px; "> {{"Chambre"|trans}} ${index + 1} <i v-if="rooms.length>1"
+                                                                                           title="{{ "Supprimer chambre"|trans }}"
+                                                                                           @click="removeRoom(index)"
+                                                                                           class="fa fa-trash"></i></h5>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label> {{"Adultes"|trans}}</label>
+                                <select class="selectpicker" v-model="room.Adult" ref="select"
+                                        data-live-search="false">
+                                    <option v-if="index == 0" v-for="item in {{ configAffichage.HOTEL.MAX_ADULTE }}">${item}</option>
+                                    <option v-if="index > 0" v-for="item in ({{ configAffichage.HOTEL.MAX_ADULTE }}+1)">${item-1}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label> {{"Enfants"|trans}}</label>
+                                <select class="selectpicker" v-model="room.children" @change="editChildren(index)"
+                                        ref="select" data-live-search="false">
+                                    <option v-for="item in ({{ configAffichage.HOTEL.MAX_ENFANT }}+1)">${item-1}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div v-for="(item , index) in room.Child" class="col-sm-3">
+                                <div class="form-group">
+                                    <label style=" white-space: nowrap; "> {{"Age"|trans}}  ${index+1}</label>
+                                    <select class="selectpicker" ref="select" data-live-search="false"
+                                            v-model="room.Child[index]">
+                                        <option v-for="age in {{ configAffichage.HOTEL.MAX_AGE_ENFANT }}" v-if="age >= {{ configAffichage.HOTEL.MIN_AGE_ENFANT }}">${age}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <hr style=" margin-top: 0px;margin-bottom: 15px; ">
+                </template>
+
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <button class="btn btn-primary btn-block" @click="addRoom">+  {{"Ajouter une chambre"|trans}}
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-primary btn-block" @click="Recap"> {{"Demander"|trans}} </button>
+                    </div>
+                </div>
+                <button hidden @click="callAvailabilityVoyages" id="callAvailability"></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if  not is_mobile() %}
+    <aside class="sidebar-white ">
+        <div class="widget widget-range bg-filtre">
+            <div class="widget-body">
+
+                <form>
+                    <h2 class="filtrerSHT vision-filter"> <img src="{{ asset('assets-commun/images/filtrer.svg') }}" class="mr-2 filter-img">  {{"Rechercher"|trans}} </h2>
+                    <div class="range-block rang-form-block">
+                        <div class="row">
+                            <div class="col-sm-12 col-xs-12">
+                                <div class="form-group">
+                                    <label> {{"Arrivée-Départ"|trans}}</label>
+                                    <div class="input-calendar input-icon">
+                                        <input class="form-control read-only" type="text" name="daterange" readonly>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-xs-12">
+                                <div class="form-group">
+                                    <label> {{"Chambres"|trans}} </label>
+                                    <div class="input-bed input-icon">
+                                        <input class="form-control read-only" type="text" readonly="readonly"
+                                               data-toggle="modal" data-target="#occupations"
+                                               value="">
+                                    </div>
+
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-12 col-xs-12">
+                                <button class="btn btn-secondary btn-block" type="button"
+                                        onclick="$('button#callAvailability').click()">
+                                    {{"Recherche"|trans}}
+                                </button>
+                            </div>
+                            <div class="col-sm-12 col-xs-12">
+                                {% for article in ArticlesElement().desktop %}
+                                    {% if article.code=="filtre1" %}
+                                        {% for ele in article.elements %}
+                                            <div class="info-line">
+                                                <div class="info-line-phone">
+                                                    <i class="fa fa-phone info-phone"></i>
+                                                </div>
+                                                <h3 class="title-info-line"> {{"Réserver par téléphone"|trans}} </h3>
+                                                <p class="tel-info-line"> {{ agence.tel1 }}</p>
+                                                <p class="text-info-line">{{ ele.texte }}</p>
+                                            </div>
+                                        {% endfor %}
+                                    {% endif %}
+                                {% endfor %}
+
+
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </aside>
+{% else %}
+
+
+    <aside class="sidebar-white" >
+        <div class="widget widget-range bg-filtre" id="filtre-v2-list">
+            <div class="widget-body advanced-search-mobile-v2">
+
+                <form>
+                    <div class="single-search-wrap" id="filtre-v2-list-scroll">
+                        <div class="single-search-inner single-search">
+                            <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; "><i
+                                        class="fa fa-calendar fa-1" aria-hidden="true"
+                                        style=" margin-left: 1px;"></i>
+                                <span id="mobile-sejour">Du {{ "now"|date("d/m/Y") }} Au {{ "now"|date_modify("+1 day")|date("d/m/Y") }}</span>
+                            </p>
+                            <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; "><i
+                                        class="fa fa-users fa-1" aria-hidden="true"
+                                        style=" margin-left: 1px;"></i>
+                                <span id="mobile-occupations">{{ "une chambre: 2 adultes et 0 enfant"|trans }}</span>
+                            </p>
+                        </div>
+                        <div class="single-search-inner advance-btn">
+                            <a href="#" class="btn btn-primary btn-v2-mobile" id="edit-search-mobile">{{ "Modifier"|trans }}
+                                <i class="fa fa-angle-right fa-right"></i></a>
+                        </div>
+                    </div>
+                    <div class="range-block rang-form-block advance-fields">
+                        <h2 class="filtrerSHT vision-filter "> <img src="{{ asset('assets-commun/images/filtrer.svg') }}" class="mr-2 filter-img">  {{"Rechercher"|trans}} </h2>
+
+                        <div class="row">
+                            <div class="col-sm-12 col-xs-12">
+                                <div class="form-group">
+                                    <label> {{"Arrivée-Départ"|trans}}</label>
+                                    <div class="input-calendar input-icon">
+                                        <input class="form-control read-only" type="text" name="daterange" readonly>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-xs-12">
+                                <div class="form-group">
+                                    <label> {{"Chambres"|trans}} </label>
+                                    <div class="input-bed input-icon">
+                                        <input class="form-control read-only" type="text" readonly="readonly"
+                                               data-toggle="modal" data-target="#occupations"
+                                               value="">
+                                    </div>
+
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-12 col-xs-12">
+                                <button class="btn btn-secondary btn-block" type="button"
+                                        onclick="$('button#callAvailability').click()">
+                                    {{"Recherche"|trans}}
+                                </button>
+                            </div>
+                            <div class="col-sm-12 col-xs-12">
+                                {% for article in ArticlesElement().desktop %}
+                                    {% if article.code=="filtre1" %}
+                                        {% for ele in article.elements %}
+                                            <div class="info-line">
+                                                <div class="info-line-phone">
+                                                    <i class="fa fa-phone info-phone"></i>
+                                                </div>
+                                                <h3 class="title-info-line"> {{"Réserver par téléphone"|trans}} </h3>
+                                                <p class="tel-info-line"> {{ agence.tel1 }}</p>
+                                                <p class="text-info-line">{{ ele.texte }}</p>
+                                            </div>
+                                        {% endfor %}
+                                    {% endif %}
+                                {% endfor %}
+
+
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+{% endif %}
+
+
+
+
+<div class="line-image">
+    {% for article in ArticlesElement().desktop %}
+        {% if article.code=="filtre2" %}
+            {% for ele in article.elements %}
+                <div class="info-line-image">
+                    <img src=" {{ domaineBack() }}/{{ ele.photo }}" >
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endfor %}
+
+
+</div>

@@ -119,6 +119,7 @@ class IndexController extends AbstractController
 
         if (isset($detailsVoyages['Resultat'])) {
             $detailsVoyages = $detailsVoyages['Resultat'];
+            //dd($detailsVoyages);
             return $this->render($this->service->checkCustomTemplate('Package/details/details.html.twig'),
                 [
                     'details' => $detailsVoyages,
