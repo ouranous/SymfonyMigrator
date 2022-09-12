@@ -46,7 +46,7 @@
         methods: {
             callAvailability{{ produit }}() {
 
-               if (typeof vjsFormSearch !== 'undefined' && vjsFormSearch.module == 'voyages')
+                if (typeof vjsFormSearch !== 'undefined' && vjsFormSearch.module == 'voyages')
                     var routeFiltre = Routing.generate('front_package_liste', {
                         ...{
                             debut: this.checkin_en,
@@ -108,6 +108,12 @@
 
                 if (typeof vjsMinPrice !== 'undefined')
                     vjsMinPrice.min_arrangement = []
+
+                if (typeof vjsEtiquette !== 'undefined'){
+                    vjsEtiquette.etiquettes = []
+                    vjsEtiquette.etiquettesEmplacement = []
+                    vjsEtiquette.etiquettesSaison = []
+                }
 
                 var ajaxTime = new Date().getTime();
 
@@ -223,6 +229,11 @@
                                         vjsMinPrice.Recap = `${this._recap_occupations} du ${this.checkin_fr} au ${this.checkout_fr}`
                                     } else
                                         vjsMinPrice.min_arrangement = null
+
+                                if (typeof vjsEtiquette !== 'undefined' && hotels.length > 0)
+                                    vjsEtiquette.etiquettes = hotels[0].etiquettes
+                                vjsEtiquette.etiquettesEmplacement = hotels[0].etiquettesEmplacement
+                                vjsEtiquette.etiquettesSaison = hotels[0].etiquettesSaison
 
                                 if (typeof vjsSearchNomsHotels !== 'undefined') {
                                     vjsSearchNomsHotels.liste_noms = Object.values(filtres.noms);
