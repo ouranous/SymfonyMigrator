@@ -28,15 +28,17 @@
 
                     {% if HotelDetail.min_price is defined %}
                             <div id="vjs-min-price1">
-                                <div v-if="min_arrangement.libelle !== undefined" class="header-right price new-set">
-                                    <p class="price-start"> {{ "A partir de"|trans }}</p>
-                                    <span class="item-price">${ minPrixSingle.split(',')[0] },<span
-                                                style=" font-size: 16px; ">${minPrixSingle.split(',')[1]}</span><sup
-                                                style=" font-size: 60%; ">{{ deviseSelected().symbole }} </sup></span>
-                                    <p class="rant old-price" v-if="minPrixSingle != minBasePrixSingle">${ minBasePrixSingle }</p>
-                                    <p class="rant">{{ "par personne en"|trans }} ${ min_arrangement.libelle }</p>
-                                </div>
-                                <div v-else class="ssc-line mb header-right price new-set" style="height: 93px;width: 132px"></div>
+                                <template>
+                                    <div v-if="min_arrangement.libelle !== undefined" class="header-right price new-set">
+                                        <p class="price-start"> {{ "A partir de"|trans }}</p>
+                                        <span class="item-price">${ minPrixSingle.split(',')[0] },<span
+                                                    style=" font-size: 16px; ">${minPrixSingle.split(',')[1]}</span><sup
+                                                    style=" font-size: 60%; ">{{ deviseSelected().symbole }} </sup></span>
+                                        <p class="rant old-price" v-if="minPrixSingle != minBasePrixSingle">${ minBasePrixSingle }</p>
+                                        <p class="rant">{{ "par personne en"|trans }} ${ min_arrangement.libelle }</p>
+                                    </div>
+                                    <div v-else class="ssc-line mb header-right price new-set" style="height: 93px;width: 132px"></div>
+                                </template>
                             </div>
                     {% endif %}
                 </div>
@@ -464,20 +466,22 @@
                             </div>
                         {% endif %}
                             <div id="vjs-etiquette">
-                                <div v-if="etiquettes !== undefined" class="">
-                                    <div class="label-wrap" id="etiquette-hotel-list">
-                                        <div class="label-status label" :style="{ backgroundColor:etiquettes.color }"
-                                            v-for="etiquette in etiquettes">
-                                            <span v-if="etiquette.promotion !== undefined">-${etiquette.promotion}% {{ "au"|trans }} ${etiquette.fin}</span>
-                                            <span v-else>${etiquette.libelle}</span>
-                                            <i
-                                                    v-if="typeof etiquette.hasCountDown !== 'undefined' && etiquette.hasCountDown"
-                                                    ref="countdown" :data-time="etiquette.countdownDate.date"></i>
+                                <template>
+                                    <div v-if="etiquettes !== undefined" class="">
+                                        <div class="label-wrap" id="etiquette-hotel-list">
+                                            <div class="label-status label" :style="{ backgroundColor:etiquettes.color }"
+                                                 v-for="etiquette in etiquettes">
+                                                <span v-if="etiquette.promotion !== undefined">-${etiquette.promotion}% {{ "au"|trans }} ${etiquette.fin}</span>
+                                                <span v-else>${etiquette.libelle}</span>
+                                                <i
+                                                        v-if="typeof etiquette.hasCountDown !== 'undefined' && etiquette.hasCountDown"
+                                                        ref="countdown" :data-time="etiquette.countdownDate.date"></i>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                                <img v-for="etiquette in etiquettesEmplacement" :src="etiquette.media"
-                                    style="max-height: 48px">
+                                    <img v-for="etiquette in etiquettesEmplacement" :src="etiquette.media"
+                                         style="max-height: 48px">
+                                </template>
                             </div>
                         {% if HotelDetail.hotelsRecommander is defined and HotelDetail.hotelsRecommander is not null and HotelDetail.hotelsRecommander|length>0 %}
                             <div class="widget widget-recommend" id="hotel-recommandes">
