@@ -88,6 +88,7 @@ class IndexController extends AbstractController
     public function tarifDispo(WSSejourHotel $sejourHotel, WSCMS $WSCMS, Trail $trail, Session $session, Request $request, SluggerInterface $slugger): Response
     {
         $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
+
         if (isset($Request['Request']))
             $Request = $Request['Request'];
         $BookingCreation = $sejourHotel->BookingCreation($Request);
