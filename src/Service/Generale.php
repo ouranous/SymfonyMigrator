@@ -10,7 +10,7 @@ namespace App\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpFoundation\Session\SessionInterface As Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Security\Core\Security;
 
 class Generale
@@ -18,7 +18,7 @@ class Generale
     /**
      * GeneraleExtension constructor.
      */
-    public function __construct(EntityManagerInterface $em, Session $session,RequestStack $requestStack, Security $security)
+    public function __construct(EntityManagerInterface $em, Session $session, RequestStack $requestStack, Security $security)
     {
         $this->em = $em;
         $this->security = $security;
@@ -45,9 +45,10 @@ class Generale
 
         $sub_dir = array_search($endpoint, $_SERVER);
         $sub_dir = str_replace('DOMAINE_BACK', '', $sub_dir);
-        if ($sub_dir != '')
-            $sub_dir = "/$sub_dir";
-        $folder_json_file = "cache-webservices/{$service}{$sub_dir}";
+        if ($sub_dir == '')
+            $sub_dir = "data";
+
+        $folder_json_file = "cache-webservices/{$service}/{$sub_dir}";
         $path_json_file = "{$folder_json_file}/{$request->getLocale()}.json";
 
         if ($cache and file_exists($path_json_file) and !$request->get('not-cache'))

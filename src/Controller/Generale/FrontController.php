@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Session\SessionInterface As Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Yaml\Yaml;
 
@@ -200,14 +200,15 @@ class FrontController extends AbstractController
             $sub_dir = "";
 
         $sub_dir = str_replace('DOMAINE_BACK', '', $sub_dir);
-        if ($sub_dir != '')
-            $sub_dir = "/$sub_dir";
+        if ($sub_dir == '')
+            $sub_dir = "data";
 
         if ($name == "all")
-            shell_exec("rm -rf cache-webservices/*");
+            $cmd = "rm -rf cache-webservices/*";
         else
-            shell_exec("rm -rf cache-webservices/{$name}{$sub_dir}");
+            $cmd = "rm -rf cache-webservices/{$name}/{$sub_dir}";
+        shell_exec($cmd);
 
-        return new Response("Operation successfully completed : rm -rf cache-webservices/{$name}{$sub_dir}");
+        return new Response("Operation successfully completed : $cmd");
     }
 }
