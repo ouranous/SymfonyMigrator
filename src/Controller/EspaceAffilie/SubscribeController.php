@@ -125,8 +125,10 @@ class SubscribeController extends AbstractController
 
 
             $country=strtoupper(array_search($data['pays'],$pays));
+            $this->get('session')->remove('DOMAINE_BACK');
             if(isset($_SERVER["DOMAINE_BACK_$country"]))
                 $this->get('session')->set('DOMAINE_BACK',"DOMAINE_BACK_$country");
+
             $subscribe = $affilie->Subscribe($data);
             if (isset($subscribe['Erreur']))
                 $this->addFlash('danger', $subscribe['Erreur']);

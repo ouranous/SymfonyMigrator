@@ -22,7 +22,12 @@
         footer {
             display: none !important;
         }
-
+        .view-password{
+            cursor: pointer;
+            pointer-events: auto;
+            top: 52px !important;
+            right: 3px !important;
+        }
     </style>
 
 {% endblock %}
@@ -66,9 +71,11 @@
                                 <label for="email" class="fxt-label">{{ "Nom d'utilisateur"|trans }}</label>
                                 <input type="text"  class="form-control" placeholder="Nom d'utilisateur" id="username" name="_username" value="{{ last_username }}" required="required">
                             </div>
-                            <div class="form-group">
+                            <div class="form-group has-feedback">
                                 <label for="password" class="fxt-label">{{ "Mot de passe"|trans }}</label>
                                 <input type="password" placeholder="Mot de passe" id="password" name="_password" class="form-control"  required="required">
+                                <span class="glyphicon glyphicon-eye-close form-control-feedback view-password"
+                                      onclick="viewPassword($(this))"></span>
                             </div>
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
                             <div class="form-group">
@@ -93,4 +100,17 @@
     <script type="text/javascript" src="{{ asset('assets-commun/login/js/imagesloaded.pkgd.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/login/js/validator.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/login/js/main.js') }}"></script>
+{% endblock %}
+
+{% block jquery %}
+    <script>
+        function viewPassword(e) {
+            e.toggleClass('glyphicon-eye-close').toggleClass('glyphicon-eye-open');
+
+            if (e.prev().attr('type') === "password")
+                e.prev().attr('type', 'text');
+            else
+                e.prev().attr('type', 'password');
+        }
+    </script>
 {% endblock %}

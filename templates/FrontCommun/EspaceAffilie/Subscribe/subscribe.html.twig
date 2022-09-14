@@ -48,6 +48,13 @@
         footer {
             display: none !important;
         }
+
+        .view-password{
+            cursor: pointer;
+            pointer-events: auto;
+            top: 43px !important;
+            right: 3px !important;
+        }
     </style>
 {% endblock %}
 
@@ -213,21 +220,23 @@
                                     </div>
                                 </div>
                                 <div class="col-md-6 col-sm-6 col-xs-6">
-                                    <div class="form-group">
+                                    <div class="form-group has-feedback">
                                         <label class="control-label">
                                             Mot de passe (*)
                                         </label>
                                         {{ form_widget(form.password) }}
-
+                                        <span class="glyphicon glyphicon-eye-close form-control-feedback view-password"
+                                              onclick="viewPassword($(this))"></span>
                                     </div>
                                 </div>
                                 <div class="col-md-6 col-sm-6 col-xs-6">
-                                    <div class="form-group">
+                                    <div class="form-group has-feedback">
                                         <label class="control-label">
                                             Confirmez mot de passe (*)
                                         </label>
                                         {{ form_widget(form.confirmpass) }}
-
+                                        <span class="glyphicon glyphicon-eye-close form-control-feedback view-password"
+                                              onclick="viewPassword($(this))"></span>
                                     </div>
                                 </div>
                             </div>
@@ -279,5 +288,24 @@
 
         password.onchange = validatePassword;
         confirm_password.onkeyup = validatePassword;
+
+        function validateGSM(e) {
+            e.val(e.val().replace(/[^0-9 ]/g, ''))
+        }
+        $('#form_tel').change(function () {
+            validateGSM($(this))
+        })
+        $('#form_tel').keyup(function () {
+            validateGSM($(this))
+        })
+
+        function viewPassword(e) {
+            e.toggleClass('glyphicon-eye-close').toggleClass('glyphicon-eye-open');
+
+            if (e.prev().attr('type') === "password")
+                e.prev().attr('type', 'text');
+            else
+                e.prev().attr('type', 'password');
+        }
     </script>
 {% endblock %}

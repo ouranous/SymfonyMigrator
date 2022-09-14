@@ -64,6 +64,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
             ARRAY_FILTER_USE_KEY
         );
 
+        $this->session->remove('DOMAINE_BACK');
         foreach ($domaines_back as $key => $value) {
             $this->session->set('DOMAINE_BACK', $key);
             $checkCredential = $this->auth->checkCredential([
