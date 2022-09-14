@@ -6,6 +6,33 @@
                 <div class="row">
 
                     <ul class="navbar-nav social-custom list-inline hidden-xs hidden-sm justify-content-center">
+                        {% if agence.langues %}
+                            <div class="btn-group" id="dropdown-login">
+                                <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn" type="button"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    {{ app.request.locale|upper }} <i class="fa fa-sort"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    {% for langue in agence.langues|split(',') %}
+                                        <li><a  href="{{ path('change_langue',{langue:langue}) }}"><span class="flag flag-{{ getLanguesTraduction()[langue].flag }}"></span> {% if getLanguesTraduction()[langue].libelle == 'Anglais' %}English {% else %}{{ getLanguesTraduction()[langue].libelle }}{% endif %}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+
+                        {% if getDevise()|length > 1 %}
+                            <div class="btn-group" id="dropdown-login">
+                                <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn" type="button"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Devise ({{ deviseSelected().symbole }})<i class="fa fa-sort"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    {% for devise in getDevise() %}
+                                        <li><a href="{{ path('change_devise',{code:devise.code}) }}"><b>{{ devise.symbole }}</b> {{ devise.libelle }}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
 
                         <li class="list-inline-item ">
                             <a href="tel:{{ getAgence().tel1 }}">
