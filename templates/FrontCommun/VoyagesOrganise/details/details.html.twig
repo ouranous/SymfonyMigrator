@@ -237,7 +237,7 @@
         {% endif %}
     <section id="section-body">
         <!--start detail content-->
-        <section class="section-detail-content">
+        <section class="section-detail-content" id="detail-voyage">
             <div class="container">
                 <div class="row">
                     <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 container-contentbar ">
@@ -373,7 +373,7 @@
                                         {% endif %}
                                     </div>
                                     <div class="header-right price">
-                                        <p class="price-start">A partir de {{"par personne"|trans}}</p>
+                                      {#<p class="price-start">A partir de {{"par personne"|trans}}</p>#}
                                         <span class="item-price">  {{ details.prix|devise(false,true) }}{#<span style=" font-size: 16px; ">000</span>#}<sup style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup></span>
                                         <p class="rant"> {{"par personne"|trans}}</p>
                                     </div>
@@ -424,7 +424,7 @@
                             {% endif %}
                             {% for description in details.descriptionsLateral %}
                                 {% if description.type.libelle!="Autre"  %}
-                                    <div class="widget widget-categories">
+                                    <div class="widget widget-categories" id="descriptionsLateral-detail-voyage-{{ loop.index }}">
                                         {% if description.libelle is not null %}
                                             <div class="widget-top">
                                                 <h3 class="widget-title">{{ description.libelle }}</h3>
@@ -484,7 +484,7 @@
                                     </li>
                                 {% endif %}
                                 {% if details.prog_pdf is not null %}
-                                <li><a target="_blank" href="{{ details.prog_pdf }}"><i class="fa fa-download"></i> {{"Télecharger le programme"|trans}}</a></li>
+                                <li><a class="pdf-prog" target="_blank" href="{{ details.prog_pdf }}"><i class="fa fa-download"></i> {{"Télecharger le programme"|trans}}</a></li>
                                 {% endif %}
                                 {% if details.visa_pdf is not null %}
                                         <li><a target="_blank" href="{{ asset(details.visa_pdf) }}"><i class="fa fa-cloud-download"></i> {{"Visas demandés"|trans}} </a></li>
@@ -493,7 +493,7 @@
                                         <li><a target="_blank" href="{{ asset(details.docs_pdf) }}"><i class="fa fa-cloud-download"></i> {{"Papiers necessaires"|trans}} </a></li>
                                 {% endif %}
                                 {% if details.videos|length > 0 %}
-                                    <li class="magnific-gallery">
+                                    <li class="magnific-gallery" id="video-voyage">
                                         {% for video in details.videos  %}
                                             {% if loop.index == 1 %}
                                                 <a href="{{ video.embed }}" data-thumbnail="{{ video.thumb }}" class="video html5lightbox" data-group="omra">
