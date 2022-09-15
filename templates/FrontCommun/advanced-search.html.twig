@@ -9,12 +9,13 @@
     <link rel="stylesheet" href="{{ asset('assets-commun/css/jsuites.css') }}" type="text/css"/>
     <style>
         @media (max-width: 767px) {
-            .jsuite-liste-mobile{
+            .jsuite-liste-mobile {
                 width: 100%;
             }
-            .jsuite-liste-mobile .jdropdown-header{
+
+            .jsuite-liste-mobile .jdropdown-header {
                 background: white;
-                color: #959595!important;
+                color: #959595 !important;
                 border: 1px solid;
             }
         }
@@ -26,6 +27,7 @@
             z-index: 999;
             left: 0px;
         }
+
         .sticky-advanced-search {
             position: fixed;
             top: 66px;
@@ -42,15 +44,18 @@
     .typeahead__container.destination {
         width: 30%;
     }
+
     input.typeahead_destination{{ produit }} {
         padding-left: 35px !important;
         color: #959595;
         height: 42px;
         border-radius: 0px;
     }
+
     .typeahead__container.destination .input-icon:before {
         font-size: 20px;
     }
+
     .search {
         background-color: #fff;
         border: none;
@@ -58,17 +63,21 @@
         border-radius: 4px 0 0 4px;
         display: flex;
     }
+
     .search > div {
         flex: auto;
     }
+
     .w100 {
         width: 100%;
     }
+
     #dropdown input {
         color: #95a2c1;
         height: 42px;
     }
-    .border-jsuite-liste{
+
+    .border-jsuite-liste {
         border-radius: 4px;
     }
 </style>
@@ -149,200 +158,206 @@
 </div>
 {% set modele2 = (modele is defined and modele == 2) %}
 
-{% if not is_mobile() %}
+{% if not is_mobile() or modele2 %}
 
-<section class="advanced-search{% if not modele2 %} advance-search-header{% endif %}">
-    <div{% if not modele2 %} class="container"{% endif %}>
-        <div class="row">
-            <div class="col-sm-12">
-                <form>
-                    <div class="form-group search-long ">
-                        <div class="search display-grid-mobile ">
-                            {% if not modele2 %}
-                                {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
-                                    <div id="dropdown" class="input-marker input-icon border-jsuite-liste"></div>
-                                {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
-                                    <div class="typeahead__container destination">
-                                        <div class="typeahead__field">
-                                            <div class="typeahead__query input-marker input-icon">
-                                                <input class="typeahead_destination{{ produit }}"
-                                                       placeholder="{{ "Ville ou hôtel"|trans }}"
-                                                       onclick="this.value=''"
-                                                       autocomplete="off">
+    <section class="advanced-search{% if not modele2 %} advance-search-header{% endif %}">
+        <div{% if not modele2 %} class="container"{% endif %}>
+            <div class="row">
+                <div class="col-sm-12">
+                    <form>
+                        <div class="form-group search-long ">
+                            <div class="search display-grid-mobile ">
+                                {% if not modele2 %}
+                                    {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
+                                        <div id="dropdown" class="input-marker input-icon border-jsuite-liste"></div>
+                                    {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
+                                        <div class="typeahead__container destination">
+                                            <div class="typeahead__field">
+                                                <div class="typeahead__query input-marker input-icon">
+                                                    <input class="typeahead_destination{{ produit }}"
+                                                           placeholder="{{ "Ville ou hôtel"|trans }}"
+                                                           onclick="this.value=''"
+                                                           autocomplete="off">
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    {% endif %}
+
+
+                                    {#<div class="input-marker input-icon" id="scrollable-dropdown-menu">
+                                        <input class="form-control typeahead destination{{ produit }}" autocomplete="off"
+                                               type="text" placeholder="Ville ou hôtel" onclick="this.value=''">
+                                    </div>#}
                                 {% endif %}
-
-
-                                {#<div class="input-marker input-icon" id="scrollable-dropdown-menu">
-                                    <input class="form-control typeahead destination{{ produit }}" autocomplete="off"
-                                           type="text" placeholder="Ville ou hôtel" onclick="this.value=''">
-                                </div>#}
-                            {% endif %}
-                            <div class="input-calendar input-icon">
-                                <input class="form-control read-only" type="text" name="daterange{{ produit }}"
-                                       readonly>
-                            </div>
-                            <div class="input-users input-icon">
-                                <input  class="form-control read-only" type="text" readonly="readonly" data-toggle="modal" data-target="#occupations{{ produit }}" value="">
-                            </div>
-                            <div class="search-btn display-grid-mobile">
-                                <button class="btn btn-secondary filtre-v2" type="button"
-                                        onclick="$('button#callAvailability{{ produit }}').click()">
-                                    {{ "Recherche"|trans }}
-                                </button>
-                            </div>
-                        </div>
-
-                    </div>
-                </form>
-            </div>
-        </div>
-
-    </div>
-</section>
-
-{% else %}
-{% if not modele2 %}
-    {% if app.request.get('_route') != 'accueil' %}
-        <section class="advanced-search-mobile visible-xs visible-sm " id="navbar">
-            <div{% if not modele2 %} class="container"{% endif %}>
-
-                <div class="row">
-                    <div class="col-sm-12">
-                        <form>
-                            <div class="single-search-wrap">
-                                <div class="single-search-inner single-search">
-                                    <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; ">
-                                        <span id="mobile-destination">{{ app.request.get('destination') }}</span>
-                                    </p>
-                                    <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; "><i
-                                                class="fa fa-calendar fa-1" aria-hidden="true"
-                                                style=" margin-left: 1px;"></i>
-                                        <span id="mobile-sejour">Du {{ "now"|date("d/m/Y") }} Au {{ "now"|date_modify("+1 day")|date("d/m/Y") }}</span>
-                                    </p>
-                                    <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; "><i
-                                                class="fa fa-users fa-1" aria-hidden="true"
-                                                style=" margin-left: 1px;"></i>
-                                        <span id="mobile-occupations">{{ "une chambre: 2 adultes et 0 enfant"|trans }}</span>
-                                    </p>
+                                <div class="input-calendar input-icon">
+                                    <input class="form-control read-only" type="text" name="daterange{{ produit }}"
+                                           readonly>
                                 </div>
-                                <div class="single-search-inner advance-btn">
-                                    <a href="#" class="btn btn-primary" id="edit-search-mobile"
-                                       style=" background: #00335a; color: #ffffff; border: solid 1px; ">{{ "Modifier"|trans }}
-                                        <i class="fa fa-angle-right fa-right"></i></a>
+                                <div class="input-users input-icon">
+                                    <input class="form-control read-only" type="text" readonly="readonly"
+                                           data-toggle="modal" data-target="#occupations{{ produit }}" value="">
                                 </div>
-                            </div>
-
-                            <div class="advance-fields">
-                                <div class="row">
-                                    {% if not modele2 %}
-                                        <div class="col-sm-6 col-xs-12">
-
-                                            {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
-                                                <div id="dropdown" class="jsuite-liste-mobile form-group"></div>
-                                            {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
-                                                <div class="form-group" id="scrollable-dropdown-menu">
-                                                    <div class="typeahead__container destination" style="width:100%">
-                                                        <div class="typeahead__field">
-                                                            <div class="typeahead__query input-marker input-icon">
-                                                                <input class="typeahead_destination{{ produit }}"
-                                                                       placeholder="{{ "Ville ou hôtel"|trans }}"
-                                                                       onclick="this.value=''"
-                                                                       autocomplete="off">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            {% endif %}
-                                            {#<div class="form-group" id="scrollable-dropdown-menu">
-                                                <input class="form-control typeahead destination{{ produit }}"
-                                                       type="text"
-                                                       placeholder="Ville ou hôtel" onclick="this.value=''"
-                                                       style="border: none; ">
-                                            </div>#}
-
-                                        </div>
-                                    {% endif %}
-                                    <div class="col-sm-6 col-xs-12">
-                                        <div class="form-group">
-                                            <input class="form-control" type="text" name="daterange{{ produit }}"
-                                                   style=" background-color: #fff; border: none; ">
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 col-xs-12">
-                                        <div class="form-group">
-                                            <input class="form-control read-only" type="text" readonly="readonly"data-toggle="modal" data-target="#occupations{{ produit }}" value="" style=" background-color: #fff; border: none; ">
-                                        </div>
-                                    </div>
-
-                                    <div class="col-sm-12 col-xs-12">
-                                        <button type="button"
-                                                onclick="$('a#edit-search-mobile').click();$('button#callAvailability{{ produit }}').click()"
-                                                class="btn btn-secondary btn-block"><i
-                                                    class="fa fa-search pull-left"></i> {{ "Lancer la recherche"|trans }}
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-    {% else %}
-        <section class="advanced-search  visible-xs visible-sm">
-            <div class="container">
-
-                <div class="row">
-                    <div class="col-sm-12">
-                        <form>
-                            <div class="col-sm-12">
-                                <div class="form-group">
-                                    {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
-                                        <div id="dropdown"></div>
-                                    {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
-                                        <div class="input-search input-icon" id="scrollable-dropdown-menu">
-                                            <input class="form-control typeahead destination{{ produit }}"
-                                                   autocomplete="off"
-                                                   type="text" placeholder="{{ "Ville ou hôtel"|trans }}"
-                                                   onclick="this.value=''">
-                                        </div>
-                                    {% endif %}
-                                </div>
-                            </div>
-                            <div class="col-sm-12">
-                                <div class="form-group">
-                                    <div class="input-calendar input-icon">
-                                        <input class="form-control read-only" type="text" name="daterange{{ produit }}">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-sm-12 col-xs-12">
-                                <div class="form-group">
-                                    <div class="input-users input-icon">
-                                        <input class="form-control read-only" type="text" readonly="readonly" onclick="$('#occupations{{ produit }}').modal('show')"
-                                               value="" style="background-color: white">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-sm-12 col-xs-12">
-                                <div class="form-group">
-                                    <button type="button" class="btn btn-secondary btn-block"
-                                            onclick="$('button#callAvailability{{ produit }}').click()"><i
-                                                class="fa fa-search"></i> {{ "Recherche"|trans }}
+                                <div class="search-btn display-grid-mobile">
+                                    <button class="btn btn-secondary filtre-v2" type="button"
+                                            onclick="$('button#callAvailability{{ produit }}').click()">
+                                        {{ "Recherche"|trans }}
                                     </button>
                                 </div>
                             </div>
-                        </form>
-                    </div>
+
+                        </div>
+                    </form>
                 </div>
             </div>
-        </section>
+
+        </div>
+    </section>
+
+{% else %}
+    {% if not modele2 %}
+        {% if app.request.get('_route') != 'accueil' %}
+            <section class="advanced-search-mobile visible-xs visible-sm " id="navbar">
+                <div{% if not modele2 %} class="container"{% endif %}>
+
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <form>
+                                <div class="single-search-wrap">
+                                    <div class="single-search-inner single-search">
+                                        <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; ">
+                                            <span id="mobile-destination">{{ app.request.get('destination') }}</span>
+                                        </p>
+                                        <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; "><i
+                                                    class="fa fa-calendar fa-1" aria-hidden="true"
+                                                    style=" margin-left: 1px;"></i>
+                                            <span id="mobile-sejour">Du {{ "now"|date("d/m/Y") }} Au {{ "now"|date_modify("+1 day")|date("d/m/Y") }}</span>
+                                        </p>
+                                        <p class="property-location" style=" margin-bottom: 0px; font-size: 12px; "><i
+                                                    class="fa fa-users fa-1" aria-hidden="true"
+                                                    style=" margin-left: 1px;"></i>
+                                            <span id="mobile-occupations">{{ "une chambre: 2 adultes et 0 enfant"|trans }}</span>
+                                        </p>
+                                    </div>
+                                    <div class="single-search-inner advance-btn">
+                                        <a href="#" class="btn btn-primary" id="edit-search-mobile"
+                                           style=" background: #00335a; color: #ffffff; border: solid 1px; ">{{ "Modifier"|trans }}
+                                            <i class="fa fa-angle-right fa-right"></i></a>
+                                    </div>
+                                </div>
+
+                                <div class="advance-fields">
+                                    <div class="row">
+                                        {% if not modele2 %}
+                                            <div class="col-sm-6 col-xs-12">
+
+                                                {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
+                                                    <div id="dropdown" class="jsuite-liste-mobile form-group"></div>
+                                                {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
+                                                    <div class="form-group" id="scrollable-dropdown-menu">
+                                                        <div class="typeahead__container destination"
+                                                             style="width:100%">
+                                                            <div class="typeahead__field">
+                                                                <div class="typeahead__query input-marker input-icon">
+                                                                    <input class="typeahead_destination{{ produit }}"
+                                                                           placeholder="{{ "Ville ou hôtel"|trans }}"
+                                                                           onclick="this.value=''"
+                                                                           autocomplete="off">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                {% endif %}
+                                                {#<div class="form-group" id="scrollable-dropdown-menu">
+                                                    <input class="form-control typeahead destination{{ produit }}"
+                                                           type="text"
+                                                           placeholder="Ville ou hôtel" onclick="this.value=''"
+                                                           style="border: none; ">
+                                                </div>#}
+
+                                            </div>
+                                        {% endif %}
+                                        <div class="col-sm-6 col-xs-12">
+                                            <div class="form-group">
+                                                <input class="form-control" type="text" name="daterange{{ produit }}"
+                                                       style=" background-color: #fff; border: none; ">
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-xs-12">
+                                            <div class="form-group">
+                                                <input class="form-control read-only" type="text" readonly="readonly"
+                                                       data-toggle="modal" data-target="#occupations{{ produit }}"
+                                                       value="" style=" background-color: #fff; border: none; ">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-12 col-xs-12">
+                                            <button type="button"
+                                                    onclick="$('a#edit-search-mobile').click();$('button#callAvailability{{ produit }}').click()"
+                                                    class="btn btn-secondary btn-block"><i
+                                                        class="fa fa-search pull-left"></i> {{ "Lancer la recherche"|trans }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        {% else %}
+            <section class="advanced-search  visible-xs visible-sm">
+                <div class="container">
+
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <form>
+                                <div class="col-sm-12">
+                                    <div class="form-group">
+                                        {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
+                                            <div id="dropdown"></div>
+                                        {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
+                                            <div class="input-search input-icon" id="scrollable-dropdown-menu">
+                                                <input class="form-control typeahead destination{{ produit }}"
+                                                       autocomplete="off"
+                                                       type="text" placeholder="{{ "Ville ou hôtel"|trans }}"
+                                                       onclick="this.value=''">
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-sm-12">
+                                    <div class="form-group">
+                                        <div class="input-calendar input-icon">
+                                            <input class="form-control read-only" type="text"
+                                                   name="daterange{{ produit }}">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-12 col-xs-12">
+                                    <div class="form-group">
+                                        <div class="input-users input-icon">
+                                            <input class="form-control read-only" type="text" readonly="readonly"
+                                                   onclick="$('#occupations{{ produit }}').modal('show')"
+                                                   value="" style="background-color: white">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-12 col-xs-12">
+                                    <div class="form-group">
+                                        <button type="button" class="btn btn-secondary btn-block"
+                                                onclick="$('button#callAvailability{{ produit }}').click()"><i
+                                                    class="fa fa-search"></i> {{ "Recherche"|trans }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        {% endif %}
     {% endif %}
-{% endif %}
 {% endif %}
