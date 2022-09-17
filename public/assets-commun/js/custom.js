@@ -1232,7 +1232,7 @@ var nice = false;
     /*  BANNER SLIDER
      /* ------------------------------------------------------------------------ */
     var banner_slider = $("#banner-slider");
-    if (banner_slider.length > 1) {
+    if (banner_slider.length > 0) {
         banner_slider.owlCarousel({
             rtl: houzez_rtl,
             loop: true,
