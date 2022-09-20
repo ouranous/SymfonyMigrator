@@ -110,10 +110,17 @@
                         BoardingName: lblArrg,
                         Total: arrg.Price,
                         Client: {
+                        {% if is_granted('ROLE_CLIENT_B2B') %}
+                            Name: '{{ client.nomPrenom }}',
+                            Email: '{{ client.email ? client.email : amicale.email }}',
+                            GSM: '{{ client.tel ? client.tel : amicale.tel }}',
+                            Adresse: '{{ client.adresse ? client.adresse : amicale.adresse }}',
+                        {% else %}
                             Name: '',
                             Email: '',
                             GSM: '',
                             Adresse: '',
+                        {% endif %}
                             Comment: '',
                             Matricule: ''
                         },

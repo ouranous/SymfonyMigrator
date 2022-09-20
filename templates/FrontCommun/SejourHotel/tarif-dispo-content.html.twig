@@ -17,81 +17,84 @@
                                 Solde insuffisant,</b> veuillez alimenter votre compte</p>
                     {% endif %}
                     <form method="post">
-                        <div class="info-title">
-                            <h2 class="info-title-left">
-                                {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
-                                    <strong>{{ step }}</strong>
-                                    {% set step=step+1 %}
-                                {% endif %}
-                                {{ "Informations Client"|trans }} </h2>
-                        </div>
-                        <div class="step info-detail">
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <div class="form-group">
-                                        <div class="input-user input-icon icon-v2">
-                                            <label for="">  {{ "Nom & Prénom"|trans }} <span
-                                                        class="obligatoire">*</span></label>
-                                            <input type="text" class="form-control" required
-                                                   v-model{#.lazy#}="request.HotelBooking.Client.Name"
-                                                   placeholder="{{ "Entrez votre nom & prénom *"|trans }}">
-                                        </div>
-
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="form-group">
-                                        <div class="input-email input-icon icon-v2">
-                                            <label for="">  {{ "Email"|trans }} <span
-                                                        class="obligatoire">*</span></label>
-                                            <input type="email" class="form-control" required
-                                                   v-model{#.lazy#}="request.HotelBooking.Client.Email"
-                                                   placeholder="{{ "Entrez votre email *"|trans }}">
-                                        </div>
-
-                                    </div>
-                                </div>
-                                {% set matricule = (configAffichage.HOTEL.INPUT_MATRICULE_TARIFS_DISPO == 'oui' and (amicale or (client and client.amicale))) %}
-                                <div class="col-sm-{{ matricule == 'oui' ? '4' : '6' }}">
-                                    <div class="form-group">
-                                        <div class="input-phone input-icon icon-v2">
-                                            <label for="">  {{ "GSM"|trans }} <span class="obligatoire">*</span></label>
-                                            <input type="text" id="gsm" class="form-control" required
-                                                   v-model{#.lazy#}="request.HotelBooking.Client.GSM"
-                                                   onchange="validateGSM()"
-                                                   onkeyup="validateGSM()"
-                                                   placeholder="{{ "Entrez votre adresse GSM *"|trans }}">
-                                        </div>
-
-                                    </div>
-                                </div>
-                                <div id="adresse-hotel" class="col-sm-{{ matricule ? '4' : '6' }} ">
-                                    <div class="form-group">
-                                        <div class="input-marker input-icon icon-v2">
-                                            <label for=""> {{ "Adresse"|trans }}</label>
-                                            <input type="text" class="form-control"
-                                                   v-model{#.lazy#}="request.HotelBooking.Client.Adresse"
-                                                   placeholder="{{ "Entrez votre adresse"|trans }}">
-                                        </div>
-
-                                    </div>
-                                </div>
-                                {% if matricule %}
-                                    <div class="col-sm-4">
+                        {% if not is_granted('ROLE_CLIENT_B2B') %}
+                            <div class="info-title">
+                                <h2 class="info-title-left">
+                                    {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                        <strong>{{ step }}</strong>
+                                        {% set step=step+1 %}
+                                    {% endif %}
+                                    {{ "Informations Client"|trans }} </h2>
+                            </div>
+                            <div class="step info-detail">
+                                <div class="row">
+                                    <div class="col-sm-6">
                                         <div class="form-group">
-                                            <div class="input-barcode input-icon icon-v2">
-                                                <label for=""> {{ "Matricule"|trans }} <span
+                                            <div class="input-user input-icon icon-v2">
+                                                <label for="">  {{ "Nom & Prénom"|trans }} <span
                                                             class="obligatoire">*</span></label>
-                                                <input type="text" class="form-control"
-                                                       v-model{#.lazy#}="request.HotelBooking.Client.Matricule"
-                                                       placeholder="{{ "Entrez votre matricule"|trans }}">
+                                                <input type="text" class="form-control" required
+                                                       v-model{#.lazy#}="request.HotelBooking.Client.Name"
+                                                       placeholder="{{ "Entrez votre nom & prénom *"|trans }}">
                                             </div>
 
                                         </div>
                                     </div>
-                                {% endif %}
+                                    <div class="col-sm-6">
+                                        <div class="form-group">
+                                            <div class="input-email input-icon icon-v2">
+                                                <label for="">  {{ "Email"|trans }} <span
+                                                            class="obligatoire">*</span></label>
+                                                <input type="email" class="form-control" required
+                                                       v-model{#.lazy#}="request.HotelBooking.Client.Email"
+                                                       placeholder="{{ "Entrez votre email *"|trans }}">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                    {% set matricule = (configAffichage.HOTEL.INPUT_MATRICULE_TARIFS_DISPO == 'oui' and (amicale or (client and client.amicale))) %}
+                                    <div class="col-sm-{{ matricule == 'oui' ? '4' : '6' }}">
+                                        <div class="form-group">
+                                            <div class="input-phone input-icon icon-v2">
+                                                <label for="">  {{ "GSM"|trans }} <span
+                                                            class="obligatoire">*</span></label>
+                                                <input type="text" id="gsm" class="form-control" required
+                                                       v-model{#.lazy#}="request.HotelBooking.Client.GSM"
+                                                       onchange="validateGSM()"
+                                                       onkeyup="validateGSM()"
+                                                       placeholder="{{ "Entrez votre adresse GSM *"|trans }}">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                    <div id="adresse-hotel" class="col-sm-{{ matricule ? '4' : '6' }} ">
+                                        <div class="form-group">
+                                            <div class="input-marker input-icon icon-v2">
+                                                <label for=""> {{ "Adresse"|trans }}</label>
+                                                <input type="text" class="form-control"
+                                                       v-model{#.lazy#}="request.HotelBooking.Client.Adresse"
+                                                       placeholder="{{ "Entrez votre adresse"|trans }}">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                    {% if matricule %}
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <div class="input-barcode input-icon icon-v2">
+                                                    <label for=""> {{ "Matricule"|trans }} <span
+                                                                class="obligatoire">*</span></label>
+                                                    <input type="text" class="form-control"
+                                                           v-model{#.lazy#}="request.HotelBooking.Client.Matricule"
+                                                           placeholder="{{ "Entrez votre matricule"|trans }}">
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
                             </div>
-                        </div>
+                        {% endif %}
                         <div class="info-title">
                             <h2 class="info-title-left"> {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
                                     <strong>{{ step }}</strong>
@@ -195,13 +198,15 @@
                                         importantes"|trans }} </h2>
                                 </div>
                                 <div class="step">
-                                    <div v-if="typeof conditionsAnn == 'string'" class="alert alert-danger" v-html="conditionsAnn"></div>
+                                    <div v-if="typeof conditionsAnn == 'string'" class="alert alert-danger"
+                                         v-html="conditionsAnn"></div>
                                     <div class="alert alert-danger" v-else-if="conditionsAnn.length > 0">
                                         <p v-for="condition in conditionsAnn" v-html="condition"></p>
                                         {#<p><strong>Chambre Double: 430,670</strong> à payer pour toute annulation faite après le <strong>2021-09-19</strong></p>#}
                                     </div>
 
-                                    <div v-if="typeof remarques == 'string'" class="alert alert-info" v-html="remarques"></div>
+                                    <div v-if="typeof remarques == 'string'" class="alert alert-info"
+                                         v-html="remarques"></div>
                                     <div class="alert alert-info" v-else-if="remarques.length > 0">
                                         <p v-for="remarque in remarques" v-html="remarque"></p>
                                     </div>
@@ -307,17 +312,23 @@
 
                             <template v-if="configurationPayement.length > 0">
                                 <h5 v-show="viewConfigurationPayement && configurationPayement.length > 1">  {{ "Veuillez sélectionner un mode de paiement éléctronique :"|trans }}</h5>
-                                <div v-show="viewConfigurationPayement && configurationPayement.length > 1" class="custom-control custom-radio"
+                                <div v-show="viewConfigurationPayement && configurationPayement.length > 1"
+                                     class="custom-control custom-radio"
                                      v-for="(configuration , index) in configurationPayement">
                                     <input type="radio" :id="'configuration' + index" :value="configuration.id"
                                            name="configuration" v-model="request.HotelBooking.ConfigurationPayement"
                                            class="custom-control-input pointvente">
                                     <label class="custom-control-label" :for="'configuration' + index">
-                                        <img :src="configuration.logo" width="35" v-if="configuration.logo && configuration.logo!=''">
+                                        <img :src="configuration.logo" width="35"
+                                             v-if="configuration.logo && configuration.logo!=''">
                                         ${ configuration.libelle }</label>
                                 </div>
                             </template>
-                            <p v-show="viewConfigurationPayement" v-if="configurationPayement.length == 1 && configurationPayement[0].libelle">Paiement éléctronique par <b>${ configurationPayement[0].libelle }</b> <img :src="configurationPayement[0].logo" width="35" v-if="configurationPayement[0].logo && configurationPayement[0].logo!=''"></p>
+                            <p v-show="viewConfigurationPayement"
+                               v-if="configurationPayement.length == 1 && configurationPayement[0].libelle">Paiement
+                                éléctronique par <b>${ configurationPayement[0].libelle }</b> <img
+                                        :src="configurationPayement[0].logo" width="35"
+                                        v-if="configurationPayement[0].logo && configurationPayement[0].logo!=''"></p>
 
                             <template v-if="corrdBancaire">
                                 <h5 v-show="viewCorrdBancaire"> {{ "Coordonnées bancaire "|trans }}</h5>
