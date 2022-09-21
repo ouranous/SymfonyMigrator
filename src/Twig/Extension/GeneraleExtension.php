@@ -14,7 +14,7 @@ use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface As Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\Extension\AbstractExtension;
@@ -173,11 +173,11 @@ class GeneraleExtension extends AbstractExtension
         }
 
 
-        $destination = explode('-', $destination);
+        $_destination = explode('-', $destination);
         $array_filter = [];
-        if (count($destination) == 2) {
-            $type = $destination[0];
-            $id = $destination[1];
+        if (count($_destination) == 2) {
+            $type = $_destination[0];
+            $id = $_destination[1];
 
             if ($produit == 'SHE')
                 $villes_hotels = $this->sejourHotel->ListCityHotel([
@@ -193,7 +193,11 @@ class GeneraleExtension extends AbstractExtension
         if (!empty($array_filter))
             $selected_destination = current($array_filter);
         else {
-            $search_recommended = $this->cms->ConfigFrontOffice()['ConfigFrontOffice']['HOTEL']['SEARCH_RECOMMENDED'];
+            $search_recommended = explode('###', $this->cms->ConfigFrontOffice()['ConfigFrontOffice']['HOTEL']['SEARCH_RECOMMENDED']);
+            if (count($search_recommended) > 1 && $destination == "all")
+                $search_recommended = $search_recommended[1];
+            else
+                $search_recommended = $search_recommended[0];
             $key = array_search($search_recommended, array_column($villes_hotels, 'name'));
             $selected_destination = $key ? $villes_hotels[$key] : null;
         }
@@ -233,7 +237,7 @@ class GeneraleExtension extends AbstractExtension
 
     public function domaineBack()
     {
-        return $_SERVER[$this->session->get('DOMAINE_BACK','DOMAINE_BACK')];
+        return $_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
     }
 
     public function getPointVente()
