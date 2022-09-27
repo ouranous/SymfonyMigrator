@@ -306,11 +306,15 @@ var nice = false;
     if (property_menu.length) {
         menu_target.each(function() {
             $(this).on('click', function(e) {
-                var jump = $(this).attr("href");
-                var scrollto = ($(jump).offset().top);
-                scrollto = scrollto - (topMargin) - (property_menu_height);
-                html_body.animate({ scrollTop: scrollto }, { duration: 1000, easing: 'easeInOutExpo', queue: false });
-                e.preventDefault();
+                try{
+                    var jump = $(this).attr("href");
+                    var scrollto = ($(jump).offset().top);
+                    scrollto = scrollto - (topMargin) - (property_menu_height);
+                    html_body.animate({ scrollTop: scrollto }, { duration: 1000, easing: 'easeInOutExpo', queue: false });
+                    e.preventDefault();
+                }catch (e) {
+                 console.log(e.message)
+                }
             });
         });
 

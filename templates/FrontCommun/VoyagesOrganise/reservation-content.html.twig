@@ -19,7 +19,17 @@
                     <div class="col-lg-8 col-md-8 col-sm-12 container-contentbar">
                         <div class="membership-content">
                             {% set step=1 %}
-                            <form method="post" id="form-reservation" enctype="multipart/form-data" action="{{ path('confirmation',{'slug':details.slug}) }}">
+                            <form method="post" id="form-reservation" enctype="multipart/form-data" action="{{ path('confirmation',{'slug':details.slug}) }}"
+                                  onsubmit="
+                                  if($(`[name='data[chambresingle]']`).val()==0 &&
+                                    $(`[name='data[chambredouble]']`).val()==0 &&
+                                    $(`[name='data[chambretriple]']`).val()==0 &&
+                                    $(`[name='data[chambrequadruple]']`).val()==0){
+                                      viewAlert('{{ "Veuillez sélectionner au moin une chambre!!"|trans }}','warning')
+                                      return false
+                                    }
+                                  return true
+                                    ">
                                 <div class="info-title">
                                     <h2 class="info-title-left">
                                         {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
@@ -56,10 +66,10 @@
                                                     <div class="col-md-4">
                                                         <div class="form-group select-style"
                                                              style="margin-bottom: 15px;">
-                                                            <select data-name="double" name=' data[chambredouble]'
+                                                            <select data-name="double" name='data[chambredouble]'
                                                                     class="form-control selectpicker" id="double" required>
-                                                                <option value="">selectionner chambre</option>
-                                                                {% for i in 0..10 %}
+                                                                <option value="0">selectionner chambre</option>
+                                                                {% for i in 1..10 %}
                                                                     <option value="{{ i }}">{{ i }}</option>
                                                                 {% endfor %}
                                                             </select>
@@ -105,8 +115,8 @@
                                                              style="margin-bottom: 15px;">
                                                             <select data-name="single" name='data[chambresingle]'
                                                                     class="form-control selectpicker" id="single" required>
-                                                                <option value="">selectionner chambre</option>
-                                                                {% for i in 0..10 %}
+                                                                <option value="0">selectionner chambre</option>
+                                                                {% for i in 1..10 %}
                                                                     <option value="{{ i }}">{{ i }}</option>
                                                                 {% endfor %}
                                                             </select>
@@ -153,8 +163,8 @@
                                                              style="margin-bottom: 15px;">
                                                             <select data-name="triple" name='data[chambretriple]'
                                                                     class="form-control selectpicker" id="triple" required>
-                                                                <option value="">selectionner chambre</option>
-                                                                {% for i in 0..10 %}
+                                                                <option value="0">selectionner chambre</option>
+                                                                {% for i in 1..10 %}
                                                                     <option value="{{ i }}">{{ i }}</option>
                                                                 {% endfor %}
                                                             </select>
@@ -200,8 +210,8 @@
                                                              style="margin-bottom: 15px;">
                                                             <select data-name="quadruple" name='data[chambrequadruple]'
                                                                     class="form-control selectpicker" id="quadruple" required>
-                                                                <option value="">selectionner chambre</option>
-                                                                {% for i in 0..10 %}
+                                                                <option value="0">selectionner chambre</option>
+                                                                {% for i in 1..10 %}
                                                                     <option value="{{ i }}">{{ i }}</option>
                                                                 {% endfor %}
                                                             </select>
@@ -655,7 +665,7 @@
                             <div class="widget widget-recommend box_style">
                                 {% if details.prix>0  %}
                                     <h3 class="widget-title price-reservation-vo" >
-                                        <small class="font12"> {{"à partir de"|trans}} </small>{{ details.prix|devise(false,true) }}<sup style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup>
+                                        <small class="font12 voyage-pack-change"> {{"à partir de"|trans}} </small>{{ details.prix|devise(false,true) }}<sup style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup>
                                         <small class="font12"> {{"/personne"|trans}} </small>
                                     </h3>
                                 {% else %}

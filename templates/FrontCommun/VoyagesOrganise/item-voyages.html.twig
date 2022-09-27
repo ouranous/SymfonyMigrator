@@ -1,3 +1,4 @@
+{% set configAffichage = getConfigAffichage() %}
 {% include checkCustomTemplate("VoyagesOrganise/item-voyages-content.html.twig") %}
 
 <script>
@@ -17,8 +18,8 @@
 				var description = this.response.descriptionCourte;
 
 				if (this.response.firstPeriode != null) {
-					var depart = this.response.firstPeriode.depart.split('-')
-					var retour = this.response.firstPeriode.retour.split('-')
+					var depart = this.response.firstPeriode.depart
+					var retour = this.response.firstPeriode.retour
 					var complet = this.response.complet
 					console.log(complet)
 					depart_retour = `du ${depart[2]}/${depart[1]}/${depart[0]} au ${retour[2]}/${retour[1]}/${retour[0]}`
@@ -55,7 +56,7 @@
 			voyages: [],
 			referentielle: [],
 			voyage_loading: 0,
-			paginate_per:10
+			paginate_per: {{ configAffichage.VOYAGE.INTERVALLE_PAGINATION|split('default')[1]  }},
 		},
 		computed: {
 			filteredVoyages() {
