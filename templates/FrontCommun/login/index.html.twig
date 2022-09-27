@@ -1,34 +1,18 @@
 
 {% extends 'FrontCommun/base.html.twig' %}
-{% set agence = getAgence() %}
-{% set src_logo = domaineBack() ~ '/' ~ agence.logo %}
+
 {% block stylesheets %}
-    <link href="{{ asset('assets-commun/css/bootstrap.css') }}" rel="stylesheet" type="text/css"/>
-    <link href="{{ asset('assets-commun/css/font-awesome.css') }}" rel="stylesheet" type="text/css"/>
-    <link href="{{ asset('assets-commun/login/font/flaticon.css') }}" rel="stylesheet" type="text/css"/>
-    <link href="{{ asset('assets-commun/login/css/fontawesome-all.min.css') }}" rel="stylesheet" type="text/css"/>
-    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&amp;display=swap" rel="stylesheet">
+    {{ parent() }}
+
+
     <link href="{{ asset('assets-commun/login/style.css') }}" rel="stylesheet" type="text/css"/>
     <style>
         .fxt-template-layout33 .fxt-heading-content:before {
-            background-image: url(' {{ domaineBack() }}{{'/file_manager/source/login.jpg'}}');
-        }
-        #tws-header {
-            display: none;
-        }
-        #display {
-            display: none;
-        }
-        footer {
-            display: none !important;
-        }
-        .view-password{
-            cursor: pointer;
-            pointer-events: auto;
-            top: 52px !important;
-            right: 3px !important;
+            background-image: url(' {{ domaineBack() }}{{'/file_manager/source/login/login.png'}}');
         }
     </style>
+
+
 
 {% endblock %}
 
@@ -37,7 +21,7 @@
     <section class="fxt-template-animation fxt-template-layout33">
         <div class="fxt-content-wrap">
             <div class="fxt-heading-content">
-                <div class="fxt-inner-wrap fxt-transformX-R-50 fxt-transition-delay-3">
+               {# <div class="fxt-inner-wrap fxt-transformX-R-50 fxt-transition-delay-3">
                     <div class="fxt-transformX-R-50 fxt-transition-delay-10">
                         <a href="/" class="fxt-logo"><img src="{{ src_logo }}" alt="Logo"></a>
                     </div>
@@ -60,18 +44,32 @@
                             {% endif %}
                         </div>
                     </div>
-                </div>
+                </div>#}
             </div>
             <div class="fxt-form-content">
                 <div class="fxt-main-form">
                     <div class="fxt-inner-wrap fxt-opacity fxt-transition-delay-13">
+
+                        <div class="fxt-transformX-R-50 fxt-transition-delay-10">
+                            <a href="/" class="fxt-logo"><img src="{{ src_logo }}" alt="Logo"></a>
+                        </div>
+
+                        <div class="fxt-transformX-R-50 fxt-transition-delay-10">
+                            {% for article in ArticlesElement().desktop %}
+                                {% if article.code=="login" %}
+                                    {% for ele in article.elements %}
+                                        {{ ele.texte|raw}}
+                                    {% endfor %}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
                         <h2 class="fxt-page-title">{{ "Se connecter"|trans }}</h2>
                         <form action="{{ path('app_login') }}" method="post">
                             <div class="form-group">
                                 <label for="email" class="fxt-label">{{ "Nom d'utilisateur"|trans }}</label>
                                 <input type="text"  class="form-control" placeholder="Nom d'utilisateur" id="username" name="_username" value="{{ last_username }}" required="required">
                             </div>
-                            <div class="form-group has-feedback">
+                            <div class="form-group">
                                 <label for="password" class="fxt-label">{{ "Mot de passe"|trans }}</label>
                                 <input type="password" placeholder="Mot de passe" id="password" name="_password" class="form-control"  required="required">
                                 <span class="glyphicon glyphicon-eye-close form-control-feedback view-password" onclick="viewPassword($(this))"></span>
@@ -83,9 +81,30 @@
                             <div class="form-group mb-3">
                                 <button type="submit" class="fxt-btn-fill">{{ "Se connecter"|trans }}</button>
                             </div>
+
+                            <div class="fxt-transformX-R-50 fxt-transition-delay-10">
+                                <div class="fxt-switcher-description">Vous n’avez pas de compte ?
+
+                                    {% if app.request.server.get('APP_ACCESS_CONTROL') == 'ROLE_CLIENT_B2B' %}
+                                        <a href="{{ path('subscribe') }}" class="fxt-switcher-text"> &nbsp;S'inscrire</a>
+                                    {% else %}
+                                        <a href="{{ path('app_register') }}" class="fxt-switcher-text"> &nbsp;S'inscrire</a>
+                                    {% endif %}
+                                </div>
+                            </div>
                         </form>
+
+                        <div id="or">
+                            <p>{{ getAgence().contactEmail }}</p>
+                        </div>
+
+
                     </div>
                 </div>
+
+
+
+
             </div>
         </div>
     </section>
@@ -94,8 +113,7 @@
 
 
 {% block javascripts %}
-    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap.js') }}"></script>
+    {{ parent() }}
     <script type="text/javascript" src="{{ asset('assets-commun/login/js/imagesloaded.pkgd.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/login/js/validator.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/login/js/main.js') }}"></script>

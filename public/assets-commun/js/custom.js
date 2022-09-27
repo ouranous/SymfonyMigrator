@@ -2181,10 +2181,10 @@ $(window).scroll(function () {
 
 
 $(window).on("load", function() {
-    $(".loader-wrapper").fadeOut("slow");
+    $(".loader-wrapper").fadeOut("500");
 });
 
-$(window).scroll(function () {
+/*$(window).scroll(function () {
     if ($(window).scrollTop() >= 400) {
         $('#filtre-v2-list-scroll').addClass('sticky-liste');
 
@@ -2193,4 +2193,5 @@ $(window).scroll(function () {
         $('#filtre-v2-list-scroll').removeClass('sticky-liste');
 
     }
-});
+});*/
+
