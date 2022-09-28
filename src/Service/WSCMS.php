@@ -119,9 +119,9 @@ class WSCMS
     }
 
     public
-    function ArticlesElement()
+    function ArticlesElement($domaine_back=null)
     {
-        return call_user_func($this->webService, 'CMS', 'ArticlesElement', [], true);
+        return call_user_func($this->webService, 'CMS', 'ArticlesElement', [], true,[],$domaine_back);
 
     }
 

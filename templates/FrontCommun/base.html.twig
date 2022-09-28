@@ -1,4 +1,5 @@
-{% if app.request.get('_route') != 'accueil' %}
+{% set _route = app.request.get('_route') %}
+{% if _route != 'accueil' %}
     {% do breadcrumb_trail.add(block('breadcrumb_title')) %}
 {% endif %}
 {% set referencement = getReferencement() %}
@@ -11,7 +12,7 @@
 
 {% set src_logo = domaineBack() ~ '/' ~ agence.logo %}
 {% set alt_logo = agence.nom %}
-{% if amicale and amicale.path %}
+{% if amicale and amicale.path and _route not in ['app_login','app_register','subscribe','app_request_reset_password'] %}
     {% set src_logo = domaineBack() ~ '/uploads/B2B/' ~ amicale.path %}
     {% set alt_logo = amicale.libelle %}
 {% endif %}
@@ -55,7 +56,7 @@
         <link href="{{ asset('assets-commun/css/font-awesome.css') }}" rel="stylesheet" type="text/css"/>
         <link href="{{ asset('assets-commun/css/owl.carousel.css') }}" rel="stylesheet" type="text/css"/>
         <link href="{{ asset('assets-commun/css/owl.theme.default.min.css') }}" rel="stylesheet" type="text/css"/>
-        {% if app.request.get('_route') == 'accueil' %}
+        {% if _route == 'accueil' %}
             <link href="{{ asset('assets-commun/css/accueil.css') }}" rel="stylesheet" type="text/css"/>
         {% else %}
             <link href="{{ asset('assets-commun/css/styles.css') }}" rel="stylesheet" type="text/css"/>

@@ -235,8 +235,10 @@ class GeneraleExtension extends AbstractExtension
         return $this->cms->Agence()['Agence'];
     }
 
-    public function domaineBack()
+    public function domaineBack($domaine_back = null)
     {
+        if ($domaine_back)
+            return $_SERVER[$domaine_back];
         return $_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
     }
 
@@ -259,9 +261,9 @@ class GeneraleExtension extends AbstractExtension
         return $lienutils;
     }
 
-    public function ArticlesElement()
+    public function ArticlesElement($domaine_back = null)
     {
-        $article = $this->cms->ArticlesElement()['ArticlesElement'];
+        $article = $this->cms->ArticlesElement($domaine_back)['ArticlesElement'];
         return $article;
     }
 
