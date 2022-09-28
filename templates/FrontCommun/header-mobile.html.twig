@@ -1,46 +1,193 @@
-<div class="header-mobile visible-sm visible-xs" >
+<header class="header-mobile visible-sm visible-xs">
+
     <div class="container">
-        <!--start mobile nav-->
-        <div class="mobile-nav">
-            <span class="nav-trigger"><i class="fa fa-navicon"></i></span>
-            <div class="nav-dropdown main-nav-dropdown"></div>
+        <div class="navburger toggle-navbar">
+            <span></span>
         </div>
-        <!--end mobile nav-->
-        <div class="header-logo">
-            <a href="{{ path('accueil') }}">
-                {% if amicale and amicale.path %}
-                    <img src=" {{ domaineBack() }}/uploads/B2B/{{ amicale.path }}" alt="{{ amicale.libelle }}">
-                {% else %}
-                    <img src=" {{ domaineBack() }}{{ '/file_manager/source/logo-mobile.webp' }}" alt="{{ agence.nom }}">
-                {% endif %}
-            </a>
-        </div>
-        <div class="header-user">
-            <ul class="account-action">
-                <li>
-                    <span class="user-icon"><i class="fa fa-user"></i></span>
-                    <div class="account-dropdown">
-                        <ul>
 
-                            <li><a href="#" data-toggle="modal" data-target="#pop-login"> <i class="fa fa-user"></i>  {{"Se connecter / S'insrire "|trans}} </a></li>
-                        </ul>
-                    </div>
-                </li>
-            </ul>
-        </div>
+        <a href="/"> <img src="{{ src_logo }}" class="logo-responsive" alt="{{ alt_logo }}"></a>
+
+        <nav class="navbar">
+
+
+            <div class="colonne-right">
+
+                <ul class="menu-ul">
+                    <li class="{#active#}"><a href="/ ">ACCUEIL</a></li>
+                    <li><a href="{{ path('sejour_hotel_availability') }} ">HÔTELS </a></li>
+                    <li><a href="{{ path('front_voyageorganise_liste') }}">VOYAGES ORGANISÉS</a></li>
+                    <li><a href="{{ path('front_omraorganise_liste') }}">Omra</a></li>
+                    <li><a href="{{ path('front_circuitorganise_liste') }}"> CIRCUITS </a></li>
+                    <li><a href="{{ path('vol') }} "> VOL</a></li>
+                    <li><a href="{{ path('contact') }} ">CONTACT</a></li>
+                </ul>
+            </div>
+
+            <div class="colonne-left">
+                <ul class="menu-ul"> {% if  not is_granted('IS_AUTHENTICATED_FULLY') %}
+                        <li class="list-inline-item">
+                            <a href="{{ path('app_login') }}" class="btn btn-connect text-white"><img
+                                        src="{{ asset('assets-commun/images/icons/connect.svg') }}"
+                                        class="social-icon-svg"
+                                        alt=""> Se Connecter</a>
+                        </li>
+                        <li class="list-inline-item">
+                            <a href="{{ path('app_register') }}" class="btn btn-connect text-white"><img
+                                        src="{{ asset('assets-commun/images/icons/connect.svg') }}"
+                                        class="social-icon-svg"
+                                        alt="">
+                                S'inscrire</a>
+                        </li>
+                    {% else %}
+
+                        <div class="btn-group" id="dropdown-login">
+                            <button class="btn btn-light btn-sm dropdown-toggle dropdown-login-btn" type="button"
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <img src="{{ asset('assets-commun/images/icons/connect-new.svg') }}"
+                                     class="social-icon-svg" alt=""> Bienvenue {{ client.nomPrenom }} <span
+                                        class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a href="{{ path('espace_affilie_reservations') }}">Votre Espace</a></li>
+                                <li><a href="{{ path('app_logout') }}">Se déconnecter</a></li>
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    {% if app.session.get('solde') %}
+                        {% set solde = app.session.get('solde') %}
+                        <div class="header-right header-right-solde">
+                            <div class="navi background-solde d-flex align-items-center">
+
+                                    <a href="javascript:void(0);">
+                                         <span style="color: #00aae3;" class="glyphicon glyphicon-refresh"
+                                               onclick="var $this=$(this);$this.addClass('fa-spin'); $.get('{{ path('espace_affilie_solde') }}',function(data) {
+                                                       $this.removeClass('fa-spin');
+                                                       $('.header-right-solde #date').html(data.date)
+                                                       $('.header-right-solde #time').html(data.time)
+                                                       $('.header-right-solde #solde').html(`${parseFloat(data.solde).toFixed({{ deviseAgence().scale }})} {{ deviseAgence().symbole }}`)
+                                                       $('.header-right-solde #disponible').html(`${parseFloat(data.disponible).toFixed({{ deviseAgence().scale }})} {{ deviseAgence().symbole }}`)
+                                                       viewAlert(`Votre solde actuel est ${parseFloat(data.solde).toFixed({{ deviseAgence().scale }})} {{ deviseAgence().symbole }}`,'success')
+                                                       })"></span>
+                                    </a>
+
+                                <div class="btn-group" id="dropdown-login">
+                                    <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn dropdown-login-solde"
+                                            type="button" data-toggle="dropdown" aria-haspopup="true"
+                                            aria-expanded="false">
+                                        Montant disponible <span
+                                                id="disponible">{{ solde.disponible|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span>
+                                        <span class="caret"></span>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a href=""> Votre solde le <span id="date">{{ solde.date }}</span>à
+                                                <span id="time">{{ solde.time }}</span></a></li>
+                                        <hr class="style-hr " style="margin: 0 5px;border-color: #00aae3;">
+                                        <li><a href=""> Solde <span
+                                                        id="solde">{{ solde.solde|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span></a>
+                                        </li>
+                                        <hr class="style-hr " style="margin: 0 5px;border-color: #00aae3;">
+                                        <li><a href=""> Montant disponible <span
+                                                        id="disponible">{{ solde.disponible|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span></a>
+                                        </li>
+
+                                    </ul>
+                                </div>
+                                {##}
+                                {#  Montant disponible <span id="disponible">{{ solde.disponible|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span>#}
+
+
+                            </div>
+                        </div>
+                    {% endif %}</ul>
+
+                <ul class=" social-custom list-inline ">
+                    {% if agence.langues %}
+                        <div class="btn-group" id="dropdown-login">
+                            <button class="btn btn-light btn-sm dropdown-toggle dropdown-login-btn" type="button"
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                {{ app.request.locale|upper }} <i class="fa fa-sort"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                {% for langue in agence.langues|split(',') %}
+                                    <li><a  href="{{ path('change_langue',{langue:langue}) }}"><span class="flag flag-{{ getLanguesTraduction()[langue].flag }}"></span> {% if getLanguesTraduction()[langue].libelle == 'Anglais' %}English {% else %}{{ getLanguesTraduction()[langue].libelle }}{% endif %}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    {% if getDevise()|length > 1 %}
+                        <div class="btn-group" id="dropdown-login">
+                            <button class="btn btn-light btn-sm dropdown-toggle dropdown-login-btn" type="button"
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Devise ({{ deviseSelected().symbole }})<i class="fa fa-sort"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                {% for devise in getDevise() %}
+                                    <li><a href="{{ path('change_devise',{code:devise.code}) }}"><b>{{ devise.symbole }}</b> {{ devise.libelle }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+
+
+
+                  {#  {% if reseauxSociaux and reseauxSociaux.facebook  is not null %}
+
+                        <li class="list-inline-item">
+                            <a class="facebook" href="{{ reseauxSociaux.facebook }}">
+                                <img src="{{ asset('assets-commun/images/icons/fb.svg') }}" class="social-icon-svg"
+                                     alt="">
+                            </a>
+
+                        </li>
+                    {% endif %}
+                    {% if reseauxSociaux and reseauxSociaux.twitter  is not null %}
+                        <li>
+                            <a class="twitter" href="{{ reseauxSociaux.twitter }}">
+                                <img src="{{ asset('assets-commun/images/icons/twitter.svg') }}"
+                                     class="social-icon-svg"
+                                     alt="">
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% if reseauxSociaux and reseauxSociaux.instagram  is not null %}
+                        <li>
+                            <a class="pinterest" href="{{ reseauxSociaux.instagram }}">
+                                <img src="{{ asset('assets-commun/images/icons/insta.svg') }}"
+                                     class="social-icon-svg"
+                                     alt="">
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% if reseauxSociaux and reseauxSociaux.youtube  is not null %}
+                        <li>
+                            <a class="youtube" href="{{ reseauxSociaux.youtube }}">
+                                <img src="{{ asset('assets-commun/images/icons/youtube.svg') }}"
+                                     class="social-icon-svg"
+                                     alt="">
+                            </a>
+                        </li>
+                    {% endif %}#}
+
+
+
+
+
+                </ul>
+            </div>
+
+        </nav>
     </div>
-</div>
 
-<script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.5/jquery.min.js"></script>
+</header>
 
-<script>
+<div class="navbar-overlay toggle-navbar"></div>
 
-    $(window).scroll(function() {
-        if ($(window).scrollTop() >= 300) {
-            $('.header-mobile').addClass('mobile-sticky');
-        } else {
-            $('.header-mobile').removeClass('mobile-sticky');
-        }
-    });
-</script>
+
+
+
+
+
 
