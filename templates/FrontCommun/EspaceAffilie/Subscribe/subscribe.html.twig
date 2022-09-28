@@ -1,19 +1,13 @@
 {% extends 'FrontCommun/base.html.twig' %}
-
-{% set agence = getAgence() %}
-{% set src_logo = domaineBack() ~ '/' ~ agence.logo %}
 {% block stylesheets %}
+    {{ parent() }}
 
-
-    <link href="{{ asset('assets-commun/css/bootstrap.css') }}" rel="stylesheet" type="text/css"/>
-    <link href="{{ asset('assets-commun/css/font-awesome.css') }}" rel="stylesheet" type="text/css"/>
-    <link href="{{ asset('assets-commun/login/font/flaticon.css') }}" rel="stylesheet" type="text/css"/>
-    <link href="{{ asset('assets-commun/login/css/fontawesome-all.min.css') }}" rel="stylesheet" type="text/css"/>
-
-    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&amp;display=swap" rel="stylesheet">
 
     <link href="{{ asset('assets-commun/login/style.css') }}" rel="stylesheet" type="text/css"/>
     <style>
+        .fxt-template-layout33 .fxt-heading-content:before {
+            background-image: url(' {{ domaineBack() }}{{'/file_manager/source/login/login.png'}}');
+        }
         span.form_errors {
             font-size: 12px;
             color: red;
@@ -39,17 +33,22 @@
         .fxt-template-layout33 .fxt-heading-content:before {
             background-image: url(' {{ domaineBack() }}{{'/file_manager/source/login.jpg'}}');
         }
-
-
-
+        .fxt-template-layout33 .fxt-form-content .fxt-description {
+            text-align: left;
+        }
 
     </style>
+
+
+
 {% endblock %}
+
+
 
 {% block body %}
     <section class="fxt-template-animation fxt-template-layout33">
         <div class="fxt-content-wrap">
-            <div class="fxt-heading-content">
+          {#  <div class="fxt-heading-content">
                 <div class="fxt-inner-wrap fxt-transformX-R-50 fxt-transition-delay-3">
                     <div class="fxt-transformX-R-50 fxt-transition-delay-10">
                         <a href="/" class="fxt-logo"><img src="{{ src_logo }}" alt="Logo"></a>
@@ -67,12 +66,27 @@
                         <div class="fxt-switcher-description">Vous avez un compte ?<a href="{{ path('app_login') }}" class="fxt-switcher-text">Se Connecter</a></div>
                     </div>
                 </div>
+            </div>#}
+            <div class="fxt-heading-content">
+
             </div>
             <div class="fxt-form-content">
                 <div class="fxt-main-form">
                     <div class="fxt-inner-wrap fxt-opacity fxt-transition-delay-13">
+                        <div class="fxt-transformX-R-50 fxt-transition-delay-10">
+                            <a href="/" class="fxt-logo"><img src="{{ src_logo }}" alt="Logo"></a>
+                        </div>
+                        <div class="fxt-transformX-R-50 fxt-transition-delay-10">
+                            {% for article in ArticlesElement().desktop %}
+                                {% if article.code=="login" %}
+                                    {% for ele in article.elements %}
+                                        {{ ele.texte|raw}}
+                                    {% endfor %}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
                         <h2 class="fxt-page-title"> {{ "S'inscrire"|trans}}</h2>
-                        <div class="login-register-block login-block">
+                        <div class=" login-block">
                             {{ form_start(form) }}
                             <div class="row" style="display:none">
 
@@ -229,7 +243,7 @@
                                 </div>
                             </div>
                             <div class="row">
-                                <div class="col-md-4 col-sm-6 col-xs-6">
+                                <div class="col-md-6 col-sm-6 col-xs-6">
                                     <button type="submit" class="fxt-btn-fill hideBtn"
                                             style="padding: 8px 15px !important;">s'inscrire
                                     </button>
@@ -249,8 +263,7 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap.js') }}"></script>
+    {{ parent() }}
     <script type="text/javascript" src="{{ asset('assets-commun/login/js/imagesloaded.pkgd.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/login/js/validator.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/login/js/main.js') }}"></script>
