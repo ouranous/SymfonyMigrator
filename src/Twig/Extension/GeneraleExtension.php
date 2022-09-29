@@ -680,43 +680,28 @@ class GeneraleExtension extends AbstractExtension
         return array(
             0 => [
                 'libelle' => 'Séjour',
-                'route_liste' => 'reservations',
-                'route_details' => 'reservation_detail',
+                'route_liste' => 'espace_affilie_reservations',
+                'route_details' => 'espace_affilie_reservation_detail',
             ],
-            1 => [
-                'libelle' => 'Voyages Organisés',
-                'route_liste' => 'reservations_voyageorganise',
-                'route_details' => 'reservation_detail_voyageorganise',
+            "1,2" => [
+                'libelle' => 'Voyages',
+                'route_liste' => 'espace_affilie_reservations_voyageorganise',
+                'route_details' => 'espace_affilie_reservation_detail_voyageorganise',
             ],
-            2 => [
-                'libelle' => 'Voyages à la carte',
-                'route_liste' => 'reservations_voyagecarte',
-                'route_details' => 'reservation_detail_voyagecarte',
-            ],
-            3 => [
-                'libelle' => 'Circuits en tunisie organisés',
-                'route_liste' => 'reservations_circuitorganise',
-                'route_details' => 'reservation_detail_circuitorganise',
-            ],
-            4 => [
-                'libelle' => 'Circuits en tunisie  à la carte',
-                'route_liste' => 'reservations_circuitcarte',
-                'route_details' => 'reservation_detail_circuitcarte',
+            "3,4" => [
+                'libelle' => 'Circuits',
+                'route_liste' => 'espace_affilie_reservations_circuitorganise',
+                'route_details' => 'espace_affilie_reservation_detail_circuitorganise',
             ],
             5 => [
                 'libelle' => 'Croisières',
-                'route_liste' => 'reservations_croisieres',
-                'route_details' => 'reservation_detail_croisieres',
+                'route_liste' => 'espace_affilie_reservations_croisieres',
+                'route_details' => 'espace_affilie_reservation_detail_croisieres',
             ],
-            6 => [
+            "6,7" => [
                 'libelle' => 'Omra',
-                'route_liste' => 'reservations_omraorganise',
-                'route_details' => 'reservation_detail_omraorganise',
-            ],
-            7 => [
-                'libelle' => 'Omra À La Carte',
-                    'route_liste' => 'reservations_omracarte',
-                'route_details' => 'reservation_detail_omracarte',
+                'route_liste' => 'espace_affilie_reservations_omraorganise',
+                'route_details' => 'espace_affilie_reservation_detail_omraorganise',
             ]
         );
     }

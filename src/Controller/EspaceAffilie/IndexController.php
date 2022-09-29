@@ -67,18 +67,18 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/reservations/circuits-en-tunisie-organise/{type}", name="reservations_circuitorganise", defaults={"type":3})
+     * @Route("/reservations/circuits/{type}", name="reservations_circuitorganise", defaults={"type":"3,4"})
      * @Route("/reservations/croisieres/{type}", name="reservations_croisieres", defaults={"type":5})
-     * @Route("/reservations/voyages-a-la-carte/{type}", name="reservations_voyagecarte", defaults={"type":2})
-     * @Route("/reservations/circuits-en-tunisie-a-la-carte/{type}", name="reservations_circuitcarte", defaults={"type":4})
-     * @Route("/reservations/voyages-organises/{type}", name="reservations_voyageorganise", defaults={"type":1})
-     * @Route("/reservations/omra-organisee/{type}", name="reservations_omraorganise", defaults={"type":6})
-     * @Route("/reservations/omra-a-la-carte/{type}", name="reservations_omracarte", defaults={"type":7})
+     * @Route("/reservations/voyages/{type}", name="reservations_voyageorganise", defaults={"type":"1,2"})
+     * @Route("/reservations/omra/{type}", name="reservations_omraorganise", defaults={"type":"6,7"})
      */
-    public function reservationsVO($type,WSEspaceAffilie $affilie): Response
+    public function reservationsVO($type,WSEspaceAffilie $affilie,Request $request): Response
     {
-        if (isset($_GET['request']))
+        if (isset($_GET['request'])){
+            dd($affilie->ReservationsVO(json_decode(base64_decode($_GET['request']), true)));
             return new JsonResponse($affilie->ReservationsVO(json_decode(base64_decode($_GET['request']), true)));
+        }
+
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationVO/reservations.html.twig'), [
             'type' => $type,
@@ -86,13 +86,10 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/reservation/circuits-en-tunisie-organise/detail/{id}", name="reservation_detail_circuitorganise")
+     * @Route("/reservation/circuits/detail/{id}", name="reservation_detail_circuitorganise")
      * @Route("/reservation/croisieres/detail/{id}", name="reservation_detail_croisieres")
-     * @Route("/reservation/voyages-a-la-carte/detail/{id}", name="reservation_detail_voyagecarte")
-     * @Route("/reservation/circuits-en-tunisie-a-la-carte/detail/{id}", name="reservation_detail_circuitcarte")
-     * @Route("/reservation/voyages-organises/detail/{id}", name="reservation_detail_voyageorganise")
-     * @Route("/reservation/omra-organisee/detail/{id}", name="reservation_detail_omraorganise")
-     * @Route("/reservation/omra-a-la-carte/detail/{id}", name="reservation_detail_omracarte")
+     * @Route("/reservation/voyages/detail/{id}", name="reservation_detail_voyageorganise")
+     * @Route("/reservation/omra/detail/{id}", name="reservation_detail_omraorganise")
      */
     public function detailsReservationsVO($id, WSEspaceAffilie $affilie, Trail $trail): Response
     {

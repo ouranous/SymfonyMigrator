@@ -2,11 +2,14 @@
 
 namespace App\Service;
 
+use Symfony\Component\HttpFoundation\RequestStack;
+
 class WSCMS
 {
-    public function __construct(Generale $generale)
+    public function __construct(Generale $generale, RequestStack $requestStack)
     {
         $this->webService = [$generale, 'WebService'];
+        $this->requestStack = $requestStack;
     }
 
 
@@ -140,7 +143,7 @@ class WSCMS
                     if (!isset($configs['ConfigFrontOffice'][$key][$_key]))
                         $configs['ConfigFrontOffice'][$key][$_key] = $item;
 
-        return $configs;
+        return $configs[$this->requestStack->getCurrentRequest()->getSchemeAndHttpHost()];
     }
 
     public
