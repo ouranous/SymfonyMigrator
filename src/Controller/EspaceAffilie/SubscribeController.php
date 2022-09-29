@@ -134,10 +134,8 @@ class SubscribeController extends AbstractController
                 $this->addFlash('danger', $subscribe['Erreur']);
             elseif (isset($subscribe['Error']))
                 $this->addFlash('danger', $subscribe['Error']);
-            elseif (isset($subscribe['succes']) && $subscribe['succes'] == 'ok'){
-                $this->addFlash('success', "Votre Inscription a été  effectuée avec succés");
+            elseif (isset($subscribe['succes']) && $subscribe['succes'] == 'ok')
                 return $this->redirectToRoute('sucess_subscribe');
-            }
         }
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Subscribe/subscribe.html.twig'), [
@@ -150,6 +148,9 @@ class SubscribeController extends AbstractController
      */
     public function showSuccesAction()
     {
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Subscribe/sucess_subscribe.html.twig'));
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Subscribe/sucess_subscribe.html.twig',[
+            'type'=>'success',
+            'message'=>'Votre Inscription a été  effectuée avec succés'
+        ]));
     }
 }
