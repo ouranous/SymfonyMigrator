@@ -1,327 +1,127 @@
+{% extends 'FrontCommun/base.html.twig' %}
 {% set agence = getAgence() %}
-{% set configAffichage = getConfigAffichage() %}
-
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Inscription Succès</title>
-</head>
-<body>
-{% if configAffichage.GENERALE.CONFIG_MAQUETTE == 2 %}
-    <section id="splash-section">
-        <div class="splash-inner-media"><img src="{{ domaineBack() ~ '/file_manager/source/login/template2/background-load.png' }}" class="tailleBanner"></div>
-        <div class="splash-inner-content">
-            <div class="container-fluid">
-                <!--start section header-->
-
-                <!--end section header-->
-                <div class="splash-search">
-                    <div class="search-table fave-screen-fix-inner">
-                        <div class="search-col">
-                            <div class="row">
-                                <div class="col-sm-12">
-
-                                    <div class="login-register-block login-block" style="width: 50% !important;box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.43), 0 3px 1px -2px rgba(0, 0, 0, 0.57), 0 1px 5px 0 rgba(0, 0, 0, 0.5);">
-                                        <div class="membership-content-area">
-                                            <div class="membership-done-block ">
-                                                <div class="done-block-inner">
-                                                    <div class="col-md-12">
-                                                        {% for class,messages in app.session.getFlashBag %}
-                                                            {% for msg in messages %}
-
-                                                                <div class="done-block-inner">
-
-                                                                    {% if class == "success" %}<div class="done-icon">  <i class="fa fa-check"></i></div>
-                                                                        <p> Félicitations ! Vous êtes à présent inscrit sur la plateforme de réservation {{ agence.nom }}! </p>
-                                                                    {% endif %}
-                                                                    {% if class == "info" %}
-                                                                        <div class="done-icon">  <i class="fa fa-info"></i></div>
-                                                                        <p>Information!</p>
-                                                                    {% endif %}
-                                                                    {% if class == "warning" %}
-                                                                        <div class="done-icon">  <i class="fa fa-exclamation"></i></div>
-                                                                        <p>Verifiez votre inscription!</p>
-                                                                    {% endif %}
-                                                                    {% if class == "danger" %}
-                                                                        <div class="done-icon">  <i class="fa fa-times"></i></div>
-                                                                        <p>Erreur lors de l'inscription!</p>
-                                                                    {% endif %}
-                                                                    <p> Un Deposit est requis de votre part, Afin de pouvoir commencer á réserver sur la plateforme.</p>
-                                                                    <p> Un agent de {{ agence.nom }} vous contactera pour finaliser votre inscription dans les meilleurs délais</p>
-                                                                </div>
-                                                            {% endfor %}
-                                                        {% endfor %}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="splash-footer">
-                    <div class="row">
-                        <div class="col-sm-3 col-xs-3 splash-foot-left" style=" margin-top: 45px; ">
-                            <p style=" font-size: 12px;color:#000 "><i class="fa fa-phone-square"></i> Nous contacter <strong>{{ agence.tel1 }}</strong></p>
-                        </div>
-                        <div class="col-sm-6 col-xs-6 splash-foot-left" style=" text-align: center; ">
+{% block stylesheets %}
+    {{ parent() }}
 
 
-                        </div>
+    <link href="{{ asset('assets-commun/login/style.css') }}" rel="stylesheet" type="text/css"/>
+    <style>
+        .fxt-template-layout33 .fxt-heading-content:before {
+            background-image: url(' {{ domaineBack("DOMAINE_BACK") }}{{'/file_manager/source/login/login.png'}}');
+        }
+         .done-icon {
+            font-size: 72px;
+            color: #71c514;
+        }
+    </style>
 
-                        <div class="col-sm-3 col-xs-3 splash-foot-right" style=" margin-top: 45px; ">
-                            <p style=" font-size: 12px;color:#000 ">Developped and designed by
-                                <a href="https://www.octasoft.com.tn" class="btn-facebook" style=" color: #ff7f00; " target="_blank">OCTASOFT</a>
-                            </p>
-                        </div>
-                    </div>
-                </div>
+
+
+{% endblock %}
+
+
+{% block body %}
+    <section class="fxt-template-animation fxt-template-layout33">
+        <div class="fxt-content-wrap">
+            <div class="fxt-heading-content">
             </div>
-        </div>
-    </section>
-{% elseif configAffichage.GENERALE.CONFIG_MAQUETTE == 3 %}
-    <div class="login_wrapper">
-        <div class="row no-gutters">
 
-            <div class="col-md-6 mobile-hidden">
-                <div class="login_left">
-                    <div class="login_left_img"><p class="copyright">© {{ agence.nom }} 2021 .  All rights reserved.  Développed by <a href="https://octasoft.com.tn/" target="_blank">OctaSoft</a> </p><img src="{{ domaineBack() ~ '/file_manager/source/login/template3/banner.png' }}" alt="login background"></div>
-                </div>
-            </div>
-            <div class="col-md-6 bg-white">
-                <div class="login_box" >
-                    <a href="{{ path('accueil') }}" class="logo_text">
-                        <img src="{{ domaineBack() ~ '/file_manager/source/login/template1/logo.png' }}" alt="logo" class="position-logo">
-                    </a>
-                    <div class="login_form">
-                        <div class="login_form_inner">
-                            <!-- <h3>Login to <span>your account</span></h3> -->
-                            {% for class,messages in app.session.getFlashBag %}
-                                {% for msg in messages %}
 
-                                    <div class="done-block-inner">
+            <div class="fxt-form-content">
+                <div class="fxt-main-form">
+                    <div class="fxt-inner-wrap fxt-opacity fxt-transition-delay-13">
 
-                                        {% if class == "success" %}
-                                            <p> Félicitations ! Vous êtes à présent inscrit sur la plateforme de réservation {{ agence.nom }}! </p>
-                                        {% endif %}
-                                        {% if class == "info" %}
-                                            <div class="done-icon">  <i class="fa fa-info"></i></div>
-                                            <p>Information!</p>
-                                        {% endif %}
-                                        {% if class == "warning" %}
-                                            <div class="done-icon">  <i class="fa fa-exclamation"></i></div>
-                                            <p>Verifiez votre inscription!</p>
-                                        {% endif %}
-                                        {% if class == "danger" %}
-                                            <div class="done-icon">  <i class="fa fa-times"></i></div>
-                                            <p>Erreur lors de l'inscription!</p>
-                                        {% endif %}
-                                        <p> Un Deposit est requis de votre part, Afin de pouvoir commencer á réserver sur la plateforme.</p>
-                                        <p> Un agent de {{ agence.nom }} vous contactera pour finaliser votre inscription dans les meilleurs délais</p>
-                                    </div>
-                                {% endfor %}
+                        <div class="fxt-transformX-R-50 fxt-transition-delay-10">
+                            <a href="/" class="fxt-logo"><img src="{{ src_logo }}" alt="Logo"></a>
+                        </div>
+
+                        <div class="fxt-transformX-R-50 fxt-transition-delay-10">
+                            {% for article in ArticlesElement("DOMAINE_BACK").desktop %}
+                                {% if article.code=="login" %}
+                                    {% for ele in article.elements %}
+                                        {{ ele.texte|raw}}
+                                    {% endfor %}
+                                {% endif %}
                             {% endfor %}
                         </div>
 
+
+
+
+                            <div class="fxt-transformX-R-50 fxt-transition-delay-10">
+                                <div class="fxt-switcher-description">
+                                    <div class="done-block-inner">
+                                        <div class="done-icon"><i class="fa fa-check"></i></div>
+                                        <p> Félicitations ! Vous  êtes à présent inscrit sur la plateforme de réservation {{ agence.nom }}! </p>
+                                        <p> Un Deposit est requis de votre part, Afin de pouvoir commencer á réserver sur la plateforme.</p>
+                                        <p> Un agent de {{ agence.nom }} vous contactera pour finaliser votre inscription dans les meilleurs délais</p>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                        <div id="or">
+                            <p>{{ getAgence().contactEmail }}</p>
+                        </div>
+
+
                     </div>
                 </div>
 
-            </div>
-        </div>
-
-    </div>
-{% elseif configAffichage.GENERALE.CONFIG_MAQUETTE == 1 %}
-    <section id="splash-section">
-        <div class="splash-inner-media"><img src="{{ domaineBack() ~ '/file_manager/source/login/template2/banner.jpg' }}" class="tailleBanner"></div>
-        <div class="splash-inner-content">
-            <div class="container-fluid">
-                <!--start section header-->
-                <header class="header-section-default header-main splash-header nav-left">
-                    <div class="header-mobile ">
-                        <div class="container">
 
 
-                            <div class="row">
-
-                            </div>
-                        </div>
-
-                    </div>
-
-                </header>
-                <!--end section header-->
-                <div class="splash-search">
-                    <div class="search-table fave-screen-fix-inner">
-                        <div class="search-col">
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <div class="header-logo hidden-sm hidden-xs">
-                                        <a href="/"><img src="{{ domaineBack() ~ '/file_manager/source/login/template2/logo.png' }}" alt="logo" class="position-logo"></a>
-                                    </div>
-                                </div>
-                                <div class="col-md-12 col-sm-12 col-xs-12">
-
-                                    <div class="login-register-block login-block" style="width: 50% !important;">
-                                        <div class="membership-content-area">
-                                            <div class="membership-done-block ">
-                                                <div class="done-block-inner">
-                                                    <div class="col-md-12">
-                                                        {% for class,messages in app.session.getFlashBag %}
-                                                            {% for msg in messages %}
-
-                                                                <div class="done-block-inner">
-
-                                                                    {% if class == "success" %}<div class="done-icon">  <i class="fa fa-check"></i></div>
-                                                                        <p> Félicitations ! Vous êtes à présent inscrit sur la plateforme de réservation {{ agence.nom }}! </p>
-                                                                    {% endif %}
-                                                                    {% if class == "info" %}
-                                                                        <div class="done-icon">  <i class="fa fa-info"></i></div>
-                                                                        <p>Information!</p>
-                                                                    {% endif %}
-                                                                    {% if class == "warning" %}
-                                                                        <div class="done-icon">  <i class="fa fa-exclamation"></i></div>
-                                                                        <p>Verifiez votre inscription!</p>
-                                                                    {% endif %}
-                                                                    {% if class == "danger" %}
-                                                                        <div class="done-icon">  <i class="fa fa-times"></i></div>
-                                                                        <p>Erreur lors de l'inscription!</p>
-                                                                    {% endif %}
-                                                                    <p> Un Deposit est requis de votre part, Afin de pouvoir commencer á réserver sur la plateforme.</p>
-                                                                    <p> Un agent de {{ agence.nom }} vous contactera pour finaliser votre inscription dans les meilleurs délais</p>
-                                                                </div>
-                                                            {% endfor %}
-                                                        {% endfor %}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <br>
-                                    </div>
-
-                                </div>
-                                {# <div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12" >
-                                         <p style=" color: #174a9f;margin-top: 8px;font-weight: bold; ">Beprimepartner.com©2020</p>
-                                 </div>#}
-
-                                <div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
-                                    <p style=" color: #ffffff;margin: 0 "><img src="{{ domaineBack() ~ '/assets-commun/images/assistance.png' }}"> Assistance {{ agence.tel1 }}</p>
-                                    <p style=" color: #ffffff ;margin-left: 43px;"><img src="{{ domaineBack() ~ '/assets-commun/images/mail-bleu.png' }}"> {{ agence.contactEmail }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
             </div>
         </div>
     </section>
-{% else %}
-    <section id="splash-section">
-        <div class="splash-inner-media"><img src="{{ domaineBack() ~ '/file_manager/source/login/template4/banner.png' }}" class="tailleBanner" ></div>
-        <div class="splash-inner-content" style="height: auto !important;">
-            <div class="container-fluid">
-                <!--start section header-->
-                <header class="header-section-default header-main splash-header nav-left">
-                    <div class="header-mobile ">
-                        <div class="container">
-
-
-                            <div class="row">
-
-                            </div>
-                        </div>
-
-                    </div>
-
-                </header>
-                <!--end section header-->
-                <div class="splash-search">
-                    <div class="search-table fave-screen-fix-inner">
-                        <div class="search-col">
-                            <div class="row">
-                                <div class="container">
-                                    <div class="col-md-6 col-md-offset-5 col-sm-6 col-sm-offset-3">
-                                        <div class="header-logo ">
-                                            <a href="/"><img src="{{ domaineBack() ~ '/file_manager/source/login/template4/logo.png' }}" alt="logo" class="position-logo"></a>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12">
-
-                                        <div class="login-register-block login-block" style="width: 60% ;padding: 30px 10px 20px 10px;">
-
-                                            {% for class,messages in app.session.getFlashBag %}
-                                                {% for msg in messages %}
-
-                                                    <div class="done-block-inner">
-
-                                                        {% if class == "success" %}
-                                                            <p style="color:#ffff"> Félicitations ! Vous êtes à présent inscrit sur la plateforme de réservation {{ agence.nom }}! </p>
-                                                        {% endif %}
-                                                        {% if class == "info" %}
-                                                            <p  style="color:#ffff">Information!</p>
-                                                        {% endif %}
-                                                        {% if class == "warning" %}
-
-                                                            <p  style="color:#ffff">Verifiez votre inscription!</p>
-                                                        {% endif %}
-                                                        {% if class == "danger" %}
-
-                                                            <p  style="color:#ffff">Erreur lors de l'inscription!</p>
-                                                        {% endif %}
-                                                        <p  style="color:#ffff"> Un Deposit est requis de votre part, Afin de pouvoir commencer á réserver sur la plateforme.</p>
-                                                        <p  style="color:#ffff"> Un agent de {{ agence.nom }} vous contactera pour finaliser votre inscription dans les meilleurs délais</p>
-                                                    </div>
-                                                {% endfor %}
-                                            {% endfor %}
-                                        </div>
-
-                                    </div>
-
-
-                                </div>
+{% endblock %}
 
 
 
-                            </div>
-                        </div>
-                    </div>
-                </div>
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('assets-commun/js/confetti.browser.min.js') }}"></script>
+    <script>
+        // ************************* BEGIN confetti ********************************
+        var count = 200;
+        var defaults = {
+            origin: {y: 0.7}
+        };
 
-                <div class="splash-footer">
-                    <div class="row">
-                        <div class="col-md-3 col-lg-3 col-sm-12 col-xs-12  splash-foot-left" style=" margin-top: 45px; ">
+        function fire(particleRatio, opts) {
+            confetti(Object.assign({}, defaults, opts, {
+                particleCount: Math.floor(count * particleRatio)
+            }));
+        }
 
-                        </div>
-                        <div class="col-sm-6 col-xs-6 splash-foot-left hidden-xs hidden-sm" style=" text-align: center; ">
+        fire(0.25, {
+            spread: 26,
+            startVelocity: 55,
+        });
+        fire(0.2, {
+            spread: 60,
+        });
+        fire(0.35, {
+            spread: 100,
+            decay: 0.91,
+            scalar: 0.8
+        });
+        fire(0.1, {
+            spread: 120,
+            startVelocity: 25,
+            decay: 0.92,
+            scalar: 1.2
+        });
+        fire(0.1, {
+            spread: 120,
+            startVelocity: 45,
+        });
+        </script>
+        // ************************* END confetti ********************************
+    <script type="text/javascript" src="{{ asset('assets-commun/login/js/imagesloaded.pkgd.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/login/js/validator.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/login/js/main.js') }}"></script>
+{% endblock %}
 
-                            <p style=" font-size: 15px;color: #7e8687 "> @ 2021 <strong>{{ agence.nom }}. All rights reserved. </strong></p>
-                        </div>
 
-                        <div class="col-md-3 col-lg-3 col-sm-12 col-xs-12 splash-foot-right" style=" margin-top: 45px; ">
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-
-    </section>
-{% endif %}
-<style>
-    .membership-content-area{
-        padding-top: 0 !important;
-    }
-    .membership-done-block{
-        min-height: 250px !important;
-    }
-</style>
-</body>
-</html>

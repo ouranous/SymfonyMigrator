@@ -148,9 +148,6 @@ class SubscribeController extends AbstractController
      */
     public function showSuccesAction()
     {
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Subscribe/sucess_subscribe.html.twig',[
-            'type'=>'success',
-            'message'=>'Votre Inscription a été  effectuée avec succés'
-        ]));
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Subscribe/sucess_subscribe.html.twig'));
     }
 }
