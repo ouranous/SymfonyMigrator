@@ -62,7 +62,12 @@
 
 
                                 <h2 class="property-title">
-                                    <a :href="hotel.urlDetails" target="_blank">${ hotel.nom }{% if app.request.get('recommander') %} <span v-if="hotel.recommander" class="status-recommander">.</span>{% endif %}</a>
+                                    <a :href="hotel.urlDetails" target="_blank">${ hotel.nom }
+                                        <div class="etq-promotion-v2"  v-for="etiquette in hotel.etiquettes" v-if="etiquette.promotion !== undefined">
+                                            <img class="image-clignote" :src="etiquette.icon"/>
+                                        </div>
+                                        {% if app.request.get('recommander') %} <span v-if="hotel.recommander" class="status-recommander">.</span>{% endif %}
+                                    </a>
 
                                 </h2>
                                 <div class="rating">
@@ -100,9 +105,8 @@
                                     </ul>
                                 {% endif %}
                                 <div class="label-wrap" id="etiquette-hotel-list">
-                                    <div class="label-status label" :style="{ backgroundColor:etiquette.color }"
-                                         v-for="etiquette in hotel.etiquettesSaison">
-                                        <span v-if="etiquette.promotion !== undefined">-${etiquette.promotion}% {{ "au"|trans }} ${etiquette.fin}</span>
+                                    <div class="label-status label" :style="{ backgroundColor:etiquette.color }" v-for="etiquette in hotel.etiquettesSaison">
+                                        <span v-if="etiquette.promotion !== undefined">-${etiquette.promotion}% {{ "au"|trans }} ${etiquette.fin} </span>
                                         <span v-else>${etiquette.libelle}</span>
                                         <i
                                                 v-if="typeof etiquette.hasCountDown !== 'undefined' && etiquette.hasCountDown"
