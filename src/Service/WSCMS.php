@@ -2,11 +2,14 @@
 
 namespace App\Service;
 
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+
 class WSCMS
 {
-    public function __construct(Generale $generale)
+    public function __construct(Generale $generale, AuthorizationCheckerInterface $authorizationChecker)
     {
         $this->webService = [$generale, 'WebService'];
+        $this->authorizationChecker = $authorizationChecker;
     }
 
 
@@ -25,7 +28,7 @@ class WSCMS
     public
     function Hotel()
     {
-        return call_user_func($this->webService, 'CMS', 'Hotel', [], true);
+        return call_user_func($this->webService, 'CMS', 'Hotel', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], true);
     }
 
     public
@@ -67,13 +70,13 @@ class WSCMS
     public
     function Slider()
     {
-        return call_user_func($this->webService, 'CMS', 'Slider', [], true);
+        return call_user_func($this->webService, 'CMS', 'Slider', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], true);
     }
 
     public
     function Element()
     {
-        return call_user_func($this->webService, 'CMS', 'Element', [], true);
+        return call_user_func($this->webService, 'CMS', 'Element', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], true);
     }
 
     public
@@ -109,7 +112,7 @@ class WSCMS
     public
     function ConfigurationPayement()
     {
-        return call_user_func($this->webService, 'CMS', 'ConfigurationPayement', [],true);
+        return call_user_func($this->webService, 'CMS', 'ConfigurationPayement', [], true);
     }
 
     public
@@ -119,9 +122,9 @@ class WSCMS
     }
 
     public
-    function ArticlesElement($domaine_back=null)
+    function ArticlesElement($domaine_back = null)
     {
-        return call_user_func($this->webService, 'CMS', 'ArticlesElement', [], true,[],$domaine_back);
+        return call_user_func($this->webService, 'CMS', 'ArticlesElement', [], true, [], $domaine_back);
 
     }
 
@@ -135,10 +138,10 @@ class WSCMS
         /*if (!is_array($configs))
             $configs['ConfigFrontOffice'] = json_decode($defaultConfig, true);
         else*/
-            foreach (json_decode($defaultConfig, true) as $key => $config)
-                foreach ($config as $_key => $item)
-                    if (!isset($configs['ConfigFrontOffice'][$key][$_key]))
-                        $configs['ConfigFrontOffice'][$key][$_key] = $item;
+        foreach (json_decode($defaultConfig, true) as $key => $config)
+            foreach ($config as $_key => $item)
+                if (!isset($configs['ConfigFrontOffice'][$key][$_key]))
+                    $configs['ConfigFrontOffice'][$key][$_key] = $item;
 
         return $configs;
     }
@@ -172,6 +175,7 @@ class WSCMS
     {
         return call_user_func($this->webService, 'CMS', 'ConditionVente', [], true);
     }
+
     public
     function Gallery()
     {
