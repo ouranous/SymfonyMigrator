@@ -74,11 +74,8 @@ class IndexController extends AbstractController
      */
     public function reservationsVO($type,WSEspaceAffilie $affilie,Request $request): Response
     {
-        if (isset($_GET['request'])){
-            dd($affilie->ReservationsVO(json_decode(base64_decode($_GET['request']), true)));
+        if (isset($_GET['request']))
             return new JsonResponse($affilie->ReservationsVO(json_decode(base64_decode($_GET['request']), true)));
-        }
-
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationVO/reservations.html.twig'), [
             'type' => $type,
