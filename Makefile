@@ -15,6 +15,7 @@ DOCKER_COMPOSE_STOP = $(DOCKER_COMPOSE) stop
 #---SYMFONY--#
 SYMFONY = symfony
 SYMFONY_SERVER_START = $(SYMFONY) serve -d
+SYMFONY_SERVER_OPEN = $(SYMFONY) open:local
 SYMFONY_SERVER_STOP = $(SYMFONY) server:stop
 SYMFONY_CONSOLE = $(SYMFONY) console
 SYMFONY_LINT = $(SYMFONY_CONSOLE) lint:
@@ -70,6 +71,15 @@ sf-start: ## Start symfony server.
 	$(SYMFONY_SERVER_START)
 .PHONY: sf-start
 
+sf-open: ## Open symfony server.
+	$(SYMFONY_SERVER_OPEN)
+.PHONY: sf-open
+
+sf-start-open: ## Start Open symfony server.
+	$(SYMFONY_SERVER_START)
+	$(SYMFONY_SERVER_OPEN)
+.PHONY: sf-start-open
+
 sf-stop: ## Stop symfony server.
 	$(SYMFONY_SERVER_STOP)
 .PHONY: sf-stop
@@ -121,10 +131,6 @@ sf-dump-env-container: ## Dump Env container.
 sf-dump-routes: ## Dump routes.
 	$(SYMFONY_CONSOLE) debug:router
 .PHONY: sf-dump-routes
-
-sf-open: ## Open symfony server.
-	$(SYMFONY) open:local
-.PHONY: sf-open
 
 sf-check-requirements: ## Check requirements.
 	$(SYMFONY) check:requirements
