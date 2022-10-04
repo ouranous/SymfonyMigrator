@@ -12,7 +12,7 @@
             <div class="col-lg-8 col-md-8 col-sm-12 container-contentbar" id="vjs-form">
                 <div class="membership-content">
                     {% set step=1 %}
-                    {% if amicale is not null and BookingCreation.InsuffisanceSolde is defined %}
+                    {% if BookingCreation.InsuffisanceSolde is defined %}
                         <p style="color: red;font-size: 25px;text-align: center"><b
                                     style="animation: clignote 1s linear infinite;"><i class="fa fa-warning"></i>
                                 Solde insuffisant,</b> veuillez alimenter votre compte</p>
@@ -424,7 +424,8 @@
                         </div>
                         <h3 class="widget-title no-margin title-recap">${sejour.libelle}</h3>
                         <small class="recap-map" style="color:#000!important">
-                            <i class="fa fa-map-marker" style="margin-top: 0;margin-right: 5px;"></i>${ villeHotel() }</small>
+                            <i class="fa fa-map-marker" style="margin-top: 0;margin-right: 5px;"></i>${ villeHotel()
+                            }</small>
                         </br>
                         <template style="margin-top:10px">{{ "Du"|trans }} ${ sejour.checkin } {{ "Au"|trans }} ${
                             sejour.checkout }, {{ "soit"|trans }} ${ sejour.nuitees }
@@ -442,11 +443,16 @@
                                 <p v-for="condition in conditionsAnn" v-html="condition"></p>
 
                             </div>
-                            <div class="alert alert-info" v-if="remarques.length>0">
+
+                            <div v-if="typeof remarques == 'string'" class="alert alert-info">
+                                <p><strong> {{ "Notes et remarques:"|trans }}</strong></p>
+                                <p v-html="remarques"></p>
+                            </div>
+                            <div class="alert alert-info" v-else-if="remarques.length > 0">
                                 <p><strong> {{ "Notes et remarques:"|trans }}</strong></p>
                                 <p v-for="remarque in remarques" v-html="remarque"></p>
-
                             </div>
+
                         {% endif %}
 
                         <ul class="pkg-total-list">
