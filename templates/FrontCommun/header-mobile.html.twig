@@ -1,66 +1,75 @@
 <header class="header-mobile visible-sm visible-xs">
 
     <div class="container">
+
         <div class="navburger toggle-navbar">
             <span></span>
         </div>
+        <div class="monespace">
 
+            <span onclick="openNav()">
+                <img src="{{ asset('assets-commun/images/icons/espace.svg') }}" class="social-icon-svg" alt="">
+            </span>
+        </div>
         <a href="/"> <img src="{{ src_logo }}" class="logo-responsive" alt="{{ alt_logo }}"></a>
 
         <nav class="navbar">
 
 
-            <div class="colonne-right">
+            <ul class="menu-ul">
+                <li class="{#active#}"><a href="/ ">ACCUEIL</a></li>
+                <li><a href="{{ path('sejour_hotel_availability') }} ">HÔTELS </a></li>
+                <li><a href="{{ path('front_voyageorganise_liste') }}">VOYAGES ORGANISÉS</a></li>
+                <li><a href="{{ path('front_omraorganise_liste') }}">Omra</a></li>
+                <li><a href="{{ path('front_circuitorganise_liste') }}"> CIRCUITS </a></li>
+                <li><a href="{{ path('vol') }} "> VOL</a></li>
+                <li><a href="{{ path('contact') }} ">CONTACT</a></li>
+            </ul>
 
-                <ul class="menu-ul">
-                    <li class="{#active#}"><a href="/ ">ACCUEIL</a></li>
-                    <li><a href="{{ path('sejour_hotel_availability') }} ">HÔTELS </a></li>
-                    <li><a href="{{ path('front_voyageorganise_liste') }}">VOYAGES ORGANISÉS</a></li>
-                    <li><a href="{{ path('front_omraorganise_liste') }}">Omra</a></li>
-                    <li><a href="{{ path('front_circuitorganise_liste') }}"> CIRCUITS </a></li>
-                    <li><a href="{{ path('vol') }} "> VOL</a></li>
-                    <li><a href="{{ path('contact') }} ">CONTACT</a></li>
-                </ul>
-            </div>
 
-            <div class="colonne-left">
-                <ul class="menu-ul"> {% if  not is_granted('IS_AUTHENTICATED_FULLY') %}
-                        <li class="list-inline-item">
-                            <a href="{{ path('app_login') }}" class="btn btn-connect text-white"><img
-                                        src="{{ asset('assets-commun/images/icons/connect.svg') }}"
-                                        class="social-icon-svg"
-                                        alt=""> Se Connecter</a>
-                        </li>
-                        <li class="list-inline-item">
-                            <a href="{{ path('app_register') }}" class="btn btn-connect text-white"><img
-                                        src="{{ asset('assets-commun/images/icons/connect.svg') }}"
-                                        class="social-icon-svg"
-                                        alt="">
-                                S'inscrire</a>
-                        </li>
-                    {% else %}
+    </div>
+    </nav>
+    <div id="myNav" class="overlay">
+        <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+        <div class="overlay-content">
+            <ul class="menu-ul">
+                {% if  not is_granted('IS_AUTHENTICATED_FULLY') %}
+                    <li class="list-inline">
+                        <a href="{{ path('app_login') }}" class="btn btn-connect text-white"><img
+                                    src="{{ asset('assets-commun/images/icons/bienvenue.svg') }}"
+                                    class="social-icon-svg"
+                                    alt=""> Se connecter</a>
+                    </li>
+                    <li class="list-inline">
+                        <a href="{{ path('app_register') }}" class="btn btn-connect text-white"><img
+                                    src="{{ asset('assets-commun/images/icons/bienvenue.svg') }}"
+                                    class="social-icon-svg"
+                                    alt="">
+                            S'inscrire</a>
+                    </li>
+                {% else %}
 
-                        <div class="btn-group" id="dropdown-login">
-                            <button class="btn btn-light btn-sm dropdown-toggle dropdown-login-btn" type="button"
-                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <img src="{{ asset('assets-commun/images/icons/connect-new.svg') }}"
-                                     class="social-icon-svg" alt=""> Bienvenue {{ client.nomPrenom }} <span
-                                        class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu">
-                                <li><a href="{{ path('espace_affilie_reservations') }}">Votre Espace</a></li>
-                                <li><a href="{{ path('app_logout') }}">Se déconnecter</a></li>
-                            </ul>
+                    <li class="list-inline btn-group" id="dropdown-login">
+                        <div class="dropdown-toggle dropdown-login-btn" type="button"
+                             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <img src="{{ asset('assets-commun/images/icons/bienvenue.svg') }}"
+                                 class="social-icon-svg" alt=""> Bienvenue {{ client.nomPrenom }}
+                            <span class="caret"></span>
                         </div>
-                    {% endif %}
+                        <ul class="dropdown-menu">
+                            <li><a href="{{ path('espace_affilie_reservations') }}">Votre Espace</a></li>
+                            <li><a href="{{ path('app_logout') }}">Se déconnecter</a></li>
+                        </ul>
+                    </li>
+                {% endif %}
 
-                    {% if app.session.get('solde') %}
-                        {% set solde = app.session.get('solde') %}
-                        <div class="header-right header-right-solde">
-                            <div class="navi background-solde d-flex align-items-center">
+                {% if app.session.get('solde') %}
+                {% set solde = app.session.get('solde') %}
+                <li class="list-inline header-right header-right-solde">
+                    <div class="navi background-solde d-flex align-items-start">
 
-                                    <a href="javascript:void(0);">
-                                         <span style="color: #00aae3;" class="glyphicon glyphicon-refresh"
+                        <a href="javascript:void(0);">
+                                         <span  class="glyphicon glyphicon-refresh"
                                                onclick="var $this=$(this);$this.addClass('fa-spin'); $.get('{{ path('espace_affilie_solde') }}',function(data) {
                                                        $this.removeClass('fa-spin');
                                                        $('.header-right-solde #date').html(data.date)
@@ -69,122 +78,94 @@
                                                        $('.header-right-solde #disponible').html(`${parseFloat(data.disponible).toFixed({{ deviseAgence().scale }})} {{ deviseAgence().symbole }}`)
                                                        viewAlert(`Votre solde actuel est ${parseFloat(data.solde).toFixed({{ deviseAgence().scale }})} {{ deviseAgence().symbole }}`,'success')
                                                        })"></span>
-                                    </a>
+                        </a>
 
-                                <div class="btn-group" id="dropdown-login">
-                                    <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn dropdown-login-solde"
-                                            type="button" data-toggle="dropdown" aria-haspopup="true"
-                                            aria-expanded="false">
-                                        Montant disponible <span
-                                                id="disponible">{{ solde.disponible|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span>
-                                        <span class="caret"></span>
-                                    </button>
-                                    <ul class="dropdown-menu">
-                                        <li><a href=""> Votre solde le <span id="date">{{ solde.date }}</span>à
-                                                <span id="time">{{ solde.time }}</span></a></li>
-                                        <hr class="style-hr " style="margin: 0 5px;border-color: #00aae3;">
-                                        <li><a href=""> Solde <span
-                                                        id="solde">{{ solde.solde|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span></a>
-                                        </li>
-                                        <hr class="style-hr " style="margin: 0 5px;border-color: #00aae3;">
-                                        <li><a href=""> Montant disponible <span
-                                                        id="disponible">{{ solde.disponible|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span></a>
-                                        </li>
+                        <div class="btn-group" id="dropdown-login">
+                            <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn dropdown-login-solde"
+                                    type="button" data-toggle="dropdown" aria-haspopup="true"
+                                    aria-expanded="false">
+                                Montant disponible
+                                <span id="disponible">{{ solde.disponible|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span>
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a href=""> Votre solde le <span id="date">{{ solde.date }}</span>à
+                                        <span id="time">{{ solde.time }}</span></a></li>
 
-                                    </ul>
-                                </div>
-                                {##}
-                                {#  Montant disponible <span id="disponible">{{ solde.disponible|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span>#}
+                                <li><a href=""> Solde <span
+                                                id="solde">{{ solde.solde|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span></a>
+                                </li>
 
+                                <li><a href=""> Montant disponible <span
+                                                id="disponible">{{ solde.disponible|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}</span></a>
+                                </li>
 
-                            </div>
+                            </ul>
                         </div>
-                    {% endif %}</ul>
 
-                <ul class=" social-custom list-inline ">
+
+                    </div>
+                    {% endif %}
+
                     {% if agence.langues %}
-                        <div class="btn-group" id="dropdown-login">
-                            <button class="btn btn-light btn-sm dropdown-toggle dropdown-login-btn" type="button"
-                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                {{ app.request.locale|upper }} <i class="fa fa-sort"></i>
-                            </button>
-                            <ul class="dropdown-menu">
-                                {% for langue in agence.langues|split(',') %}
-                                    <li><a  href="{{ path('change_langue',{langue:langue}) }}"><span class="flag flag-{{ getLanguesTraduction()[langue].flag }}"></span> {% if getLanguesTraduction()[langue].libelle == 'Anglais' %}English {% else %}{{ getLanguesTraduction()[langue].libelle }}{% endif %}</a></li>
-                                {% endfor %}
-                            </ul>
+                <li class="list-inline btn-group" id="dropdown-login">
+                    <button class="btn btn-light btn-sm dropdown-toggle dropdown-login-btn" type="button"
+                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        {{ app.request.locale|upper }} <i class="fa fa-sort"></i>
+                    </button>
+                    <ul class="dropdown-menu">
+                        {% for langue in agence.langues|split(',') %}
+                            <li><a href="{{ path('change_langue',{langue:langue}) }}"><span
+                                            class="flag flag-{{ getLanguesTraduction()[langue].flag }}"></span> {% if getLanguesTraduction()[langue].libelle == 'Anglais' %}English {% else %}{{ getLanguesTraduction()[langue].libelle }}{% endif %}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </li>
+                {% endif %}
+
+                {% if getDevise()|length > 1 %}
+                    <li class="btn-group list-inline" id="dropdown-login">
+                        <div class=" text-white dropdown-toggle dropdown-login-btn" type="button"
+                             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <img
+                                    src="{{ asset('assets-commun/images/icons/devise.svg') }}"
+                                    class="social-icon-svg"
+                                    alt=""> Devise ({{ deviseSelected().symbole }})
+                            <span class="caret"></span>
                         </div>
-                    {% endif %}
+                        <ul class="dropdown-menu">
+                            {% for devise in getDevise() %}
+                                <li>
+                                    <a href="{{ path('change_devise',{code:devise.code}) }}"><b>{{ devise.symbole }}</b> {{ devise.libelle }}
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                {% endif %}
 
-                    {% if getDevise()|length > 1 %}
-                        <div class="btn-group" id="dropdown-login">
-                            <button class="btn btn-light btn-sm dropdown-toggle dropdown-login-btn" type="button"
-                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Devise ({{ deviseSelected().symbole }})<i class="fa fa-sort"></i>
-                            </button>
-                            <ul class="dropdown-menu">
-                                {% for devise in getDevise() %}
-                                    <li><a href="{{ path('change_devise',{code:devise.code}) }}"><b>{{ devise.symbole }}</b> {{ devise.libelle }}</a></li>
-                                {% endfor %}
-                            </ul>
-                        </div>
-                    {% endif %}
+            </ul>
 
 
-
-
-                  {#  {% if reseauxSociaux and reseauxSociaux.facebook  is not null %}
-
-                        <li class="list-inline-item">
-                            <a class="facebook" href="{{ reseauxSociaux.facebook }}">
-                                <img src="{{ asset('assets-commun/images/icons/fb.svg') }}" class="social-icon-svg"
-                                     alt="">
-                            </a>
-
-                        </li>
-                    {% endif %}
-                    {% if reseauxSociaux and reseauxSociaux.twitter  is not null %}
-                        <li>
-                            <a class="twitter" href="{{ reseauxSociaux.twitter }}">
-                                <img src="{{ asset('assets-commun/images/icons/twitter.svg') }}"
-                                     class="social-icon-svg"
-                                     alt="">
-                            </a>
-                        </li>
-                    {% endif %}
-                    {% if reseauxSociaux and reseauxSociaux.instagram  is not null %}
-                        <li>
-                            <a class="pinterest" href="{{ reseauxSociaux.instagram }}">
-                                <img src="{{ asset('assets-commun/images/icons/insta.svg') }}"
-                                     class="social-icon-svg"
-                                     alt="">
-                            </a>
-                        </li>
-                    {% endif %}
-                    {% if reseauxSociaux and reseauxSociaux.youtube  is not null %}
-                        <li>
-                            <a class="youtube" href="{{ reseauxSociaux.youtube }}">
-                                <img src="{{ asset('assets-commun/images/icons/youtube.svg') }}"
-                                     class="social-icon-svg"
-                                     alt="">
-                            </a>
-                        </li>
-                    {% endif %}#}
-
-
-
-
-
-                </ul>
-            </div>
-
-        </nav>
+        </div>
     </div>
+
 
 </header>
 
 <div class="navbar-overlay toggle-navbar"></div>
 
+
+<script>
+    function openNav() {
+        document.getElementById("myNav").style.width = "100%";
+    }
+
+    function closeNav() {
+        document.getElementById("myNav").style.width = "0%";
+    }
+</script>
 
 
 
