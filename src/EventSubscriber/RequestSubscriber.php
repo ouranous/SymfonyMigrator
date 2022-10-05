@@ -6,7 +6,7 @@ use App\Service\WSCMS;
 use Twig\Environment;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface As Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -14,7 +14,7 @@ use Symfony\Component\Security\Core\Security;
 
 class RequestSubscriber implements EventSubscriberInterface
 {
-    public function __construct(AuthorizationCheckerInterface $authorizationChecker, RouterInterface $router, Security $security, Session $session, WSCMS $WSCMS,Environment $twig)
+    public function __construct(AuthorizationCheckerInterface $authorizationChecker, RouterInterface $router, Security $security, Session $session, WSCMS $WSCMS, Environment $twig)
     {
         $this->authorizationChecker = $authorizationChecker;
         $this->router = $router;
@@ -37,7 +37,7 @@ class RequestSubscriber implements EventSubscriberInterface
         if ($this->session->has('langue-translat'))
             $request->setLocale($this->session->get('langue-translat'));
 
-        if (!in_array($request->getPathInfo(),["/front/maintenance-site","/front/check-cache-webservices"]) and file_exists('../var/site-en-maintenance.php')) {
+        if (!in_array($request->getPathInfo(), ["/front/maintenance-site", "/front/check-cache-webservices"]) and strpos($request->getPathInfo(), "reset-cache-webservices")===false and file_exists('../var/site-en-maintenance.php')) {
             $result = include '../var/site-en-maintenance.php';
             $ips = $result['ips'];
             $dateF = $result['dateFin'];
