@@ -32,9 +32,9 @@ class FrontController extends AbstractController
         $checked = false;
         $ips = '';
         $dateF = null;
-        if (file_exists('cache-webservices/site-en-maintenance.php')) {
+        if (file_exists('../var/site-en-maintenance.php')) {
             $checked = true;
-            $result = include 'cache-webservices/site-en-maintenance.php';
+            $result = include '../var/site-en-maintenance.php';
             $ips = implode(';', $result['ips']);
             $dateF = $result['dateFin'];
         }
@@ -48,8 +48,8 @@ class FrontController extends AbstractController
             $data = $form->getData();
             if ($data['maintenance']) {
                 $array = ['ips' => explode(';', $data['ips']), 'dateFin' => $data['dateFin']];
-                file_put_contents('cache-webservices/site-en-maintenance.php', '<?php return ' . var_export($array, true) . ';');
-            } elseif (file_exists('cache-webservices/site-en-maintenance.php')) unlink('cache-webservices/site-en-maintenance.php');
+                file_put_contents('../var/site-en-maintenance.php', '<?php return ' . var_export($array, true) . ';');
+            } elseif (file_exists('../var/site-en-maintenance.php')) unlink('../var/site-en-maintenance.php');
             $this->addFlash('success', "Opération terminé avec succès");
             return $this->redirectToRoute('maintenance_site');
         }
