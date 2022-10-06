@@ -38,40 +38,16 @@
                     <div class="membership-content">
                         <div class="col-sm-12 col-xs-12 text-right">
                             <div class="form-group ">
-                                {% if details.Voucher is defined %}
-                                    <a href="{{ details.Voucher.Url }}" class="btn btn-primary" target="_blank"> {{ "Imprimer  voucher"|trans }}</a>
-                                {% endif %}
-
                                 {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') and details.State == 'OnRequest' and details.ValidatedAmicale is not defined %}
                                     <a href="{{ path('validation_amicale',{id:details.Id , code:'SHT'}) }}" class="btn btn-success"
                                        onclick="javascript:return(confirm('Etes-vous certain de vouloir valider cette réservation ?'))"
                                     > {{ "Validation Responsable"|trans }} </a>
                                 {% endif %}
-
-                                {% if details.State != 'Cancelled' and not details.CancellationRequest is defined and date(details.CheckIn) >= date("now"|date('Y-m-d')) %}
-                                    <a data-toggle="modal" href="#demande_annulation" class="demandeAnnulation"
-                                       data-id="{{ details.Id }}"
-                                       data-voucher="{{ details.Voucher.Num is defined ? details.Voucher.Num : details.Id }}">
-                                        <button class="btn btn-small btn-danger"> {{" Demande d'annulation"|trans}} </button>
-                                    </a>
-                                {% endif %}
-
                             </div>
                         </div>
 
                         <h2 class="info-title-left" style=" margin-top: 10px; ">  {{ "Réservation"|trans }}
                             {{"N°"|trans}} {{ details.Id }} </h2>
-
-                        {% if details.CancellationRequest is defined %}
-                            <div class="alert alert-danger">
-                                <p><strong>{{"Cette réservation porte une demande d'annulation depuis le"|trans}} {{ details.CancellationRequest.Date }}
-                                    {{ "par"|trans }} {{ details.CancellationRequest.User }}</strong></p>
-                                {% if details.CancellationRequest.Description != null %}
-                                    {{ details.CancellationRequest.Description }}
-                                {% endif %}
-                            </div>
-
-                        {% endif %}
                         <div class="row">
                             <div class="col-md-6">
                                 <ul class="pkg-total-list" style=" padding-top: 15px; ">
@@ -133,17 +109,17 @@
                                     </li>
                                     <li>
                                         <div>
-                                            <span class="pull-left"> {{ "Hôtel"|trans }}</span>
-                                            <span class="pull-right"><strong>{{ details.Hotel.Name }}</strong></span>
+                                            <span class="pull-left"> {{ "Pack"|trans }}</span>
+                                            <span class="pull-right"><strong>{{ details.Pack.Name }}</strong></span>
                                         </div>
                                         <br>
                                         <div>
-                                            <span class="pull-left"> {{ "Séjour"|trans }} </span>
-                                            <span class="pull-right"><strong> {{ "Du"|trans }}  <span id="checkin"
-                                                                                      data-value="{{ details.CheckIn }}">{{ details.CheckIn|date('d/m/Y') }}</span>  {{ "au"|trans }}  <span
-                                                            id="checkout"
-                                                            data-value="{{ details.CheckOut }}">{{ details.CheckOut|date('d/m/Y') }}</span>   {{ "soit"|trans }} <span
-                                                            id="nuietes"></span> {{"nuitées"|trans}}</strong></span>
+                                            <span class="pull-left"> {{ "Période"|trans }} </span>
+                                            <span class="pull-right">
+                                                <strong>
+                                                    <span id="checkin" >{{ details.Periode}}</span>
+                                                  </strong>
+                                            </span>
                                         </div>
                                         <br>
                                         <div>
@@ -179,14 +155,7 @@
 
 
                         <div class="info-title">
-                            <h2 class="info-title-left">  {{ "Chambres & Occupations"|trans }}
-                                {% if details.OnRequest %}<span
-                                        style="color: #f56a00;font-size: 24px;    font-weight: 500; ">  {{ "Sur demande"|trans }} </span>
-                                {% else %}
-                                    <span
-                                            style="color: #6cc607;font-size: 24px;    font-weight: 500; ">  {{ "Disponible"|trans }} </span>
-                                {% endif %}
-                            </h2>
+                            <h2 class="info-title-left">  {{ "Chambres & Occupations"|trans }}</h2>
                         </div>
                         <ul class="pkg-total-list" style="margin-bottom: 20px;">
                             {% for room in  details.Rooms %}

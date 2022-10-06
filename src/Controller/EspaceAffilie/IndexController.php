@@ -90,7 +90,33 @@ class IndexController extends AbstractController
      */
     public function detailsReservationsVO($id, WSEspaceAffilie $affilie, Trail $trail): Response
     {
-        $detailReservation = 1;
+        $detailReservation = [
+            'Id' =>1,
+            'State' => "Validated",
+            'Created' =>"09/08/2022 17:04",
+            'Client' => [
+                'Name' => "test octasoft",
+                'Email' => "octasoft@gmail.com",
+                'Phone' => "25836912"
+                 ],
+            'Pack' => ['Name' => "22",],
+            'Periode' => "09/08/2022 au 10/08/2022",
+            'Rooms' => "rooms",
+            'Commission' => "1",
+            'SubTotal' => "140",
+            'Timbre' => "140",
+            'Charge' => "140",
+            'details' => "140",
+            'SubTotalB2B' => "150",
+            'Discount' => "100",
+            'TotalPriceB2B' => "100",
+            'Remarks' => "remarks",
+            'Observation' => "remarques",
+            'Option' => "option",
+            'Reglements' => "reglement",
+
+
+        ];
         $trail->add('Liste Réservations', 'espace_affilie_reservations');
 
         if(isset($detailReservation['Error'])){
@@ -99,8 +125,7 @@ class IndexController extends AbstractController
         }
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationVO/details-reservation.html.twig'), [
-            'details' => isset($detailReservation['Booking']) ? $detailReservation['Booking'] : [],
-
+            'details' => $detailReservation,
         ]);
     }
 
