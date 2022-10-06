@@ -33,41 +33,45 @@ class RegistrationController extends AbstractController
     public function register(Request $request, UserPasswordHasherInterface $userPasswordHasherInterface, WSAuth $auth, WSCMS $WSCMS): Response
     {
         $user = new User();
-        $form = $this->get('form.factory')->createNamed('', RegistrationFormType::class, $user);
+        $form = $this->get('form.factory')->createNamed('', RegistrationFormType::class, $user,['csrf_protection'=>false]);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $params = $request->request->all();
-            unset($params['_token']);
-            $register = $auth->register($params);
-            if (isset($register['Error']))
-                $this->addFlash('danger', $register['Error']);
-            else {
-                // encode the plain password
-                $user->setPassword(
-                    $userPasswordHasherInterface->hashPassword(
-                        $user,
-                        $form->get('plainPassword')->getData()
-                    )
-                );
+        if ($form->isSubmitted()) {
+            if ($form->isValid()) {
+                $params = $request->request->all();
+                unset($params['_token']);
+                $register = $auth->register($params);
+                if (isset($register['Error']))
+                    $this->addFlash('danger', $register['Error']);
+                else {
+                    // encode the plain password
+                    $user->setPassword(
+                        $userPasswordHasherInterface->hashPassword(
+                            $user,
+                            $form->get('plainPassword')->getData()
+                        )
+                    );
 
-                $entityManager = $this->getDoctrine()->getManager();
-                $entityManager->persist($user);
-                $entityManager->flush();
-                // generate a signed url and email it to the user
+                    $entityManager = $this->getDoctrine()->getManager();
+                    $entityManager->persist($user);
+                    $entityManager->flush();
+                    // generate a signed url and email it to the user
 
-                $agence = $WSCMS->Agence()['Agence'];
-                $this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
-                    (new TemplatedEmail())
-                        ->from(new Address($agence['contactEmail'], $agence['nom']))
-                        ->to($user->getEmail())
-                        ->subject('Veuillez confirmer votre email')
-                        ->htmlTemplate($this->service->checkCustomTemplate('registration/confirmation_email.html.twig'))
-                );
+                    $agence = $WSCMS->Agence()['Agence'];
+                    $this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
+                        (new TemplatedEmail())
+                            ->from(new Address($agence['contactEmail'], $agence['nom']))
+                            ->to($user->getEmail())
+                            ->subject('Veuillez confirmer votre email')
+                            ->htmlTemplate($this->service->checkCustomTemplate('registration/confirmation_email.html.twig'))
+                    );
 
-                $this->addFlash('info', 'Un message avec un lien de confirmation vous a été envoyé par mail. Veuillez suivre ce lien pour activer votre compte.');
-                return $this->redirectToRoute('accueil');
-            }
+                    $this->addFlash('info', 'Un message avec un lien de confirmation vous a été envoyé par mail. Veuillez suivre ce lien pour activer votre compte.');
+                }
+            } else
+                $this->addFlash('danger', (string)$form->getErrors(true, false));
+
+            return $this->redirectToRoute('accueil');
         }
 
         $configAffichage = array();
