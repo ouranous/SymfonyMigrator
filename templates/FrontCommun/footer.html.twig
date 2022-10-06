@@ -1,115 +1,153 @@
-<footer class="footer-v2">
-    <div class="footer" style=" padding-top: 30px; padding-bottom: 0px; ">
-        <div class="container">
-            <div class="row">
-                <div class="col-sm-3">
-                    <div class="footer-widget widget-about" style="height: 165px;">
-                        <div class="widget-top">
-                            <h3 class="widget-title">A propos de {{ agence.nom }}</h3>
-                        </div>
-                        <div class="widget-body">
-                            <p>{{ agence.nom }} est une Agence de Voyage Tunisienne (Lic A), Agrée par l'ONTT, Membre de la FTAV</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="footer-widget widget-contact" style="height: 165px;">
-                        <div class="widget-top">
-                            <h3 class="widget-title">Nous contacter</h3>
-                        </div>
-                        <div class="widget-body">
-                            <ul class="list-unstyled">
-                                <li><i class="fa fa-location-arrow"></i> {{ agence.adresse }}</li>
-                                <li><i class="fa fa-phone"></i> +216 {{ agence.tel1 }}</li>
-                                <li><i class="fa fa-envelope-o"></i> <a href="#">{{ agence.contactEmail }}</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-sm-6">
-                    <div class="footer-widget widget-newsletter" style="height: 165px;">
-                        <div class="widget-top">
-                            <h3 class="widget-title">Recevoir toutes nos offres par Mail </h3>
-                        </div>
-                        <div class="widget-body">
-                            <form id="newsletter">
-                                <div class="table-list">
-                                    <div class="form-group table-cell">
-                                        <div class="input-email input-icon">
-                                            <input class="form-control" required name="email" placeholder="Entrez votre adresse email">
-                                        </div>
-                                    </div>
-                                    <div class="table-cell">
-                                        <button class="btn btn-primary" type="submit"><i class="fa fa-spinner fa-spin hidden" id="load-newsletter"></i> S'inscrire</button>
-                                    </div>
-                                </div>
-                            </form>
-                            <p>Soyez les premiers à profiter de nos offres et pomotions.<br>Et n'oubliez pas de nous suivre:</p>
-                            <ul class="social">
-                                {#{% for social in ['facebook','instagram','google','linkedIn','twitter'] %}
-                                {% if attribute(getReseauxSociaux(),social) is not null %}
-                                {% if social == "google" %}
-                                    <li><a target="_blank" class="btn-google-plus" href="{{ attribute(getReseauxSociaux(),social) }}"><i class="fa fa-google-plus-square"></i></a></li>
+<footer class="common-footer">
+    <!--newsletter-->
 
-                                {% elseif social == "linkedIn" %}
-                                <li><a target="_blank" class="btn-linkedin" href="{{ attribute(getReseauxSociaux(),social) }}"><i class="fa fa-linkedin-square"></i></a></li>
-                                {% else %}
-                                <li><a target="_blank" class="btn-{{ social }}" href="{{ attribute(getReseauxSociaux(),social) }}"><i class="fa fa-{{ social }}-square"></i></a></li>
-                                {% endif %}
-                                {% endif %}
-                                {% endfor %}#}
-                            </ul>
+    <div class="newsletter bg-blue">
+
+        <div class="container">
+            <div class="row {% if not is_mobile() %}d-flex {% endif %} align-items-center">
+                <div class="col-12 col-lg-7 col-md-12">
+                    <h2 class="newsletter__title">Newsletters</h2>
+                    <p class="text-newsletter">Inscrivez-vous à notre liste de diffusion pour obtenir les dernières mises à jour et offres</p>
+                </div>
+                <div class="col-12 col-lg-5 col-md-12">
+                    <form class="form-inline newsletter__form" id="newsletter">
+                        <div class="group-input input-email">
+                            <input type="email" required name="email" class="form-control" placeholder="Entrez votre adresse email ">
+
+                            <button type="submit" class="btn  mb-2"><i class="fa fa-spinner fa-spin hidden" id="load-newsletter"></i>S'INSCRIRE</button>
+
+
                         </div>
-                    </div>
+                    </form>
+
+
+
                 </div>
             </div>
         </div>
     </div>
-    <div class="footer-bottom" style=" padding-top: 10px; padding-bottom: 10px; ">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-3 col-sm-3">
-                    <div class="footer-col">
-                        <p>© {{ agence.nom }} 2021 - All Rights Reserved</p>
-                    </div>
+    <div class="container ">
+        <div class="row footer-bottom">
+            <div class="col-md-4">
+                <div class="logo">
+                            <img src="{{ domaineBack() ~ '/' ~ agence.logo }}" class="logo"  alt="{{ agence.nom }}">
                 </div>
-                <div class="col-md-6 col-sm-6">
-                    <div class="footer-col">
-                        {% if getlienUtils()|length>0 %}
-                        <div class="navi">
-                            {% for lien in getlienUtils() %}
-                            <ul id="footer-menu" class="">
+                <div class="widget-body">
+                    <p class="grey-text">
 
-                                    {% for element in lien.elements %}
-                                        <li>  <a href="{{ element.url }}">{{ element.titre }}</a></li>
-                                    {% endfor %}
 
-                            </ul>
-                            {% endfor %}
-                        </div>
+                        {% for article in ArticlesElement().desktop %}
+                          {% if article.code=="slogan" %}
+                           {% for ele in article.elements %}
+                              {{ ele.texte|raw}}
+                           {% endfor %}
+                          {% endif %}
+                        {% endfor %}
+
+
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="widget-footer">
+                    <h5 class="widget-title">Contact</h5>
+                    <ul class="list-unstyled">
+                        <li>
+                            <img src="{{ asset('assets-commun/images/icons/phone-footer.svg') }}" class="icon-contact" alt=".">
+                            {{ getAgence().prefixTel }}  {{ getAgence().tel1 }}
+                        </li>
+                        <li>
+
+                                <img src="{{ asset('assets-commun/images/icons/mail-footer.svg') }}" class="icon-contact" alt=".">
+                            {{ getAgence().contactEmail }}
+                        </li>
+                        <li>
+                            <img src="{{ asset('assets-commun/images/icons/map-footer.svg') }}" class="icon-contact" alt=".">{{ getAgence().adresse }}
+                        </li>
+
+                    </ul>
+                </div>
+                {% if reseauxSociaux.facebook and reseauxSociaux.instagram and reseauxSociaux.twitter and reseauxSociaux.youtube is not null %}
+                <div class="widget-footer">
+                    <h5 class="widget-title">Suivez-nous</h5>
+                    <ul class="social">
+
+
+                        {% if reseauxSociaux and reseauxSociaux.facebook  is not null %}
+                        <li>
+                            <a class="fb-ft" href="{{ reseauxSociaux.facebook }}">
+                                <img src="{{ asset('assets-commun/images/icons/fb-footer.svg') }}" class="social-svg" alt="">
+                            </a>
+
+                        </li>
                         {% endif %}
-                    </div>
+                        {% if reseauxSociaux and reseauxSociaux.instagram  is not null %}
+                        <li>
+                            <a class="link-ft" href="{{ reseauxSociaux.instagram }}">
+                                <img src="{{ asset('assets-commun/images/icons/insta-footer.svg') }}" class="social-svg" alt="">
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if reseauxSociaux and reseauxSociaux.twitter  is not null %}
+                        <li>
+                            <a class="twit-ft" href="{{ reseauxSociaux.twitter }}">
+                                <img src="{{ asset('assets-commun/images/icons/twit-footer.svg') }}" class="social-svg" alt="">
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if reseauxSociaux and reseauxSociaux.youtube  is not null %}
+                        <li>
+                            <a class="youtube-ft" href="{{ reseauxSociaux.youtube }}">
+                                <img src="{{ asset('assets-commun/images/icons/youtube-footer.svg') }}" class="social-svg" alt="">
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
                 </div>
-                <div class="col-md-3 col-sm-3">
-                    <div class="footer-col foot-social">
-                        <p>
-                            Suivez nous
-                            {#{% for social in ['facebook','instagram','google','linkedIn','twitter'] %}
-                                {% if attribute(getReseauxSociaux(),social) is not null %}
-                                    {% if social == "google" %}
-                                        <a target="_blank" class="btn-google-plus" href="{{ attribute(getReseauxSociaux(),social) }}"><i class="fa fa-google-plus-square"></i></a>
+                {% endif %}
+            </div>
+            <div class="col-md-4">
 
-                                    {% elseif social == "linkedIn" %}
-                                        <a target="_blank" class="btn-linkedin" href="{{ attribute(getReseauxSociaux(),social) }}"><i class="fa fa-linkedin-square"></i></a>
-                                    {% else %}
-                                        <a target="_blank" class="btn-{{ social }}" href="{{ attribute(getReseauxSociaux(),social) }}"><i class="fa fa-{{ social }}-square"></i></a>
-                                    {% endif %}
-                                {% endif %}
-                            {% endfor %}#}
-                        </p>
-                    </div>
+
+                {% for utile in getlienUtils() %}
+                {% if utile.titre=="A propos" %}
+                <div class="widget-footer">
+                    <h5 class="widget-title">{{utile.titre}}</h5>
+                    <ul class="list-unstyled">
+                        {% for ele in utile.elements %}
+                        <li><a class="grey-text" href="{{ ele.url }}">{{ ele.titre }}</a></li>
+                        {% endfor %}
+
+                    </ul>
                 </div>
+                {% endif %}
+                {% endfor %}
+                {% for utile in ArticlesElement().desktop %}
+                {% if utile.titre=="PAYMENTS" %}
+                <div class="widget-footer">
+                    <h5 class="widget-title">{{utile.titre}}</h5>
+                    <ul class="social">
+                        {% for ele in utile.elements %}
+                        <li>
+                           <img src=" {{ domaineBack() }}/{{ele.photo }}" class="pay-icon-svg" alt="" style="width: 160px">
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                {% endfor %}
             </div>
         </div>
+
     </div>
+
+    <div class="footer-copyright">
+
+        <div class="row col-md-12 text-center">
+            <p>
+            Copyright © 2022 {{ agence.nom }}. Designed by <a class="yellow-text" href="https://octasoft.com.tn/" target="_blank">Octasoft </a> All rights reserved </p>
+        </div>
+    </div>
+
+
 </footer>

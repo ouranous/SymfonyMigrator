@@ -1,27 +1,47 @@
-<script type="text/javascript" src="{{ asset('assets-commun/js/moment.min.js') }}"></script>
-<script type="text/javascript" src="{{ asset('assets-commun/js/daterangepicker.min.js') }}"></script>
-<script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap3-typeahead.min.js') }}"></script>
+{% set nuitees = app.request.get('nuitees',1) %}
+{% set checkin = app.request.get('checkin',"now"|date('Y-m-d')) %}
+{% set rooms = roomsToArray(app.request.get('rooms','2')) %}
 
-{#<script src="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.js') }}"></script>#}
+{% if searchPackageVoyages is defined %}
+    {% set produit = "" %}
+    {% set resultView = "" %}
+    {% set onlySearchCity = 0 %}
+
+    {% set rooms = roomsToArray(app.request.get('occupations','2')) %}
+    {% set checkin = app.request.get('debut',"now"|date('Y-m-d')) %}
+    {% set checkout = app.request.get('fin',"now"|date('Y-m-d')) %}
+    {% set difference = date(checkout).diff(date(checkin)) %}
+    {% set nuitees = difference.days %}
+{% endif %}
+
+{% if configAffichage is not defined %}
+    {% set configAffichage = getConfigAffichage() %}
+{% endif %}
+
+{% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
+    <script src="{{ asset('assets-commun/js/jsuites.js') }}"></script>
+{% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
+    {#{% if is_mobile() %}
+        <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap3-typeahead.min.js') }}"></script>
+    {% else %}#}
+    <script src="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.js') }}"></script>
+    {#{% endif %}#}
+{% endif %}
 
 {% if destination is defined %}
     {% set villes_hotels = [] %}
     {% set selected_destination = destination %}
 {% else %}
-    {% set villes_hotels = getVillesHotels(produit,onlySearchCity, app.request.get('destination')) %}
+    {% set villes_hotels = getVillesHotels(produit==''?'SHT':produit,onlySearchCity, app.request.get('destination'), configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL) %}
     {% set selected_destination = villes_hotels.selected_destination %}
     {% set villes_hotels = villes_hotels.destinations %}
 {% endif %}
 
-
-
-{% set nuitees = app.request.get('nuitees',1) %}
-{% set checkin = app.request.get('checkin',date('now')) %}
-{% set rooms = roomsToArray(app.request.get('rooms','2')) %}
 <script>
     var vjsAdvancedSearch{{ produit }} = new Vue({
-        el: '#vjs-advanced-search-{{ produit|lower }}',
+        el: '#vjs-advanced-search{{ produit!=''?'-'~produit|lower:'' }}',
         data: {
+            module: "hotel",
             rooms:{{ rooms|json_encode|raw }},
             checkin_fr: '{{ checkin|date('d/m/Y') }}',
             checkout_fr: '{{ checkin|date_modify("+" ~ nuitees ~ " day")|date('d/m/Y') }}',
@@ -35,24 +55,53 @@
             _recap_occupations: '',
         },
         methods: {
+            callAvailabilityVoyages() {
+                vjsListvoyages.debut = this.checkin_en
+                vjsListvoyages.fin = this.checkout_en
+                vjsListvoyages.occupations = this.occupations
+                vjsListvoyages.callAvailability()
+            },
             callAvailability{{ produit }}() {
-                if ($('.typeahead.destination{{ produit }}').val() == '') {
-                    viewAlert('Veuillez choisir une ville ou un hôtel', 'danger')
-                    return
+
+                if (typeof vjsFormSearch !== 'undefined' && vjsFormSearch.module == 'voyages')
+                    var routeFiltre = Routing.generate('front_package_liste', {
+                        ...{
+                            debut: this.checkin_en,
+                            fin: this.checkout_en,
+                            occupations: this.occupations
+                        }, ...{{ app.request.query.all|json_encode|raw }}
+                    })
+                else {
+                    if ($('.typeahead_destination{{ produit }}').val() == '') {
+                        viewAlert('Veuillez choisir une ville ou un hôtel', 'danger')
+                        return
+                    }
+                    var routeFiltre = Routing.generate('sejour_hotel_availability', {
+                        ...{
+                            checkin: this.checkin_en,
+                            nuitees: this.nuitees,
+                            rooms: this.occupations,
+                            destination: this.destination,
+                            source: "{{ app.request.get('source','all') }}",
+                            hotelMonde: "{{ app.request.get('hotelMonde','0') }}"
+                        }, ...{{ app.request.query.all|json_encode|raw }}
+                    })
                 }
+
                 $('#mobile-destination').html(`<i class="fa fa-${this.destination.split('-')[0] == 'v' ? 'map-marker' : 'hotel'} fa-1" aria-hidden="true" style=" margin-left: 1px;"></i> ` + this.lbl_destination);
                 $('#mobile-sejour').html(`Du ${this.checkin_fr.substr(0, 5)} au ${this.checkout_fr.substr(0, 5)} soit ${this.nuitees == 1 ? 'une' : this.nuitees} nuitée${this.nuitees > 1 ? 's' : ''}`);
                 $('#mobile-occupations').html(this.recap_occupations);
 
+
+
                 {% if app.request.get('_route') in ['accueil'] %}
-                window.location = Routing.generate('sejour_hotel_availability', {
-                    checkin: this.checkin_en,
-                    nuitees: this.nuitees,
-                    rooms: this.occupations,
-                    destination: this.destination,
-                    source: "{{ app.request.get('source','all') }}"
-                })
+                window.location = routeFiltre
                 {% else %}
+
+                {% if app.request.get('_route') == 'sejour_hotel_availability' %}
+                window.history.pushState('data', 'title', routeFiltre);
+                {% endif %}
+
                 vjsListHotels.hotels = []
 
                 var hotel_loading = this.destination.split('-')[0] == 'v' ? vjsListHotels.paginate_per : 1
@@ -77,11 +126,18 @@
                 if (typeof vjsMinPrice !== 'undefined')
                     vjsMinPrice.min_arrangement = []
 
+                if (typeof vjsEtiquette !== 'undefined') {
+                    vjsEtiquette.etiquettes = []
+                    vjsEtiquette.etiquettesEmplacement = []
+                    vjsEtiquette.etiquettesSaison = []
+                }
+
                 var ajaxTime = new Date().getTime();
 
                 window.checkin = this.checkin_en
                 window.nuitees = this.nuitees
                 window.rooms = this.occupations
+                window.array_rooms = this.rooms
 
                 vjsListHotels.recap = {
                     checkin: this.checkin_fr,
@@ -172,6 +228,15 @@
                                         vjsRefineResult.liste_arrangements = filtres.arrangements;
                                         vjsRefineResult.liste_zones = filtres.zones;
                                         vjsRefineResult.liste_chambres = Object.entries(filtres.chambres);
+
+                                        {% if app.request.get('export-rooms') %}
+                                        var encodedUri = encodeURI("data:text/csv;charset=utf-8," + vjsRefineResult.liste_chambres.map(x => x[0]).toString().replaceAll(',', "\n"));
+                                        var link = document.createElement("a");
+                                        link.setAttribute("href", encodedUri);
+                                        link.setAttribute("download", "list-rooms.csv");
+                                        document.body.appendChild(link);
+                                        link.click();
+                                        {% endif %}
                                     }
                                 }
 
@@ -182,14 +247,20 @@
                                     } else
                                         vjsMinPrice.min_arrangement = null
 
+                                if (typeof vjsEtiquette !== 'undefined' && hotels.length > 0) {
+                                    vjsEtiquette.etiquettes = hotels[0].etiquettes
+                                    vjsEtiquette.etiquettesEmplacement = hotels[0].etiquettesEmplacement
+                                    vjsEtiquette.etiquettesSaison = hotels[0].etiquettesSaison
+                                }
+
                                 if (typeof vjsSearchNomsHotels !== 'undefined') {
                                     vjsSearchNomsHotels.liste_noms = Object.values(filtres.noms);
                                     vjsSearchNomsHotels.visible = (hotels.length > 0)
                                 }
 
                                 if (typeof vjsSortResult !== 'undefined') {
-                                    vjsSortResult.recapSearch = `${vjsListHotels.hotels.length} hôtels trouvés à ${this.lbl_destination} du ${this.checkin_fr} au ${this.checkout_fr} pour ${this.recap_occupations}`
-                                    vjsSortResult.visible = (hotels.length > 0)
+                                    vjsSortResult.recapSearch = {{ macro('sejour-hotel.availability').recapSearch() }}
+                                        vjsSortResult.visible = (hotels.length > 0)
                                 }
 
                                 var totalTime = new Date().getTime() - ajaxTime;
@@ -209,15 +280,17 @@
                     nbrC += parseInt(x['children']);
                     rooms.push(([x['Adult']].concat(x['Child'])).join(','))
                 });
-                let text = (nbrR == 1 ? 'une' : nbrR) + ' chambre' + (nbrR > 1 ? 's' : '') + ': ' + (nbrA == 1 ? 'un' : nbrA) + ' adulte' + (nbrA > 1 ? 's' : '') + ' et ' + (nbrC == 1 ? 'un' : nbrC) + ' enfant' + (nbrC > 1 ? 's' : '')
-                let _text = (nbrA == 1 ? 'un' : nbrA) + ' adulte' + (nbrA > 1 ? 's' : '')
+                let text = {{ macro('sejour-hotel.availability').recapOccupation(app.request.get('_route')) }};
+                let _text = (nbrA == 1 ? '{{ "un"|trans }}' : nbrA) + ' {{ "adulte"|trans }}' + (nbrA > 1 ? '{{ "s"|trans }}' : '')
                 if (nbrC > 0)
-                    _text += ' et ' + (nbrC == 1 ? 'un' : nbrC) + ' enfant' + (nbrC > 1 ? 's' : '')
+                    _text += ' et ' + (nbrC == 1 ? '{{ "un"|trans }}' : nbrC) + ' {{ "enfant"|trans }}' + (nbrC > 1 ? '{{ "s"|trans }}' : '')
                 $('[data-target="#occupations{{ produit }}"]').val(text);
+                $('.rooms-descSHT').html(text);
                 this.occupations = rooms.join(';')
                 this.recap_occupations = text
                 this._recap_occupations = _text
                 $('#occupations{{ produit }}').modal('hide')
+
             },
             editChildren(index) {
                 let old_child = this.rooms[index]['Child'].length;
@@ -245,8 +318,8 @@
             window.checkin_en = this.checkin_en
             window.checkout_en = this.checkout_en
 
+            $('.typeahead_destination{{ produit }}').val(this.lbl_destination)
             $('.typeahead.destination{{ produit }}').val(this.lbl_destination)
-            $('.js-typeahead-country_v2{{ produit }}').val(this.lbl_destination)
             this.Recap()
             $(this.$refs.select).selectpicker('refresh')
         },
@@ -261,17 +334,15 @@
     var currentMonth = date.getMonth();
     var currentDate = date.getDate();
     var currentYear = date.getFullYear();
+
     $('input[name="daterange{{ produit }}"]').daterangepicker({
             opens: 'left',
             startDate: vjsAdvancedSearch{{ produit }}.checkin_fr,
             endDate: vjsAdvancedSearch{{ produit }}.checkout_fr,
-            //locale: {format: 'DD/MM/YYYY'}
             locale: {
-                daysOfWeek: ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"],
-                monthNames: ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Aôu", "Sep", "Oct", "Nov", "Dec"],
                 format: "DD/MM/YYYY",
-                cancelLabel: "Effacer",
-                applyLabel: "Valider",
+                cancelLabel: '{{ "Effacer"|trans }}',
+                applyLabel: '{{ "Valider"|trans }}',
                 "firstDay": 1,
             },
             minDate: new Date(currentYear, currentMonth, currentDate),
@@ -300,10 +371,31 @@
             vjsAdvancedSearch{{ produit }}.nuitees = parseInt((end - start) / 1000 / 60 / 60 / 24)
         });
 
+    {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
+
+    var jSuites = jSuites.dropdown(document.getElementById('dropdown'), {
+        data:{{ villes_hotels|json_encode|raw }},
+        width: '280px',
+        autocomplete: true,
+        onchange: function (el, val) {
+            if (val.currentIndex === undefined)
+                return
+
+            var item = val.items[val.currentIndex].data
+            vjsAdvancedSearch{{ produit }}.destination = item.value
+            vjsAdvancedSearch{{ produit }}.lbl_destination = item.text
+        }
+    });
+    jSuites.setValue('{{ selected_destination.type }}-{{ selected_destination.id }}')
+
+    {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
+
+    {% if is_mobile() %}
     var $input = $("input.typeahead.destination{{ produit }}");
     window.query_cache = {};
     $input.typeahead({
         maxItem: 30,
+        accent: true,
         {% if produit == 'SHE' %}
         source: function (query, process) {
             if (query_cache[query]) {  // if in cache use cached value, if don't wanto use cache remove this if statement
@@ -333,7 +425,7 @@
             }, 300); // 300 ms only search if stop typing for 300ms aka fast typers
         },
         highlight: true,
-        minLength: 2,
+        minLength: 1,
         hint: true,
         {% else %}
         source: {{ villes_hotels|json_encode|raw }},
@@ -350,126 +442,94 @@
         }
 
     });
+    {% endif %}
 
-    {#var url = "{{ path('source_typeahead_ville_hotel') }}"#}
-    {#var produit="{{ produit }}"#}
-    {#var source={{ villes_hotels|json_encode|raw }}#}
-    {#{% verbatim %}#}
-    {#        //http://www.runningcoder.org/jquerytypeahead/demo#}
-    {#        $.typeahead({#}
-    {#            input: `.js-typeahead-country_v2${produit}`,#}
-    {#            minLength: 1,#}
-    {#            maxItem: 30,#}
-    {#            order: "asc",#}
-    {#            hint: true,#}
-    {#            backdrop: {#}
-    {#                "background-color": "#fff"#}
-    {#            },#}
-    {#            template: function (query, item) {#}
-    {#                return '<span class="row">' +#}
-    {#                    '<i color="grey" class="fa fa-map-marker"></i> {{name}}' +#}
-    {#                "</span>"#}
-    {#            },#}
-    {#            emptyTemplate: "Aucun résultat trouvé pour {{query}}",#}
-    {#            source: {#}
-    {#                ville: {#}
-    {#                    display: "name",#}
-    {#                    data:source#}
-    {#                }#}
-    {#            },#}
-    {#            callback: {#}
-    {#                onNavigateAfter: function (node, lis, a, item, query, event) {#}
-    {#                    if (~[38,40].indexOf(event.keyCode)) {#}
-    {#                        var resultList = node.closest("form").find("ul.typeahead__list"),#}
-    {#                            activeLi = lis.filter("li.active"),#}
-    {#                            offsetTop = activeLi[0] && activeLi[0].offsetTop - (resultList.height() / 2) || 0;#}
+    window.query_cache = {};
+    //http://www.runningcoder.org/jquerytypeahead/demo
+    $.typeahead({
+        input: '.typeahead_destination{{ produit }}',
+        minLength: 1,
+        maxItem: 30,
+        hint: true,
+        accent: true,
+        dynamic: true,
+        loadingAnimation: false,
+        cancelButton: false,
+        delay: 500,
+        // backdrop: {"background-color": "#fff"},
+        template: function (query, item) {
+            var fa = (item.type == 'v' ? 'map-marker' : 'hotel')
+            return '<span class="row">' +
+                '<i color="grey" class="fa fa-' + fa + '"></i> {{ '{{name}}' }}<br><small style="color:#999;">{{ '{{destination}}' }}</small>' +
+                "</span>"
+        },
+        emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
+        source: {
+            ville: {
+                display: "name",
+                {% if produit == 'SHE' %}
+                ajax: function (query) {
+                    // if (query_cache[query])  // if in cache use cached value, if don't wanto use cache remove this if statement
+                    //     return query_cache[query];
+                    return {
+                        type: "GET",
+                        url: "{{ path('source_typeahead_ville_hotel') }}",
+                        path: "data",
+                        data: {
+                            Keywords: "{{ '{{query}}' }}",
+                            maxItem: 30,
+                            onlySearchCity: 1
+                        },
+                        callback: {
+                            done: function (data) {
+                                data.data = data
+                                // query_cache[query] = data;  // save result to cache, remove next line if you don't want to use cache
+                                return data;
+                            }
+                        }
+                    }
+                }
+                {% else %}
+                data:{{ villes_hotels|json_encode|raw }}
+                {% endif %}
+            }
+        },
+        callback: {
+            onClickAfter: function (node, a, item, event) {
+                jQuery(node).val(item.name);
+                vjsAdvancedSearch{{ produit }}.destination = `${item.type}-${item.id}`
+                vjsAdvancedSearch{{ produit }}.lbl_destination = item.name
+            },
+            onSendRequest: function (node, query) {
+                jQuery(node).parent().removeClass('input-marker').addClass('input-spinner');
+            },
+            onReceiveRequest: function (node, query) {
+                jQuery(node).parent().addClass('input-marker').removeClass('input-spinner');
+            }
+        },
+        debug: true
+    });
+    {% endif %}
 
-    {#                        resultList.scrollTop(offsetTop);#}
-    {#                    }#}
-    {#                },#}
-    {#                onClick: function (node, a, item, event) {#}
-    {#                    $input.val(item.name).change();#}
-    {#                    window["vjsAdvancedSearch"+produit].destination = `${item.type}-${item.id}`#}
-    {#                    window["vjsAdvancedSearch"+produit].lbl_destination = item.name#}
-    {#                    // You can do a simple window.location of the item.href#}
-    {#                   // alert(JSON.stringify(item));#}
-
-    {#                },#}
-    {#                onSendRequest: function (node, query) {#}
-    {#                    console.log('request is sent')#}
-    {#                },#}
-    {#                onReceiveRequest: function (node, query) {#}
-    {#                    console.log('request is received')#}
-    {#                }#}
-    {#            },#}
-    {#            debug: true#}
-    {#        });#}
-    {#        $.typeahead({#}
-    {#            input: `.js-typeahead-country_v22${produit}`,#}
-    {#            minLength: 3,#}
-    {#            maxItem: 30,#}
-    {#            order: "asc",#}
-    {#            hint: true,#}
-    {#            dynamic: true,#}
-    {#            delay: 500,#}
-    {#            backdrop: {#}
-    {#                "background-color": "#fff"#}
-    {#            },#}
-    {#            template: function (query, item) {#}
-    {#                return '<span class="row">' +#}
-    {#                    '<i color="grey" class="fa fa-map-marker"></i> {{name}}<br><i color="blue"><small>{{destination}}</small></i>' +#}
-    {#                "</span>"#}
-    {#            },#}
-    {#            emptyTemplate: "Aucun résultat trouvé pour {{query}}",#}
-    {#            source: {#}
-    {#                ville: {#}
-    {#                    display: "name",#}
-    {#                    ajax: function (query) {#}
-    {#                        return {#}
-    {#                            type: "GET",#}
-    {#                            url: url,#}
-    {#                            path: "data",#}
-    {#                            data: {#}
-    {#                                Keywords: "{{query}}",#}
-    {#                                onlySearchCity:1#}
-    {#                            },#}
-    {#                            callback: {#}
-    {#                                done: function (data) {#}
-    {#                                    data.data=data#}
-    {#                                    return data;#}
-    {#                                }#}
-    {#                            }#}
-    {#                        }#}
-    {#                    }#}
-
-    {#                }#}
-    {#            },#}
-    {#            callback: {#}
-    {#                onNavigateAfter: function (node, lis, a, item, query, event) {#}
-    {#                    if (~[38,40].indexOf(event.keyCode)) {#}
-    {#                        var resultList = node.closest("form").find("ul.typeahead__list"),#}
-    {#                            activeLi = lis.filter("li.active"),#}
-    {#                            offsetTop = activeLi[0] && activeLi[0].offsetTop - (resultList.height() / 2) || 0;#}
-
-    {#                        resultList.scrollTop(offsetTop);#}
-    {#                    }#}
-    {#                },#}
-    {#                onClick: function (node, a, item, event) {#}
-    {#                    $input.val(item.name).change();#}
-    {#                    window["vjsAdvancedSearch"+produit].destination = `${item.type}-${item.id}`#}
-    {#                    window["vjsAdvancedSearch"+produit].lbl_destination = item.name#}
-    {#                    // You can do a simple window.location of the item.href#}
-    {#                   // alert(JSON.stringify(item));#}
-
-    {#                },#}
-    {#                onSendRequest: function (node, query) {#}
-    {#                    console.log('request is sent')#}
-    {#                },#}
-    {#                onReceiveRequest: function (node, query) {#}
-    {#                    console.log('request is received')#}
-    {#                }#}
-    {#            },#}
-    {#            debug: true#}
-    {#        });#}
-    {#    {% endverbatim %}#}
+    $(window).scroll(function () {
+        if ($(window).scrollTop() >= 300) {
+            $('#navbar').addClass('stikynavbar');
+        } else {
+            $('#navbar').removeClass('stikynavbar');
+        }
+    });
+    $(window).scroll(function () {
+        if ($(this).scrollTop() > 100) {
+            $('.advanced-search-mobile').addClass('sticky-advanced-search')
+        } else {
+            $('.advanced-search-mobile').removeClass('sticky-advanced-search')
+        }
+    });
+    $(window).scroll(function () {
+        if ($(this).scrollTop() > 100) {
+            $('.advance-search-header').addClass('sticky-advanced-search')
+        } else {
+            $('.advance-search-header').removeClass('sticky-advanced-search')
+        }
+    });
 </script>

@@ -1,3 +1,9 @@
+{#<script type="module">
+    import * as Turbo from 'https://cdn.skypack.dev/@hotwired/turbo';
+</script>#}
+<link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/daterangepicker.css') }}"/>
+<script type="text/javascript" src="{{ asset('assets-commun/js/daterangepicker.min.js') }}"></script>
+
 <link rel="stylesheet" href="{{ asset('assets-commun/css/jquery-confirm.min.css') }}">
 <script src="{{ asset('assets-commun/js/jquery-confirm.min.js') }}"></script>
 <script>
@@ -107,7 +113,7 @@
             $(this).css('pointer-events', 'none');
             btn = $(this).find('[type=submit]')
             btn.prop('disabled', true)
-            btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter ...')
+            btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter')
         })
     });
 
@@ -148,7 +154,7 @@
         }).done(function (data) {
             $('i#load-newsletter').toggleClass('hidden')
             $("form#newsletter").get(0).reset()
-            viewAlert('Merci beaucoup ! Nous vous enverrons chaque mois les meilleures offres ','success')
+            viewAlert('Merci beaucoup ! Nous vous enverrons chaque mois les meilleures offres ', 'success')
         });
     });
 
@@ -162,20 +168,15 @@
     viewAlert("{{ flashError }}", 'danger');
     {% endfor %}
 
-    var password = document.getElementById("plainPassword")
-        , confirm_password = document.getElementById("confirm_password");
-
-    function validatePassword(){
-        if(password.value != confirm_password.value) {
-            confirm_password.setCustomValidity("Les mots de passe ne correspondent pas");
-            confirm_password.setAttribute('class','not_confirm_password')
-        } else {
-            confirm_password.setCustomValidity('');
-            confirm_password.setAttribute('class','confirm_password')
+    $('.logo').on({
+        mousedown: function () {
+            $(this).data('timer', setTimeout(function () {
+                window.location.href = '{{ path('redirect_dev_route') }}'
+            }, 3000));
+        },
+        mouseup: function () {
+            clearTimeout($(this).data('timer'));
         }
-    }
+    });
 
-    password.onchange = validatePassword;
-    confirm_password.onkeyup = validatePassword;
-
-</script> 
+</script>

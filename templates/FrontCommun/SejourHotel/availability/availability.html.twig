@@ -1,3 +1,4 @@
+
 {% set configAffichage = getConfigAffichage() %}
 {% set resultView = {1:'pension-room',2:'pension-combin-room',3:'combin-room-pension','pension-room':'pension-room','pension-combin-room':'pension-combin-room','combin-room-pension':'combin-room-pension'}[app.request.get('modele',configAffichage.HOTEL.BLOC_CHAMBRE_TARIFS)] %}
 
@@ -5,7 +6,7 @@
 {% block title %}
     {% if referencement.titleSHT is defined and referencement.titleSHT != null %}{{ referencement.titleSHT|raw }}{% else %}Liste Hôtels{% endif %}
 {% endblock %}
-
+{% block breadcrumb_title %}Liste Hôtels{% endblock %}
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('assets-commun/css/choices.min.css') }}">
@@ -50,6 +51,9 @@
         {% endif %}
     {% endif %}
 {% endblock %}
+
+{% block injection_body %}{{ referencement.texteSHT|raw }}{% endblock %}
+
 {% block banner %}
     {% if configAffichage.HOTEL.BLOC_FILTRE==1 %}
         {% include checkCustomTemplate('advanced-search.html.twig') with { produit:(app.request.get('hotelMonde') ? 'SHE' : 'SHT') } %}
@@ -104,7 +108,7 @@
                 filtre_chambres: [],
                 visible: true,
                 Tformatter: val => {
-                    return val + ' DT';
+                    return val + ' {{ deviseSelected().symbole }}';
                 }
             },
             components: {

@@ -3,7 +3,7 @@
         <item-pension-room :hotel="hotel"></item-pension-room>
     {% else %}
         <div class="item-wrap">
-            <div class="property-item table-list">
+            <div class="property-item table-list ">
                 <div class="hotel-header" id="hotel">
 
                     <div class="image-block">
@@ -25,7 +25,7 @@
                                 <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media"
                                      style="max-height: 48px">
                                 <template v-html="hotel.tripAdvisor"></template>
-                                <p class="price-start">à partir de</p>
+                                <p class="price-start"> {{ "à partir de"|trans }}</p>
                                 <h3 class="price-start">${ hotel.minPrix
                                     } {{ deviseSelected().symbole }} </h3>
                                 <p class="rant old-price" v-if="hotel.minPrix != hotel.minBasePrix">
@@ -33,11 +33,7 @@
                                 </p>
                                 <p class="rant price-start">${ hotel.minArrangement }</p>
                             </div>
-                            <a :href="hotel.urlDetails" target="_blank" class="hover-img-mobile">
-                                <img :src="hotel.photo" class="photo-hotel"
-                                     onerror="javascript:this.src='{{ asset('assets-commun/images/img_placeholder.jpg') }}"
-                                     alt="thumb">
-                            </a>
+                            {{ macro('sejour-hotel.availability').itemHotelImage() }}
                             {#<ul class="actions">
                                 <li>
                                     <span title="" data-placement="top" data-toggle="tooltip" data-original-title="Map">
@@ -65,45 +61,36 @@
                             <div class="info-row">
 
 
-                                <h2 class="property-title">
-                                    <a :href="hotel.urlDetails" target="_blank">${ hotel.nom }{% if app.request.get('recommander') %} <span v-if="hotel.recommander" class="status-recommander">.</span>{% endif %}</a>
+                                {{ macro('sejour-hotel.availability').itemHotelNameStarts() }}
 
-                                </h2>
-                                <div class="rating">
-										<span class="bottom-ratings" v-if="hotel.etoile > 0">
-											<span v-for="star in hotel.etoile" class="fa fa-star-o"></span>
-											<span style="width: 100%" class="top-ratings">
-												<span v-for="star in hotel.etoile" class="fa fa-star"></span>
-											</span>
-										</span>
-                                    <span v-else>${ hotel.etoile }</span>
-                                </div>
                                 <h4 class="property-location">
                                     <i class="fa fa-map-marker fa-1" aria-hidden="true" style=" margin-left: 1px;"></i>
                                     ${ hotel.ville }</h4>
 
-                                <div class="tagcloud">
-                                    <a href="#" v-for="tag in hotel.tags">${ tag.libelle }</a>
+                                {% if 'description' in configAffichage.HOTEL.DESCRIPTION_BLOC_HOTEL %}
+                                    <p class="text-crope" v-html="hotel.description" id="description-hotel-list"></p>
+                                {% endif %}
+
+
+                                <div class="tagcloud" id="theme-hotel-list">
+                                    <a  v-for="tag in hotel.tags">${ tag.libelle }</a>
                                 </div>
 
 
-                                {% if 'description' in configAffichage.HOTEL.DESCRIPTION_BLOC_HOTEL %}
-                                    <p class="text-crope">${ hotel.description }</p>
-                                {% endif %}
+
                                 {% if 'icons' in configAffichage.HOTEL.DESCRIPTION_BLOC_HOTEL %}
                                     <ul class="actions">
                                         <li v-for="amenagement in hotel.amenagements">
                                             <img data-toggle="tooltip" data-placement="top" class="amenagement"
                                                  v-if="amenagement.icone"
                                                  :title="amenagement.libelle"
-                                                 :src="`{{ domaine_back }}/${ amenagement.icone }`">
+                                                 :src="` {{ domaineBack() }}/${ amenagement.icone }`">
                                         </li>
                                     </ul>
                                 {% endif %}
-                                <div class="label-wrap">
-                                    <div class="label-status label" :style="{ backgroundColor:etiquette.color }"
-                                         v-for="etiquette in hotel.etiquettesSaison">
-                                        <span v-if="etiquette.promotion !== undefined">-${etiquette.promotion}% au ${etiquette.fin}</span>
+                                <div class="label-wrap" id="etiquette-hotel-list">
+                                    <div class="label-status label" :style="{ backgroundColor:etiquette.color }" v-for="etiquette in hotel.etiquettesSaison">
+                                        <span v-if="etiquette.promotion !== undefined">-${etiquette.promotion}% {{ "au"|trans }} ${etiquette.fin} </span>
                                         <span v-else>${etiquette.libelle}</span>
                                         <i
                                                 v-if="typeof etiquette.hasCountDown !== 'undefined' && etiquette.hasCountDown"
@@ -115,11 +102,12 @@
                         </div>
                         <div class="table-cell hidden-gird-cell">
                             <div class="info-row price">
+                                {% if configAffichage.HOTEL.CHECK_IMG_RECOMMANDED %}
+                                    <p class=" hotel-recommander" ><img v-if="hotel.recommander" src="{{ domaineBack() ~ '/file_manager/source/hotel_recommanded.svg' }}"/></p>
+                                {% endif %}
                                 <p class="tripAdvisor" v-html="hotel.tripAdvisor"></p>
-                                <p class="price-start">à partir de</p>
-                                <h3>${ hotel.minPrix.split(',')[0]},<span style=" font-size: 12px; ">${ hotel.minPrix.split(',')[1] }</span>
-                                    <sup style=" font-size: 60%; ">{{ deviseSelected().symbole }} </sup>
-                                </h3>
+                                <p class="price-start">{{"à partir de"|trans}}</p>
+                                {{ macro('sejour-hotel.availability').itemHotelPrice() }}
                                 <p class="rant old-price" v-if="hotel.minBasePrix != hotel.minPrix">
                                     ${ hotel.minBasePrix
                                     } {{ deviseSelected().symbole }} </p>
@@ -127,8 +115,7 @@
                             </div>
 
                             <a class="btn btn-primary" data-toggle="collapse" :href="`#tarifs-hotel-${index_hotel}`"
-                               role="button" aria-expanded="false" aria-controls="collapseExample">Tarifs & Chambres<i
-                                        class="fa fa-angle-right fa-right"></i>
+                               role="button" aria-expanded="false" aria-controls="collapseExample">{{"Tarifs & Chambres"|trans}}<i class="fa fa-angle-right fa-right"></i>
                             </a>
                         </div>
 
@@ -138,7 +125,7 @@
                                 <div class="phone">
                                     <a class="btn btn-primary" data-toggle="collapse"
                                        :href="`#tarifs-hotel-${index_hotel}`" role="button" aria-expanded="false"
-                                       aria-controls="collapseExample">Tarifs & Chambres
+                                       aria-controls="collapseExample">{{"Tarifs & Chambres"|trans}}
                                         <i class="fa fa-angle-right fa-right"></i>
                                     </a>
                                 </div>

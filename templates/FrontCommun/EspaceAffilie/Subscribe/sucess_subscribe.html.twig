@@ -1,0 +1,127 @@
+{% extends 'FrontCommun/base.html.twig' %}
+{% set agence = getAgence() %}
+{% block stylesheets %}
+    {{ parent() }}
+
+
+    <link href="{{ asset('assets-commun/login/style.css') }}" rel="stylesheet" type="text/css"/>
+    <style>
+        .fxt-template-layout33 .fxt-heading-content:before {
+            background-image: url(' {{ domaineBack("DOMAINE_BACK") }}{{'/file_manager/source/login/login.png'}}');
+        }
+         .done-icon {
+            font-size: 72px;
+            color: #71c514;
+        }
+    </style>
+
+
+
+{% endblock %}
+
+
+{% block body %}
+    <section class="fxt-template-animation fxt-template-layout33">
+        <div class="fxt-content-wrap">
+            <div class="fxt-heading-content">
+            </div>
+
+
+            <div class="fxt-form-content">
+                <div class="fxt-main-form">
+                    <div class="fxt-inner-wrap fxt-opacity fxt-transition-delay-13">
+
+                        <div class="fxt-transformX-R-50 fxt-transition-delay-10">
+                            <a href="/" class="fxt-logo"><img src="{{ src_logo }}" alt="Logo"></a>
+                        </div>
+
+                        <div class="fxt-transformX-R-50 fxt-transition-delay-10">
+                            {% for article in ArticlesElement("DOMAINE_BACK").desktop %}
+                                {% if article.code=="login" %}
+                                    {% for ele in article.elements %}
+                                        {{ ele.texte|raw}}
+                                    {% endfor %}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+
+
+
+                            <div class="fxt-transformX-R-50 fxt-transition-delay-10">
+                                <div class="fxt-switcher-description">
+                                    <div class="done-block-inner">
+                                        <div class="done-icon"><i class="fa fa-check"></i></div>
+                                        <p> Félicitations ! Vous  êtes à présent inscrit sur la plateforme de réservation {{ agence.nom }}! </p>
+                                        <p> Un Deposit est requis de votre part, Afin de pouvoir commencer á réserver sur la plateforme.</p>
+                                        <p> Un agent de {{ agence.nom }} vous contactera pour finaliser votre inscription dans les meilleurs délais</p>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                        <div id="or">
+                            <p>{{ getAgence().contactEmail }}</p>
+                        </div>
+
+
+                    </div>
+                </div>
+
+
+
+
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('assets-commun/js/confetti.browser.min.js') }}"></script>
+    <script>
+        // ************************* BEGIN confetti ********************************
+        var count = 200;
+        var defaults = {
+            origin: {y: 0.7}
+        };
+
+        function fire(particleRatio, opts) {
+            confetti(Object.assign({}, defaults, opts, {
+                particleCount: Math.floor(count * particleRatio)
+            }));
+        }
+
+        fire(0.25, {
+            spread: 26,
+            startVelocity: 55,
+        });
+        fire(0.2, {
+            spread: 60,
+        });
+        fire(0.35, {
+            spread: 100,
+            decay: 0.91,
+            scalar: 0.8
+        });
+        fire(0.1, {
+            spread: 120,
+            startVelocity: 25,
+            decay: 0.92,
+            scalar: 1.2
+        });
+        fire(0.1, {
+            spread: 120,
+            startVelocity: 45,
+        });
+        </script>
+        // ************************* END confetti ********************************
+    <script type="text/javascript" src="{{ asset('assets-commun/login/js/imagesloaded.pkgd.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/login/js/validator.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/login/js/main.js') }}"></script>
+{% endblock %}
+
+

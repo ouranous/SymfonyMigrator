@@ -2,16 +2,22 @@
 
 namespace App\Service;
 
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class WSCMS
 {
-    public function __construct(Generale $generale, SessionInterface $session)
+    public function __construct(Generale $generale, AuthorizationCheckerInterface $authorizationChecker)
     {
         $this->webService = [$generale, 'WebService'];
-        $this->session = $session;
+        $this->authorizationChecker = $authorizationChecker;
     }
 
+
+    public
+    function Pays()
+    {
+        return call_user_func($this->webService, 'CMS', 'Pays', [], true);
+    }
 
     public
     function Ville()
@@ -22,7 +28,13 @@ class WSCMS
     public
     function Hotel()
     {
-        return call_user_func($this->webService, 'CMS', 'Hotel', [], true);
+        return call_user_func($this->webService, 'CMS', 'Hotel', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], true);
+    }
+
+    public
+    function GroupeVillesHotels()
+    {
+        return call_user_func($this->webService, 'CMS', 'GroupeVillesHotels', [], true);
     }
 
     public
@@ -58,13 +70,13 @@ class WSCMS
     public
     function Slider()
     {
-        return call_user_func($this->webService, 'CMS', 'Slider', [], true);
+        return call_user_func($this->webService, 'CMS', 'Slider', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], true);
     }
 
     public
     function Element()
     {
-        return call_user_func($this->webService, 'CMS', 'Element', [], true);
+        return call_user_func($this->webService, 'CMS', 'Element', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], true);
     }
 
     public
@@ -98,15 +110,21 @@ class WSCMS
     }
 
     public
+    function ConfigurationPayement()
+    {
+        return call_user_func($this->webService, 'CMS', 'ConfigurationPayement', [], true);
+    }
+
+    public
     function Referencement()
     {
         return call_user_func($this->webService, 'CMS', 'Referencement', [], true);
     }
 
     public
-    function ArticlesElement()
+    function ArticlesElement($domaine_back = null)
     {
-        return call_user_func($this->webService, 'CMS', 'ArticlesElement', [], true);
+        return call_user_func($this->webService, 'CMS', 'ArticlesElement', [], true, [], $domaine_back);
 
     }
 
@@ -114,16 +132,16 @@ class WSCMS
     function ConfigFrontOffice()
     {
         //https://domaine-back/admin/config/frontoffice/configuration-front-office/config?default-config
-        $defaultConfig = '{"VOYAGE":{"BLOCS_DETAILS":1,"BLOC_CARNET":1,"BLOC_THEMES_VO":"afficher-theme"},"HOTEL":{"DETAILS_BLOC_ALBUMS":1,"LOADING_LIST":"classique","BLOC_CHAMBRE_TARIFS":"pension-room","INFO_SELECT_CHAMBRE":"sur-select-chambre","COND_ANNUL_TARIF_DISPO":"sous-occupations-chambres","DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS":"close","DESCRIPTION_BLOC_HOTEL":"icons","TRI_RESULTAT":"prix-asc","BLOC_FILTRE":1,"DETAILS_BEFORE_TARIFS_DISPO":"non","INPUT_MATRICULE_TARIFS_DISPO":"non"},"GENERALE":{"RECAPTCHA_FORM":"non","COUPON_REDUCTION":"non","NUMEROTATION_TITLE_FORM":"non"}}';
+        $defaultConfig = '{"VOYAGE":{"BLOCS_DETAILS":1,"BLOC_CARNET":1,"TEXT_SELECT_PERIODES":"libelle","ADD_SELECT_PACK":"non","BLOC_THEMES_VO":"afficher-theme","INTERVALLE_PAGINATION":"10-30-50-100default10"},"HOTEL":{"DETAILS_BLOC_ALBUMS":1,"LOADING_LIST":"classique","BLOC_CHAMBRE_TARIFS":"pension-room","TYPE_INPUT_CHAMBRE":"select","MODELE_SELECT_VILLE_HOTEL":"typeahead","SEARCH_RECOMMENDED":"H\u00f4tel Hammamet Beach###Hammamet","INFO_SELECT_CHAMBRE":"sur-select-chambre","COND_ANNUL_TARIF_DISPO":"sous-occupations-chambres","DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS":"close","DESCRIPTION_BLOC_HOTEL":"icons","TRI_RESULTAT":"prix-asc","BLOC_FILTRE":1,"INTERVALLE_PAGINATION":"10-30-50-100default10","MAX_ADULTE":"10","MAX_ENFANT":"4","MIN_AGE_ENFANT":"1","MAX_AGE_ENFANT":"17","DETAILS_BEFORE_TARIFS_DISPO":"non","INPUT_MATRICULE_TARIFS_DISPO":"non","CHECK_IMG_RECOMMANDED":false},"GENERALE":{"RECAPTCHA_FORM":"non","NUMEROTATION_TITLE_FORM":"non","STYLESHEETS":"","COUPON_REDUCTION":"non","CONFIG_MAQUETTE":0}}';
         $configs = call_user_func($this->webService, 'CMS', 'ConfigFrontOffice', [], true);
 
-        if (!is_array($configs))
-            $configs = $defaultConfig;
-        else
-            foreach (json_decode($defaultConfig, true) as $key => $config)
-                foreach ($config as $_key => $item)
-                    if (!isset($configs['ConfigFrontOffice'][$key][$_key]))
-                        $configs['ConfigFrontOffice'][$key][$_key] = $item;
+        /*if (!is_array($configs))
+            $configs['ConfigFrontOffice'] = json_decode($defaultConfig, true);
+        else*/
+        foreach (json_decode($defaultConfig, true) as $key => $config)
+            foreach ($config as $_key => $item)
+                if (!isset($configs['ConfigFrontOffice'][$key][$_key]))
+                    $configs['ConfigFrontOffice'][$key][$_key] = $item;
 
         return $configs;
     }
@@ -153,10 +171,11 @@ class WSCMS
     }
 
     public
-    function ConditionVente($params)
+    function ConditionVente()
     {
-        return call_user_func($this->webService, 'CMS', 'ConditionVente', $params);
+        return call_user_func($this->webService, 'CMS', 'ConditionVente', [], true);
     }
+
     public
     function Gallery()
     {

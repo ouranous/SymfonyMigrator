@@ -6,43 +6,42 @@
                 <div class="ssc-head-line mb" v-if="hotel_loading>0"></div>
                 <template v-else>
                     <div class="col-sm-7 no-padding  page-title-left">
-                        <h1 class="title-head">${recapSearch}</h1>
+                        <h1 class="title-head" v-html="recapSearch"></h1>
                     </div>
 
-                    <div class="col-sm-3 no-padding list-tabs text-end">
+                    <div class="col-lg-3 col-md-9 col-sm-9  col-xs-6 no-padding list-tabs text-end">
                         <div class="sort-tab table-cell" v-show="visible">
-                            Afficher par:
+                             {{ "Afficher par:"|trans }}
                             <select class="selectpicker bs-select-hidden" v-model="paginate_per">
-                                <option value="10" selected data-content="10 hôtels"></option>
-                                <option value="30" selected data-content="30 hôtels"></option>
-                                <option value="50" selected data-content="50 hôtels"></option>
-                                <option value="100" selected data-content="100 hôtels"></option>
+                                {% for paginate in configAffichage.HOTEL.INTERVALLE_PAGINATION|split('default')[0]|split('-') %}
+                                    <option value="{{ paginate }}" selected data-content="{{ paginate }} {{"hôtels"|trans}}"></option>
+                                {% endfor %}
                             </select>
                         </div>
 
 
                     </div>
 
-                    <div class="col-sm-2 no-padding list-tabs text-end">
+                    <div class="col-lg-2 col-md-3 col-sm-3 col-xs-6 no-padding list-tabs">
                         <div class="sort-tab table-cell" v-show="visible">
-                            Trier par:
+                             {{ "Trier par:"|trans }}
                             <select class="selectpicker bs-select-hidden" v-model="trie" ref="select"
                                     @change="selectTrie">
                                 <option data-sort="1"
                                         value="prix"{% if configAffichage.HOTEL.TRI_RESULTAT == 'prix-asc' %} selected{% endif %}
-                                        data-content="Prix ASC <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
+                                        data-content=" {{"Prix ASC"|trans}} <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
                                 <option data-sort="-1"
                                         value="prix"{% if configAffichage.HOTEL.TRI_RESULTAT == 'prix-desc' %} selected{% endif %}
-                                        data-content="Prix DESC <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
+                                        data-content=" {{"Prix DESC"|trans}} <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
                                 <option data-sort="1"
                                         value="etoiles"{% if configAffichage.HOTEL.TRI_RESULTAT == 'etoiles-asc' %} selected{% endif %}
-                                        data-content="Catégorie ASC <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
+                                        data-content=" {{"Catégorie ASC"|trans}} <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
                                 <option data-sort="-1"
                                         value="etoiles"{% if configAffichage.HOTEL.TRI_RESULTAT == 'etoiles-desc' %} selected{% endif %}
-                                        data-content="Catégorie DESC <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
+                                        data-content="  {{"Catégorie DESC"|trans}}<i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
                                 <option data-sort="-1"
                                         value="recommander"{% if configAffichage.HOTEL.TRI_RESULTAT == 'recommander-desc' %} selected{% endif %}
-                                        data-content="Recommander"></option>
+                                        data-content=" {{"Recommandé"|trans}}"></option>
                             </select>
                         </div>
 
@@ -75,7 +74,7 @@
                             <template v-else>
                                 <multiselect v-model="filtre_noms" :options="liste_noms" :searchable="true"
                                              :close-on-select="false" :show-labels="false" :multiple="true"
-                                             placeholder="Recherchez un hôtel dans la liste"></multiselect>
+                                             placeholder="{{"Recherchez un hôtel dans la liste"|trans}}"></multiselect>
                             </template>
 
                             {#<select v-else class="form-control search-hotel" id="choices-multiple-remove-button"

@@ -44,61 +44,143 @@
     </style>
     <div class="container">
         <div class="user-dashboard-full">
-            {% include checkCustomTemplate('EspaceAffilie/ReservationSHT/header-reservation.html.twig') %}
+            {% include checkCustomTemplate('EspaceAffilie/header-espace-affilie.html.twig') %}
             <div class="profile-area-content">
                 <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
+                    <div class="invoice-form" id="vjs-filtre" style=" padding-left: 30px; padding-right: 30px; ">
+                        <div class="row">
+                            <h4> {{ "Recherche résevation voyage"|trans }}</h4>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="facebook"> {{ "Référence"|trans }} </label>
+                                    <input type="text" id="facebook" class="form-control"
+                                           placeholder="{{"N° réservation"|trans}}" v-model="id">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="type">{{ "Status"|trans }} </label>
+                                    <select class="selectpicker" id="type" data-live-search="false"
+                                            title="{{"Liste états"|trans}}"
+                                            v-model="etat">
+                                        <option value=""> {{ "Liste états"|trans }} </option>
+                                        <option value="1"> {{ "Enregistrée"|trans }} </option>
+                                        <option value="2"> {{ "Validée"|trans }} </option>
+                                        <option value="9"> {{ "Annulée"|trans }} </option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="twitter"> {{ "Mot Clès"|trans }} </label>
+                                    <input type="text" id="twitter" class="form-control"
+                                           placeholder="{{"entrez un mot clès,nom client,voyage, pack, téléphone, email, ..."|trans}}"
+                                           v-model="keyword">
+                                    <small style="font-size: 11px"><i> {{ "Vous pouvez ajouter un"|trans}}<b>#</b> {{"au début ou à la fin pour préciser votre recherche"|trans}} </i></small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="fromDate"> {{ "Création de-au"|trans }} </label>
+                                <div class="form-group " style="display: flex;">
+                                    <input class="form-control" v-model="debut" id="debut"
+                                           type="date">
+                                    <input class="form-control" v-model="fin" id="fin" style="margin-left: 2px"
+                                           type="date">
+                                </div>
+                            </div>
 
-                    <div class="invoice-list" id="vjs-list-book">
+                            <div class="col-md-4">
+                                <label for="fromDate"> {{ "Départ de-au"|trans }} </label>
+                                <div class="form-group " style="display: flex;">
+                                    <input class="form-control" v-model="departDe" id="departDe"
+                                           type="date">
+                                    <input class="form-control" v-model="departA" id="departA"
+                                           style="margin-left: 2px"
+                                           type="date">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="fromDate"> {{ "Retour de-au"|trans }} </label>
+                                <div class="form-group " style="display: flex;">
+                                    <input class="form-control" v-model="retourDe" id="retourDe"
+                                           type="date">
+                                    <input class="form-control" v-model="retourA" id="retourA"
+                                           style="margin-left: 2px"
+                                           type="date">
+                                </div>
+                            </div>
+                            <div class="col-md-12 text-right">
+                                <div class="form-group ">
+                                    <button type="button" class="btn btn-primary" @click="loadBook">
+                                         {{ "Recherche"|trans }}
+                                    </button>
+                                    <button type="button" class="btn btn-success" @click="resetFiltre"> {{ "Réinitialiser les filtres"|trans }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="invoice-list table-responsive" id="vjs-list-book">
+                        <h4> {{ "Liste des réservations"|trans }}  ${count}</h4>
                         <table class="table table-hover">
                             <thead>
                             <tr>
-                                <th>N° Res.</th>
-                                <th>Date</th>
-                                <th>Détails</th>
-                                <th>Total</th>
-                                <th>Action</th>
+                                <th>{{ "N° Res."|trans }}</th>
+                                <th> {{ "Client"|trans }}</th>
+                                <th> {{ "Voyage"|trans }}</th>
+                                <th> {{ "Période"|trans }} </th>
+                                <th> {{ "Etat"|trans }} </th>
+                                <th> {{ "Chambres"|trans }} </th>
+                                <th> {{ "Montant"|trans }} </th>
+                                <th> {{ "Actions"|trans }} </th>
                             </tr>
                             </thead>
                             <tbody>
                             <tr v-if="load_book" v-for="item in countPerPage">
-                                <td colspan="5">
+                                <td colspan="7">
                                     <div class="ssc-line mb"></div>
                                 </td>
                             </tr>
                             <tr v-for="(book , index) in books" id="td_cursor">
                                 <td>
-                                    <a> ${ book.id }</a><br/>
-                                    <span class="small">${ book.pack.periode.depart }</span>
+                                    <a :href="'{{ path('espace_affilie_reservation_detail_voyageorganise',{id: '_id_' }) }}'.replace('_id_',book.id)"
+                                       target="_blank"> ${ book.id }</a><br/>
+                                    <span class="small">${ book.created }</span>
                                 </td>
 
-                                <td><a>${ book.voyage }</a></td>
-                                <td><a>${ book.pack.periode.depart } au ${ book.pack.periode.retour }</a><br/><span class="small">Pack: ${ book.pack } </span>
-                                    <br/><span class="small"> ${ book.showEtat } </span>
-                                    <br/><span class="small" v-if="book.responsable!=null">Prise en charge par  ${ book.responsable } </span>
+                                <td v-html="book.client"></td>
+                                <td v-html="book.voyage"></td>
+                                <td>
+                                    ${ book.depart } {{ "au"|trans }}  ${ book.retour }<br/><span class="small">${ book.pack } </span>
                                 </td>
-                                <td>${ book.total } <sup>{{ deviseAgence().symbole }}</sup><br><small>Réservé sur ${ book.created }</small></td>
+                                <td>
+                                    <span class="label"
+                                          :class="'label-'+{1:'primary',2:'success',9:'danger'}[book.etat]">${ book.showEtat }</span>
+                                    <span v-if="book.validationAmicale !== undefined && book.etat == 1" class="small"><br>  {{ "validation responsable le"|trans }}  ${ book.validationAmicale.date }  {{ "par"|trans }}  ${ book.validationAmicale.responsable }</span>
+                                    <span v-if="book.etat == 2" class="small"><br> {{ "le"|trans }}  ${ book.validated }</span>
+                                    <span v-if="book.etat == 9" class="small"><br>  {{ "le"|trans }} ${ book.cancellation }</span>
+                                </td>
+                                <td>${ book.chambres }</td>
+                                <td class="text-right">
+                                    <template v-if="book.commission > 0">
+                                        <span class="small"> {{ "Achat:"|trans }}  ${ book.achat }<sup>{{ deviseAgence().symbole }}</sup><br></span>
+                                        <span class="small"> {{ "Comm.:"|trans }}  ${ book.commission }<sup>{{ deviseAgence().symbole }}</sup><br></span>
+                                    </template>
+                                    <b>${ book.vente }<sup>{{ deviseAgence().symbole }}</sup></b>
+                                </td>
                                 <td class="text-center">
-                                    <div class="list-icons">
-                                        <div class="list-icons-item dropdown">
-                                            <a href="#" class="list-icons-item dropdown-toggle caret-0" data-toggle="dropdown"><i class="fa fa-navicon"></i></a>
-                                            <div class="dropdown-menu dropdown-menu-right">
-                                                <a {#href="{{ path('espace_affilie_reservations_detail',{id: id }) }}"#} target="_blank" class="dropdown-item"><i class="fa fa-edit" style="margin-left: 20px;margin-right: 20px"></i >consulter la réservation</a>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <a :href="'{{ path('espace_affilie_reservation_detail_voyageorganise',{id: '_id_' }) }}'.replace('_id_',book.id)"
+                                       target="_blank"><i class="fa fa-eye" style="margin-left: 20px"></i></a>
                                 </td>
                             </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
-                <hr>
                 <div class="simple-pagination"></div>
-                <!--start Pagination-->
-                <nav aria-label="Page navigation">
-                    <ul class="pagination" id="pagination"></ul>
-                </nav>
-                <!--start Pagination-->
             </div>
         </div>
     </div>
@@ -114,6 +196,42 @@
 
 {% block jquery %}
     <script>
+        var dataFiltre = {
+            id: '',
+            etat: '',
+            hotel: '',
+            debut: '',
+            fin: '',
+            departDe: '',
+            departA: '',
+            retourDe: '',
+            retourA: '',
+            count: '',
+            keyword: ''
+        }
+        var vjsFiltre = new Vue({
+            el: "#vjs-filtre",
+            data: JSON.parse(JSON.stringify(dataFiltre)),
+            methods: {
+                loadBook() {
+                    vjsListBook.loadBook()
+                },
+                resetFiltre() {
+                    for (var key in dataFiltre)
+                        this[key] = dataFiltre[key]
+                    vjsListBook.loadBook()
+                }
+            },
+            mounted() {
+                $(".selectpicker").selectpicker('refresh')
+            },
+            updated() {
+                $(".selectpicker").selectpicker('refresh')
+            },
+            destroyed() {
+                $(".selectpicker").off().selectpicker('destroy')
+            }
+        })
 
         var vjsListBook = new Vue({
             el: "#vjs-list-book",
@@ -126,10 +244,11 @@
             methods: {
                 loadBook() {
                     this.load_book = true
-                    this.books.length=0
+                    this.books.length = 0
+                    this.count = ''
                     $('.simple-pagination').toggle(false)
                     axios
-                        .get('{{ path('espace_affilie_voyages') }}',
+                        .get('{{ path(app.request.get('_route')) }}',
                             {
                                 params: {
                                     request: utf8_to_b64(JSON.stringify({
@@ -137,7 +256,18 @@
                                             Page: this.page,
                                             CountPerPage: this.countPerPage
                                         },
-
+                                        Filters: {
+                                            Booking: vjsFiltre.id,
+                                            State: vjsFiltre.etat,
+                                            Type: "{{ type }}",
+                                            FromDate: vjsFiltre.debut,
+                                            ToDate: vjsFiltre.fin,
+                                            FromDeparture: vjsFiltre.departDe,
+                                            ToDeparture: vjsFiltre.departA,
+                                            FromReturn: vjsFiltre.retourDe,
+                                            ToReturn: vjsFiltre.retourA,
+                                            Keyword: vjsFiltre.keyword,
+                                        }
                                     }))
                                 }
                             })
@@ -147,7 +277,10 @@
                                     viewAlert('Erreur', 'danger')
                                     console.error(response.data.Error)
                                 } else {
-                                    this.books = response.data.Voyages
+                                    this.books = response.data.Reservations;
+                                    this.count = ` (${this.books.length}/${response.data.CountResults})`
+                                    console.log(this.books)
+                                    
                                     $('.simple-pagination').pagination({
                                         items: response.data.CountResults,
                                         currentPage: response.data.Page,
@@ -167,18 +300,17 @@
                 this.loadBook()
             }
         })
-        $('.selectpicker').selectpicker();
 
         $(document).on('change', '#debut', function () {
             $('#fin').attr('min', $(this).val());
         });
 
-        $(document).on('change', '#checkinDe', function () {
-            $('#checkinA').attr('min', $(this).val());
+        $(document).on('change', '#departDe', function () {
+            $('#departA').attr('min', $(this).val());
         });
 
-        $(document).on('change', '#checkoutDe', function () {
-            $('#checkoutA').attr('min', $(this).val());
+        $(document).on('change', '#retourDe', function () {
+            $('#retourA').attr('min', $(this).val());
         });
     </script>
 {% endblock %}

@@ -1,0 +1,367 @@
+{% set configAffichage = getConfigAffichage() %}
+{% extends 'FrontCommun/base.html.twig' %}
+{% block title %}
+    Détails Réservation
+    N° {{ details.Id }}
+{% endblock %}
+
+{% block body %}
+    <style>
+        .btn {
+            padding: 5px 15px;
+        }
+
+        .invoice-list .table-hover > thead > tr > th, .invoice-list .table-hover > tbody > tr > td, .invoice-list .widget_calendar table .table-hover > tbody > tr > th, .widget_calendar table .invoice-list .table-hover > tbody > tr > th {
+            padding: 8px 30px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 5px 15px;
+        }
+
+        .small {
+            font-size: 9px;
+        }
+
+        .small-inline {
+            font-size: 10px;
+            min-width: 80px !important;
+            display: inline-block;
+        }
+    </style>
+    <div class="container" id="vjs-list-book-details">
+        <div class="membership-content-area">
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12">
+
+                    <div class="membership-content">
+                        <div class="col-sm-12 col-xs-12 text-right">
+                            <div class="form-group ">
+                                {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') and details.State == 'OnRequest' and details.ValidatedAmicale is not defined %}
+                                    <a href="{{ path('validation_amicale',{id:details.Id , code:'SHT'}) }}" class="btn btn-success"
+                                       onclick="javascript:return(confirm('Etes-vous certain de vouloir valider cette réservation ?'))"
+                                    > {{ "Validation Responsable"|trans }} </a>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <h2 class="info-title-left" style=" margin-top: 10px; ">  {{ "Réservation"|trans }}
+                            {{"N°"|trans}} {{ details.Id }} </h2>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="pkg-total-list" style=" padding-top: 15px; ">
+                                    <li class="total-list-head" style=" padding-bottom: 0px; ">
+                                    </li>
+                                    <li>
+
+                                        <div>
+                                            <span class="pull-left"> {{ "Etat Réservation"|trans }} </span>
+                                            {% set etat = {Validated:{txt:'Validée',color:'success'},OnRequest:{txt:'Enregistrée',color:'primary'},Cancelled:{txt:'Annulée',color:'danger'}} %}
+                                            <span class="pull-right label label-{{ etat[details.State].color }}">
+                                                <b style="font-size: 14px;">{{ etat[details.State].txt }}</b>
+                                            </span>
+                                        </div>
+                                        <br>
+                                        <div>
+                                            <span class="pull-left"> {{ "Date Création"|trans }} </span>
+                                            <span class="pull-right"><strong>{{ details.Created }}</strong></span>
+                                        </div>
+                                        <br>
+                                        <div>
+                                            <span class="pull-left"> {{ "Créée Par"|trans }} </span>
+                                            <span class="pull-right"><strong>{{ details.Client.Name }}</strong></span>
+                                        </div>
+                                        {% if details.Validated is defined %}
+                                            <br>
+                                            <div>
+                                                <span class="pull-left"> {{ "Validée Le"|trans }} </span>
+                                                <span class="pull-right"><strong>{{ details.Validated }}</strong></span>
+                                            </div>
+                                        {% endif %}
+                                        {% if details.ValidatedAmicale is defined %}
+                                            <br>
+                                            <div>
+                                                <span class="pull-left"> {{ "Validation Responsable"|trans }} </span>
+                                                <span class="pull-right"><strong>{{ "le"|trans }} {{ details.ValidatedAmicale.Date }} {{ "par"|trans }} {{ details.ValidatedAmicale.Responsable }}</strong></span>
+                                            </div>
+                                        {% endif %}
+                                        {% if details.Cancelled is defined %}
+                                            <br>
+                                            <div>
+                                                <span class="pull-left"> {{ "Annulée Le"|trans }} </span>
+                                                <span class="pull-right"><strong>{{ details.Cancelled }}</strong></span>
+                                            </div>
+                                        {% endif %}
+                                    </li>
+                                    <li class="total-list-head" style=" padding-bottom: 0px; ">
+
+                                    </li>
+
+                                    <li></li>
+
+                                </ul>
+
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="pkg-total-list" style=" padding-top: 15px; ">
+                                    <li class="total-list-head" style=" padding-bottom: 0px; ">
+                                    </li>
+                                    <li>
+                                        <div>
+                                            <span class="pull-left"> {{ "Pack"|trans }}</span>
+                                            <span class="pull-right"><strong>{{ details.Pack.Name }}</strong></span>
+                                        </div>
+                                        <br>
+                                        <div>
+                                            <span class="pull-left"> {{ "Période"|trans }} </span>
+                                            <span class="pull-right">
+                                                <strong>
+                                                    <span id="checkin" >{{ details.Periode}}</span>
+                                                  </strong>
+                                            </span>
+                                        </div>
+                                        <br>
+                                        <div>
+                                            <span class="pull-left"> {{ "Client principal"|trans }} </span>
+                                            <span class="pull-right"><strong>{{ details.Client.Name }}</strong></span>
+                                        </div>
+                                        <br>
+                                        <div>
+                                            <span class="pull-left"> {{ "Email"|trans }} </span>
+                                            <span class="pull-right"><strong>{{ details.Client.Email }}</strong></span>
+                                        </div>
+                                        <br>
+                                        <div>
+                                            <span class="pull-left"> {{ "Téléphone"|trans }} </span>
+                                            <span class="pull-right"><strong>{{ details.Client.Phone }}</strong></span>
+                                        </div>
+                                        {% if configAffichage.HOTEL.INPUT_MATRICULE_TARIFS_DISPO == 'oui' %}
+                                            <br>
+                                            <div>
+                                                <span class="pull-left"> {{ "Matricule"|trans }} </span>
+                                                <span class="pull-right"><strong>{{ details.Client.Matricule }}</strong></span>
+                                            </div>
+                                        {% endif %}
+                                    </li>
+
+                                    <li></li>
+
+                                </ul>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="info-title">
+                            <h2 class="info-title-left">  {{ "Chambres & Occupations"|trans }}</h2>
+                        </div>
+                        <ul class="pkg-total-list" style="margin-bottom: 20px;">
+                            {% for room in  details.Rooms %}
+                                <li class="total-list-head" style=" padding-bottom: 0px; ">
+                                    <span class="pull-left">{{ loop.index }}. {{ room.Name }}  {{ "en"|trans }}  {{ room.Boarding.Name }}</span>
+                                </li>
+                                <li>
+
+                                    <div>
+                                        <span class="pull-left"> {{ "Adultes"|trans }} </span>
+                                        <span class="pull-right"><strong>x {% if room.Pax.Adult is defined and room.Pax.Adult is not empty %} {{ room.Pax.Adult|length }} {% for adulte in room.Pax.Adult %}({{ adulte.Civility }} {{ adulte.Name }} {{ adulte.Surname }}) {% endfor %}{% else %} 0 {% endif %}</strong></span>
+                                    </div>
+
+                                    <br>
+                                    <div>
+                                        <span class="pull-left"> {{ "Enfants"|trans }} </span>
+                                        <span class="pull-right"><strong>x {% if room.Pax.Child is defined and room.Pax.Child is not empty %} {{ room.Pax.Child|length }} {% for Child in room.Pax.Child %}( {{ Child.Name }} {{ Child.Surname }} {% if Child.Age is not empty %}Age({{ Child.Age }} ans){% endif %} ){% endfor %}{% else %} 0 {% endif %}</strong></span>
+                                    </div>
+                                </li>
+
+
+                            {% endfor %}
+                            <li>
+                                {% if details.Commission > 0 %}
+                                    <span class="pull-left"> {{ "Achat:"|trans }} </span>
+                                    <span class="pull-right"><strong>{{ details.SubTotal }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.Commission > 0 %}
+                                    <span class="pull-left"> {{ "Commission:"|trans }} </span>
+                                    <span class="pull-right"><strong> {{ details.Commission }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.Timbre > 0 or details.Charge > 0 or details.Discount > 0 %}
+                                    <span class="pull-left"> {{ "Sous Total:"|trans }} </span>
+                                    <span class="pull-right"><strong>{{ details.SubTotalB2B }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.Timbre > 0 %}
+                                    <span class="pull-left">{{ "Timbre:"|trans }} </span>
+                                    <span class="pull-right"><strong>{{ details.Timbre }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.Charge > 0 %}
+                                    <span class="pull-left"> {{ "Frais du dossier:"|trans }} </span>
+                                    <span class="pull-right"><strong>{{ details.Charge }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.Discount > 0 %}
+                                    <span class="pull-left"> {{ "Remise Internet:"|trans }} </span>
+                                    <span class="pull-right"><strong>-{{ details.Discount }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.CouponDiscount is defined and details.CouponDiscount.Amount > 0 %}
+                                    <span color="red" class="pull-left"> {{ "Coupon Réduction"|trans }} (-{{ details.CouponDiscount.Discount }}):</span>
+                                    <span color="red" class="pull-right"><strong>-{{ details.CouponDiscount.Amount }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                            </li>
+                            <li>
+                                <span class="pull-left"> {{ "Total Réservation:"|trans }} </span>
+                                <span class="pull-right">{{ details.TotalPriceB2B }} {{ deviseAgence().symbole }}</span>
+                            </li>
+                        </ul>
+                        {% if details.CancellationPolicy is defined and details.CancellationPolicy|length>0 %}
+                            <div class="alert alert-danger">
+                                <p><strong> {{ "Conditions d'annulation:"|trans }} </strong></p>
+                                {% for condition in details.CancellationPolicy %}
+                                    <p>{{ condition|raw }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        {% if details.Remarks|length>0 %}
+                            <div class="alert alert-info">
+                            <p><strong> {{ "Notes & Informations:"|trans }} </strong></p>
+                            {% for rq in details.Remarks %}
+                                <p>- {{ rq|raw }}</p>
+                                {#<p>Svp Traitement VIP</p>#}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        {% if details.Observation or details.Option|length > 0 %}
+                            <div class="alert alert-info">
+
+                                {% if details.Observation %}
+                                    <p><strong> {{ "Commentaire:"|trans }}</strong></p>
+                                    {{ details.Observation|nl2br }}<hr>
+                                {% endif %}
+
+                                {% if details.Option|length > 0 %}
+                                    <p><strong> {{ "Options:"|trans }} </strong></p>
+                                    {% for option in details.Option %}
+                                        <p>- {{ option.Title }}</p>
+                                    {% endfor %}
+                                {% endif %}
+
+                            </div>
+                        {% endif %}
+
+                        {% if details.Reglements|length > 0 %}
+                            <div class="invoice-list table-responsive ">
+                                <div class="info-title">
+                                    <h2 class="info-title-left">  {{ "Détails règlement"|trans }}</h2>
+                                </div>
+                                <table class="table table-hover">
+                                    <thead style="background-color: #eee;">
+                                    <tr>
+                                        <th> {{ "Mode Reglement"|trans }}</th>
+                                        <th> {{ "Piéce"|trans }} </th>
+                                        <th> {{ "Assigné à"|trans }}</th>
+                                        <th> {{ "Date du réglement"|trans }}</th>
+                                        <th> {{ "Montant piéce"|trans }}</th>
+                                        <th style=" text-align: right; "> {{ "Montant payé"|trans }}</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+
+                                    <tr>
+                                        {% for reglement in details.Reglements %}
+                                            <td>{{ reglement.Mode }}</td>
+                                            <td>{{ reglement.Piece }}</td>
+                                            <td>{{ reglement['Assigné'] }}</td>
+                                            <td>{{ reglement.Date }}</td>
+                                            <td style=" text-align: right; ">{{ reglement['Montant piéce'] }}</td>
+                                            <td style=" text-align: right; ">{{ reglement['Montant payé'] }}</td>
+                                        {% endfor %}
+                                    </tr>
+
+                                    </tbody>
+                                </table>
+                                <br/>
+                                <br/>
+                                <br/>
+                                <br/>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <div id="demande_annulation" class="modal fade">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form method="post" action="">
+                    <div class="modal-header">
+                        <h5 class="modal-title"> {{ "Demande d'annulation"|trans }}</h5>
+                    </div>
+
+                    <div class="modal-body">
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-link" data-dismiss="modal" id="fermer-conf-hotel"> {{ "Fermer"|trans }}
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="envoyer-demande"> {{ "Envoyer votre demande"|trans }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block jquery %}
+    <script>
+
+        $(document).ready(function () {
+            var checkin = $("#checkin").data('value');
+            var checkout = $("#checkout").data('value');
+
+            date1 = new Date(checkin);
+
+            date2 = new Date(checkout);
+
+            var nuietes = (date2.getTime() - date1.getTime()) / (1000 * 3600 * 24);
+
+
+            $("#nuietes").html(nuietes);
+
+            $('.demandeAnnulation').click(function () {
+                $('.modal#demande_annulation .modal-title').html("Demande d'annulation #" + $(this).data('voucher'));
+                $('.modal#demande_annulation .modal-body').html("Téléchargement des données en cours ...");
+                $('.modal#demande_annulation .modal-footer').hide();
+                var action = ' {{ domaineBack() }}/espace_amicale/send-demande-annulation/' + $(this).data('id');
+
+                $.ajax({
+                    url: '/espace-affilie/load-demande-annulation/' + $(this).data('id'),
+
+                    // data: {index: index},
+                    dataType: 'html',
+                    type: 'POST',
+                    success: function (content) {
+                        $('.modal#demande_annulation .modal-body').html(content);
+                        $('.modal#demande_annulation form').attr('action', action + '?client={{ app.session.get('client')['id'] }}&redirect={{ path(app.request.get('_route'),app.request.get('_route_params')) }}');
+                        $('.modal#demande_annulation .modal-footer').show();
+                    },
+                    error: function (jqXHR) {
+                        $('.modal#demande_annulation .modal-body').html(jqXHR.responseText);
+                    }
+                });
+            });
+        })
+    </script>
+
+{% endblock %}

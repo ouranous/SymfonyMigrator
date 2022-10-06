@@ -184,15 +184,8 @@
             }
 
             var occupants_data =
-
                 '<div class="ligne">' +
-
                 '<div class="">' +
-
-                //            '<div class="col-md-2">' +
-                //            '<p style="padding-top: 25px;margin-bottom:0;"> Chambre ' + '_IDX_CH_' + ' </p>' +
-                //            '</div>' +
-
                 '<div class="col-md-8">' +
                 '<div class="form-group" style="margin-bottom:0;">' +
                 '<label>Nom & Prénom </label>' +
@@ -211,16 +204,15 @@
                 '<label>Age</label>' +
                 '<select id="mySelect" name="data[' + '_TYPE_' + '_age_' + '_IDX_CH_' + '_IDX_OCC_' + ']" required class="form-control age">' +
                     {% for i in 0..12 %}
-                '<option value="{{ i }}"{#{% if loop.first %}selected{% endif %}#}>{{ i }}</option>' +
+                '<option value="{{ i }}">{{ i }}</option>' +
                     {% endfor %}
-
                 '<option value="adulte" selected>+12</option>' +
                 '</select>' +
                 '</div>' +
                 '</div>' +
 
                 '<div class="col-md-1" style="padding: 0;">' +
-                '<a style="box-shadow: none;padding-left: 0;margin-top:20px" href="javascript:void(0)" class="btn btn-block">' +
+                '<a style="box-shadow: none;padding-left: 0;margin-top:20px" href="javascript:void(0)" class="btn btn-block btn-vo">' +
                 '<i class="delete-ligne fa icon-trash" style="font-size: 20px;"></i>' +
                 '</a>' +
                 '</div>' +
@@ -244,7 +236,6 @@
                 var occ = 0;
                 var j = 0;
                 var max_occupant = 0;
-                console.log(rooms);
 
                 if (exist < nbrChambre) {
                     for (i = 1; i <= nbrChambre; i++) {
@@ -260,16 +251,20 @@
                         if (i > exist) {
                             occ = nombre_occupants;
                             if (name == 'single') {
+                                occ = 1;
                                 max_occupant = 1;
                                 ligne
                             }
                             if (name == 'double') {
+                                occ = 2;
                                 max_occupant = 2;
                             }
                             if (name == 'triple') {
+                                occ = 3;
                                 max_occupant = 3;
                             }
                             if (name == 'quadruple') {
+                                occ = 4;
                                 max_occupant = 4;
                             }
                             occupants = '<div class="occ" data-name="' + name + '" data-index="' + block.find('.occ').length + '">';
@@ -295,22 +290,22 @@
 
                                     });
                                 }
-                                if ((definition_chambre[2] <= (nombre_occupants - definition_chambre[1])) && (nombre_occupants - definition_chambre[1]) > 0 && definition_chambre[2] > 0) {
-                                    block.find('.occ[data-index="' + parseInt(i - 1, 10) + '"][data-name="' + name + '"]').children('.ligne').each(function () {
-                                        if ($(this).index() <= (nombre_occupants - definition_chambre[3]) && $(this).index() > definition_chambre[1]) {
-                                            $(this).find('.age').val(6);
-                                        }
-
-                                    });
-                                }
-                                if (definition_chambre[3] <= (nombre_occupants - definition_chambre[2] - definition_chambre[1]) && ((nombre_occupants - definition_chambre[2] - definition_chambre[1]) > 0) && definition_chambre[3] > 0) {
-                                    block.find('.occ[data-index="' + parseInt(i - 1, 10) + '"][data-name="' + name + '"]').children('.ligne').each(function () {
-                                        if ($(this).index() <= (nombre_occupants) && $(this).index() > (definition_chambre[1] - (-definition_chambre[2]))) {
-                                            $(this).find('.age').val(2);
-                                        }
-
-                                    });
-                                }
+                                // if ((definition_chambre[2] <= (nombre_occupants - definition_chambre[1])) && (nombre_occupants - definition_chambre[1]) > 0 && definition_chambre[2] > 0) {
+                                //     block.find('.occ[data-index="' + parseInt(i - 1, 10) + '"][data-name="' + name + '"]').children('.ligne').each(function () {
+                                //         if ($(this).index() <= (nombre_occupants - definition_chambre[3]) && $(this).index() > definition_chambre[1]) {
+                                //             $(this).find('.age').val(6);
+                                //         }
+                                //
+                                //     });
+                                // }
+                                // if (definition_chambre[3] <= (nombre_occupants - definition_chambre[2] - definition_chambre[1]) && ((nombre_occupants - definition_chambre[2] - definition_chambre[1]) > 0) && definition_chambre[3] > 0) {
+                                //     block.find('.occ[data-index="' + parseInt(i - 1, 10) + '"][data-name="' + name + '"]').children('.ligne').each(function () {
+                                //         if ($(this).index() <= (nombre_occupants) && $(this).index() > (definition_chambre[1] - (-definition_chambre[2]))) {
+                                //             $(this).find('.age').val(2);
+                                //         }
+                                //
+                                //     });
+                                // }
                             }
 //  }
 
@@ -414,15 +409,11 @@
 
         function popup() {
             {% if details.type==3 or details.type==4 %}
-            /* {% if (file_exists("{{ asset('ConditionVente/condition_circuit.html') }}")) %}*/
-            window.open("{{ asset('ConditionVente/condition_circuit.html') }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
-            {#{% endif %}#}
+                window.open("{{ path('condition_vente',{produit:'circuit'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
             {% elseif details.type==6 or details.type==7 %}
-
-            window.open("{{ asset('ConditionVente/condition_omra.html') }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
-            {% endif %}
+                window.open("{{ path('condition_vente',{produit:'omra'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
             {% else %}
-            window.open("{{ asset('ConditionVente/condition_vo.html') }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+                window.open("{{ path('condition_vente',{produit:'vo'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
             {% endif %}
         }
 

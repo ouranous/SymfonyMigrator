@@ -1,0 +1,150 @@
+
+{% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOC_CARNET is defined and configAffichage.VOYAGE.BLOC_CARNET ==2 %}
+
+
+
+    <div id="description2" class="property-description detail-block e">
+        <div class="detail-title">
+            <h2 class="title-left"> {{"Carnet de voyage"|trans}} </h2>
+        </div>
+        {% set index=1 %}
+        <ul class="cbp_tmtimeline">
+            {% for description in details.descriptionsNonLateral %}
+                {% if description.type.libelle=="Programme" %}
+                    <li>
+                        <div class="cbp_tmicon">
+                            {{ index }}
+                        </div>
+                        <div class="cbp_tmlabel">
+                            {% if description.photo!=null %}
+                                <div class="hidden-xs">
+                                    <img src="{{ description.photo }}" alt="" class="img-circle thumb_visit">
+                                </div>
+                            {% endif %}
+                            <h4>{{description.libelle  }}</h4>
+                            <div>
+                                <p>{{ description.texte |raw }}</p>
+                            </div>
+                        </div>
+                    </li>
+                    {% set index=index+1 %}
+                {% endif %}
+            {% endfor %}
+        </ul>
+
+
+
+    </div>
+
+
+{% elseif configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOC_CARNET is defined and configAffichage.VOYAGE.BLOC_CARNET ==3 %}
+
+
+    <div id="description3" class="property-description detail-block">
+        <div class="detail-title">
+            <h2 class="title-left"> {{"Carnet de voyage"|trans}} </h2>
+        </div>
+
+        <div class="panel ">
+
+            {% for description in details.descriptionsNonLateral %}
+                {% if description.type.libelle=="Programme" %}
+                    <div class="card">
+                        <div class="panel-heading">
+                            <div class="panel-title">
+                                <a data-toggle="collapse" data-parent="#" href="#{{ loop.index  }} " {% if loop.first %} class="collapsed" {% endif %}>
+
+                                    <div class="itinerary-header">
+                                        <h4>{{description.libelle  }}</h4>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                        <div id="{{ loop.index  }}" class="panel-collapse collapse  {% if loop.first %} in {% endif %}  " >
+                            <div class="panel-body card-body">
+                                {% if description.photo!=null %}
+                                    <div class="mr-4"><img src="{{ description.photo }}"></div>
+                                {% endif %}
+                                <p class="font-lg"> {{ description.texte |raw }}</p>
+
+
+
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+{% else %}
+
+    {% if details.descriptionsNonLateral is defined and details.descriptionsNonLateral is not null and details.descriptionsNonLateral|length>0  %}
+        <div id="description" class="property-description detail-block e">
+            <div class="detail-title">
+                <h2 class="title-left"> {{"Carnet de voyage"|trans}} </h2>
+            </div>
+            {% set index=1 %}
+            <ul class="cbp_tmtimeline">
+                {% for description in details.descriptionsNonLateral %}
+                    {% if description.type.libelle=="Programme" %}
+                        <li>
+
+                            <div class="cbp_tmicon">
+                                {{ index }}
+                            </div>
+                            <div class="cbp_tmlabel">
+
+                                {#{{ description.photo|split('.')|last  }}#}
+                                {% if description.photo!=null   %}
+                                    <div class="hidden-xs">
+                                        <img  src="{{ description.photo }}"  alt="" class="img-circle thumb_visit">
+                                    </div>
+                                {% endif %}
+                                <h4>{{description.libelle  }}</h4>
+                                <div>
+                                    <p>{{ description.texte |raw }}</p>
+                                </div>
+                            </div>
+                        </li>
+                        {% set index=index+1 %}
+                    {% endif %}
+                {% endfor %}
+            </ul>
+
+
+
+        </div>
+    {% endif %}
+
+{% endif %}
+
+
+
+<div id="tarifs" class="detail-block f">
+    <div class="detail-title">
+        <h2 class="title-left">   {{"Tarifs"|trans}} </h2>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
+            <form class="form-inline">
+                <div class="form-group">
+                    <label class="control-label"> {{"Prochains départs"|trans}}</label>
+                    <select class="form-control" id="sel1" style=" width: 100%; ">
+                        {% for periode in details.PERIODES %}
+                            <option value="{{ periode.url }}">{{ periode.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+</div>
+
+
+

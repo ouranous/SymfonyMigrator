@@ -13,7 +13,8 @@ use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\Extension\AbstractExtension;
@@ -26,7 +27,7 @@ class GeneraleExtension extends AbstractExtension
      * @param $sejourHotel
      * @param $cms
      */
-    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, SessionInterface $session, Generale $service)
+    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, Session $session, Generale $service)
     {
         $this->em = $em;
         $this->service = $service;
@@ -46,6 +47,7 @@ class GeneraleExtension extends AbstractExtension
     public function getFunctions()
     {
         return [
+            new TwigFunction('rand_chaine', [$this, 'genererChaineAleatoire']),
             new TwigFunction('getVillesHotels', [$this, 'getVillesHotels']),
             new TwigFunction('getReferencement', [$this, 'getReferencement']),
             new TwigFunction('roomsToArray', [$this, 'roomsToArray']),
@@ -66,7 +68,8 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('method_exists', [$this, 'method_exists']),
             new TwigFunction('checkActionInIndexController', [$this, 'checkActionInIndexController']),
             new TwigFunction('getVille', [$this, 'getVille']),
-
+            new TwigFunction('domaineBack', [$this, 'domaineBack']),
+            new TwigFunction('routeReservation', [$this, 'routeReservation']),
         ];
     }
 
@@ -127,7 +130,7 @@ class GeneraleExtension extends AbstractExtension
             $devise = $devises[$devise['code']];
 
         $_devise = array_filter($devise['periodes'], function ($d) {
-            $today = new\DateTime();
+            $today = new \DateTime();
             return new \DateTime($d['dateDebut']) <= $today && new \DateTime($d['dateFin']) >= $today;
         });
 
@@ -161,7 +164,7 @@ class GeneraleExtension extends AbstractExtension
             return $montant;
     }
 
-    public function getVillesHotels($produit, $onlySearchCity, $destination)
+    public function getVillesHotels($produit = 'SHT', $onlySearchCity = false, $destination = '', $format = 'typeahead')
     {
         $villes_hotels = [];
         if ($produit == 'SHT') {
@@ -171,11 +174,11 @@ class GeneraleExtension extends AbstractExtension
         }
 
 
-        $destination = explode('-', $destination);
+        $_destination = explode('-', $destination);
         $array_filter = [];
-        if (count($destination) == 2) {
-            $type = $destination[0];
-            $id = $destination[1];
+        if (count($_destination) == 2) {
+            $type = $_destination[0];
+            $id = $_destination[1];
 
             if ($produit == 'SHE')
                 $villes_hotels = $this->sejourHotel->ListCityHotel([
@@ -191,13 +194,35 @@ class GeneraleExtension extends AbstractExtension
         if (!empty($array_filter))
             $selected_destination = current($array_filter);
         else {
-            $key = array_search('Hammamet', array_column($villes_hotels, 'name'));
+            $search_recommended = explode('###', $this->cms->ConfigFrontOffice()['ConfigFrontOffice']['HOTEL']['SEARCH_RECOMMENDED']);
+            if (count($search_recommended) > 1 && $destination == "all")
+                $search_recommended = $search_recommended[1];
+            else
+                $search_recommended = $search_recommended[0];
+            $key = array_search($search_recommended, array_column($villes_hotels, 'name'));
             $selected_destination = $key ? $villes_hotels[$key] : null;
+        }
+
+        if ($format == 'jsuites') {
+            $villes_hotels = array_merge(
+                $this->cms->GroupeVillesHotels()['GroupeVillesHotels'],
+                array_map("self::format_jsuites", $villes_hotels)
+            );
         }
 
         return [
             'destinations' => $villes_hotels,
             'selected_destination' => $selected_destination
+        ];
+    }
+
+    function format_jsuites($item)
+    {
+        return [
+            'group' => ['v' => 'Ville', 'h' => 'Hôtel'][$item['type']],
+            'value' => "{$item['type']}-{$item['id']}",
+            'text' => $item['name'],
+            'image' => ['v' => "/assets-commun/images/icons/map.png", 'h' => "/assets-commun/images/icons/hotel.png"][$item['type']],
         ];
     }
 
@@ -209,6 +234,13 @@ class GeneraleExtension extends AbstractExtension
     public function getAgence()
     {
         return $this->cms->Agence()['Agence'];
+    }
+
+    public function domaineBack($domaine_back = null)
+    {
+        if ($domaine_back)
+            return $_SERVER[$domaine_back];
+        return $_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
     }
 
     public function getPointVente()
@@ -230,9 +262,9 @@ class GeneraleExtension extends AbstractExtension
         return $lienutils;
     }
 
-    public function ArticlesElement()
+    public function ArticlesElement($domaine_back = null)
     {
-        $article = $this->cms->ArticlesElement()['ArticlesElement'];
+        $article = $this->cms->ArticlesElement($domaine_back)['ArticlesElement'];
         return $article;
     }
 
@@ -247,6 +279,7 @@ class GeneraleExtension extends AbstractExtension
         $devise = $this->cms->Devise()['Devises'];
         return $devise;
     }
+
     public function getVille()
     {
         $ville = $this->cms->Ville()['Villes'];
@@ -633,4 +666,43 @@ class GeneraleExtension extends AbstractExtension
         return $langues;
     }
 
+    function genererChaineAleatoire($longueur = 10)
+    {
+        $caracteres = 'abcdefghijklmnopqrstuvwxyz';
+        $chaineAleatoire = '';
+        for ($i = 0; $i < $longueur; $i++)
+            $chaineAleatoire .= $caracteres[rand(0, strlen($caracteres) - 1)];
+
+        return $chaineAleatoire;
+    }
+
+    public function routeReservation(){
+        return array(
+            0 => [
+                'libelle' => 'Séjour',
+                'route_liste' => 'espace_affilie_reservations',
+                'route_details' => 'espace_affilie_reservation_detail',
+            ],
+            "1,2" => [
+                'libelle' => 'Voyages',
+                'route_liste' => 'espace_affilie_reservations_voyageorganise',
+                'route_details' => 'espace_affilie_reservation_detail_voyageorganise',
+            ],
+            "3,4" => [
+                'libelle' => 'Circuits',
+                'route_liste' => 'espace_affilie_reservations_circuitorganise',
+                'route_details' => 'espace_affilie_reservation_detail_circuitorganise',
+            ],
+            5 => [
+                'libelle' => 'Croisières',
+                'route_liste' => 'espace_affilie_reservations_croisieres',
+                'route_details' => 'espace_affilie_reservation_detail_croisieres',
+            ],
+            "6,7" => [
+                'libelle' => 'Omra',
+                'route_liste' => 'espace_affilie_reservations_omraorganise',
+                'route_details' => 'espace_affilie_reservation_detail_omraorganise',
+            ]
+        );
+    }
 }

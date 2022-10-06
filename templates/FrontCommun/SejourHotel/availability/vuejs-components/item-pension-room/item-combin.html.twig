@@ -56,9 +56,9 @@
                             Holder: (i === 0 && idx === 0)
                         })
 
-                    if (Paxs[idx].Child !== undefined) {
+                    if (window.array_rooms[idx].Child.length > 0) {
                         BookingRooms[idx].Pax.Child = []
-                        Paxs[idx].Child.map(age => {
+                        window.array_rooms[idx].Child.map(age => {
                             BookingRooms[idx].Pax.Child.push({
                                 Name: "",
                                 Surname: "",
@@ -110,10 +110,17 @@
                         BoardingName: lblArrg,
                         Total: arrg.Price,
                         Client: {
+                        {% if is_granted('ROLE_CLIENT_B2B') %}
+                            Name: '{{ client.nomPrenom }}',
+                            Email: '{{ client.email ? client.email : amicale.email }}',
+                            GSM: '{{ client.tel ? client.tel : amicale.tel }}',
+                            Adresse: '{{ client.adresse ? client.adresse : amicale.adresse }}',
+                        {% else %}
                             Name: '',
                             Email: '',
                             GSM: '',
                             Adresse: '',
+                        {% endif %}
                             Comment: '',
                             Matricule: ''
                         },
@@ -131,6 +138,7 @@
                             CodePostal: ''
                         },
                         PointVente: null,
+                        ConfigurationPayement: null,
                         Token: this.token,
                         Rooms: BookingRooms
                     }
@@ -139,20 +147,21 @@
                 $(vjsListHotels.$refs.tarifDispo).attr('action', this.hotel.urlDetails)
                 $(vjsListHotels.$refs.tarifDispo).submit()
                 {% else %}
+                $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
+                $(vjsListHotels.$refs.tarifDispo).submit()
 
+                // vjsListHotels.BookingCreation = BookingCreation
+                // $(vjsListHotels.$refs.tarifDispoV2).submit()
 
-                    vjsListHotels.BookingCreation=BookingCreation
-                    $(vjsListHotels.$refs.tarifDispoV2).submit()
-
-                    {#$.get('{{ path('pre_booking') }}?BookingCreation='+BookingCreation,function (data) {#}
-                    {#    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');#}
-                    {#    if (data.Error !== undefined)#}
-                    {#        viewAlert(data.Error, 'danger')#}
-                    {#    else{#}
-                    {#        $(vjsListHotels.$refs.requestBookingCreationV2).val(utf8_to_b64(JSON.stringify(data)))#}
-                    {#        $(vjsListHotels.$refs.tarifDispoV2).submit()#}
-                    {#    }#}
-                    {#})#}
+                {#$.get('{{ path('pre_booking') }}?BookingCreation='+BookingCreation,function (data) {#}
+                {#    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');#}
+                {#    if (data.Error !== undefined)#}
+                {#        viewAlert(data.Error, 'danger')#}
+                {#    else{#}
+                {#        $(vjsListHotels.$refs.requestBookingCreationV2).val(utf8_to_b64(JSON.stringify(data)))#}
+                {#        $(vjsListHotels.$refs.tarifDispoV2).submit()#}
+                {#    }#}
+                {#})#}
 
 
                 {% endif %}

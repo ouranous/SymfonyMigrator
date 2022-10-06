@@ -3,14 +3,15 @@
 namespace App\Security;
 
 use App\Entity\User;
+use App\Repository\UserRepository;
 use App\Service\WSAuth;
 use App\Service\WSCMS;
+use App\Service\WSEspaceAffilie;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\HttpFoundation\Session\SessionInterface As Session;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -27,7 +28,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
     /**
      * ApiKeyAuthenticator constructor.
      */
-    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, WSAuth $auth, WSCMS $WSCMS, UrlGeneratorInterface $router, SessionInterface $session)
+    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, WSEspaceAffilie $espaceAffilie, WSAuth $auth, WSCMS $WSCMS, UrlGeneratorInterface $router, Session $session, UserRepository $userRepository)
     {
         $this->passwordHasher = $passwordHasher;
         $this->auth = $auth;
@@ -35,6 +36,8 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
         $this->router = $router;
         $this->session = $session;
         $this->WSCMS = $WSCMS;
+        $this->espaceAffilie = $espaceAffilie;
+        $this->userRepository = $userRepository;
     }
 
 
@@ -53,17 +56,34 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
         $username = $request->request->get('_username');
         $password = $request->request->get('_password');
 
-        $checkCredential = $this->auth->checkCredential([
-            'login' => $username,
-            'password' => $password
-        ]);
+        $domaines_back = array_filter(
+            $_SERVER,
+            function ($key) {
+                return strpos($key, 'DOMAINE_BACK') !== false;
+            },
+            ARRAY_FILTER_USE_KEY
+        );
 
-        $infosAmicale = $this->WSCMS->Amicale();
-        if (isset($infosAmicale['clients']) && isset($checkCredential['client']['id']) && !in_array($checkCredential['client']['id'], $infosAmicale['clients']))
-            throw new CustomUserMessageAuthenticationException('Client introuvable !!');
+        $this->session->remove('DOMAINE_BACK');
+        foreach ($domaines_back as $key => $value) {
+            $this->session->set('DOMAINE_BACK', $key);
+            $checkCredential = $this->auth->checkCredential([
+                'login' => $username,
+                'password' => $password
+            ]);
+            if (isset($checkCredential['username']))
+                break;
+        }
+
+
+        if (isset($_SERVER['CHECK_CLIENT_BY_HOST']) and $_SERVER['CHECK_CLIENT_BY_HOST'] == "true") {
+            $infosAmicale = $this->WSCMS->Amicale();
+            if (isset($infosAmicale['clients']) && isset($checkCredential['client']['id']) && !in_array($checkCredential['client']['id'], $infosAmicale['clients']))
+                throw new CustomUserMessageAuthenticationException('Client introuvable !!');
+        }
 
         if (isset($checkCredential['username'])) {
-            $user = $this->em->getRepository(User::class)->findOneByUsername($username);
+            $user = $this->userRepository->findOneBy([/*'username'=>$username,*/ 'email' => $checkCredential['email']]);
             if (!$user) {
                 $user = new User();
                 $user->setIsVerified(true);
@@ -74,27 +94,37 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                 $password
             );
 
-            $role = [];
-            if ($checkCredential['client']) {
-                $role[] = 'ROLE_CLIENT_B2C';
-                if ($checkCredential['client']['amicale']) {
-                    $role[] = 'ROLE_CLIENT_B2B';
-                    if ($checkCredential['client']['responsable'])
-                        $role[] = 'ROLE_CLIENT_B2B_RESPONSABLE';
-                }
+            $this->session->set('client', $checkCredential['client']);
 
+            $roles = $checkCredential['roles'];
+            if ($checkCredential['client']) {
+                if ($checkCredential['client']['amicale']) {
+                    if ($checkCredential['client']['amicale']['agenceB2B'])
+                        $roles[] = 'ROLE_CLIENT_B2B';
+                    else
+                        $roles[] = 'ROLE_CLIENT_AMICALE';
+                    $this->session->set('solde', $this->espaceAffilie->Solde());
+                    if ($checkCredential['client']['responsable'])
+                        if ($checkCredential['client']['amicale']['agenceB2B'])
+                            $roles[] = 'ROLE_CLIENT_B2B_RESPONSABLE';
+                        else
+                            $roles[] = 'ROLE_CLIENT_AMICALE_RESPONSABLE';
+                } else
+                    $roles[] = 'ROLE_CLIENT_B2C';
             }
+
             $user
+                ->setUserId($checkCredential['id'])
                 ->setNomPrenom($checkCredential['nomPrenom'])
                 ->setEmail($checkCredential['email'])
                 ->setUsername($username)
                 ->setPassword($hashedPassword)
-                ->setRoles($role);
+                ->setRoles($roles);
+
             $this->em->persist($user);
-
             $this->em->flush();
-            $this->session->set('client', $checkCredential['client']);
-
+            $this->session->remove('devise');
+            $this->session->remove('devise-agence');
         } elseif (isset($checkCredential['Error']))
             throw new CustomUserMessageAuthenticationException($checkCredential['Error']);
 

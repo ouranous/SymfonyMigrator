@@ -46,7 +46,7 @@
             justify-content: center;
             overflow: hidden;
         }
-    </style
+    </style>
 {% endblock %}
 
 {% block meta %}
@@ -82,7 +82,8 @@
                     {% for article in ArticlesElement().desktop %}
                         {% if article.code=="loading" %}
                             <div class="loader-wrapper" v-if="voyage_loading>0">
-                                <img src="{{ domaine_back }}{{ '/file_manager/source/loader-aval.gif' }}" class="my-loding">
+                                <img src=" {{ domaineBack() }}{{ '/file_manager/source/loader-aval.gif' }}"
+                                     class="my-loding">
                             </div>
                         {% endif %}
                     {% endfor %}
@@ -93,12 +94,12 @@
                         <h1 class="title-head">${ nbr_voyages } {{ title }} </h1>
                     </div>#}
                     <template v-else>
-                        <div class="col-sm-8 col-md-7 col-xs-12 no-padding  page-title-left">
+                        <div class=" col-lg-7 col-md-6 col-xs-12 no-padding  page-title-left">
                             <h1 class="title-head">${nbr_voyages} {{ title }}</h1>
                         </div>
-                        <div class="col-sm-4 col-md-5 col-xs-12 no-padding list-tabs text-end" v-show="visible">
+                        <div class=" col-lg-2 col-md-3 col-xs-6 no-padding list-tabs" v-show="visible">
                             <div class="sort-tab table-cell">
-                                Trier par:
+                                 {{"Trier par:"|trans}}
                                 <select v-model="trie" ref="select"
                                         @change="selectTrieVO">
                                     <option data-sort="1" value="prix"
@@ -108,6 +109,21 @@
 
                                 </select>
                             </div>
+                        </div>
+                        <div class=" col-lg-3 col-md-3  col-xs-6 no-padding list-tabs text-end">
+                            <div class="sort-tab table-cell" v-show="visible">
+                                 {{"Afficher par:"|trans}}
+                                <select style="display: block !important;" class="selectpicker bs-select-hidden" v-model="paginate_per">
+                                    <option value="10" selected data-content="10 éléments"></option>
+                                    <option value="30" data-content="30 éléments"></option>
+                                    <option value="50" data-content="50 éléments"></option>
+                                    <option value="100" data-content="100 éléments"></option>
+
+
+                                </select>
+                            </div>
+
+
                         </div>
                     </template>
 
@@ -154,9 +170,34 @@
             components: {
                 'vueSlider': window['vue-slider-component'],
             },
+            methods: {
+                routeFiltre() {
+                    var themes = []
+                    var destinations = []
+                    var pays = []
+
+                    for (let valeur of this.filtre_themes)
+                        themes.push(vjsListvoyages.referentielle.themes[valeur])
+                    for (let valeur of this.filtre_destinations)
+                        destinations.push(vjsListvoyages.referentielle.destinations[valeur])
+                    for (let valeur of this.filtre_pays)
+                        pays.push(vjsListvoyages.referentielle.pays[valeur])
+
+                    var url = Routing.generate('{{ app.request.get('_route') }}', {
+                        themes: themes.length == 0 ? 'all' : themes.join(','),
+                        destinations: destinations.length == 0 ? 'all' : destinations.join(','),
+                        pays: pays.length == 0 ? 'all' : pays.join(',')
+                    })
+
+                    return url;
+                }
+            },
             updated() {
                 $('aside#sidebar').toggle(this.visible)
             }
+        })
+        $(document).on('click', '.pagination-main li', function () {
+            $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 700, 'swing');
         })
 
         var vjsSortResult = new Vue({
@@ -173,14 +214,26 @@
                     this.direction = event.target.options[event.target.selectedIndex].dataset.sort
                 }
             },
+            computed: {
+                paginate_per: {
+                    get () {
+                        if (typeof vjsListvoyages != "undefined")
+                            return vjsListvoyages.paginate_per
+                        return 10
+                    },
+                    set (val) {
+                        vjsListvoyages.paginate_per = parseInt(val)
+                    }
+                }
+            },
             mounted() {
-                $(this.$refs.select).selectpicker('refresh')
+                $('#vjs-sort-voyages select').selectpicker('refresh')
             },
             updated() {
-                $(this.$refs.select).selectpicker('refresh')
+                $('#vjs-sort-voyages select').selectpicker('refresh')
             },
             destroyed() {
-                $(this.$refs.select).off().selectpicker('destroy')
+                $('#vjs-sort-voyages select').off().selectpicker('destroy')
             }
         })
     </script>

@@ -10,7 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface As Session;
 use Symfony\Component\Routing\Annotation\Route;
 
 
@@ -31,22 +31,53 @@ class IndexController extends AbstractController
         7 => 'Omra À La Carte',
     );
 
+    private $routeListeVoyageByType = array(
+        1 => [
+            'libelle' => 'Voyages Organisés',
+            'route' => 'front_voyagecarte_liste'
+        ],
+        2 => [
+            'libelle' => 'Voyages à la carte',
+            'route' => 'front_voyagecarte_liste'
+        ],
+        3 => [
+            'libelle' => 'Circuits en tunisie organisés',
+            'route' => 'front_circuitorganise_liste'
+        ],
+        4 => [
+            'libelle' => 'Circuits en tunisie  à la carte',
+            'route' => 'front_circuitcarte_liste'
+        ],
+        5 => [
+            'libelle' => 'Croisières',
+            'route' => 'front_croisieres_liste'
+        ],
+        6 => [
+            'libelle' => 'Omra',
+            'route' => 'front_omraorganise_liste'
+        ],
+        7 => [
+            'libelle' => 'Omra À La Carte',
+            'route' => 'front_omracarte_liste'
+        ]
+    );
+
     /**
-     * @Route("/circuits-en-tunisie-organise/liste/{type}/{themes}/{destinations}/{pays}", name="front_circuitorganise_liste", defaults={"type":3,"themes":"all","destinations":"all","pays":"all"})
-     * @Route("/croisieres/liste/{type}/{themes}/{destinations}/{pays}", name="front_croisieres_liste", defaults={"type":5,"themes":"all","destinations":"all","pays":"all"})
-     * @Route("/voyages-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", name="front_voyagecarte_liste", defaults={"type":2,"themes":"all","destinations":"all","pays":"all"})
-     * @Route("/circuits-en-tunisie-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", name="front_circuitcarte_liste", defaults={"type":4,"themes":"all","destinations":"all","pays":"all"})
-     * @Route("/voyages-organises/liste/{type}/{themes}/{destinations}/{pays}", name="front_voyageorganise_liste", defaults={"type":1,"themes":"all","destinations":"all","pays":"all"})
-     * @Route("/omra-organisee/liste/{type}/{themes}/{destinations}/{pays}", name="front_omraorganise_liste", defaults={"type":6,"themes":"all","destinations":"all","pays":"all"})
-     * @Route("/omra-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", name="front_omracarte_liste", defaults={"type":7,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/circuits-en-tunisie-organise/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_circuitorganise_liste", defaults={"type":3,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/croisieres/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_croisieres_liste", defaults={"type":5,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/voyages-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_voyagecarte_liste", defaults={"type":2,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/circuits-en-tunisie-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_circuitcarte_liste", defaults={"type":4,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/voyages-organises/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_voyageorganise_liste", defaults={"type":1,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/omra-organisee/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_omraorganise_liste", defaults={"type":6,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/omra-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_omracarte_liste", defaults={"type":7,"themes":"all","destinations":"all","pays":"all"})
      */
-    public function listvoyages($type,$themes,$destinations,$pays): Response
+    public function listvoyages($type, $themes, $destinations, $pays): Response
     {
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/listvoyages.html.twig'), [
             'title' => $this->typeVoyages[$type],
-            'themes'=>$themes,
-            'destinations'=>$destinations,
-            'pays'=>$pays,
+            'themes' => $themes,
+            'destinations' => $destinations,
+            'pays' => $pays,
             'type' => $type,
         ]);
 
@@ -95,13 +126,17 @@ class IndexController extends AbstractController
 
         }
         $voyages['filtre'] = $listeVoyages['filtre'];
+        $voyages['referentielle'] = $listeVoyages['referentielle'];
         return new JsonResponse($voyages);
     }
 
     public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
     {
-        $trail->add('Liste Voyages', 'front_voyageorganise_liste', $session->get('last_route_params.front_voyageorganise_liste', []));
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
+        $type = $detailsVoyages['Resultat'] ['type'];
+
+        $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
+
         $configAffichage = array();
         if (!is_null($WSCMS->ConfigFrontOffice()))
             $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
@@ -125,7 +160,11 @@ class IndexController extends AbstractController
      */
     public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
     {
-        $trail->add('Liste Voyages', 'front_voyageorganise_liste', $session->get('last_route_params.front_voyageorganise_liste', []));
+        $type = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['type'];
+
+        $libelle = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['libelle'];
+        $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
+        $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
 
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
         $_pack = array();
@@ -183,10 +222,17 @@ class IndexController extends AbstractController
     /**
      * @Route("/confirmation/{slug}",  name="confirmation")
      */
-    public function saveReservation($slug, WSVoyagesOrganise $voyagesOrganise, Request $request): Response
+    public function saveReservation($slug, WSVoyagesOrganise $voyagesOrganise, Request $request,Trail $trail): Response
     {
+        $type = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['type'];
+
+        $libelle = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['libelle'];
+        $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
+        $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
+
+        $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
         $uniqid = sha1(uniqid(mt_rand(), TRUE));
-        if($request->files->get('fichier')  != null){
+        if ($request->files->get('fichier') != null) {
             foreach ($request->files->get('fichier') as $i => $file)
                 $_POST['data']['file-passeport'][] = [
                     'nom' => "$i-$uniqid.{$file->guessExtension()}",
@@ -200,18 +246,18 @@ class IndexController extends AbstractController
         }
 
 
-        foreach ($_POST['data'] as $key=>&$value)
-            if(strpos($key,'_nom_')!==false && $value=="")
-                $value="*";
+        foreach ($_POST['data'] as $key => &$value)
+            if (strpos($key, '_nom_') !== false && $value == "")
+                $value = "*";
 
 
         $res = $voyagesOrganise->saveReservation($_POST);
 
-        if($request->isXmlHttpRequest())
+        if ($request->isXmlHttpRequest())
             return new JsonResponse($res);
 
         if (isset($res['Resultat']['id']))
-            if($request->files->get('fichier') != null)
+            if ($request->files->get('fichier') != null)
                 foreach ($request->files->get('fichier') as $i => $file)
                     $file->move($res['uploadRootDir'], "$i-$uniqid.{$file->guessExtension()}");
 
@@ -230,7 +276,7 @@ class IndexController extends AbstractController
     public function getTotal($slug, WSVoyagesOrganise $voyagesOrganise, Request $request): Response
     {
         $uniqid = sha1(uniqid(mt_rand(), TRUE));
-        if($request->files->get('fichier')  != null){
+        if ($request->files->get('fichier') != null) {
             foreach ($request->files->get('fichier') as $i => $file)
                 $_POST['data']['file-passeport'][] = [
                     'nom' => "$i-$uniqid.{$file->guessExtension()}",
@@ -247,7 +293,7 @@ class IndexController extends AbstractController
 
 
         if (isset($res['Resultat']['id']))
-            if($request->files->get('fichier') != null)
+            if ($request->files->get('fichier') != null)
                 foreach ($request->files->get('fichier') as $i => $file)
                     $file->move($res['uploadRootDir'], "$i-$uniqid.{$file->guessExtension()}");
 

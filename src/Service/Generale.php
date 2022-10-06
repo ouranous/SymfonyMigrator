@@ -9,65 +9,75 @@
 namespace App\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Security\Core\Security;
-
 
 class Generale
 {
     /**
      * GeneraleExtension constructor.
      */
-    public function __construct(EntityManagerInterface $em, ContainerInterface $container, RequestStack $requestStack, Security $security, SessionInterface $session)
+    public function __construct(EntityManagerInterface $em, Session $session, RequestStack $requestStack, Security $security)
     {
         $this->em = $em;
         $this->security = $security;
-        $this->container = $container;
-        $this->requestStack = $requestStack;
         $this->session = $session;
-
-        $endpoint = $_SERVER['DOMAINE_BACK'];
-        $this->login = $_SERVER['LOGIN_XML'];
-        $this->pwd = $_SERVER['PWD_XML'];
-
-        $this->urlSHT = "$endpoint/api/hotel/";
-        $this->urlVO = "$endpoint/api-vo/";
-        $this->urlCMS = "$endpoint/api-cms/";
-        $this->urlAUTH = "$endpoint/api-auth/";
-        $this->urlAFFILIE = "$endpoint/api-espace-affilie/";
+        $this->requestStack = $requestStack;
     }
 
-    public function WebService($produit, $service, $param = array(), $cache = false)
+    public function WebService($produit, $service, $param = array(), $cache = false, $headers = [],$domaine_back=null)
     {
+        $endpoint = $_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
+        if($domaine_back)
+            $endpoint = $_SERVER[$domaine_back];
+
+        $login = $_SERVER['LOGIN_XML'];
+        $pwd = $_SERVER['PWD_XML'];
+
+        $urlSHT = "$endpoint/api/hotel/";
+        $urlVO = "$endpoint/api-vo/";
+        $urlCMS = "$endpoint/api-cms/";
+        $urlAUTH = "$endpoint/api-auth/";
+        $urlAFFILIE = "$endpoint/api-espace-affilie/";
+
+        if (is_null($param))
+            $param = [];
+        //if($container->getParameter('kernel.debug'));
         $request = $this->requestStack->getCurrentRequest();
-        $path_json_file = "cache-webservices/{$service}.json";
+
+        $sub_dir = array_search($endpoint, $_SERVER);
+        $sub_dir = str_replace('DOMAINE_BACK', '', $sub_dir);
+        if ($sub_dir == '')
+            $sub_dir = "data";
+
+        $folder_json_file = "cache-webservices/{$service}/{$sub_dir}";
+        $path_json_file = "{$folder_json_file}/{$request->getLocale()}.json";
 
         if ($cache and file_exists($path_json_file) and !$request->get('not-cache'))
             return json_decode(file_get_contents($path_json_file), true);
 
         $connexion = [
-            'login' => $this->login,
-            'pwd' => $this->pwd
+            'login' => $login,
+            'pwd' => $pwd
         ];
         if ($produit == "SHT")
             $connexion = array(
                 'Credential' => [
-                    'Login' => $this->login,
-                    'Password' => $this->pwd
+                    'Login' => $login,
+                    'Password' => $pwd
                 ]
             );
 
-        $url = "url$produit";
         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $this->$url . $service);
+        curl_setopt($ch, CURLOPT_URL, ${"url$produit"} . $service);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
         curl_setopt($ch, CURLOPT_ENCODING, '');
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
 
         $headers [] = "ClientIp:{$request->getClientIp()}";
+        $headers [] = "Language:{$request->getLocale()}";
         $headers [] = "ClientHost:{$request->getSchemeAndHttpHost()}";
         if (isset($this->session->get('client', [])['id']))
             $headers [] = "ClientId:" . $this->session->get('client')['id'];
@@ -76,13 +86,12 @@ class Generale
             $headers [] = "ClientAnonyme: True";
         }
 
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-
-        if ($produit == "AUTH")
+        if ($produit == "AUTH" || ($produit == "AFFILIE" && $service == 'Subscribe'))
             curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
         else
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
 
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         $output = curl_exec($ch);
         $info = curl_getinfo($ch);
         $curl_error = curl_error($ch);
@@ -92,8 +101,8 @@ class Generale
 
         try {
             if ($cache and self::isJson($output)) {
-                if (!is_dir('cache-webservices'))
-                    mkdir('cache-webservices', 777);
+                if (!is_dir($folder_json_file))
+                    exec("mkdir -p -m 777 $folder_json_file");
                 file_put_contents($path_json_file, $output);
             }
         } catch (\Exception $exception) {
@@ -128,10 +137,9 @@ class Generale
 
     public function saveTiming($operation, $step = "begin")
     {
-        $session = $this->container->get('session');
-        $timing = $session->get('timing', []);
+        $timing = $this->session->get('timing', []);
         $timing[$operation][$step] = microtime(true);
-        $session->set('timing', $timing);
+        $this->session->set('timing', $timing);
     }
 
     public function getTiming($operation)
@@ -140,8 +148,7 @@ class Generale
             if (is_array($operation))
                 return (int)number_format($operation['end'] - $operation['begin'], 3, '', '') . " ms";
 
-            $session = $this->container->get('session');
-            $timing = $session->get('timing', []);
+            $timing = $this->session->get('timing', []);
             if (isset($timing[$operation]))
                 return (int)number_format($timing[$operation]['end'] - $timing[$operation]['begin'], 3, '', '') . " ms";
         } catch (\Exception $exception) {

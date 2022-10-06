@@ -7,25 +7,18 @@ use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
 use App\Service\WSSejourHotel;
 use App\Twig\Extension\GeneraleExtension;
-use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
-use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\TimeType;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Session\Session;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Validator\Constraints\Choice;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class IndexController extends AbstractController
 {
@@ -63,7 +56,6 @@ class IndexController extends AbstractController
                 $file->move($uploadRootDir, $path);
         }
 
-
         return $this->render($this->service->checkCustomTemplate('accueil.html.twig'), [
             'elements' => $WSCMS->Element()['Elements'],
             'sliders' => $WSCMS->Slider()['Sliders'],
@@ -75,143 +67,94 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/maintenance-site", name="maintenance_site")
+     * @Route("/recu-paiement",
+     *     options={"expose"=true},
+     *     name="recu_paiement")
      */
-    public function maintenanceSite(Request $request, Session $session)
+    public function recuPaiement(Request $request, WSCMS $WSCMS): Response
     {
-        if ($request->get('password') == 'adminoctasoft'){
-            $session->set('password', 'adminoctasoft');
-            return $this->redirectToRoute('maintenance_site');
+        $params = json_decode(base64_decode($_GET['params']), true);
+        $client = $params['Client'];
+        $reference = $params['Numéro de commande'];
+        $date = $params['Date et l’heure de la transaction'];
+        $montant = $params['Montant de paiement'];
+        unset($params['Client'], $params['Date et l’heure de la transaction'], $params['Montant de paiement'], $params['Numéro de commande']);
+        if ($request->get('email')) {
+            $pdf = self::genererPDFRecuPaiement(['params' => $_GET['params']]);
+            $res = $WSCMS->SendMailLibre([
+                'mailToClient' => true,
+                'email' => $request->get('email'),
+                'subject' => "Reçu de paiement",
+                'attach_base64' => [
+                    'data' => base64_encode(file_get_contents($pdf)),
+                    'filename' => 'reçu-paiement.pdf',
+                    'contentType' => mime_content_type($pdf)
+                ],
+                'body' => $this->renderView($this->service->checkCustomTemplate('recu-paiement.html.twig'), [
+                    'client' => $client,
+                    'date' => $date,
+                    'reference' => $reference,
+                    'montant' => $montant,
+                    'params' => $params,
+                ])
+            ]);
+            unlink($pdf);
+            if (isset($res['SendMail']['Error']))
+                return new Response(0);
+            return new Response($res['SendMail']);
         }
 
-        $checked = false;
-        $ips = '';
-        $dateF = null;
-        if (file_exists('cache-webservices/site-en-maintenance.php')) {
-            $checked = true;
-            $result = include 'cache-webservices/site-en-maintenance.php';
-            $ips = implode(';', $result['ips']);
-            $dateF = $result['dateFin'];
-        }
-        $form = $this->createFormBuilder()
-            ->add('maintenance', CheckboxType::class, ['label' => 'Site en maintenance', 'required' => false, 'data' => $checked])
-            ->add('ips', TextType::class, ['required' => false, 'data' => $ips, 'attr' => ['placeholder' => 'exp:127.255.255.1;127.255.255.2']])
-            ->add('dateFin', DateTimeType::class, ['required' => false, 'widget' => 'single_text', 'format' => DateTimeType::HTML5_FORMAT, 'data' => $dateF])
-            ->getForm();
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $data = $form->getData();
-            if ($data['maintenance']) {
-                $array = ['ips' => explode(';', $data['ips']), 'dateFin' => $data['dateFin']];
-                file_put_contents('cache-webservices/site-en-maintenance.php', '<?php return ' . var_export($array, true) . ';');
-            } elseif (file_exists('cache-webservices/site-en-maintenance.php')) unlink('cache-webservices/site-en-maintenance.php');
-            $this->addFlash('success', "Opération terminé avec succès");
-            return $this->redirectToRoute('maintenance_site');
-        }
-
-        return $this->render('maintenance_site.html.twig', ['form' => $form->createView(), 'ip' => $request->getClientIp()]);
-    }
-
-
-    /**
-     * @Route("/admin", name="admin")
-     */
-    public function admin()
-    {
-        return $this->redirect("{$_SERVER['DOMAINE_BACK']}/admin");
-    }
-
-    /**
-     * @Route("/change-devise/{code}", name="change_devise")
-     */
-    public function changeDevise($code, WSCMS $WSCMS, SessionInterface $session): Response
-    {
-        $devises = array_column($WSCMS->Devise()['Devises'], null, 'code');
-        $session->set('devise', $devises[$code]);
-        return $this->redirect($_SERVER['HTTP_REFERER']);
-    }
-
-    /**
-     * @Route("/change-langue/{langue}", name="change_langue")
-     */
-    public function changeLangue($langue, SessionInterface $session)
-    {
-        $session->set('langue-translat', $langue);
-        return $this->redirect($_SERVER['HTTP_REFERER']);
-    }
-
-    /**
-     * @Route ("/comming-soon", name="comming_soon")
-     */
-    public function coomingSoon()
-    {
-        return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
-    }
-
-    private $key_crypt = '$octa|soft@os#travel';
-
-    /**
-     * @Route("/script")
-     */
-    public function script(WSCMS $WSCMS): Response
-    {
-        if (isset($_GET['domaine-back']))
-            return new Response($_SERVER['DOMAINE_BACK']);
-
-        $email = $WSCMS->SendMailLibre([
-            'email' => 'mohamedalihedhli@gmail.com',
-            'subject' => 'subject test',
-            'body' => 'body test'
-        ]);
-        dd($email);
-        return new Response(1);
-    }
-
-    /**
-     * @Route("/check-cache-webservices")
-     */
-    public function checkCacheWebservices(): Response
-    {
-        return new JsonResponse([
-            'folder-existe' => is_dir('cache-webservices'),
-            'right-access' => substr(sprintf('%o', fileperms('cache-webservices')), -3) == '777',
-            'fileperms' => substr(sprintf('%o', fileperms('cache-webservices')), -3),
-            'realpath' => realpath('cache-webservices')
+        return $this->render($this->service->checkCustomTemplate('recu-paiement.html.twig'), [
+            'client' => $client,
+            'date' => $date,
+            'reference' => $reference,
+            'montant' => $montant,
+            'params' => $params,
         ]);
     }
 
     /**
-     * @Route("/reset-cache-webservices/{name}", defaults={"name"="all"})
+     * @Route("/pdf-recu-paiement",
+     *     options={"expose"=true},
+     *     name="pdf_recu_paiement")
      */
-    public function resetCacheWebServices($name): Response
+    public function pdfRecuPaiement(): Response
     {
-        if ($name == "all") {
-            shell_exec("rm -rf cache-webservices/*.json");
-            return new Response("Operation successfully completed");
-        }
+        $pdf = self::genererPDFRecuPaiement($_GET);
+        header('Content-Description: File Transfer');
+        header('Content-Disposition: attachment; filename=reçu-paiement.pdf');
+        header("Content-Type: application/pdf");
+        readfile($pdf);
+        unlink($pdf);
+        return new Response(" ");
+    }
 
-        if (file_exists("cache-webservices/{$name}.json")) {
-            unlink("cache-webservices/{$name}.json");
-            return new Response("Operation successfully completed");
-        }
+    function genererPDFRecuPaiement($data)
+    {
+        $url = $this->generateUrl('recu_paiement', $data, 0);
+        $file = realpath("uploads");
+        $ref = uniqid();
+        $file .= "/recu-paiement-$ref.pdf";
+        $wk = realpath("WK/wkhtmltopdf");
 
-        return new Response("File not found");
+        exec("$wk '$url' $file 2>&1"); //2>&1 pour comprendre l'erreur exacte.
+        return $file;
     }
 
     /**
-     * @Route ("/create-file-condition-vente/{produit}", defaults={"produit"="all"})
+     * @Route("/header", name="header")
      */
-    public function conditionVente($produit, WSCMS $WSCMS): Response
+    public function header()
     {
-        if (!is_dir('ConditionVente'))
-            mkdir('ConditionVente', 777);
-        $projectDir = $this->getParameter('kernel.project_dir');
-        if (!is_null($produit) && $produit != "all") {
-            file_put_contents($projectDir . "/public/ConditionVente/condition_$produit.html", $WSCMS->ConditionVente(['produit' => $produit])['ConditionVente']["texte"]);
-            return new Response("Operation successfully completed");
-        }
+        return $this->render($this->service->checkCustomTemplate('header.html.twig'));
+    }
 
-        return new Response("erreur");
+    /**
+     * @Route("/footer", name="footer")
+     */
+    public function footer()
+    {
+        return $this->render($this->service->checkCustomTemplate('footer.html.twig'));
     }
 
     /**
@@ -239,7 +182,6 @@ class IndexController extends AbstractController
             'motcles' => $motcles,
         ]);
     }
-
 
     /**
      * @Route("/details-blog/{id}",  name="details_blog")
@@ -356,8 +298,8 @@ class IndexController extends AbstractController
         if (strpos($slug, '-pack-bon-plan') !== false) {
 
             $packBonPlan = array_column($hotel->PackBonPlan()['PackBonPlan'], null, 'categorieId')[explode('-', $slug)[0]];
-            $flashPromo=['libelle'=>$packBonPlan['categorie']];
-            $hotels =$packBonPlan['element'];
+            $flashPromo = ['libelle' => $packBonPlan['categorie']];
+            $hotels = $packBonPlan['element'];
 
             $hotels = array_map(function ($hotel) {
                 return [
@@ -387,7 +329,7 @@ class IndexController extends AbstractController
 
             $details = $hotels = array_map(function ($hotel) {
                 $checkin = date('Y-m-d');
-                if ($hotel['firstCheckIn'] and new\DateTime($hotel['firstCheckIn']) >= new\DateTime())
+                if ($hotel['firstCheckIn'] and new \DateTime($hotel['firstCheckIn']) >= new \DateTime())
                     $checkin = $hotel['firstCheckIn'];
                 return [
                     'libelle' => $hotel['libelle'],
@@ -416,7 +358,6 @@ class IndexController extends AbstractController
             ]);
     }
 
-
     /**
      * showVoyage
      * showCircuits
@@ -427,7 +368,6 @@ class IndexController extends AbstractController
      * showHTML2
      * showHTML3
      */
-
     public function showvoyage(WSCMS $WSCMS): Response
     {
         $groupeCategories = $WSCMS->Element()['Elements'];
@@ -505,7 +445,6 @@ class IndexController extends AbstractController
 
     }
 
-
     public function showFlashPromo(WSCMS $WSCMS, WSSejourHotel $hotel): Response
     {
         $groupeCategories = $WSCMS->Element()['Elements'];
@@ -575,6 +514,14 @@ class IndexController extends AbstractController
 
         $blocHtml = $WSCMS->BlocHtml()['BlocsHtml']['BlocHtml3'];
         return $this->render($this->service->checkCustomTemplate('showBlocHTML3.html.twig'), ['blocsHtml' => $blocHtml]);
+    }
+
+    /**
+     * @Route ("/condition-vente/{produit}",name="condition_vente")
+     */
+    public function conditionVente($produit, WSCMS $WSCMS): Response
+    {
+        return new Response($WSCMS->ConditionVente()['ConditionVente'][$produit]["texte"]);
     }
 
     /**
@@ -895,7 +842,6 @@ class IndexController extends AbstractController
             'configAffichage' => $configAffichage,
         ));
     }
-
 
     /**
      * @Route("/maritime", name="maritime")
@@ -1231,7 +1177,6 @@ class IndexController extends AbstractController
         ));
     }
 
-
     /**
      * @Route("/newsletter", name="newsletter")
      */
@@ -1240,7 +1185,6 @@ class IndexController extends AbstractController
         $WSCMS->NewsLetter(['email' => $_POST['email']]);
         return new Response(1);
     }
-
 
     /**
      * @Route ("/gallery", name="gallery")
@@ -1256,5 +1200,19 @@ class IndexController extends AbstractController
         ]);
     }
 
+    /**
+     * @Route("/admin", name="admin")
+     */
+    public function admin()
+    {
+        return $this->redirect("{$_SERVER['DOMAINE_BACK']}/admin");
+    }
 
+    /**
+     * @Route("/reset-cache-webservices/{name}", defaults={"name"="all"})
+     */
+    public function resetCacheWebServices($name): Response
+    {
+        return $this->redirectToRoute('reset_cache_webservices', ['name' => $name]);
+    }
 }

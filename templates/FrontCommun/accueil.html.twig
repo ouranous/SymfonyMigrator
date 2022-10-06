@@ -1,188 +1,136 @@
+{% set configAffichage = getConfigAffichage() %}
+
 {% extends 'FrontCommun/base.html.twig' %}
-{% block title %}{% if referencement.title is defined and referencement.title != null %}{{ referencement.title|raw }}{% else %}Accueil{% endif %}{% endblock %}
+{% block title %}{% if referencement.title is defined and referencement.title != null %}{{ getAgence().nom }}{% endif %}{% endblock %}
+
 {% block meta %}
     {% if referencement.keywords is defined and referencement.keywords != null %}
-        <meta name="keywords" content="{{ referencement.keywords|raw }}">
+        {% if '<meta' in referencement.keywords %}
+            {{ referencement.keywords|raw }}
+        {% else %}
+            <meta name="keywords" content="{{ referencement.keywords|raw }}">
+        {% endif %}
     {% endif %}
     {% if referencement.descriptions is defined and referencement.descriptions != null %}
-        <meta name="description" content="{{ referencement.descriptions|raw }}">
+        {% if '<meta' in referencement.descriptions %}
+            {{ referencement.descriptions|raw }}
+        {% else %}
+            <meta name="description" content="{{ referencement.descriptions|raw }}">
+        {% endif %}
     {% endif %}
 
 {% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
-    <style>
-        .tab-content {
-            display: flex;
-            flex-direction: column;
-        }
-
-
-        .tab-content > .tab-pane {
-            display: block !important;
-            height: 0;
-        }
-
-
-        .tab-content > .active {
-            display: block !important;
-            height: auto;
-        }
-
-        .advanced-search .search-long {
-            margin: 15px 30px 15px 0px;
-        }
-    </style>
-{% endblock %}
-
-
-{% block injection_head %}
-    {% if referencement.SEOHomepage is defined and referencement.SEOHomepage != null %}
-        {{ referencement.SEOHomepage|raw }}
+    {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
+        <link href="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.css') }}" rel="stylesheet"
+              type="text/css"/>
+    {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
+        <link rel="stylesheet" href="{{ asset('assets-commun/css/jsuites.css') }}" type="text/css"/>
     {% endif %}
+
 {% endblock %}
+
+
 {% block banner %}
     {% include checkCustomTemplate('banner.html.twig') %}
 {% endblock %}
 
+{% block injection_head %}{% if referencement.SEOHomepage is defined and referencement.SEOHomepage != null %}{{ referencement.SEOHomepage|raw }}{% endif %}{% endblock %}
 
 {% block body %}
-    {% block injection_body %}
-        {% if referencement.SEOBodyHomepage is defined and referencement.SEOBodyHomepage != null %}
-            {{ referencement.SEOBodyHomepage|raw }}
+    {% block injection_body %}{% if referencement.SEOBodyHomepage is defined and referencement.SEOBodyHomepage != null %}{{ referencement.SEOBodyHomepage|raw }}{% endif %}{% endblock %}
+
+    {% for article in ArticlesElement().desktop %}
+        {% if article.code=="promo-popup-home" %}
+            {% for ele in article.elements %}
+                <div class="  modal fade" id="myModal">
+                    <div class="  swal2-container swal2-center modal swal2-show modal-dialog modal-lg modal-dialog-centered"
+                         role="document" style="overflow-y: auto;">
+                        <div aria-labelledby="swal2-title" aria-describedby="swal2-html-container"
+                             class="swal2-popup swal2-modal modal_popup modal_popup--promo fadeIn" tabindex="-1"
+                             role="dialog" aria-live="assertive" aria-modal="true" style="display: grid;">
+                            <button type="button" class="swal2-close modal_popup-close close popup-home-close"
+                                    data-dismiss="modal" aria-label="Close"
+                                    style="display: flex;background: transparent">
+                                <i class="fa fa-close"></i>
+                            </button>
+                            <div class="swal2-html-container modal_popup-content" id="swal2-html-container"
+                                 style="display: block;">
+                                <div class="modal_popup-wrapper d-lg-flex">
+                                    {% if ele.texte is not null %}
+                                        <div class="main  popup-promo {% if ele.photo is not null %} col-lg-6 {% endif %}"
+                                             style="padding: 15px;">
+                                            {{ ele.texte|raw }}
+                                        </div>
+                                    {% endif %}
+                                    {% if ele.photo is not null %}
+                                        <div class=" popup-promo {% if ele.texte is not null %} media col-lg-6 {% endif %}"
+                                             style="margin-top: 0 !important;">
+                                            <picture>
+                                                <source data-srcset=" {{ domaineBack() }}/{{ ele.photo }}"
+                                                        srcset=" {{ domaineBack() }}/{{ ele.photo }}">
+                                                <img class="lazy" data-src=" {{ domaineBack() }}/{{ ele.photo }}"
+                                                     src=" {{ domaineBack() }}/{{ ele.photo }}" alt="media">
+                                            </picture>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
         {% endif %}
-    {% endblock %}
+    {% endfor %}
+
+
 
     {% for groupe in elements %}
+
         {% if groupe.groupeCategorie!='indépendant' %}
-            {% if checkActionInIndexController('show'~groupe.groupeCategorie) %}
+            {% if method_exists('App\\Controller\\Generale\\IndexController','show'~groupe.groupeCategorie) %}
                 {{ render(controller('App\\Controller\\Generale\\IndexController::show'~groupe.groupeCategorie)) }}
             {% endif %}
         {% endif %}
     {% endfor %}
 
-    <!--start agents module-->
-    <div class="houzez-module module-title text-center" style="display: none">
-        <div class="container">
-            <div class="row">
-                <div class="col-sm-12 col-xs-12">
-                    <h2>Agents</h2>
-                    <h3 class="sub-heading">Here could be a nice sub title</h3>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div id="agents-module" class="houzez-module agents-module" style="display: none">
-        <div class="container">
-            <div class="agents-blocks-main">
-                <div class="row no-margin">
-                    <div class="col-md-3 col-sm-6 col-xs-12">
-                        <div class="agents-block">
-                            <figure class="auther-thumb">
-                                <img src="{{ asset('assets-commun/images/agents-agencies/03-150x150.jpg') }}"
-                                     alt="thumb" width="150" height="150"
-                                     class="img-circle">
-                            </figure>
-                            <div class="web-logo text-center">
-                                <img src="{{ asset('assets-commun/images/houzez-logo-grey.png') }}" alt="logo">
-                            </div>
-                            <div class="block-body">
-                                <p class="auther-info">
-                                    <span class="text-primary">Samuel Palmer</span>
-                                    <span>Founder &amp; CEO, Realty Properties Inc.</span>
-                                </p>
 
-                                <p class="description">Lorem ipsum dolor sit amet, consectetur adipiscing elit. luctus
-                                    ligula ac faucibus faucibus. Cras in nisi in turpis eleifend vehicula at at massa.
-                                    Vivamus aliquet porttitor odio.</p>
-                                <a href="#" class="view">View Profile</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-sm-6 col-xs-12">
-                        <div class="agents-block">
-                            <figure class="auther-thumb">
-                                <img src="{{ asset('assets-commun/images/agents-agencies/04-150x150.jpg') }}"
-                                     alt="thumb" width="150" height="150"
-                                     class="img-circle">
-                            </figure>
-                            <div class="web-logo text-center">
-                                <img src="{{ asset('assets-commun/images/houzez-logo-grey.png') }}" alt="logo">
-                            </div>
-                            <div class="block-body">
-                                <p class="auther-info">
-                                    <span class="text-primary">Vincent Fuller</span>
-                                    <span>Company Agent, Cool Houses Inc.</span>
-                                </p>
 
-                                <p class="description">Lorem ipsum dolor sit amet, consectetur adipiscing elit. luctus
-                                    ligula ac faucibus faucibus. Cras in nisi in turpis eleifend vehicula at at massa.
-                                    Vivamus aliquet porttitor odio.</p>
-                                <a href="http://houzez01.favethemes.com/agent/vincent-fuller/" class="view">View
-                                    Profile</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-sm-6 col-xs-12">
-                        <div class="agents-block">
-                            <figure class="auther-thumb">
-                                <img src="{{ asset('assets-commun/images/agents-agencies/01-150x150.jpg') }}"
-                                     alt="thumb" width="150" height="150"
-                                     class="img-circle">
-                            </figure>
-                            <div class="web-logo text-center">
-                                <img src="{{ asset('assets-commun/images/houzez-logo-grey.png') }}" alt="logo">
-                            </div>
-                            <div class="block-body">
-                                <p class="auther-info">
-                                    <span class="text-primary">Michelle Ramirez</span>
-                                    <span>Company Agent, Realtory Inc.</span>
-                                </p>
 
-                                <p class="description">Lorem ipsum dolor sit amet, consectetur adipiscing elit. luctus
-                                    ligula ac faucibus faucibus. Cras in nisi in turpis eleifend vehicula at at massa.
-                                    Vivamus aliquet porttito.</p>
-                                <a href="http://houzez01.favethemes.com/agent/michelle-ramirez/" class="view">View
-                                    Profile</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-sm-6 col-xs-12">
-                        <div class="agents-block">
-                            <figure class="auther-thumb">
-                                <img src="{{ asset('assets-commun/images/agents-agencies/02-150x150.jpg') }}"
-                                     alt="thumb" width="150" height="150"
-                                     class="img-circle">
-                            </figure>
-                            <div class="web-logo text-center">
-                                <img src="{{ asset('assets-commun/images/houzez-logo-grey.png') }}" alt="logo">
-                            </div>
-                            <div class="block-body">
-                                <p class="auther-info">
-                                    <span class="blue">Brittany Watkins</span>
-                                    <span>Company Agent, Smart Houses Inc.</span>
-                                </p>
-
-                                <p class="description">Lorem ipsum dolor sit amet, consectetur adipiscing elit. luctus
-                                    ligula ac faucibus faucibus. Cras in nisi in turpis eleifend vehicula at at massa.
-                                    Vivamus aliquet porttitor odio.</p>
-                                <a href="http://houzez01.favethemes.com/agent/brittany-watkins/" class="view">View
-                                    Profile</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>rel="stylesheet"
-      type="text/css"
-        </div>
-    </div>
-    <!--end agents module-->
 {% endblock %}
 
-{% block javascripts %}
-    {{ parent() }}
+{% block jquery %}
+    <script>
+        var vjsFormSearch = new Vue({
+            el: '#vjs-form-search',
+            data: {
+                module: "hotel",
+                colmdDateRange: 3,
+                colmdOccp: 4,
+            },
+            methods: {
+                changeModule(module) {
+                    $('#vjs-form-search').hide()
+                    setTimeout(function () {
+                        vjsFormSearch.module = module
+                        vjsFormSearch.colmdDateRange = (module == 'hotel' ? 3 : 4)
+                        vjsFormSearch.colmdOccp = (module == 'hotel' ? 4 : 6)
+                        $('#vjs-form-search').show()
+                    },100)
+                }
+            }
+        });
 
-    {% include checkCustomTemplate('vuejs-advanced-search.html.twig') with { produit:'SHT', onlySearchCity:false } %}
-    {% include checkCustomTemplate('vuejs-advanced-search.html.twig') with { produit:'SHE', onlySearchCity:true } %}
+        $(window).on('load', function () {
+            var delayMs = 1500;
+
+            setTimeout(function () {
+                $('#myModal').modal('show');
+            }, delayMs);
+        });
+    </script>
+    {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:'', onlySearchCity:false } %}
+
 {% endblock %}

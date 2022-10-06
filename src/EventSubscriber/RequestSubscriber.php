@@ -5,9 +5,8 @@ namespace App\EventSubscriber;
 use App\Service\WSCMS;
 use Twig\Environment;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -15,7 +14,7 @@ use Symfony\Component\Security\Core\Security;
 
 class RequestSubscriber implements EventSubscriberInterface
 {
-    public function __construct(AuthorizationCheckerInterface $authorizationChecker, RouterInterface $router, Security $security, SessionInterface $session, WSCMS $WSCMS,Environment $twig)
+    public function __construct(AuthorizationCheckerInterface $authorizationChecker, RouterInterface $router, Security $security, Session $session, WSCMS $WSCMS, Environment $twig)
     {
         $this->authorizationChecker = $authorizationChecker;
         $this->router = $router;
@@ -35,9 +34,11 @@ class RequestSubscriber implements EventSubscriberInterface
     public function onKernelRequest(RequestEvent $event)
     {
         $request = $event->getRequest();
+        if ($this->session->has('langue-translat'))
+            $request->setLocale($this->session->get('langue-translat'));
 
-        if (!in_array($request->get('_route'),['maintenance_site']) and file_exists('cache-webservices/site-en-maintenance.php')) {
-            $result = include 'cache-webservices/site-en-maintenance.php';
+        if (!in_array($request->getPathInfo(), ["/front/maintenance-site", "/front/check-cache-webservices"]) and strpos($request->getPathInfo(), "reset-cache-webservices")===false and file_exists('../var/site-en-maintenance.php')) {
+            $result = include '../var/site-en-maintenance.php';
             $ips = $result['ips'];
             $dateF = $result['dateFin'];
             $datetime = new \DateTime();
@@ -78,11 +79,6 @@ class RequestSubscriber implements EventSubscriberInterface
         }
 
         $this->session->set('last_route_params.' . $request->get('_route'), $request->get('_route_params'));
-        if (
-            isset($_SERVER['FORCE_AUTH_CLIENT_B2B']) and $_SERVER['FORCE_AUTH_CLIENT_B2B'] == "true" and
-            !in_array($event->getRequest()->get('_route'), ['app_login', 'app_register']) and
-            !$this->authorizationChecker->isGranted('ROLE_CLIENT_B2B')
-        )
-            $event->setResponse(new RedirectResponse($this->router->generate('app_login')));
+        $this->session->set('messing_messages', null);
     }
 }

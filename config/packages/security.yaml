@@ -18,6 +18,9 @@ security:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
         main:
+            remember_me:
+                secret:   '%kernel.secret%' # required
+                lifetime: 604800 # 1 week in seconds
             lazy: true
             provider: app_user_provider
             user_checker: App\Security\UserChecker
@@ -39,6 +42,15 @@ security:
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be used
     access_control:
-         - { path: ^/espace-affilie, roles: [ROLE_CLIENT_B2C,ROLE_CLIENT_B2B] }
-         - { path: ^/espace-agence, roles: ROLE_CLIENT_B2B_RESPONSABLE }
-#        - { path: ^/script, roles: ROLE_USER }
+         - { path: ^/espace-affilie, roles: [ROLE_CLIENT_B2C,ROLE_CLIENT_AMICALE,ROLE_CLIENT_B2B] }
+         - { path: ^/espace-agence, roles: [ROLE_CLIENT_AMICALE_RESPONSABLE,ROLE_CLIENT_B2B_RESPONSABLE] }
+         - { path: ^/login, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/register, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/reset-password, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/resetting, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/request-reset-password, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/change-password, roles: IS_AUTHENTICATED_FULLY }
+         - { path: ^/js, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/subscribe, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/front, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+         - { path: ^/, roles: "%env(APP_ACCESS_CONTROL)%"}

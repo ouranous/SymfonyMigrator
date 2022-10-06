@@ -1,3 +1,4 @@
+{% set configAffichage = getConfigAffichage() %}
 {% include checkCustomTemplate("VoyagesOrganise/item-voyages-content.html.twig") %}
 
 <script>
@@ -17,8 +18,9 @@
 				var description = this.response.descriptionCourte;
 
 				if (this.response.firstPeriode != null) {
-					var depart = this.response.firstPeriode.depart.split('-')
-					var retour = this.response.firstPeriode.retour.split('-')
+					var depart = this.response.firstPeriode.depart
+					var retour = this.response.firstPeriode.retour
+					var a_partir_de=this.response.aPartirDe
 					var complet = this.response.complet
 					console.log(complet)
 					depart_retour = `du ${depart[2]}/${depart[1]}/${depart[0]} au ${retour[2]}/${retour[1]}/${retour[0]}`
@@ -30,7 +32,10 @@
 					photo: photo,
 					depart_retour: depart_retour,
 					description: description,
-					complet: complet
+					complet: complet,
+					depart: moment(depart).format("DD MMMM YYYY"),
+					retour: moment(retour).format("DD MMMM YYYY"),
+					partir:a_partir_de
 				}
 			},
 		},
@@ -51,17 +56,21 @@
 		data: {
 			paginate: ['pagin_voyages'],
 			voyages: [],
-			voyage_loading: 0
+			referentielle: [],
+			voyage_loading: 0,
+			paginate_per: {{ configAffichage.VOYAGE.INTERVALLE_PAGINATION|split('default')[1]  }},
 		},
 		computed: {
 			filteredVoyages() {
 
 				return this.voyages
 						.filter(voyage => {
-
+							{% if app.request.get('themes') == 'all' and app.request.get('destinations') == 'all' and app.request.get('pays') == 'all' %}
+							window.history.pushState('data', 'title', vjsRefineResult.routeFiltre());
+							{% endif %}
 							return (
 									(vjsRefineResult.filtre_destinations.length == 0 || $.inArray(voyage.destination, vjsRefineResult.filtre_destinations) != -1) &&
-									(vjsRefineResult.filtre_themes.length == 0 || ($(voyage._themes).filter(vjsRefineResult.filtre_themes)).length > 0) &&
+									(vjsRefineResult.filtre_themes.length == 0 || (Object.values(voyage._themes).filter(x =>vjsRefineResult.filtre_themes.includes(x))).length > 0) &&
 									(vjsRefineResult.filtre_pays.length == 0 || $.inArray(voyage.pays, vjsRefineResult.filtre_pays) != -1)
 
 							)
@@ -125,6 +134,7 @@
 							vjsRefineResult.liste_pays = filtres.pays;
 
 							vjsListvoyages.voyages = voyages;
+							vjsListvoyages.referentielle = response.data.referentielle;
 
 
 							/* this.voyages = response.data
