@@ -29,11 +29,8 @@ class LoginController extends AbstractController
         if(isset($_GET['http_referer']))
             return $this->redirect($_GET['http_referer']);
 
-        if(isset($_SERVER['MODAL_LOGIN'])){
-            if (isset($_SERVER['HTTP_REFERER']))
-                return $this->redirect("{$_SERVER['HTTP_REFERER']}?mdl=login");
+        if(isset($_SERVER['APP_MODAL_LOGIN_REGISTER']))
             return $this->redirectToRoute('accueil',['mdl'=>'login']);
-        }
 
         return $this->render($this->service->checkCustomTemplate('login/index.html.twig'), [
             'last_username' => $lastUsername

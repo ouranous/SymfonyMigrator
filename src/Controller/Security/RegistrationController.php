@@ -80,11 +80,8 @@ class RegistrationController extends AbstractController
         if (!is_null($WSCMS->ConfigFrontOffice()))
             $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
 
-        if(isset($_SERVER['MODAL_REGISTER'])){
-            if (isset($_SERVER['HTTP_REFERER']))
-                return $this->redirect("{$_SERVER['HTTP_REFERER']}?mdl=register");
+        if(isset($_SERVER['APP_MODAL_LOGIN_REGISTER']))
             return $this->redirectToRoute('accueil',['mdl'=>'register']);
-        }
 
         return $this->render($this->service->checkCustomTemplate("registration/register.html.twig"), [
             'registrationForm' => $form->createView(),
