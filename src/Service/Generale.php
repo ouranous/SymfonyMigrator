@@ -170,4 +170,12 @@ class Generale
         return openssl_decrypt($string, $this->ciphering,
             $key, 0, $this->encryption_iv);
     }
+
+    public function getErrorsForm($errors)
+    {
+        $msgErrors = [];
+        foreach ($errors as $error)
+            $msgErrors[] = "{$error->getOrigin()->getName()} : {$error->getMessage()}";
+        return $msgErrors;
+    }
 }
