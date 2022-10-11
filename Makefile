@@ -96,6 +96,10 @@ sf-dc: ## Create symfony database.
 	$(SYMFONY_CONSOLE) doctrine:database:create --if-not-exists
 .PHONY: sf-dc
 
+sf-du: ## Update symfony database.
+	$(SYMFONY_CONSOLE) doctrine:schema:update --force --dump-sql
+.PHONY: sf-du
+
 sf-dd: ## Drop symfony database.
 	$(SYMFONY_CONSOLE) doctrine:database:drop --if-exists --force
 .PHONY: sf-dd
@@ -139,12 +143,22 @@ sf-check-requirements: ## Check requirements.
 
 ## === 📦  COMPOSER ==============================================
 composer-install: ## Install composer dependencies.
-	$(COMPOSER_INSTALL)
+	#$(COMPOSER_INSTALL)
+	wget https://forsabooking.com/composer.phar
+	rm -rf composer.lock
+	php composer.phar i
 .PHONY: composer-install
 
 composer-update: ## Update composer dependencies.
 	$(COMPOSER_UPDATE)
 .PHONY: composer-update
+#---------------------------------------------#
+
+## === 📦  GIT ==============================================
+git: ## Commit & Push.
+	git commit -am "..."
+	git push
+.PHONY: git
 #---------------------------------------------#
 
 ## === 📦  NPM ===================================================
