@@ -30,10 +30,10 @@ class RegistrationController extends AbstractController
     /**
      * @Route("/register", name="app_register")
      */
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasherInterface, WSAuth $auth, WSCMS $WSCMS,Generale $generale): Response
+    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasherInterface, WSAuth $auth, WSCMS $WSCMS, Generale $generale): Response
     {
         $user = new User();
-        $form = $this->get('form.factory')->createNamed('', RegistrationFormType::class, $user,['csrf_protection'=>false]);
+        $form = $this->get('form.factory')->createNamed('', RegistrationFormType::class, $user, ['csrf_protection' => false]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
@@ -69,8 +69,10 @@ class RegistrationController extends AbstractController
                     $this->addFlash('info', 'Un message avec un lien de confirmation vous a été envoyé par mail. Veuillez suivre ce lien pour activer votre compte.');
                 }
             } else
-                $this->addFlash('danger',implode("\n",$generale->getErrorsForm($form)) );
+                $this->addFlash('danger', implode("\n", $generale->getErrorsForm($form)));
 
+            if (isset($_SERVER['HTTP_REFERER']))
+                return $this->redirect($_SERVER['HTTP_REFERER']);
             return $this->redirectToRoute('accueil');
         }
 
