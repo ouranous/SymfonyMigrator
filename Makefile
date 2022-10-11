@@ -157,7 +157,7 @@ composer-update: ## Update composer dependencies.
 ## === 📦  GIT ==============================================
 git: ## Commit & Push.
 	git commit -am "..."
-	git push
+	git push origin master
 .PHONY: git
 #---------------------------------------------#
 
