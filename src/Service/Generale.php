@@ -18,18 +18,19 @@ class Generale
     /**
      * GeneraleExtension constructor.
      */
-    public function __construct(EntityManagerInterface $em, Session $session, RequestStack $requestStack, Security $security)
+    public function __construct(EntityManagerInterface $em, Session $session, RequestStack $requestStack, Security $security, WSCMS $WSCMS)
     {
         $this->em = $em;
         $this->security = $security;
         $this->session = $session;
         $this->requestStack = $requestStack;
+        $this->WSCMS = $WSCMS;
     }
 
-    public function WebService($produit, $service, $param = array(), $cache = false, $headers = [],$domaine_back=null)
+    public function WebService($produit, $service, $param = array(), $cache = false, $headers = [], $domaine_back = null)
     {
         $endpoint = $_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
-        if($domaine_back)
+        if ($domaine_back)
             $endpoint = $_SERVER[$domaine_back];
 
         $login = $_SERVER['LOGIN_XML'];
@@ -174,8 +175,28 @@ class Generale
     public function getErrorsForm($errors)
     {
         $msgErrors = [];
-        foreach ($errors as $error)
-            $msgErrors[] = "{$error->getOrigin()->getName()} : {$error->getMessage()}";
+        foreach ($errors as $error) {
+            $err = "";
+            if (method_exists($error, 'getOrigin'))
+                $err .= "{$error->getOrigin()->getName()} : ";
+            if (method_exists($error, 'getMessage'))
+                $err .= "{$error->getMessage()}";
+            if ($err != "")
+                $msgErrors[] = $err;
+        }
+
         return $msgErrors;
+    }
+
+    public function hasModule($module)
+    {
+        $agence = $this->WSCMS->Agence();
+        $amicale = $this->session->get('amicale');
+        if (
+            (!isset($agence['modules'][$module]) || $agence['modules'][$module]) &&
+            (!isset($amicale['modules'][$module]) || $amicale['modules'][$module])
+        )
+            return true;
+        return false;
     }
 }

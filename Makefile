@@ -84,6 +84,10 @@ sf-stop: ## Stop symfony server.
 	$(SYMFONY_SERVER_STOP)
 .PHONY: sf-stop
 
+sf-list: ## Stop symfony server.
+	symfony serve:list
+.PHONY: sf-list
+
 sf-cc: ## Clear symfony cache.
 	$(SYMFONY_CONSOLE) cache:clear
 .PHONY: sf-cc

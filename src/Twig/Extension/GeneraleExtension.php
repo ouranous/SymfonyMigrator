@@ -70,6 +70,7 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('getVille', [$this, 'getVille']),
             new TwigFunction('domaineBack', [$this, 'domaineBack']),
             new TwigFunction('routeReservation', [$this, 'routeReservation']),
+            new TwigFunction('hasModule', [$this, 'hasModule']),
         ];
     }
 
@@ -162,6 +163,10 @@ class GeneraleExtension extends AbstractExtension
             return number_format($montant, $devise['scale'], '.', '') . $symbole;
         } else
             return $montant;
+    }
+
+    public function hasModule($module){
+        return $this->service->hasModule($module);
     }
 
     public function getVillesHotels($produit = 'SHT', $onlySearchCity = false, $destination = '', $format = 'typeahead')
@@ -677,32 +682,38 @@ class GeneraleExtension extends AbstractExtension
     }
 
     public function routeReservation(){
-        return array(
-            0 => [
+        $routes=[];
+        if($this->hasModule('sejour'))
+            $routes[]=[
                 'libelle' => 'Séjour',
                 'route_liste' => 'espace_affilie_reservations',
-                'route_details' => 'espace_affilie_reservation_detail',
-            ],
-            "1,2" => [
+                'route_details' => 'espace_affilie_reservation_detail'
+            ];
+        if($this->hasModule('voyages'))
+            $routes[]=[
                 'libelle' => 'Voyages',
                 'route_liste' => 'espace_affilie_reservations_voyageorganise',
-                'route_details' => 'espace_affilie_reservation_detail_voyageorganise',
-            ],
-            "3,4" => [
-                'libelle' => 'Circuits',
-                'route_liste' => 'espace_affilie_reservations_circuitorganise',
-                'route_details' => 'espace_affilie_reservation_detail_circuitorganise',
-            ],
-            5 => [
-                'libelle' => 'Croisières',
-                'route_liste' => 'espace_affilie_reservations_croisieres',
-                'route_details' => 'espace_affilie_reservation_detail_croisieres',
-            ],
-            "6,7" => [
+                'route_details' => 'espace_affilie_reservation_detail_voyageorganise'
+            ];
+        if($this->hasModule('omra'))
+            $routes[]=[
                 'libelle' => 'Omra',
                 'route_liste' => 'espace_affilie_reservations_omraorganise',
-                'route_details' => 'espace_affilie_reservation_detail_omraorganise',
-            ]
-        );
+                'route_details' => 'espace_affilie_reservation_detail_omraorganise'
+            ];
+        if($this->hasModule('circuits'))
+            $routes[]=[
+                'libelle' => 'Circuits',
+                'route_liste' => 'espace_affilie_reservations_circuitorganise',
+                'route_details' => 'espace_affilie_reservation_detail_circuitorganise'
+            ];
+        if($this->hasModule('croisieres'))
+            $routes[]=[
+                'libelle' => 'Croisières',
+                'route_liste' => 'espace_affilie_reservations_croisieres',
+                'route_details' => 'espace_affilie_reservation_detail_croisieres'
+            ];
+
+        return $routes;
     }
 }
