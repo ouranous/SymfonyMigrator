@@ -18,13 +18,12 @@ class Generale
     /**
      * GeneraleExtension constructor.
      */
-    public function __construct(EntityManagerInterface $em, Session $session, RequestStack $requestStack, Security $security, WSCMS $WSCMS)
+    public function __construct(EntityManagerInterface $em, Session $session, RequestStack $requestStack, Security $security)
     {
         $this->em = $em;
         $this->security = $security;
         $this->session = $session;
         $this->requestStack = $requestStack;
-        $this->WSCMS = $WSCMS;
     }
 
     public function WebService($produit, $service, $param = array(), $cache = false, $headers = [], $domaine_back = null)
@@ -190,7 +189,7 @@ class Generale
 
     public function hasModule($module)
     {
-        $agence = $this->WSCMS->Agence();
+        $agence= $this->session->get('agence');
         $amicale = $this->session->get('amicale');
         if (
             (!isset($agence['modules'][$module]) || $agence['modules'][$module]) &&

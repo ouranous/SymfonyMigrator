@@ -689,30 +689,28 @@ class GeneraleExtension extends AbstractExtension
                 'route_liste' => 'espace_affilie_reservations',
                 'route_details' => 'espace_affilie_reservation_detail'
             ];
-        if($this->hasModule('voyages'))
+        if($this->hasModule('voyages-organise')){
             $routes[]=[
                 'libelle' => 'Voyages',
                 'route_liste' => 'espace_affilie_reservations_voyageorganise',
                 'route_details' => 'espace_affilie_reservation_detail_voyageorganise'
             ];
-        if($this->hasModule('omra'))
             $routes[]=[
                 'libelle' => 'Omra',
                 'route_liste' => 'espace_affilie_reservations_omraorganise',
                 'route_details' => 'espace_affilie_reservation_detail_omraorganise'
             ];
-        if($this->hasModule('circuits'))
             $routes[]=[
                 'libelle' => 'Circuits',
                 'route_liste' => 'espace_affilie_reservations_circuitorganise',
                 'route_details' => 'espace_affilie_reservation_detail_circuitorganise'
             ];
-        if($this->hasModule('croisieres'))
             $routes[]=[
                 'libelle' => 'Croisières',
                 'route_liste' => 'espace_affilie_reservations_croisieres',
                 'route_details' => 'espace_affilie_reservation_detail_croisieres'
             ];
+        }
 
         return $routes;
     }

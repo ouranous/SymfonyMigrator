@@ -14,7 +14,9 @@
                                 </button>
                                 <ul class="dropdown-menu">
                                     {% for langue in agence.langues|split(',') %}
-                                        <li><a  href="{{ path('change_langue',{langue:langue}) }}"><span class="flag flag-{{ getLanguesTraduction()[langue].flag }}"></span> {% if getLanguesTraduction()[langue].libelle == 'Anglais' %}English {% else %}{{ getLanguesTraduction()[langue].libelle }}{% endif %}</a></li>
+                                        <li><a href="{{ path('change_langue',{langue:langue}) }}"><span
+                                                        class="flag flag-{{ getLanguesTraduction()[langue].flag }}"></span> {% if getLanguesTraduction()[langue].libelle == 'Anglais' %}English {% else %}{{ getLanguesTraduction()[langue].libelle }}{% endif %}
+                                            </a></li>
                                     {% endfor %}
                                 </ul>
                             </div>
@@ -28,7 +30,9 @@
                                 </button>
                                 <ul class="dropdown-menu">
                                     {% for devise in getDevise() %}
-                                        <li><a href="{{ path('change_devise',{code:devise.code}) }}"><b>{{ devise.symbole }}</b> {{ devise.libelle }}</a></li>
+                                        <li>
+                                            <a href="{{ path('change_devise',{code:devise.code}) }}"><b>{{ devise.symbole }}</b> {{ devise.libelle }}
+                                            </a></li>
                                     {% endfor %}
                                 </ul>
                             </div>
@@ -36,7 +40,7 @@
 
                         <li class="list-inline-item ">
                             <a href="tel:{{ getAgence().tel1 }}">
-                                <img  src="{{ asset('assets-commun/images/icons/iconwhats.svg') }} "
+                                <img src="{{ asset('assets-commun/images/icons/iconwhats.svg') }} "
                                      class="social-icon-svg " alt=" ">
 
                             </a>
@@ -169,91 +173,84 @@
             </div>
         </div>
 
-            <div class="container">
-                <!-- Brand and toggle get grouped for better mobile display -->
-                <div class="navbar-header">
-                    <button type="button" class="navbar-toggle" data-toggle="collapse"
-                            data-target="#bs-example-navbar-collapse-1">
-                        <span class="sr-only">Toggle navigation</span>
-                        <span class="icon-bar"></span>
-                        <span class="icon-bar"></span>
-                        <span class="icon-bar"></span>
-                    </button>
-                    <a class="navbar-brand hidden-lg mobile-logo" href="/">
-                        <img src="{{ src_logo }}" class="logo-responsive" alt="{{ alt_logo }}">
-                    </a>
-                </div>
+        <div class="container">
+            <!-- Brand and toggle get grouped for better mobile display -->
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse"
+                        data-target="#bs-example-navbar-collapse-1">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand hidden-lg mobile-logo" href="/">
+                    <img src="{{ src_logo }}" class="logo-responsive" alt="{{ alt_logo }}">
+                </a>
+            </div>
 
-                <!-- Collect the nav links, forms, and other content for toggling -->
-                <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+            <!-- Collect the nav links, forms, and other content for toggling -->
+            <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
 
-                    <div class="row align-items-center">
+                <div class="row align-items-center">
 
 
-                        <div class="col-lg-2">
-                            <div class="pull-left">
-                                <a href="/">
-                                    <img src="{{ src_logo }}"
-                                         class="logo-responsive hidden-md hidden-sm hidden-xs" alt="{{ alt_logo }}">
-                                </a>
-                            </div>
+                    <div class="col-lg-2">
+                        <div class="pull-left">
+                            <a href="/">
+                                <img src="{{ src_logo }}"
+                                     class="logo-responsive hidden-md hidden-sm hidden-xs" alt="{{ alt_logo }}">
+                            </a>
                         </div>
-                        <div class="col-md-8 col-xs-12">
+                    </div>
+                    <div class="col-md-8 col-xs-12">
 
+                        <ul class="nav navbar-nav justify-content-center">
+                            <li class="{#active#}"><a href="/ ">ACCUEIL</a></li>
+                            {% if hasModule('sejour') %}
+                                <li><a href="{{ path('sejour_hotel_availability') }} ">HÔTELS </a></li>
+                            {% endif %}
+                            {% if hasModule('voyages-organise') %}
+                                <li><a href="{{ path('front_voyageorganise_liste') }}">VOYAGES ORGANISÉS</a></li>
+                                <li><a href="{{ path('front_omraorganise_liste') }}">Omra</a></li>
+                                <li><a href="{{ path('front_circuitorganise_liste') }}"> CIRCUITS </a></li>
+                                <li><a href="{{ path('front_croisieres_liste') }}"> CROISIÈRES </a></li>
+                            {% endif %}
+                            {% if hasModule('vol') %}
+                                <li><a href="{{ path('vol') }} "> VOL</a></li>
+                            {% endif %}
+                            {% if is_granted('IS_AUTHENTICATED_FULLY') %}
+                                <li><a href="{{ path('contact') }} ">CONTACT</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="col-md-2 hidden-xs hidden-sm">
+                        <div class="social pull-right ">
+                            <div class="card-header ">
+                                <div class="row center-content ">
+                                    <div class="col-xs ">
+                                        <img src="{{ asset('assets-commun/images/icons/phone.svg') }} "
+                                             class="icon-svg-phone"
+                                             alt=" ">
 
-                            <ul class="nav navbar-nav justify-content-center">
-                                <li class="{#active#}"><a href="/ ">ACCUEIL</a></li>
-                                {% if hasModule('sejour') %}
-                                    <li><a href="{{ path('sejour_hotel_availability') }} ">HÔTELS </a></li>
-                                {% endif %}
-                                {% if hasModule('voyages') %}
-                                    <li><a href="{{ path('front_voyageorganise_liste') }}">VOYAGES ORGANISÉS</a></li>
-                                {% endif %}
-                                {% if hasModule('omra') %}
-                                    <li><a href="{{ path('front_omraorganise_liste') }}">Omra</a></li>
-                                {% endif %}
-                                {% if hasModule('circuits') %}
-                                    <li><a href="{{ path('front_circuitorganise_liste') }}"> CIRCUITS </a></li>
-                                {% endif %}
-                                {% if hasModule('croisieres') %}
-                                    <li><a href="{{ path('front_croisieres_liste') }}"> {{ "croisières"|upper }} </a></li>
-                                {% endif %}
-                                {% if hasModule('vol') %}
-                                    <li><a href="{{ path('vol') }} "> VOL</a></li>
-                                {% endif %}
-                                {% if is_granted('IS_AUTHENTICATED_FULLY') %}
-                                    <li><a href="{{ path('contact') }} ">CONTACT</a></li>
-                                {% endif %}
-                            </ul>
-                        </div>
-                        <div class="col-md-2 hidden-xs hidden-sm">
-                            <div class="social pull-right ">
-                                <div class="card-header ">
-                                    <div class="row center-content ">
-                                        <div class="col-xs ">
-                                            <img src="{{ asset('assets-commun/images/icons/phone.svg') }} "
-                                                 class="icon-svg-phone"
-                                                 alt=" ">
+                                    </div>
+                                    <div class="col-xs">
+                                        <div class="card-body ">
+                                            <h6 class="card-title">INFOS & RÉSERVATIONS</h6>
+                                            <a href="tel:{{ getAgence().tel1 }}">
+                                                <p class="card-text "> {{ getAgence().prefixTel }} {{ getAgence().tel1 }}</p>
+                                            </a>
 
-                                        </div>
-                                        <div class="col-xs">
-                                            <div class="card-body ">
-                                                <h6 class="card-title">INFOS & RÉSERVATIONS</h6>
-                                                <a href="tel:{{ getAgence().tel1 }}">
-                                                    <p class="card-text "> {{ getAgence().prefixTel }} {{ getAgence().tel1 }}</p>
-                                                </a>
-
-                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
                     </div>
+
                 </div>
-                <!-- /.navbar-collapse -->
             </div>
+            <!-- /.navbar-collapse -->
+        </div>
 
     </nav>
 

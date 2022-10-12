@@ -2,14 +2,16 @@
 
 namespace App\Service;
 
+use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class WSCMS
 {
-    public function __construct(Generale $generale, AuthorizationCheckerInterface $authorizationChecker)
+    public function __construct(Generale $generale, AuthorizationCheckerInterface $authorizationChecker, Session $session)
     {
         $this->webService = [$generale, 'WebService'];
         $this->authorizationChecker = $authorizationChecker;
+        $this->session = $session;
     }
 
 
@@ -82,7 +84,8 @@ class WSCMS
     public
     function Agence()
     {
-        return call_user_func($this->webService, 'CMS', 'Agence', [], true);
+        $this->session->set('agence', call_user_func($this->webService, 'CMS', 'Agence', [], true));
+        return $this->session->get('agence');
     }
 
     public
