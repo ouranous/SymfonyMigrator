@@ -32,6 +32,8 @@ class IndexController extends AbstractController
      */
     public function searchHotel(): Response
     {
+        if(!$this->service->hasModule('sejour'))
+            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
         return $this->render($this->service->checkCustomTemplate('SejourHotel/availability/availability.html.twig'));
     }
 

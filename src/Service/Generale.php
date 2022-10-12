@@ -190,10 +190,11 @@ class Generale
     public function hasModule($module)
     {
         $agence= $this->session->get('agence');
-        $amicale = $this->session->get('amicale');
+        $client = $this->session->get('client');
+
         if (
-            (!isset($agence['modules'][$module]) || $agence['modules'][$module]) &&
-            (!isset($amicale['modules'][$module]) || $amicale['modules'][$module])
+            (!isset($agence['Agence']['modules'][$module]) || $agence['Agence']['modules'][$module]) &&
+            (!isset($client['amicale']['modules'][$module]) || $client['amicale']['modules'][$module])
         )
             return true;
         return false;

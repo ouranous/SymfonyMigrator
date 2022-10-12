@@ -46,7 +46,7 @@
                             </div>
                         </div>
 
-                        <h2 class="info-title-left" style=" margin-top: 10px; ">  {{ "Réservation"|trans }}
+                        <h2 class="info-title-left" style=" margin-top: 10px; ">  {{ ("Réservation "~details.Type)|trans }}
                             {{"N°"|trans}} {{ details.Id }} </h2>
                         <div class="row">
                             <div class="col-md-6">
@@ -110,7 +110,7 @@
                                     <li>
                                         <div>
                                             <span class="pull-left"> {{ "Pack"|trans }}</span>
-                                            <span class="pull-right"><strong>{{ details.Pack.Name }}</strong></span>
+                                            <span class="pull-right"><strong>{{ details.Pack }}</strong></span>
                                         </div>
                                         <br>
                                         <div>
@@ -155,27 +155,23 @@
 
 
                         <div class="info-title">
-                            <h2 class="info-title-left">  {{ "Chambres & Occupations"|trans }}</h2>
+                            <h2 class="info-title-left">  {{ "Détails Réservation"|trans }}</h2>
                         </div>
+
                         <ul class="pkg-total-list" style="margin-bottom: 20px;">
                             {% for room in  details.Rooms %}
                                 <li class="total-list-head" style=" padding-bottom: 0px; ">
-                                    <span class="pull-left">{{ loop.index }}. {{ room.Name }}  {{ "en"|trans }}  {{ room.Boarding.Name }}</span>
+                                    <span class="pull-left">{{ loop.index }}. {{ room.Name }}</span>
                                 </li>
+
                                 <li>
-
-                                    <div>
-                                        <span class="pull-left"> {{ "Adultes"|trans }} </span>
-                                        <span class="pull-right"><strong>x {% if room.Pax.Adult is defined and room.Pax.Adult is not empty %} {{ room.Pax.Adult|length }} {% for adulte in room.Pax.Adult %}({{ adulte.Civility }} {{ adulte.Name }} {{ adulte.Surname }}) {% endfor %}{% else %} 0 {% endif %}</strong></span>
-                                    </div>
-
-                                    <br>
-                                    <div>
-                                        <span class="pull-left"> {{ "Enfants"|trans }} </span>
-                                        <span class="pull-right"><strong>x {% if room.Pax.Child is defined and room.Pax.Child is not empty %} {{ room.Pax.Child|length }} {% for Child in room.Pax.Child %}( {{ Child.Name }} {{ Child.Surname }} {% if Child.Age is not empty %}Age({{ Child.Age }} ans){% endif %} ){% endfor %}{% else %} 0 {% endif %}</strong></span>
-                                    </div>
+                                    {% for service in room.Service %}
+                                        <div>
+                                            <span class="pull-left"> {{ service.Name }} </span>
+                                            <span class="pull-right"><strong>{{ service.Price }}</strong></span>
+                                        </div>
+                                    {% endfor %}
                                 </li>
-
 
                             {% endfor %}
                             <li>
@@ -220,37 +216,13 @@
                                 <span class="pull-right">{{ details.TotalPriceB2B }} {{ deviseAgence().symbole }}</span>
                             </li>
                         </ul>
-                        {% if details.CancellationPolicy is defined and details.CancellationPolicy|length>0 %}
-                            <div class="alert alert-danger">
-                                <p><strong> {{ "Conditions d'annulation:"|trans }} </strong></p>
-                                {% for condition in details.CancellationPolicy %}
-                                    <p>{{ condition|raw }}</p>
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-                        {% if details.Remarks|length>0 %}
-                            <div class="alert alert-info">
-                            <p><strong> {{ "Notes & Informations:"|trans }} </strong></p>
-                            {% for rq in details.Remarks %}
-                                <p>- {{ rq|raw }}</p>
-                                {#<p>Svp Traitement VIP</p>#}
-                                </div>
-                            {% endfor %}
-                        {% endif %}
 
-                        {% if details.Observation or details.Option|length > 0 %}
+                        {% if details.Observation %}
                             <div class="alert alert-info">
 
                                 {% if details.Observation %}
                                     <p><strong> {{ "Commentaire:"|trans }}</strong></p>
-                                    {{ details.Observation|nl2br }}<hr>
-                                {% endif %}
-
-                                {% if details.Option|length > 0 %}
-                                    <p><strong> {{ "Options:"|trans }} </strong></p>
-                                    {% for option in details.Option %}
-                                        <p>- {{ option.Title }}</p>
-                                    {% endfor %}
+                                    {{ details.Observation|nl2br }}
                                 {% endif %}
 
                             </div>

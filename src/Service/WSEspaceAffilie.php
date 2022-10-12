@@ -95,6 +95,12 @@ class WSEspaceAffilie
     }
 
     public
+    function DetailsReservationsVO($id)
+    {
+        return call_user_func($this->webService, 'AFFILIE', "DetailsReservationsVO/$id");
+    }
+
+    public
     function marge($params)
     {
         return call_user_func($this->webService, 'AFFILIE', 'marge', $params);

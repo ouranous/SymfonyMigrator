@@ -73,6 +73,8 @@ class IndexController extends AbstractController
      */
     public function listvoyages($type, $themes, $destinations, $pays): Response
     {
+        if(!$this->service->hasModule('voyages-organise'))
+            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/listvoyages.html.twig'), [
             'title' => $this->typeVoyages[$type],
             'themes' => $themes,

@@ -39,6 +39,9 @@ class IndexController extends AbstractController
      */
     public function reservationsSH(WSEspaceAffilie $affilie): Response
     {
+        if(!$this->service->hasModule('sejour'))
+            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
+
         if (isset($_GET['request']))
             return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true)));
 
@@ -52,6 +55,9 @@ class IndexController extends AbstractController
      */
     public function detailsReservationsSH($id, WSSejourHotel $hotel, Trail $trail): Response
     {
+        if(!$this->service->hasModule('sejour'))
+            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
+
         $trail->add('Liste Réservations', 'espace_affilie_reservations');
         $detailReservation = $hotel->BookingDetails(["Booking" => $id]);
 
@@ -74,6 +80,9 @@ class IndexController extends AbstractController
      */
     public function reservationsVO($type,WSEspaceAffilie $affilie,Request $request): Response
     {
+        if(!$this->service->hasModule('voyages-organise'))
+            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
+
         if (isset($_GET['request']))
             return new JsonResponse($affilie->ReservationsVO(json_decode(base64_decode($_GET['request']), true)));
 
@@ -90,33 +99,11 @@ class IndexController extends AbstractController
      */
     public function detailsReservationsVO($id, WSEspaceAffilie $affilie, Trail $trail): Response
     {
-        $detailReservation = [
-            'Id' =>1,
-            'State' => "Validated",
-            'Created' =>"09/08/2022 17:04",
-            'Client' => [
-                'Name' => "test octasoft",
-                'Email' => "octasoft@gmail.com",
-                'Phone' => "25836912"
-                 ],
-            'Pack' => ['Name' => "22",],
-            'Periode' => "09/08/2022 au 10/08/2022",
-            'Rooms' => "rooms",
-            'Commission' => "1",
-            'SubTotal' => "140",
-            'Timbre' => "140",
-            'Charge' => "140",
-            'details' => "140",
-            'SubTotalB2B' => "150",
-            'Discount' => "100",
-            'TotalPriceB2B' => "100",
-            'Remarks' => "remarks",
-            'Observation' => "remarques",
-            'Option' => "option",
-            'Reglements' => "reglement",
+        if(!$this->service->hasModule('voyages-organise'))
+            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
 
+        $detailReservation = $affilie->DetailsReservationsVO($id)['Book'];
 
-        ];
         $trail->add('Liste Réservations', 'espace_affilie_reservations');
 
         if(isset($detailReservation['Error'])){
@@ -125,7 +112,7 @@ class IndexController extends AbstractController
         }
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationVO/details-reservation.html.twig'), [
-            'details' => $detailReservation,
+            'details' => $detailReservation
         ]);
     }
 
