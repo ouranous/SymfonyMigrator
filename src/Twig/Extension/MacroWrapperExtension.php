@@ -13,6 +13,7 @@ class MacroWrapperExtension extends \Twig\Extension\AbstractExtension
         ];
     }
 
+
     protected $container = null;
 
     public function macro(\Twig\Environment $twig, $template) {

@@ -15,6 +15,7 @@ class MacroWrapper
             $this->_template = $_template_wrapper->unwrap();
     }
 
+
     public function __call($method_name, $args)
     {
         if ($this->_template && method_exists($this->_template, 'macro_' . $method_name))

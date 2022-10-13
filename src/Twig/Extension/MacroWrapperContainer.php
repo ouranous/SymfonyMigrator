@@ -8,6 +8,7 @@ class MacroWrapperContainer
     const FOLDER = 'FrontCommun/macros';
     const _FOLDER = 'macros';
 
+
     protected $twig = null;
     protected $macros = [];
 
