@@ -108,6 +108,7 @@ class IndexController extends AbstractController
     public function detailsPackage($slug, $occupations, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
     {
         $detailsVoyages = $voyagesOrganise->DetailsPackage(['slug' => $slug, 'occupations' => $occupations]);
+
         $type = $detailsVoyages['Resultat'] ['type'];
 
         $trail->add($this->typeVoyages[$type], $this->routesPackageByType[$type]['liste']);
@@ -119,7 +120,7 @@ class IndexController extends AbstractController
 
         if (isset($detailsVoyages['Resultat'])) {
             $detailsVoyages = $detailsVoyages['Resultat'];
-            dd($detailsVoyages);
+            //dd($detailsVoyages);
             return $this->render($this->service->checkCustomTemplate('Package/details/details.html.twig'),
                 [
                     'details' => $detailsVoyages,
