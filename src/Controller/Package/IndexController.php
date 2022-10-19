@@ -10,7 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface As Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Routing\Annotation\Route;
 
 
@@ -133,29 +133,23 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/reservation/{slug}/{pack}/{periode}",  name="reservation")
+     * @Route("/reservation-package/{slug}",  name="front_package_reservation", defaults={"slug":null})
      */
-    public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
+    public function reservationVoyages($slug,WSCMS $WSCMS, WSVoyagesOrganise $voyagesOrganise, Request $request): Response
     {
-        $type = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['type'];
+        $post = $_POST;
+        if ($request->isMethod('POST') && isset($_POST['data_query'])) {
+            $reservationPackage = $voyagesOrganise->saveReservationPackage($post);
+            dd($reservationPackage);
 
-        $libelle = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['libelle'];
-        $trail->add($this->typeVoyages[$type], $this->routesPackageByType[$type]['liste']);
-        $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
+            $post = $post['data_query'];
+        }
 
-        $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
-        $_pack = array();
-        $_periode = array();
-        $periodes = $detailsVoyages['Resultat']['PERIODES'];
+        $preReservationPackage = $voyagesOrganise->saveReservationPackage(['data_query' => $post, 'preReservation' => true]);
 
-        foreach ($periodes as $periode) {
-            foreach ($periode['PACKS'] as $pck) {
-
-                if ($pck['id'] == $pack) {
-                    $_pack = $pck;
-                    $_periode = $periode;
-                }
-            }
+        if (isset($preReservationPackage['Error'])) {
+            $this->addFlash('danger', $preReservationPackage['Error']);
+            return $this->redirect($_SERVER['HTTP_REFERER']);
         }
 
         $pointsventes = array_map(function ($item) {
@@ -175,108 +169,29 @@ class IndexController extends AbstractController
         }, $WSCMS->PointVente()['PointsVente']);
         $ModePayement = $WSCMS->ModePayement([
             'produit' => 'VO',
-            'montant' => $detailsVoyages['Resultat']['prix']
+            'montant' => $preReservationPackage['total']['vente']
         ]);
-        $configAffichage = array();
-        if (!is_null($WSCMS->ConfigFrontOffice()))
-            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
-        $facebook = $WSCMS->ReseauxSociaux()['ReseauxSociaux']['facebook'];
-        return $this->render($this->service->checkCustomTemplate('Package/reservation.html.twig'),
-            [
-                'details' => $detailsVoyages['Resultat'],
-                'pointsventes' => $pointsventes,
-                'packs' => $_pack,
-                'periode' => $_periode,
-                'rib' => $ModePayement['ModePayement']['CoordonnnesBancarie'],
-                'rip' => $ModePayement['ModePayement']['CoordonnnesPostales'],
-                'methodPayment' => $ModePayement['ModePayement']['MethodPayment'],
-                'typePayment' => $ModePayement['ModePayement']['TypePayment'],
-                'configAffichage' => $configAffichage,
-                'facebook' => $facebook
-            ]);
+
+        return $this->render($this->service->checkCustomTemplate('Package/reservation.html.twig'), [
+            'package' => $preReservationPackage,
+            'rib' => $ModePayement['ModePayement']['CoordonnnesBancarie'],
+            'rip' => $ModePayement['ModePayement']['CoordonnnesPostales'],
+            'methodPayment' => $ModePayement['ModePayement']['MethodPayment'],
+            'typePayment' => $ModePayement['ModePayement']['TypePayment'],
+            'pointsventes' => $pointsventes,
+            'data_query' => $post
+        ]);
     }
 
     /**
-     * @Route("/confirmation/{slug}",  name="confirmation")
+     * @Route("/confirmation-package/{slug}",  name="confirmation_package")
      */
-    public function saveReservation($slug, WSVoyagesOrganise $voyagesOrganise, Request $request, Trail $trail): Response
+    public function confirmation($slug, WSVoyagesOrganise $voyagesOrganise, Request $request, Trail $trail): Response
     {
-        $type = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['type'];
-
-        $libelle = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['libelle'];
-        $trail->add($this->typeVoyages[$type], $this->routesPackageByType[$type]['liste']);
-        $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
-
-        $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
-        $uniqid = sha1(uniqid(mt_rand(), TRUE));
-        if ($request->files->get('fichier') != null) {
-            foreach ($request->files->get('fichier') as $i => $file)
-                $_POST['data']['file-passeport'][] = [
-                    'nom' => "$i-$uniqid.{$file->guessExtension()}",
-                    'ordre' => 0,
-                    'nomOrigine' => $file->getClientOriginalName(),
-                    'taille' => '',
-                    'width' => getimagesize($file)[0],
-                    'height' => getimagesize($file)[1]
-                ];
-
-        }
-
-
-        foreach ($_POST['data'] as $key => &$value)
-            if (strpos($key, '_nom_') !== false && $value == "")
-                $value = "*";
-
-
-        $res = $voyagesOrganise->saveReservation($_POST);
-
-        if ($request->isXmlHttpRequest())
-            return new JsonResponse($res);
-
-        if (isset($res['Resultat']['id']))
-            if ($request->files->get('fichier') != null)
-                foreach ($request->files->get('fichier') as $i => $file)
-                    $file->move($res['uploadRootDir'], "$i-$uniqid.{$file->guessExtension()}");
 
         return $this->render($this->service->checkCustomTemplate('Package/succes.html.twig'),
             [
-                'succes' => $res,
-                'detailreservation' => $_POST,
-            ]
-        );
-
-    }
-
-    /**
-     * @Route("/gettotal/{slug}",  name="gettotal")
-     */
-    public function getTotal($slug, WSVoyagesOrganise $voyagesOrganise, Request $request): Response
-    {
-        $uniqid = sha1(uniqid(mt_rand(), TRUE));
-        if ($request->files->get('fichier') != null) {
-            foreach ($request->files->get('fichier') as $i => $file)
-                $_POST['data']['file-passeport'][] = [
-                    'nom' => "$i-$uniqid.{$file->guessExtension()}",
-                    'ordre' => 0,
-                    'nomOrigine' => $file->getClientOriginalName(),
-                    'taille' => '',
-                    'width' => getimagesize($file)[0],
-                    'height' => getimagesize($file)[1]
-                ];
-
-        }
-
-        $res = $voyagesOrganise->saveReservation($_POST);
-
-
-        if (isset($res['Resultat']['id']))
-            if ($request->files->get('fichier') != null)
-                foreach ($request->files->get('fichier') as $i => $file)
-                    $file->move($res['uploadRootDir'], "$i-$uniqid.{$file->guessExtension()}");
-
-        return $this->render($this->service->checkCustomTemplate('Package/reservation-content.html.twig'),
-            [
-                'recap' => $res,
+                'succes' => "",
                 'detailreservation' => $_POST,
             ]
         );
