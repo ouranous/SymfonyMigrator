@@ -226,8 +226,8 @@ class GeneraleExtension extends AbstractExtension
         return [
             'group' => ['v' => 'Ville', 'h' => 'Hôtel'][$item['type']],
             'value' => "{$item['type']}-{$item['id']}",
-            'text' => $item['name'],
-            'image' => ['v' => "/assets-commun/images/icons/map.png", 'h' => "/assets-commun/images/icons/hotel.png"][$item['type']],
+            'text' => "{$item['name']}, {$item['destination']}",
+            'image' => ['v' => "/assets-commun/images/icons-jsuites/map.svg", 'h' => "/assets-commun/images/icons-jsuites/chambre.svg"][$item['type']],
         ];
     }
 
