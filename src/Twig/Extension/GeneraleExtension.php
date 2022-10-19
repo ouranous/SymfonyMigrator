@@ -165,7 +165,8 @@ class GeneraleExtension extends AbstractExtension
             return $montant;
     }
 
-    public function hasModule($module){
+    public function hasModule($module)
+    {
         return $this->service->hasModule($module);
     }
 
@@ -210,7 +211,7 @@ class GeneraleExtension extends AbstractExtension
 
         if ($format == 'jsuites') {
             $villes_hotels = array_merge(
-                $this->cms->GroupeVillesHotels()['GroupeVillesHotels'],
+                array_map("self::format_jsuites", $this->cms->GroupeVillesHotels()['GroupeVillesHotels']),
                 array_map("self::format_jsuites", $villes_hotels)
             );
         }
@@ -224,7 +225,7 @@ class GeneraleExtension extends AbstractExtension
     function format_jsuites($item)
     {
         return [
-            'group' => ['v' => 'Ville', 'h' => 'Hôtel'][$item['type']],
+            'group' => isset($item['group']) ? $item['group'] : ['v' => 'Ville', 'h' => 'Hôtel'][$item['type']],
             'value' => "{$item['type']}-{$item['id']}",
             'text' => "{$item['name']}, {$item['destination']}",
             'image' => ['v' => "/assets-commun/images/icons-jsuites/map.svg", 'h' => "/assets-commun/images/icons-jsuites/chambre.svg"][$item['type']],
@@ -681,31 +682,32 @@ class GeneraleExtension extends AbstractExtension
         return $chaineAleatoire;
     }
 
-    public function routeReservation(){
-        $routes=[];
-        if($this->hasModule('sejour'))
-            $routes[]=[
+    public function routeReservation()
+    {
+        $routes = [];
+        if ($this->hasModule('sejour'))
+            $routes[] = [
                 'libelle' => 'Séjour',
                 'route_liste' => 'espace_affilie_reservations',
                 'route_details' => 'espace_affilie_reservation_detail'
             ];
-        if($this->hasModule('voyages-organise')){
-            $routes[]=[
+        if ($this->hasModule('voyages-organise')) {
+            $routes[] = [
                 'libelle' => 'Voyages',
                 'route_liste' => 'espace_affilie_reservations_voyageorganise',
                 'route_details' => 'espace_affilie_reservation_detail_voyageorganise'
             ];
-            $routes[]=[
+            $routes[] = [
                 'libelle' => 'Omra',
                 'route_liste' => 'espace_affilie_reservations_omraorganise',
                 'route_details' => 'espace_affilie_reservation_detail_omraorganise'
             ];
-            $routes[]=[
+            $routes[] = [
                 'libelle' => 'Circuits',
                 'route_liste' => 'espace_affilie_reservations_circuitorganise',
                 'route_details' => 'espace_affilie_reservation_detail_circuitorganise'
             ];
-            $routes[]=[
+            $routes[] = [
                 'libelle' => 'Croisières',
                 'route_liste' => 'espace_affilie_reservations_croisieres',
                 'route_details' => 'espace_affilie_reservation_detail_croisieres'

@@ -209,13 +209,13 @@ class IndexController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/reservation.html.twig'),
             [
                 'details' => $detailsVoyages['Resultat'],
-                'pointsventes' => $pointsventes,
                 'packs' => $_pack,
                 'periode' => $_periode,
                 'rib' => $ModePayement['ModePayement']['CoordonnnesBancarie'],
                 'rip' => $ModePayement['ModePayement']['CoordonnnesPostales'],
                 'methodPayment' => $ModePayement['ModePayement']['MethodPayment'],
                 'typePayment' => $ModePayement['ModePayement']['TypePayment'],
+                'pointsventes' => $pointsventes,
                 'configAffichage' => $configAffichage,
                 'facebook' => $facebook
             ]);
