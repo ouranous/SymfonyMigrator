@@ -2199,3 +2199,16 @@ $(window).on("load", function() {
     }
 });*/
 
+
+
+
+$(window).scroll(function() {
+    if ($(this).scrollTop() > 100) {
+        $('#filtre-v1').addClass('sticky')
+    } else {
+        $('#filtre-v1').removeClass('sticky')
+    }
+});
+
+
+
