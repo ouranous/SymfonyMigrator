@@ -10,7 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface As Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
@@ -32,7 +32,7 @@ class IndexController extends AbstractController
      */
     public function searchHotel(): Response
     {
-        if(!$this->service->hasModule('sejour'))
+        if (!$this->service->hasModule('sejour'))
             return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
         return $this->render($this->service->checkCustomTemplate('SejourHotel/availability/availability.html.twig'));
     }
@@ -130,6 +130,11 @@ class IndexController extends AbstractController
 
         if ($request->isXmlHttpRequest())
             return new JsonResponse($BookingCreation);
+
+        if (isset($BookingCreation['Error'])) {
+            $this->addFlash('danger', $BookingCreation['Error']);
+            return $this->redirect($_SERVER['HTTP_REFERER']);
+        }
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/tarif-dispo.html.twig'), $BookingCreation);
     }
