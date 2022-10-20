@@ -128,11 +128,13 @@ class Generale
         return json_last_error() === JSON_ERROR_NONE;
     }
 
-    public function checkCustomTemplate($template)
+    public function checkCustomTemplate($template,$_template=null)
     {
         if (file_exists("../templates/$template"))
             return $template;
-        return "FrontCommun/$template";
+        if(!$_template)
+            $_template=$template;
+        return "FrontCommun/$_template";
     }
 
     public function saveTiming($operation, $step = "begin")

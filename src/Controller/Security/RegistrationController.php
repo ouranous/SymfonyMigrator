@@ -95,7 +95,7 @@ class RegistrationController extends AbstractController
         if(isset($_SERVER['APP_MODAL_LOGIN_REGISTER']))
             return $this->redirectToRoute('accueil',['mdl'=>'register']);
 
-        return $this->render($this->service->checkCustomTemplate('registration/register'.($_SERVER['APP_ACCESS_CONTROL']=='ROLE_CLIENT_B2B'?'-b2b':'').'.html.twig'), [
+        return $this->render($this->service->checkCustomTemplate('registration/register.html.twig','registration/register'.($_SERVER['APP_ACCESS_CONTROL']=='ROLE_CLIENT_B2B'?'-b2b':'').'.html.twig'), [
             'registrationForm' => $form->createView(),
             'configAffichage' => $configAffichage,
         ]);
