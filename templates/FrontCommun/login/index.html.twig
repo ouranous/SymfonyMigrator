@@ -1,110 +1,43 @@
-
 {% extends 'FrontCommun/base.html.twig' %}
-{% set agence = getAgence() %}
-{% block stylesheets %}
-    {{ parent() }}
-
-
-    <link href="{{ asset('assets-commun/login/style.css') }}" rel="stylesheet" type="text/css"/>
-    <style>
-        .fxt-template-layout33 .fxt-heading-content:before {
-            background-image: url(' {{ domaineBack("DOMAINE_BACK") }}{{'/file_manager/source/login/login.png'}}');
-        }
-    </style>
-
-
-
-{% endblock %}
-
-
+{% block title %}{{ "Login"|trans }}{% endblock %}
 {% block body %}
-    <section class="fxt-template-animation fxt-template-layout33">
-        <div class="fxt-content-wrap">
-            <div class="fxt-heading-content">
-
-            </div>
-            <div class="fxt-form-content">
-                <div class="fxt-main-form">
-                    <div class="fxt-inner-wrap fxt-opacity fxt-transition-delay-13">
-
-                        <div class="fxt-transformX-R-50 fxt-transition-delay-10">
-                            <a href="/" class="fxt-logo"><img src="{{ src_logo }}" alt="Logo"></a>
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="login-register-block login-block">
+                    <div class="login-register-title clearfix">
+                        <h2 class="pull-left"> {{ "Se connecter"|trans }}</h2>
+                        {# <a href="#" class="pull-right"> Vous n'avez pas de compte? </a>#}
+                    </div>
+                    <form action="{{ path('app_login') }}" method="post">
+                        <div class="form-group field-group">
+                            <div class="input-user input-icon">
+                                <input type="text" placeholder="Username" id="username" name="_username"
+                                       value="{{ last_username }}"/>
+                            </div>
+                            <div class="input-pass input-icon">
+                                <input type="password" placeholder="Mot de passe" id="password" name="_password"/>
+                            </div>
                         </div>
-
-                        <div class="fxt-transformX-R-50 fxt-transition-delay-10">
-                            {% for article in ArticlesElement("DOMAINE_BACK").desktop %}
-                                {% if article.code=="login" %}
-                                    {% for ele in article.elements %}
-                                        {{ ele.texte|raw}}
-                                    {% endfor %}
-                                {% endif %}
-                            {% endfor %}
-                        </div>
-                        <h2 class="fxt-page-title">{{ "Se connecter"|trans }}</h2>
-                        <form action="{{ path('app_login') }}" method="post">
-                            <div class="form-group">
-                                <label for="email" class="fxt-label">{{ "Nom d'utilisateur"|trans }}</label>
-                                <input type="text"  class="form-control" placeholder="Nom d'utilisateur" id="username" name="_username" value="{{ last_username }}" required="required">
-                            </div>
-                            <div class="form-group">
-                                <label for="password" class="fxt-label">{{ "Mot de passe"|trans }}</label>
-                                <input type="password" placeholder="Mot de passe" id="password" name="_password" class="form-control"  required="required">
-                                <span class="glyphicon glyphicon-eye-close form-control-feedback view-password" onclick="viewPassword($(this))"></span>
-                            </div>
-                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-                            <div class="form-group">
-                                <a href="{{ path('app_request_reset_password') }}"  class="fxt-switcher-text">{{ "Mot de passe oublié"|trans }}</a>
-                            </div>
-                            <div class="form-group mb-3">
-                                <button type="submit" class="fxt-btn-fill">{{ "Se connecter"|trans }}</button>
-                            </div>
-
-                            <div class="fxt-transformX-R-50 fxt-transition-delay-10">
-                                <div class="fxt-switcher-description">Vous n’avez pas de compte ?
-
-                                    {% if app.request.server.get('APP_ACCESS_CONTROL') == 'ROLE_CLIENT_B2B' %}
-                                        <a href="{{ path('subscribe') }}" class="fxt-switcher-text"> &nbsp;S'inscrire</a>
-                                    {% else %}
-                                        <a href="{{ path('app_register') }}" class="fxt-switcher-text"> &nbsp;S'inscrire</a>
-                                    {% endif %}
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                        <div class="forget-block clearfix">
+                            <div class="form-group pull-left">
+                                <div class="checkbox">
+                                    <label>
+                                        <input type="checkbox" name="_remember_me">
+                                        {{ "Remember me"|trans }}
+                                    </label>
                                 </div>
                             </div>
-                        </form>
-
-                        <div id="or">
-                            <p>{{ getAgence().contactEmail }}</p>
+                            <div class="form-group pull-right">
+                                <a href="#" data-toggle="modal" data-dismiss="modal" data-target="#pop-reset-pass">{{ "Mot de passe oublié"|trans }}.</a>
+                            </div>
                         </div>
 
-
-                    </div>
+                        <button type="submit" class="btn btn-primary btn-block">{{ "Se connecter"|trans }}</button>
+                    </form>
                 </div>
-
-
-
-
             </div>
         </div>
-    </section>
-{% endblock %}
-
-
-
-{% block javascripts %}
-    {{ parent() }}
-    <script type="text/javascript" src="{{ asset('assets-commun/login/js/imagesloaded.pkgd.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('assets-commun/login/js/validator.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('assets-commun/login/js/main.js') }}"></script>
-{% endblock %}
-
-{% block jquery %}
-    <script>
-        function viewPassword(e) {
-            e.toggleClass('glyphicon-eye-close').toggleClass('glyphicon-eye-open');
-
-            if (e.prev().attr('type') === "password")
-                e.prev().attr('type', 'text');
-            else
-                e.prev().attr('type', 'password');
-        }
-    </script>
+    </div>
 {% endblock %}

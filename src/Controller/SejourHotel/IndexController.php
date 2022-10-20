@@ -132,7 +132,7 @@ class IndexController extends AbstractController
             return new JsonResponse($BookingCreation);
 
         if (isset($BookingCreation['Error'])) {
-            $this->addFlash('danger', $BookingCreation['Error']);
+            $this->addFlash('danger', "Une erreur est survenue lors du traitement de votre demande.<span style='color: red' title='{$BookingCreation['Error']}'>:(</span>");
             return $this->redirect($_SERVER['HTTP_REFERER']);
         }
 
