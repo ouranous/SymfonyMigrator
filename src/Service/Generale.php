@@ -128,13 +128,13 @@ class Generale
         return json_last_error() === JSON_ERROR_NONE;
     }
 
-    public function checkCustomTemplate($template,$_template=null)
+    public function checkCustomTemplate($template, $template_commun = null)
     {
         if (file_exists("../templates/$template"))
             return $template;
-        if(!$_template)
-            $_template=$template;
-        return "FrontCommun/$_template";
+        if (!$template_commun)
+            $template_commun = $template;
+        return "FrontCommun/$template_commun";
     }
 
     public function saveTiming($operation, $step = "begin")
@@ -191,7 +191,7 @@ class Generale
 
     public function hasModule($module)
     {
-        $agence= $this->session->get('agence');
+        $agence = $this->session->get('agence');
         $client = $this->session->get('client');
 
         if (
