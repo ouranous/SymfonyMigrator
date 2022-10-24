@@ -3603,7 +3603,7 @@ jSuites.dropdown = (function(el, options) {
         // Close button
         closeButton = document.createElement('div');
         closeButton.className = 'jdropdown-close';
-        closeButton.innerHTML = 'Done';
+        closeButton.innerHTML = 'Fermer';
 
         // Reset button
         resetButton = document.createElement('div');
