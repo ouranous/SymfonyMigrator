@@ -83,17 +83,97 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div :class="'col-md-' + colmdOccp">
-                                    <div class="form-group">
-                                        <div class='input-group' id='passagers'>
+                                {% if configAffichage.HOTEL.INPUT_OCCUPATIONS == 'collapsse'  and   not is_mobile() %}
+                                   <div :class="'col-md-' + colmdOccp">
+                                        <div class="form-group">
+                                            <div class='input-group' id='passagers'>
                                                 <span class="input-group-addon">
                                             <img src=".{{ asset('assets-commun/images/icons/person.svg') }}" class="social-icon-svg " alt=" ">
                                                </span>
-                                            <label>Chambre(s)</label>
-                                            <input class="form-control read-only" type="text" readonly="readonly" data-toggle="modal" data-target="#occupations" value="">
+                                                <label>Chambre(s)</label>
+                                                <input class="form-control read-only" type="text" readonly="readonly" data-toggle="collapse" href="#occupations" data-target="#occupations" value="">
+                                            </div>
+                                        </div>
+                                       <div id="occupations" class="collapse dropdown-select-open room-v2" aria-hidden="true">
+                                           <div class="modal-header">
+                                               <h4 style="font-size: 15px;margin: 0">Chambres et occupations</h4>
+                                               <button type="button" class="close" data-dismiss="collapse" aria-label="Close" id="cls">
+                                                   <i class="fa fa-close"></i>
+                                               </button>
+                                           </div>
+                                           <div class="modal-body" id="vjs-advanced-search">
+                                               <template v-for="(room,index) in rooms">
+                                                   <h5 class="room-modal">Chambre ${index + 1}
+                                                       <i v-if="rooms.length>1" title="Supprimer chambre" @click="removeRoom(index)"
+                                                          class="fa fa-trash"></i>
+                                                   </h5>
+                                                   <div class="row">
+                                                       <div class="col-sm-6 col-xs-12">
+                                                           <label class="label-rooms" >Adultes</label>
+                                                           <div class="form-group">
+
+                                                               <select class="selectpicker" v-model="room.Adult" ref="select" data-live-search="false">
+                                                                   <option v-if="index == 0" v-for="item in 10">${item}</option>
+                                                                   <option v-if="index > 0" v-for="item in 11">${item-1}</option>
+                                                               </select>
+                                                           </div>
+                                                       </div>
+                                                       <div class="col-md-6 col-xs-12">
+                                                           <label class="label-rooms" >Enfants </label>
+                                                           <div class="form-group">
+
+                                                               <select class="selectpicker" v-model="room.children" @change="editChildren(index)"
+                                                                       ref="select" data-live-search="false">
+                                                                   <option v-for="item in 5">${item-1}</option>
+                                                               </select>
+                                                           </div>
+                                                       </div>
+
+
+                                                   </div>
+                                                   <div class="row " >
+                                                       <div v-for="(item , index) in room.Child" class=" col-sm-3">
+                                                           <div class="form-group">
+                                                               <label class="label-rooms">Age ${index+1}</label>
+                                                               <select class="selectpicker" ref="select" data-live-search="false"
+                                                                       v-model="room.Child[index]">
+                                                                   <option v-for="age in 17">${age}</option>
+                                                               </select>
+                                                           </div>
+                                                       </div>
+                                                   </div>
+
+                                                   <hr style=" margin-top: 0px;margin-bottom: 15px; ">
+                                               </template>
+                                               <div class="row ">
+                                                   <div class="col-md-6 mb-sm-3 col-xs-12">
+                                                       <button class="btn btn-secondary btn-block bnt-joli" @click="addRoom">+ Ajouter une chambre</button>
+                                                   </div>
+                                                   <div class="col-md-6 col-xs-12 ">
+                                                       <button id="confirm" class="btn btn-pink btn-block bnt-joli" @click="Recap">Demander</button>
+                                                   </div>
+
+                                               </div>
+                                               <button hidden @click="callAvailability" id="callAvailability"></button>
+                                           </div>
+
+                                       </div>
+
+                                    </div>
+
+                                {% else %}
+                                    <div :class="'col-md-' + colmdOccp">
+                                        <div class="form-group">
+                                            <div class='input-group' id='passagers'>
+                                                <span class="input-group-addon">
+                                            <img src=".{{ asset('assets-commun/images/icons/person.svg') }}" class="social-icon-svg " alt=" ">
+                                               </span>
+                                                <label>Chambre(s)</label>
+                                                <input class="form-control read-only" type="text" readonly="readonly" data-toggle="modal" data-target="#occupations" value="">
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
+                                {% endif %}
                                 <div class="col-md-2 {% if  not is_mobile() %}no-padding  {% endif %}">
                                     <button class="btn btn-list" onclick="$('button#callAvailability').click()"
                                             type="button" id="btnSearch">RECHERCHER
@@ -175,3 +255,17 @@
         </div>
     </div>
 </div>
+
+<script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>
+<script>
+
+    $(document).ready(function() {
+        $("button#cls").click(function() {
+            $(".collapse").removeClass("in");
+        });
+        $("button#confirm").click(function() {
+            $(".collapse").removeClass("in");
+        });
+
+    });
+</script>
