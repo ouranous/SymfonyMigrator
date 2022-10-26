@@ -713,6 +713,12 @@ class GeneraleExtension extends AbstractExtension
                 'route_details' => 'espace_affilie_reservation_detail_croisieres'
             ];
         }
+        if ($this->hasModule('voyages-package'))
+            $routes[] = [
+                'libelle' => 'Package',
+                'route_liste' => 'espace_affilie_reservations_package',
+                'route_details' => 'espace_affilie_reservation_detail_package'
+            ];
 
         return $routes;
     }

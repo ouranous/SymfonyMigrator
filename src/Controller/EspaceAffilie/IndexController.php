@@ -29,7 +29,7 @@ class IndexController extends AbstractController
      */
     public function solde(WSEspaceAffilie $affilie): Response
     {
-        $solde=$affilie->Solde();
+        $solde = $affilie->Solde();
         $this->get('session')->set('solde', $solde);
         return new JsonResponse($solde);
     }
@@ -39,9 +39,6 @@ class IndexController extends AbstractController
      */
     public function reservationsSH(WSEspaceAffilie $affilie): Response
     {
-        if(!$this->service->hasModule('sejour'))
-            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
-
         if (isset($_GET['request']))
             return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true)));
 
@@ -55,14 +52,11 @@ class IndexController extends AbstractController
      */
     public function detailsReservationsSH($id, WSSejourHotel $hotel, Trail $trail): Response
     {
-        if(!$this->service->hasModule('sejour'))
-            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
-
         $trail->add('Liste Réservations', 'espace_affilie_reservations');
         $detailReservation = $hotel->BookingDetails(["Booking" => $id]);
 
-        if(isset($detailReservation['Error'])){
-            $this->addFlash('danger',$detailReservation['Error']);
+        if (isset($detailReservation['Error'])) {
+            $this->addFlash('danger', $detailReservation['Error']);
             return $this->redirectToRoute('espace_affilie_reservations');
         }
 
@@ -77,17 +71,18 @@ class IndexController extends AbstractController
      * @Route("/reservations/croisieres/{type}", name="reservations_croisieres", defaults={"type":5})
      * @Route("/reservations/voyages/{type}", name="reservations_voyageorganise", defaults={"type":"1,2"})
      * @Route("/reservations/omra/{type}", name="reservations_omraorganise", defaults={"type":"6,7"})
+     * @Route("/reservations/package/{type}", name="reservations_package", defaults={"type":"package"})
      */
-    public function reservationsVO($type,WSEspaceAffilie $affilie,Request $request): Response
+    public function reservationsVO($type, WSEspaceAffilie $affilie, Request $request): Response
     {
-        if(!$this->service->hasModule('voyages-organise'))
-            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
-
         if (isset($_GET['request']))
-            return new JsonResponse($affilie->ReservationsVO(json_decode(base64_decode($_GET['request']), true)));
+            if ($type == 'package')
+                return new JsonResponse($affilie->ReservationsPackage(json_decode(base64_decode($_GET['request']), true)));
+            else
+                return new JsonResponse($affilie->ReservationsVO(json_decode(base64_decode($_GET['request']), true)));
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationVO/reservations.html.twig'), [
-            'type' => $type,
+            'type' => $type
         ]);
     }
 
@@ -96,19 +91,20 @@ class IndexController extends AbstractController
      * @Route("/reservation/croisieres/detail/{id}", name="reservation_detail_croisieres")
      * @Route("/reservation/voyages/detail/{id}", name="reservation_detail_voyageorganise")
      * @Route("/reservation/omra/detail/{id}", name="reservation_detail_omraorganise")
+     * @Route("/reservation/package/detail/{id}", name="reservation_detail_package")
      */
-    public function detailsReservationsVO($id, WSEspaceAffilie $affilie, Trail $trail): Response
+    public function detailsReservationsVO($id, WSEspaceAffilie $affilie, Trail $trail, Request $request): Response
     {
-        if(!$this->service->hasModule('voyages-organise'))
-            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
+        if ($request->get('_route') == 'espace_affilie_reservation_detail_package')
+            $detailReservation = $affilie->DetailsReservationsPackage($id)['Book'];
+         else
+            $detailReservation = $affilie->DetailsReservationsVO($id)['Book'];
 
-        $detailReservation = $affilie->DetailsReservationsVO($id)['Book'];
+        $trail->add('Liste Réservations', str_replace('reservation_detail_','reservations_',$request->get('_route')));
 
-        $trail->add('Liste Réservations', 'espace_affilie_reservations');
-
-        if(isset($detailReservation['Error'])){
-            $this->addFlash('danger',$detailReservation['Error']);
-            return $this->redirectToRoute('espace_affilie_reservations');
+        if (isset($detailReservation['Error'])) {
+            $this->addFlash('danger', $detailReservation['Error']);
+            return $this->redirectToRoute('espace_affilie_reservations_voyageorganise');
         }
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationVO/details-reservation.html.twig'), [

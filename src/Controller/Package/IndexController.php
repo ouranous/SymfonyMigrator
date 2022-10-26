@@ -4,6 +4,7 @@ namespace App\Controller\Package;
 
 use App\Service\Generale;
 use App\Service\WSCMS;
+use App\Service\WSEspaceAffilie;
 use App\Service\WSVoyagesOrganise;
 use APY\BreadcrumbTrailBundle\BreadcrumbTrail\Trail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -13,7 +14,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Routing\Annotation\Route;
 
-
+/**
+ * @Route("/packages")
+ */
 class IndexController extends AbstractController
 {
     public function __construct(Generale $service)
@@ -21,49 +24,8 @@ class IndexController extends AbstractController
         $this->service = $service;
     }
 
-    private $typeVoyages = array(
-        1 => 'Voyages Organisés',
-        2 => 'Voyages à la carte',
-        3 => 'Circuits en tunisie organisés',
-        4 => 'Circuits en tunisie  à la carte',
-        5 => 'Croisières',
-        6 => 'Omra',
-        7 => 'Omra À La Carte',
-    );
-
-    private $routesPackageByType = array(
-        1 => [
-            'liste' => 'front_package_liste',
-            'details' => 'front_package_details'
-        ],
-        2 => [
-            'liste' => 'front_voyagecarte_liste',
-            'details' => 'front_voyagecarte_details'
-        ],
-        3 => [
-            'liste' => 'front_circuitorganise_liste',
-            'details' => 'front_circuitorganise_details'
-        ],
-        4 => [
-            'liste' => '',
-            'details' => 'front_circuitcarte_details'
-        ],
-        5 => [
-            'liste' => 'front_croisieres_liste',
-            'details' => 'front_croisieres_details'
-        ],
-        6 => [
-            'liste' => 'front_omraorganise_liste',
-            'details' => 'front_omraorganise_details'
-        ],
-        7 => [
-            'liste' => 'front_omracarte_liste',
-            'details' => 'front_omracarte_details'
-        ]
-    );
-
     /**
-     * @Route("/voyages-organises/list/{debut}/{fin}/{occupations}/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_package_liste", defaults={"type":1,"themes":"all","destinations":"all","pays":"all","occupations":"2","debut":"now","fin":null})
+     * @Route("/list/{debut}/{fin}/{occupations}/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_package_liste", defaults={"type":1,"themes":"all","destinations":"all","pays":"all","occupations":"2","debut":"now","fin":null})
      */
     public function listPackages($debut, $fin, $occupations, $type, $themes, $destinations, $pays): Response
     {
@@ -73,7 +35,7 @@ class IndexController extends AbstractController
             $fin = (new \DateTime("+3 month"))->format('Y-m-d');
 
         return $this->render($this->service->checkCustomTemplate('Package/listvoyages.html.twig'), [
-            'title' => $this->typeVoyages[$type],
+            'title' => "Voyages Organisés",
             'debut' => $debut,
             'fin' => $fin,
             'occupations' => $occupations,
@@ -94,7 +56,7 @@ class IndexController extends AbstractController
         $voyages = array();
         foreach ($listeVoyages['Resultat'] as $voyage) {
             $_voyages = $voyage;
-            $_voyages['route'] = $this->get('router')->generate($this->routesPackageByType[$voyage['type']]['details'], array('slug' => $voyage['slug'], 'occupations' => $_GET['occupations']));
+            $_voyages['route'] = $this->get('router')->generate("front_package_details", array('slug' => $voyage['slug'], 'occupations' => $_GET['occupations']));
             $voyages['Voyage'][] = $_voyages;
         }
         $voyages['filtre'] = $listeVoyages['filtre'];
@@ -103,45 +65,18 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/package/{slug}/{occupations}", options={"expose"=true}, name="front_package_details", defaults={"occupations":"2"})
+     * @Route("/tarifs-dispo/{slug}",  name="front_package_reservation", defaults={"slug":null})
      */
-    public function detailsPackage($slug, $occupations, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
+    public function reservationVoyages($slug,WSCMS $WSCMS, WSVoyagesOrganise $voyagesOrganise, Request $request, Trail $trail, Session $session): Response
     {
-        $detailsVoyages = $voyagesOrganise->DetailsPackage(['slug' => $slug, 'occupations' => $occupations]);
+        $trail->add("Liste Voyages Organisés", "front_package_liste",$session->get('last_route_params.front_package_liste', []));
+        $trail->add($slug, "front_package_details",$session->get('last_route_params.front_package_details', ['slug'=>$slug]));
 
-        $type = $detailsVoyages['Resultat'] ['type'];
-
-        $trail->add($this->typeVoyages[$type], $this->routesPackageByType[$type]['liste']);
-
-        $configAffichage = array();
-        if (!is_null($WSCMS->ConfigFrontOffice()))
-            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
-        $facebook = $WSCMS->ReseauxSociaux()['ReseauxSociaux']['facebook'];
-
-        if (isset($detailsVoyages['Resultat'])) {
-            $detailsVoyages = $detailsVoyages['Resultat'];
-            //dd($detailsVoyages);
-            return $this->render($this->service->checkCustomTemplate('Package/details/details.html.twig'),
-                [
-                    'details' => $detailsVoyages,
-                    'configAffichage' => $configAffichage,
-                    'facebook' => $facebook
-                ]);
-        } else {
-            return $this->render('bundles/TwigBundle/Exception/error500.html.twig');
-        }
-    }
-
-    /**
-     * @Route("/reservation-package/{slug}",  name="front_package_reservation", defaults={"slug":null})
-     */
-    public function reservationVoyages($slug,WSCMS $WSCMS, WSVoyagesOrganise $voyagesOrganise, Request $request): Response
-    {
         $post = $_POST;
         if ($request->isMethod('POST') && isset($_POST['data_query'])) {
             $reservationPackage = $voyagesOrganise->saveReservationPackage($post);
-            dd($reservationPackage);
-
+            if(is_numeric($reservationPackage))
+                return $this->redirectToRoute('confirmation_package',['id'=>$reservationPackage]);
             $post = $post['data_query'];
         }
 
@@ -184,17 +119,41 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/confirmation-package/{slug}",  name="confirmation_package")
+     * @Route("/confirmation/{id}",  name="confirmation_package")
      */
-    public function confirmation($slug, WSVoyagesOrganise $voyagesOrganise, Request $request, Trail $trail): Response
+    public function confirmation($id,WSEspaceAffilie $espaceAffilie, Trail $trail): Response
     {
-
-        return $this->render($this->service->checkCustomTemplate('Package/succes.html.twig'),
-            [
-                'succes' => "",
-                'detailreservation' => $_POST,
+        return $this->render($this->service->checkCustomTemplate('Package/succes.html.twig'),[
+                'reservation' => $espaceAffilie->DetailsReservationsPackage($id)['Book']
             ]
         );
+    }
 
+    /**
+     * @Route("/{slug}/{occupations}", options={"expose"=true}, name="front_package_details", defaults={"occupations":"2"})
+     */
+    public function detailsPackage($slug, $occupations, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
+    {
+        $detailsVoyages = $voyagesOrganise->DetailsPackage(['slug' => $slug, 'occupations' => $occupations]);
+
+        $trail->add("Liste Voyages Organisés", "front_package_liste",$session->get('last_route_params.front_package_liste', []));
+
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
+        $facebook = $WSCMS->ReseauxSociaux()['ReseauxSociaux']['facebook'];
+
+        if (isset($detailsVoyages['Resultat'])) {
+            $detailsVoyages = $detailsVoyages['Resultat'];
+            //dd($detailsVoyages);
+            return $this->render($this->service->checkCustomTemplate('Package/details/details.html.twig'),
+                [
+                    'details' => $detailsVoyages,
+                    'configAffichage' => $configAffichage,
+                    'facebook' => $facebook
+                ]);
+        } else {
+            return $this->render('bundles/TwigBundle/Exception/error500.html.twig');
+        }
     }
 }

@@ -4,10 +4,13 @@ namespace App\Controller\EspaceAffilie;
 
 use App\Service\Generale;
 use App\Service\WSEspaceAffilie;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\Routing\Annotation\Route;
 
 /**
@@ -64,15 +67,15 @@ class AgenceController extends AbstractController
     /**
      * @Route("/validation-amicale/{id}/{code}" , name="validation_amicale")
      */
-    public function validationAmicale(WSEspaceAffilie $affilie, $id,$code)
+    public function validationAmicale(WSEspaceAffilie $affilie, $id, $code)
     {
-        $affilie->validationAmicale(['id'=>$id,'code'=>$code]);
-        switch ($code){
+        $affilie->validationAmicale(['id' => $id, 'code' => $code]);
+        switch ($code) {
             case 'SHT':
-                $route_detail='espace_affilie_reservations_detail';
+                $route_detail = 'espace_affilie_reservations_detail';
                 break;
         }
-        return $this->redirectToRoute($route_detail,['id'=>$id]);
+        return $this->redirectToRoute($route_detail, ['id' => $id]);
     }
 
     /**
@@ -130,12 +133,103 @@ class AgenceController extends AbstractController
                 $this->addFlash('success', 'Opération terminé avec succès');
             return $this->redirectToRoute('espace_agence_utilisateurs');
         }
-        $utlisateurs=$affilie->Utilisateurs([]);
+        $utlisateurs = $affilie->Utilisateurs([]);
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Utilisateurs/utilisateurs.html.twig'), [
             'utlisateurs' => isset($utlisateurs['clients']) ? $utlisateurs['clients'] : [],
             'user' => $user ? $user : null
         ]);
     }
 
+    /**
+     * @Route("/marges" , name="espace_agence_marges")
+     */
+    public function marges(Request $request, WSEspaceAffilie $affilie, Session $session)
+    {
+        $client = $session->get('client');
+        $form = $this->createFormBuilder($client['amicale']['marges'])
+            ->add('margeSHT',IntegerType::class,['required'=>false])
+            ->add('margePourSHT', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
+            ->add('margeB',IntegerType::class,['required'=>false])
+            ->add('margePourB', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
+            ->add('margeBE',IntegerType::class,['required'=>false])
+            ->add('margePourBE', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
+            ->add('margeM',IntegerType::class,['required'=>false])
+            ->add('margePourM', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
+            ->add('margePR',IntegerType::class,['required'=>false])
+            ->add('margePourPR', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
+            ->add('margeRB',IntegerType::class,['required'=>false])
+            ->add('margePourRB', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
+            ->add('margeT',IntegerType::class,['required'=>false])
+            ->add('margePourT', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
+            ->add('margeVO',IntegerType::class,['required'=>false])
+            ->add('margePourVO', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
+            ->add('margeDIV',IntegerType::class,['required'=>false])
+            ->add('margePourDIV', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
+            ->add('margeSHE',IntegerType::class,['required'=>false])
+            ->add('margePourSHE', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
+            ->add('margeMICE',IntegerType::class,['required'=>false])
+            ->add('margePourMICE', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
+            ->add('margeBVol',IntegerType::class,['required'=>false])
+            ->add('margePourBVol', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
+            ->add('margeBTrain',IntegerType::class,['required'=>false])
+            ->add('margePourBTrain', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
+            ->add('margeBBus',IntegerType::class,['required'=>false])
+            ->add('margePourBBus', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
+            ->getForm();
 
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $affilie->MargesAgence($form->getData());
+            $client['amicale']['marges']=$form->getData();
+            $session->set('client', $client);
+            $this->addFlash('success', 'Opération terminé avec succès');
+
+            return $this->redirectToRoute('espace_agence_marges');
+        }
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/AgenceSHT/marges.html.twig'), [
+            'form' => $form->createView()
+        ]);
+    }
 }

@@ -39,15 +39,17 @@
                         <div class="col-sm-12 col-xs-12 text-right">
                             <div class="form-group ">
                                 {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') and details.State == 'OnRequest' and details.ValidatedAmicale is not defined %}
-                                    <a href="{{ path('validation_amicale',{id:details.Id , code:'SHT'}) }}" class="btn btn-success"
+                                    <a href="{{ path('validation_amicale',{id:details.Id , code:'SHT'}) }}"
+                                       class="btn btn-success"
                                        onclick="javascript:return(confirm('Etes-vous certain de vouloir valider cette réservation ?'))"
                                     > {{ "Validation Responsable"|trans }} </a>
                                 {% endif %}
                             </div>
                         </div>
 
-                        <h2 class="info-title-left" style=" margin-top: 10px; ">  {{ ("Réservation "~details.Type)|trans }}
-                            {{"N°"|trans}} {{ details.Id }} </h2>
+                        <h2 class="info-title-left"
+                            style=" margin-top: 10px; ">  {{ ("Réservation "~details.Type)|trans }}
+                            {{ "N°"|trans }} {{ details.Id }} </h2>
                         <div class="row">
                             <div class="col-md-6">
                                 <ul class="pkg-total-list" style=" padding-top: 15px; ">
@@ -117,7 +119,7 @@
                                             <span class="pull-left"> {{ "Période"|trans }} </span>
                                             <span class="pull-right">
                                                 <strong>
-                                                    <span id="checkin" >{{ details.Periode}}</span>
+                                                    <span id="checkin">{{ details.Periode }}</span>
                                                   </strong>
                                             </span>
                                         </div>
@@ -160,19 +162,17 @@
 
                         <ul class="pkg-total-list" style="margin-bottom: 20px;">
                             {% for room in  details.Rooms %}
-                                <li class="total-list-head" style=" padding-bottom: 0px; ">
-                                    <span class="pull-left">{{ loop.index }}. {{ room.Name }}</span>
+                                <li class="total-list-head" style=" padding: 20px; ">
+                                    <span class="pull-left">{{ room.Name|raw|nl2br }}</span>
                                 </li>
-
-                                <li>
-                                    {% for service in room.Service %}
+                                {% for service in room.Service %}
+                                    <li>
                                         <div>
-                                            <span class="pull-left"> {{ service.Name }} </span>
+                                            <span class="pull-left"> {{ service.Name|raw|nl2br }} </span>
                                             <span class="pull-right"><strong>{{ service.Price }}</strong></span>
                                         </div>
-                                    {% endfor %}
-                                </li>
-
+                                    </li>
+                                {% endfor %}
                             {% endfor %}
                             <li>
                                 {% if details.Commission > 0 %}
@@ -206,8 +206,10 @@
                                     <br>
                                 {% endif %}
                                 {% if details.CouponDiscount is defined and details.CouponDiscount.Amount > 0 %}
-                                    <span color="red" class="pull-left"> {{ "Coupon Réduction"|trans }} (-{{ details.CouponDiscount.Discount }}):</span>
-                                    <span color="red" class="pull-right"><strong>-{{ details.CouponDiscount.Amount }} {{ deviseAgence().symbole }}</strong></span>
+                                    <span color="red"
+                                          class="pull-left"> {{ "Coupon Réduction"|trans }} (-{{ details.CouponDiscount.Discount }}):</span>
+                                    <span color="red"
+                                          class="pull-right"><strong>-{{ details.CouponDiscount.Amount }} {{ deviseAgence().symbole }}</strong></span>
                                     <br>
                                 {% endif %}
                             </li>
@@ -246,16 +248,16 @@
                                     </thead>
                                     <tbody>
 
-                                    <tr>
-                                        {% for reglement in details.Reglements %}
+                                    {% for reglement in details.Reglements %}
+                                        <tr>
                                             <td>{{ reglement.Mode }}</td>
                                             <td>{{ reglement.Piece }}</td>
                                             <td>{{ reglement['Assigné'] }}</td>
                                             <td>{{ reglement.Date }}</td>
                                             <td style=" text-align: right; ">{{ reglement['Montant piéce'] }}</td>
                                             <td style=" text-align: right; ">{{ reglement['Montant payé'] }}</td>
-                                        {% endfor %}
-                                    </tr>
+                                        </tr>
+                                    {% endfor %}
 
                                     </tbody>
                                 </table>
@@ -285,9 +287,11 @@
                     </div>
 
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-link" data-dismiss="modal" id="fermer-conf-hotel"> {{ "Fermer"|trans }}
+                        <button type="button" class="btn btn-link" data-dismiss="modal"
+                                id="fermer-conf-hotel"> {{ "Fermer"|trans }}
                         </button>
-                        <button type="submit" class="btn btn-primary" id="envoyer-demande"> {{ "Envoyer votre demande"|trans }}
+                        <button type="submit" class="btn btn-primary"
+                                id="envoyer-demande"> {{ "Envoyer votre demande"|trans }}
                         </button>
                     </div>
                 </form>

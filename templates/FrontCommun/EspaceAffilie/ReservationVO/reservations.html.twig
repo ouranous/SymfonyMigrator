@@ -49,19 +49,19 @@
                 <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
                     <div class="invoice-form" id="vjs-filtre" style=" padding-left: 30px; padding-right: 30px; ">
                         <div class="row">
-                            <h4> {{ "Recherche résevation voyage"|trans }}</h4>
+                            <h4> {{ "Recherche résevation"|trans }}</h4>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="facebook"> {{ "Référence"|trans }} </label>
                                     <input type="text" id="facebook" class="form-control"
-                                           placeholder="{{"N° réservation"|trans}}" v-model="id">
+                                           placeholder="{{ "N° réservation"|trans }}" v-model="id">
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="type">{{ "Status"|trans }} </label>
                                     <select class="selectpicker" id="type" data-live-search="false"
-                                            title="{{"Liste états"|trans}}"
+                                            title="{{ "Liste états"|trans }}"
                                             v-model="etat">
                                         <option value=""> {{ "Liste états"|trans }} </option>
                                         <option value="1"> {{ "Enregistrée"|trans }} </option>
@@ -74,9 +74,11 @@
                                 <div class="form-group">
                                     <label for="twitter"> {{ "Mot Clès"|trans }} </label>
                                     <input type="text" id="twitter" class="form-control"
-                                           placeholder="{{"entrez un mot clès,nom client,voyage, pack, téléphone, email, ..."|trans}}"
+                                           placeholder="{{ "entrez un mot clès,nom client,voyage, pack, téléphone, email, ..."|trans }}"
                                            v-model="keyword">
-                                    <small style="font-size: 11px"><i> {{ "Vous pouvez ajouter un"|trans}}<b>#</b> {{"au début ou à la fin pour préciser votre recherche"|trans}} </i></small>
+                                    <small style="font-size: 11px"><i> {{ "Vous pouvez ajouter un"|trans }}
+                                            <b>#</b> {{ "au début ou à la fin pour préciser votre recherche"|trans }}
+                                        </i></small>
                                 </div>
                             </div>
                         </div>
@@ -114,9 +116,10 @@
                             <div class="col-md-12 text-right">
                                 <div class="form-group ">
                                     <button type="button" class="btn btn-primary" @click="loadBook">
-                                         {{ "Recherche"|trans }}
+                                        {{ "Recherche"|trans }}
                                     </button>
-                                    <button type="button" class="btn btn-success" @click="resetFiltre"> {{ "Réinitialiser les filtres"|trans }}
+                                    <button type="button" class="btn btn-success"
+                                            @click="resetFiltre"> {{ "Réinitialiser les filtres"|trans }}
                                     </button>
                                 </div>
                             </div>
@@ -124,7 +127,7 @@
                     </div>
 
                     <div class="invoice-list table-responsive" id="vjs-list-book">
-                        <h4> {{ "Liste des réservations"|trans }}  ${count}</h4>
+                        <h4> {{ "Liste des réservations"|trans }} ${count}</h4>
                         <table class="table table-hover">
                             <thead>
                             <tr>
@@ -133,7 +136,11 @@
                                 <th> {{ "Voyage"|trans }}</th>
                                 <th> {{ "Période"|trans }} </th>
                                 <th> {{ "Etat"|trans }} </th>
-                                <th> {{ "Chambres"|trans }} </th>
+                                {% if type == 'package' %}
+                                    <th> {{ "Détails"|trans }} </th>
+                                {% else %}
+                                    <th> {{ "Chambres"|trans }} </th>
+                                {% endif %}
                                 <th> {{ "Montant"|trans }} </th>
                                 <th> {{ "Actions"|trans }} </th>
                             </tr>
@@ -154,16 +161,21 @@
                                 <td v-html="book.client"></td>
                                 <td v-html="book.voyage"></td>
                                 <td>
-                                    ${ book.depart } {{ "au"|trans }}  ${ book.retour }<br/><span class="small">${ book.pack } </span>
+                                    ${ book.depart } {{ "au"|trans }} ${ book.retour }<br/><span class="small">${ book.pack } </span>
                                 </td>
                                 <td>
                                     <span class="label"
                                           :class="'label-'+{1:'primary',2:'success',9:'danger'}[book.etat]">${ book.showEtat }</span>
-                                    <span v-if="book.validationAmicale !== undefined && book.etat == 1" class="small"><br>  {{ "validation responsable le"|trans }}  ${ book.validationAmicale.date }  {{ "par"|trans }}  ${ book.validationAmicale.responsable }</span>
+                                    <span v-if="book.validationAmicale !== undefined && book.etat == 1"
+                                          class="small"><br>  {{ "validation responsable le"|trans }}  ${ book.validationAmicale.date }  {{ "par"|trans }}  ${ book.validationAmicale.responsable }</span>
                                     <span v-if="book.etat == 2" class="small"><br> {{ "le"|trans }}  ${ book.validated }</span>
                                     <span v-if="book.etat == 9" class="small"><br>  {{ "le"|trans }} ${ book.cancellation }</span>
                                 </td>
-                                <td>${ book.chambres }</td>
+                                {% if type == 'package' %}
+                                    <td v-html="book.lignes"></td>
+                                {% else %}
+                                    <td>${ book.chambres }</td>
+                                {% endif %}
                                 <td class="text-right">
                                     <template v-if="book.commission > 0">
                                         <span class="small"> {{ "Achat:"|trans }}  ${ book.achat }<sup>{{ deviseAgence().symbole }}</sup><br></span>
@@ -172,7 +184,11 @@
                                     <b>${ book.vente }<sup>{{ deviseAgence().symbole }}</sup></b>
                                 </td>
                                 <td class="text-center">
-                                    <a :href="'{{ path('espace_affilie_reservation_detail_voyageorganise',{id: '_id_' }) }}'.replace('_id_',book.id)"
+                                    {% set href = 'espace_affilie_reservation_detail_voyageorganise' %}
+                                    {% if type == 'package' %}
+                                        {% set href = 'espace_affilie_reservation_detail_package' %}
+                                    {% endif %}
+                                    <a :href="'{{ path(href,{id: '_id_' }) }}'.replace('_id_',book.id)"
                                        target="_blank"><i class="fa fa-eye" style="margin-left: 20px"></i></a>
                                 </td>
                             </tr>
@@ -214,11 +230,13 @@
             data: JSON.parse(JSON.stringify(dataFiltre)),
             methods: {
                 loadBook() {
+                    vjsListBook.page = 1
                     vjsListBook.loadBook()
                 },
                 resetFiltre() {
                     for (var key in dataFiltre)
                         this[key] = dataFiltre[key]
+                    vjsListBook.page = 1
                     vjsListBook.loadBook()
                 }
             },
@@ -280,7 +298,7 @@
                                     this.books = response.data.Reservations;
                                     this.count = ` (${this.books.length}/${response.data.CountResults})`
                                     console.log(this.books)
-                                    
+
                                     $('.simple-pagination').pagination({
                                         items: response.data.CountResults,
                                         currentPage: response.data.Page,
