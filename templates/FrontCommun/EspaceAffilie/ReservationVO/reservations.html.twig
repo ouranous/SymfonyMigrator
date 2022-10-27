@@ -126,75 +126,78 @@
                         </div>
                     </div>
 
-                    <div class="invoice-list table-responsive" id="vjs-list-book">
-                        <h4> {{ "Liste des réservations"|trans }} ${count}</h4>
-                        <table class="table table-hover">
-                            <thead>
-                            <tr>
-                                <th>{{ "N° Res."|trans }}</th>
-                                <th> {{ "Client"|trans }}</th>
-                                <th> {{ "Voyage"|trans }}</th>
-                                <th> {{ "Période"|trans }} </th>
-                                <th> {{ "Etat"|trans }} </th>
-                                {% if type == 'package' %}
-                                    <th> {{ "Détails"|trans }} </th>
-                                {% else %}
-                                    <th> {{ "Chambres"|trans }} </th>
-                                {% endif %}
-                                <th> {{ "Montant"|trans }} </th>
-                                <th> {{ "Actions"|trans }} </th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <tr v-if="load_book" v-for="item in countPerPage">
-                                <td colspan="8">
-                                    <div class="ssc-line mb"></div>
-                                </td>
-                            </tr>
-                            <tr v-for="(book , index) in books" id="td_cursor">
-                                <td>
-                                    <a :href="'{{ path('espace_affilie_reservation_detail_voyageorganise',{id: '_id_' }) }}'.replace('_id_',book.id)"
-                                       target="_blank"> ${ book.id }</a><br/>
-                                    <span class="small">${ book.created }</span>
-                                </td>
+                    <template id="vjs-list-book">
+                        <div class="invoice-list table-responsive">
+                            <h4> {{ "Liste des réservations"|trans }} ${count}</h4>
+                            <table class="table table-hover">
+                                <thead>
+                                <tr>
+                                    <th>{{ "N° Res."|trans }}</th>
+                                    <th> {{ "Client"|trans }}</th>
+                                    <th> {{ "Voyage"|trans }}</th>
+                                    <th> {{ "Période"|trans }} </th>
+                                    <th> {{ "Etat"|trans }} </th>
+                                    {% if type == 'package' %}
+                                        <th> {{ "Détails"|trans }} </th>
+                                    {% else %}
+                                        <th> {{ "Chambres"|trans }} </th>
+                                    {% endif %}
+                                    <th> {{ "Montant"|trans }} </th>
+                                    <th> {{ "Actions"|trans }} </th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr v-if="load_book" v-for="item in countPerPage">
+                                    <td colspan="8">
+                                        <div class="ssc-line mb"></div>
+                                    </td>
+                                </tr>
+                                <tr v-for="(book , index) in books" id="td_cursor">
+                                    <td>
+                                        <a :href="'{{ path('espace_affilie_reservation_detail_voyageorganise',{id: '_id_' }) }}'.replace('_id_',book.id)"
+                                           target="_blank"> ${ book.id }</a><br/>
+                                        <span class="small">${ book.created }</span>
+                                    </td>
 
-                                <td v-html="book.client"></td>
-                                <td v-html="book.voyage"></td>
-                                <td>
-                                    ${ book.depart } {{ "au"|trans }} ${ book.retour }<br/><span class="small">${ book.pack } </span>
-                                </td>
-                                <td>
+                                    <td v-html="book.client"></td>
+                                    <td v-html="book.voyage"></td>
+                                    <td>
+                                        ${ book.depart } {{ "au"|trans }} ${ book.retour }<br/><span class="small">${ book.pack } </span>
+                                    </td>
+                                    <td>
                                     <span class="label"
                                           :class="'label-'+{1:'primary',2:'success',9:'danger'}[book.etat]">${ book.showEtat }</span>
-                                    <span v-if="book.validationAmicale !== undefined && book.etat == 1"
-                                          class="small"><br>  {{ "validation responsable le"|trans }}  ${ book.validationAmicale.date }  {{ "par"|trans }}  ${ book.validationAmicale.responsable }</span>
-                                    <span v-if="book.etat == 2" class="small"><br> {{ "le"|trans }}  ${ book.validated }</span>
-                                    <span v-if="book.etat == 9" class="small"><br>  {{ "le"|trans }} ${ book.cancellation }</span>
-                                </td>
-                                {% if type == 'package' %}
-                                    <td v-html="book.lignes"></td>
-                                {% else %}
-                                    <td>${ book.chambres }</td>
-                                {% endif %}
-                                <td class="text-right">
-                                    <template v-if="book.commission > 0">
-                                        <span class="small"> {{ "Achat:"|trans }}  ${ book.achat }<sup>{{ deviseAgence().symbole }}</sup><br></span>
-                                        <span class="small"> {{ "Comm.:"|trans }}  ${ book.commission }<sup>{{ deviseAgence().symbole }}</sup><br></span>
-                                    </template>
-                                    <b>${ book.vente }<sup>{{ deviseAgence().symbole }}</sup></b>
-                                </td>
-                                <td class="text-center">
-                                    {% set href = 'espace_affilie_reservation_detail_voyageorganise' %}
+                                        <span v-if="book.validationAmicale !== undefined && book.etat == 1"
+                                              class="small"><br>  {{ "validation responsable le"|trans }}  ${ book.validationAmicale.date }  {{ "par"|trans }}  ${ book.validationAmicale.responsable }</span>
+                                        <span v-if="book.etat == 2" class="small"><br> {{ "le"|trans }}  ${ book.validated }</span>
+                                        <span v-if="book.etat == 9" class="small"><br>  {{ "le"|trans }} ${ book.cancellation }</span>
+                                    </td>
                                     {% if type == 'package' %}
-                                        {% set href = 'espace_affilie_reservation_detail_package' %}
+                                        <td v-html="book.lignes"></td>
+                                    {% else %}
+                                        <td>${ book.chambres }</td>
                                     {% endif %}
-                                    <a :href="'{{ path(href,{id: '_id_' }) }}'.replace('_id_',book.id)"
-                                       target="_blank"><i class="fa fa-eye" style="margin-left: 20px"></i></a>
-                                </td>
-                            </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                                    <td class="text-right">
+                                        <template v-if="book.commission > 0">
+                                            <span class="small"> {{ "Achat:"|trans }}  ${ book.achat }<sup>{{ deviseAgence().symbole }}</sup><br></span>
+                                            <span class="small"> {{ "Comm.:"|trans }}  ${ book.commission }<sup>{{ deviseAgence().symbole }}</sup><br></span>
+                                        </template>
+                                        <b>${ book.vente }<sup>{{ deviseAgence().symbole }}</sup></b>
+                                    </td>
+                                    <td class="text-center">
+                                        {% set href = 'espace_affilie_reservation_detail_voyageorganise' %}
+                                        {% if type == 'package' %}
+                                            {% set href = 'espace_affilie_reservation_detail_package' %}
+                                        {% endif %}
+                                        <a :href="'{{ path(href,{id: '_id_' }) }}'.replace('_id_',book.id)"
+                                           target="_blank"><i class="fa fa-eye" style="margin-left: 20px"></i></a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+
                 </div>
                 <div class="simple-pagination"></div>
             </div>

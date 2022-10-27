@@ -27,8 +27,9 @@ class IndexController extends AbstractController
     /**
      * @Route("/list/{debut}/{fin}/{occupations}/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_package_liste", defaults={"type":1,"themes":"all","destinations":"all","pays":"all","occupations":"2","debut":"now","fin":null})
      */
-    public function listPackages($debut, $fin, $occupations, $type, $themes, $destinations, $pays): Response
+    public function listPackages($debut, $fin, $occupations, $type, $themes, $destinations, $pays, Session $session, Request $request): Response
     {
+        $session->set('last_route_params.front_package_liste', $request->get('_route_params'));
         if ($debut == "now")
             $debut = date('Y-m-d');
         if (!$fin)
@@ -70,7 +71,7 @@ class IndexController extends AbstractController
     public function reservationVoyages($slug,WSCMS $WSCMS, WSVoyagesOrganise $voyagesOrganise, Request $request, Trail $trail, Session $session): Response
     {
         $trail->add("Liste Voyages Organisés", "front_package_liste",$session->get('last_route_params.front_package_liste', []));
-        $trail->add($slug, "front_package_details",$session->get('last_route_params.front_package_details', ['slug'=>$slug]));
+        $trail->add($slug, "front_package_details",['slug'=>$slug]);
 
         $post = $_POST;
         if ($request->isMethod('POST') && isset($_POST['data_query'])) {
@@ -121,10 +122,13 @@ class IndexController extends AbstractController
     /**
      * @Route("/confirmation/{id}",  name="confirmation_package")
      */
-    public function confirmation($id,WSEspaceAffilie $espaceAffilie, Trail $trail): Response
+    public function confirmation($id,WSEspaceAffilie $espaceAffilie, Trail $trail, Session $session): Response
     {
+        $reservation= $espaceAffilie->DetailsReservationsPackage($id)['Book'];
+        $trail->add("Liste Voyages Organisés", "front_package_liste",$session->get('last_route_params.front_package_liste', []));
+        $trail->add($reservation['Slug'], "front_package_details",['slug'=>$reservation['Slug']]);
         return $this->render($this->service->checkCustomTemplate('Package/succes.html.twig'),[
-                'reservation' => $espaceAffilie->DetailsReservationsPackage($id)['Book']
+                'reservation' =>$reservation
             ]
         );
     }
