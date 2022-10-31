@@ -1348,14 +1348,18 @@ var nice = false;
     if (p_carousel_3.length > 0) {
 
         p_carousel_3.owlCarousel({
+
             rtl: houzez_rtl,
             loop: true,
             dots: false,
             items: 3,
             slideBy: 1,
+            autoplay: true,
+            autoplayTimeout: 3000,
+            autoplayHoverPause: true,
             nav: true,
             navText: ["<i class='fa fa-angle-left'></i>", "<i class='fa fa-angle-right'></i>"],
-            smartSpeed: 600,
+            smartSpeed: 900,
             responsive: {
                 0: {
                     items: 1
