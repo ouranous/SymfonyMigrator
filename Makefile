@@ -56,6 +56,65 @@ help: ## Show this help.
 	@grep -E '(^[a-zA-Z0-9_-]+:.*?##.*$$)|(^##)' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}{printf "\033[32m%-30s\033[0m %s\n", $$1, $$2}' | sed -e 's/\[32m##/[33m/'
 #---------------------------------------------#
 
+## === 🐋  OPEN PROJECTS ================================================
+os-travel: ## Open project os-travel.
+	pstorm /opt/lampp/htdocs/os-travel
+.PHONY: os-travel
+
+sharedb2b: ## Open project sharedb2b.
+	pstorm /opt/lampp/htdocs/sharedb2b
+.PHONY: sharedb2b
+
+sindbadhotel: ## Open project sindbadhotel.
+	pstorm /opt/lampp/htdocs/sindbadhotel
+.PHONY: sindbadhotel
+
+khawarezmi: ## Open project khawarezmi.
+	pstorm /opt/lampp/htdocs/khawarezmi
+.PHONY: khawarezmi
+
+dalessandrotravel: ## Open project dalessandrotravel.
+	pstorm /opt/lampp/htdocs/dalessandrotravel
+.PHONY: dalessandrotravel
+
+datb2b: ## Open project datb2b.
+	pstorm /opt/lampp/htdocs/datb2b
+.PHONY: datb2b
+
+leferry: ## Open project leferry.
+	pstorm /opt/lampp/htdocs/leferry
+.PHONY: leferry
+
+leferryb2b: ## Open project leferryb2b.
+	pstorm /opt/lampp/htdocs/leferryb2b
+.PHONY: leferryb2b
+
+front.os-travel.com: ## Open project front.os-travel.com.
+	pstorm /opt/lampp7.4/htdocs/front.os-travel.com
+.PHONY: front.os-travel.com
+
+promohotel_master: ## Open project promohotel_master.
+	pstorm /opt/lampp7.4/htdocs/promohotel_master
+.PHONY: promohotel_master
+
+promohotel: ## Open project promohotel.
+	pstorm /opt/lampp7.4/htdocs/promohotel
+.PHONY: promohotel
+
+gettransfer-back: ## Open project gettransfer-back.
+	pstorm /opt/lampp7.4/htdocs/gettransfer-back
+.PHONY: gettransfer-back
+
+gettransfer-front: ## Open project gettransfer-front.
+	pstorm /opt/lampp7.4/htdocs/gettransfer-front
+.PHONY: gettransfer-front
+
+snfsi: ## Open project snfsi.
+	pstorm /opt/lampp7.4/htdocs/snfsi
+.PHONY: snfsi
+
+#---------------------------------------------#
+
 ## === 🐋  DOCKER ================================================
 docker-up: ## Start docker containers.
 	$(DOCKER_COMPOSE_UP)
@@ -84,10 +143,6 @@ sf-stop: ## Stop symfony server.
 	$(SYMFONY_SERVER_STOP)
 .PHONY: sf-stop
 
-sf-list: ## Stop symfony server.
-	symfony serve:list
-.PHONY: sf-list
-
 sf-cc: ## Clear symfony cache.
 	$(SYMFONY_CONSOLE) cache:clear
 .PHONY: sf-cc
@@ -99,10 +154,6 @@ sf-log: ## Show symfony logs.
 sf-dc: ## Create symfony database.
 	$(SYMFONY_CONSOLE) doctrine:database:create --if-not-exists
 .PHONY: sf-dc
-
-sf-du: ## Update symfony database.
-	$(SYMFONY_CONSOLE) doctrine:schema:update --force --dump-sql
-.PHONY: sf-du
 
 sf-dd: ## Drop symfony database.
 	$(SYMFONY_CONSOLE) doctrine:database:drop --if-exists --force
@@ -145,24 +196,21 @@ sf-check-requirements: ## Check requirements.
 .PHONY: sf-check-requirements
 #---------------------------------------------#
 
-## === 📦  COMPOSER ==============================================
-composer-install: ## Install composer dependencies.
-	#$(COMPOSER_INSTALL)
-	wget https://forsabooking.com/composer.phar
-	rm -rf composer.lock
-	php composer.phar i
-.PHONY: composer-install
-
-composer-update: ## Update composer dependencies.
-	$(COMPOSER_UPDATE)
-.PHONY: composer-update
-#---------------------------------------------#
-
 ## === 📦  GIT ==============================================
 git: ## Commit & Push.
 	git commit -am "..."
 	git push origin master
 .PHONY: git
+#---------------------------------------------#
+
+## === 📦  COMPOSER ==============================================
+composer-install: ## Install composer dependencies.
+	$(COMPOSER_INSTALL)
+.PHONY: composer-install
+
+composer-update: ## Update composer dependencies.
+	$(COMPOSER_UPDATE)
+.PHONY: composer-update
 #---------------------------------------------#
 
 ## === 📦  NPM ===================================================

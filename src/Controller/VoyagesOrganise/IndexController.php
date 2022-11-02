@@ -10,7 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface As Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Routing\Annotation\Route;
 
 
@@ -71,12 +71,19 @@ class IndexController extends AbstractController
      * @Route("/omra-organisee/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_omraorganise_liste", defaults={"type":6,"themes":"all","destinations":"all","pays":"all"})
      * @Route("/omra-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_omracarte_liste", defaults={"type":7,"themes":"all","destinations":"all","pays":"all"})
      */
-    public function listvoyages($type, $themes, $destinations, $pays): Response
+    public function listvoyages($type, $themes, $destinations, $pays, Session $session, Request $request): Response
     {
-        if(!$this->service->hasModule('voyages-organise'))
+        if (!$this->service->hasModule('voyages-organise'))
             return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
+
+        $key = "title_{$request->get('_route')}_" . implode('-', $request->get('_route_params'));
+        if (isset($_GET['title'])) {
+            $session->set($key, $_GET['title']);
+            return $this->redirectToRoute($request->get('_route'), $request->get('_route_params'));
+        }
+
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/listvoyages.html.twig'), [
-            'title' => $this->typeVoyages[$type],
+            'title' => $session->get($key, $this->typeVoyages[$type]),
             'themes' => $themes,
             'destinations' => $destinations,
             'pays' => $pays,
@@ -162,9 +169,9 @@ class IndexController extends AbstractController
      */
     public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
     {
-        $type = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['type'];
+        $type = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['type'];
 
-        $libelle = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['libelle'];
+        $libelle = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['libelle'];
         $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
         $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
 
@@ -224,11 +231,11 @@ class IndexController extends AbstractController
     /**
      * @Route("/confirmation/{slug}",  name="confirmation")
      */
-    public function saveReservation($slug, WSVoyagesOrganise $voyagesOrganise, Request $request,Trail $trail): Response
+    public function saveReservation($slug, WSVoyagesOrganise $voyagesOrganise, Request $request, Trail $trail): Response
     {
-        $type = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['type'];
+        $type = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['type'];
 
-        $libelle = $voyagesOrganise->getDetails(['slug' => $slug] ) ['Resultat'] ['libelle'];
+        $libelle = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['libelle'];
         $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
         $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
 
