@@ -146,11 +146,9 @@ class IndexController extends AbstractController
         if (isset($_GET['request']))
             return new JsonResponse($WSEspaceAffelie->Factures(json_decode(base64_decode($_GET['request']), true)));
 
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/factures.html.twig', [
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/factures.html.twig'), [
             'factures' => $factures
-        ]));
-        //return new JsonResponse($factures);
-
+        ]);
     }
 
     /**
@@ -171,9 +169,9 @@ class IndexController extends AbstractController
         //dd($reglements);
         if (isset($_GET['request']))
             return new JsonResponse($WSEspaceAffilie->Reglements(json_decode(base64_decode($_GET['request']), true)));
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/reglements.html.twig', [
-            'reglements' => $reglements,
-        ]));
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/reglements.html.twig'), [
+            'reglements' => $reglements
+        ]);
     }
 
     /**
@@ -196,9 +194,7 @@ class IndexController extends AbstractController
             return $this->redirect($WSEspaceAffilie->Balance($params)['route']);
         }
 
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/balance.html.twig', [
-
-        ]));
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/balance.html.twig'));
     }
 
     /**
