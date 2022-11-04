@@ -249,4 +249,92 @@ class IndexController extends AbstractController
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/details-hotel.html.twig'), $params);
     }
+
+    /**
+     * @Route("/calendrie-hotel/{hotel}",
+     *     name="calendrie_hotel")
+     */
+    public function tarfJourFromFormulaireReservation($hotel, Request $request,WSSejourHotel $sejourHotel)
+    {
+        $date = $request->get('date');
+        $begin = new \DateTime($date);
+        date_modify($begin, "first day of this month");
+        $end = new \DateTime($date);
+        date_modify($end, "first day of next month");
+
+        $session = $this->get('session');
+        $params = array(
+            'hotel' => $hotel,
+            'client' => null,
+            'dateDebut' => $begin->format('Y-m-d'),
+            'dateFin' => $end->format('Y-m-d'),
+            'devise' => $session->get('devise')['montant'],
+            "scale" => $session->get('devise')['scale']
+        );
+
+        $tarifJourFromformulaire = $sejourHotel->CalendrieHotel($params);
+
+        function getChambredouble($array)
+        {
+            $min = null;
+            foreach ($array as $k => $a) {
+                if (!is_null($min)) {
+                    if ($a['accepte-double'] and $a['minPrix'] < $min['minPrix']) {
+                        $min = $a;
+                    }
+                } else {
+                    $min = $a['accepte-double'] ? $a : null;
+                }
+            }
+            return $min;
+        }
+
+        $result = array();
+        foreach ($tarifJourFromformulaire['tarifbydays']['tarifs'] as $tarifbyday) {
+            $tarifs = isset($tarifbyday['promo']['minArrangement']) ? $tarifbyday['promo'] : $tarifbyday['standard'];
+
+            if (!is_null($tarifbyday['standard'])) {
+                $stopSales = $tarifbyday['stopSales']['standard'];
+                if (isset($tarifbyday['stopSales']['promo']))
+                    $stopSales = array_merge($stopSales, $tarifbyday['stopSales']['promo']);
+
+                if (!empty($stopSales)) {
+                    $arrinstopSales = [];
+                    foreach ($stopSales as $stopSale) {
+
+                        if ($stopSale['_end'] == $tarifbyday['dateDebut'])
+                            $arrinstopSales = array_merge($arrinstopSales, $stopSale['arrangements']);
+                    }
+                    if (count($arrinstopSales) != 0) {
+                        foreach ($tarifs['tab'] as $tab) {
+                            if (!in_array($tab['id'], $arrinstopSales)) {
+                                $minArr = ['id' => $tab['id'], 'code' => $tab['code']];
+                            }
+                        }
+                    }
+                }
+
+                $item = [];
+                $id = getChambredouble($tarifs['tab_ch']);
+
+                if (is_null($id))
+                    $id = current($tarifs['tab_ch'])['idChambre'];
+                $id = $id['idChambre'];
+
+                $minPrix = $tarifs['tab_ch'][$id]['minPrix'];
+                $minArr = $tarifs['tab_ch'][$id]['minArr'];
+
+                $item['arran'] = $minArr['id'];
+                $item['codeArr'] = $minArr['code'];
+                $item['jour'] = $tarifbyday['dateDebut'];
+                $item['tarifMin'] = number_format($minPrix, $session->get('devise')['scale']);
+                $item['isRetrocession'] = in_array($tarifbyday['dateDebut'], $tarifJourFromformulaire['tarifbydays']['delayRetrocessionDates']);
+                $item['isStopSales'] = ($minPrix == 0);
+
+                $result[] = $item;
+            }
+        }
+
+        return new JsonResponse(array('tarifjour' => $result, 'stopsales' => []));
+    }
 }

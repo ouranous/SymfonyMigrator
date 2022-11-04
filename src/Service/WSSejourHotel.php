@@ -54,6 +54,12 @@ class WSSejourHotel
     }
 
     public
+    function CalendrieHotel($params)
+    {
+        return call_user_func($this->webService, 'OldSHT', 'tarifJourFromformulaireNewReservation', $params);
+    }
+
+    public
     function BookingCreation($params)
     {
         return call_user_func($this->webService, 'SHT', 'BookingCreation', $params);

@@ -36,6 +36,7 @@ class Generale
         $pwd = $_SERVER['PWD_XML'];
 
         $urlSHT = "$endpoint/api/hotel/";
+        $urlOldSHT = "$endpoint/api-sht/";
         $urlVO = "$endpoint/api-vo/";
         $urlCMS = "$endpoint/api-cms/";
         $urlAUTH = "$endpoint/api-auth/";
