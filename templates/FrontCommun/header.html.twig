@@ -22,21 +22,7 @@
                             </div>
                         {% endif %}
 
-                        {% if getDevise()|length > 1 %}
-                            <div class="btn-group" id="dropdown-login">
-                                <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn" type="button"
-                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    Devise ({{ deviseSelected().symbole }})<i class="fa fa-sort"></i>
-                                </button>
-                                <ul class="dropdown-menu">
-                                    {% for devise in getDevise() %}
-                                        <li>
-                                            <a href="{{ path('change_devise',{code:devise.code}) }}"><b>{{ devise.symbole }}</b> {{ devise.libelle }}
-                                            </a></li>
-                                    {% endfor %}
-                                </ul>
-                            </div>
-                        {% endif %}
+
 
                         <li class="list-inline-item ">
                             <a href="tel:{{ getAgence().tel1 }}">
@@ -45,12 +31,7 @@
 
                             </a>
                         </li>
-                        {# <li class="list-inline-item ">
-                             <a href="mailto:{{ getAgence().contactEmail }}">
-                                 <img src="{{ asset('assets-commun/images/icons/mail.svg') }} " class="social-icon-svg " alt=" ">
-                                 {{ getAgence().contactEmail }}
-                             </a>
-                         </li>#}
+
 
                         {% if reseauxSociaux and reseauxSociaux.facebook  is not null %}
 
@@ -114,11 +95,15 @@
                                          class="social-icon-svg" alt=""> Bienvenue {{ client.nomPrenom }} <span
                                             class="caret"></span>
                                 </button>
-                                <ul class="dropdown-menu">
-                                    <li><a href="{{ path('espace_affilie_reservations') }}">Votre Espace</a></li>
-                                    <li><a href="{{ path('app_logout') }}">Se déconnecter</a></li>
-                                </ul>
+
                             </div>
+                            <li class="list-inline-item">
+                                <a href="{{ path('app_logout') }}" class="btn btn-connect text-white"><img
+                                            src="{{ asset('assets-commun/images/icons/connect.svg') }}"
+                                            class="social-icon-svg"
+                                            alt="">
+                                    Se déconnecter</a>
+                            </li>
                         {% endif %}
 
                         {% if app.session.get('solde') %}
@@ -165,6 +150,49 @@
                                     </p>
 
                                 </div>
+                            </div>
+                        {% endif %}
+                        {% if getDevise()|length > 1 %}
+                            <div class="btn-group" id="dropdown-login">
+                                <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn" type="button"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Devise ({{ deviseSelected().symbole }})<i class="fa fa-sort"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    {% for devise in getDevise() %}
+                                        <li>
+                                            <a href="{{ path('change_devise',{code:devise.code}) }}"><b>{{ devise.symbole }}</b> {{ devise.libelle }}
+                                            </a></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+                        {% if   is_granted('IS_AUTHENTICATED_FULLY') %}
+                            <div class="btn-group" id="dropdown-login">
+                                <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn" type="button"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <img src="{{ asset('assets-commun/images/icons/connect-new.svg') }}"
+                                         class="social-icon-svg" alt=""> Votre Espace <span
+                                            class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    {% if hasModule('sejour') %}
+                                        <li><a href="{{ path('espace_affilie_reservations') }}"> <i class="fa fa-file-text-o"></i> Réservations</a>
+                                            <ul class="niveau3">
+                                                {% for route in routeReservation() %}
+                                                    <li class="{{ route.route_liste }}"><a href="{{ path(route.route_liste) }}">  {{ ("Réservations " ~ route.libelle)|trans }}</a></li>
+                                                {% endfor %}
+                                            </ul>
+                                        </li>
+                                    {% endif %}
+
+                                    <li><a href="{{ path('espace_affilie_reglements') }}"> <i class="fa fa-credit-card"></i>  comptabilité </a></li>
+                                    <li><a href="{{ path('espace_affilie_balance') }}"> <i class="fa fa-balance-scale"></i>Balance</a></li>
+                                    <li><a href="{{ path('espace_affilie_factures') }}"> <i class="fa fa-file-archive-o"></i> Factures et avoirs</a></li>
+                                    <li><a href="{{ path('espace_agence_utilisateurs') }}"> <i class="fa fa-user"></i> Utilisateurs</a></li>
+                                    <li><a href="{{ path('espace_agence_profile') }}"> <i class="fa fa-cog"></i> Etablissement</a></li>
+                                    <li><a href="{{ path('espace_agence_marges') }}"> <i class="fa fa-bar-chart"></i>  Marges</a></li>
+                                </ul>
                             </div>
                         {% endif %}
                     </ul>
