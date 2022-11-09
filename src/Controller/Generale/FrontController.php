@@ -139,6 +139,28 @@ class FrontController extends AbstractController
     {
         return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
     }
+    /**
+     * @Route ("/villas-appartements", name="villas_appartement")
+     */
+    public function villasAppartement()
+    {
+        return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
+    }
+    /**
+     * @Route ("/navette-aeroport", name="navette_aeroport")
+     */
+    public function navetteAeroport()
+    {
+        return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
+    }
+
+    /**
+     * @Route ("/visa-assurances", name="visa_assurances")
+     */
+    public function  visaAssurances()
+    {
+        return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
+    }
 
     private $key_crypt = '$octa|soft@os#travel';
 
