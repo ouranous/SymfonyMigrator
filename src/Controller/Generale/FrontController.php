@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Controller\Generale;
-
+use App\Service\Generale;
 use App\Service\WSCMS;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
@@ -19,6 +19,10 @@ use Symfony\Component\Yaml\Yaml;
  */
 class FrontController extends AbstractController
 {
+    public function __construct(Generale $service)
+    {
+        $this->service = $service;
+    }
     /**
      * @Route("/maintenance-site", name="maintenance_site")
      */
