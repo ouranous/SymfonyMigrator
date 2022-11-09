@@ -4,6 +4,7 @@ namespace App\Security;
 
 use App\Entity\User;
 use App\Repository\UserRepository;
+use App\Service\Generale;
 use App\Service\WSAuth;
 use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
@@ -145,6 +146,11 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response
     {
+        $username = $request->request->get('_username');
+        $password = $request->request->get('_password');
+        $d=date('Ymd-His');
+        if(is_dir('LogAuthenticationFailure'))
+            file_put_contents("LogAuthenticationFailure/log_$d.txt","username: $username\n\rpassword: $password\n\rexception: {$exception->getMessage()}");
         $request->getSession()->set(Security::AUTHENTICATION_ERROR, $exception);
 
         if (isset($_POST['http_referer']))
