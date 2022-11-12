@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Controller\Generale;
-
+use App\Service\Generale;
 use App\Service\WSCMS;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
@@ -19,6 +19,10 @@ use Symfony\Component\Yaml\Yaml;
  */
 class FrontController extends AbstractController
 {
+    public function __construct(Generale $service)
+    {
+        $this->service = $service;
+    }
     /**
      * @Route("/maintenance-site", name="maintenance_site")
      */
@@ -132,6 +136,28 @@ class FrontController extends AbstractController
      * @Route ("/comming-soon", name="comming_soon")
      */
     public function coomingSoon()
+    {
+        return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
+    }
+    /**
+     * @Route ("/villas-appartements", name="villas_appartement")
+     */
+    public function villasAppartement()
+    {
+        return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
+    }
+    /**
+     * @Route ("/navette-aeroport", name="navette_aeroport")
+     */
+    public function navetteAeroport()
+    {
+        return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
+    }
+
+    /**
+     * @Route ("/visa-assurances", name="visa_assurances")
+     */
+    public function  visaAssurances()
     {
         return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
     }

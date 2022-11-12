@@ -1,3 +1,4 @@
+<link href="{{ asset('assets-commun/css/header-commun.css') }}" rel="stylesheet" type="text/css"/>
 <header class="common-header hidden-sm hidden-xs" >
     <nav class="navbar navbar-info" role="navigation">
         <div class="container-fluid">
@@ -92,8 +93,7 @@
                                 <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn" type="button"
                                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <img src="{{ asset('assets-commun/images/icons/connect-new.svg') }}"
-                                         class="social-icon-svg" alt=""> Bienvenue {{ client.nomPrenom }} <span
-                                            class="caret"></span>
+                                         class="social-icon-svg" alt=""> Bienvenue {{ client.nomPrenom }}
                                 </button>
 
                             </div>
@@ -189,9 +189,12 @@
                                     <li><a href="{{ path('espace_affilie_reglements') }}"> <i class="fa fa-credit-card"></i>  comptabilité </a></li>
                                     <li><a href="{{ path('espace_affilie_balance') }}"> <i class="fa fa-balance-scale"></i>Balance</a></li>
                                     <li><a href="{{ path('espace_affilie_factures') }}"> <i class="fa fa-file-archive-o"></i> Factures et avoirs</a></li>
-                                    <li><a href="{{ path('espace_agence_utilisateurs') }}"> <i class="fa fa-user"></i> Utilisateurs</a></li>
-                                    <li><a href="{{ path('espace_agence_profile') }}"> <i class="fa fa-cog"></i> Etablissement</a></li>
-                                    <li><a href="{{ path('espace_agence_marges') }}"> <i class="fa fa-bar-chart"></i>  Marges</a></li>
+                                    {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
+                                        <li><a href="{{ path('espace_agence_utilisateurs') }}"> <i class="fa fa-user"></i> Utilisateurs</a></li>
+                                        <li><a href="{{ path('espace_agence_profile') }}"> <i class="fa fa-cog"></i> Etablissement</a></li>
+                                        <li><a href="{{ path('espace_agence_marges') }}"> <i class="fa fa-bar-chart"></i>  Marges</a></li>
+                                    {% endif %}
+
                                 </ul>
                             </div>
                         {% endif %}
@@ -246,7 +249,7 @@
                             {% if hasModule('vol') %}
                                 <li><a href="{{ path('vol') }} "> VOL</a></li>
                             {% endif %}
-                            <li><a href="/"> VISA ASSURANCES</a></li>
+                          {#  <li><a href="/"> VISA ASSURANCES</a></li>#}
                             {% if is_granted('IS_AUTHENTICATED_FULLY') %}
                                 <li><a href="{{ path('contact') }} ">CONTACT</a></li>
                             {% endif %}
