@@ -233,50 +233,50 @@ class IndexController extends AbstractController
 
         $infoAgence = $generaleExtension->getAgence()['information'];
 
-        $form = $this->createFormBuilder()
+        $form = $this->createFormBuilder(null,['csrf_protection' => false])
             ->add('email', EmailType::class, array('required' => TRUE))
             ->add('nom', TextType::class, array('required' => TRUE))
             ->add('gsm', TextType::class, array('required' => false))
             ->add('objet', ChoiceType::class, ['choices' => ['Demande information' => 'information', 'Reclamation' => 'reclamation',],])
-            ->add('piecejoint', FileType::class, array('required' => false))
+            ->add('piecejoint_base64', TextareaType::class, array('required' => false))
             ->add('message', TextareaType::class, array('required' => TRUE))
             ->getForm();
         $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            try {
-                $data = $form->getData();
 
-                $body = $this->renderView($this->service->checkCustomTemplate('contact_mail_body.html.twig'), array(
-                    'nom' => $data['nom'],
-                    'gsm' => $data['gsm'],
-                    'message' => $data['message'],
-                    'objet' => $data['objet'],
-                    'email' => $data['email'],
-                ));
-                $params = array(
-                    'email' => $data['email'],
-                    'subject' => $data['message'],
-                    'body' => $body
-                );
-                $file = $data['piecejoint'];
-                if ($file) {
-                    $projectRoot = $this->getParameter('kernel.project_dir') . '/public';
-                    $file->move("$projectRoot/uploads", $file->getClientOriginalName());
-                    $params['attach'] = realpath("uploads/{$file->getClientOriginalName()}");
+        if ($form->isSubmitted()) {
+            if($form->isValid()){
+                try {
+                    $data = $form->getData();
+
+                    $body = $this->renderView($this->service->checkCustomTemplate('contact_mail_body.html.twig'), array(
+                        'nom' => $data['nom'],
+                        'gsm' => $data['gsm'],
+                        'message' => $data['message'],
+                        'objet' => $data['objet'],
+                        'email' => $data['email'],
+                    ));
+                    $params = array(
+                        'email' => $data['email'],
+                        'subject' => $data['message'],
+                        'attach_base64' =>json_decode($data['piecejoint_base64'],true) ,
+                        'body' => $body,
+                    );
+
+                    $result = $WSCMS->SendMailLibre($params);
+
+                    if ($result['SendMail'] == 1)
+                        $msg = "<span style='color:green;font-size: 14px;'>Votre message a été Envoyé avec succès !</span>";
+                    else
+                        $msg = '<span style="color:red;font-size: 14px;">Echèc d\'envoi</span>';
+                } catch (\Exception $e) {
+                    $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
                 }
+            }else
+                $msg = '<span style="color:red;font-size: 14px;">'.(string)$form->getErrors(true, false).'</span>';
 
-                $result = $WSCMS->SendMailLibre($params);
-
-            } catch (\Exception $e) {
-                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
-                return new Response($msg);
-            }
-            if ($result != 0)
-                $msg = "<span style='color:green;font-size: 14px;'>Votre message a été Envoyé avec succès !</span>";
-            else
-                $msg = '<span style="color:red;font-size: 14px;">Echèc d\'envoi</span>';
             return new Response($msg);
         }
+
         $configAffichage = array();
         if (!is_null($WSCMS->ConfigFrontOffice()))
             $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
