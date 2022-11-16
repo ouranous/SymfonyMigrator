@@ -119,8 +119,8 @@
 
                                 <div class="form-group">
                                     <label class="control-label" for="message"> {{ "Pièce Joint"|trans }} </label>
-                                    <input type="file" id="piecejoint" class="form-control">
-                                    {{ form_widget(form.piecejoint_base64,{attr:{class:'hidden'}}) }}
+                                    <input type="file" id="_piecejoint" class="form-control">
+                                    {{ form_widget(form.piecejoint,{attr:{class:'hidden'}}) }}
                                 </div>
                                 {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
                                     <div class="form-group">
@@ -434,16 +434,16 @@
             google.maps.event.addDomListener(window, 'load', initMap);
         })(jQuery)
 
-        document.getElementById('piecejoint').addEventListener('change', (e) => {
+        document.getElementById('_piecejoint').addEventListener('change', (e) => {
             const file = e.target.files[0];// Get a reference to the file
-            $('#form_piecejoint_base64').val('');
+            $('#form_piecejoint').val('');
             if (file === undefined) return
             const reader = new FileReader();// Encode the file using the FileReader API
             reader.onloadend = () => {
                 const base64String = reader.result
                     .replace('data:', '')
                     .replace(/^.+,/, '');
-                $('#form_piecejoint_base64').val(JSON.stringify({
+                $('#form_piecejoint').val(JSON.stringify({
                     data:base64String,
                     filename:file.name,
                     contentType:file.type
