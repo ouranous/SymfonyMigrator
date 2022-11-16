@@ -259,8 +259,7 @@ class IndexController extends AbstractController
                         'email' => $data['email'],
                         'subject' => $data['message'],
                         'attach_base64' =>json_decode($data['piecejoint'],true) ,
-                        'body' => $body,
-                        'mailToClient'=>true
+                        'body' => $body
                     );
 
                     $result = $WSCMS->SendMailLibre($params);
