@@ -413,6 +413,35 @@
                         </div>
                         <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3 container-sidebar">
                             <aside id="sidebar" class="sidebar-white">
+                                {##}
+                                {% for periode in details.PERIODES %}
+                                {% if periode.plans is defined and periode.plans is not null %}
+                                <div class="widget widget-categories">
+
+                                        <div class="widget-top">
+                                            <h3 class="widget-title">Plans de voyage</h3>
+                                        </div>
+
+                                    {% for pl in periode.plans %}
+                                    <div class="widget-body"  {% if not loop.last %} style="border-bottom: 1px dotted black" {% endif %}id="plan-voyages">
+                                        {% if pl.company.logo is  null %}
+                                            <p> company:{{ pl.company.nom }}</p>
+                                        {% else %}
+                                        <p> <img src="{{ pl.company.logo }}" class="" title="{{ pl.company.nom }}" style="width: 80px"></p>
+                                            {% endif %}
+                                        <p><span>aéroport départ: </span> {{ pl.aeroport }}</p>
+                                        <p><span>aéroport arrivée: </span> {{ pl.aeroport_arrivee }}</p>
+                                        <p>{{ pl.description|raw }} </p>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                    {% endif %}
+                                {% endfor %}
+                                {##}
+
+
+
+
                                 {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS == 3 %}
                                     {% for description in details.descriptionsLateral %}
                                         {% if description.type.libelle=="Autre" %}
