@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Controller\Generale;
+
 use App\Service\Generale;
 use App\Service\WSCMS;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -23,6 +24,7 @@ class FrontController extends AbstractController
     {
         $this->service = $service;
     }
+
     /**
      * @Route("/maintenance-site", name="maintenance_site")
      */
@@ -139,6 +141,7 @@ class FrontController extends AbstractController
     {
         return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
     }
+
     /**
      * @Route ("/villas-appartements", name="villas_appartement")
      */
@@ -146,6 +149,7 @@ class FrontController extends AbstractController
     {
         return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
     }
+
     /**
      * @Route ("/navette-aeroport", name="navette_aeroport")
      */
@@ -157,7 +161,7 @@ class FrontController extends AbstractController
     /**
      * @Route ("/visa-assurances", name="visa_assurances")
      */
-    public function  visaAssurances()
+    public function visaAssurances()
     {
         return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
     }
@@ -167,10 +171,16 @@ class FrontController extends AbstractController
     /**
      * @Route("/script")
      */
-    public function script(WSCMS $WSCMS, Request $request): Response
+    public function script(): Response
     {
-        if (isset($_GET['domaine-back']))
-            return new Response($_SERVER['DOMAINE_BACK']);
+        if (isset($_GET['domaine-back'])) return new Response($_SERVER['DOMAINE_BACK']);
+
+        if (isset($_GET['countryCode'])) {
+            $this->get('session')->set('DOMAINE_BACK', 'DOMAINE_BACK');
+            $countryCode =  strtoupper($_GET['countryCode']);
+            if (isset($_SERVER["DOMAINE_BACK_$countryCode"]))
+                $this->get('session')->set('DOMAINE_BACK', "DOMAINE_BACK_$countryCode");
+        }
 
         return new Response(1);
     }

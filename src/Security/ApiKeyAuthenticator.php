@@ -57,7 +57,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
         $username = $request->request->get('_username');
         $password = $request->request->get('_password');
 
-        $domaines_back = array_filter(
+        /*$domaines_back = array_filter(
             $_SERVER,
             function ($key) {
                 return strpos($key, 'DOMAINE_BACK') !== false;
@@ -74,8 +74,12 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
             ]);
             if (isset($checkCredential['username']))
                 break;
-        }
+        }*/
 
+        $checkCredential = $this->auth->checkCredential([
+            'login' => $username,
+            'password' => $password
+        ]);
 
         if (isset($_SERVER['CHECK_CLIENT_BY_HOST']) and $_SERVER['CHECK_CLIENT_BY_HOST'] == "true") {
             $infosAmicale = $this->WSCMS->Amicale();
