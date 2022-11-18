@@ -34,10 +34,22 @@ class RequestSubscriber implements EventSubscriberInterface
     public function onKernelRequest(RequestEvent $event)
     {
         $request = $event->getRequest();
+
+        if (!$this->session->has('DOMAINE_BACK')) {
+            $this->session->set('DOMAINE_BACK', 'DOMAINE_BACK');
+            $ipdat = json_decode(file_get_contents("http://www.geoplugin.net/json.gp?ip={$request->getClientIp()}"), true);
+            if (!key_exists('geoplugin_countryCode', $ipdat))
+                throw new \Exception('Attempted to get "geoip_country_code_by_name"');
+            $countryCode = $ipdat['geoplugin_countryCode'];
+            if (isset($_SERVER["DOMAINE_BACK_$countryCode"]))
+                $this->session->set('DOMAINE_BACK', "DOMAINE_BACK_$countryCode");
+        }
+
+
         if ($this->session->has('langue-translat'))
             $request->setLocale($this->session->get('langue-translat'));
 
-        if (!in_array($request->getPathInfo(), ["/front/maintenance-site", "/front/check-cache-webservices"]) and strpos($request->getPathInfo(), "reset-cache-webservices")===false and file_exists('../var/site-en-maintenance.php')) {
+        if (!in_array($request->getPathInfo(), ["/front/maintenance-site", "/front/check-cache-webservices"]) and strpos($request->getPathInfo(), "reset-cache-webservices") === false and file_exists('../var/site-en-maintenance.php')) {
             $result = include '../var/site-en-maintenance.php';
             $ips = $result['ips'];
             $dateF = $result['dateFin'];
