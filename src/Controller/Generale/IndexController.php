@@ -1208,7 +1208,7 @@ class IndexController extends AbstractController
      */
     public function admin()
     {
-        return $this->redirect("{$this->get('session')->get('DOMAINE_BACK', "DOMAINE_BACK")}/admin");
+        return $this->redirect("{$_SERVER[$this->get('session')->get('DOMAINE_BACK', "DOMAINE_BACK")]}/admin");
     }
 
     /**
