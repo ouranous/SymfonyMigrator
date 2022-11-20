@@ -182,7 +182,7 @@ class FrontController extends AbstractController
                 $this->get('session')->set('DOMAINE_BACK', "DOMAINE_BACK_$countryCode");
         }
 
-        return new Response(1);
+        return new Response("<span style='color:green'>Opération terminée avec succès</span>");
     }
 
     /**
