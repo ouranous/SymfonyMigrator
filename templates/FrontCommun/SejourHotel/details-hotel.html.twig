@@ -2,7 +2,6 @@
 {% set resultView = {1:'pension-room',2:'pension-combin-room',3:'combin-room-pension','pension-room':'pension-room','pension-combin-room':'pension-combin-room','combin-room-pension':'combin-room-pension'}[app.request.get('modele',configAffichage.HOTEL.BLOC_CHAMBRE_TARIFS)] %}
 
 {% set onlyHotelPrice = true %}
-{% set addRecap = true %}
 
 {% extends 'FrontCommun/base.html.twig' %}
 
@@ -241,16 +240,25 @@
     </script>
 
     <script>
-        $(document).ready(function(){
-            $("#search").click(function(){
-                $("#result").show();
-                $("#filtre").hide();
-            });
 
-            $(document).on('click','#edit-search',function(){
-                $("#result").hide();
-                $("#filtre").show();
-            });
+        function setRecap() {
+            $('#recap-checkin').html(vjsAdvancedSearchSHE.checkin_fr)
+            $('#recap-nuitees').html(vjsAdvancedSearchSHE.nuitees + ' nuitées')
+            $('#recap-occupations').html(vjsAdvancedSearchSHE.recap_occupations)
+        }
+
+        $("#search").click(function () {
+            $("#result").show();
+            $("#filtre").hide();
+
+            setRecap()
         });
+
+        $(document).on('click', '#edit-search', function () {
+            $("#result").hide();
+            $("#filtre").show();
+        });
+
+        setRecap();
     </script>
 {% endblock %}
