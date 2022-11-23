@@ -1,6 +1,29 @@
 <template id="item-hotel">
     {% if onlyHotelPrice is defined and onlyHotelPrice %}
-        <item-pension-room :hotel="hotel"></item-pension-room>
+        <div class="capitulatif" style="min-height: 80px;">
+            {% if addRecap is defined and addRecap %}
+                <div class="ligne_detaif">
+                    <div class="bloc_date">
+                        <i aria-hidden="true" class="fa fa-calendar fa-1 mr-2"></i>Arrivée :
+                        <span style="font-size:16px">11/11/2022</span>
+                    </div>
+                    <div class="bloc_date">
+                        <i aria-hidden="true" class="fa fa-moon-o fa-1" style="margin-left: 1px;"></i>Durée :
+                        <span style="font-size:16px">5 nuitées</span>
+                    </div>
+                    <div class="bloc_date">
+                        <i aria-hidden="true" class="fa input-users fa-1 mr-2"></i></i>occupations :
+                        <span style="font-size:16px">5 adults</span>
+                    </div>
+                    <div style="float: right">
+                        <button id="edit-search" class="btn btn-secondary " type="button">
+                            Modifier
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+            <item-pension-room :hotel="hotel"></item-pension-room>
+        </div>
     {% else %}
         <div class="item-wrap">
             <div class="property-item table-list ">
@@ -17,11 +40,13 @@
                                         <span v-else>${etiquette.libelle}</span>
                             </span>
                             <div class="price  price-hide-on-list-new etiq-mobile">
-                                <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media" :class="`etiquette-${etiquette.slug}`"
+                                <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media"
+                                     :class="`etiquette-${etiquette.slug}`"
                                      style="max-height: 48px">
                             </div>
                             <div class="price hide-on-list price-hide-on-list">
-                                <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media" :class="`etiquette-${etiquette.slug}`"
+                                <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media"
+                                     :class="`etiquette-${etiquette.slug}`"
                                      style="max-height: 48px">
                                 <template v-html="hotel.tripAdvisor"></template>
                                 <p class="price-start"> {{ "à partir de"|trans }}</p>
@@ -72,9 +97,8 @@
 
 
                                 <div class="tagcloud" id="theme-hotel-list">
-                                    <a  v-for="tag in hotel.tags">${ tag.libelle }</a>
+                                    <a v-for="tag in hotel.tags">${ tag.libelle }</a>
                                 </div>
-
 
 
                                 {% if 'icons' in configAffichage.HOTEL.DESCRIPTION_BLOC_HOTEL %}
@@ -88,7 +112,9 @@
                                     </ul>
                                 {% endif %}
                                 <div class="label-wrap" id="etiquette-hotel-list">
-                                    <div class="label-status label" :style="{ backgroundColor:etiquette.color }" v-for="etiquette in hotel.etiquettesSaison"  :class="`etiquette-${etiquette.slug}`">
+                                    <div class="label-status label" :style="{ backgroundColor:etiquette.color }"
+                                         v-for="etiquette in hotel.etiquettesSaison"
+                                         :class="`etiquette-${etiquette.slug}`">
                                         <span v-if="etiquette.promotion !== undefined">-${etiquette.promotion}% {{ "au"|trans }} ${etiquette.fin} </span>
                                         <span v-else>${etiquette.libelle}</span>
                                         <i
@@ -102,10 +128,12 @@
                         <div class="table-cell hidden-gird-cell">
                             <div class="info-row price">
                                 {% if configAffichage.HOTEL.CHECK_IMG_RECOMMANDED %}
-                                    <p class=" hotel-recommander" ><img v-if="hotel.recommander" src="{{ domaineBack() ~ '/file_manager/source/hotel_recommanded.svg' }}"/></p>
+                                    <p class=" hotel-recommander"><img v-if="hotel.recommander"
+                                                                       src="{{ domaineBack() ~ '/file_manager/source/hotel_recommanded.svg' }}"/>
+                                    </p>
                                 {% endif %}
                                 <p class="tripAdvisor" v-html="hotel.tripAdvisor"></p>
-                                <p class="price-start">{{"à partir de"|trans}}</p>
+                                <p class="price-start">{{ "à partir de"|trans }}</p>
                                 {{ macro('sejour-hotel.availability').itemHotelPrice() }}
                                 <p class="rant old-price" v-if="hotel.minBasePrix != hotel.minPrix">
                                     ${ hotel.minBasePrix
@@ -114,7 +142,9 @@
                             </div>
 
                             <a class="btn btn-primary" data-toggle="collapse" :href="`#tarifs-hotel-${index_hotel}`"
-                               role="button" aria-expanded="false" aria-controls="collapseExample">{{"Tarifs & Chambres"|trans}}<i class="fa fa-angle-right fa-right"></i>
+                               role="button" aria-expanded="false"
+                               aria-controls="collapseExample">{{ "Tarifs & Chambres"|trans }}<i
+                                        class="fa fa-angle-right fa-right"></i>
                             </a>
                         </div>
 
@@ -124,7 +154,7 @@
                                 <div class="phone">
                                     <a class="btn btn-primary" data-toggle="collapse"
                                        :href="`#tarifs-hotel-${index_hotel}`" role="button" aria-expanded="false"
-                                       aria-controls="collapseExample">{{"Tarifs & Chambres"|trans}}
+                                       aria-controls="collapseExample">{{ "Tarifs & Chambres"|trans }}
                                         <i class="fa fa-angle-right fa-right"></i>
                                     </a>
                                 </div>
@@ -132,7 +162,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="collapse {%if configAffichage.HOTEL.DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS=='open'%} in {% endif %}" :id="`tarifs-hotel-${index_hotel}`">
+                <div class="collapse {% if configAffichage.HOTEL.DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS=='open' %} in {% endif %}"
+                     :id="`tarifs-hotel-${index_hotel}`">
                     <item-pension-room :hotel="hotel"></item-pension-room>
                 </div>
             </div>
