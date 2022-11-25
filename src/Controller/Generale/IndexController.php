@@ -1218,4 +1218,18 @@ class IndexController extends AbstractController
     {
         return $this->redirectToRoute('reset_cache_webservices', ['name' => $name]);
     }
+
+
+    /**
+     * @Route ("/agences-liste", name="agences_liste")
+     */
+    public function agencesListe()
+    {
+        return $this->render($this->service->checkCustomTemplate('agence/agences-liste.html.twig'));
+    }
+
+
+
+
+
 }
