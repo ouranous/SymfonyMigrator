@@ -413,46 +413,61 @@
                         </div>
                         <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3 container-sidebar">
                             <aside id="sidebar" class="sidebar-white">
-                                {##}
-                                {% for periode in details.PERIODES %}
-                                    {% if periode.plans is defined and periode.plans is not null  and periode.plans|length > 0%}
-                                <div class="widget widget-categories">
-
-                                        <div class="widget-top">
-                                            <h3 class="widget-title">PLANS DE VOYAGE</h3>
-                                        </div>
-
-                                    {% for pl in periode.plans %}
-                                    <div class="widget-body"  {% if not loop.last %} style="border-bottom: 2px dotted #08a5ea;margin-bottom: 10px;" {% endif %}id="plan-voyages">
 
 
-                                        {% if pl.company.logo is  null %}
-                                            <p> company:{{ pl.company.nom }}</p>
-                                        {% else %}
-                                            <div class="info_voyages_organises d-flex justify-content-between align-items-center" style="justify-content: space-between;">
-                                                <img src="{{ pl.company.logo }}" class="" title="{{ pl.company.nom }}" style="width: 80px">
-                                                <div class="price">{{ pl.description|raw }}</div>
-                                            </div>
+        <div class="widget widget-categories">
 
-
-
-                                        {% endif %}
-                                        <div class=" d-flex " style="justify-content: space-between;margin-top: 10px;"id="palnvol">
-                                            <h6 style="width: 100%"> Aéroport Départ: <br> <div class="aeroport" >{{ pl.aeroport }} </div></h6>
-                                           <div style="width: 150px">    <img src="{{ asset('assets-commun/images/planeplan.svg') }}" class="" title="{{ pl.company.nom }}" style="width: 45px; "> </div>
-                                            <h6 style="width: 85%" >Aéroport Arrivée: <br><div class="aeroport"> {{ pl.aeroport_arrivee }}</div></h6>
-                                        </div>
-
-
+                                    <div class="form-group">
+                                        <label class="control-label"> {{ "Prochains départs"|trans }}</label>
+                                        <select class="form-control" id="sel2" style=" width: 100%; ">
+                                            {% for periode in details.PERIODES %}
+                                                <option value="{{ periode.id }}"
+                                                        {% if loop.first %}selected{% endif %}>
+                                                    {% if configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle" %}
+                                                        {{ periode.libelle }}
+                                                    {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "periode" %}
+                                                        {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
+                                                    {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle-periode" %}
+                                                        {{ periode.libelle }} {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
+                                                    {% endif %}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
                                     </div>
-                                    {% endfor %}
+
+                                    <div class="">
+                                        <div class="">
+                                            {% if details.PERIODES | length > 0 %}
+                                                {% for periode in details.PERIODES %}
+                                                    {% set plans=periode.plans|length %}
+                                                    <div class="pack_item_palns" id="pl-{{ periode.id }}" style="padding-top:20px;{% if loop.first %}display:block;{% else %}display:none;{% endif %}">
+                                                        <div class="widget-top">
+                                                            <h3 class="widget-title">PLANS DE VOYAGE</h3>
+                                                        </div>
+                                                        {% for pl in periode.plans %}
+                                                          <div class="widget-body"  {% if not loop.last %} style="border-bottom: 2px dotted #08a5ea;margin-bottom: 10px;" {% endif %}id="plan-voyages">
+                                                                            {% if pl.company.logo is  null %}
+                                                                                <p> company:{{ pl.company.nom }}</p>
+                                                                            {% else %}
+                                                                                <div class="info_voyages_organises d-flex justify-content-between align-items-center" style="justify-content: space-between;">
+                                                                                    <img src="{{ pl.company.logo }}" class="" title="{{ pl.company.nom }}" style="width: 80px">
+                                                                                    <div class="price">{{ pl.description|raw }}</div>
+                                                                                </div>
+                                                                            {% endif %}
+                                                                            <div class=" d-flex " style="justify-content: space-between;margin-top: 10px;"id="palnvol">
+                                                                                <h6 style="width: 100%"> Aéroport Départ: <br> <div class="aeroport" >{{ pl.aeroport }} </div></h6>
+                                                                                <div style="width: 150px">    <img src="{{ asset('assets-commun/images/planeplan.svg') }}" class="" title="{{ pl.company.nom }}" style="width: 45px; "> </div>
+                                                                                <h6 style="width: 85%" >Aéroport Arrivée: <br><div class="aeroport"> {{ pl.aeroport_arrivee }}</div></h6>
+                                                                            </div>
+                                                                        </div>
+                                                     {% endfor %}
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
                                 </div>
-                                    {% endif %}
-                                {% endfor %}
-                                {##}
-
-
-
 
                                 {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS == 3 %}
                                     {% for description in details.descriptionsLateral %}
@@ -708,6 +723,13 @@
 
             {% endif %}
         });
+        /**/
+
+        $('#sel2').on('change', function () {
+            $(".pack_item_palns").hide();
+            $("#pl-" + $(this).val()).show();
+        });
+        /**/
 
         {% if add_select_pack %}
         $('#packs').on('change', function () {
