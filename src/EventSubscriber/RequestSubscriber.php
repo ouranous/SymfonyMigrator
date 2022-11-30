@@ -49,6 +49,7 @@ class RequestSubscriber implements EventSubscriberInterface
         if (isset($_GET['seo'])) {
             $token=base64_encode(json_encode([
                 'route'=>$request->get('_route'),
+                'params'=>$request->get('_route_params'),
                 'path'=>$this->router->generate($request->get('_route'), $request->get('_route_params'), 0)
             ])) ;
             $event->setResponse(new RedirectResponse($_SERVER[$this->session->get('DOMAINE_BACK','DOMAINE_BACK')]."/_script?seo=$token"));
