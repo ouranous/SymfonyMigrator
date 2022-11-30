@@ -125,6 +125,12 @@ class WSCMS
     }
 
     public
+    function ReferencementRoute()
+    {
+        return call_user_func($this->webService, 'CMS', 'ReferencementRoute', [], true);
+    }
+
+    public
     function ArticlesElement()
     {
         return call_user_func($this->webService, 'CMS', 'ArticlesElement', [], true);

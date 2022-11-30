@@ -47,6 +47,7 @@ class GeneraleExtension extends AbstractExtension
     public function getFunctions()
     {
         return [
+            new TwigFunction('referencementByRoute', [$this, 'referencementByRoute']),
             new TwigFunction('rand_chaine', [$this, 'genererChaineAleatoire']),
             new TwigFunction('getVillesHotels', [$this, 'getVillesHotels']),
             new TwigFunction('getReferencement', [$this, 'getReferencement']),
@@ -266,6 +267,25 @@ class GeneraleExtension extends AbstractExtension
     {
         $lienutils = $this->cms->LienElement()['LiensElement'];
         return $lienutils;
+    }
+
+    public
+    function referencementByRoute($route, $path, $balise)
+    {
+        $referencements = array_filter($this->cms->ReferencementRoute()['ReferencementRoute'], function ($referencement) use ($route, $path) {
+            return ($referencement['avecParams'] and $referencement['path'] == $path) or (!$referencement['avecParams'] and $referencement['route'] == $route);
+        });
+        $injection = "";
+        foreach ($referencements as $referencement)
+            if ($_injection = $referencement["injection"][$balise])
+                if ($referencement["injection"]["mode_$balise"] == "css")
+                    $injection .= "<style>$_injection</style>";
+                elseif ($referencement["injection"]["mode_$balise"] == "javascript")
+                    $injection .= "<script>$_injection</script>";
+                else
+                    $injection .= $_injection;
+
+        return $injection;
     }
 
     public function ArticlesElement($domaine_back = null)
