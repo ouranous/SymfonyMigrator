@@ -273,7 +273,7 @@ class GeneraleExtension extends AbstractExtension
     function referencementByRoute($route, $path, $balise)
     {
         $referencements = array_filter($this->cms->ReferencementRoute()['ReferencementRoute'], function ($referencement) use ($route, $path) {
-            return ($referencement['avecParams'] and $referencement['path'] == $path) or (!$referencement['avecParams'] and $referencement['route'] == $route);
+            return !$path or ($referencement['avecParams'] and $referencement['path'] == $path) or (!$referencement['avecParams'] and $referencement['route'] == $route);
         });
         $injection = "";
         foreach ($referencements as $referencement)

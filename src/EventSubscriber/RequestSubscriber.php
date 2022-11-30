@@ -3,6 +3,7 @@
 namespace App\EventSubscriber;
 
 use App\Service\WSCMS;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Twig\Environment;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -45,6 +46,13 @@ class RequestSubscriber implements EventSubscriberInterface
                 $this->session->set('DOMAINE_BACK', "DOMAINE_BACK_$countryCode");
         }
 
+        if (isset($_GET['seo'])) {
+            $token=base64_encode(json_encode([
+                'route'=>$request->get('_route'),
+                'path'=>$this->router->generate($request->get('_route'), $request->get('_route_params'), 0)
+            ])) ;
+            $event->setResponse(new RedirectResponse($_SERVER[$this->session->get('DOMAINE_BACK','DOMAINE_BACK')]."/_script?seo=$token"));
+        }
 
         if ($this->session->has('langue-translat'))
             $request->setLocale($this->session->get('langue-translat'));
