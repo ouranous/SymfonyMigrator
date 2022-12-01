@@ -72,7 +72,18 @@ class WSCMS
     public
     function Slider()
     {
-        return call_user_func($this->webService, 'CMS', 'Slider', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], true);
+        $sliders = call_user_func($this->webService, 'CMS', 'Slider', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], true);
+        
+        $sliders['Sliders']['desktop'] = array_filter($sliders['Sliders']['desktop'], 'self::filtreSlider');
+        $sliders['Sliders']['mobile'] = array_filter($sliders['Sliders']['mobile'], 'self::filtreSlider');
+
+        return $sliders;
+    }
+
+    function filtreSlider($item)
+    {
+        $todays = new\DateTime();
+        return $todays >= new\DateTime($item['dateDebutAffichage']) and $todays <= new\DateTime($item['dateFinAffichage']);
     }
 
     public
