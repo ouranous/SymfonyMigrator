@@ -82,8 +82,8 @@ class WSCMS
 
     function filtreSlider($item)
     {
-        $todays = new\DateTime();
-        return $todays >= new\DateTime($item['dateDebutAffichage']) and $todays <= new\DateTime($item['dateFinAffichage']);
+        $todays = new \DateTime("now");
+        return $todays >= new \DateTime($item['dateDebutAffichage']) and $todays <= new \DateTime($item['dateFinAffichage']);
     }
 
     public
