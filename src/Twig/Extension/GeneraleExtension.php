@@ -277,7 +277,7 @@ class GeneraleExtension extends AbstractExtension
             return "";
 
         $referencements = array_filter($referencements['ReferencementRoute'], function ($referencement) use ($route, $path) {
-            return !$path or ($referencement['avecParams'] and $referencement['path'] == $path) or (!$referencement['avecParams'] and $referencement['route'] == $route);
+            return is_null($referencement['path']) or ($referencement['avecParams'] and $referencement['path'] == $path) or (!$referencement['avecParams'] and $referencement['route'] == $route);
         });
         $injection = "";
         foreach ($referencements as $referencement)
