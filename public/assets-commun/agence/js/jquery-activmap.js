@@ -614,7 +614,10 @@
                 
                 _update_places_bounds();
                 
+/*
                 $('#activmap-results-num').html(num_places+' result(s)');
+*/
+                $('#activmap-results-num').html(' Nos agences');
             }
 
             if(!Array.isArray(s.places)){
