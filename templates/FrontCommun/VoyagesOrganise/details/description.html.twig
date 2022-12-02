@@ -125,83 +125,92 @@
     </div>
 
     <div class="row">
-        {% if add_select_pack %}
-        <fieldset class="col-md-6 col-sm-12 col-xs-12 pull-right" >
-            <legend>{{ "Pack "|trans }}</legend>
-            {% for periode in details.PERIODES %}
-            {% for pack in periode.PACKS %}
-            <div>
 
-                <label   class="packs-{{ periode.id }}"  data-pack="{{ pack.id }}" {% if not loop.parent.loop.first %}hidden{% endif %}   >
-                    <input  type="radio" name="packs"
+        {% if type_champ_periode == 'radio' %}
+            {% if add_select_pack %}
+                <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
+                    <div class="form-group">
+                        <label class="control-label"> {{ "Pack "|trans }}</label>
+                        {% for periode in details.PERIODES %}
+                            {% for pack in periode.PACKS %}
+                                <div>
+                                    <label class="packs-{{ periode.id }}"
+                                           {% if not loop.parent.loop.first %}hidden{% endif %}>
+                                        <input type="radio" name="packs" value="{{ pack.id }}"
+                                               {% if loop.parent.loop.first and loop.first %}checked{% endif %}>{{ pack.libelle }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
 
-                           value="{{ pack.id }}"
-                            {% if loop.parent.loop.first and loop.first %}
-                                checked
-                            {% endif %}
-                    >
-                    {{ pack.libelle }} {{ loop.parent.loop.index }} {{ loop.index }}
-                </label>
+            <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
+                <div class="form-group">
+                    <label class="control-label"> {{ "Prochains départs"|trans }}</label>
+                    {% for periode in details.PERIODES %}
+                        <div>
+                            <label>
+                                <input type="radio" name="sel1" value="{{ periode.id }}"
+                                       {% if loop.first %}checked{% endif %}>
+                                {% if configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle" %}
+                                    {{ periode.libelle }}
+                                {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "periode" %}
+                                    {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
+                                {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle-periode" %}
+                                    {{ periode.libelle }} {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
+                                {% endif %}
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
             </div>
-
-            {% endfor %}
-            {% endfor %}
-        </fieldset>
         {% endif %}
 
 
-        <fieldset class="col-md-6 col-sm-12 col-xs-12 pull-right" >
-            <legend> Prochains départs </legend>
-            {% for periode in details.PERIODES %}
-            <div>
-                <input type="radio"  name="sel1" value="{{ periode.id }}"  {% if loop.first %}checked{% endif %}>
-                <label > {% if configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle" %}
-                        {{ periode.libelle }}
-                    {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "periode" %}
-                        {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
-                    {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle-periode" %}
-                        {{ periode.libelle }} {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
-                    {% endif %}</label>
-            </div>
-            {% endfor %}
-        </fieldset>
-       {# {% if add_select_pack %}
+        {% if type_champ_periode == 'select' %}
+            {% if add_select_pack %}
+                <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
+                    <div class="form-group">
+                        <label class="control-label"> {{ "Pack "|trans }}</label>
+                        <select class="form-control" id="packs" style=" width: 100%; ">
+                            {% for periode in details.PERIODES %}
+                                {% for pack in periode.PACKS %}
+                                    <option class="packs-{{ periode.id }}"
+                                            {% if not loop.parent.loop.first %}hidden{% endif %} value="{{ pack.id }}"
+                                            {% if loop.parent.loop.first and loop.first %}selected{% endif %}>{{ pack.libelle }}</option>
+                                {% endfor %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            {% endif %}
+
             <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
                 <div class="form-group">
-                    <label class="control-label"> {{ "Pack "|trans }}</label>
-                    <select class="form-control" id="packs" style=" width: 100%; ">
+                    <label class="control-label"> {{ "Prochains départs"|trans }}</label>
+                    <select class="form-control" id="sel1" style=" width: 100%; ">
                         {% for periode in details.PERIODES %}
-                            {% for pack in periode.PACKS %}
-                                <option class="packs-{{ periode.id }}" {% if not loop.parent.loop.first %}hidden{% endif %} value="{{ pack.id }}"
-                                        {% if loop.parent.loop.first and loop.first %}selected{% endif %}>{{ pack.libelle }}</option>
-                            {% endfor %}
+                            <option value="{{ periode.id }}"
+                                    {% if loop.first %}selected{% endif %}>
+                                {% if configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle" %}
+                                    {{ periode.libelle }}
+                                {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "periode" %}
+                                    {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
+                                {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle-periode" %}
+                                    {{ periode.libelle }} {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
+                                {% endif %}
+                            </option>
                         {% endfor %}
                     </select>
                 </div>
             </div>
-        {% endif %}#}
+        {% endif %}
 
-      {#  <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
-            <div class="form-group">
-                <label class="control-label"> {{ "Prochains départs"|trans }}</label>
-                <select class="form-control" id="sel1" style=" width: 100%; ">
-                    {% for periode in details.PERIODES %}
-                        <option value="{{ periode.id }}"
-                                {% if loop.first %}selected{% endif %}>
-                            {% if configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle" %}
-                                {{ periode.libelle }}
-                            {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "periode" %}
-                                {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
-                            {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle-periode" %}
-                                {{ periode.libelle }} {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
-                            {% endif %}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-        </div>#}
 
-         <div class="col-md-12 col-sm-12 col-xs-12">
+
+        <div class="col-md-12 col-sm-12 col-xs-12">
             <div class="avn-price-table avn-style15 avn-col-4">
                 {% if details.PERIODES | length > 0 %}
                     {% for periode in details.PERIODES %}
@@ -216,7 +225,10 @@
                                     {% set pack = periode.PACKS[0] %}
                                     <style>
                                         {% for order in ['single','double','triple','quadruple'] %}
-                                            ul#tarifs-pack-{{ pack.id }} li.{{ order }}{order: {{ attribute( pack.orderChambres, order) }}}
+                                        ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
+                                            order: {{ attribute( pack.orderChambres, order) }}
+                                        }
+
                                         {% endfor %}
                                     </style>
                                     <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
@@ -277,7 +289,9 @@
 
                                     <div class="avn-tables">
                                         {% for pack in periode.PACKS %}
-                                            <div id="periode{{ periode.id }}-pack{{ pack.id }}" {% if not (loop.parent.loop.first and loop.first ) %}hidden{% endif %} class="avn-table periode-pack">
+                                            <div id="periode{{ periode.id }}-pack{{ pack.id }}"
+                                                 {% if not (loop.parent.loop.first and loop.first ) %}hidden{% endif %}
+                                                 class="avn-table periode-pack">
 
                                                 <!--table header-->
                                                 <div class="header">
@@ -294,7 +308,10 @@
                                                 <div class="avn-items2">
                                                     <style>
                                                         {% for order in ['single','double','triple','quadruple'] %}
-                                                            ul#tarifs-pack-{{ pack.id }} li.{{ order }}{order: {{ attribute( pack.orderChambres, order) }}}
+                                                        ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
+                                                            order: {{ attribute( pack.orderChambres, order) }}
+                                                        }
+
                                                         {% endfor %}
                                                     </style>
                                                     <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
@@ -449,7 +466,10 @@
                                                         <div class="avn-items2">
                                                             <style>
                                                                 {% for order in ['single','double','triple','quadruple'] %}
-                                                                    ul#tarifs-pack-{{ pack.id }} li.{{ order }}{order: {{ attribute( pack.orderChambres, order) }}}
+                                                                ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
+                                                                    order: {{ attribute( pack.orderChambres, order) }}
+                                                                }
+
                                                                 {% endfor %}
                                                             </style>
                                                             <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
@@ -593,7 +613,10 @@
                                         {% set pack = periode.PACKS[0] %}
                                         <style>
                                             {% for order in ['single','double','triple','quadruple'] %}
-                                                ul#tarifs-pack-{{ pack.id }} li.{{ order }}{order: {{ attribute( pack.orderChambres, order) }}}
+                                            ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
+                                                order: {{ attribute( pack.orderChambres, order) }}
+                                            }
+
                                             {% endfor %}
                                         </style>
                                         <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
@@ -674,7 +697,10 @@
                                                     <div class="avn-items2">
                                                         <style>
                                                             {% for order in ['single','double','triple','quadruple'] %}
-                                                                ul#tarifs-pack-{{ pack.id }} li.{{ order }}{order: {{ attribute( pack.orderChambres, order) }}}
+                                                            ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
+                                                                order: {{ attribute( pack.orderChambres, order) }}
+                                                            }
+
                                                             {% endfor %}
                                                         </style>
                                                         <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
@@ -817,7 +843,10 @@
                                         {% set pack = periode.PACKS[0] %}
                                         <style>
                                             {% for order in ['single','double','triple','quadruple'] %}
-                                                ul#tarifs-pack-{{ pack.id }} li.{{ order }}{order: {{ attribute( pack.orderChambres, order) }}}
+                                            ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
+                                                order: {{ attribute( pack.orderChambres, order) }}
+                                            }
+
                                             {% endfor %}
                                         </style>
                                         <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
@@ -898,7 +927,10 @@
                                                     <div class="avn-items2">
                                                         <style>
                                                             {% for order in ['single','double','triple','quadruple'] %}
-                                                                ul#tarifs-pack-{{ pack.id }} li.{{ order }}{order: {{ attribute( pack.orderChambres, order) }}}
+                                                            ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
+                                                                order: {{ attribute( pack.orderChambres, order) }}
+                                                            }
+
                                                             {% endfor %}
                                                         </style>
                                                         <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
