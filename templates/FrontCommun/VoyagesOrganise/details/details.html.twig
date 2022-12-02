@@ -709,6 +709,16 @@
             });
         });
 
+        /*plan de voyage*/
+
+        $('#sel2').on('change', function () {
+            $(".pack_item_palns").hide();
+            $("#pl-" + $(this).val()).show();
+        });
+        /**/
+
+
+/*periode pack*/
         $('#sel1').on('change', function () {
             $(".pack_item").hide();
             $("#p-" + $(this).val()).show();
@@ -723,13 +733,6 @@
 
             {% endif %}
         });
-        /**/
-
-        $('#sel2').on('change', function () {
-            $(".pack_item_palns").hide();
-            $("#pl-" + $(this).val()).show();
-        });
-        /**/
 
         {% if add_select_pack %}
         $('#packs').on('change', function () {
@@ -737,6 +740,35 @@
             $("div#periode__periode__-pack__pack__".replace('__periode__', $('select#sel1').val()).replace('__pack__', $('select#packs').val())).show();
         })
         {% endif %}
+
+
+/*end periode pack */
+
+        /*periode pack radio */
+        $('[name=sel1]').on('change', function () {
+            $(".pack_item").hide();
+            $("#p-" + $(this).val()).show();
+
+            {% if add_select_pack %}
+            $("label[data-pack]").hide();
+            $("label[data-pack].packs-" + $(this).val()).show();
+            $("label[data-pack].packs-" + $(this).val()+":first.input").prop('checked',true);
+
+            $("template.periode-pack").hide();
+            $("template#periode__periode__-pack__pack__".replace('__periode__', $('[name=sel1]').val()).replace('__pack__', $('label[data-pack]').data('pack'))).show();
+
+            {% endif %}
+        });
+
+        {% if add_select_pack %}
+        $('input[name=pack]').on('change', function () {
+            $("div.periode-pack").hide();
+            $("div#periode__periode__-pack__pack__".replace('__periode__', $('[name=sel1]').val()).replace('__pack__', $('label[data-pack]').data('pack'))).show();
+        })
+        {% endif %}
+
+
+        /*end periode pack*/
     </script>
 
 

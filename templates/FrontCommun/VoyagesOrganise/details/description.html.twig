@@ -126,9 +126,49 @@
 
     <div class="row">
         {% if add_select_pack %}
+        <fieldset class="col-md-6 col-sm-12 col-xs-12 pull-right" >
+            <legend>{{ "Pack "|trans }}</legend>
+            {% for periode in details.PERIODES %}
+            {% for pack in periode.PACKS %}
+            <div>
+
+                <label   class="packs-{{ periode.id }}"  data-pack="{{ pack.id }}" {% if not loop.parent.loop.first %}hidden{% endif %}   >
+                    <input  type="radio" name="packs"
+
+                           value="{{ pack.id }}"
+                            {% if loop.parent.loop.first and loop.first %}
+                                checked
+                            {% endif %}
+                    >
+                    {{ pack.libelle }} {{ loop.parent.loop.index }} {{ loop.index }}
+                </label>
+            </div>
+
+            {% endfor %}
+            {% endfor %}
+        </fieldset>
+        {% endif %}
+
+
+        <fieldset class="col-md-6 col-sm-12 col-xs-12 pull-right" >
+            <legend> Prochains départs </legend>
+            {% for periode in details.PERIODES %}
+            <div>
+                <input type="radio"  name="sel1" value="{{ periode.id }}"  {% if loop.first %}checked{% endif %}>
+                <label > {% if configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle" %}
+                        {{ periode.libelle }}
+                    {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "periode" %}
+                        {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
+                    {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle-periode" %}
+                        {{ periode.libelle }} {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
+                    {% endif %}</label>
+            </div>
+            {% endfor %}
+        </fieldset>
+       {# {% if add_select_pack %}
             <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
                 <div class="form-group">
-                    <label class="control-label"> {{ "Pack"|trans }}</label>
+                    <label class="control-label"> {{ "Pack "|trans }}</label>
                     <select class="form-control" id="packs" style=" width: 100%; ">
                         {% for periode in details.PERIODES %}
                             {% for pack in periode.PACKS %}
@@ -139,9 +179,9 @@
                     </select>
                 </div>
             </div>
-        {% endif %}
+        {% endif %}#}
 
-        <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
+      {#  <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
             <div class="form-group">
                 <label class="control-label"> {{ "Prochains départs"|trans }}</label>
                 <select class="form-control" id="sel1" style=" width: 100%; ">
@@ -159,7 +199,7 @@
                     {% endfor %}
                 </select>
             </div>
-        </div>
+        </div>#}
 
          <div class="col-md-12 col-sm-12 col-xs-12">
             <div class="avn-price-table avn-style15 avn-col-4">
