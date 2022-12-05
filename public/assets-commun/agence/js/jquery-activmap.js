@@ -180,7 +180,7 @@
                     markers.push(marker);
                     
                     place.title = place.title.replace(/<a\b[^>]*>(.*?)<\/a>/i,'$1');
-                    place.html = '<div class="activmap-place" id="activmap-place_'+i+'"><h3>'+place.title+'</h3><p>'+place.address+'</p></div>';
+                    place.html = '<div class="activmap-place" id="activmap-place_'+i+'"><p class="titre-agence">'+place.title+'</p><p>'+place.address+'</p></div>';
                     
                     //Places indexed by tag name (checkbox name)
                     $.each(place.tags, function(j, tag){
