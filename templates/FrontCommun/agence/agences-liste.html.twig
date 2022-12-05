@@ -7,12 +7,11 @@
 
 {% endblock %}
 {% block body %}
-
     <div class="container-fluid">
         <div class="row">
-            <div class="col-md-3 col-lg-2" style="display: none">
+            <div class="col-md-3 col-lg-2" style="display: none;">
                 <br>
-                <div style="display: none"class="form-group">
+                <div class="form-group">
                     <div class="input-group">
                         <!-- Optional: possibility for the user to change the center location -->
                         <input id="activmap-location" type="text" class="form-control" name="location" value="" placeholder="Location...">
@@ -108,16 +107,30 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-12 col-lg-12">
+            <div class="col-md-12">
                 <div id="activmap-wrapper">
                     <!-- Places panel (auto removable) -->
-                    <div id="activmap-places" class="hidden-xs">
+                    {% if   is_mobile() %}
+                    <div class="col-md-6 col-xs-12" style="margin-bottom: 25px">
+                    <div id="activmap-places" >
                         <div id="activmap-results-num"></div>
                     </div>
+                    </div>
+                    <div class="col-md-6 col-xs-12">
                     <div id="activmap-container">
                         <!-- Map container REQUIRED -->
                         <div id="activmap-canvas"></div>
                     </div>
+                    </div>
+                    {% else %}
+                            <div id="activmap-places" >
+                                <div id="activmap-results-num"></div>
+                            </div>
+                            <div id="activmap-container">
+                                <!-- Map container REQUIRED -->
+                                <div id="activmap-canvas"></div>
+                            </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -160,7 +173,8 @@
                         lat: '{{ pointVente.latitude }}',
                         lng: '{{ pointVente.longitude }}',
                         img: "{{ pointVente.photo }}",
-                        icon: '{{ asset('assets-commun/agence/images/icons/agency.svg') }}'
+                        icon: '{{ asset('assets-commun/agence/images/icons/agency.svg') }}',
+                        phone: '{{ pointVente.tel1 }}'
                     },
                     {% endfor %}
                       ],
