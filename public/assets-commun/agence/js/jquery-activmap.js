@@ -142,7 +142,7 @@
                     if(place.img != undefined && place.img != '') mycontent += '<div class="activmap-brand"><img src="'+place.img+'"></div>';
                     mycontent += '<div class="activmap-details"><h4 class="activmap-title">'+place.title+'</h4>';
                     if(place.address != undefined && place.address != '') mycontent += '<div class="activmap-address">'+place.address+'</div>';
-                    if(place.phone != undefined && place.phone != '') mycontent += '<div class="activmap-phone">'+place.phone+'</div>';
+                    if(place.phone != undefined && place.phone != '') mycontent += '<div class="activmap-phone"><a href="tel:'+place.phone+'">'+place.phone+'</a></div>';
                     if(place.url != undefined && place.url != '') mycontent += '<a href="'+place.url+'" target="_blank" class="activmap-url">'+place.url+'</a>';
                     if(place.custom != undefined && place.custom != '') mycontent += '<div class="activmap-custom">'+place.custom+'</div>';
                     mycontent += '</div><div style="clear: both;"></div></div>';
@@ -180,7 +180,7 @@
                     markers.push(marker);
                     
                     place.title = place.title.replace(/<a\b[^>]*>(.*?)<\/a>/i,'$1');
-                    place.html = '<div class="activmap-place" id="activmap-place_'+i+'"><h3>'+place.title+'</h3><p>'+place.address+'</p></div>';
+                    place.html = '<div class="activmap-place" id="activmap-place_'+i+'"><p class="titre-agence">'+place.title+'</p><p class="local-agence" >'+place.address+'</p><p class="phone"><a href="tel:'+place.phone+'">'+place.phone+'</a></p></div>';
                     
                     //Places indexed by tag name (checkbox name)
                     $.each(place.tags, function(j, tag){
