@@ -233,7 +233,7 @@ class IndexController extends AbstractController
 
         $infoAgence = $generaleExtension->getAgence()['information'];
 
-        $form = $this->createFormBuilder(null,['csrf_protection' => false])
+        $form = $this->createFormBuilder(null,['csrf_protection' => true])
             ->add('email', EmailType::class, array('required' => TRUE))
             ->add('nom', TextType::class, array('required' => TRUE))
             ->add('gsm', TextType::class, array('required' => false))

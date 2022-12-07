@@ -34,7 +34,7 @@ class RegistrationController extends AbstractController
     public function register(Request $request, EntityManagerInterface $em,UserPasswordHasherInterface $userPasswordHasherInterface, WSAuth $auth, WSCMS $WSCMS, Generale $generale): Response
     {
         $user = new User();
-        $form = $this->get('form.factory')->createNamed('', RegistrationFormType::class, $user, ['csrf_protection' => false]);
+        $form = $this->get('form.factory')->createNamed('', RegistrationFormType::class, $user, ['csrf_protection' => true]);
         if($request->isMethod('POST'))
             $em->createQueryBuilder()
                 ->delete(User::class, 'u')
