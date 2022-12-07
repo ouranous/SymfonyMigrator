@@ -32,7 +32,7 @@ class WSSejourHotel
     public
     function TarifsChambre()
     {
-        return call_user_func($this->webService, 'SHT', 'TarifsChambre', [], false);
+        return call_user_func($this->webService, 'SHT', 'TarifsChambre', [], true, [], true);
     }
 
     public
@@ -74,7 +74,7 @@ class WSSejourHotel
     public
     function BookingDetails($params)
     {
-        return call_user_func($this->webService,'SHT','BookingDetails', $params);
+        return call_user_func($this->webService, 'SHT', 'BookingDetails', $params);
     }
 
 
