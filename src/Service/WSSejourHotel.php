@@ -30,6 +30,12 @@ class WSSejourHotel
     }
 
     public
+    function TarifsChambre()
+    {
+        return call_user_func($this->webService, 'SHT', 'TarifsChambre', [], false);
+    }
+
+    public
     function FlashPromo()
     {
         return call_user_func($this->webService, 'SHT', 'FlashPromo', [], true);
