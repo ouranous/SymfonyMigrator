@@ -407,40 +407,50 @@
                                 <button>Je réserve</button>
                             </form>
                         {% endif %}
-
-                        <div class="property-description detail-block e" id="tarifs">
-                            <div class="detail-title">
-                                <h2 class="title-left">  {{ "Chambres & Tarifs"|trans }}  </h2>
+                        {% if  configAffichage.HOTEL.DETAILS_VERSION_FILTRE ==1 %}
+                            <div class="property-description detail-block e" id="tarifs">
+                                <div class="detail-title">
+                                    <h2 class="title-left">  {{ "Chambres & Tarifs"|trans }}  </h2>
+                                </div>
+                                {% include checkCustomTemplate('advanced-search.html.twig') with { produit:'SHE', modele:2 } %}
+                                {% include checkCustomTemplate('SejourHotel/availability/list-hotels.html.twig') %}
                             </div>
-                            <div id="filtre" style="display: none">
-                            {% include checkCustomTemplate('advanced-search.html.twig') with { produit:'SHE', modele:2 } %}
-                            </div>
-                            <div id="result" >
-                                <div class="capitulatif" style="min-height: 80px;">
-                                    <div class="ligne_detaif">
-                                        <div class="bloc_date">
-                                            <i aria-hidden="true" class="fa fa-calendar fa-1 mr-2"></i>Arrivée :
-                                            <span style="font-size:12px" id="recap-checkin"></span>
-                                        </div>
-                                        <div class="bloc_date">
-                                            <i aria-hidden="true" class="fa fa-moon-o fa-1" style="margin-left: 1px;"></i>Durée :
-                                            <span style="font-size:12px" id="recap-nuitees"></span>
-                                        </div>
-                                        <div class="bloc_date">
-                                            <i aria-hidden="true" class="fa input-users fa-1 mr-2"></i></i>occupations :
-                                            <span style="font-size:12px" id="recap-occupations"></span>
-                                        </div>
-                                        <div style="float: right">
-                                            <button id="edit-search" class="btn btn-secondary " type="button">
-                                                Modifier
-                                            </button>
+                        {% elseif  configAffichage.HOTEL.DETAILS_VERSION_FILTRE ==2 %}
+                            <div class="property-description detail-block e" id="tarifs">
+                                <div class="detail-title">
+                                    <h2 class="title-left">  {{ "Chambres & Tarifs"|trans }}  </h2>
+                                </div>
+                                <div id="filtre" style="display: none">
+                                    {% include checkCustomTemplate('advanced-search.html.twig') with { produit:'SHE', modele:2 } %}
+                                </div>
+                                <div id="result" >
+                                    <div class="capitulatif" style="min-height: 80px;">
+                                        <div class="ligne_detaif">
+                                            <div class="bloc_date">
+                                                <i aria-hidden="true" class="fa fa-calendar fa-1 mr-2"></i>Arrivée :
+                                                <span style="font-size:12px" id="recap-checkin"></span>
+                                            </div>
+                                            <div class="bloc_date">
+                                                <i aria-hidden="true" class="fa fa-moon-o fa-1" style="margin-left: 1px;"></i>Durée :
+                                                <span style="font-size:12px" id="recap-nuitees"></span>
+                                            </div>
+                                            <div class="bloc_date">
+                                                <i aria-hidden="true" class="fa input-users fa-1 mr-2"></i></i>occupations :
+                                                <span style="font-size:12px" id="recap-occupations"></span>
+                                            </div>
+                                            <div style="float: right">
+                                                <button id="edit-search" class="btn btn-secondary " type="button">
+                                                    Modifier
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
+                                    {% include checkCustomTemplate('SejourHotel/availability/list-hotels.html.twig') %}
                                 </div>
-                            {% include checkCustomTemplate('SejourHotel/availability/list-hotels.html.twig') %}
-                            </div>
 
-                        </div>
+                            </div>
+                        {% endif %}
+
 
                         {% if HotelDetail.avis is defined and HotelDetail.avis is not null and HotelDetail.avis|length>0 %}
                             <div class="yelp-category detail-block">
