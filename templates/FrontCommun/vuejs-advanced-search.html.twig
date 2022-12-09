@@ -319,6 +319,7 @@
 
             $('.typeahead_destination{{ produit }}').val(this.lbl_destination)
             $('.typeahead.destination{{ produit }}').val(this.lbl_destination)
+            $('#nuitees').val(this.nuitees)
             this.Recap()
             $(this.$refs.select).selectpicker('refresh')
         },
@@ -368,6 +369,7 @@
             vjsAdvancedSearch{{ produit }}.checkin_fr = start.format('DD/MM/YYYY')
             vjsAdvancedSearch{{ produit }}.checkout_fr = end.format('DD/MM/YYYY')
             vjsAdvancedSearch{{ produit }}.nuitees = parseInt((end - start) / 1000 / 60 / 60 / 24)
+            $('#nuitees').val(vjsAdvancedSearch{{ produit }}.nuitees)
         });
 
     {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
@@ -376,7 +378,7 @@
         data:{{ villes_hotels|json_encode|raw }},
         width: '280px',
         autocomplete: true,
-        onopen: function() {
+        onopen: function () {
             $('div.jdropdown-content').animate({
                 scrollTop: 0
             }, 100);
@@ -392,7 +394,7 @@
     });
 
     {% if selected_destination %}
-        jSuites.setValue('{{ selected_destination.type }}-{{ selected_destination.id }}')
+    jSuites.setValue('{{ selected_destination.type }}-{{ selected_destination.id }}')
     {% endif %}
 
     {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
