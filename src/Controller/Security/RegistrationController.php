@@ -11,6 +11,7 @@ use App\Service\WSCMS;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mime\Address;
@@ -35,7 +36,13 @@ class RegistrationController extends AbstractController
     {
         $user = new User();
         $form = $this->get('form.factory')->createNamed('', RegistrationFormType::class, $user, ['csrf_protection' => true]);
-        if($request->isMethod('POST'))
+
+        if($request->isMethod('POST')){
+            if (isset($_POST['website']) && !empty($_POST['website'])){
+                $this->addFlash('danger',"no web site");
+                return $this->redirect($_SERVER['HTTP_REFERER']);
+            }
+
             $em->createQueryBuilder()
                 ->delete(User::class, 'u')
                 ->where('u.username = :username')
@@ -45,40 +52,41 @@ class RegistrationController extends AbstractController
                     'email'=>$_POST['email']
                 ])
                 ->getQuery()->execute();
-
+        }
+        $request->request->remove('website');
         $form->handleRequest($request);
         if ($form->isSubmitted()) {
             if ($form->isValid()) {
                 $params = $request->request->all();
                 unset($params['_token']);
-                $register = $auth->register($params);
-                if (isset($register['Error']))
-                    $this->addFlash('danger', $register['Error']);
-                else {
-                    // encode the plain password
-                    $user->setPassword(
-                        $userPasswordHasherInterface->hashPassword(
-                            $user,
-                            $form->get('plainPassword')->getData()
-                        )
-                    );
+                    $register = $auth->register($params);
+                    if (isset($register['Error']))
+                        $this->addFlash('danger', $register['Error']);
+                    else {
+                        // encode the plain password
+                        $user->setPassword(
+                            $userPasswordHasherInterface->hashPassword(
+                                $user,
+                                $form->get('plainPassword')->getData()
+                            )
+                        );
 
-                    $entityManager = $this->getDoctrine()->getManager();
-                    $entityManager->persist($user->setUserId(0));
-                    $entityManager->flush();
-                    // generate a signed url and email it to the user
+                        $entityManager = $this->getDoctrine()->getManager();
+                        $entityManager->persist($user->setUserId(0));
+                        $entityManager->flush();
+                        // generate a signed url and email it to the user
 
-                    $agence = $WSCMS->Agence()['Agence'];
-                    $this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
-                        (new TemplatedEmail())
-                            ->from(new Address($agence['contactEmail'], $agence['nom']))
-                            ->to($user->getEmail())
-                            ->subject('Veuillez confirmer votre email')
-                            ->htmlTemplate($this->service->checkCustomTemplate('registration/confirmation_email.html.twig'))
-                    );
+                        $agence = $WSCMS->Agence()['Agence'];
+                        $this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
+                            (new TemplatedEmail())
+                                ->from(new Address($agence['contactEmail'], $agence['nom']))
+                                ->to($user->getEmail())
+                                ->subject('Veuillez confirmer votre email')
+                                ->htmlTemplate($this->service->checkCustomTemplate('registration/confirmation_email.html.twig'))
+                        );
 
-                    $this->addFlash('info', 'Un message avec un lien de confirmation vous a été envoyé par mail. Veuillez suivre ce lien pour activer votre compte.');
-                }
+                        $this->addFlash('info', 'Un message avec un lien de confirmation vous a été envoyé par mail. Veuillez suivre ce lien pour activer votre compte.');
+                    }
             } else
                 $this->addFlash('danger', (string)$form->getErrors(true, false));
                 //$this->addFlash('danger', implode("\n", $generale->getErrorsForm($form)));

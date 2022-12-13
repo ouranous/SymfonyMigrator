@@ -231,9 +231,10 @@ class IndexController extends AbstractController
 
         $infoAgence = $generaleExtension->getAgence()['information'];
 
-        $form = $this->createFormBuilder(null,['csrf_protection' => true])
+        $form = $this->createFormBuilder(null, ['csrf_protection' => true])
             ->add('email', EmailType::class, array('required' => TRUE))
             ->add('nom', TextType::class, array('required' => TRUE))
+            ->add('website', TextType::class, array('required' => false))
             ->add('gsm', TextType::class, array('required' => false))
             ->add('objet', ChoiceType::class, ['choices' => ['Demande information' => 'information', 'Reclamation' => 'reclamation',],])
             ->add('piecejoint', TextareaType::class, array('required' => false))
@@ -242,10 +243,11 @@ class IndexController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
-            if($form->isValid()){
+            if ($form->isValid()) {
                 try {
                     $data = $form->getData();
-
+                    if (!empty($data['website']))
+                        return new Response("no web site");
                     $body = $this->renderView($this->service->checkCustomTemplate('contact_mail_body.html.twig'), array(
                         'nom' => $data['nom'],
                         'gsm' => $data['gsm'],
@@ -256,7 +258,7 @@ class IndexController extends AbstractController
                     $params = array(
                         'email' => $data['email'],
                         'subject' => $data['message'],
-                        'attach_base64' =>json_decode($data['piecejoint'],true) ,
+                        'attach_base64' => json_decode($data['piecejoint'], true),
                         'body' => $body
                     );
 
@@ -269,8 +271,8 @@ class IndexController extends AbstractController
                 } catch (\Exception $e) {
                     $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
                 }
-            }else
-                $msg = '<span style="color:red;font-size: 14px;">'.(string)$form->getErrors(true, false).'</span>';
+            } else
+                $msg = '<span style="color:red;font-size: 14px;">' . (string)$form->getErrors(true, false) . '</span>';
 
             return new Response($msg);
         }
@@ -423,6 +425,7 @@ class IndexController extends AbstractController
         }
         return $this->render($this->service->checkCustomTemplate('show-hotels-tunisie.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->PackTopVente()['PackTopVente']]);
     }
+
     /**/
     public function showTarifsChambre(WSCMS $WSCMS, WSSejourHotel $hotel): Response
     {
@@ -438,11 +441,11 @@ class IndexController extends AbstractController
                 }
 
 
-
             }
         }
         return $this->render($this->service->checkCustomTemplate('show-tarifschambre.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->TarifsChambre()['TarifsChambre']]);
     }
+
     /**/
 
 
@@ -735,7 +738,7 @@ class IndexController extends AbstractController
      */
     public function vol(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
     {
-        if(!$this->service->hasModule('vol'))
+        if (!$this->service->hasModule('vol'))
             return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
 
         $form = $this->createFormBuilder()
@@ -1247,9 +1250,6 @@ class IndexController extends AbstractController
     {
         return $this->render($this->service->checkCustomTemplate('agence/agences-liste.html.twig'));
     }
-
-
-
 
 
 }
