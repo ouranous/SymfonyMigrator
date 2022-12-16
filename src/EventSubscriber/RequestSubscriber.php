@@ -38,7 +38,14 @@ class RequestSubscriber implements EventSubscriberInterface
 
         if (!$this->session->has('DOMAINE_BACK')) {
             $this->session->set('DOMAINE_BACK', 'DOMAINE_BACK');
-            $ipdat = json_decode(file_get_contents("http://www.geoplugin.net/json.gp?ip={$request->getClientIp()}"), true);
+
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_URL, "http://www.geoplugin.net/json.gp?ip={$request->getClientIp()}");
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+            $output = curl_exec($ch);
+            curl_close($ch);
+
+            $ipdat = json_decode($output, true);
             if (!key_exists('geoplugin_countryCode', $ipdat))
                 throw new \Exception('Attempted to get "geoip_country_code_by_name"');
             $countryCode = $ipdat['geoplugin_countryCode'];

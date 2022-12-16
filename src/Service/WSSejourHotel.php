@@ -2,13 +2,17 @@
 
 namespace App\Service;
 
+use Symfony\Component\HttpFoundation\RequestStack;
+
 class WSSejourHotel
 {
     private $webService;
 
-    public function __construct(Generale $generale)
+    public function __construct(Generale $generale, RequestStack $requestStack)
     {
         $this->webService = [$generale, 'WebService'];
+        $this->requestStack = $requestStack;
+        $this->locale = $requestStack->getCurrentRequest()->getLocale();
     }
 
     public
@@ -26,19 +30,19 @@ class WSSejourHotel
     public
     function PackTopVente()
     {
-        return call_user_func($this->webService, 'SHT', 'PackTopVente', [], true);
+        return call_user_func($this->webService, 'SHT', 'PackTopVente', [], $this->locale);
     }
 
     public
     function TarifsChambre()
     {
-        return call_user_func($this->webService, 'SHT', 'TarifsChambre', [], true, [], true);
+        return call_user_func($this->webService, 'SHT', 'TarifsChambre', [], date('dmY'));
     }
 
     public
     function FlashPromo()
     {
-        return call_user_func($this->webService, 'SHT', 'FlashPromo', [], true);
+        return call_user_func($this->webService, 'SHT', 'FlashPromo', [], $this->locale);
     }
 
     public
@@ -50,7 +54,7 @@ class WSSejourHotel
     public
     function PackBonPlan()
     {
-        return call_user_func($this->webService, 'SHT', 'PackBonPlan', [], true);
+        return call_user_func($this->webService, 'SHT', 'PackBonPlan', [], $this->locale);
     }
 
     public

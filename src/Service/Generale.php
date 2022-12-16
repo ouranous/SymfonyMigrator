@@ -26,7 +26,7 @@ class Generale
         $this->requestStack = $requestStack;
     }
 
-    public function WebService($produit, $service, $param = array(), $cache = false, $headers = [], $cacheByDays = false)
+    public function WebService($produit, $service, $param = array(), $cache = false, $headers = [])
     {
         $endpoint = $_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
         $login = $_SERVER['LOGIN_XML'];
@@ -50,8 +50,7 @@ class Generale
             $sub_dir = "data";
 
         $folder_json_file = "cache-webservices/{$service}/{$sub_dir}";
-        $byDays = $cacheByDays ?  date('dmY') : "";
-        $path_json_file = "{$folder_json_file}/{$request->getLocale()}$byDays.json";
+        $path_json_file = "{$folder_json_file}/$cache.json";
 
         if ($cache and file_exists($path_json_file) and !$request->get('not-cache'))
             return json_decode(file_get_contents($path_json_file), true);
