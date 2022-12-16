@@ -14,68 +14,67 @@ class WSCMS
         $this->authorizationChecker = $authorizationChecker;
         $this->session = $session;
         $this->requestStack = $requestStack;
-        $this->locale = $requestStack->getCurrentRequest()->getLocale();
     }
 
 
     public
     function Pays()
     {
-        return call_user_func($this->webService, 'CMS', 'Pays', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'Pays', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function Ville()
     {
-        return call_user_func($this->webService, 'CMS', 'Ville', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'Ville', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function Hotel()
     {
-        return call_user_func($this->webService, 'CMS', 'Hotel', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'Hotel', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function GroupeVillesHotels()
     {
-        return call_user_func($this->webService, 'CMS', 'GroupeVillesHotels', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'GroupeVillesHotels', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function BlocBootstrap()
     {
-        return call_user_func($this->webService, 'CMS', 'BlocBootstrap', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'BlocBootstrap', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function Article()
     {
-        return call_user_func($this->webService, 'CMS', 'Article', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'Article', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function BlocHtml()
     {
-        return call_user_func($this->webService, 'CMS', 'BlocHtml', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'BlocHtml', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function Partenaire()
     {
-        return call_user_func($this->webService, 'CMS', 'Partenaire', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'Partenaire', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function LienElement()
     {
-        return call_user_func($this->webService, 'CMS', 'LienElement', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'LienElement', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function Slider()
     {
-        $sliders = call_user_func($this->webService, 'CMS', 'Slider', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], $this->locale);
+        $sliders = call_user_func($this->webService, 'CMS', 'Slider', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], $this->requestStack->getCurrentRequest()->getLocale());
         
         $sliders['Sliders']['desktop'] = array_filter($sliders['Sliders']['desktop'], 'self::filtreSlider');
         $sliders['Sliders']['mobile'] = array_filter($sliders['Sliders']['mobile'], 'self::filtreSlider');
@@ -92,13 +91,13 @@ class WSCMS
     public
     function Element()
     {
-        return call_user_func($this->webService, 'CMS', 'Element', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'Element', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function Agence()
     {
-        $this->session->set('agence', call_user_func($this->webService, 'CMS', 'Agence', [], $this->locale));
+        $this->session->set('agence', call_user_func($this->webService, 'CMS', 'Agence', [], $this->requestStack->getCurrentRequest()->getLocale()));
         return $this->session->get('agence');
     }
 
@@ -111,7 +110,7 @@ class WSCMS
     public
     function PointVente()
     {
-        return call_user_func($this->webService, 'CMS', 'PointVente', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'PointVente', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
@@ -129,25 +128,25 @@ class WSCMS
     public
     function ConfigurationPayement()
     {
-        return call_user_func($this->webService, 'CMS', 'ConfigurationPayement', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'ConfigurationPayement', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function Referencement()
     {
-        return call_user_func($this->webService, 'CMS', 'Referencement', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'Referencement', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function ReferencementRoute()
     {
-        return call_user_func($this->webService, 'CMS', 'ReferencementRoute', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'ReferencementRoute', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function ArticlesElement()
     {
-        return call_user_func($this->webService, 'CMS', 'ArticlesElement', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'ArticlesElement', [], $this->requestStack->getCurrentRequest()->getLocale());
 
     }
 
@@ -156,7 +155,7 @@ class WSCMS
     {
         //https://domaine-back/admin/config/frontoffice/configuration-front-office/config?default-config
         $defaultConfig = '{"VOYAGE":{"BLOCS_DETAILS":1,"BLOC_CARNET":1,"TEXT_SELECT_PERIODES":"libelle","ADD_SELECT_PACK":"non","TYPE_CHAMP_PERIODE":"select","BLOC_THEMES_VO":"afficher-theme","INTERVALLE_PAGINATION":"10-30-50-100default100"},"HOTEL":{"DETAILS_VERSION_FILTRE":1,"DETAILS_BLOC_ALBUMS":1,"LOADING_LIST":"classique","BLOC_CHAMBRE_TARIFS":"pension-room","TYPE_INPUT_CHAMBRE":"select","MODELE_SELECT_VILLE_HOTEL":"typeahead","SEARCH_RECOMMENDED":"Hammamet","INFO_SELECT_CHAMBRE":"sur-select-chambre","COND_ANNUL_TARIF_DISPO":"sous-occupations-chambres","DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS":"close","DESCRIPTION_BLOC_HOTEL":"icons","TRI_RESULTAT":"prix-asc","BLOC_FILTRE":1,"INPUT_OCCUPATIONS":"popup","INTERVALLE_PAGINATION":"10-30-50-100default10","MAX_ADULTE":"10","MAX_ENFANT":"4","MIN_AGE_ENFANT":"1","MAX_AGE_ENFANT":"17","DETAILS_BEFORE_TARIFS_DISPO":"non","INPUT_MATRICULE_TARIFS_DISPO":"non","CHECK_IMG_RECOMMANDED":false},"GENERALE":{"RECAPTCHA_FORM":"non","NUMEROTATION_TITLE_FORM":"non","STYLESHEETS":"","COUPON_REDUCTION":"non","CONFIG_MAQUETTE":0}}';
-        $configs = call_user_func($this->webService, 'CMS', 'ConfigFrontOffice', [], $this->locale);
+        $configs = call_user_func($this->webService, 'CMS', 'ConfigFrontOffice', [], $this->requestStack->getCurrentRequest()->getLocale());
 
         /*if (!is_array($configs))
             $configs['ConfigFrontOffice'] = json_decode($defaultConfig, true);
@@ -172,13 +171,13 @@ class WSCMS
     public
     function ReseauxSociaux()
     {
-        return call_user_func($this->webService, 'CMS', 'ReseauxSociaux', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'ReseauxSociaux', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function Devise()
     {
-        return call_user_func($this->webService, 'CMS', 'Devise', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'Devise', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
@@ -196,13 +195,13 @@ class WSCMS
     public
     function ConditionVente()
     {
-        return call_user_func($this->webService, 'CMS', 'ConditionVente', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'ConditionVente', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function Gallery()
     {
-        return call_user_func($this->webService, 'CMS', 'Gallery', [], $this->locale);
+        return call_user_func($this->webService, 'CMS', 'Gallery', [], $this->requestStack->getCurrentRequest()->getLocale());
 
     }
 

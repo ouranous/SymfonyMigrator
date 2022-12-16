@@ -35,22 +35,25 @@ class RequestSubscriber implements EventSubscriberInterface
     public function onKernelRequest(RequestEvent $event)
     {
         $request = $event->getRequest();
-
+        
         if (!$this->session->has('DOMAINE_BACK')) {
             $this->session->set('DOMAINE_BACK', 'DOMAINE_BACK');
 
-            $ch = curl_init();
-            curl_setopt($ch, CURLOPT_URL, "http://www.geoplugin.net/json.gp?ip={$request->getClientIp()}");
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-            $output = curl_exec($ch);
-            curl_close($ch);
+            if($_SERVER['CHECK_GEO_IP']=='true'){
+                $ch = curl_init();
+                curl_setopt($ch, CURLOPT_URL, "http://www.geoplugin.net/json.gp?ip={$request->getClientIp()}");
+                curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+                $output = curl_exec($ch);
+                curl_close($ch);
 
-            $ipdat = json_decode($output, true);
-            if (!key_exists('geoplugin_countryCode', $ipdat))
-                throw new \Exception('Attempted to get "geoip_country_code_by_name"');
-            $countryCode = $ipdat['geoplugin_countryCode'];
-            if (isset($_SERVER["DOMAINE_BACK_$countryCode"]))
-                $this->session->set('DOMAINE_BACK', "DOMAINE_BACK_$countryCode");
+                $ipdat = json_decode($output, true);
+                if (!key_exists('geoplugin_countryCode', $ipdat))
+                    throw new \Exception('Attempted to get "geoip_country_code_by_name"');
+                $countryCode = $ipdat['geoplugin_countryCode'];
+                if (isset($_SERVER["DOMAINE_BACK_$countryCode"]))
+                    $this->session->set('DOMAINE_BACK', "DOMAINE_BACK_$countryCode");
+            }
         }
 
         if (isset($_GET['seo'])) {

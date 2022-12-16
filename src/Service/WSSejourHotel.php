@@ -12,7 +12,6 @@ class WSSejourHotel
     {
         $this->webService = [$generale, 'WebService'];
         $this->requestStack = $requestStack;
-        $this->locale = $requestStack->getCurrentRequest()->getLocale();
     }
 
     public
@@ -30,7 +29,7 @@ class WSSejourHotel
     public
     function PackTopVente()
     {
-        return call_user_func($this->webService, 'SHT', 'PackTopVente', [], $this->locale);
+        return call_user_func($this->webService, 'SHT', 'PackTopVente', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
@@ -42,7 +41,7 @@ class WSSejourHotel
     public
     function FlashPromo()
     {
-        return call_user_func($this->webService, 'SHT', 'FlashPromo', [], $this->locale);
+        return call_user_func($this->webService, 'SHT', 'FlashPromo', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
@@ -54,7 +53,7 @@ class WSSejourHotel
     public
     function PackBonPlan()
     {
-        return call_user_func($this->webService, 'SHT', 'PackBonPlan', [], $this->locale);
+        return call_user_func($this->webService, 'SHT', 'PackBonPlan', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
