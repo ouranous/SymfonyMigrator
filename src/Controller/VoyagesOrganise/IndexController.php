@@ -141,6 +141,7 @@ class IndexController extends AbstractController
 
     public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
     {
+
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
         $type = $detailsVoyages['Resultat'] ['type'];
 
