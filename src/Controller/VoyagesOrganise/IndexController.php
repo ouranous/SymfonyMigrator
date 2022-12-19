@@ -170,16 +170,16 @@ class IndexController extends AbstractController
      */
     public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
     {
-        $type = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['type'];
+        $detailsVoyages=$voyagesOrganise->getDetails(['slug' => $slug])['Resultat'];
+        $type =  $detailsVoyages['type'];
+        $libelle = $detailsVoyages['libelle'];
 
-        $libelle = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['libelle'];
         $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
         $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
 
-        $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
         $_pack = array();
         $_periode = array();
-        $periodes = $detailsVoyages['Resultat']['PERIODES'];
+        $periodes = $detailsVoyages['PERIODES'];
 
         foreach ($periodes as $periode) {
             foreach ($periode['PACKS'] as $pck) {
@@ -208,7 +208,7 @@ class IndexController extends AbstractController
         }, $WSCMS->PointVente()['PointsVente']);
         $ModePayement = $WSCMS->ModePayement([
             'produit' => 'VO',
-            'montant' => $detailsVoyages['Resultat']['prix']
+            'montant' => $detailsVoyages['prix']
         ]);
         $configAffichage = array();
         if (!is_null($WSCMS->ConfigFrontOffice()))
@@ -216,7 +216,7 @@ class IndexController extends AbstractController
         $facebook = $WSCMS->ReseauxSociaux()['ReseauxSociaux']['facebook'];
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/reservation.html.twig'),
             [
-                'details' => $detailsVoyages['Resultat'],
+                'details' => $detailsVoyages,
                 'packs' => $_pack,
                 'periode' => $_periode,
                 'rib' => $ModePayement['ModePayement']['CoordonnnesBancarie'],
@@ -234,13 +234,13 @@ class IndexController extends AbstractController
      */
     public function saveReservation($slug, WSVoyagesOrganise $voyagesOrganise, Request $request, Trail $trail): Response
     {
-        $type = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['type'];
+        $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug])['Resultat'];
+        $type = $detailsVoyages['type'];
+        $libelle = $detailsVoyages['libelle'];
 
-        $libelle = $voyagesOrganise->getDetails(['slug' => $slug]) ['Resultat'] ['libelle'];
         $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
         $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
 
-        $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
         $uniqid = sha1(uniqid(mt_rand(), TRUE));
         if ($request->files->get('fichier') != null) {
             foreach ($request->files->get('fichier') as $i => $file)
