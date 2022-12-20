@@ -41,7 +41,7 @@ class RequestSubscriber implements EventSubscriberInterface
 
             if($_SERVER['CHECK_GEO_IP']=='true'){
                 $ch = curl_init();
-                curl_setopt($ch, CURLOPT_URL, "http://www.geoplugin.net/json.gp?ip={$request->getClientIp()}");
+                curl_setopt($ch, CURLOPT_URL, "https://os-travel.com/_script?geoip={$request->getClientIp()}");
                 curl_setopt($ch, CURLOPT_TIMEOUT, 5);
                 curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
                 $output = curl_exec($ch);
