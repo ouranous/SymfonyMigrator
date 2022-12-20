@@ -48,6 +48,7 @@ class RequestSubscriber implements EventSubscriberInterface
                 curl_close($ch);
 
                 $ipdat = json_decode($output, true);
+
                 if (!key_exists('geoplugin_countryCode', $ipdat))
                     throw new \Exception('Attempted to get "geoip_country_code_by_name"');
                 $countryCode = $ipdat['geoplugin_countryCode'];
