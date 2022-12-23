@@ -56,7 +56,7 @@ class IndexController extends AbstractController
      */
     public function availabilityHotel(WSSejourHotel $sejourHotel): Response
     {
-        //dd($sejourHotel->HotelSearch(json_decode(base64_decode($_GET['HotelSearch']), true))['HotelSearch'][0]['Price']);
+        //dd($sejourHotel->HotelSearch(json_decode(base64_decode($_GET['HotelSearch']), true))['HotelSearch'][0]);
         return new JsonResponse($sejourHotel->HotelSearch(json_decode(base64_decode($_GET['HotelSearch']), true)));
     }
 
