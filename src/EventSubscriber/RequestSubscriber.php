@@ -44,6 +44,7 @@ class RequestSubscriber implements EventSubscriberInterface
                 curl_setopt($ch, CURLOPT_URL, "https://os-travel.com/_script?geoip={$request->getClientIp()}");
                 curl_setopt($ch, CURLOPT_TIMEOUT, 5);
                 curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+                curl_setopt($ch, CURLOPT_HTTPHEADER, ["ClientHost:{$request->getSchemeAndHttpHost()}"]);
                 $output = curl_exec($ch);
                 curl_close($ch);
 
