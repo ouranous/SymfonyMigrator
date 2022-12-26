@@ -63,7 +63,7 @@
             },
             callAvailability{{ produit }}() {
 
-                if (typeof vjsFormSearch !== 'undefined' && vjsFormSearch.module == 'voyages')
+                if ($('#tab-search input#search-type').val() == 'voyages')
                     var routeFiltre = Routing.generate('front_package_liste', {
                         ...{
                             debut: this.checkin_en,
@@ -312,7 +312,6 @@
                     Child: []
                 })
             },
-
         },
         mounted() {
             window.checkin_en = this.checkin_en
@@ -320,6 +319,7 @@
 
             $('.typeahead_destination{{ produit }}').val(this.lbl_destination)
             $('.typeahead.destination{{ produit }}').val(this.lbl_destination)
+            $('#nuitees').val(this.nuitees)
             this.Recap()
             $(this.$refs.select).selectpicker('refresh')
         },
@@ -369,6 +369,7 @@
             vjsAdvancedSearch{{ produit }}.checkin_fr = start.format('DD/MM/YYYY')
             vjsAdvancedSearch{{ produit }}.checkout_fr = end.format('DD/MM/YYYY')
             vjsAdvancedSearch{{ produit }}.nuitees = parseInt((end - start) / 1000 / 60 / 60 / 24)
+            $('#nuitees').val(vjsAdvancedSearch{{ produit }}.nuitees)
         });
 
     {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
@@ -377,6 +378,11 @@
         data:{{ villes_hotels|json_encode|raw }},
         width: '280px',
         autocomplete: true,
+        onopen: function () {
+            $('div.jdropdown-content').animate({
+                scrollTop: 0
+            }, 100);
+        },
         onchange: function (el, val) {
             if (val.currentIndex === undefined)
                 return
@@ -386,7 +392,10 @@
             vjsAdvancedSearch{{ produit }}.lbl_destination = item.text
         }
     });
+
+    {% if selected_destination %}
     jSuites.setValue('{{ selected_destination.type }}-{{ selected_destination.id }}')
+    {% endif %}
 
     {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
 

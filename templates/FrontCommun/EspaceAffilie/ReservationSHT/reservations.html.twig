@@ -44,7 +44,9 @@
     </style>
     <div class="container">
         <div class="user-dashboard-full">
+{#
             {% include checkCustomTemplate('EspaceAffilie/header-espace-affilie.html.twig') %}
+#}
             <div class="profile-area-content">
                 <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
                     <div class="invoice-form" id="vjs-filtre" style=" padding-left: 30px; padding-right: 30px; ">
@@ -54,7 +56,7 @@
                                 <div class="form-group">
                                     <label for="facebook"> {{ "Référence"|trans }} </label>
                                     <input type="text" id="facebook" class="form-control"
-                                           placeholder="{{"N° réservation"|trans}}" v-model="id">
+                                           placeholder="{{ "N° réservation"|trans }}" v-model="id">
                                 </div>
                             </div>
                             {#<div class="col-md-3">
@@ -74,7 +76,7 @@
                                 <div class="form-group">
                                     <label for="type">{{ "Status"|trans }} </label>
                                     <select class="selectpicker" id="type" data-live-search="false"
-                                            title="{{"Liste états"|trans}}"
+                                            title="{{ "Liste états"|trans }}"
                                             v-model="etat">
                                         <option value=""> {{ "Liste états"|trans }} </option>
                                         <option value="1"> {{ "Enregistrée"|trans }} </option>
@@ -87,9 +89,11 @@
                                 <div class="form-group">
                                     <label for="twitter"> {{ "Mot Clès"|trans }} </label>
                                     <input type="text" id="twitter" class="form-control"
-                                           placeholder="{{"entrez un mot clès,nom client,nom hôtel, nom occupant, téléphone, email, ..."|trans}}"
+                                           placeholder="{{ "entrez un mot clès,nom client,nom hôtel, nom occupant, téléphone, email, ..."|trans }}"
                                            v-model="keyword">
-                                    <small style="font-size: 11px"><i> {{ "Vous pouvez ajouter un"|trans}}<b>#</b> {{"au début ou à la fin pour préciser votre recherche"|trans}} </i></small>
+                                    <small style="font-size: 11px"><i> {{ "Vous pouvez ajouter un"|trans }}
+                                            <b>#</b> {{ "au début ou à la fin pour préciser votre recherche"|trans }}
+                                        </i></small>
                                 </div>
                             </div>
                         </div>
@@ -127,69 +131,73 @@
                             <div class="col-md-12 text-right">
                                 <div class="form-group ">
                                     <button type="button" class="btn btn-primary" @click="loadBook">
-                                         {{ "Recherche"|trans }}
+                                        {{ "Recherche"|trans }}
                                     </button>
-                                    <button type="button" class="btn btn-success" @click="resetFiltre"> {{ "Réinitialiser les filtres"|trans }}
+                                    <button type="button" class="btn btn-success"
+                                            @click="resetFiltre"> {{ "Réinitialiser les filtres"|trans }}
                                     </button>
                                 </div>
                             </div>
                         </div>
                     </div>
+                    <template id="vjs-list-book">
+                        <div class="invoice-list table-responsive">
+                            <h4> {{ "Liste des réservations"|trans }} ${count}</h4>
+                            <table class="table table-hover">
+                                <thead>
+                                <tr>
+                                    <th>{{ "N° Res."|trans }}</th>
+                                    <th> {{ "Client"|trans }}</th>
+                                    <th> {{ "Hôtel"|trans }}</th>
+                                    <th> {{ "Période Séjour"|trans }} </th>
+                                    <th> {{ "Etat"|trans }} </th>
+                                    <th> {{ "Montant"|trans }} </th>
+                                    <th> {{ "Actions"|trans }} </th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr v-if="load_book" v-for="item in countPerPage">
+                                    <td colspan="7">
+                                        <div class="ssc-line mb"></div>
+                                    </td>
+                                </tr>
+                                <tr v-for="(book , index) in books" id="td_cursor">
+                                    <td>
+                                        <a :href="'{{ path('espace_affilie_reservation_detail',{id: '_id_' }) }}'.replace('_id_',book.id)"
+                                           target="_blank"> ${ book.id }</a><br/>
+                                        <span class="small">${ book.created }</span>
+                                    </td>
 
-                    <div class="invoice-list table-responsive" id="vjs-list-book">
-                        <h4> {{ "Liste des réservations"|trans }}  ${count}</h4>
-                        <table class="table table-hover">
-                            <thead>
-                            <tr>
-                                <th>{{ "N° Res."|trans }}</th>
-                                <th> {{ "Client"|trans }}</th>
-                                <th> {{ "Hôtel"|trans }}</th>
-                                <th> {{ "Période Séjour"|trans }} </th>
-                                <th> {{ "Etat"|trans }} </th>
-                                <th> {{ "Montant"|trans }} </th>
-                                <th> {{ "Actions"|trans }} </th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <tr v-if="load_book" v-for="item in countPerPage">
-                                <td colspan="7">
-                                    <div class="ssc-line mb"></div>
-                                </td>
-                            </tr>
-                            <tr v-for="(book , index) in books" id="td_cursor">
-                                <td>
-                                    <a :href="'{{ path('espace_affilie_reservation_detail',{id: '_id_' }) }}'.replace('_id_',book.id)"
-                                       target="_blank"> ${ book.id }</a><br/>
-                                    <span class="small">${ book.created }</span>
-                                </td>
-
-                                <td>${ book.client }</td>
-                                <td>${ book.hotel }</td>
-                                <td>
-                                    ${ book.checkIn } {{ "au"|trans }}  ${ book.checkOut }<br/><span class="small">${ book.nuitees }  {{ "nuitées"|trans }} </span>
-                                </td>
-                                <td>
+                                    <td>${ book.client }</td>
+                                    <td>${ book.hotel }</td>
+                                    <td>
+                                        ${ book.checkIn } {{ "au"|trans }} ${ book.checkOut }<br/><span class="small">${ book.nuitees }  {{ "nuitées"|trans }} </span>
+                                    </td>
+                                    <td>
                                     <span class="label"
                                           :class="'label-'+{1:'primary',2:'success',9:'danger'}[book.etat]">${ book.showEtat }</span>
-                                    <span v-if="book.validationAmicale !== undefined && book.etat == 1" class="small"><br>  {{ "validation responsable le"|trans }}  ${ book.validationAmicale.date }  {{ "par"|trans }}  ${ book.validationAmicale.responsable }</span>
-                                    <span v-if="book.etat == 2" class="small"><br> {{ "le"|trans }}  ${ book.validated }</span>
-                                    <span v-if="book.etat == 9" class="small"><br>  {{ "le"|trans }} ${ book.cancellation }</span>
-                                </td>
-                                <td class="text-right">
-                                    <template v-if="book.commission > 0">
-                                        <span class="small"> {{ "Achat:"|trans }}  ${ book.achat }<sup>{{ deviseAgence().symbole }}</sup><br></span>
-                                        <span class="small"> {{ "Comm.:"|trans }}  ${ book.commission }<sup>{{ deviseAgence().symbole }}</sup><br></span>
-                                    </template>
-                                    <b>${ book.vente }<sup>{{ deviseAgence().symbole }}</sup></b>
-                                </td>
-                                <td class="text-center">
-                                    <a :href="'{{ path('espace_affilie_reservation_detail',{id: '_id_' }) }}'.replace('_id_',book.id)"
-                                       target="_blank"><i class="fa fa-eye" style="margin-left: 20px"></i></a>
-                                </td>
-                            </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                                        <span v-if="book.validationAmicale !== undefined && book.etat == 1"
+                                              class="small"><br>  {{ "validation responsable le"|trans }}  ${ book.validationAmicale.date }  {{ "par"|trans }}  ${ book.validationAmicale.responsable }</span>
+                                        <span v-if="book.etat == 2" class="small"><br> {{ "le"|trans }}  ${ book.validated }</span>
+                                        <span v-if="book.etat == 9" class="small"><br>  {{ "le"|trans }} ${ book.cancellation }</span>
+                                    </td>
+                                    <td class="text-right">
+                                        <template v-if="book.commission > 0">
+                                            <span class="small"> {{ "Achat:"|trans }}  ${ book.achat }<sup>{{ deviseAgence().symbole }}</sup><br></span>
+                                            <span class="small"> {{ "Comm.:"|trans }}  ${ book.commission }<sup>{{ deviseAgence().symbole }}</sup><br></span>
+                                        </template>
+                                        <b>${ book.vente }<sup>{{ deviseAgence().symbole }}</sup></b>
+                                    </td>
+                                    <td class="text-center">
+                                        <a :href="'{{ path('espace_affilie_reservation_detail',{id: '_id_' }) }}'.replace('_id_',book.id)"
+                                           target="_blank"><i class="fa fa-eye" style="margin-left: 20px"></i></a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+
                 </div>
                 <div class="simple-pagination"></div>
             </div>
@@ -225,11 +233,13 @@
             data: JSON.parse(JSON.stringify(dataFiltre)),
             methods: {
                 loadBook() {
+                    vjsListBook.page = 1
                     vjsListBook.loadBook()
                 },
                 resetFiltre() {
                     for (var key in dataFiltre)
                         this[key] = dataFiltre[key]
+                    vjsListBook.page = 1
                     vjsListBook.loadBook()
                 }
             },

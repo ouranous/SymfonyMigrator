@@ -34,7 +34,7 @@
     </label>
 
     <div class="checkbox" v-for="(vue , index_vue) in chambre.View"
-         :key="idHotel + '-' + arrangement.Id + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-v' + vue.Id">
+         :key="idHotel + '-' + index_arr + '-' + index_occp + '-v' + index_vue">
         <label>
             <input type="checkbox" :value="vue.Id" @change="selectedRoom(index_occp)"
                    v-model="chambres[index_arr]['rooms'][index_occp]['vues']"
@@ -45,7 +45,7 @@
 
     <div class="checkbox"
          v-for="(supp , index_supp) in chambre.Supplement"
-         :key="idHotel + '-' + arrangement.Id + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-s' + supp.Id">
+         :key="idHotel + '-' + index_arr + '-' + index_occp + '-s' + index_supp">
         <label>
             <input type="checkbox" :value="supp.Id" @change="selectedRoom(index_occp)"
                    v-model="chambres[index_arr]['rooms'][index_occp]['supps']"
@@ -76,7 +76,7 @@
 {% macro itemHotelNameStarts() %}
     <h2 class="property-title">
         <a :href="hotel.urlDetails" target="_blank">${ hotel.nom }
-            <div class="etq-promotion-v2"  v-for="etiquette in hotel.etiquettes" v-if="etiquette.promotion !== undefined">
+            <div class="etq-promotion-v2"  v-for="etiquette in hotel.etiquettes" v-if="etiquette.promotion !== undefined" :class="`etiquette-${etiquette.slug}`">
                 <img class="image-clignote" :src="etiquette.icon"/>
             </div>
             {% if app.request.get('recommander') %} <span v-if="hotel.recommander" class="status-recommander">.</span>{% endif %}

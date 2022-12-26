@@ -9,20 +9,20 @@
 {% if client and client.amicale %}
     {% set amicale = client.amicale %}
 {% endif %}
-
 {% set src_logo = domaineBack() ~ '/' ~ agence.logo %}
 {% set alt_logo = agence.nom %}
 {% if amicale and amicale.path and app.request.get('_route') not in ['app_login','app_register','subscribe','app_request_reset_password','sucess_subscribe'] %}
     {% set src_logo = domaineBack() ~ '/uploads/B2B/' ~ amicale.path %}
     {% set alt_logo = amicale.libelle %}
 {% endif %}
-
 {% set reseauxSociaux = getReseauxSociaux() %}
-
 <!DOCTYPE html>
 <html lang="Fr">
 
 <head>
+    <link rel="icon" type="image/png" href=" {{ domaineBack() }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}">
+    <link rel="mask-icon" href=" {{ domaineBack() }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}">
+    {{ referencementByRoute(app.request.get('_route'),url(app.request.get('_route'),app.request.get('_route_params')),'begin_head')|raw }}
     <title>{% block title %}
             {% set client = app.session.get('client') %}
 
@@ -45,12 +45,6 @@
     {% block meta %}{% endblock %}
 
     {% block stylesheets %}
-
-        {#{{ encore_entry_link_tags('app') }}#}
-        <link rel="icon" type="image/png" href=" {{ domaineBack() }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}">
-        <link rel="mask-icon" href=" {{ domaineBack() }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}">
-
-
         <link href="{{ asset('assets-commun/css/bootstrap.css') }}" rel="stylesheet" type="text/css"/>
         <link href="{{ asset('assets-commun/css/bootstrap-select.css') }}" rel="stylesheet" type="text/css"/>
         <link href="{{ asset('assets-commun/css/font-awesome.css') }}" rel="stylesheet" type="text/css"/>
@@ -62,8 +56,8 @@
             <link href="{{ asset('assets-commun/css/styles.css') }}" rel="stylesheet" type="text/css"/>
         {% endif %}
 
-         <link href="{{ asset('assets-commun/css/header-commun.css') }}" rel="stylesheet" type="text/css"/>
-         <link href="{{ asset('assets-commun/css/footer-commun.css') }}" rel="stylesheet" type="text/css"/>
+       {#  <link href="{{ asset('assets-commun/css/header-commun.css') }}" rel="stylesheet" type="text/css"/>
+         <link href="{{ asset('assets-commun/css/footer-commun.css') }}" rel="stylesheet" type="text/css"/>#}
 
         <link href="{{ asset('assets-commun/flatpickr/dist/flatpickr.min.css') }}" rel="stylesheet" type="text/css"/>
 
@@ -81,12 +75,16 @@
 
     {{ referencement.googleanalytics|raw }}
     {% block injection_head %}{% endblock %}
-    <style>{{ configAffichage.GENERALE.STYLESHEETS|raw }}</style>
-    {#    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>#}
+    {% if configAffichage.GENERALE.STYLESHEETS != "" %}
+        <!--start my stylesheet-->
+        <style>{{ configAffichage.GENERALE.STYLESHEETS|raw }}</style>
+        <!--end my stylesheet-->
+    {% endif %}
+    {{ referencementByRoute(app.request.get('_route'),url(app.request.get('_route'),app.request.get('_route_params')),'end_head')|raw }}
 </head>
 
 <body id="body-book">
-
+{{ referencementByRoute(app.request.get('_route'),url(app.request.get('_route'),app.request.get('_route_params')),'begin_body')|raw }}
 {{ referencement.googleanalyticsbody|raw }}
 {% block injection_body %}{% endblock %}
 
@@ -129,8 +127,8 @@
         </ul>
     {% endif %}
 {% endfor %}
-{#<button class="btn scrolltop-btn back-top"><i class="fa fa-angle-up"></i></button>#}
-{#<div class="modal fade" id="pop-reset-pass" tabindex="-1" role="dialog">
+<button class="btn scrolltop-btn back-top"><i class="fa fa-angle-up"></i></button>
+<div class="modal fade" id="pop-reset-pass" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header">
@@ -155,7 +153,7 @@
             </div>
         </div>
     </div>
-</div>#}
+</div>
 <!--start header section header v1-->
 {% include checkCustomTemplate('header.html.twig') %}
 <!--end header section header v1-->
@@ -191,7 +189,10 @@
     <script type="text/javascript" src="{{ asset('assets-commun/flatpickr/dist/flatpickr.min.js')}}"></script>
 
     <script type="text/javascript" src="{{ asset('assets-commun/js/moment.min.js') }}"></script>
+
+    {% if file_exists('assets-commun/js/moment-locales/'~app.request.locale~'.js') %}
     <script type="text/javascript" src="{{ asset('assets-commun/js/moment-locales/'~app.request.locale~'.js') }}"></script>
+    {% endif %}
 
     <script src="{{ asset('bundles/fosjsrouting/js/router.js') }}"></script>
     <script src="{{ path('fos_js_routing_js', { callback: 'fos.Router.setData' }) }}"></script>
@@ -204,7 +205,7 @@
 
     <script src="{{ asset('assets-commun/js/vue.js') }}"></script> <!--Vue JS Dev-->
     {#<script src="{{ asset('assets-commun/js/vue@2.6.0') }}"></script> <!--Vue JS Prod-->#}
-    {% include 'FrontCommun/javascript-base.html.twig' %}
+    {% include checkCustomTemplate('javascript-base.html.twig') %}
 
     <script type="text/javascript"
             src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
@@ -234,5 +235,6 @@
 {% endblock %}
 
 {% block jquery %}{% endblock %}
+{{ referencementByRoute(app.request.get('_route'),url(app.request.get('_route'),app.request.get('_route_params')),'end_body')|raw }}
 </body>
 </html>

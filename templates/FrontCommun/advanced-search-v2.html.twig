@@ -22,7 +22,7 @@
 
     </style>
 {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/jsuites.css') }}" type="text/css"/>*
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/jsuites.css') }}" type="text/css"/>
     <style>
         .jdropdown-model2{
             width: 230px !important;
@@ -34,7 +34,7 @@
         }
         @media (max-width: 767px) {
             .jdropdown-model2{
-                width: 302px !important;
+                width: 340px !important;
                 min-width: 302px !important;
                 border: 1px solid #cccccc;
             }
@@ -50,78 +50,81 @@
     </style>
 {% endif %}
 
-<!--start advanced search section-->
-<div class="modal fade" id="occupations{{ produit }}" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3> {{"Chambres et occupations"|trans}}</h3>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
-                </button>
-            </div>
-            <div class="modal-body" id="vjs-advanced-search-{{ produit|lower }}">
-                <template v-for="(room,index) in rooms">
-                    <h5 > {{"Chambre"|trans}} ${index + 1} <i v-if="rooms.length>1"
-                                                                                           title="{{ "Supprimer chambre"|trans }}"
-                                                                                           @click="removeRoom(index)"
-                                                                                           class="fa fa-trash"></i></h5>
-                    <div class="row">
-                        <div class="col-sm-3">
-                            <div class="form-group">
-                                <label> {{"Adultes"|trans}}</label>
-                                <select class="selectpicker" v-model="room.Adult" ref="select"
-                                        data-live-search="false">
-                                    <option v-if="index == 0" v-for="item in {{ configAffichage.HOTEL.MAX_ADULTE }}">${item}</option>
-                                    <option v-if="index > 0" v-for="item in ({{ configAffichage.HOTEL.MAX_ADULTE }}+1)">${item-1}</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                <label> {{"Enfants"|trans}}</label>
-                                <select class="selectpicker" v-model="room.children" @change="editChildren(index)"
-                                        ref="select" data-live-search="false">
-                                    <option v-for="item in ({{ configAffichage.HOTEL.MAX_ENFANT }}+1)">${item-1}</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div v-for="(item , index) in room.Child" class="col-sm-3">
-                                <div class="form-group">
-                                    <label > {{"Age"|trans}}  ${index+1}</label>
-                                    <select class="selectpicker" ref="select" data-live-search="false"
-                                            v-model="room.Child[index]">
-                                        <option v-for="age in {{ configAffichage.HOTEL.MAX_AGE_ENFANT }}" v-if="age >= {{ configAffichage.HOTEL.MIN_AGE_ENFANT }}">${age}</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <hr style=" margin-top: 0px;margin-bottom: 15px; ">
-                </template>
 
 
-                <div class="row">
-                    <div class="col-md-6">
-                        <button class="btn btn-primary add-room-filtrev2 btn-block" @click="addRoom">+  {{"Ajouter une chambre"|trans}}
-                        </button>
-                    </div>
-                    <div class="col-md-6">
-                        <button data-dismiss="modal" class="btn btn-primary btn-block" @click="Recap"> {{"Demander"|trans}} </button>
-                    </div>
-                </div>
-                <button hidden @click="callAvailability{{ produit }}" id="callAvailability{{ produit }}"></button>
-            </div>
-        </div>
-    </div>
-</div>
 
 {% if  not is_mobile() %}
+    {% if configAffichage.HOTEL.INPUT_OCCUPATIONS == 'popup' %}
+        <div class="modal fade" id="occupations{{ produit }}" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3> {{"Chambres et occupations"|trans}}</h3>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body" id="vjs-advanced-search-{{ produit|lower }}">
+                        <template v-for="(room,index) in rooms">
+                            <h5 > {{"Chambre"|trans}} ${index + 1} <i v-if="rooms.length>1"
+                                                                      title="{{ "Supprimer chambre"|trans }}"
+                                                                      @click="removeRoom(index)"
+                                                                      class="fa fa-trash"></i></h5>
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <div class="form-group">
+                                        <label> {{"Adultes"|trans}}</label>
+                                        <select class="selectpicker" v-model="room.Adult" ref="select"
+                                                data-live-search="false">
+                                            <option v-if="index == 0" v-for="item in {{ configAffichage.HOTEL.MAX_ADULTE }}">${item}</option>
+                                            <option v-if="index > 0" v-for="item in ({{ configAffichage.HOTEL.MAX_ADULTE }}+1)">${item-1}</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label> {{"Enfants"|trans}}</label>
+                                        <select class="selectpicker" v-model="room.children" @change="editChildren(index)"
+                                                ref="select" data-live-search="false">
+                                            <option v-for="item in ({{ configAffichage.HOTEL.MAX_ENFANT }}+1)">${item-1}</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div v-for="(item , index) in room.Child" class="col-sm-3">
+                                        <div class="form-group">
+                                            <label > {{"Age"|trans}}  ${index+1}</label>
+                                            <select class="selectpicker" ref="select" data-live-search="false"
+                                                    v-model="room.Child[index]">
+                                                <option v-for="age in {{ configAffichage.HOTEL.MAX_AGE_ENFANT }}" v-if="age >= {{ configAffichage.HOTEL.MIN_AGE_ENFANT }}">${age}</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr style=" margin-top: 0px;margin-bottom: 15px; ">
+                        </template>
+
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <button class="btn btn-primary add-room-filtrev2 btn-block" @click="addRoom">+  {{"Ajouter une chambre"|trans}}
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button data-dismiss="modal" class="btn btn-secondary btn-block" @click="Recap"> {{"Demander"|trans}} </button>
+                            </div>
+                        </div>
+                        <button hidden @click="callAvailability{{ produit }}" id="callAvailability{{ produit }}"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
     <aside class="sidebar-white ">
         <div class="widget widget-range bg-filtre">
             <div class="widget-body">
 
-                <form>
+                <div>
                     <h2 class="filtrerSHT vision-filter"> <img src="{{ asset('assets-commun/images/filtrer.svg') }}" class="mr-2 filter-img">  {{"Rechercher"|trans}} </h2>
                     <div class="range-block rang-form-block">
                         <div class="row">
@@ -158,18 +161,98 @@
 
                                 </div>
                             </div>
+                            {% if configAffichage.HOTEL.INPUT_OCCUPATIONS == 'popup' %}
+                                <div class="col-sm-12 col-xs-12">
+                                    <div class="form-group">
+                                        <label> {{"Chambres"|trans}} </label>
+                                        <div class="input-bed input-icon">
+                                            <input class="form-control read-only" type="text" readonly="readonly"
+                                                   data-toggle="modal" data-target="#occupations{{ produit }}"
+                                                   value="">
+                                        </div>
 
-                            <div class="col-sm-12 col-xs-12">
-                                <div class="form-group">
-                                    <label> {{"Chambres"|trans}} </label>
-                                    <div class="input-bed input-icon">
-                                        <input class="form-control read-only" type="text" readonly="readonly"
-                                               data-toggle="modal" data-target="#occupations{{ produit }}"
-                                               value="">
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="col-sm-12 col-xs-12">
+                                    <div class="form-group">
+                                        <label> {{"Chambres "|trans}} </label>
+                                        <div class="input-bed input-icon">
+                                            <input class="form-control read-only" type="text" readonly="readonly" href="#occupations"
+                                                   data-toggle="collapse" data-target="#occupations{{ produit }}"
+                                                   value="">
+                                        </div>
+
+                                    </div>
+                                    <div id="occupations{{ produit }}" class="collapse dropdown-select-open" aria-hidden="true">
+                                        <div >
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h3> {{"Chambres et occupations"|trans}}</h3>
+                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"  id="cls"><i class="fa fa-close"></i>
+                                                    </button>
+                                                </div>
+                                                <div class="modal-body" id="vjs-advanced-search-{{ produit|lower }}">
+                                                    <template v-for="(room,index) in rooms">
+                                                        <h5 class="room-modal">Chambre ${index + 1}
+                                                            <i v-if="rooms.length>1" title="Supprimer chambre" @click="removeRoom(index)"
+                                                               class="fa fa-trash"></i>
+                                                        </h5>
+                                                        <div class="row">
+                                                            <div class="col-sm-6 col-xs-12">
+                                                                <label class="label-rooms" >Adultes</label>
+                                                                <div class="form-group">
+
+                                                                    <select class="selectpicker" v-model="room.Adult" ref="select" data-live-search="false">
+                                                                        <option v-if="index == 0" v-for="item in 10">${item}</option>
+                                                                        <option v-if="index > 0" v-for="item in 11">${item-1}</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-6 col-xs-12">
+                                                                <label class="label-rooms" >Enfants </label>
+                                                                <div class="form-group">
+
+                                                                    <select class="selectpicker" v-model="room.children" @change="editChildren(index)"
+                                                                            ref="select" data-live-search="false">
+                                                                        <option v-for="item in 5">${item-1}</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+
+
+                                                        </div>
+                                                        <div class="row ">
+                                                            <div v-for="(item , index) in room.Child" class="col-sm-3">
+                                                                <div class="form-group">
+                                                                    <label class="label-rooms">Age ${index+1}</label>
+                                                                    <select class="selectpicker" ref="select" data-live-search="false"
+                                                                            v-model="room.Child[index]">
+                                                                        <option v-for="age in 17">${age}</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <hr style=" margin-top: 0px;margin-bottom: 15px; ">
+                                                    </template>
+                                                    <div class="row ">
+                                                        <div class="col-md-6 mb-sm-3 col-xs-12">
+                                                            <button class="btn btn-secondary btn-block bnt-joli btn-col-liste" @click="addRoom">+ Ajouter une chambre</button>
+                                                        </div>
+                                                        <div class="col-md-6 col-xs-12 ">
+                                                            <button id="confirm" class="btn btn-pink btn-block bnt-joli btn-pink-list" @click="Recap">Demander</button>
+                                                        </div>
+
+                                                    </div>
+                                                    <button hidden @click="callAvailability{{ produit }}" id="callAvailability{{ produit }}"></button>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
 
                                 </div>
-                            </div>
+                            {% endif %}
 
 
                             <div class="col-sm-12 col-xs-12">
@@ -198,18 +281,81 @@
                             </div>
                         </div>
                     </div>
-                </form>
+                </div>
             </div>
         </div>
     </aside>
 {% else %}
 
+    <div class="modal fade" id="occupations{{ produit }}" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3> {{"Chambres et occupations"|trans}}</h3>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
+                    </button>
+                </div>
+                <div class="modal-body" id="vjs-advanced-search-{{ produit|lower }}">
+                    <template v-for="(room,index) in rooms">
+                        <h5 class="room-modal"> {{"Chambre"|trans}} ${index + 1} <i v-if="rooms.length>1"
+                                                                                    title="{{ "Supprimer chambre"|trans }}"
+                                                                                    @click="removeRoom(index)"
+                                                                                    class="fa fa-trash"></i></h5>
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label class="label-rooms"> {{"Adultes"|trans}}</label>
+                                    <select class="selectpicker" v-model="room.Adult" ref="select"
+                                            data-live-search="false">
+                                        <option v-if="index == 0" v-for="item in {{ configAffichage.HOTEL.MAX_ADULTE }}">${item}</option>
+                                        <option v-if="index > 0" v-for="item in ({{ configAffichage.HOTEL.MAX_ADULTE }}+1)">${item-1}</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label class="label-rooms"> {{"Enfants"|trans}}</label>
+                                    <select class="selectpicker" v-model="room.children" @change="editChildren(index)"
+                                            ref="select" data-live-search="false">
+                                        <option v-for="item in ({{ configAffichage.HOTEL.MAX_ENFANT }}+1)">${item-1}</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div v-for="(item , index) in room.Child" class="col-sm-3">
+                                    <div class="form-group">
+                                        <label > {{"Age"|trans}}  ${index+1}</label>
+                                        <select class="selectpicker" ref="select" data-live-search="false"
+                                                v-model="room.Child[index]">
+                                            <option v-for="age in {{ configAffichage.HOTEL.MAX_AGE_ENFANT }}" v-if="age >= {{ configAffichage.HOTEL.MIN_AGE_ENFANT }}">${age}</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr style=" margin-top: 0px;margin-bottom: 15px; ">
+                    </template>
 
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <button class="btn btn-primary add-room-filtrev2 btn-block bnt-joli mobile-btn-liste-filtre btn-col-liste" @click="addRoom">+  {{"Ajouter une chambre"|trans}}
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button data-dismiss="modal" class="btn btn-primary btn-block bnt-joli btn-pink-list" @click="Recap"> {{"Demander"|trans}} </button>
+                        </div>
+                    </div>
+                    <button hidden @click="callAvailability{{ produit }}" id="callAvailability{{ produit }}"></button>
+                </div>
+            </div>
+        </div>
+    </div>
     <aside class="sidebar-white">
         <div class="widget widget-range bg-filtre" id="filtre-v2-list">
             <div class="widget-body advanced-search-mobile-v2">
 
-                <form>
+                <div>
                     <div class="single-search-wrap" id="filtre-v2-list-scroll">
                         <div class="single-search-inner single-search">
                             <p class="property-location">
@@ -266,7 +412,6 @@
 
                                 </div>
                             </div>
-
                             <div class="col-sm-12 col-xs-12">
                                 <div class="form-group">
                                     <label> {{"Chambres"|trans}} </label>
@@ -278,6 +423,7 @@
 
                                 </div>
                             </div>
+
 
 
                             <div class="col-sm-12 col-xs-12">
@@ -306,7 +452,7 @@
                             </div>
                         </div>
                     </div>
-                </form>
+                </div>
             </div>
         </div>
     </aside>
@@ -329,3 +475,24 @@
 
 
 </div>
+
+<script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>
+<script>
+
+    $(document).ready(function() {
+        $("button#cls").click(function() {
+            $(".collapse").removeClass("show");
+        });
+        $("button#cls").click(function() {
+            $(".collapse").removeClass("in");
+        });
+        $("button#confirm").click(function() {
+            $(".collapse").removeClass("in");
+        });
+        $("button#confirm").click(function() {
+            $(".collapse").removeClass("show");
+        });
+
+    });
+</script>
+

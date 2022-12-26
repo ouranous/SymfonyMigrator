@@ -10,7 +10,6 @@ use App\Twig\Extension\GeneraleExtension;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
-use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\TimeType;
@@ -18,7 +17,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class IndexController extends AbstractController
 {
@@ -233,50 +231,52 @@ class IndexController extends AbstractController
 
         $infoAgence = $generaleExtension->getAgence()['information'];
 
-        $form = $this->createFormBuilder()
+        $form = $this->createFormBuilder(null, ['csrf_protection' => true])
             ->add('email', EmailType::class, array('required' => TRUE))
             ->add('nom', TextType::class, array('required' => TRUE))
+            ->add('website', TextType::class, array('required' => false))
             ->add('gsm', TextType::class, array('required' => false))
             ->add('objet', ChoiceType::class, ['choices' => ['Demande information' => 'information', 'Reclamation' => 'reclamation',],])
-            ->add('piecejoint', FileType::class, array('required' => false))
+            ->add('piecejoint', TextareaType::class, array('required' => false))
             ->add('message', TextareaType::class, array('required' => TRUE))
             ->getForm();
         $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            try {
-                $data = $form->getData();
 
-                $body = $this->renderView($this->service->checkCustomTemplate('contact_mail_body.html.twig'), array(
-                    'nom' => $data['nom'],
-                    'gsm' => $data['gsm'],
-                    'message' => $data['message'],
-                    'objet' => $data['objet'],
-                    'email' => $data['email'],
-                ));
-                $params = array(
-                    'email' => $data['email'],
-                    'subject' => $data['message'],
-                    'body' => $body
-                );
-                $file = $data['piecejoint'];
-                if ($file) {
-                    $projectRoot = $this->getParameter('kernel.project_dir') . '/public';
-                    $file->move("$projectRoot/uploads", $file->getClientOriginalName());
-                    $params['attach'] = realpath("uploads/{$file->getClientOriginalName()}");
+        if ($form->isSubmitted()) {
+            if ($form->isValid()) {
+                try {
+                    $data = $form->getData();
+                    if (!empty($data['website']))
+                        return new Response("no web site");
+                    $body = $this->renderView($this->service->checkCustomTemplate('contact_mail_body.html.twig'), array(
+                        'nom' => $data['nom'],
+                        'gsm' => $data['gsm'],
+                        'message' => $data['message'],
+                        'objet' => $data['objet'],
+                        'email' => $data['email'],
+                    ));
+                    $params = array(
+                        'email' => $data['email'],
+                        'subject' => $data['message'],
+                        'attach_base64' => json_decode($data['piecejoint'], true),
+                        'body' => $body
+                    );
+
+                    $result = $WSCMS->SendMailLibre($params);
+
+                    if ($result['SendMail'] == 1)
+                        $msg = "<span style='color:green;font-size: 14px;'>Votre message a été Envoyé avec succès !</span>";
+                    else
+                        $msg = '<span style="color:red;font-size: 14px;">Echèc d\'envoi</span>';
+                } catch (\Exception $e) {
+                    $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
                 }
+            } else
+                $msg = '<span style="color:red;font-size: 14px;">' . (string)$form->getErrors(true, false) . '</span>';
 
-                $result = $WSCMS->SendMailLibre($params);
-
-            } catch (\Exception $e) {
-                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
-                return new Response($msg);
-            }
-            if ($result != 0)
-                $msg = "<span style='color:green;font-size: 14px;'>Votre message a été Envoyé avec succès !</span>";
-            else
-                $msg = '<span style="color:red;font-size: 14px;">Echèc d\'envoi</span>';
             return new Response($msg);
         }
+
         $configAffichage = array();
         if (!is_null($WSCMS->ConfigFrontOffice()))
             $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
@@ -425,6 +425,29 @@ class IndexController extends AbstractController
         }
         return $this->render($this->service->checkCustomTemplate('show-hotels-tunisie.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->PackTopVente()['PackTopVente']]);
     }
+
+    /**/
+    public function showTarifsChambre(WSCMS $WSCMS, WSSejourHotel $hotel): Response
+    {
+        $groupeCategories = $WSCMS->Element()['Elements'];
+
+        $elements = array();
+        foreach ($groupeCategories as $groupeCategory) {
+            if ($groupeCategory['groupeCategorie'] == 'TarifsChambre') {
+                foreach ($groupeCategory['categories'] as $category) {
+                    $elements['titreBloc'] = $groupeCategory['titre'];
+                    $elements['description'] = $groupeCategory['description'];
+                    $elements['image1'] = $groupeCategory['image1'];
+                }
+
+
+            }
+        }
+        return $this->render($this->service->checkCustomTemplate('show-tarifschambre.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->TarifsChambre()['TarifsChambre']]);
+    }
+
+    /**/
+
 
     public function showhotelsRecommandes(WSCMS $WSCMS, WSSejourHotel $hotel): Response
     {
@@ -715,6 +738,9 @@ class IndexController extends AbstractController
      */
     public function vol(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
     {
+        if (!$this->service->hasModule('vol'))
+            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
+
         $form = $this->createFormBuilder()
             ->add('email', EmailType::class, array(
                 'required' => TRUE,
@@ -1205,7 +1231,7 @@ class IndexController extends AbstractController
      */
     public function admin()
     {
-        return $this->redirect("{$_SERVER['DOMAINE_BACK']}/admin");
+        return $this->redirect("{$_SERVER[$this->get('session')->get('DOMAINE_BACK', "DOMAINE_BACK")]}/admin");
     }
 
     /**
@@ -1215,4 +1241,15 @@ class IndexController extends AbstractController
     {
         return $this->redirectToRoute('reset_cache_webservices', ['name' => $name]);
     }
+
+
+    /**
+     * @Route ("/agences-liste", name="agences_liste")
+     */
+    public function agencesListe()
+    {
+        return $this->render($this->service->checkCustomTemplate('agence/agences-liste.html.twig'));
+    }
+
+
 }

@@ -29,7 +29,7 @@ class IndexController extends AbstractController
      */
     public function solde(WSEspaceAffilie $affilie): Response
     {
-        $solde=$affilie->Solde();
+        $solde = $affilie->Solde();
         $this->get('session')->set('solde', $solde);
         return new JsonResponse($solde);
     }
@@ -55,8 +55,8 @@ class IndexController extends AbstractController
         $trail->add('Liste Réservations', 'espace_affilie_reservations');
         $detailReservation = $hotel->BookingDetails(["Booking" => $id]);
 
-        if(isset($detailReservation['Error'])){
-            $this->addFlash('danger',$detailReservation['Error']);
+        if (isset($detailReservation['Error'])) {
+            $this->addFlash('danger', $detailReservation['Error']);
             return $this->redirectToRoute('espace_affilie_reservations');
         }
 
@@ -71,14 +71,18 @@ class IndexController extends AbstractController
      * @Route("/reservations/croisieres/{type}", name="reservations_croisieres", defaults={"type":5})
      * @Route("/reservations/voyages/{type}", name="reservations_voyageorganise", defaults={"type":"1,2"})
      * @Route("/reservations/omra/{type}", name="reservations_omraorganise", defaults={"type":"6,7"})
+     * @Route("/reservations/package/{type}", name="reservations_package", defaults={"type":"package"})
      */
-    public function reservationsVO($type,WSEspaceAffilie $affilie,Request $request): Response
+    public function reservationsVO($type, WSEspaceAffilie $affilie, Request $request): Response
     {
         if (isset($_GET['request']))
-            return new JsonResponse($affilie->ReservationsVO(json_decode(base64_decode($_GET['request']), true)));
+            if ($type == 'package')
+                return new JsonResponse($affilie->ReservationsPackage(json_decode(base64_decode($_GET['request']), true)));
+            else
+                return new JsonResponse($affilie->ReservationsVO(json_decode(base64_decode($_GET['request']), true)));
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationVO/reservations.html.twig'), [
-            'type' => $type,
+            'type' => $type
         ]);
     }
 
@@ -87,45 +91,24 @@ class IndexController extends AbstractController
      * @Route("/reservation/croisieres/detail/{id}", name="reservation_detail_croisieres")
      * @Route("/reservation/voyages/detail/{id}", name="reservation_detail_voyageorganise")
      * @Route("/reservation/omra/detail/{id}", name="reservation_detail_omraorganise")
+     * @Route("/reservation/package/detail/{id}", name="reservation_detail_package")
      */
-    public function detailsReservationsVO($id, WSEspaceAffilie $affilie, Trail $trail): Response
+    public function detailsReservationsVO($id, WSEspaceAffilie $affilie, Trail $trail, Request $request): Response
     {
-        $detailReservation = [
-            'Id' =>1,
-            'State' => "Validated",
-            'Created' =>"09/08/2022 17:04",
-            'Client' => [
-                'Name' => "test octasoft",
-                'Email' => "octasoft@gmail.com",
-                'Phone' => "25836912"
-                 ],
-            'Pack' => ['Name' => "22",],
-            'Periode' => "09/08/2022 au 10/08/2022",
-            'Rooms' => "rooms",
-            'Commission' => "1",
-            'SubTotal' => "140",
-            'Timbre' => "140",
-            'Charge' => "140",
-            'details' => "140",
-            'SubTotalB2B' => "150",
-            'Discount' => "100",
-            'TotalPriceB2B' => "100",
-            'Remarks' => "remarks",
-            'Observation' => "remarques",
-            'Option' => "option",
-            'Reglements' => "reglement",
+        if ($request->get('_route') == 'espace_affilie_reservation_detail_package')
+            $detailReservation = $affilie->DetailsReservationsPackage($id)['Book'];
+         else
+            $detailReservation = $affilie->DetailsReservationsVO($id)['Book'];
 
+        $trail->add('Liste Réservations', str_replace('reservation_detail_','reservations_',$request->get('_route')));
 
-        ];
-        $trail->add('Liste Réservations', 'espace_affilie_reservations');
-
-        if(isset($detailReservation['Error'])){
-            $this->addFlash('danger',$detailReservation['Error']);
-            return $this->redirectToRoute('espace_affilie_reservations');
+        if (isset($detailReservation['Error'])) {
+            $this->addFlash('danger', $detailReservation['Error']);
+            return $this->redirectToRoute('espace_affilie_reservations_voyageorganise');
         }
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationVO/details-reservation.html.twig'), [
-            'details' => $detailReservation,
+            'details' => $detailReservation
         ]);
     }
 
@@ -163,11 +146,9 @@ class IndexController extends AbstractController
         if (isset($_GET['request']))
             return new JsonResponse($WSEspaceAffelie->Factures(json_decode(base64_decode($_GET['request']), true)));
 
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/factures.html.twig', [
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/factures.html.twig'), [
             'factures' => $factures
-        ]));
-        //return new JsonResponse($factures);
-
+        ]);
     }
 
     /**
@@ -188,9 +169,9 @@ class IndexController extends AbstractController
         //dd($reglements);
         if (isset($_GET['request']))
             return new JsonResponse($WSEspaceAffilie->Reglements(json_decode(base64_decode($_GET['request']), true)));
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/reglements.html.twig', [
-            'reglements' => $reglements,
-        ]));
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/reglements.html.twig'), [
+            'reglements' => $reglements
+        ]);
     }
 
     /**
@@ -213,9 +194,7 @@ class IndexController extends AbstractController
             return $this->redirect($WSEspaceAffilie->Balance($params)['route']);
         }
 
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/balance.html.twig', [
-
-        ]));
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/balance.html.twig'));
     }
 
     /**

@@ -1,4 +1,5 @@
-<header class="header-mobile visible-sm visible-xs">
+<link href="{{ asset('assets-commun/css/header-commun.css') }}" rel="stylesheet" type="text/css"/>
+<header class="header-mobile visible-sm visible-xs" id="filtre-v1">
 
     <div class="container">
 
@@ -9,6 +10,14 @@
 
             <span onclick="openNav()">
                 <img src="{{ asset('assets-commun/images/icons/espace.svg') }}" class="social-icon-svg" alt="">
+            </span>
+        </div>
+        <div class="tel-mobile-header">
+
+            <span>
+                 <a href="tel:{{ getAgence().tel1 }}">
+                <img src="{{ asset('assets-commun/images/icons/phone_mobile.svg') }}" class="social-icon-svg" alt="">
+                 </a>
             </span>
         </div>
         <a href="/"> <img src="{{ src_logo }}" class="logo-responsive" alt="{{ alt_logo }}"></a>
@@ -22,13 +31,16 @@
                 <li><a href="{{ path('front_voyageorganise_liste') }}">VOYAGES ORGANISÉS</a></li>
                 <li><a href="{{ path('front_omraorganise_liste') }}">Omra</a></li>
                 <li><a href="{{ path('front_circuitorganise_liste') }}"> CIRCUITS </a></li>
-                <li><a href="{{ path('vol') }} "> VOL</a></li>
-                <li><a href="{{ path('contact') }} ">CONTACT</a></li>
+                <li><a href="{{ path('front_croisieres_liste') }}"> CROISIÈRES </a></li>
+
+                {% if is_granted('IS_AUTHENTICATED_FULLY') %}
+                    <li><a href="{{ path('contact') }} ">CONTACT</a></li>
+                {% endif %}
             </ul>
 
-
+        </nav>
     </div>
-    </nav>
+
     <div id="myNav" class="overlay">
         <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
         <div class="overlay-content">
@@ -136,10 +148,12 @@
                         </div>
                         <ul class="dropdown-menu">
                             {% for devise in getDevise() %}
-                                <li>
-                                    <a href="{{ path('change_devise',{code:devise.code}) }}"><b>{{ devise.symbole }}</b> {{ devise.libelle }}
-                                    </a>
-                                </li>
+                                {% if devise.symbole != deviseSelected().symbole %}
+                                    <li>
+                                        <a href="{{ path('change_devise',{code:devise.code}) }}"><b>{{ devise.symbole }}</b> {{ devise.libelle }}
+                                        </a>
+                                    </li>
+                                {% endif %}
                             {% endfor %}
                         </ul>
                     </li>

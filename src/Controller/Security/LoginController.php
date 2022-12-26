@@ -23,13 +23,16 @@ class LoginController extends AbstractController
         $error = $authenticationUtils->getLastAuthenticationError();
         $lastUsername = $authenticationUtils->getLastUsername();
 
-        if($error)
+        if($error/* && $error->getMessage()!="Invalid CSRF token."*/)
             $this->addFlash('danger',$error->getMessage());
 
         if(isset($_GET['http_referer']))
             return $this->redirect($_GET['http_referer']);
 
-        return $this->render($this->service->checkCustomTemplate('login/index.html.twig'), [
+        if(isset($_SERVER['APP_MODAL_LOGIN_REGISTER']))
+            return $this->redirectToRoute('accueil',['mdl'=>'login']);
+
+        return $this->render($this->service->checkCustomTemplate('login/index.html.twig','login/index'.($_SERVER['APP_ACCESS_CONTROL']=='ROLE_CLIENT_B2B'?'-b2b':'').'.html.twig'), [
             'last_username' => $lastUsername
         ]);
     }

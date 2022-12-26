@@ -11,7 +11,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/loading.css') }}"/>
     <link rel="stylesheet" href="{{ asset('assets-commun/css/choices.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets-commun/css/slick.css') }}">
     <link rel="stylesheet" href="{{ asset('assets-commun/css/slick-theme.css') }}">
@@ -19,16 +19,257 @@
 
 
     {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOC_CARNET is defined and configAffichage.VOYAGE.BLOC_CARNET ==2 %}
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-02.css') }}">
+        <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-02.css') }}">
     {% elseif configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOC_CARNET is defined and configAffichage.VOYAGE.BLOC_CARNET == 3 %}
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-03.css') }}">
-    {% else  %}
+        <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-03.css') }}">
+    {% else %}
         <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-01.css') }}">
     {% endif %}
     <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-pricing-01.css') }}">
 
-    <link href="{{ asset('assets-commun/css/icones.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets-commun/css/icones.css') }}" rel="stylesheet" type="text/css"/>
+    <style>
 
+        #form_package_depart {
+            border: 1px solid #ccc;
+        }
+
+        .detail-block .fa {
+            font-size: 10px;
+            margin-right: 0
+        }
+
+        .property-description.detail-block {
+            box-shadow: none;
+            padding: 5px
+        }
+
+        .property-description.detail-block .col-md-12 {
+            margin: 10px 0;
+            width: 100%
+        }
+
+        .room .col-md-12 {
+            background: #eee;
+            margin: 0;
+            padding: 10px 0;
+            border: 1px solid #eee;
+            display: inline-flex
+
+        }
+
+        .tabs_header {
+            padding: 10px;
+            background-color: #fff3cd
+        }
+
+        .property-description ul {
+            margin-top: 10px;
+            font-size: 13px
+        }
+
+        .detail-bar ul li {
+            display: flex;
+        }
+
+        .fa-star {
+            color: #e99000
+        }
+
+        .hotel-bloc, .flight-bloc, .services-bloc {
+            text-align: center;
+            background: aliceblue;
+            display: block;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            padding: 10px;
+        }
+
+        .avail {
+            padding: 0;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+
+        #allhotels, .property-description.detail-block > .row > .col-md-12 > .row {
+            display: block;
+            margin: 0;
+            border: 1px solid #eee
+        }
+
+        #form_package_depart a {
+            color: #000;
+            font-weight: 500
+        }
+
+
+        .theme-search-results-item-flight-section-path {
+            position: relative;
+            height: 60px;
+            margin: 0 5px;
+        }
+
+        .theme-search-results-item-flight-section-path-fly-time {
+            text-align: center;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .theme-search-results-item-flight-section-path-line {
+            position: absolute;
+            top: 30px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #dedede;
+        }
+
+        .theme-search-results-item-flight-section-path-line-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #0093d2;
+            margin-bottom: 10px;
+            margin-left: 10px;
+            -webkit-box-shadow: 0 0 0 2px #fff;
+            box-shadow: 0 0 0 2px #fff;
+        }
+
+        .theme-search-results-item-flight-section-path-fly-time > p {
+            font-size: 12px;
+            opacity: .65;
+            -ms-filter: "alpha(opacity=65)";
+            filter: alpha(opacity=65);
+        }
+
+        .theme-search-results-item-flight-section-path-line-start, .theme-search-results-item-flight-section-path-line-end, .theme-search-results-item-flight-section-path-line-middle {
+            position: absolute;
+            left: -15px;
+            text-align: center;
+            width: 30px;
+        }
+
+        .theme-search-results-item-flight-section-path-line-title {
+            font-size: 9px;
+            opacity: .65;
+            -ms-filter: "alpha(opacity=65)";
+            filter: alpha(opacity=65);
+            margin-top: 35px;
+            color: #000;
+        }
+
+        .theme-search-results-item-flight-section-path-line-middle {
+            left: 50%;
+            -webkit-transform: translateX(-50%);
+            -moz-transform: translateX(-50%);
+            -o-transform: translateX(-50%);
+            -ms-transform: translateX(-50%);
+            transform: translateX(-50%);
+        }
+
+        .theme-search-results-item-flight-section-path-line-end {
+            right: -15px;
+            left: auto;
+        }
+
+        .row.room {
+            margin: 0;
+            padding: 0
+        }
+
+        .affichetotalPackage {
+            text-align: center;
+            text-transform: capitalize;
+            font-weight: bolder;
+            color: orange;
+            font-style: normal;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+
+        .p-20.bloc-details h2 {
+            margin: 10px 0
+        }
+
+        .select-arrangement {
+            height: 30px;
+            width: 100%;
+
+
+        }
+
+        .detail-bar .detail-content-tabber {
+            margin-bottom: 0
+        }
+
+        .hotelListe {
+            margin-bottom: 0 !important;
+
+        }
+
+        .col-with-100 {
+            width: 50%;
+            border: 2px dashed #dddddd75;
+
+            padding: 10px 0;
+        }
+
+        @media only screen and (max-width: 768px) {
+
+            #form_package_depart [class*="col-"] {
+                width: 100%;
+                font-size:11px
+
+            }
+.col-md-2 img{
+    width: 30%
+
+}
+            .col-md-12.ligne-chambre {
+                display: block;
+                line-height: 25px;
+            }
+        }
+
+        @media only screen and (max-width: 991px) {
+            .col-with-100 {
+                width: 100%;
+            }
+        }
+
+        .detail-bar p {
+            margin: 0
+        }
+
+
+        .row-no-gutter.row-eq-height.mt-5 {
+            display: flex;
+            flex-direction: column
+        }
+
+        .row-no-gutter.row-eq-height.mt-5 .col-md-10 {
+            width: 100%
+        }
+
+        .p-5.col-md-12.bloc-details {
+            padding: 0
+        }
+
+        .row-no-gutter .col-md-2:last-child {
+            width: 100%;
+            text-align: center;
+            padding: 10px 0;
+
+        }
+    </style>
+
+    {#    ==================================   Style Détails Période  ============================================#}
 
     <script>(function (d, s, id) {
             var js, fjs = d.getElementsByTagName(s)[0];
@@ -75,121 +316,57 @@
     <div class="property-menu-wrap">
         <div class="container">
             <ul class="property-menu">
-                <li><a class="back-top" href="#header-section"><i class="fa fa-long-arrow-up"></i>  {{"Remonter en haut"|trans}}</a></li>
-                <li><a class="target" href="#galleries"> {{"Gallerie Photos"|trans}} </a></li>
-                <li><a class="target" href="#description"> {{"Description"|trans}} </a></li>
-                <li><a class="target" href="#tarifs"> {{"Tarifs"|trans}}</a></li>
+                <li><a class="back-top" href="#header-section"><i
+                                class="fa fa-long-arrow-up"></i> {{ "Remonter en haut"|trans }}</a></li>
+                <li><a class="target" href="#galleries"> {{ "Gallerie Photos"|trans }} </a></li>
+                <li><a class="target" href="#description"> {{ "Description"|trans }} </a></li>
+                <li><a class="target" href="#tarifs"> {{ "Tarifs"|trans }}</a></li>
 
             </ul>
         </div>
     </div>
     {% if details|length>0 %}
-    <!--end property menu-->
-    {% if  configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 2 %}
-    <div class="detail-top">
-        <div class="container">
-            <div class="row">
-                <div class="col-sm-12 col-xs-12">
-                    <div class="header-detail table-list">
-                        {#<ol class="breadcrumb">
-                            <li><a href="{{ path('accueil') }}"><i class="fa fa-home"></i></a></li>
-                            <li><a href="#">Liste Voyages</a></li>
-                            <li class="active">{{ details.libelle }}</li>
-                        </ol>#}
-                        {% if  configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 2 %}
-                            <div class="header-left">
-                                <h1>
-                                    {{ details.libelle }}
-                                </h1>
-                                {% if details.villes is not null %}
-                                <address class="property-address"><i class="fa fa-map-marker fa-1" aria-hidden="true" style="margin-right: 5px;margin-left: 1px;"></i>{{ details.villes }}</address>
-                                {% endif %}
-                            </div>
-                            <div class="header-right price">
-                                <p class="price-start">  {{"A partir de"|trans}}</p>
-                                <span class="item-price">{{ details.prix|devise(false,true) }}<sup style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup></span>
-                                <p class="rant"> {{"par personne"|trans}}</p>
-                            </div>
-                        {% endif %}
-                    </div>
-                    {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 2 %}
-                        {% for description in details.descriptionsNonLateral %}
-                            {% if description.type.libelle=="Autre" %}
-                                {{ description.texte |raw }}
-                            {% endif %}
-                        {% endfor %}
-                    {% endif %}
-                    {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 2 %}
-                            <div class="detail-media detail-top-slideshow" id="galleries">
-                                <div class="tab-content">
-                                    <div id="gallery" class="tab-pane fade in active">
-                                        {% if details.photosAlbum |length > 0 %}
-                                        <div class="slideshow">
-                                            <div class="slideshow-main">
-                                                <div class="slide">
-                                                    {% for image in details.photosAlbum %}
-                                                    <div>
-                                                        <img src="{{image }}" width="1170" height="654" alt="Slide show">
-                                                    </div>
-                                                    {% endfor %}
-                                                </div>
-                                            </div>
-                                        </div>
+        <!--end property menu-->
+        {% if  configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 2 %}
+            <div class="detail-top">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-sm-12 col-xs-12">
+                            <div class="header-detail table-list">
+                                {#<ol class="breadcrumb">
+                                    <li><a href="{{ path('accueil') }}"><i class="fa fa-home"></i></a></li>
+                                    <li><a href="#">Liste Voyages</a></li>
+                                    <li class="active">{{ details.libelle }}</li>
+                                </ol>#}
+                                {% if  configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 2 %}
+                                    <div class="header-left">
+                                        <h1>
+                                            {{ details.libelle }}
+                                        </h1>
+                                        {% if details.villes is not null %}
+                                            <address class="property-address"><i class="fa fa-map-marker fa-1"
+                                                                                 aria-hidden="true"
+                                                                                 style="margin-right: 5px;margin-left: 1px;"></i>{{ details.villes }}
+                                            </address>
                                         {% endif %}
                                     </div>
-                                </div>
-                                <div class="media-tabs">
-                                    <ul class="media-tabs-list">
-                                        {% if details.photosAlbum|length>0 %}
-                                        <li class="popup-trigger" data-placement="bottom" data-toggle="tooltip" data-original-title="{{ details.photosAlbum|length }} Photos">
-                                            <a href="#gallery" data-toggle="tab">
-                                                <i class="fa fa-camera"></i>
-                                            </a>
-                                        </li>
-                                       {% endif %}
-                                    </ul>
-                                    <ul class="actions">
-                                        <li class="share-btn">
-                                            <div class="share_tooltip tooltip_left fade">
-                                                <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-facebook"></i></a>
-                                                <a href="#" onclick="if(!document.getElementById('td_social_networks_buttons')){window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;}"><i class="fa fa-twitter"></i></a>
-                                                <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-pinterest"></i></a>
-                                                <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-linkedin"></i></a>
-                                                <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-google-plus"></i></a>
-                                                <a href="#"><i class="fa fa-envelope"></i></a>
-                                            </div>
-                                            <span data-placement="right" data-toggle="tooltip" data-original-title="{{ "share"|trans }}"><i class="fa fa-share-alt"></i></span>
-                                        </li>
-                                        <li>
-                                            <span><i class="fa fa-heart-o"></i></span>
-                                        </li>
-                                    </ul>
-                                </div>
+                                    <div class="header-right price">
+                                        <p class="price-start">  {{ "A partir de"|trans }}</p>
+                                        <span class="item-price">{{ details.prix|devise(false,true) }}<sup
+                                                    style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup></span>
+                                        <p class="rant"> {{ "par personne"|trans }}</p>
+                                    </div>
+                                {% endif %}
                             </div>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
-        {% endif %}
-    <section id="section-body">
-        <!--start detail content-->
-        <section class="section-detail-content">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 container-contentbar ">
-                        <div class="detail-bar example">
-                            {% if  configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 1 %}
-                               <div class="a">
+                            {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 2 %}
                                 {% for description in details.descriptionsNonLateral %}
                                     {% if description.type.libelle=="Autre" %}
                                         {{ description.texte |raw }}
                                     {% endif %}
                                 {% endfor %}
-                               </div>
                             {% endif %}
-                            {% if configAffichage == null %}
-                                <div class="detail-media detail-top-slideshow" id="galleries ">
+                            {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 2 %}
+                                <div class="detail-media detail-top-slideshow" id="galleries">
                                     <div class="tab-content">
                                         <div id="gallery" class="tab-pane fade in active">
                                             {% if details.photosAlbum |length > 0 %}
@@ -198,7 +375,8 @@
                                                         <div class="slide">
                                                             {% for image in details.photosAlbum %}
                                                                 <div>
-                                                                    <img src="{{image }}" width="1170" height="654" alt="Slide show">
+                                                                    <img src="{{ image }}" width="1170" height="654"
+                                                                         alt="Slide show">
                                                                 </div>
                                                             {% endfor %}
                                                         </div>
@@ -209,8 +387,9 @@
                                     </div>
                                     <div class="media-tabs">
                                         <ul class="media-tabs-list">
-                                            {% if details.photosAlbum |length > 0 %}
-                                                <li class="popup-trigger" data-placement="bottom" data-toggle="tooltip" data-original-title="{{ details.photosAlbum|length }} Photos">
+                                            {% if details.photosAlbum|length>0 %}
+                                                <li class="popup-trigger" data-placement="bottom" data-toggle="tooltip"
+                                                    data-original-title="{{ details.photosAlbum|length }} Photos">
                                                     <a href="#gallery" data-toggle="tab">
                                                         <i class="fa fa-camera"></i>
                                                     </a>
@@ -220,78 +399,26 @@
                                         <ul class="actions">
                                             <li class="share-btn">
                                                 <div class="share_tooltip tooltip_left fade">
-                                                    <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-facebook"></i></a>
-                                                    <a href="#" onclick="if(!document.getElementById('td_social_networks_buttons')){window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;}"><i class="fa fa-twitter"></i></a>
-                                                    <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-pinterest"></i></a>
-                                                    <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-linkedin"></i></a>
-                                                    <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-google-plus"></i></a>
+                                                    <a href="#"
+                                                       onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                class="fa fa-facebook"></i></a>
+                                                    <a href="#"
+                                                       onclick="if(!document.getElementById('td_social_networks_buttons')){window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;}"><i
+                                                                class="fa fa-twitter"></i></a>
+                                                    <a href="#"
+                                                       onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                class="fa fa-pinterest"></i></a>
+                                                    <a href="#"
+                                                       onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                class="fa fa-linkedin"></i></a>
+                                                    <a href="#"
+                                                       onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                class="fa fa-google-plus"></i></a>
                                                     <a href="#"><i class="fa fa-envelope"></i></a>
                                                 </div>
-                                                <span data-placement="right" data-toggle="tooltip" data-original-title="{{ "share"|trans }}"><i class="fa fa-share-alt"></i></span>
-                                            </li>
-                                          {#  <li>
-                                                <span><i class="fa fa-heart-o"></i></span>
-                                            </li>#}
-                                        </ul>
-                                    </div>
-                                </div>
-                                <div class="header-detail table-list">
-                                    <div class="header-left">
-                                        <div>
-                                        </div>
-                                        <h1>
-                                            {{ details.libelle }}
-
-                                        </h1>  {% if details.villes is not null %}
-                                            <address class="property-address"><i class="fa fa-map-marker fa-1" aria-hidden="true" style="margin-right: 5px;margin-left: 1px;"></i>{{ details.villes}}</address>
-                                        {% endif %}
-                                    </div>
-                                    <div class="header-right price">
-                                        <p class="price-start"> {{"A partir de"|trans}} </p>
-                                        <span class="item-price">  {{ details.prix|devise(false,true) }}{#<span style=" font-size: 16px; ">000</span>#}<sup style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup></span>
-                                        <p class="rant"> {{"par personne"|trans}}</p>
-                                    </div>
-                                </div>
-                            {% elseif configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and  (configAffichage.VOYAGE.BLOCS_DETAILS == 1 or configAffichage.VOYAGE.BLOCS_DETAILS == 3) %}
-                                <div class="detail-media detail-top-slideshow b" id="galleries">
-                                    <div class="tab-content" >
-                                        <div id="gallery" class="tab-pane fade in active">
-                                            {% if details.photosAlbum |length > 0 %}
-                                            <div class="slideshow">
-                                                <div class="slideshow-main">
-                                                    <div class="slide">
-                                                        {% for image in details.photosAlbum %}
-                                                        <div>
-                                                            <img src="{{image }}" width="1170" height="654" alt="Slide show">
-                                                        </div>
-                                                        {% endfor %}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            {% endif %}
-                                        </div>
-                                    </div>
-                                    <div class="media-tabs">
-                                        <ul class="media-tabs-list">
-                                            {% if details.photosAlbum |length > 0 %}
-                                            <li class="popup-trigger" data-placement="bottom" data-toggle="tooltip" data-original-title="{{ details.photosAlbum|length }} Photos">
-                                                <a href="#gallery" data-toggle="tab">
-                                                    <i class="fa fa-camera"></i>
-                                                </a>
-                                            </li>
-                                            {% endif %}
-                                        </ul>
-                                        <ul class="actions">
-                                            <li class="share-btn">
-                                                <div class="share_tooltip tooltip_left fade">
-                                                    <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-facebook"></i></a>
-                                                    <a href="#" onclick="if(!document.getElementById('td_social_networks_buttons')){window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;}"><i class="fa fa-twitter"></i></a>
-                                                    <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-pinterest"></i></a>
-                                                    <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-linkedin"></i></a>
-                                                    <a href="#" onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i class="fa fa-google-plus"></i></a>
-                                                    <a href="#"><i class="fa fa-envelope"></i></a>
-                                                </div>
-                                                <span data-placement="right" data-toggle="tooltip" data-original-title="{{ "share"|trans }}"><i class="fa fa-share-alt"></i></span>
+                                                <span data-placement="right" data-toggle="tooltip"
+                                                      data-original-title="{{ "share"|trans }}"><i
+                                                            class="fa fa-share-alt"></i></span>
                                             </li>
                                             <li>
                                                 <span><i class="fa fa-heart-o"></i></span>
@@ -299,33 +426,205 @@
                                         </ul>
                                     </div>
                                 </div>
-                                <div class="header-detail table-list c" >
-                                    <div class="header-left">
-                                        <div>
-                                        </div>
-                                        <h1>
-                                            {{ details.libelle }}
-                                        </h1>  {% if details.villes is not null %}
-                                        <address class="property-address"><i class="fa fa-map-marker fa-1" aria-hidden="true" style="margin-right: 5px;margin-left: 1px;"></i>{{ details.villes}}</address>
-                                        {% endif %}
-                                    </div>
-                                    <div class="header-right price">
-                                        <p class="price-start">A partir de {{"par personne"|trans}}</p>
-                                        <span class="item-price">  {{ details.prix|devise(false,true) }}{#<span style=" font-size: 16px; ">000</span>#}<sup style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup></span>
-                                        <p class="rant"> {{"par personne"|trans}}</p>
-                                    </div>
-                                </div>
                             {% endif %}
-                            {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOC_THEMES_VO == "afficher-theme" %}
-                                {% if details.themes|length>0 %}
-                                    <div id="services-module-3" class="detail-block services-module style3 d">
-                                                <div class="row">
-                                                    {% for theme in details.themes %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        <section id="section-body">
+            <!--start detail content-->
+            <section class="section-detail-content">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 container-contentbar ">
+                            <div class="detail-bar example">
+                                {% if  configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 1 %}
+                                    <div class="a">
+                                        {% for description in details.descriptionsNonLateral %}
+                                            {% if description.type.libelle=="Autre" %}
+                                                {{ description.texte |raw }}
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if configAffichage == null %}
+                                    <div class="detail-media detail-top-slideshow" id="galleries ">
+                                        <div class="tab-content">
+                                            <div id="gallery" class="tab-pane fade in active">
+                                                {% if details.photosAlbum |length > 0 %}
+                                                    <div class="slideshow">
+                                                        <div class="slideshow-main">
+                                                            <div class="slide">
+                                                                {% for image in details.photosAlbum %}
+                                                                    <div>
+                                                                        <img src="{{ image }}" width="1170" height="654"
+                                                                             alt="Slide show">
+                                                                    </div>
+                                                                {% endfor %}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="media-tabs">
+                                            <ul class="media-tabs-list">
+                                                {% if details.photosAlbum |length > 0 %}
+                                                    <li class="popup-trigger" data-placement="bottom"
+                                                        data-toggle="tooltip"
+                                                        data-original-title="{{ details.photosAlbum|length }} Photos">
+                                                        <a href="#gallery" data-toggle="tab">
+                                                            <i class="fa fa-camera"></i>
+                                                        </a>
+                                                    </li>
+                                                {% endif %}
+                                            </ul>
+                                            <ul class="actions">
+                                                <li class="share-btn">
+                                                    <div class="share_tooltip tooltip_left fade">
+                                                        <a href="#"
+                                                           onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                    class="fa fa-facebook"></i></a>
+                                                        <a href="#"
+                                                           onclick="if(!document.getElementById('td_social_networks_buttons')){window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;}"><i
+                                                                    class="fa fa-twitter"></i></a>
+                                                        <a href="#"
+                                                           onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                    class="fa fa-pinterest"></i></a>
+                                                        <a href="#"
+                                                           onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                    class="fa fa-linkedin"></i></a>
+                                                        <a href="#"
+                                                           onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                    class="fa fa-google-plus"></i></a>
+                                                        <a href="#"><i class="fa fa-envelope"></i></a>
+                                                    </div>
+                                                    <span data-placement="right" data-toggle="tooltip"
+                                                          data-original-title="{{ "share"|trans }}"><i
+                                                                class="fa fa-share-alt"></i></span>
+                                                </li>
+                                                {#  <li>
+                                                      <span><i class="fa fa-heart-o"></i></span>
+                                                  </li>#}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="header-detail table-list">
+                                        <div class="header-left">
+                                            <div>
+                                            </div>
+                                            <h1>
+                                                {{ details.libelle }}
+
+                                            </h1> {% if details.villes is not null %}
+                                                <address class="property-address"><i class="fa fa-map-marker fa-1"
+                                                                                     aria-hidden="true"
+                                                                                     style="margin-right: 5px;margin-left: 1px;"></i>{{ details.villes }}
+                                                </address>
+                                            {% endif %}
+                                        </div>
+                                        <div class="header-right price">
+                                            <p class="price-start"> {{ "A partir de"|trans }} </p>
+                                            <span class="item-price">  {{ details.prix|devise(false,true) }}{#<span style=" font-size: 16px; ">000</span>#}<sup
+                                                        style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup></span>
+                                            <p class="rant"> {{ "par personne"|trans }}</p>
+                                        </div>
+                                    </div>
+                                {% elseif configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and  (configAffichage.VOYAGE.BLOCS_DETAILS == 1 or configAffichage.VOYAGE.BLOCS_DETAILS == 3) %}
+                                    <div class="detail-media detail-top-slideshow b" id="galleries">
+                                        <div class="tab-content">
+                                            <div id="gallery" class="tab-pane fade in active">
+                                                {% if details.photosAlbum |length > 0 %}
+                                                    <div class="slideshow">
+                                                        <div class="slideshow-main">
+                                                            <div class="slide">
+                                                                {% for image in details.photosAlbum %}
+                                                                    <div>
+                                                                        <img src="{{ image }}" width="1170" height="654"
+                                                                             alt="Slide show">
+                                                                    </div>
+                                                                {% endfor %}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="media-tabs">
+                                            <ul class="media-tabs-list">
+                                                {% if details.photosAlbum |length > 0 %}
+                                                    <li class="popup-trigger" data-placement="bottom"
+                                                        data-toggle="tooltip"
+                                                        data-original-title="{{ details.photosAlbum|length }} Photos">
+                                                        <a href="#gallery" data-toggle="tab">
+                                                            <i class="fa fa-camera"></i>
+                                                        </a>
+                                                    </li>
+                                                {% endif %}
+                                            </ul>
+                                            <ul class="actions">
+                                                <li class="share-btn">
+                                                    <div class="share_tooltip tooltip_left fade">
+                                                        <a href="#"
+                                                           onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                    class="fa fa-facebook"></i></a>
+                                                        <a href="#"
+                                                           onclick="if(!document.getElementById('td_social_networks_buttons')){window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;}"><i
+                                                                    class="fa fa-twitter"></i></a>
+                                                        <a href="#"
+                                                           onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                    class="fa fa-pinterest"></i></a>
+                                                        <a href="#"
+                                                           onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                    class="fa fa-linkedin"></i></a>
+                                                        <a href="#"
+                                                           onclick="window.open(this.href, 'mywin','left=50,top=50,width=600,height=350,toolbar=0'); return false;"><i
+                                                                    class="fa fa-google-plus"></i></a>
+                                                        <a href="#"><i class="fa fa-envelope"></i></a>
+                                                    </div>
+                                                    <span data-placement="right" data-toggle="tooltip"
+                                                          data-original-title="{{ "share"|trans }}"><i
+                                                                class="fa fa-share-alt"></i></span>
+                                                </li>
+                                                <li>
+                                                    <span><i class="fa fa-heart-o"></i></span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="header-detail table-list c">
+                                        <div class="header-left">
+                                            <div>
+                                            </div>
+                                            <h1>
+                                                {{ details.libelle }}
+                                            </h1> {% if details.villes is not null %}
+                                                <address class="property-address"><i class="fa fa-map-marker fa-1"
+                                                                                     aria-hidden="true"
+                                                                                     style="margin-right: 5px;margin-left: 1px;"></i>{{ details.villes }}
+                                                </address>
+                                            {% endif %}
+                                        </div>
+                                        <div class="header-right price">
+                                            <p class="price-start">A partir de {{ "par personne"|trans }}</p>
+                                            <span class="item-price">  {{ details.prix|devise(false,true) }}{#<span style=" font-size: 16px; ">000</span>#}<sup
+                                                        style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup></span>
+                                            <p class="rant"> {{ "par personne"|trans }}</p>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOC_THEMES_VO == "afficher-theme" %}
+                                    {% if details.themes|length>0 %}
+                                        <div id="services-module-3" class="detail-block services-module style3 d">
+                                            <div class="row">
+                                                {% for theme in details.themes %}
                                                     <div class="col-md-4 col-sm-6 col-xs-12">
                                                         <div class="service-block">
                                                             <div class="block-icon">
                                                                 {% if theme.path != null %}
-                                                                    <img src="{{ theme.path }}" width="30" height="30" alt="{{ theme.libelle }}">
+                                                                    <img src="{{ theme.path }}" width="30" height="30"
+                                                                         alt="{{ theme.libelle }}">
                                                                 {% endif %}
                                                             </div>
                                                             <div class="block-content">
@@ -333,242 +632,500 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    {% endfor %}
-                                                </div>
-                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    {% endif %}
                                 {% endif %}
-                            {% endif %}
-                            {% include checkCustomTemplate('Package/details/description.html.twig') %}
+                                {% include checkCustomTemplate('Package/details/description.html.twig') %}
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3 container-sidebar">
-                        <aside id="sidebar" class="sidebar-white">
-                            {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS == 3 %}
-                            {% for description in details.descriptionsLateral %}
-                                {% if description.type.libelle=="Autre" %}
-                                    <div class="widget widget-categories">
-                                        {% if description.libelle is not null %}
-                                            <div class="widget-top">
-                                                <h3 class="widget-title">{{ description.libelle }}</h3>
+                        <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3 container-sidebar">
+                            <aside id="sidebar" class="sidebar-white">
+                                {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS == 3 %}
+                                    {% for description in details.descriptionsLateral %}
+                                        {% if description.type.libelle=="Autre" %}
+                                            <div class="widget widget-categories">
+                                                {% if description.libelle is not null %}
+                                                    <div class="widget-top">
+                                                        <h3 class="widget-title">{{ description.libelle }}</h3>
+                                                    </div>
+                                                {% endif %}
+                                                <div class="widget-body">
+                                                    <p>{{ description.texte |raw }}</p>
+                                                </div>
                                             </div>
                                         {% endif %}
-                                        <div class="widget-body">
-                                            <p>{{ description.texte |raw }}</p>
-                                        </div>
-                                    </div>
+                                    {% endfor %}
                                 {% endif %}
-                            {% endfor %}
-                            {% endif %}
-                            {% for description in details.descriptionsLateral %}
-                                {% if description.type.libelle!="Autre"  %}
-                                    <div class="widget widget-categories">
-                                        {% if description.libelle is not null %}
-                                            <div class="widget-top">
-                                                <h3 class="widget-title">{{ description.libelle }}</h3>
+                                {% for description in details.descriptionsLateral %}
+                                    {% if description.type.libelle!="Autre" %}
+                                        <div class="widget widget-categories">
+                                            {% if description.libelle is not null %}
+                                                <div class="widget-top">
+                                                    <h3 class="widget-title">{{ description.libelle }}</h3>
+                                                </div>
+                                            {% endif %}
+                                            <div class="widget-body">
+                                                <p>{{ description.texte |raw }}</p>
                                             </div>
-                                        {% endif %}
-                                        <div class="widget-body">
-                                            <p>{{ description.texte |raw }}</p>
                                         </div>
-                                    </div>
-                                {% endif %}
-                            {% endfor %}
-                            {% if details.photosHotel|length>0 %}
+                                    {% endif %}
+                                {% endfor %}
+                                {% if details.photosHotel|length>0 %}
                                     <div class="widget widget-slider">
                                         <div class="widget-top">
-                                            <h3 class="widget-title"> {{"Albums Photos Hôtel"|trans}}</h3>
+                                            <h3 class="widget-title"> {{ "Albums Photos Hôtel"|trans }}</h3>
                                         </div>
                                         <div class="widget-body">
                                             <div class="property-widget-slider">
                                                 {% for hotel in details.photosHotel %}
-                                                <div class="item">
-                                                    <div class="figure-block">
-                                                        <figure class="item-thumb">
-                                                            <a href="#" class="hover-effect">
-                                                                <img src="{{ hotel.image }}" width="370" height="202" alt="{{ hotel.alt }}">
-                                                            </a>
-                                                            {% if hotel.alt is not null %}
-                                                            <div class="price">
-                                                                <span class="item-price">{{ hotel.alt }}</span>
-                                                            </div>
-                                                            {% endif %}
-                                                        </figure>
+                                                    <div class="item">
+                                                        <div class="figure-block">
+                                                            <figure class="item-thumb">
+                                                                <a href="#" class="hover-effect">
+                                                                    <img src="{{ hotel.image }}" width="370"
+                                                                         height="202" alt="{{ hotel.alt }}">
+                                                                </a>
+                                                                {% if hotel.alt is not null %}
+                                                                    <div class="price">
+                                                                        <span class="item-price">{{ hotel.alt }}</span>
+                                                                    </div>
+                                                                {% endif %}
+                                                            </figure>
+                                                        </div>
                                                     </div>
-                                                </div>
                                                 {% endfor %}
                                             </div>
                                         </div>
                                     </div>
-                              {% endif %}
-                            <ul id="tools_2">
-                                <li class="dropdown-new">
-                                    <div class="addthis_inline_share_toolbox_i134 position-partage" ></div>
-                                    <a href="javascript:void(0)">
-                                        <i id="addthis" class="fa fa-share-alt"></i> {{"Partager"|trans}}
-                                    </a>
-                                </li>
-                                {% if  details.maps |length > 0 %}
-                                    <li>
-                                        {% for map in details.maps %}
-                                            {% if loop.first %}
+                                {% endif %}
+                                <ul id="tools_2">
+                                    <li class="dropdown-new">
+                                        <div class="addthis_inline_share_toolbox_i134 position-partage"></div>
+                                        <a href="javascript:void(0)">
+                                            <i id="addthis" class="fa fa-share-alt"></i> {{ "Partager"|trans }}
+                                        </a>
+                                    </li>
+                                    {% if  details.maps |length > 0 %}
+                                        <li>
+                                            {% for map in details.maps %}
+                                                {% if loop.first %}
+                                                    <a href="{{ asset(map) }}" data-thumbnail="{{ asset(map) }}"
+                                                       class="video html5lightbox" data-group="map"><i
+                                                                class="fa fa-map-marker"></i>Afficher
+                                                        la carte</a>
+                                                {% endif %}
                                                 <a href="{{ asset(map) }}" data-thumbnail="{{ asset(map) }}"
-                                                   class="video html5lightbox" data-group="map"><i class="fa fa-map-marker"></i>Afficher
-                                                    la carte</a>
-                                            {% endif %}
-                                            <a href="{{ asset(map) }}" data-thumbnail="{{ asset(map) }}"
-                                               class="video html5lightbox" data-group="map" style="display: none;"></a>
+                                                   class="video html5lightbox" data-group="map"
+                                                   style="display: none;"></a>
+                                            {% endfor %}
+                                        </li>
+                                    {% endif %}
+                                    {% if details.prog_pdf is not null %}
+                                        <li><a target="_blank" href="{{ details.prog_pdf }}"><i
+                                                        class="fa fa-download"></i> {{ "Télecharger le programme"|trans }}
+                                            </a></li>
+                                    {% endif %}
+                                    {% if details.visa_pdf is not null %}
+                                        <li><a target="_blank" href="{{ asset(details.visa_pdf) }}"><i
+                                                        class="fa fa-cloud-download"></i> {{ "Visas demandés"|trans }}
+                                            </a></li>
+                                    {% endif %}
+                                    {% if details.docs_pdf is not null %}
+                                        <li><a target="_blank" href="{{ asset(details.docs_pdf) }}"><i
+                                                        class="fa fa-cloud-download"></i> {{ "Papiers necessaires"|trans }}
+                                            </a></li>
+                                    {% endif %}
+                                    {% if details.videos|length > 0 %}
+                                        <li class="magnific-gallery">
+                                            {% for video in details.videos %}
+                                                {% if loop.index == 1 %}
+                                                    <a href="{{ video.embed }}" data-thumbnail="{{ video.thumb }}"
+                                                       class="video html5lightbox" data-group="omra">
+                                                        <i class="fa fa-file-video-o"></i> {{ "Gallerie vidéos"|trans }}
+                                                    </a>
+                                                {% endif %}
+                                                <a style="display:none" href="{{ video.embed }}"
+                                                   data-thumbnail="{{ video.thumb }}" class="video html5lightbox"
+                                                   data-group="omra"></a>
+                                            {% endfor %}
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                                {% if facebook and facebook!=null %}
+                                    <div class="widget fb-version" style="padding:10px">
+                                        <div class="fb-page"
+                                             data-tabs="timeline,events,messages"
+                                             data-href="{{ facebook }}"
+                                             data-small-header="false"
+                                             data-adapt-container-width="true"
+                                             data-hide-cover="false"
+                                             data-show-facepile="true"
+                                             data-show-posts="false"></div>
+                                        <div class="clearfix"></div>
+                                    </div>
+                                {% endif %}
+                                {% for article in ArticlesElement().desktop %}
+                                    {% if article.code=="infovoyage" %}
+                                        {% for ele in article.elements %}
+                                            <div class="widget " style="height: 490px">
+                                                <div class="widget-top">
+                                                    <h3 class="widget-title"
+                                                        style="color: #e41f26;font-weight: 600;text-align: center;"> {{ "Besoin  de plus d'informations"|trans }}  </h3>
+                                                </div>
+                                                <div class="widget-top" style="padding: 0px 50px 0px 50px;">
+                                                    <h3 class="widget-title"
+                                                        style="background: red;color: white; padding: 5px 5px 5px 5px;  border-radius: 17px;text-align: center;">{{ "Contactez-Nous "|trans }}  </h3>
+                                                </div>
+                                                <div class="widget-body ">
+                                                    <a href="tel:{{ agence.tel1 }}">
+                                                        <img src=" {{ domaineBack() }}/{{ ele.photo }}" alt="" class="">
+                                                    </a>
+                                                    <div class="container-ramco"
+                                                         style="float: left; {% if is_mobile() %} position: relative;top: 300px; {% endif %}">
+                                                        <a style="color: black" href="tel:{{ ele.metaDescriptions }}">
+                                                            <img style="box-shadow: 0px 10px 15px -3px rgb(0 0 0 / 30%);border-radius: 50%;"
+                                                                 src="{{ asset('assets-commun/images/icons/phonevo-ramco.svg') }}"
+                                                                 alt="" class="ramco-image">
+                                                        </a>
+                                                        {% if not is_mobile() %}
+                                                            <div class="middle">
+                                                                <div class="text-ramco">{{ ele.metaDescriptions }}</div>
+                                                            </div>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="container-ramco2" style="float: right">
+                                                        <a style="color: black" href="tel:{{ ele.texte }}">
+                                                            <img style=" box-shadow: 0px 10px 15px -3px rgb(0 0 0 / 30%);border-radius: 50%;"
+                                                                 src="{{ asset('assets-commun/images/icons/portable-vo-ramco.svg') }}"
+                                                                 alt="" class="ramco-image2">
+                                                        </a>
+                                                        {% if not is_mobile() %}
+                                                            <div class="middle2">
+                                                                <div class="text-ramco2">{{ ele.texte }}</div>
+                                                            </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
                                         {% endfor %}
-                                    </li>
-                                {% endif %}
-                                {% if details.prog_pdf is not null %}
-                                <li><a target="_blank" href="{{ details.prog_pdf }}"><i class="fa fa-download"></i> {{"Télecharger le programme"|trans}}</a></li>
-                                {% endif %}
-                                {% if details.visa_pdf is not null %}
-                                        <li><a target="_blank" href="{{ asset(details.visa_pdf) }}"><i class="fa fa-cloud-download"></i> {{"Visas demandés"|trans}} </a></li>
-                                {% endif %}
-                                {% if details.docs_pdf is not null %}
-                                        <li><a target="_blank" href="{{ asset(details.docs_pdf) }}"><i class="fa fa-cloud-download"></i> {{"Papiers necessaires"|trans}} </a></li>
-                                {% endif %}
-                                {% if details.videos|length > 0 %}
-                                    <li class="magnific-gallery">
-                                        {% for video in details.videos  %}
-                                            {% if loop.index == 1 %}
-                                                <a href="{{ video.embed }}" data-thumbnail="{{ video.thumb }}" class="video html5lightbox" data-group="omra">
-                                                    <i class="fa fa-file-video-o"></i> {{"Gallerie vidéos"|trans}}
-                                                </a>
-                                            {% endif %}
-                                            <a style="display:none" href="{{ video.embed }}" data-thumbnail="{{ video.thumb }}" class="video html5lightbox" data-group="omra"></a>
-                                        {% endfor %}
-                                    </li>
-                                {% endif %}
-                            </ul>
-                            {% if facebook and facebook!=null %}
-                            <div class="widget fb-version" style="padding:10px">
-                                <div class="fb-page"
-                                     data-tabs="timeline,events,messages"
-                                     data-href="{{  facebook }}"
-                                     data-small-header="false"
-                                     data-adapt-container-width="true"
-                                     data-hide-cover="false"
-                                     data-show-facepile="true"
-                                     data-show-posts="false"></div>
-                                <div class="clearfix"></div>
-                            </div>
-                                {% endif %}
-                        {% for article in ArticlesElement().desktop %}
-                          {% if article.code=="infovoyage" %}
-                              {% for ele in article.elements %}
-                            <div class="widget " style="height: 490px">
-                                    <div class="widget-top" >
-                                        <h3 class="widget-title" style="color: #e41f26;font-weight: 600;text-align: center;"> {{"Besoin  de plus d'informations"|trans}}  </h3>
-                                    </div>
-                                <div class="widget-top" style="padding: 0px 50px 0px 50px;">
-                                    <h3 class="widget-title" style="background: red;color: white; padding: 5px 5px 5px 5px;  border-radius: 17px;text-align: center;" >{{"Contactez-Nous "|trans}}  </h3>
-                                </div>
-                                <div class="widget-body ">
-                                    <a href="tel:{{ agence.tel1 }}">
-                                    <img src=" {{ domaineBack() }}/{{ ele.photo }}" alt="" class="">
-                                    </a>
-                                    <div class="container-ramco" style="float: left; {% if is_mobile() %} position: relative;top: 300px; {% endif %}">
-                                        <a style="color: black" href="tel:{{ ele.metaDescriptions }}">
-                                            <img style="box-shadow: 0px 10px 15px -3px rgb(0 0 0 / 30%);border-radius: 50%;" src="{{ asset('assets-commun/images/icons/phonevo-ramco.svg') }}" alt="" class="ramco-image">
-                                        </a>
-                                        {% if not is_mobile() %}
-                                        <div class="middle">
-                                            <div class="text-ramco">{{ ele.metaDescriptions }}</div>
-                                        </div>
-                                        {% endif %}
-                                    </div>
-                                    <div class="container-ramco2"  style="float: right">
-                                        <a style="color: black" href="tel:{{ ele.texte }}">
-                                            <img style=" box-shadow: 0px 10px 15px -3px rgb(0 0 0 / 30%);border-radius: 50%;" src="{{ asset('assets-commun/images/icons/portable-vo-ramco.svg') }}" alt="" class="ramco-image2">
-                                        </a>
-                                        {% if not is_mobile() %}
-                                        <div class="middle2">
-                                            <div class="text-ramco2">{{ ele.texte }}</div>
-                                        </div>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            </div>
-                              {% endfor %}
-                             {% endif %}
-                           {% endfor %}
-                        </aside>
-                    </div>
-                </div>
-            </div>
-        </section>
-        <!--end detail content-->
-    </section>
-    {% if details.photosAlbum|length>0  %}
-        <div id="lightbox-popup-main" class="fade">
-        <div class="lightbox-popup">
-            <div class="popup-inner">
-                <div class="lightbox-left">
-                    <div class="lightbox-header">
-                        <div class="header-actions">
-                            <ul class="actions">
-                                <li class="lightbox-close">
-                                    <span><i class="fa fa-close"></i></span>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="gallery-area">
-                        <div class="slider-placeholder">
-                            <div class="loader-inner">
-                                <span class="fa fa-spin fa-spinner"></span>   {{"Téléchargement..."|trans}}
-                            </div>
-                        </div>
-                        <div class="expand-icon lightbox-expand hidden-xs"></div>
-                        <div class="gallery-inner">
-                            <div class="lightbox-slide slide-animated">
-                                {% for image in details.photosAlbum  %}
-                                <div>
-                                    <img src="{{ image }}" alt="Lightbox Slider" width="1170" height="525">
-                                </div>
+                                    {% endif %}
                                 {% endfor %}
-                            </div>
+                            </aside>
                         </div>
-                        <div class="lightbox-slide-nav visible-xs">
-                            <button class="lightbox-arrow-left lightbox-arrow"><i class="fa fa-angle-left"></i></button>
-                            <button class="lightbox-arrow-right lightbox-arrow"><i class="fa fa-angle-right"></i></button>
+                    </div>
+                </div>
+            </section>
+            <!--end detail content-->
+        </section>
+        {% if details.photosAlbum|length>0 %}
+            <div id="lightbox-popup-main" class="fade">
+                <div class="lightbox-popup">
+                    <div class="popup-inner">
+                        <div class="lightbox-left">
+                            <div class="lightbox-header">
+                                <div class="header-actions">
+                                    <ul class="actions">
+                                        <li class="lightbox-close">
+                                            <span><i class="fa fa-close"></i></span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="gallery-area">
+                                <div class="slider-placeholder">
+                                    <div class="loader-inner">
+                                        <span class="fa fa-spin fa-spinner"></span> {{ "Téléchargement..."|trans }}
+                                    </div>
+                                </div>
+                                <div class="expand-icon lightbox-expand hidden-xs"></div>
+                                <div class="gallery-inner">
+                                    <div class="lightbox-slide slide-animated">
+                                        {% for image in details.photosAlbum %}
+                                            <div>
+                                                <img src="{{ image }}" alt="Lightbox Slider" width="1170" height="525">
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="lightbox-slide-nav visible-xs">
+                                    <button class="lightbox-arrow-left lightbox-arrow"><i class="fa fa-angle-left"></i>
+                                    </button>
+                                    <button class="lightbox-arrow-right lightbox-arrow"><i
+                                                class="fa fa-angle-right"></i></button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-    {% endif %}
+        {% endif %}
     {% endif %}
 {% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
     <script type="text/javascript" src="//s7.addthis.com/js/300/addthis_widget.js#pubid=ra-61d2ef47fa39ad61"></script>
-    <script type="text/javascript" src="{{ asset('assets-commun/html5lightbox/html5lightbox.js') }}" ></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/html5lightbox/html5lightbox.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.jclock.js') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.6/d3.min.js" charset="utf-8"></script>
     <script src="{{ asset('assets-commun/js/jquery.month.circle.js') }}" charset="utf-8"></script>
-<script type="text/javascript">
-    $(function($) {
+    <script type="text/javascript">
+        $(function ($) {
 
-        $('#jclock').jclock({
-            format: '%H:%M:%S',
-            utc: true,
-            utcOffset: 5      });
-    });
+            $('#jclock').jclock({
+                format: '%H:%M:%S',
+                utc: true,
+                utcOffset: 5
+            });
+        });
 
-    $('#sel1').on('change',function(){
-        $.get($(this).val(),function (data) {
-debugger
+        $('#sel1').on('change', function () {
+            $('#form_package_depart').addClass('ssc-square mb').html("")
+
+            $.get($(this).val(), function (html) {
+                $('#form_package_depart').attr('action', '{{ path('front_package_reservation') }}/' + $('#sel1 option:selected').data('slug')).html(html).removeClass('ssc-square mb')
+                updateTotal($('.hotelresult'));
+            })
+        });
+        $('#sel1').change()
+    </script>
+
+    {#    ==================================   Script Détails Période  ============================================#}
+    <script>
+        $(document).on('change', '#nombreChambre', function () {
+            nbrRooms = $(this).val();
+            Block = $(this).parent().parent().parent().find('.rooms');
+            var exist = Block.children().length;
+            if (exist < nbrRooms) {
+                for (var i = 1; i <= nbrRooms; i++) {
+                    if (i > exist)
+                        Block.append('<div class="row"><div class="col-md-12" style="padding-top: 20px;"> Chambre ' + i + '</div><div class="col-md-6"> <label>Adulte</label> <select class="form-control mySelectBoxClass" name="adulte' + i + '" ' + (i > 1 ? '' : 'required') + '> ' + (i > 1 ? '<option value="">0</option>' : '') + ' {% for i in 1..5 %} <option value="{{ i }}">{{ i }}</option> {% endfor %} </select></div><div class="col-md-6"> <label>Enfant</label> <select data-chambre="' + i + '" class="form-control mySelectBoxClass enfantSelectsearch" name="enfant' + i + '"> <option value="">0</option> {% for i in 1..5 %} <option value="{{ i }}">{{ i }}</option> {% endfor %} </select></div><div class="col-md-12 ages"></div></div>');
+                }
+            } else {
+                var toRemove = (exist - nbrRooms);
+                var nmbr = Block.children().length;
+                for (var i = nmbr; i >= (nmbr - toRemove); i--)
+                    Block.children().eq(i).remove();
+            }
+        });
+        $(document).on('change', '.enfantSelectsearch', function () {
+            nbrAge = $(this).val();
+            idChambre = $(this).data('chambre');
+            Block = $(this).parent().parent().find('.ages');
+            var exist = Block.children().length;
+            if (exist < nbrAge) {
+                for (var i = 1; i <= nbrAge; i++) {
+                    if (i > exist)
+                        Block.append('<div class="col-md-3"><label>Age ' + i + '</label><select class="form-control" name="age_' + idChambre + '_' + i + '" required style="padding: 0px;width: 113%;">{% for i in 1..18 %} <option value="{{ (i-0.01)|number_format(2) }}">-{{ i }} ans</option> {% endfor %}</select></div>');
+                }
+            } else {
+                var toRemove = (exist - nbrAge);
+                var nmbr = Block.children().length;
+                for (var i = nmbr; i >= (nmbr - toRemove); i--)
+                    Block.children().eq(i).remove();
+            }
+        });
+
+        $(document).on('change', '.enfantSelect', function () {
+            nbrAge = $(this).val();
+            Block = $(this).parent().parent().find('.ages');
+            var exist = Block.children().length;
+            if (exist < nbrAge) {
+                for (var i = 1; i <= nbrAge; i++) {
+                    if (i > exist)
+                        Block.append('<div class="col-md-3"><label>Age ' + i + '</label><select class="form-control" name="age_' + i + '" required style="padding: 0px;width: 113%;">{% for i in 1..18 %} <option value="{{ (i-0.01)|number_format(2) }}">-{{ i }} ans</option> {% endfor %}</select></div>');
+                }
+            } else {
+                var toRemove = (exist - nbrAge);
+                var nmbr = Block.children().length;
+                for (var i = nmbr; i >= (nmbr - toRemove); i--)
+                    Block.children().eq(i).remove();
+            }
+        });
+
+        $(document).on('click', '.searchAvailRooms', function () {
+            var action = $(this).data('action');
+            var parentbloc = $(this).data('parentbloc');
+            $('.rechercheAvailRoomsForm').attr('action', action);
+            $('.rechercheAvailRoomsForm').attr('data-parentbloc', parentbloc);
+
+        });
+
+        $(document).on('submit', '.rechercheAvailRoomsForm', function (e) {
+            e.preventDefault();
+            var form = $(this);
+            var action = form.attr('action');
+            var parentbloc = form.data('parentbloc');
+            var allhotels = $(parentbloc).find('.avail');
+            form.LoadingOverlay("show", {
+                image: "",
+                fontawesome: "fa fa-spinner fa-spin"
+            });
+            $.ajax({
+                url: action,
+                type: 'post',
+                data: form.serialize(),
+                success: function (data) {
+                    allhotels.html(data.twig);
+                    $('.modal').modal('hide');
+                    $(".styled").uniform({
+                        radioClass: 'choice'
+                    });
+                    $('.select-size-xs').select2({
+                        containerCssClass: 'select-xs'
+                    });
+                    $(parentbloc + ' .room').each(function () {
+                        $('input[type=radio]:first', this).attr('checked', true);
+                    });
+                    updateTotal(allhotels);
+                },
+                error: function () {
+
+                },
+                complete: function () {
+                    form.LoadingOverlay("hide", true);
+                }
+            });
+
+        });
+        $(document).on('click', '.plus-info-ligne', function () {
+            var id = $(this).data('id');
+            $('#plus-info-ligne-' + id).toggle(10);
+            $(this).toggleClass('fa-minus-square-o').toggleClass('fa-plus-square-o');
+        });
+        $(document).on('change', '.select-arrangement', function () {
+            $(this).closest('.ligne-chambre').find('.data-arrangement').addClass('hidden');
+            $(this).closest('.ligne-chambre').find('.data-arrangement.pension' + $(this).val()).removeClass('hidden');
+
+            if ($(this).closest('.ligne-chambre.active').length > 0)
+                selectUniqueArrangement($(this).closest('.hotelLigne'), $(this).val());
+
+            updateTotal($(this));
+        });
+        $(document).on('change', '.chambre', function () {
+            updateTotal($(this));
+        });
+        $(document).on('change', '.volchoice', function () {
+            updateTotal($(this));
+        });
+        $(document).on('change', '.horaireBus', function () {
+            updateTotal($(this));
         })
-    });
 
-</script>
+        function selectUniqueArrangement($form, idArrg) {
+            let arrgNotExist = false;
+            $form.find('.ligne-chambre.active .select-arrangement').each(function () {
+                if ($(this).find('option[value="' + idArrg + '"]').length > 0) {
+                    $(this).val(idArrg).select2();
+                    $(this).closest('.ligne-chambre').find('.data-arrangement').addClass('hidden');
+                    $(this).closest('.ligne-chambre').find('.data-arrangement.pension' + $(this).val()).removeClass('hidden');
+                } else
+                    arrgNotExist = true;
+            });
+            if (arrgNotExist)
+                viewAlert('Veuillez sélectionner une seul arrangement', 'warning');
 
+        }
 
+        function clickSuppVue($this) {
+            var $option = $this.closest('.ligne-chambre').find('.select-arrangement option:selected');
+            var $total = $this.closest('.ligne-chambre').find('.total.pension' + $option.val());
+            var tarif = parseFloat($total.data('tarif'));
+            tarif += parseFloat($this.data('tarif')) * ($this.is(':checked') ? 1 : -1);
+            $total.data('tarif', tarif);
+            $total.html(tarif.formatMoney(3, ".", ""));
+            updateTotal($this);
+        }
+
+        function updateTotal(el) {
+            var total = 0;
+            var parentblocc = el.closest('form');
+
+            if ($('[name="save-hotels"]').is(':checked')) {
+                parentblocc.find("input:hidden.minHotel").each(function () {
+                    total += parseFloat($(this).val());
+                });
+
+                parentblocc.find("input:radio.hotelresult:checked").each(function () {
+                    var parentbloc = $(this).closest('.hotelresultparent');
+                    parentbloc.find("input:radio.chambre:checked").each(function () {
+                        var $option = $(this).closest('.ligne-chambre').find('.select-arrangement option:selected');
+                        var $total = $(this).closest('.ligne-chambre').find('.total.pension' + $option.val());
+                        var tarif = parseFloat($total.data('tarif'));
+                        total += tarif;
+                    });
+                });
+                parentblocc.find('.totalHotels').val(total);
+            }
+
+            if ($('[name="save-transferts"]').is(':checked'))
+                parentblocc.find("input:radio.horaireBus:checked").each(function () {
+                    total += parseFloat($(this).data('tarif'));
+                });
+
+            if ($('[name="save-services-addi"]').is(':checked'))
+                total += parseFloat(parentblocc.find('.servicesTotal').val() !== undefined ? parentblocc.find('.servicesTotal').val() : 0);
+
+            if ($('[name="save-frais-collectif"]').is(':checked'))
+                total += parseFloat(parentblocc.find('.fraiCollectifTotal').val() !== undefined ? parentblocc.find('.fraiCollectifTotal').val() : 0);
+
+            if ($('[name="save-vols"]').is(':checked')) {
+                total += parseFloat(parentblocc.find('input[name=volaller]:checked').data('tarif'));
+                total += parseFloat(parentblocc.find('input[name=volretour]:checked').data('tarif'));
+            }
+
+            parentblocc.find('.affichetotalPackage').html(total.formatMoney(3, ".", ""));
+            parentblocc.find('.totalPackage').val(total);
+            $('button[type="submit"]').prop('disabled', total <= 0)
+            $('p#error').toggle(total <= 0)
+        }
+
+        $(document).on('change', '.hotelresult', function () {
+            updateTotal($(this));
+        });
+
+        $(document).on('submit', '#form_package_depart', function (e) {
+            if ($(this).find("input:radio.hotelresult:checked").length === 0) {
+                e.preventDefault();
+                $('#popoveralerthotels').popover('show');
+            }
+        });
+
+        $('input[type="checkbox"].save').change(function () {
+            var minPrix = parseFloat($('#minPrix').attr('val'))
+            var signe = -1
+            if ($(this).is(':checked'))
+                signe = 1
+            switch ($(this).attr('name').replace('save-', '')) {
+                case 'vols':
+                    minPrix += {{ details.minPrix.detailsMinVente.vols }} *
+                    signe
+                    break;
+                case 'hotels':
+                    minPrix += {{ details.minPrix.detailsMinVente.hotels }} *
+                    signe
+                    break;
+                case 'transferts':
+                    minPrix += {{ details.minPrix.detailsMinVente.transferts }} *
+                    signe
+                    break;
+                case 'frais-collectif':
+                    minPrix += {{ details.minPrix.detailsMinVente.frais_collectif }} *
+                    signe
+                    break;
+                case 'services-addi':
+                    minPrix += {{ details.minPrix.detailsMinVente.services_addi }} *
+                    signe
+            }
+            $('#minPrix').attr('val', minPrix)
+            $('#minPrix').html(minPrix.toFixed({{ deviseAgence().scale }}) + ' <sup style=" font-size: 50% !important; top: -10px; ">{{ deviseAgence().symbole }}</sup>')
+            updateTotal($(this));
+            $(this).closest('.row').toggleClass('bloc-disabled')
+        })
+    </script>
+    {#    ==================================   Script Détails Période  ============================================#}
 
 {% endblock %}
 

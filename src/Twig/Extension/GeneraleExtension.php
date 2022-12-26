@@ -47,6 +47,7 @@ class GeneraleExtension extends AbstractExtension
     public function getFunctions()
     {
         return [
+            new TwigFunction('referencementByRoute', [$this, 'referencementByRoute']),
             new TwigFunction('rand_chaine', [$this, 'genererChaineAleatoire']),
             new TwigFunction('getVillesHotels', [$this, 'getVillesHotels']),
             new TwigFunction('getReferencement', [$this, 'getReferencement']),
@@ -70,6 +71,7 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('getVille', [$this, 'getVille']),
             new TwigFunction('domaineBack', [$this, 'domaineBack']),
             new TwigFunction('routeReservation', [$this, 'routeReservation']),
+            new TwigFunction('hasModule', [$this, 'hasModule']),
         ];
     }
 
@@ -164,6 +166,11 @@ class GeneraleExtension extends AbstractExtension
             return $montant;
     }
 
+    public function hasModule($module)
+    {
+        return $this->service->hasModule($module);
+    }
+
     public function getVillesHotels($produit = 'SHT', $onlySearchCity = false, $destination = '', $format = 'typeahead')
     {
         $villes_hotels = [];
@@ -205,7 +212,7 @@ class GeneraleExtension extends AbstractExtension
 
         if ($format == 'jsuites') {
             $villes_hotels = array_merge(
-                $this->cms->GroupeVillesHotels()['GroupeVillesHotels'],
+                array_map("self::format_jsuites", $this->cms->GroupeVillesHotels()['GroupeVillesHotels']),
                 array_map("self::format_jsuites", $villes_hotels)
             );
         }
@@ -219,10 +226,10 @@ class GeneraleExtension extends AbstractExtension
     function format_jsuites($item)
     {
         return [
-            'group' => ['v' => 'Ville', 'h' => 'Hôtel'][$item['type']],
+            'group' => isset($item['group']) ? $item['group'] : ['v' => 'Ville', 'h' => 'Hôtel'][$item['type']],
             'value' => "{$item['type']}-{$item['id']}",
-            'text' => $item['name'],
-            'image' => ['v' => "/assets-commun/images/icons/map.png", 'h' => "/assets-commun/images/icons/hotel.png"][$item['type']],
+            'text' => "{$item['name']}, {$item['destination']}",
+            'image' => ['v' => "/assets-commun/images/icons-jsuites/map.svg", 'h' => "/assets-commun/images/icons-jsuites/chambre.svg"][$item['type']],
         ];
     }
 
@@ -260,6 +267,29 @@ class GeneraleExtension extends AbstractExtension
     {
         $lienutils = $this->cms->LienElement()['LiensElement'];
         return $lienutils;
+    }
+
+    public
+    function referencementByRoute($route, $path, $balise)
+    {
+        $referencements = $this->cms->ReferencementRoute();
+        if (!isset($referencements['ReferencementRoute']))
+            return "";
+
+        $referencements = array_filter($referencements['ReferencementRoute'], function ($referencement) use ($route, $path) {
+            return is_null($referencement['path']) or ($referencement['avecParams'] and $referencement['path'] == $path) or (!$referencement['avecParams'] and $referencement['route'] == $route);
+        });
+        $injection = "";
+        foreach ($referencements as $referencement)
+            if ($_injection = $referencement["injection"][$balise])
+                if ($referencement["injection"]["mode_$balise"] == "css")
+                    $injection .= "<style>$_injection</style>";
+                elseif ($referencement["injection"]["mode_$balise"] == "javascript")
+                    $injection .= "<script>$_injection</script>";
+                else
+                    $injection .= $_injection;
+
+        return $injection;
     }
 
     public function ArticlesElement($domaine_back = null)
@@ -676,33 +706,44 @@ class GeneraleExtension extends AbstractExtension
         return $chaineAleatoire;
     }
 
-    public function routeReservation(){
-        return array(
-            0 => [
+    public function routeReservation()
+    {
+        $routes = [];
+        if ($this->hasModule('sejour'))
+            $routes[] = [
                 'libelle' => 'Séjour',
                 'route_liste' => 'espace_affilie_reservations',
-                'route_details' => 'espace_affilie_reservation_detail',
-            ],
-            "1,2" => [
+                'route_details' => 'espace_affilie_reservation_detail'
+            ];
+        if ($this->hasModule('voyages-organise')) {
+            $routes[] = [
                 'libelle' => 'Voyages',
                 'route_liste' => 'espace_affilie_reservations_voyageorganise',
-                'route_details' => 'espace_affilie_reservation_detail_voyageorganise',
-            ],
-            "3,4" => [
-                'libelle' => 'Circuits',
-                'route_liste' => 'espace_affilie_reservations_circuitorganise',
-                'route_details' => 'espace_affilie_reservation_detail_circuitorganise',
-            ],
-            5 => [
-                'libelle' => 'Croisières',
-                'route_liste' => 'espace_affilie_reservations_croisieres',
-                'route_details' => 'espace_affilie_reservation_detail_croisieres',
-            ],
-            "6,7" => [
+                'route_details' => 'espace_affilie_reservation_detail_voyageorganise'
+            ];
+            $routes[] = [
                 'libelle' => 'Omra',
                 'route_liste' => 'espace_affilie_reservations_omraorganise',
-                'route_details' => 'espace_affilie_reservation_detail_omraorganise',
-            ]
-        );
+                'route_details' => 'espace_affilie_reservation_detail_omraorganise'
+            ];
+            $routes[] = [
+                'libelle' => 'Circuits',
+                'route_liste' => 'espace_affilie_reservations_circuitorganise',
+                'route_details' => 'espace_affilie_reservation_detail_circuitorganise'
+            ];
+            $routes[] = [
+                'libelle' => 'Croisières',
+                'route_liste' => 'espace_affilie_reservations_croisieres',
+                'route_details' => 'espace_affilie_reservation_detail_croisieres'
+            ];
+        }
+        if ($this->hasModule('voyages-package'))
+            $routes[] = [
+                'libelle' => 'Package',
+                'route_liste' => 'espace_affilie_reservations_package',
+                'route_details' => 'espace_affilie_reservation_detail_package'
+            ];
+
+        return $routes;
     }
 }

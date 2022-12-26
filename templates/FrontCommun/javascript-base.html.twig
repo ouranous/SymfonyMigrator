@@ -6,7 +6,21 @@
 
 <link rel="stylesheet" href="{{ asset('assets-commun/css/jquery-confirm.min.css') }}">
 <script src="{{ asset('assets-commun/js/jquery-confirm.min.js') }}"></script>
+
 <script>
+    {% if app.request.get('mdl') %}
+    $('#modal-login-register').modal()
+        $('#modal-login-register input.{{ app.request.get('mdl') }}').click()
+    {% endif %}
+
+    const slugify = str =>
+        str
+            .toLowerCase()
+            .trim()
+            .replace(/[^\w\s-]/g, '')
+            .replace(/[\s_-]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+
     function viewAlert(msg, tag, autoClose, fntAction, titre, _options) {
         var color = 'dark';
         var icon = '';
@@ -179,4 +193,32 @@
         }
     });
 
+    if ($('#plainPassword').length > 0 && $('#confirm_password').length > 0){
+        var password = document.getElementById("plainPassword")
+            , confirm_password = document.getElementById("confirm_password");
+
+        function validatePassword() {
+            if (password.value != confirm_password.value) {
+                confirm_password.setCustomValidity("Les mots de passe ne correspondent pas");
+                confirm_password.setAttribute('class', 'not_confirm_password form-control')
+            } else {
+                confirm_password.setCustomValidity('');
+                confirm_password.setAttribute('class', 'confirm_password form-control')
+            }
+        }
+
+        password.onchange = validatePassword;
+        confirm_password.onkeyup = validatePassword;
+    }
+
+    const scrollSmoothToBottom = (id) => {
+        const element = $(`div#${id}`);
+        element.animate({
+            scrollTop: element.prop("scrollHeight")
+        }, 1000);
+    }
+    const scrollToBottom = (id) => {
+        const element = document.getElementById(id);
+        element.scrollTop = element.scrollHeight;
+    }
 </script>

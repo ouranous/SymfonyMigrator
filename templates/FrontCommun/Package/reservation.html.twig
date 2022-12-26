@@ -1,36 +1,411 @@
+{% set configAffichage = getConfigAffichage() %}
 {% extends 'FrontCommun/base.html.twig' %}
-{% block title %}Réservation!{% endblock %}
+{% block title %}Tarif Dispo{% endblock %}
 
-{% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/choices.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/slick.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/slick-theme.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/owl.carousel.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/prettyPhoto.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/jquery-ui.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/custom-styles.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-01.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-02.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-03.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-pricing-01.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-01.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets-commun/css/custom-styles.css') }}">
-
-    {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+{% block body %}
+    {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
         <link rel="stylesheet" href="{{ asset('assets-commun/css/numerotation-form.css') }}">
     {% endif %}
 
+    <style>
+        @keyframes clignote {
+            50% {
+                opacity: 0;
+            }
+        }
+    </style>
 
-{% endblock %}
+    <div class="container">
+        <div class="membership-content-area">
+            <div class="row row-blog-reverse">
+                <div class="col-lg-8 col-md-8 col-sm-12 container-contentbar" id="vjs-form">
+                    <div class="membership-content">
+                        {% set step=1 %}
+                        {% if BookingCreation.InsuffisanceSolde is defined %}
+                            <p style="color: red;font-size: 25px;text-align: center"><b
+                                        style="animation: clignote 1s linear infinite;"><i class="fa fa-warning"></i>
+                                    Solde insuffisant,</b> veuillez alimenter votre compte</p>
+                        {% endif %}
+                        <form method="post">
+                                <div class="info-title"{% if is_granted('ROLE_CLIENT_B2B') %} hidden{% endif %}>
+                                    <h2 class="info-title-left">
+                                        {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                            <strong>{{ step }}</strong>
+                                            {% set step=step+1 %}
+                                        {% endif %}
+                                        {{ "Informations Client"|trans }} </h2>
+                                </div>
+                                <div class="step info-detail"{% if is_granted('ROLE_CLIENT_B2B') %} hidden{% endif %}>
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="form-group">
+                                                <div class="input-user input-icon icon-v2">
+                                                    <label for="">  {{ "Nom & Prénom"|trans }} <span
+                                                                class="obligatoire">*</span></label>
+                                                    <input type="text" name="client[nomPrenom]"
+                                                           {% if is_granted('ROLE_CLIENT_B2B') %}value="{{ client.nomPrenom }}"{% endif %}
+                                                           class="form-control" required
+                                                           placeholder="{{ "Entrez votre nom & prénom *"|trans }}">
+                                                </div>
 
-{% block body %}
-    {% include checkCustomTemplate('Package/reservation-content.html.twig') %}
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="form-group">
+                                                <div class="input-phone input-icon icon-v2">
+                                                    <label for="">  {{ "GSM"|trans }} <span
+                                                                class="obligatoire">*</span></label>
+                                                    <input type="text" name="client[tel]"
+                                                           {% if is_granted('ROLE_CLIENT_B2B') %}value="{{ client.tel ? client.tel : amicale.tel }}"{% endif %}
+                                                           id="gsm" class="form-control" required
+                                                           onchange="validateGSM()"
+                                                           onkeyup="validateGSM()"
+                                                           placeholder="{{ "Entrez votre GSM *"|trans }}">
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="form-group">
+                                                <div class="input-email input-icon icon-v2">
+                                                    <label for="">  {{ "Email"|trans }} <span
+                                                                class="obligatoire">*</span></label>
+                                                    <input type="email" name="client[email]"
+                                                           {% if is_granted('ROLE_CLIENT_B2B') %}value="{{ client.email ? client.email : amicale.email }}"{% endif %}
+                                                           class="form-control" required
+                                                           placeholder="{{ "Entrez votre email *"|trans }}">
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="form-group">
+                                                <div class="input-marker input-icon icon-v2">
+                                                    <label for=""> {{ "Adresse"|trans }}</label>
+                                                    <input type="text" name="client[adresse]"
+                                                           {% if is_granted('ROLE_CLIENT_B2B') %}value="{{ client.adresse ? client.adresse : amicale.adresse }}"{% endif %}
+                                                           class="form-control"
+                                                           placeholder="{{ "Entrez votre adresse"|trans }}">
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            <div class="info-title">
+                                <h2 class="info-title-left"> {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                        <strong>{{ step }}</strong>
+                                        {% set step=step+1 %}
+                                    {% endif %}
+                                    {{ "Occupations des chambres"|trans }} </h2>
+                            </div>
+                            <div class="step info-detail">
+                                <template v-for="chambre in chambres.length">
+                                    <div class="row">
+                                        <div class="col-sm-12">
+                                                    <span class="pull-left"
+                                                          style="border-bottom: 1px dotted rgb(102, 92, 92);width: 100%;margin-bottom: 10px;font-size: 14px !important;">{{ "Chambre"|trans }} ${ chambre }
+                                                    </span><br/>
+                                        </div>
+                                    </div>
+                                    <div class="row" v-for="adult in parseInt(chambres[chambre-1].Adult)">
+                                        <div class="col-sm-2">
+                                            <div class="form-group" style=" margin-top: 20px; ">
+                                                <label class="col-form-label">{{ "adulte"|trans }} ${ adult }
+                                                    <span v-if="chambre == 1 && adult == 1">({{ "Principale"|trans }})</span>
+                                                    <span
+                                                            class="text-danger">*</span></label>
+                                            </div>
+                                        </div>
+                                        <input v-if="chambre == 1 && adult == 1" hidden type="text"
+                                               :name="`hotel_chambre${chambre}adulte_principale${adult}`" value="1">
+                                        <div class="col-sm-2">
+                                            <div class="form-group">
+                                                <div class="civilite">
+                                                    <label for="address"> {{ "Civilité"|trans }} *</label>
+                                                    <select id="Civilite" ref="select"
+                                                            :name="`hotel_chambre${chambre}adulte_civilite${adult}`"
+                                                            data-live-search="false">
+                                                        <option selected>{{ "Mr."|trans }}</option>
+                                                        <option> {{ "Mme."|trans }}</option>
+                                                        <option> {{ "Mlle"|trans }}</option>
+                                                    </select>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <label for="apartment">  {{ "Nom"|trans }} * </label>
+                                                <input type="text" class="form-control" placeholder="{{ "Nom"|trans }}"
+                                                       :name="`hotel_chambre${chambre}adulte${adult}`"
+                                                       required autocomplete="off">
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <label for="city">  {{ "Prénom"|trans }} * </label>
+                                                <input type="text" class="form-control"
+                                                       :name="`hotel_chambre${chambre}adulte_prenom${adult}`"
+                                                       placeholder="{{ "Prénom"|trans }}"
+                                                       required autocomplete="off">
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="row" v-for="child in chambres[chambre-1].children">
+                                        <div class="col-sm-2">
+                                            <div class="form-group" style=" margin-top: 35px; ">
+                                                <label class="col-form-label">Enf. ${ child } (${
+                                                    chambres[chambre-1].Child[child-1] }
+                                                    ans)
+                                                    <span
+                                                            class="text-danger">*</span></label>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-2">
+                                            <div class="form-group">
+                                                <input type="hidden" :name="`hotel_chambre${chambre}Enfant_age${child}`"
+                                                       :value="chambres[chambre-1].Child[child-1]">
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <label for="apartment">  {{ "Nom"|trans }} * </label>
+                                                <input type="text" class="form-control" placeholder="{{ "Nom"|trans }}"
+                                                       :name="`hotel_chambre${chambre}Enfant${child}`"
+                                                       required autocomplete="off">
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <label for="city">  {{ "Prénom"|trans }} * </label>
+                                                <input type="text" class="form-control"
+                                                       :name="`hotel_chambre${chambre}Enfant_prenom${child}`"
+                                                       placeholder=" {{ "Prénom"|trans }}"
+                                                       required autocomplete="off">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <div class="step info-detail">
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <div class="form-group">
+                                            <div class="input-comment input-icon icon-v2">
+                                                <label for="">  {{ "Commentaire"|trans }} *</label>
+                                                <input type="text" id="password" class="form-control" autocomplete="off"
+                                                       name="observation"
+                                                       placeholder="{{ "Entrez votre commentaire"|trans }}">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="info-title">
+                                <h2 class="info-title-left">
+                                    {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                        <strong>{{ step }}</strong>
+                                        {% set step=step+1 %}
+                                    {% endif %}
+                                    {{ "Mode de paiement"|trans }} </h2>
+                            </div>
+                            <div class="step">
+                                <ul class="nav nav-tabs">
+                                    {% for method in methodPayment %}
+                                        <li {% if loop.first %}class="active"{% endif %}>
+                                            <a data-toggle="tab"
+                                               onclick="$('[name=payment_type][value=\'{{ typePayment[loop.index0][0]['value'] }}\']').prop('checked',true)"
+                                               href="#method{{ loop.index }}"><b>{{ method }}</b></a>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                                <div class="tab-content" style=" margin-top: 25px; ">
+
+                                    {% for type in typePayment %}
+                                        <div id="method{{ loop.index }}"
+                                             class="tab-pane {% if loop.first %}fade in active{% endif %}"
+                                             style="min-height: auto !important;">
+                                            {% for item in type %}
+                                                <div class="custom-control custom-radio">
+                                                    <label class="custom-control-label">
+                                                        <input type="radio" name="payment_type"
+                                                               {% if loop.parent.loop.first and loop.first %}checked{% endif %}
+                                                               value="{{ item.value }}" class="custom-control-input">
+                                                        {{ item.libelle|raw }}</label>
+                                                </div>
+                                            {% endfor %}
+                                            {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
+                                                <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+                                                {% for pointvente in pointsventes %}
+                                                    <div class="custom-control custom-radio">
+                                                        <label class="custom-control-label">
+                                                            <input type="radio" {% if loop.first %}checked{% endif %}
+                                                                   name="point_vente" value="{{ pointvente.id }}"
+                                                                   class="custom-control-input">
+                                                            {{ pointvente.libelle }}
+                                                            : {{ pointvente.adresse }}.
+                                                            {{ "Tél:"|trans }} {{ pointvente.tel }}</label>
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+
+                                            {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
+                                                <h5> {{ "Coordonnées Bancaire :"|trans }}</h5>
+                                                <p>{{ rib|raw }}</p>
+                                            {% endif %}
+
+                                            {% if methodPayment[loop.index0] == "Mondat Postal" and rip %}
+                                                <h5> {{ "Coordonnées Postales :"|trans }}</h5>
+                                                <p>{{ rip|raw }}</p>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="checkbox">
+                                <label>
+                                    <input type="checkbox" required>
+                                    {{ "En cliquant sur Finalisez ma réservation vous confirmez accepter nos"|trans }}
+                                    <a href="javascript:void(-1)" onClick="popup()"
+                                       style="color: red"> {{ "conditions générales de vente."|trans }}</a>
+                                </label>
+                            </div>
+
+                            {% if configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                                <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
+                                <br>
+                            {% endif %}
+
+                            {% if BookingCreation.InsuffisanceSolde is not defined %}
+                                <button type="submit"
+                                        class="btn btn-success btn-submit">  {{ "Finalisez ma réservation"|trans }}</button>
+                            {% endif %}
+                            <textarea name="data_query" hidden>{{ data_query|json_encode|raw }}</textarea>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-4 col-sm-12  container-sidebar"
+                     id="vjs-recap">
+                    <aside id="sidebar">
+                        <div class="payment-side-block">
+                            <div class="figure-block">
+                                <figure class="item-thumb" style=" margin-bottom: 15px; ">
+                                    <img src="{{ asset(package.packageDetail.photo) }}"
+                                         alt="thumb" width="434" height="290">
+                                </figure>
+                            </div>
+                            <h3 class="widget-title no-margin title-recap">{{ package.packageDetail.libelle }}</h3>
+                            <small class="recap-map" style="color:#000!important">
+                                <i class="fa fa-map-marker"
+                                   style="margin-top: 0;margin-right: 5px;"></i>{{ package.packageDetail.destinations }}
+                            </small>
+                            </br>
+                            <template style="margin-top:10px">{{ package.packageDetail.descriptionCourte }}</template>
+                            <ul class="pkg-total-list">
+                                <li class="total-list-head" style=" border-top: 1px dotted #ccc; "></li>
+                            </ul>
+
+                            <ul class="pkg-total-list">
+                                <li>
+                                    {% set totalVol = package.selectedVolaller.totalVente + package.selectedVolretour.totalVente %}
+                                    {% if totalVol > 0 %}
+                                        <span class="pull-left"> {{ "Vols:"|trans }}</span>
+                                        <span class="pull-right"><strong>{{ totalVol|number_format(deviseSelected().scale,',',' ') }} {{ deviseSelected().symbole }} </strong></span>
+                                        </br>
+                                    {% endif %}
+
+                                    {% set totalTran = 0 %}
+                                    {% for tran in package.selectedTransferts %}
+                                        {% set totalTran = totalTran + tran.tarfi %}
+                                    {% endfor %}
+                                    {% if totalTran > 0 %}
+                                        <span class="pull-left"> {{ "Transferts:"|trans }}</span>
+                                        <span class="pull-right"><strong>{{ totalTran|number_format(deviseSelected().scale,',',' ') }} {{ deviseSelected().symbole }} </strong></span>
+                                        </br>
+                                    {% endif %}
+
+
+                                    {% if package.totalHotels > 0 %}
+                                        <span class="pull-left"> {{ "Hôtels:"|trans }}</span>
+                                        <span class="pull-right"><strong>{{ package.totalHotels|number_format(deviseSelected().scale,',',' ') }} {{ deviseSelected().symbole }} </strong></span>
+                                        </br>
+                                    {% endif %}
+
+
+                                    {% if package.selectedServices.content|length>0 %}
+                                        <hr>
+                                        <h6 style="margin-bottom: 5px">{{ "Services additionnels"|trans }}</h6>
+                                        {% for service in package.selectedServices.content %}
+                                            <span class="pull-left"> {{ service.libelle|trans }}</span>
+                                            <span class="pull-right"><strong>{{ service.totalVente|number_format(deviseSelected().scale,',',' ') }} {{ deviseSelected().symbole }} </strong></span>
+                                            </br>
+                                        {% endfor %}
+                                    {% endif %}
+
+                                    {% if package.selectedFraisCollectif.content|length>0 %}
+                                        <hr>
+                                        <h6 style="margin-bottom: 5px">{{ "Frais Collectif"|trans }}</h6>
+                                        {% for frais in package.selectedFraisCollectif.content %}
+                                            <span class="pull-left"> {{ frais.titre|trans }}</span>
+                                            <span class="pull-right"><strong>{{ frais.total|number_format(deviseSelected().scale,',',' ') }} {{ deviseSelected().symbole }} </strong></span>
+                                            </br>
+                                        {% endfor %}
+                                    {% endif %}
+
+                                    {% if package.total.totalCommissionAffil>0 %}
+                                        <span class="pull-left"> {{ "Commision affilié:"|trans }}</span>
+                                        <span class="pull-right"><strong>{{ package.total.totalCommissionAffil|number_format(deviseSelected().scale,',',' ') }} {{ deviseSelected().symbole }} </strong></span>
+                                    {% endif %}
+
+                                </li>
+                                <li>
+                                    <span class="pull-left"> {{ "Total Réservation:"|trans }}</span>
+                                    <span class="pull-right recap-total">{{ package.total.vente|number_format(deviseSelected().scale,',',' ') }} {{ deviseSelected().symbole }} </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}
 
 {% block jquery %}
-    <script type="text/javascript" src="{{ asset("assets-commun/js/loadingoverlay.min.js") }}"></script>
-    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+    <script>
+        function validateGSM() {
+            $('#gsm').val().replace(/[^0-9 ]/g, '')
+        }
+
+        {% if Error is defined %}
+        viewAlert('{{ Error }}', 'danger')
+        {% endif %}
+
+        var vjsForm = new Vue({
+            el: "#vjs-form",
+            data: {
+                chambres: {{ roomsToArray(package.occupation)|json_encode|raw }}
+            },
+            mounted() {
+                $(this.$refs.select).selectpicker('refresh')
+            },
+            updated() {
+            }
+        })
+
+        function popup() {
+            window.open("{{ path('condition_vente',{produit:'vo'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+        }
+    </script>
+    {% if configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
         <script src="https://www.google.com/recaptcha/api.js" async defer></script>
         <script type="text/javascript">
             window.onload = function () {
@@ -40,419 +415,7 @@
                     $recaptcha.setAttribute("required", "required");
                 }
             };
+
         </script>
     {% endif %}
-    <script>
-
-
-        function strReplaceAll(string, Find, Replace) {
-            try {
-                return string.replace(new RegExp(Find, "g"), Replace);
-            } catch (ex) {
-                return string;
-            }
-        }
-
-        var vjsRecap = new Vue({
-            el: "#vjs-recap",
-            data: {
-                total: "0.000",
-                sousTotal: "0.000",
-                remise: "0.000",
-                fraisDossier: "0.000",
-                timbre: "0.000",
-                chambres: [],
-
-
-            },
-
-        })
-
-        function calcTotal() {
-            $('#vjs-recap').LoadingOverlay("show", {
-                image: "",
-                fontawesome: "fa fa-spinner fa-spin"
-            });
-            setTimeout(function () {
-                var formData = new FormData(document.getElementById('form-reservation'))
-                formData.append('preReservation', true);
-                $.ajax({
-                    url: $('#form-reservation').attr("action"),
-                    type: $('#form-reservation').attr("method"),
-                    dataType: "JSON",
-                    data: formData,
-                    processData: false,
-                    contentType: false,
-                    complete: function () {
-                        $("#vjs-recap").LoadingOverlay("hide", true);
-                    },
-                    success: function (data, status) {
-                        console.log(data.Resultat)
-                        vjsRecap.total = parseFloat(data.Resultat.total).formatMoney(3, ',', ' ')
-                        vjsRecap.sousTotal = parseFloat(data.Resultat.sousTotal).formatMoney(3, ',', ' ')
-                        vjsRecap.remise = parseFloat(data.Resultat.remise).formatMoney(3, ',', ' ')
-                        vjsRecap.fraisDossier = parseFloat(data.Resultat.fraisDossier).formatMoney(3, ',', ' ')
-                        vjsRecap.timbre = parseFloat(data.Resultat.timbre).formatMoney(3, ',', ' ')
-                        vjsRecap.chambres = data.Resultat.chambres
-                    },
-                    error: function (xhr, desc, err) {
-
-
-                    }
-                });
-            }, 500);
-        }
-
-        $(document).on('change', "#single,#double,#triple,#quadruple,select.age", function () {
-            calcTotal()
-        })
-
-        $("#frais,#excrsion,#supplements").on('click', function () {
-            calcTotal()
-        })
-
-
-        $(document).ready(function () {
-            var str = '{{ app.request.get('rooms') }}';
-            /* '0,0,1,1-4!2!2!0;3!1!2!0' */
-
-            if (str.length > 0) {
-
-                var arr = str.split('-');
-                var nbr_chambres = arr[0].split(',');
-                var occupants_type = arr[1].split(';');
-
-                var nbr_ch_single = nbr_chambres[0];
-                var nbr_ch_double = nbr_chambres[1];
-                var nbr_ch_triple = nbr_chambres[2];
-                var nbr_ch_quadruple = nbr_chambres[3];
-
-                var rooms = [];
-                rooms['single'] = [];
-                rooms['double'] = [];
-                rooms['triple'] = [];
-                rooms['quadruple'] = [];
-
-                $.each(occupants_type, function (index, value) {
-                    switch (value[0].split('!').toString()) {
-                        case "1":
-                            rooms['single'].push(value);
-                            break;
-                        case "2":
-                            rooms['double'].push(value);
-                            break;
-                        case "3":
-                            rooms['triple'].push(value);
-                            break;
-                        case "4":
-                            rooms['quadruple'].push(value);
-                            break;
-                    }
-                });
-
-            } else {
-                var nbr_chambres = 1;
-                var occupants_type = ['2!1!1!0'];
-
-                var nbr_ch_single = 0;
-                var nbr_ch_double = 0;
-                var nbr_ch_triple = 0;
-                var nbr_ch_quadruple = 0;
-
-                var rooms = [];
-                rooms['single'] = [];
-                rooms['double'] = [];
-                rooms['triple'] = [];
-                rooms['quadruple'] = [];
-
-                $.each(occupants_type, function (index, value) {
-                    switch (value[0].split('!').toString()) {
-                        case "1":
-                            rooms['single'].push(value);
-                            break;
-                        case "2":
-                            rooms['double'].push(value);
-                            break;
-                        case "3":
-                            rooms['triple'].push(value);
-                            break;
-                        case "4":
-                            rooms['quadruple'].push(value);
-                            break;
-                    }
-                });
-            }
-
-            var occupants_data =
-                '<div class="ligne">' +
-                '<div class="">' +
-                '<div class="col-md-8">' +
-                '<div class="form-group" style="margin-bottom:0;">' +
-                '<label>Nom & Prénom </label>' +
-                '<input type="text" name="data[' + '_TYPE_' + '_nom_' + '_IDX_CH_' + '_IDX_OCC_' + ']" required class="form-control" />' +
-                '</div>' +
-                '</div>' +
-
-                '<div class="col-md-3">' +
-                '<div class="form-group" style="margin-bottom:0;">' +
-                '<input type="hidden" name="data[' + '_TYPE_' + '_passport_' + '_IDX_CH_' + '_IDX_OCC_' + ']" class="form-control" />' +
-                '</div>' +
-                '</div>' +
-
-                '<div class="col-md-2">' +
-                '<div class="form-group" style="margin-bottom:0;">' +
-                '<label>Age</label>' +
-                '<select id="mySelect" name="data[' + '_TYPE_' + '_age_' + '_IDX_CH_' + '_IDX_OCC_' + ']" required class="form-control age">' +
-                    {% for i in 0..12 %}
-                '<option value="{{ i }}">{{ i }}</option>' +
-                    {% endfor %}
-                '<option value="adulte" selected>+12</option>' +
-                '</select>' +
-                '</div>' +
-                '</div>' +
-
-                '<div class="col-md-1" style="padding: 0;">' +
-                '<a style="box-shadow: none;padding-left: 0;margin-top:20px" href="javascript:void(0)" class="btn btn-block btn-vo">' +
-                '<i class="delete-ligne fa icon-trash" style="font-size: 20px;"></i>' +
-                '</a>' +
-                '</div>' +
-                '</div>' +
-                '<div class="col-md-offset-2 col-md-10">' +
-                '<div class="checkbox">' +
-
-                '</div>' +
-                '</div>' +
-
-                '</div>';
-
-
-            $("#single,#double,#triple,#quadruple").on('change', function () {
-                var occupants = '';
-                var nbrChambre = $(this).val();
-                var name = $(this).data('name');
-                var block = $('.row_billetterie.occupants.' + name);
-                var exist = block.children().length;
-                var ligne = '';
-                var occ = 0;
-                var j = 0;
-                var max_occupant = 0;
-
-                if (exist < nbrChambre) {
-                    for (i = 1; i <= nbrChambre; i++) {
-                        var nombre_occupants = 1;
-                        var definition_chambre = [];
-                        if (rooms[name].length > 0) {
-                            console.log(rooms[name][i - 1]);
-                            definition_chambre = rooms[name][0].split('!');
-                            nombre_occupants = parseInt(definition_chambre[1], 10) + parseInt(definition_chambre[2], 10) + parseInt(definition_chambre[3], 10);
-                        }
-
-
-                        if (i > exist) {
-                            occ = nombre_occupants;
-                            if (name == 'single') {
-                                occ = 1;
-                                max_occupant = 1;
-                                ligne
-                            }
-                            if (name == 'double') {
-                                occ = 2;
-                                max_occupant = 2;
-                            }
-                            if (name == 'triple') {
-                                occ = 3;
-                                max_occupant = 3;
-                            }
-                            if (name == 'quadruple') {
-                                occ = 4;
-                                max_occupant = 4;
-                            }
-                            occupants = '<div class="occ" data-name="' + name + '" data-index="' + block.find('.occ').length + '">';
-                            occupants += '<div class="col-md-12" style="margin-bottom: 5px;font-weight: 700;">' + (i == 1 ? i + '<sup>ère</sup>' : i + '<sup>ème</sup>') + ' Chambre ' + name + '</div>';
-                            for (j = 1; j <= occ; j++) {
-                                ligne = strReplaceAll(occupants_data, "_IDX_OCC_", "_" + j);
-                                ligne = strReplaceAll(ligne, "_IDX_CH_", i);
-                                ligne = strReplaceAll(ligne, "_TYPE_", name);
-                                occupants += ligne;
-                            }
-                            occupants += '</div>';
-                            block.append(occupants);
-
-//                            for(x=0 ; x < block.children().length ; x++){
-                            console.log(definition_chambre);
-                            if (definition_chambre.length > 1) {
-                                if (definition_chambre[1] <= nombre_occupants && definition_chambre[1] > 0) {
-
-                                    block.find('.occ[data-index="' + parseInt(i - 1, 10) + '"][data-name="' + name + '"]').children('.ligne').each(function () {
-                                        if ($(this).index() <= definition_chambre[1]) {
-                                            $(this).find('.age').val("adulte");
-                                        }
-
-                                    });
-                                }
-                                // if ((definition_chambre[2] <= (nombre_occupants - definition_chambre[1])) && (nombre_occupants - definition_chambre[1]) > 0 && definition_chambre[2] > 0) {
-                                //     block.find('.occ[data-index="' + parseInt(i - 1, 10) + '"][data-name="' + name + '"]').children('.ligne').each(function () {
-                                //         if ($(this).index() <= (nombre_occupants - definition_chambre[3]) && $(this).index() > definition_chambre[1]) {
-                                //             $(this).find('.age').val(6);
-                                //         }
-                                //
-                                //     });
-                                // }
-                                // if (definition_chambre[3] <= (nombre_occupants - definition_chambre[2] - definition_chambre[1]) && ((nombre_occupants - definition_chambre[2] - definition_chambre[1]) > 0) && definition_chambre[3] > 0) {
-                                //     block.find('.occ[data-index="' + parseInt(i - 1, 10) + '"][data-name="' + name + '"]').children('.ligne').each(function () {
-                                //         if ($(this).index() <= (nombre_occupants) && $(this).index() > (definition_chambre[1] - (-definition_chambre[2]))) {
-                                //             $(this).find('.age').val(2);
-                                //         }
-                                //
-                                //     });
-                                // }
-                            }
-//  }
-
-                            btn_add = '<div style="font-size: 12px;" class="addPersWrap col-md-10"><div class="pull-right"><a class="addPers" href="javascript:void(0)" data-name="' + name + '"><i class="fa fa-user-plus"></i> ajouter ligne</a></div></div>';
-
-                            if (block.find('.occ[data-index="' + parseInt(i - 1, 10) + '"] .addPersWrap').length == 0 && block.find('.occ[data-index="' + parseInt(i - 1, 10) + '"] .ligne').length < max_occupant) {
-                                block.find('.occ[data-index="' + parseInt(i - 1, 10) + '"]').append(btn_add);
-                            }
-
-                        }
-
-                    }
-                } else {
-                    var toRemove = (exist - nbrChambre);
-                    var nmbr = block.children().length;
-                    for (var i = nmbr; i >= (nmbr - toRemove); i--)
-                        block.children().eq(i).remove();
-                }
-                if (block.children().length > 0) {
-                    block.css({'display': 'block'})
-                } else {
-                    block.css({'display': 'none'})
-                }
-
-                $(".row.row_billetterie.occupants .row").each(function () {
-                    $(this).find('div:eq(3)').css('display', 'none');
-                });
-
-
-            });
-
-            $(document).on('click', '.delete-ligne', function () {
-                calcTotal()
-                if ($(this).parents('.ligne').siblings('.ligne').length > 0) {
-                    name = $(this).parents('.occ').data('name');
-                    occIndex = $(this).parents('.occ').index() + 1;
-                    inputSlector = $('.' + name + ' .occ');
-                    btn_add = '<div style="font-size: 12px;" class="addPersWrap col-md-10"><div class="pull-right"><a class="addPers" href="javascript:void(0)" data-name="' + name + '"><i class="fa fa-user-plus"></i> ajouter ligne</a></div></div>';
-                    toDelete = $(this).parents('.ligne:not(.adulte)');
-                    if ($(this).parents('.occ').find('.addPers').length == 0) {
-                        toDelete.parents('.' + name + ' .occ').append(btn_add);
-                    }
-                    toDelete.remove();
-
-                    inputSlector.find('.ligne').find("select[name^='" + name + '_age_' + occIndex + "']").each(function (idx) {
-                        $(this).attr('name', name + '_age_' + occIndex + '_' + parseInt(idx + 1, 10));
-                    });
-                    inputSlector.find('.ligne').find("input[name^='" + name + '_nom_' + occIndex + "']").each(function (idx) {
-                        $(this).attr('name', name + '_nom_' + occIndex + '_' + parseInt(idx + 1, 10));
-                    });
-                    inputSlector.find('.ligne').find("input[name^='" + name + '_passport_' + occIndex + "']").each(function (idx) {
-                        $(this).attr('name', name + '_passport_' + occIndex + '_' + parseInt(idx + 1, 10));
-                    });
-                    inputSlector.find('.ligne').find("input[name^='" + name + '_typevisas_' + occIndex + "']").each(function (idx) {
-                        $(this).attr('name', name + '_typevisas_' + occIndex + '_' + parseInt(idx + 1, 10));
-                    });
-                }
-            });
-            $(document).on('click', '.addPers', function () {
-                calcTotal()
-                occlen = $(this).parents('.occ').children('.ligne').length;
-                name = $(this).parents('.occ').data('name');
-                if (name == 'quadruple' && occlen < 4 || name == 'triple' && occlen < 3 || name == 'double' && occlen < 2 || name == 'single' && occlen < 1) {
-                    occIndex = $(this).parents('.occ').index() + 1;
-                    ligne = strReplaceAll(occupants_data, "_IDX_OCC_", "_" + parseInt($(this).parents('.occ').find('.ligne').length + 1, 10));
-                    ligne = strReplaceAll(ligne, "_IDX_CH_", occIndex);
-                    ligne = strReplaceAll(ligne, "_TYPE_", $(this).data('name'));
-                    $(ligne).insertAfter($(this).parents('.addPersWrap').siblings('.ligne').last());
-                    $(".row.row_billetterie.occupants .row").each(function () {
-                        $(this).find('div:eq(3)').css('display', 'none');
-                    });
-                    occlen = $(this).parents('.occ').children('.ligne').length;
-                    if (name == 'quadruple' && occlen == 4 || name == 'triple' && occlen == 3 || name == 'double' && occlen == 2 || name == 'single' && occlen == 1) {
-                        $(this).parents('.addPersWrap').remove();
-                    }
-                }
-
-
-            });
-
-
-            if (nbr_ch_single > 0) {
-                $('#single').val(nbr_ch_single);
-                $('#single').trigger('change');
-            }
-            if (nbr_ch_double > 0) {
-                $('#double').val(nbr_ch_double);
-                $('#double').trigger('change');
-            }
-            if (nbr_ch_triple > 0) {
-                $('#triple').val(nbr_ch_triple);
-                $('#triple').trigger('change');
-            }
-            if (nbr_ch_quadruple > 0) {
-                $('#quadruple').val(nbr_ch_quadruple);
-                $('#quadruple').trigger('change');
-            }
-
-
-        })
-
-        function popup() {
-            {% if details.type==3 or details.type==4 %}
-                window.open("{{ path('condition_vente',{produit:'circuit'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
-            {% elseif details.type==6 or details.type==7 %}
-                window.open("{{ path('condition_vente',{produit:'omra'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
-            {% else %}
-                window.open("{{ path('condition_vente',{produit:'vo'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
-            {% endif %}
-        }
-
-        $("#addVisa").on('click', function () {
-            var nbrLigne = $("#visas").children().length;
-            $("#visas").append("<div class='col-md-12'><input type='file' name='fichier[]' required class='form-control' style='border: 0;color: #213542;'></div>");
-            /*if ($("#visas").children().length > 0) {
-                $("#visas").parent().css({opacity: 1});
-            } else {
-                $("#visas").parent().css({opacity: 0});
-            }*/
-        });
-        $("#removeVisa").on('click', function () {
-            var nbrLigne = $("#visas").children().length;
-            $("#visas").children().eq(nbrLigne - 1).remove();
-            /*if ($("#visas").children().length > 0) {
-                $("#visas").parent().css({opacity: 1});
-            } else {
-                $("#visas").parent().css({opacity: 0});
-            }*/
-        });
-        $("#addLigne").trigger('click');
-
-        $(document).ready(function () {
-            var pack_select = $('.pack-select');
-            var periode_select = $('.periode-select');
-            var chambre_select = $('.chambre-select');
-            pack_select.on('change', function () {
-                var idPack = $(this).val();
-                var target = $('#pack_' + idPack);
-                target.show().siblings(".periode").hide();
-                $("#idPack").val(target.find('.periode-select').val());
-            });
-            periode_select.on('change', function () {
-                $("#idPack").val($(this).val());
-            });
-            pack_select.trigger('change');
-        });
-    </script>
 {% endblock %}
-
-

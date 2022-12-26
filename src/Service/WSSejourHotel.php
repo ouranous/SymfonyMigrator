@@ -2,13 +2,16 @@
 
 namespace App\Service;
 
+use Symfony\Component\HttpFoundation\RequestStack;
+
 class WSSejourHotel
 {
     private $webService;
 
-    public function __construct(Generale $generale)
+    public function __construct(Generale $generale, RequestStack $requestStack)
     {
         $this->webService = [$generale, 'WebService'];
+        $this->requestStack = $requestStack;
     }
 
     public
@@ -26,13 +29,19 @@ class WSSejourHotel
     public
     function PackTopVente()
     {
-        return call_user_func($this->webService, 'SHT', 'PackTopVente', [], true);
+        return call_user_func($this->webService, 'SHT', 'PackTopVente', [], $this->requestStack->getCurrentRequest()->getLocale());
+    }
+
+    public
+    function TarifsChambre()
+    {
+        return call_user_func($this->webService, 'SHT', 'TarifsChambre', [], date('dmY'));
     }
 
     public
     function FlashPromo()
     {
-        return call_user_func($this->webService, 'SHT', 'FlashPromo', [], true);
+        return call_user_func($this->webService, 'SHT', 'FlashPromo', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
@@ -44,13 +53,19 @@ class WSSejourHotel
     public
     function PackBonPlan()
     {
-        return call_user_func($this->webService, 'SHT', 'PackBonPlan', [], true);
+        return call_user_func($this->webService, 'SHT', 'PackBonPlan', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
     function HotelDetail($params)
     {
         return call_user_func($this->webService, 'SHT', 'HotelDetail', $params);
+    }
+
+    public
+    function CalendrieHotel($params)
+    {
+        return call_user_func($this->webService, 'OldSHT', 'tarifJourFromformulaireNewReservation', $params);
     }
 
     public
@@ -62,7 +77,7 @@ class WSSejourHotel
     public
     function BookingDetails($params)
     {
-        return call_user_func($this->webService,'SHT','BookingDetails', $params);
+        return call_user_func($this->webService, 'SHT', 'BookingDetails', $params);
     }
 
 

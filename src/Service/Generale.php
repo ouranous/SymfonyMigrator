@@ -26,16 +26,14 @@ class Generale
         $this->requestStack = $requestStack;
     }
 
-    public function WebService($produit, $service, $param = array(), $cache = false, $headers = [],$domaine_back=null)
+    public function WebService($produit, $service, $param = array(), $cache = false, $headers = [])
     {
         $endpoint = $_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
-        if($domaine_back)
-            $endpoint = $_SERVER[$domaine_back];
-
         $login = $_SERVER['LOGIN_XML'];
         $pwd = $_SERVER['PWD_XML'];
 
         $urlSHT = "$endpoint/api/hotel/";
+        $urlOldSHT = "$endpoint/api-sht/";
         $urlVO = "$endpoint/api-vo/";
         $urlCMS = "$endpoint/api-cms/";
         $urlAUTH = "$endpoint/api-auth/";
@@ -52,7 +50,7 @@ class Generale
             $sub_dir = "data";
 
         $folder_json_file = "cache-webservices/{$service}/{$sub_dir}";
-        $path_json_file = "{$folder_json_file}/{$request->getLocale()}.json";
+        $path_json_file = "{$folder_json_file}/$cache.json";
 
         if ($cache and file_exists($path_json_file) and !$request->get('not-cache'))
             return json_decode(file_get_contents($path_json_file), true);
@@ -128,11 +126,13 @@ class Generale
         return json_last_error() === JSON_ERROR_NONE;
     }
 
-    public function checkCustomTemplate($template)
+    public function checkCustomTemplate($template, $template_commun = null)
     {
         if (file_exists("../templates/$template"))
             return $template;
-        return "FrontCommun/$template";
+        if (!$template_commun)
+            $template_commun = $template;
+        return "FrontCommun/$template_commun";
     }
 
     public function saveTiming($operation, $step = "begin")
@@ -169,5 +169,34 @@ class Generale
     {
         return openssl_decrypt($string, $this->ciphering,
             $key, 0, $this->encryption_iv);
+    }
+
+    public function getErrorsForm($errors)
+    {
+        $msgErrors = [];
+        foreach ($errors as $error) {
+            $err = "";
+            if (method_exists($error, 'getOrigin'))
+                $err .= "{$error->getOrigin()->getName()} : ";
+            if (method_exists($error, 'getMessage'))
+                $err .= "{$error->getMessage()}";
+            if ($err != "")
+                $msgErrors[] = $err;
+        }
+
+        return $msgErrors;
+    }
+
+    public function hasModule($module)
+    {
+        $agence = $this->session->get('agence');
+        $client = $this->session->get('client');
+
+        if (
+            (!isset($agence['Agence']['modules'][$module]) || $agence['Agence']['modules'][$module]) &&
+            (!isset($client['amicale']['modules'][$module]) || $client['amicale']['modules'][$module])
+        )
+            return true;
+        return false;
     }
 }

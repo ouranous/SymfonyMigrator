@@ -2,6 +2,11 @@
 {% block title %}Succés{% endblock %}
 
 {% block body %}
+    <style>
+        .pull-left{
+            text-align: left;
+        }
+    </style>
     <section id="section-body">
         <div class="container">
             <div class="membership-content-area"
@@ -10,21 +15,21 @@
                     <div class="done-block-inner">
                         <div class="done-icon"><i class="fa fa-check"></i></div>
                         <h2>  {{ "Demande de réservation effectuée avec succès!"|trans }}  </h2>
-                        <p>  {{ "Cher(e) Mr/ Mme"|trans }} {{ succes.Resultat.client }}</p>
-                        <p style=" margin-bottom: 0px; ">  {{ "Nous avons bien pris en considération votre demande de réservation à voyage"|trans }}  {{ succes.Resultat.voyage }}  {{ "du"|trans }} {{ succes.Resultat.periode.du }}  {{ "au"|trans }} {{ succes.Resultat.periode.au }}    {{ "ce comme suit:"|trans }}</p>
+                        <p>  {{ "Cher(e) Mr/ Mme"|trans }} {{ reservation.Client.Name }}</p>
+                        <p style=" margin-bottom: 0px; ">  {{ "Nous avons bien pris en considération votre demande de réservation à "|trans }}  {{ reservation.Type }} {{ "du"|trans }} {{ reservation.Periode }}    {{ "ce comme suit:"|trans }}</p>
                         <p style=" margin-top: 25px; ">  {{ "Un conseiller de"|trans }} {{ agence.nom }}   {{ "vous contactera afin de finaliser votre demande. Pour plus d'informations veuillez nous contacter aux"|trans }} {{ agence.tel1 }}   {{ "ou au"|trans }} {{ agence.tel2 }}</p>
 
                         <ul class="pkg-total-list">
-                            {% for ch in  succes.Resultat.chambres %}
-                                <li class="total-list-head" style=" padding-bottom: 0px; ">
-                                    <span class="pull-left">{{ loop.index }}.  {{ "Chambre"|trans }} {{ ch.chambre }}</span>
+                            {% for room in  reservation.Rooms %}
+                                <li class="total-list-head" style=" padding: 20px; ">
+                                    <span class="pull-left">{{ room.Name|raw|nl2br }}</span>
                                 </li>
-                                {% for oc in ch.occupants %}
+                                {% for service in room.Service %}
                                     <li>
                                         <div>
 
-                                            <span class="pull-left">{{ oc['nom-prenom'] }} </span>
-                                            <span class="pull-right"><strong>{{ oc.type }}</strong></span>
+                                            <span class="pull-left">{{ service.Name|raw|nl2br }} </span>
+                                            <span class="pull-right"><strong>{{ service.Price }}</strong></span>
 
                                         </div>
                                         <br>
@@ -33,30 +38,30 @@
                             {% endfor %}
 
 
-                            {% if succes.Resultat.total  != succes.Resultat.sousTotal %}
+                            {% if reservation.TotalPrice  != reservation.SubTotal %}
                                 <li>
                                     <span class="pull-left"> {{ "Sous Total:"|trans }}</span>
-                                    <span class="pull-right"><strong>{{ succes.Resultat.sousTotal }}{{ deviseSelected().symbole }} </strong></span>
-                                    {% if succes.Resultat.remiseInternet  >0 %} <br>
+                                    <span class="pull-right"><strong>{{ reservation.SubTotal }}{{ deviseSelected().symbole }} </strong></span>
+                                    {% if reservation.Discount  >0 %} <br>
                                         <span class="pull-left"> {{ "Remise internet:"|trans }}</span>
-                                        <span class="pull-right"><strong>- {{ succes.Resultat.remiseInternet }} {{ deviseSelected().symbole }} </strong></span>
+                                        <span class="pull-right"><strong>- {{ reservation.Discount }} {{ deviseSelected().symbole }} </strong></span>
                                     {% endif %}
-                                    <br> {% if succes.Resultat.fraisDossier  >0 %}
+                                    <br> {% if reservation.Charge  >0 %}
                                         <span class="pull-left"> {{ "Frais de dossier:"|trans }}</span>
-                                        <span class="pull-right"><strong>{{ succes.Resultat.fraisDossier }} {{ deviseSelected().symbole }} </strong></span>
+                                        <span class="pull-right"><strong>{{ reservation.Charge }} {{ deviseSelected().symbole }} </strong></span>
                                         <br>
                                     {% endif %}
-                                    {% if succes.Resultat.timbre  >0 %}
+                                    {% if reservation.Timbre  >0 %}
                                         <span class="pull-left"> {{ "Timbre fiscal:"|trans }}</span>
-                                        <span class="pull-right"><strong>{{ succes.Resultat.timbre }} {{ deviseSelected().symbole }} </strong></span>
+                                        <span class="pull-right"><strong>{{ reservation.Timbre }} {{ deviseSelected().symbole }} </strong></span>
                                     {% endif %}
                                 </li>
                             {% endif %}
                             <li>
                                 <span class="pull-left"
-                                      style=" text-align: left; "> {{ "Total Réservation:"|trans }}</br>{% if detailreservation.payment_type is defined %} {{ "Modalité de paiement choisie:"|trans }}{% endif %}</span>
+                                      style=" text-align: left; "> {{ "Total Réservation:"|trans }}</br>{{ "Modalité de paiement choisie:"|trans }}</span>
                                 <span class="pull-right"
-                                      style=" text-align: right; ">{{ succes.Resultat.total }} {{ deviseSelected().symbole }} </br> {% if detailreservation.payment_type is defined and detailreservation.payment_type == "option2" %}  {{ "Paiement en ligne"|trans }} {% else %}  {{ "A l'agence"|trans }}  {% endif %} </span>
+                                      style=" text-align: right; ">{{ reservation.TotalPrice }} {{ deviseSelected().symbole }} </br> {{ "A l'agence"|trans }} </span>
                             </li>
                         </ul>
 

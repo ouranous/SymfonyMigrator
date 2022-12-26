@@ -1,4 +1,5 @@
-<header class="common-header hidden-sm hidden-xs">
+<link href="{{ asset('assets-commun/css/header-commun.css') }}" rel="stylesheet" type="text/css"/>
+<header class="common-header hidden-sm hidden-xs" >
     <nav class="navbar navbar-info" role="navigation">
         <div class="container-fluid">
 
@@ -14,39 +15,24 @@
                                 </button>
                                 <ul class="dropdown-menu">
                                     {% for langue in agence.langues|split(',') %}
-                                        <li><a  href="{{ path('change_langue',{langue:langue}) }}"><span class="flag flag-{{ getLanguesTraduction()[langue].flag }}"></span> {% if getLanguesTraduction()[langue].libelle == 'Anglais' %}English {% else %}{{ getLanguesTraduction()[langue].libelle }}{% endif %}</a></li>
+                                        <li><a href="{{ path('change_langue',{langue:langue}) }}"><span
+                                                        class="flag flag-{{ getLanguesTraduction()[langue].flag }}"></span> {% if getLanguesTraduction()[langue].libelle == 'Anglais' %}English {% else %}{{ getLanguesTraduction()[langue].libelle }}{% endif %}
+                                            </a></li>
                                     {% endfor %}
                                 </ul>
                             </div>
                         {% endif %}
 
-                        {% if getDevise()|length > 1 %}
-                            <div class="btn-group" id="dropdown-login">
-                                <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn" type="button"
-                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    Devise ({{ deviseSelected().symbole }})<i class="fa fa-sort"></i>
-                                </button>
-                                <ul class="dropdown-menu">
-                                    {% for devise in getDevise() %}
-                                        <li><a href="{{ path('change_devise',{code:devise.code}) }}"><b>{{ devise.symbole }}</b> {{ devise.libelle }}</a></li>
-                                    {% endfor %}
-                                </ul>
-                            </div>
-                        {% endif %}
+
 
                         <li class="list-inline-item ">
                             <a href="tel:{{ getAgence().tel1 }}">
-                                <img  src="{{ asset('assets-commun/images/icons/iconwhats.svg') }} "
+                                <img src="{{ asset('assets-commun/images/icons/iconwhats.svg') }} "
                                      class="social-icon-svg " alt=" ">
 
                             </a>
                         </li>
-                        {# <li class="list-inline-item ">
-                             <a href="mailto:{{ getAgence().contactEmail }}">
-                                 <img src="{{ asset('assets-commun/images/icons/mail.svg') }} " class="social-icon-svg " alt=" ">
-                                 {{ getAgence().contactEmail }}
-                             </a>
-                         </li>#}
+
 
                         {% if reseauxSociaux and reseauxSociaux.facebook  is not null %}
 
@@ -107,14 +93,17 @@
                                 <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn" type="button"
                                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <img src="{{ asset('assets-commun/images/icons/connect-new.svg') }}"
-                                         class="social-icon-svg" alt=""> Bienvenue {{ client.nomPrenom }} <span
-                                            class="caret"></span>
+                                         class="social-icon-svg" alt=""> Bienvenue {{ client.nomPrenom }}
                                 </button>
-                                <ul class="dropdown-menu">
-                                    <li><a href="{{ path('espace_affilie_reservations') }}">Votre Espace</a></li>
-                                    <li><a href="{{ path('app_logout') }}">Se déconnecter</a></li>
-                                </ul>
+
                             </div>
+                            <li class="list-inline-item">
+                                <a href="{{ path('app_logout') }}" class="btn btn-connect text-white"><img
+                                            src="{{ asset('assets-commun/images/icons/connect.svg') }}"
+                                            class="social-icon-svg"
+                                            alt="">
+                                    Se déconnecter</a>
+                            </li>
                         {% endif %}
 
                         {% if app.session.get('solde') %}
@@ -163,83 +152,139 @@
                                 </div>
                             </div>
                         {% endif %}
+                        {% if getDevise()|length > 1 %}
+                            <div class="btn-group" id="dropdown-login">
+                                <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn" type="button"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Devise ({{ deviseSelected().symbole }})<i class="fa fa-sort"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    {% for devise in getDevise() %}
+                                        {% if devise.symbole != deviseSelected().symbole %}
+                                            <li>
+                                                <a href="{{ path('change_devise',{code:devise.code}) }}"><b>{{ devise.symbole }}</b> {{ devise.libelle }}
+                                                </a></li>
+                                        {% endif %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+                        {% if   is_granted('IS_AUTHENTICATED_FULLY') %}
+                            <div class="btn-group" id="dropdown-login">
+                                <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn" type="button"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <img src="{{ asset('assets-commun/images/icons/connect-new.svg') }}"
+                                         class="social-icon-svg" alt=""> Votre Espace <span
+                                            class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    {% if hasModule('sejour') %}
+                                        <li><a href="{{ path('espace_affilie_reservations') }}"> <i class="fa fa-file-text-o"></i> Réservations</a>
+                                            <ul class="niveau3">
+                                                {% for route in routeReservation() %}
+                                                    <li class="{{ route.route_liste }}"><a href="{{ path(route.route_liste) }}">  {{ ("Réservations " ~ route.libelle)|trans }}</a></li>
+                                                {% endfor %}
+                                            </ul>
+                                        </li>
+                                    {% endif %}
+
+                                    <li><a href="{{ path('espace_affilie_reglements') }}"> <i class="fa fa-credit-card"></i>  comptabilité </a></li>
+                                    <li><a href="{{ path('espace_affilie_balance') }}"> <i class="fa fa-balance-scale"></i>Balance</a></li>
+                                    <li><a href="{{ path('espace_affilie_factures') }}"> <i class="fa fa-file-archive-o"></i> Factures et avoirs</a></li>
+                                    {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
+                                        <li><a href="{{ path('espace_agence_utilisateurs') }}"> <i class="fa fa-user"></i> Utilisateurs</a></li>
+                                        <li><a href="{{ path('espace_agence_profile') }}"> <i class="fa fa-cog"></i> Etablissement</a></li>
+                                        <li><a href="{{ path('espace_agence_marges') }}"> <i class="fa fa-bar-chart"></i>  Marges</a></li>
+                                    {% endif %}
+
+                                </ul>
+                            </div>
+                        {% endif %}
                     </ul>
 
                 </div>
             </div>
         </div>
 
-            <div class="container">
-                <!-- Brand and toggle get grouped for better mobile display -->
-                <div class="navbar-header">
-                    <button type="button" class="navbar-toggle" data-toggle="collapse"
-                            data-target="#bs-example-navbar-collapse-1">
-                        <span class="sr-only">Toggle navigation</span>
-                        <span class="icon-bar"></span>
-                        <span class="icon-bar"></span>
-                        <span class="icon-bar"></span>
-                    </button>
-                    <a class="navbar-brand hidden-lg mobile-logo" href="/">
-                        <img src="{{ src_logo }}" class="logo-responsive" alt="{{ alt_logo }}">
-                    </a>
-                </div>
+        <div class="container">
+            <!-- Brand and toggle get grouped for better mobile display -->
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse"
+                        data-target="#bs-example-navbar-collapse-1">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand hidden-lg mobile-logo" href="/">
+                    <img src="{{ src_logo }}" class="logo-responsive" alt="{{ alt_logo }}">
+                </a>
+            </div>
 
-                <!-- Collect the nav links, forms, and other content for toggling -->
-                <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+            <!-- Collect the nav links, forms, and other content for toggling -->
+            <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
 
-                    <div class="row align-items-center">
+                <div class="row align-items-center">
 
 
-                        <div class="col-lg-2">
-                            <div class="pull-left">
-                                <a href="/">
-                                    <img src="{{ src_logo }}"
-                                         class="logo-responsive hidden-md hidden-sm hidden-xs" alt="{{ alt_logo }}">
-                                </a>
-                            </div>
+                    <div class="col-lg-2">
+                        <div class="pull-left">
+                            <a href="/">
+                                <img src="{{ src_logo }}"
+                                     class="logo-responsive hidden-md hidden-sm hidden-xs" alt="{{ alt_logo }}">
+                            </a>
                         </div>
-                        <div class="col-md-8 col-xs-12">
+                    </div>
+                    <div class="col-md-8 col-xs-12">
 
-
-                            <ul class="nav navbar-nav justify-content-center">
-                                <li class="{#active#}"><a href="/ ">ACCUEIL</a></li>
+                        <ul class="nav navbar-nav justify-content-center">
+                            <li class="{#active#}"><a href="/ ">ACCUEIL</a></li>
+                            {% if hasModule('sejour') %}
                                 <li><a href="{{ path('sejour_hotel_availability') }} ">HÔTELS </a></li>
+                            {% endif %}
+                            {% if hasModule('voyages-organise') %}
                                 <li><a href="{{ path('front_voyageorganise_liste') }}">VOYAGES ORGANISÉS</a></li>
-                                <li><a href="{{ path('front_omraorganise_liste') }}">Omra</a></li>
+                                <li><a href="{{ path('front_omraorganise_liste') }}">OMRA</a></li>
                                 <li><a href="{{ path('front_circuitorganise_liste') }}"> CIRCUITS </a></li>
+                                <li><a href="{{ path('front_croisieres_liste') }}"> CROISIÈRES </a></li>
+                            {% endif %}
+                            {% if hasModule('vol') %}
                                 <li><a href="{{ path('vol') }} "> VOL</a></li>
+                            {% endif %}
+                          {#  <li><a href="/"> VISA ASSURANCES</a></li>#}
+                            {% if is_granted('IS_AUTHENTICATED_FULLY') %}
                                 <li><a href="{{ path('contact') }} ">CONTACT</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="col-md-2 hidden-xs hidden-sm">
+                        <div class="social pull-right ">
+                            <div class="card-header ">
+                                <div class="row center-content ">
+                                    <div class="col-xs ">
+                                        <img src="{{ asset('assets-commun/images/icons/phone.svg') }} "
+                                             class="icon-svg-phone"
+                                             alt=" ">
 
-                            </ul>
-                        </div>
-                        <div class="col-md-2 hidden-xs hidden-sm">
-                            <div class="social pull-right ">
-                                <div class="card-header ">
-                                    <div class="row center-content ">
-                                        <div class="col-xs ">
-                                            <img src="{{ asset('assets-commun/images/icons/phone.svg') }} "
-                                                 class="icon-svg-phone"
-                                                 alt=" ">
+                                    </div>
+                                    <div class="col-xs">
+                                        <div class="card-body ">
+                                            <h6 class="card-title">INFOS & RÉSERVATIONS</h6>
+                                            <a href="tel:{{ getAgence().tel1 }}">
+                                                <p class="card-text "> {{ getAgence().prefixTel }} {{ getAgence().tel1 }}</p>
+                                            </a>
 
-                                        </div>
-                                        <div class="col-xs">
-                                            <div class="card-body ">
-                                                <h6 class="card-title">INFOS & RÉSERVATIONS</h6>
-                                                <a href="tel:{{ getAgence().tel1 }}">
-                                                    <p class="card-text "> {{ getAgence().prefixTel }} {{ getAgence().tel1 }}</p>
-                                                </a>
-
-                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
                     </div>
+
                 </div>
-                <!-- /.navbar-collapse -->
             </div>
+            <!-- /.navbar-collapse -->
+        </div>
 
     </nav>
 

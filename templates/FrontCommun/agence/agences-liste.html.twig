@@ -1,0 +1,204 @@
+{% extends 'FrontCommun/base.html.twig' %}
+{% block title %}Liste Agences{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="{{ asset('assets-commun/agence/css/activmap-classic.css') }}" rel="stylesheet" type="text/css"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Montserrat:400,300,700">
+
+{% endblock %}
+{% block body %}
+
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-3 col-lg-2" style="display: none;">
+                <br>
+                <div class="form-group">
+                    <div class="input-group">
+                        <!-- Optional: possibility for the user to change the center location -->
+                        <input id="activmap-location" type="text" class="form-control" name="location" value="" placeholder="Location...">
+                        <span class="input-group-btn">
+                        <!-- Optional: possibility for the user to reset all the map (location, radius, filters) -->
+                        <a id="activmap-reset" class="btn btn-danger" href="#"><i class="fa fa-ban"></i> Reset</a>
+                    </span>
+                    </div>
+
+                    <!-- Optional: possibility for the user to change the radius -->
+                    <p>
+                        Radius:<br>
+                        <small>
+                            <input type="radio" name="activmap_radius" value="0"> None
+                            <input type="radio" name="activmap_radius" value="3"> 3km
+                            <input type="radio" name="activmap_radius" value="20"> 20km
+                            <input type="radio" name="activmap_radius" value="50"> 50km
+                            <input type="radio" name="activmap_radius" value="100"> 100km
+                        </small>
+                    </p>
+                </div>
+
+                <!-- Optional: possibility for the user to be geolocated -->
+                <a id="activmap-geolocate" class="btn btn-default" href="#"><i class="fa fa-crosshairs"></i> Geolocate</a>
+
+                <!-- Optional: possibility for the user to target the results on the map -->
+                <a id="activmap-target" class="btn btn-default" href="#"><i class="fa fa-bullseye"></i> Target results</a>
+
+                <!-- Activ'Map categories and tags -->
+                <div style="display: none" class="panel-group" id="activmap-accordion">
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" href="#collapse-tourism">
+                                    <i class="fa fa-suitcase"></i> Tourism
+                                </a>
+                            </h4>
+                        </div>
+                        <div id="collapse-tourism" class="panel-collapse collapse in">
+                            <div class="panel-body">
+                                <!-- Add checked="checked" to show the markers of this filter on page loading -->
+                                <input type="checkbox" name="marker_type[]" value="tourism_01" checked="checked"> Hotels<br>
+                                <input type="checkbox" name="marker_type[]" value="tourism_02"> Monuments
+                                <select name="marker_type[]">
+                                    <option value="">- Monument type -</option>
+                                    <option value="tourism_02_01" selected="selected">Places of worship</option>
+                                    <option value="tourism_02_02">Bridge</option>
+                                    <option value="tourism_02_03">Institution</option>
+                                </select><br>
+                                <input type="checkbox" name="marker_type[]" value="tourism_03" checked="checked"> Museums
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">
+                                <!-- Replace class "collapse" with "collapsed" to close this panel on page loading -->
+                                <a class="collapse" data-toggle="collapse" href="#collapse-services">
+                                    <i class="fa fa-bank"></i> Services
+                                </a>
+                            </h4>
+                        </div>
+                        <!-- Remove "in" from this class to close the panel on page loading -->
+                        <div id="collapse-services" class="panel-collapse collapse in">
+                            <div class="panel-body">
+                                <input type="checkbox" name="marker_type[]" value="services_01"> Culture<br>
+                                <input type="checkbox" name="marker_type[]" value="services_02"> Health<br>
+                                <input type="checkbox" name="marker_type[]" value="services_03"> Places of worship<br>
+                                <input type="checkbox" name="marker_type[]" value="services_04"> Safety<br>
+                                <input type="checkbox" name="marker_type[]" value="services_05"> Schools<br>
+                                <input type="checkbox" name="marker_type[]" value="services_06"> Sports
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">
+                                <!-- Replace class "collapse" with "collapsed" to close this panel on page loading -->
+                                <a class="collapse" data-toggle="collapse" href="#collapse-shops">
+                                    <i class="fa fa-shopping-cart"></i> Shops
+                                </a>
+                            </h4>
+                        </div>
+                        <!-- Remove "in" from the class to close this panel on page loading -->
+                        <div id="collapse-shops" class="panel-collapse collapse in">
+                            <div class="panel-body">
+                                <input type="checkbox" name="marker_type[]" value="shops_01"> Beauty<br>
+                                <input type="checkbox" name="marker_type[]" value="shops_02"> Clothes &amp; Jewels<br>
+                                <input type="checkbox" name="marker_type[]" value="shops_03"> Food<br>
+                                <input type="checkbox" name="marker_type[]" value="shops_04"> Services
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div id="activmap-wrapper">
+                    <!-- Places panel (auto removable) -->
+                    {% if   is_mobile() %}
+                    <div class="col-md-6 col-xs-12" style="margin-bottom: 25px">
+                    <div id="activmap-places" >
+                        <div id="activmap-results-num"></div>
+                    </div>
+                    </div>
+                    <div class="col-md-6 col-xs-12">
+                    <div id="activmap-container">
+                        <!-- Map container REQUIRED -->
+                        <div id="activmap-canvas"></div>
+                    </div>
+                    </div>
+                    {% else %}
+                            <div id="activmap-places" >
+                                <div id="activmap-results-num"></div>
+                            </div>
+                            <div id="activmap-container">
+                                <!-- Map container REQUIRED -->
+                                <div id="activmap-canvas"></div>
+                            </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
+   {# <script type="text/javascript" src="{{ asset('assets-commun/agence/jquery.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/agence/js/bootstrap.min.js') }}"></script>#}
+
+
+    <script src="https://maps.googleapis.com/maps/api/js?v=3.exp&amp;libraries=places&amp;language=en&amp;key=AIzaSyDBWvJQD9dv6VvabSNiAWJqQy74OIsG--Y"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/agence/js/jquery-activmap.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/agence/js/markercluster.min.js') }}"></script>
+
+
+    <!--[if lt IE 9]>
+    <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+
+    <script>
+        $(function(){
+            // Activ'Map plugin init
+            // All options here: http://activmap.pandao.eu/doc/#options
+            /**/
+
+            /**/
+            $('#activmap-wrapper').activmap({
+
+
+
+                places: [
+                    {% for pointVente in getPointVente() %}
+                    {
+                        title: "{{ pointVente.libelle }}",
+                        address: "{{ pointVente.adresse }}",
+                        url: "<a href='https://www.google.com/maps/dir/?api=1&origin=&destination={{ pointVente.latitude }},{{ pointVente.longitude }}' target='_blank'><i class='fa fa-map-marker'></i> iténéraire</a>",
+                        tags: ['tourism_01'],
+                        lat: '{{ pointVente.latitude }}',
+                        lng: '{{ pointVente.longitude }}',
+                        img: "{{ pointVente.photo }}",
+                        icon: '{{ asset('assets-commun/agence/images/icons/agency.svg') }}',
+                        phone: '{{ pointVente.tel1 }}'
+                    },
+                    {% endfor %}
+                      ],
+                icon: 'jquery-activmap/img/marker.png',
+                lat: 36.8067053,       //latitude of the center
+                lng: -10.0715973,       //longitude of the center
+                posPanel: 'left',
+                showPanel: true,
+                radius: 0,
+                cluster: true,
+                country: 'uk',
+                zoom: 12,
+                draggable:true,
+                mapType: 'roadmap',
+                request: 'large',
+                locationTypes: ['geocode','establishment']
+            });
+
+        });
+
+    </script>
+
+
+
+{% endblock %}
+

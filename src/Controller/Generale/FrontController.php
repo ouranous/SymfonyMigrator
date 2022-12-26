@@ -2,6 +2,7 @@
 
 namespace App\Controller\Generale;
 
+use App\Service\Generale;
 use App\Service\WSCMS;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
@@ -19,6 +20,11 @@ use Symfony\Component\Yaml\Yaml;
  */
 class FrontController extends AbstractController
 {
+    public function __construct(Generale $service)
+    {
+        $this->service = $service;
+    }
+
     /**
      * @Route("/maintenance-site", name="maintenance_site")
      */
@@ -136,17 +142,47 @@ class FrontController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
     }
 
+    /**
+     * @Route ("/villas-appartements", name="villas_appartement")
+     */
+    public function villasAppartement()
+    {
+        return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
+    }
+
+    /**
+     * @Route ("/navette-aeroport", name="navette_aeroport")
+     */
+    public function navetteAeroport()
+    {
+        return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
+    }
+
+    /**
+     * @Route ("/visa-assurances", name="visa_assurances")
+     */
+    public function visaAssurances()
+    {
+        return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
+    }
+
     private $key_crypt = '$octa|soft@os#travel';
 
     /**
      * @Route("/script")
      */
-    public function script(WSCMS $WSCMS, Request $request): Response
+    public function script(): Response
     {
-        if (isset($_GET['domaine-back']))
-            return new Response($_SERVER['DOMAINE_BACK']);
+        if (isset($_GET['domaine-back'])) return new Response($_SERVER['DOMAINE_BACK']);
 
-        return new Response(1);
+        if (isset($_GET['countryCode'])) {
+            $this->get('session')->set('DOMAINE_BACK', 'DOMAINE_BACK');
+            $countryCode =  strtoupper($_GET['countryCode']);
+            if (isset($_SERVER["DOMAINE_BACK_$countryCode"]))
+                $this->get('session')->set('DOMAINE_BACK', "DOMAINE_BACK_$countryCode");
+        }
+
+        return new Response("<span style='color:green'>Opération terminée avec succès</span>");
     }
 
     /**

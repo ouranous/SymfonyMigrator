@@ -1,5 +1,6 @@
 {% set configAffichage = getConfigAffichage() %}
 {% set add_select_pack = configAffichage.VOYAGE.ADD_SELECT_PACK == 'oui' %}
+{% set type_champ_periode = configAffichage.VOYAGE.TYPE_CHAMP_PERIODE %}
 
 {% extends 'FrontCommun/base.html.twig' %}
 {% import "FrontCommun/template_banner.html.twig" as tpl %}
@@ -29,7 +30,16 @@
         <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-01.css') }}">
     {% endif %}
     <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-pricing-01.css') }}">
+    <style>
+        ul.tarifs-pack li {
+            order: 5;
+        }
 
+        ul.tarifs-pack {
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
     <link href="{{ asset('assets-commun/css/icones.css') }}" rel="stylesheet" type="text/css"/>
 
 
@@ -369,8 +379,8 @@
                                         </div>
                                         <div class="header-right price">
                                             {% if details.aPartirDe=="true" %}
-                                            <p  class="price-start">  {{ "A partir de"|trans }}</p>
-                                                {% endif %}
+                                                <p class="price-start">  {{ "A partir de"|trans }}</p>
+                                            {% endif %}
                                             <span class="item-price">  {{ details.prix|devise(false,true) }}<sup
                                                         style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup></span>
                                             <p class="rant"> {{ "par personne"|trans }}</p>
@@ -405,6 +415,79 @@
                         </div>
                         <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3 container-sidebar">
                             <aside id="sidebar" class="sidebar-white">
+
+                            {% for pls in  details.PERIODES %}
+                               {% if pls.plans|length>0 and loop.first  %}
+                                   <div class="widget widget-categories">
+                                       <div class="widget-top">
+                                           <h3 class="widget-title">PLANS DE VOYAGE</h3>
+                                       </div>
+                                       <div class="form-group">
+                                           <label class="control-label"> {{ "Prochains départs"|trans }}</label>
+                                           <select class="form-control" id="sel2" style=" width: 100%; ">
+                                               {% for periode in details.PERIODES %}
+                                                   <option value="{{ periode.id }}"
+                                                           {% if loop.first %}selected{% endif %}>
+                                                       {% if configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle" %}
+                                                           {{ periode.libelle }}
+                                                       {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "periode" %}
+                                                           {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
+                                                       {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle-periode" %}
+                                                           {{ periode.libelle }} {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
+                                                       {% endif %}
+                                                   </option>
+                                               {% endfor %}
+                                           </select>
+                                       </div>
+                                       <div class="">
+                                           <div class="">
+                                               {% if details.PERIODES | length > 0 %}
+                                                   {% for periode in details.PERIODES %}
+                                                       {% set plans=periode.plans|length %}
+                                                       <div class="pack_item_palns" id="pl-{{ periode.id }}"
+                                                            style="padding-top:20px;{% if loop.first %}display:block;{% else %}display:none;{% endif %}">
+
+                                                           {% for pl in periode.plans %}
+                                                               <div class="widget-body" {% if not loop.last %}
+                                                                    style="border-bottom: 2px dotted #08a5ea;margin-bottom: 10px;"
+                                                                    {% endif %}id="plan-voyages">
+                                                                   {% if pl.company.logo is  null %}
+                                                                       <p> company:{{ pl.company.nom }}</p>
+                                                                   {% else %}
+                                                                       <div class="info_voyages_organises d-flex justify-content-between align-items-center"
+                                                                            style="justify-content: space-between;">
+                                                                           <img src="{{ pl.company.logo }}" class=""
+                                                                                title="{{ pl.company.nom }}"
+                                                                                style="width: 80px">
+                                                                           <div class="price">{{ pl.description|raw }}</div>
+                                                                       </div>
+                                                                   {% endif %}
+                                                                   <div class=" d-flex "
+                                                                        style="justify-content: space-between;margin-top: 10px;"
+                                                                        id="palnvol">
+                                                                       <h6 style="width: 100%"> Aéroport Départ: <br>
+                                                                           <div class="aeroport">{{ pl.aeroport }} </div>
+                                                                       </h6>
+                                                                       <div style="width: 150px"><img
+                                                                                   src="{{ asset('assets-commun/images/planeplan.svg') }}"
+                                                                                   class="" title="{{ pl.company.nom }}"
+                                                                                   style="width: 45px; "></div>
+                                                                       <h6 style="width: 85%">Aéroport Arrivée: <br>
+                                                                           <div class="aeroport"> {{ pl.aeroport_arrivee }}</div>
+                                                                       </h6>
+                                                                   </div>
+                                                               </div>
+                                                           {% endfor %}
+                                                       </div>
+                                                   {% endfor %}
+                                               {% endif %}
+                                           </div>
+                                       </div>
+                                   </div>
+                                    {% endif %}
+                            {% endfor %}
+
+
                                 {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS == 3 %}
                                     {% for description in details.descriptionsLateral %}
                                         {% if description.type.libelle=="Autre" %}
@@ -645,6 +728,17 @@
             });
         });
 
+        /*plan de voyage*/
+
+        $('#sel2').on('change', function () {
+            $(".pack_item_palns").hide();
+            $("#pl-" + $(this).val()).show();
+        });
+        /**/
+
+
+        /*periode pack*/
+        {% if type_champ_periode == 'select' %}
         $('#sel1').on('change', function () {
             $(".pack_item").hide();
             $("#p-" + $(this).val()).show();
@@ -652,10 +746,10 @@
             {% if add_select_pack %}
             $("select#packs option").hide();
             $("select#packs option.packs-" + $(this).val()).show();
-            $("select#packs option.packs-" + $(this).val()+":first").prop('selected',true);
+            $("select#packs option.packs-" + $(this).val() + ":first").prop('selected', true);
 
-            $("template.periode-pack").hide();
-            $("template#periode__periode__-pack__pack__".replace('__periode__', $('select#sel1').val()).replace('__pack__', $('select#packs').val())).show();
+            $("div.periode-pack").hide();
+            $("div#periode__periode__-pack__pack__".replace('__periode__', $('select#sel1').val()).replace('__pack__', $('select#packs').val())).show();
 
             {% endif %}
         });
@@ -666,6 +760,37 @@
             $("div#periode__periode__-pack__pack__".replace('__periode__', $('select#sel1').val()).replace('__pack__', $('select#packs').val())).show();
         })
         {% endif %}
+        {% endif %}
+
+
+        /*end periode pack */
+        {% if type_champ_periode == 'radio' %}
+        /*periode pack radio */
+        $('[name=sel1]').on('change', function () {
+            $(".pack_item").hide();
+            $("#p-" + $(this).val()).show();
+
+            {% if add_select_pack %}
+            $("label.packs").hide();
+            $("label.packs.packs-" + $(this).val()).show();
+            $("label.packs.packs-" + $(this).val() + ":first input").prop('checked', true);
+
+            $("div.periode-pack").hide();
+            $("div#periode__periode__-pack__pack__".replace('__periode__', $('[name=sel1]:checked').val()).replace('__pack__', $('[name=packs]:checked').val())).show();
+
+            {% endif %}
+        });
+
+        {% if add_select_pack %}
+        $('[name=packs]').on('change', function () {
+            $("div.periode-pack").hide();
+            $("div#periode__periode__-pack__pack__".replace('__periode__', $('[name=sel1]:checked').val()).replace('__pack__', $('[name=packs]:checked').val())).show();
+        })
+        {% endif %}
+        {% endif %}
+
+
+        /*end periode pack*/
     </script>
 
 

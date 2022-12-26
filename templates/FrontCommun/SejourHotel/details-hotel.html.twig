@@ -101,6 +101,7 @@
 {% block javascripts %}
     {{ parent() }}
 
+    <script type="text/javascript" src="{{ asset('assets-commun/js/calendar.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/Equipements.js') }}"></script>
 
     <script src="{{ asset('assets-commun/js/vuejs-component/vue-paginate.js') }}"></script>
@@ -115,8 +116,8 @@
             el: "#vjs-etiquette",
             data: {
                 etiquettes: [],
-                etiquettesEmplacement:[],
-                etiquettesSaison:[],
+                etiquettesEmplacement: [],
+                etiquettesSaison: [],
 
             }
         })
@@ -181,5 +182,83 @@
             $(".button-read-more").show();
             return false;
         });
+
+
+        $(document).ready(function () {
+            // calendar panel
+            var cal = new Calendar();
+            var unavailable_days = [];
+            var price_arr = new Object();
+            var retrocession = [];
+
+            var current_date = new Date();
+            var current_year_month = (1900 + current_date.getYear()) + "-" + (current_date.getMonth() + 1);
+            $("#select-month").find("[value='" + current_year_month + "']").prop("selected", "selected");
+            cal.generateHTML(current_date.getMonth(), (1900 + current_date.getYear()), unavailable_days, price_arr);
+            $(".calendar").html(cal.getHTML());
+            $('.loadingcalendar').prop("hidden", false);
+
+            $("#select-month").change(function () {
+                var unavailable_days = [];
+                var price_arr = new Object();
+                var retrocession = [];
+
+                var selected_year_month = $("#select-month option:selected").val();
+                var year = parseInt(selected_year_month.split("-")[0], 10);
+                var month = parseInt(selected_year_month.split("-")[1], 10);
+                $('.loadingcalendar').prop("hidden", false);
+                $.ajax({
+                    url: $("#select-month").find(':selected').data('href') + "?date=" + $("#select-month").val(),
+                    type: "GET",
+                    success: function (response) {
+                        var data = JSON.parse(JSON.stringify(response));
+
+                        $.each(data.tarifjour, function (index, element) {
+                            price_arr[parseInt(element.jour.split("-")[2], 10)] = "À partir de " + element.tarifMin + " <sup>{{ app.session.get('devise')['symbole'] }}</sup> <br>En " + element.codeArr;
+                            retrocession[parseInt(element.jour.split("-")[2], 10)] = element.isRetrocession;
+                            if (element.isStopSales)
+                                unavailable_days.push(parseInt(element.jour.split("-")[2], 10))
+                        })
+
+                        /*$.each(data.stopsales, function (index, element) {
+                            unavailable_days.push(parseInt(element.jour.split("-")[2], 10))
+                        })*/
+
+                        cal.generateHTML(month - 1, year, unavailable_days, price_arr, retrocession);
+                        $(".calendar").html(cal.getHTML());
+                        $('.loadingcalendar').prop("hidden", true);
+                    },
+                    error: function () {
+                        $('.loadingcalendar').prop("hidden", true);
+                    }
+                });
+
+            });
+
+            $("#select-month").change();
+        });
+    </script>
+
+    <script>
+
+        function setRecap() {
+            $('#recap-checkin').html(vjsAdvancedSearchSHE.checkin_fr)
+            $('#recap-nuitees').html(vjsAdvancedSearchSHE.nuitees + ' nuitées')
+            $('#recap-occupations').html(vjsAdvancedSearchSHE.recap_occupations)
+        }
+
+        $("#search").click(function () {
+            $("#result").show();
+            $("#filtre").hide();
+
+            setRecap()
+        });
+
+        $(document).on('click', '#edit-search', function () {
+            $("#result").hide();
+            $("#filtre").show();
+        });
+
+        setRecap();
     </script>
 {% endblock %}

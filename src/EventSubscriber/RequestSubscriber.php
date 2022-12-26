@@ -3,6 +3,7 @@
 namespace App\EventSubscriber;
 
 use App\Service\WSCMS;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Twig\Environment;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,10 +35,42 @@ class RequestSubscriber implements EventSubscriberInterface
     public function onKernelRequest(RequestEvent $event)
     {
         $request = $event->getRequest();
+        
+        if (!$this->session->has('DOMAINE_BACK')) {
+            $this->session->set('DOMAINE_BACK', 'DOMAINE_BACK');
+
+            if($_SERVER['CHECK_GEO_IP']=='true'){
+                $ch = curl_init();
+                curl_setopt($ch, CURLOPT_URL, "https://os-travel.com/_script?geoip={$request->getClientIp()}");
+                curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+                curl_setopt($ch, CURLOPT_HTTPHEADER, ["ClientHost:{$request->getSchemeAndHttpHost()}"]);
+                $output = curl_exec($ch);
+                curl_close($ch);
+
+                $ipdat = json_decode($output, true);
+
+                if (!key_exists('geoplugin_countryCode', $ipdat))
+                    throw new \Exception('Attempted to get "geoip_country_code_by_name"');
+                $countryCode = $ipdat['geoplugin_countryCode'];
+                if (isset($_SERVER["DOMAINE_BACK_$countryCode"]))
+                    $this->session->set('DOMAINE_BACK', "DOMAINE_BACK_$countryCode");
+            }
+        }
+
+        if (isset($_GET['seo'])) {
+            $token=base64_encode(json_encode([
+                'route'=>$request->get('_route'),
+                'params'=>$request->get('_route_params'),
+                'path'=>$this->router->generate($request->get('_route'), $request->get('_route_params'), 0)
+            ])) ;
+            $event->setResponse(new RedirectResponse($_SERVER[$this->session->get('DOMAINE_BACK','DOMAINE_BACK')]."/_script?seo=$token"));
+        }
+
         if ($this->session->has('langue-translat'))
             $request->setLocale($this->session->get('langue-translat'));
 
-        if (!in_array($request->getPathInfo(), ["/front/maintenance-site", "/front/check-cache-webservices"]) and strpos($request->getPathInfo(), "reset-cache-webservices")===false and file_exists('../var/site-en-maintenance.php')) {
+        if (!in_array($request->getPathInfo(), ["/front/maintenance-site", "/front/check-cache-webservices"]) and strpos($request->getPathInfo(), "reset-cache-webservices") === false and file_exists('../var/site-en-maintenance.php')) {
             $result = include '../var/site-en-maintenance.php';
             $ips = $result['ips'];
             $dateF = $result['dateFin'];

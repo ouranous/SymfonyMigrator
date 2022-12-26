@@ -12,9 +12,10 @@
         .header-media {
             margin-bottom: 25px;
         }
-       #display{
-           display:none !important
-    }
+
+        #display {
+            display: none !important
+        }
     </style>
 {% endblock %}
 
@@ -86,48 +87,58 @@
                                     <h4 class="contact-info-title">  {{ "Contact"|trans }} </h4>
                                 </div>
                                 {{ form_start(form,{attr:{id:'form_contact_new',action:path('contact') }} ) }}
-                                    <div class="form-group">
-                                        <label class="control-label" for="email">  {{ "Nom & Prénom"|trans }}  <span class="text-danger">*</span></label>
-                                        {{ form_widget(form.nom,{id:'contact_control',attr:{placeholder:'Votre Nom & Prénom',id:'contact_control',class:'form-control'}}) }}
-                                    </div>
-                                    <div class="form-group">
-                                        <label class="control-label" for="phone"> {{ "Email"|trans }}  <span class="text-danger">*</span></label>
-                                        {{ form_widget(form.email,{id:'contact_control',attr:{placeholder:'Votre Email',id:'contact_control',class:'form-control'}}) }}
-                                    </div>
-                                    <div class="form-group">
-                                        <label class="control-label" for="subject"> {{ "Numéro de téléphone"|trans }}  <span class="text-danger">*</span></label>
-                                        {{ form_widget(form.gsm,{id:'contact_control',attr:{placeholder:'Votre Télephone',id:'contact_control',class:'form-control'}}) }}
-                                    </div>
+                                <div class="form-group">
+                                    <label class="control-label" for="email">  {{ "Nom & Prénom"|trans }} <span
+                                                class="text-danger">*</span></label>
+                                    {{ form_widget(form.nom,{id:'contact_control',attr:{placeholder:'Votre Nom & Prénom',id:'contact_control',class:'form-control'}}) }}
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label" for="phone"> {{ "Email"|trans }} <span
+                                                class="text-danger">*</span></label>
+                                    {{ form_widget(form.email,{id:'contact_control',attr:{placeholder:'Votre Email',id:'contact_control',class:'form-control'}}) }}
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label" for="subject"> {{ "Numéro de téléphone"|trans }} <span
+                                                class="text-danger">*</span></label>
+                                    {{ form_widget(form.gsm,{id:'contact_control',attr:{placeholder:'Votre Télephone',id:'contact_control',class:'form-control'}}) }}
+                                </div>
 
 
                                 <div class="form-group">
-                                    <label class="control-label" for="subject"> {{ "Objet"|trans }}  <span class="text-danger">*</span></label>
+                                    <label class="control-label" for="subject"> {{ "Objet"|trans }} <span
+                                                class="text-danger">*</span></label>
                                     {{ form_widget(form.objet) }}
                                 </div>
 
 
                                 <div class="form-group">
-                                        <label class="control-label" for="message"> {{ "Message"|trans }}  <span class="text-danger">*</span></label>
-                                        {{ form_widget(form.message,{id:'contact_control',attr:{rows:'5',style:'margin-bottom: 5px',class:'form-control'}}) }}
-                                    </div>
+                                    <label class="control-label" for="message"> {{ "Message"|trans }} <span
+                                                class="text-danger">*</span></label>
+                                    {{ form_widget(form.message,{id:'contact_control',attr:{rows:'5',style:'margin-bottom: 5px',class:'form-control'}}) }}
+                                </div>
 
-                                    <div class="form-group">
-                                        <label class="control-label" for="message"> {{ "Pièce Joint"|trans }} </label>
-                                        {{ form_widget(form.piecejoint,{attr:{class:'form-control'}}) }}
-                                    </div>
+                                <div class="form-group">
+                                    <label class="control-label" for="message"> {{ "Pièce Joint"|trans }} </label>
+                                    <input type="file" id="_piecejoint" class="form-control">
+                                    {{ form_widget(form.piecejoint,{attr:{class:'hidden'}}) }}
+                                </div>
+                                {{ form_widget(form.website,{id:'website',attr:{placeholder:'',id:'website'}}) }}
+
                                 {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
-                                     <div class="form-group">
-                                    <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}" ></div>
+                                    <div class="form-group">
+                                        <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
 
-                                     </div>
+                                    </div>
                                     <br>
                                 {% endif %}
-                                        <div class="form-group">
-                                    <button type="submit" class="btn btn-secondary btn-long"> {{ "Envoyer"|trans }}  </button> <span class="status-message"></span>
-                                        </div>
+                                <div class="form-group">
+                                    <button type="submit"
+                                            class="btn btn-secondary btn-long"> {{ "Envoyer"|trans }}  </button>
+                                    <span class="status-message"></span>
+                                </div>
                                 {{ form_end(form) }}
                             </div>
-                            <div class="col-md-3 col-sm-6 col-xs-12">   
+                            <div class="col-md-3 col-sm-6 col-xs-12">
                                 {% if infoAgence is not null %}
                                     {{ infoAgence|raw }}
                                 {% endif %}
@@ -424,8 +435,25 @@
 
             google.maps.event.addDomListener(window, 'load', initMap);
         })(jQuery)
-    </script>
-    <script>
+
+        document.getElementById('_piecejoint').addEventListener('change', (e) => {
+            const file = e.target.files[0];// Get a reference to the file
+            $('#form_piecejoint').val('');
+            if (file === undefined) return
+            const reader = new FileReader();// Encode the file using the FileReader API
+            reader.onloadend = () => {
+                const base64String = reader.result
+                    .replace('data:', '')
+                    .replace(/^.+,/, '');
+                $('#form_piecejoint').val(JSON.stringify({
+                    data:base64String,
+                    filename:file.name,
+                    contentType:file.type
+                }));
+            };
+            reader.readAsDataURL(file);
+        });
+
         $('#form_contact_new').on('submit', function (e) {
             e.preventDefault();
             formData = $(this).serializeArray();
@@ -459,10 +487,10 @@
     {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
         <script src="https://www.google.com/recaptcha/api.js" async defer></script>
         <script type="text/javascript">
-            window.onload = function() {
+            window.onload = function () {
                 var $recaptcha = document.querySelector('#g-recaptcha-response');
 
-                if($recaptcha) {
+                if ($recaptcha) {
                     $recaptcha.setAttribute("required", "required");
                 }
             };

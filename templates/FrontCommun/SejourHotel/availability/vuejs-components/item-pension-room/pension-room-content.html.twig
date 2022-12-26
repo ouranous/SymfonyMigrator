@@ -49,7 +49,7 @@
 
                             {% if configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'radiobox' %}
                                 <div class="checkbox" v-for="(chambre , index_chbr) in occupation.Rooms" type="radio"
-                                     :key="idHotel + '-' + index_arr + '-' + index_occp + '-' + chambre.Id" v-if="index_chbr <= (max_collapsed-1)"
+                                     :key="idHotel + '-' + index_arr + '-' + index_occp + '-' + index_chbr" v-if="index_chbr <= (max_collapsed-1)"
                                      id="radio-button">
                                     {{ macro('sejour-hotel.availability').inputChambreRodio(configAffichage) }}
                                 </div>
@@ -58,7 +58,7 @@
 
                                 <div :id="'collapse' + idHotel + '-' + arrangement.Id + '-' + index_occp" class="collapse" data-parent="#accordion">
                                     <div class="checkbox" v-for="(chambre , index_chbr) in occupation.Rooms" type="radio"
-                                         :key="idHotel + '-' + index_arr + '-' + index_occp + '-' + chambre.Id" v-if="index_chbr > (max_collapsed-1)"
+                                         :key="idHotel + '-' + index_arr + '-' + index_occp + '-' + index_chbr" v-if="index_chbr > (max_collapsed-1)"
                                          id="radio-button">
                                         {{ macro('sejour-hotel.availability').inputChambreRodio(configAffichage) }}
                                     </div>
@@ -72,7 +72,7 @@
                                 <select ref="select" v-model="chambres[index_arr]['rooms'][index_occp]['chambre']"
                                         @change="selectedRoom(index_occp)" class="select-liste-v2">
                                     <option v-for="(chambre , index_chbr) in occupation.Rooms"
-                                            :key="idHotel + '-' + index_arr + '-' + index_occp + '-' + chambre.Id"
+                                            :key="idHotel + '-' + index_arr + '-' + index_occp + '-' + index_chbr"
                                             :data-content="`<span style='display: inline-block;min-width:80px;'>${ chambre.Name }{% if app.request.get('provider') %} <i><small color='blue'>${ chambre.Provider }</small></i>{% endif %}</span>
                                                                 {% if configAffichage.HOTEL.INFO_SELECT_CHAMBRE == 'dans-select-chambre' %}
                                                                     ${ chambre.NotRefundable ? `{% if  is_mobile() %}<br> {% endif %}<span class='label label-danger-v2' {% if not is_mobile() %} style='margin-left: 15px;' {% endif %} >{{ "non remboursable"|trans }}</span>` : ''}
@@ -80,7 +80,7 @@
                                                                     ${ chambre.CancellationDeadline ? `<span class='label label-success' {% if not is_mobile() %} style='margin-left: 15px;' {% endif %} >{{ "Annulation gratuite avant"|trans }} ${ chambre.CancellationDeadline }</span>` : ''}
                                                                     ${ chambre.OnRequest ? `<span class='label label-warning' {% if not is_mobile() %} style='margin-left: 5px;'  {% endif %} >{{ "Sur demande"|trans }}</span>` : `<span class='label label-success'>{{ "Disponible"|trans }}</span>`}
                                                                 {% endif %}
-                                                                    <span style=' {% if not is_mobile() %} float: right; {% endif %} ' >${ parseFloat(chambre.Price).formatMoney(3, ',', ' ') }</span>
+                                                                    <span class='price-select-room' style=' {% if not is_mobile() %} float: right; {% endif %} ' >${ parseFloat(chambre.Price).formatMoney(3, ',', ' ') } </span>
                                                                     `"
                                             :value="chambre.Id">
                                     </option>
@@ -88,7 +88,7 @@
 
 
                                 <div class="checkbox" v-for="(vue , index_vue) in result.Pax[index_occp].Room.View"
-                                     :key="idHotel + '-' + index_arr + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-v' + vue.Id">
+                                     :key="idHotel + '-' + index_arr + '-' + index_occp + '-v' + index_vue">
                                     <label>
                                         <input type="checkbox" :value="vue.Id" @change="selectedRoom(index_occp)"
                                                v-model="chambres[index_arr]['rooms'][index_occp]['vues']"
@@ -98,7 +98,7 @@
                                 </div>
                                 <div class="checkbox"
                                      v-for="(supp , index_supp) in result.Pax[index_occp].Room.Supplement"
-                                     :key="idHotel + '-' + index_arr + '-' + index_occp + '-' + result.Pax[index_occp].Room.Id + '-s' + supp.Id">
+                                     :key="idHotel + '-' + index_arr + '-' + index_occp + '-s' + index_supp">
                                     <label>
                                         <input type="checkbox" :value="supp.Id" @change="selectedRoom(index_occp)"
                                                v-model="chambres[index_arr]['rooms'][index_occp]['supps']"
@@ -146,7 +146,7 @@
                                     class="room-info"><a href="#"
                                                          class="room-info">  {{ "Chambre sur demande"|trans }}</a></span></span>
 
-                        <button type="button" v-if="result.btnReserver" @click="tarifDispo"
+                        <button type="button" {#v-if="result.btnReserver"#} @click="tarifDispo"
                                 onclick0="$(this).find('i').removeClass('fa-angle-rconsommeeight').addClass('fa-spinner fa-spin')"
                                 class="btn btn-primary btn-reservation-liste">  {{ "Réserver"|trans }}
                             : <span class="prix-list-sht"><span> ${ result.Total.formatMoney(3, ',', ' ') } </span><sup

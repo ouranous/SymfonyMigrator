@@ -45,7 +45,7 @@
     {% for article in ArticlesElement().desktop %}
         {% if article.code=="promo-popup-home" %}
             {% for ele in article.elements %}
-                <div class="  modal fade" id="myModal">
+                <div class="  modal fade" id="modal-login-register">
                     <div class="  swal2-container swal2-center modal swal2-show modal-dialog modal-lg modal-dialog-centered"
                          role="document" style="overflow-y: auto;">
                         <div aria-labelledby="swal2-title" aria-describedby="swal2-html-container"
@@ -103,31 +103,29 @@
 
 {% block jquery %}
     <script>
-        var vjsFormSearch = new Vue({
-            el: '#vjs-form-search',
-            data: {
-                module: "hotel",
-                colmdDateRange: 3,
-                colmdOccp: 4,
-            },
-            methods: {
-                changeModule(module) {
-                    $('#vjs-form-search').hide()
-                    setTimeout(function () {
-                        vjsFormSearch.module = module
-                        vjsFormSearch.colmdDateRange = (module == 'hotel' ? 3 : 4)
-                        vjsFormSearch.colmdOccp = (module == 'hotel' ? 4 : 6)
-                        $('#vjs-form-search').show()
-                    },100)
+        function FormSearch(search_type) {
+            $('#form-search').hide()
+            $('#tab-search input#search-type').val(search_type)
+            setTimeout(function () {
+                if(search_type=='hotel'){
+                    $('#tab-search #input-daterange').addClass('col-md-3').removeClass('col-md-4')
+                    $('#tab-search #input-occupation').addClass('col-md-4').removeClass('col-md-6')
+                    $('#tab-search #input-destination').show()
                 }
-            }
-        });
+                else if(search_type=='voyages'){
+                    $('#tab-search #input-destination').hide()
+                    $('#tab-search #input-daterange').removeClass('col-md-3').addClass('col-md-4')
+                    $('#tab-search #input-occupation').removeClass('col-md-4').addClass('col-md-6')
+                }
+                $('#form-search').show()
+            },100)
+        }
 
         $(window).on('load', function () {
             var delayMs = 1500;
 
             setTimeout(function () {
-                $('#myModal').modal('show');
+                $('#modal-login-register').modal('show');
             }, delayMs);
         });
     </script>
