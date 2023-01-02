@@ -8,8 +8,8 @@
             //console.log('%c data itemPensionRoom', 'background: red; color: #fff');
             let chambres = []
             this.hotel.Price.BoardingByRooms.map((pax, idx) => {
-                let vues= []
-                let supps= []
+                let vues = []
+                let supps = []
                 pax.Rooms.map((room, idx) => {
                     vues.push([])
                     supps.push([])
@@ -29,7 +29,7 @@
                 stopSales: this.hotel.StopSales,
                 paramsRouteDetails: this.hotel.paramsRouteDetails,
                 chambres: chambres,
-                arrangement:this.hotel.Price.BoardingByRooms[0].Rooms[0].Boarding[0].Id ,
+                arrangement: this.hotel.Price.BoardingByRooms[0].Rooms[0].Boarding[0].Id,
 
                 indexOccp: 0,
                 occupations: this.hotel.Price.BoardingByRooms
@@ -145,11 +145,11 @@
                 viewAlert(this.result.Pax[index_occp].Room.infos, '')
             },
             ChbrArr: function (chambre) {
-                let idArr=this.arrangement
+                let idArr = this.arrangement
                 let res = chambre.Boarding.filter(function (boarding) {
                     return boarding.Id == idArr
                 });
-                return  res[0]
+                return res[0]
             },
             tarifDispo: function () {
                 let BookingRooms = []
@@ -234,17 +234,17 @@
                         BoardingName: chbr_arrg[0].Room.Name,
                         Total: result.Total,
                         Client: {
-                        {% if is_granted('ROLE_CLIENT_B2B') %}
+                            {% if is_granted('ROLE_CLIENT_B2B') %}
                             Name: '{{ client.nomPrenom }}',
                             Email: '{{ client.email ? client.email : amicale.email }}',
                             GSM: '{{ client.tel ? client.tel : amicale.tel }}',
                             Adresse: '{{ client.adresse ? client.adresse : amicale.adresse }}',
-                        {% else %}
+                            {% else %}
                             Name: '',
                             Email: '',
                             GSM: '',
                             Adresse: '',
-                        {% endif %}
+                            {% endif %}
                             Comment: '',
                             Matricule: ''
                         },
@@ -298,4 +298,10 @@
             $(this.$refs.select).off().selectpicker('destroy')
         }
     }
+
+    $(document).on('click', '.room-ligne', function () {
+        $(this).find('[type="radio"]:first').prop('checked', true)
+        $(this).closest('.room-block').find('.room-ligne').removeClass('active')
+        $(this).addClass('active')
+    })
 </script>

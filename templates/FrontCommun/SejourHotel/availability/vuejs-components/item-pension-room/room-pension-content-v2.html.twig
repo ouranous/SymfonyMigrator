@@ -6,10 +6,15 @@
     button.btn-reservation-liste {
         float: right;
     }
+
+    .room-ligne.active{
+        border: 3px solid #006ab4;
+        background-color: #edebe496;
+    }
 </style>
 <template id="item-room-pension">
     <div class="hotel-prices">
-        <div v-for="(occupation , index_occp) in occupations" :key="idHotel + '-' + index_occp">
+        <div v-for="(occupation , index_occp) in occupations" :key="idHotel + '-' + index_occp" class="room-block">
             <div class="row">
                 <div class="col-sm-12 padding-8 bg-radio">
                     <div class="form-group">
@@ -18,7 +23,7 @@
                                     class="fs-11"><b color="blue">${ result[index_occp].recapOcc }</b></span>
 
                             {% if configAffichage.HOTEL.INFO_SELECT_CHAMBRE == 'sur-select-chambre' %}
-                                <span class="label label-info boutonarticle"
+                                <span class="label label-info boutonarticle  "
                                       v-if="result[index_occp].Room.infos"
                                       @click="popupInfosChbr(index_occp)"><i
                                             class="fa fa-info room-info-badge"></i><a href="javascript:void(0);"
@@ -41,14 +46,54 @@
 
                         </label>
 
-                        <div v-for="(chambre , index_chbr) in occupation.Rooms"
+                        <div class="room-ligne " v-for="(chambre , index_chbr) in occupation.Rooms"
+                             :class="{ 'active': index_chbr === 0 }"
                              :key="idHotel + '-' + index_occp + '-' + index_chbr">
                             <div class="row form-group">
-                                <div class="col-md-4">
-                                    <label class="radio-chambre"><input type="radio" :value="chambre.Id"
-                                                                        :name="idHotel + '-' + index_occp"
-                                                                        v-model="chambres[index_occp]['chambre']">
-                                        ${chambre.Name}</label>
+                                <div class="col-md-4" style="padding-left: 4px;">
+                                    <img :src="'{{ domaineBack() }}/' + chambre.Photo" alt="thumb" class="photo-hotel imgroomv2">
+
+                                </div>
+                                <div class="col-md-8">
+
+                                    <div class=" clearfix">
+                                        <div class="room-left">
+                                            <label class="radio-chambre">
+                                                <input type="radio" :value="chambre.Id" class="room-check"
+                                                       :name="idHotel + '-' + index_occp"
+                                                       v-model="chambres[index_occp]['chambre']">
+                                                ${chambre.Name}
+                                            </label>
+                                        </div>
+                                        <div class="room-right room-price-info">
+                                            <div class="info-row price">
+                                                <p class="price-start"> {{"A partir de "|trans}}</p>
+                                                <h3>${ parseFloat(chambre.Boarding[0].Price).formatMoney(3, ',', ' ',true) }
+
+                                                    <sup style=" font-size: 60%; ">
+                                                        {{ deviseSelected().symbole }}
+                                                    </sup>
+                                                </h3>
+                                                <p class="rant old-price" v-if="chambre.Boarding[0].BasePrice > chambre.Boarding[0].Price">
+                                                    ${ chambre.Boarding[0].BasePrice
+                                                    } {{ deviseSelected().symbole }} </p>
+                                                <p class="rant">${ chambre.Boarding[0].Name }</p>
+                                                <p v-if="chambre.Boarding[0].disponible > 0 " class="rant badge nn">${ chambre.Boarding[0].disponible } chambre(s)</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <p class="text-crope description-roomv2" v-html="chambre.Description"></p>
+                                    </div>
+                                    <ul class="actions amenagement-room">
+                                        <li v-for="icon in chambre.Icones">
+                                            <img data-toggle="tooltip" data-placement="top" class="amenagement"
+                                                 v-if="icon"
+                                                 :title="icon.alt"
+                                                 :src="` {{ domaineBack() }}/${ icon.src }`">
+                                        </li>
+                                    </ul>
 
                                     <div class="checkbox" v-for="(vue , index_vue) in ChbrArr(chambre).View"
                                          :key="idHotel + '-' + index_occp + '-' + index_chbr + '-v' + index_vue">
@@ -70,8 +115,6 @@
                                             ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
                                         </label>
                                     </div>
-                                </div>
-                                <div class="col-md-8">
                                     <select ref="select" v-model="arrangement"
                                             class="select-liste-v2">
                                         <option v-for="(arrangement , index_arr) in chambre.Boarding"
