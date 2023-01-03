@@ -427,7 +427,7 @@ class IndexController extends AbstractController
     }
 
     /**/
-    public function showTarifsChambre(WSCMS $WSCMS, WSSejourHotel $hotel): Response
+    public function showTarifsChambre($id_hotel,WSCMS $WSCMS, WSSejourHotel $hotel): Response
     {
         $groupeCategories = $WSCMS->Element()['Elements'];
 
@@ -443,9 +443,8 @@ class IndexController extends AbstractController
 
             }
         }
-        return $this->render($this->service->checkCustomTemplate('show-tarifschambre.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->TarifsChambre()['TarifsChambre']]);
+        return $this->render($this->service->checkCustomTemplate('show-tarifschambre.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->TarifsChambre(['Hotel'=>$id_hotel])['TarifsChambre']]);
     }
-
     /**/
 
 
