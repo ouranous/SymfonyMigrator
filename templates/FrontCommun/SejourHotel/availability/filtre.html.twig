@@ -24,15 +24,15 @@
     {% endif %}
 {% endblock %}
 
-<div class="filtre-home-hotels">
+<div class="filtre-home-hotels"{% if plateforme_hotel %} id="recap-room"{% endif %}>
     <aside id="sidebar" class="sidebar-white {% if configAffichage.HOTEL.BLOC_FILTRE == 2 %}padding-top30{% endif %}">
 
-        <div class="widget widget-range">
-            <div id="vjs-refine-result" class="widget-body" v-show="visible">
+        <div {% if not plateforme_hotel %} class="widget widget-range" {% endif %}>
+            <div id="vjs-refine-result" class="widget-body{% if plateforme_hotel %} card reservation-detail{% endif %}" v-show="visible">
 
-                {% if app.request.server.get('PLATEFORME_HOTEL') == true %}
-                    <div class="hidden-sm hidden-xs">
-                        <h2 id="availibility_hotel">
+                {% if plateforme_hotel %}
+                    <div class="hidden-sm hidden-xs card-header">
+                        <h2 id="availibility_hotel" class="mb-0 lh-1">
                             {{ "Réservation détail"|trans }}
                         </h2>
                     </div>
@@ -125,8 +125,7 @@
                                                 class="room-info"><a href="#"
                                                                      class="room-info">  {{ "Chambre sur demande"|trans }}</a></span></span>
 
-                                    <button type="button" {#v-if="result.btnReserver"#} @click="tarifDispo"
-                                            onclick0="$(this).find('i').removeClass('fa-angle-rconsommeeight').addClass('fa-spinner fa-spin')"
+                                    <button type="button" {#v-if="result.btnReserver"#}
                                             class="btn btn-primary btn-reservation-liste pull-left "
                                             style="margin-top: 10px">  {{ "Réserver"|trans }}
                                         :
