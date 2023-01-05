@@ -82,6 +82,13 @@
         var vjsRefineResult = new Vue({
             el: "#vjs-refine-result",
             data: {
+                checkin: '',
+                checkout: '',
+                destination: '',
+                occupations: '',
+                nuitees: '',
+                result: null,
+
                 min_prix: 0,
                 max_prix: 0,
                 filre_prix: [0, 0],
@@ -150,25 +157,25 @@
             },
             computed: {
                 paginate_per: {
-                    get () {
+                    get() {
                         return vjsListHotels.paginate_per
                     },
-                    set (val) {
+                    set(val) {
                         vjsListHotels.paginate_per = parseInt(val)
                     }
                 }
             },
             mounted() {
                 $('#vjs-sort-hotels select').selectpicker('refresh')
-                    //$(this.$refs.select).selectpicker('refresh')
+                //$(this.$refs.select).selectpicker('refresh')
             },
             updated() {
                 $('#vjs-sort-hotels select').selectpicker('refresh')
-                    //$(this.$refs.select).selectpicker('refresh')
+                //$(this.$refs.select).selectpicker('refresh')
             },
             destroyed() {
                 $('#vjs-sort-hotels select').off().selectpicker('destroy')
-                    //$(this.$refs.select).off().selectpicker('destroy')
+                //$(this.$refs.select).off().selectpicker('destroy')
             }
         })
 
@@ -178,5 +185,27 @@
         vjsAdvancedSearchSHT.callAvailabilitySHT()
         {% endif %}
 
+
+        {% if app.request.server.get('PLATEFORME_HOTEL') == true %}
+        $(function () {
+            var topPadding = 50;
+            var offset = $("#sidebar").offset();
+
+            $(window).scroll(function () {
+
+                if ($(window).scrollTop() > offset.top) {
+                    marginTop = $(window).scrollTop() - offset.top + topPadding
+                    if ((marginTop + offset.top + $("#sidebar").height()) < ($("#vjs-list-hotels").offset().top + $("#vjs-list-hotels").height()))
+                        $("#sidebar").stop().animate({
+                            marginTop: marginTop
+                        });
+                } else {
+                    $("#sidebar").stop().animate({
+                        marginTop: 0
+                    });
+                }
+            });
+        });
+        {% endif %}
     </script>
 {% endblock %}

@@ -137,7 +137,7 @@
                 chbr_arrg.chambreSurDemande = chambreSurDemande
                 chbr_arrg.allotement = allotement
                 chbr_arrg.btnReserver = (chbr_arrg.MinStay === undefined && chbr_arrg.StopSales.length == 0)
-                vjsRecapSearch.result=chbr_arrg
+                vjsRefineResult.result = chbr_arrg
                 return chbr_arrg
             }
         },
@@ -151,6 +151,11 @@
                     return boarding.Id == idArr
                 });
                 return res[0]
+            },
+            selectRoom: function (hotel,occp, chambre) {
+                $(this.$refs[`${hotel}-${occp}-${this.chambres[occp]['chambre']}`]).removeClass('active')
+                this.chambres[occp]['chambre'] = chambre
+                $(this.$refs[`${hotel}-${occp}-${chambre}`]).addClass('active')
             },
             tarifDispo: function () {
                 let BookingRooms = []
@@ -300,9 +305,9 @@
         }
     }
 
-    $(document).on('click', '.room-ligne', function () {
+    /*$(document).on('click', '.room-ligne', function () {
         $(this).find('[type="radio"]:first').prop('checked', true)
         $(this).closest('.room-block').find('.room-ligne').removeClass('active')
         $(this).addClass('active')
-    })
+    })*/
 </script>
