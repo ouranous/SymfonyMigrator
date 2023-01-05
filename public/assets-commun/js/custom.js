@@ -1565,6 +1565,48 @@ var nice = false;
         });
 
     }
+    var p_post_card_omra = $("#carousel-post-card-omra");
+    if (p_post_card_omra.length > 0) {
+
+        p_post_card_omra.owlCarousel({
+            rtl: houzez_rtl,
+            loop: true,
+            dots: false,
+            slideBy: 1,
+            nav: true,
+            navText: ["<i class='fa fa-angle-left'></i>", "<i class='fa fa-angle-right'></i>"],
+            smartSpeed: 600,
+            responsive: {
+                0: {
+                    items: 1
+                },
+                320: {
+                    items: 1
+                },
+                480: {
+                    items: 1
+                },
+                768: {
+                    items: 2
+                },
+                1000: {
+                    items: 2,
+
+                },
+                1280: {
+                    items: 2
+                }
+            }
+        });
+
+        $('.btn-crl-post-card--omra-prev').on('click', function() {
+            p_post_card_omra.trigger('prev.owl.carousel', [600])
+        });
+        $('.btn-crl-post-card-omra-next').on('click', function() {
+            p_post_card_omra.trigger('next.owl.carousel', [600])
+        });
+
+    }
 
     var p_post_card_block = $("#carousel-post-card-block");
     if (p_post_card_block.length > 0) {
