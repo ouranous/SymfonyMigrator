@@ -2255,3 +2255,27 @@ $(window).scroll(function() {
         $('#filtre-v1').removeClass('sticky')
     }
 });
+
+
+$(function () {
+    var topPadding = 50;
+    var offset = $("#recap-room").offset();
+
+    $(window).scroll(function () {
+
+        if ($(window).scrollTop() > offset.top) {
+            marginTop = $(window).scrollTop() - offset.top + topPadding
+            if ((marginTop + offset.top + $("#recap-room").height()) < ($("#vjs-list-hotels").offset().top + $("#vjs-list-hotels").height()))
+                $("#recap-room").stop().animate({
+                    marginTop: marginTop
+                });
+        } else {
+            $("#recap-room").stop().animate({
+                marginTop: 0
+            });
+        }
+    });
+});
+
+
+
