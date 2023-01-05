@@ -8,7 +8,7 @@
             BookingCreation: [],
             hotel_loading: 1,
             nbr_room: 0,
-            paginate_per: {{ configAffichage.HOTEL.INTERVALLE_PAGINATION|split('default')[1]  }},
+            paginate_per: {{ configAffichage.HOTEL.INTERVALLE_PAGINATION|split('default')[1] }},
             recap: {
                 checkin: '',
                 checkout: '',
@@ -64,6 +64,23 @@
         components: {itemHotel}
     })
 
+    var vjsRecapSearch = new Vue({
+        el: "#vjs-recap-search",
+        data: {
+            checkin: '',
+            checkout: '',
+            destination: '',
+            occupations: '',
+            nuitees: '',
+            result: null
+        },
+        methods: {
+            tarifDispo: function () {
+                itemPensionRoom.tarifDispo()
+            }
+        }
+    })
+
     $("form#tarif-dispo-v2").submit(function (e) {
         e.preventDefault();
 
@@ -79,7 +96,7 @@
             if (result.Error === undefined)
                 setTimeout(function () {
                     self.submit();
-                },500)
+                }, 500)
             else
                 viewAlert(result.Error, 'danger')
         }).fail(function () {
