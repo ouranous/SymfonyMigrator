@@ -49,8 +49,8 @@
             checkin_en: '{{ checkin|date('Y-m-d') }}',
             checkout_en: '{{ checkin|date_modify("+" ~ nuitees ~ " day")|date('Y-m-d') }}',
             nuitees: {{ nuitees }},
-            pays: '{{ selected_destination ? selected_destination.pays : 'all' }}',
-            ville: '{{ selected_destination ? selected_destination.ville : 'all' }}',
+            pays: '{{ (selected_destination and selected_destination.pays is defined) ? selected_destination.pays : 'all' }}',
+            ville: '{{ (selected_destination and selected_destination.ville is defined) ? selected_destination.ville : 'all' }}',
             hotel: '{{ (selected_destination and selected_destination.hotel is defined) ? selected_destination.hotel : 'tous' }}',
             destination: '{{ selected_destination ? selected_destination.type ~ '-' ~ selected_destination.id : 'all' }}',
             lbl_destination: '{{ selected_destination ? selected_destination.name : '' }}',
@@ -153,12 +153,14 @@
                     occupations: this.recap_occupations
                 }
 
-                vjsRefineResult.checkin = this.checkin_fr
-                vjsRefineResult.checkout = this.checkout_fr
-                vjsRefineResult.destination = this.lbl_destination
-                vjsRefineResult.occupations = this.recap_occupations
-                vjsRefineResult.nuitees = this.nuitees
-                vjsRefineResult.result = null
+                if (typeof vjsRefineResult !== 'undefined') {
+                    vjsRefineResult.checkin = this.checkin_fr
+                    vjsRefineResult.checkout = this.checkout_fr
+                    vjsRefineResult.destination = this.lbl_destination
+                    vjsRefineResult.occupations = this.recap_occupations
+                    vjsRefineResult.nuitees = this.nuitees
+                    vjsRefineResult.result = null
+                }
 
                 var BookingDetails = {
                     "CheckIn": this.checkin_en,
