@@ -32,7 +32,8 @@
     {% set villes_hotels = [] %}
     {% set selected_destination = destination %}
 {% else %}
-    {% set villes_hotels = getVillesHotels(produit==''?'SHT':produit,onlySearchCity, app.request.get('destination'), configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL) %}
+    {% set villes_hotels = getVillesHotels(produit==''?'SHT':produit,onlySearchCity, _destination is defined ? _destination : 'all', configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL) %}
+
     {% set selected_destination = villes_hotels.selected_destination %}
     {% set villes_hotels = villes_hotels.destinations %}
 {% endif %}
@@ -48,6 +49,9 @@
             checkin_en: '{{ checkin|date('Y-m-d') }}',
             checkout_en: '{{ checkin|date_modify("+" ~ nuitees ~ " day")|date('Y-m-d') }}',
             nuitees: {{ nuitees }},
+            pays: '{{ selected_destination ? selected_destination.pays : 'all' }}',
+            ville: '{{ selected_destination ? selected_destination.ville : 'all' }}',
+            hotel: '{{ (selected_destination and selected_destination.hotel is defined) ? selected_destination.hotel : 'tous' }}',
             destination: '{{ selected_destination ? selected_destination.type ~ '-' ~ selected_destination.id : 'all' }}',
             lbl_destination: '{{ selected_destination ? selected_destination.name : '' }}',
             occupations: '',
@@ -76,12 +80,15 @@
                         viewAlert('Veuillez choisir une ville ou un hôtel', 'danger')
                         return
                     }
+
                     var routeFiltre = Routing.generate('sejour_hotel_availability', {
                         ...{
                             checkin: this.checkin_en,
                             nuitees: this.nuitees,
                             rooms: this.occupations,
-                            destination: this.destination,
+                            pays: this.pays,
+                            ville: this.ville,
+                            hotel: this.hotel,
                             source: "{{ app.request.get('source','all') }}",
                             hotelMonde: "{{ app.request.get('hotelMonde','0') }}"
                         }, ...{{ app.request.query.all|json_encode|raw }}
@@ -91,8 +98,6 @@
                 $('#mobile-destination').html(`<i class="fa fa-${this.destination.split('-')[0] == 'v' ? 'map-marker' : 'hotel'} fa-1" aria-hidden="true" style=" margin-left: 1px;"></i> ` + this.lbl_destination);
                 $('#mobile-sejour').html(`Du ${this.checkin_fr.substr(0, 5)} au ${this.checkout_fr.substr(0, 5)} soit ${this.nuitees == 1 ? 'une' : this.nuitees} nuitée${this.nuitees > 1 ? 's' : ''}`);
                 $('#mobile-occupations').html(this.recap_occupations);
-
-
 
                 {% if app.request.get('_route') in ['accueil'] %}
                 window.location = routeFiltre
@@ -148,11 +153,11 @@
                     occupations: this.recap_occupations
                 }
 
-                vjsRefineResult.checkin =this.checkin_fr
-                vjsRefineResult.checkout =this.checkout_fr
-                vjsRefineResult.destination =this.lbl_destination
-                vjsRefineResult.occupations =this.recap_occupations
-                vjsRefineResult.nuitees =this.nuitees
+                vjsRefineResult.checkin = this.checkin_fr
+                vjsRefineResult.checkout = this.checkout_fr
+                vjsRefineResult.destination = this.lbl_destination
+                vjsRefineResult.occupations = this.recap_occupations
+                vjsRefineResult.nuitees = this.nuitees
                 vjsRefineResult.result = null
 
                 var BookingDetails = {
@@ -397,6 +402,11 @@
                 return
 
             var item = val.items[val.currentIndex].data
+
+            vjsAdvancedSearch{{ produit }}.pays = item.pays
+            vjsAdvancedSearch{{ produit }}.ville = item.ville
+            vjsAdvancedSearch{{ produit }}.hotel = (item.hotel === undefined ? 'tous' : item.hotel)
+
             vjsAdvancedSearch{{ produit }}.destination = item.value
             vjsAdvancedSearch{{ produit }}.lbl_destination = item.text
         }
@@ -455,6 +465,11 @@
         //highlighter: Object,
         afterSelect: function (item) {
             $input.val(item.name).change();
+
+            vjsAdvancedSearch{{ produit }}.pays = item.pays
+            vjsAdvancedSearch{{ produit }}.ville = item.ville
+            vjsAdvancedSearch{{ produit }}.hotel = (item.hotel === undefined ? 'tous' : item.hotel)
+
             vjsAdvancedSearch{{ produit }}.destination = `${item.type}-${item.id}`
             vjsAdvancedSearch{{ produit }}.lbl_destination = item.name
         }
@@ -515,6 +530,11 @@
         callback: {
             onClickAfter: function (node, a, item, event) {
                 jQuery(node).val(item.name);
+
+                vjsAdvancedSearch{{ produit }}.pays = item.pays
+                vjsAdvancedSearch{{ produit }}.ville = item.ville
+                vjsAdvancedSearch{{ produit }}.hotel = (item.hotel === undefined ? 'tous' : item.hotel)
+
                 vjsAdvancedSearch{{ produit }}.destination = `${item.type}-${item.id}`
                 vjsAdvancedSearch{{ produit }}.lbl_destination = item.name
             },

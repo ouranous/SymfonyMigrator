@@ -15,26 +15,14 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
 /**
- * @Route("/sejour-hotel")
+ * @Route("/hotel")
  */
 class IndexController extends AbstractController
 {
-    public function __construct(Generale $service)
+    public function __construct(Generale $service, WSCMS $cms)
     {
         $this->service = $service;
-    }
-
-    /**
-     * @Route("/availability/{destination}/{checkin}/{nuitees}/{rooms}/{hotelMonde}/{source}",
-     *     options={"expose"=true},
-     *     name="sejour_hotel_availability",
-     *     defaults={"checkin":"now","nuitees":1,"rooms":"2","destination":"all","source":"all","hotelMonde":0})
-     */
-    public function searchHotel(): Response
-    {
-        if (!$this->service->hasModule('sejour'))
-            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
-        return $this->render($this->service->checkCustomTemplate('SejourHotel/availability/availability.html.twig'));
+        $this->cms = $cms;
     }
 
     /**
@@ -226,7 +214,7 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/details-hotel/{city}-{id}-{slug}+{source}/{checkin}/{nuitees}/{rooms}",
+     * @Route("/details/{slug}/{id}-{city}-{source}/{checkin}/{nuitees}/{rooms}",
      *     options={"expose"=true},
      *     name="details_hotel",
      *     defaults={"checkin":"now","nuitees":1,"rooms":"2","city":"~","source":"~"})
@@ -254,7 +242,7 @@ class IndexController extends AbstractController
      * @Route("/calendrie-hotel/{hotel}",
      *     name="calendrie_hotel")
      */
-    public function tarfJourFromFormulaireReservation($hotel, Request $request,WSSejourHotel $sejourHotel)
+    public function tarfJourFromFormulaireReservation($hotel, Request $request, WSSejourHotel $sejourHotel)
     {
         $date = $request->get('date');
         $begin = new \DateTime($date);
@@ -336,5 +324,49 @@ class IndexController extends AbstractController
         }
 
         return new JsonResponse(array('tarifjour' => $result, 'stopsales' => []));
+    }
+
+    /**
+     * @Route("/{ville}-{pays}/{hotel}/{checkin}/{nuitees}/{rooms}/{hotelMonde}/{source}",
+     *     options={"expose"=true},
+     *     name="sejour_hotel_availability",
+     *     defaults={"checkin":"now","nuitees":1,"rooms":"2","pays":"all","ville":"all","hotel":"tous","source":"all","hotelMonde":0})
+     */
+    public function searchHotel($ville, $hotel, $hotelMonde): Response
+    {
+        if (!$this->service->hasModule('sejour'))
+            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
+
+        if (!$hotelMonde)
+            $villes = $this->cms->Ville()['Villes'];
+        else
+            $villes = $this->sejourHotel->ListCityHotel([
+                'Keywords' => $ville,
+                'onlySearchCity' => true
+            ])['ListCityHotel'];
+
+        $villes= array_filter($villes, function ($item) use ($ville) {
+            return $item['ville'] == $ville;
+        });
+        $destination = "v-".current($villes)['id'];
+
+        if ($hotel != 'tous') {
+            if (!$hotelMonde)
+                $hotels = $this->cms->Hotel()['Hotels'];
+            else
+                $hotels = $this->sejourHotel->ListCityHotel([
+                    'Keywords' => $hotel,
+                    'onlySearchCity' => false
+                ])['ListCityHotel'];
+            $hotels= array_filter($hotels, function ($item) use ($hotel) {
+                return $item['hotel'] == $hotel;
+            });
+
+            $destination = "h-".current($hotels)['id'];
+        }
+
+        return $this->render($this->service->checkCustomTemplate('SejourHotel/availability/availability.html.twig'), [
+            '_destination' => $destination
+        ]);
     }
 }
