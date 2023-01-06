@@ -24,13 +24,14 @@
     {% endif %}
 {% endblock %}
 
-<div class="filtre-home-hotels"{% if plateforme_hotel == 'true' %} id="recap-room"{% endif %}>
+<div class="filtre-home-hotels"{% if plateforme_hotel == 'true'  and not is_mobile() %} id="recap-room"{% endif %}>
     <aside id="sidebar" class="sidebar-white {% if configAffichage.HOTEL.BLOC_FILTRE == 2 %}padding-top30{% endif %}">
 
         <div {% if plateforme_hotel == 'false' %} class="widget widget-range" {% endif %}>
             <div id="vjs-refine-result" class="widget-body{% if plateforme_hotel == 'true' %} card reservation-detail{% endif %}" v-show="visible">
 
                 {% if plateforme_hotel == 'true' %}
+                {% if not is_mobile() %}
                     <div class="hidden-sm hidden-xs card-header">
                         <h2 id="availibility_hotel" class="mb-0 lh-1">
                             {{ "Réservation détail"|trans }}
@@ -139,7 +140,85 @@
                             </div>
                         </div>
                     </template>
+                {% else %}
+                    <div class="row" id="sticky-row">
 
+                        <div class="col-md-3 " >
+                            <div class="row align-items-center">
+                                <div class="col-6 ">
+                                    <p class="text-white text-center">
+                                        {{"Prix Total :"|trans}}
+
+                                    </p>
+                                    <div class="font-size-24 text-center text-white font-weight-bold ml-1 price_list text-center loadedprice ">${result.Total.formatMoney(3, ',', ' ')}  {{ deviseSelected().symbole }}</div>
+
+                                    <p></p>
+
+                                </div>
+
+                                <div class="col-sm-12 bg-yellow text-center">
+                                    <a data-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample" class="collapsed">
+                                        {{"Afficher détails"|trans}} <i class="flaticon-arrow"></i>
+                                    </a>
+                                    <div class="collapse" id="collapseExample" style="">
+
+
+                                        <div id="vjs-recap" class="bg-yellow">
+                                            <div id="basicsAccordion">
+                                                <div class="card rounded-0 border-top-0 border-left-0 border-right-0">
+                                                    <div id="basicsHeadingOne" class="card-header card-collapse bg-transparent border-0">
+                                                        <h5 class="mb-0 text-center">
+                                                            {{"Récap Reservation"|trans}}
+                                                        </h5>
+                                                    </div>
+
+                                                    <div id="basicsCollapseOne" aria-labelledby="basicsHeadingOne" data-parent="#basicsAccordion" class="collapse show">
+                                                        <div class="card-body px-4 pt-0">
+
+                                                            <template v-for="(chambre,index) in result">
+                                                                <div class="select-item mb-2">
+                                                                    <div class="item-title">
+                                                                        <span>Chambre ${ index + 1 } pour  ${ chambre.recapOcc } </span>
+                                                                    </div>
+                                                                    <div class="extra-info">
+                                                                        <div>
+                                                                            <span>${ chambre.Room.Names }</span>
+                                                                            <span v-if="chambre.Room.OnRequest" class='label float-end label-warning'
+                                                                                  style='margin-left: 5px;'>{{ "Sur demande"|trans }}</span>
+                                                                            <span v-else
+                                                                                  class='label float-end label-success'>{{ "Disponible"|trans }}</span>
+
+                                                                        </div>
+                                                                        <div>
+                                                                            <span>${ chambre.Room.Name }</span>
+                                                                            <span class="text-primary float-end fw-bold-1">${ chambre.Room.Price.formatMoney(3, ',', ' ') } <small>   {{ deviseSelected().symbole }}</small></span>
+
+
+                                                                        </div>
+                                                                        <div v-for="(Views,index) in chambre.Room.View">
+                                                                            <span>Suppléments: <strong>${Views.Name }</strong></span>
+                                                                            <span class="text-primary float-end fw-bold-1">${Views.Price } <small>   {{ deviseSelected().symbole }}</small></span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </template>
+
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                                <a data-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample" class="collapsed">
+                                                    {{"Masquer détails"|trans}} <i class="flaticon-down-chevron"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                {% endif %}
 
                 {% else %}
 
