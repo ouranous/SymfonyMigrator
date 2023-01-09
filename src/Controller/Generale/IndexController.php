@@ -9,9 +9,13 @@ use App\Service\WSSejourHotel;
 use App\Twig\Extension\GeneraleExtension;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Validator\Constraints\Positive;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\TelType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -642,6 +646,308 @@ class IndexController extends AbstractController
 
         ));
     }
+
+    /**
+     * @Route("/inscriptioncomite", name="inscription-comite")
+     */
+    public function inscriptioncomite(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
+    {
+        $form = $this->createFormBuilder()
+            ->add('email', EmailType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Entrer votre email'
+                ]
+            ))
+            ->add('nom_agence', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nom du comité ou de l’Amicale'
+                ]
+            ))
+            ->add('nom', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nom du Contact'
+                ]
+            ))
+            ->add('num_adh', IntegerType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nombre d’adhérent'
+                ]
+            ))
+            ->add('civ', ChoiceType::class, [
+                    'choices' => [
+                        "Mr" => "Mr",
+                        "Mme" => "Mme",
+                        "Mlle" => "Mlle",
+                    ]
+                ]
+            )
+//        ->add('avatar', FileType::class, array(
+//            'required' => TRUE,
+//            ))
+
+            ->add('adresse', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Entrer votre adresse'
+                ]
+            ))
+
+            ->add('tel', IntegerType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Entrer votre Téléphone'
+                ]
+            ))
+            ->add('subject', HiddenType::class, [
+                'data' => 'demande-inscription',
+            ]);
+
+
+
+        $form = $form->getForm();
+        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+
+            try {
+                parse_str($request->request->get('form'), $form);
+                $data = $form['form'];
+
+                /* dd($data);*/
+                $body = $this->renderView('FrontCommun/formulaire_mail_body.html.twig', array(
+                    'nom_agence' => $data['nom_agence'],
+                    'nom' => $data['nom'],
+                    'num_adh' => $data['num_adh'],
+                    'civ' => $data['civ'],
+                    'email' => $data['email'],
+                    'adresse' => $data['adresse'],
+
+                    'tel' => $data['tel'],
+                    'subject' => $data['subject'],
+
+                ));
+                $params = array(
+                    'email' => $data['email'],
+
+                    'subject' => $data['subject'],
+                    'body' => $body,
+                );
+                $result = $WSCMS->SendMailLibre($params);
+
+            } catch (\Exception $e) {
+                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
+                return new Response($msg);
+            }
+
+            if ($result != 0) {
+                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+            } else {
+                $msg = '<span style="color:red">Echèc d\'envoi</span>';
+            }
+            return new Response($msg);
+        }
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
+        return $this->render($this->service->checkCustomTemplate('demande_commite.html.twig'), array(
+            'form' => $form->createView(),
+            'configAffichage' => $configAffichage,
+
+        ));
+    }
+
+    /**
+     * @Route("/demande_voyage_groupe", name="demande_voyage_groupe")
+     */
+    public function voyage_groupe(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
+    {
+        $form = $this->createFormBuilder()
+            ->add('email', EmailType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Entrer votre email'
+                ]
+            ))
+            ->add('Type_groupe', ChoiceType::class, array(
+                'required' => TRUE,
+                'choices' => [
+                    "Groupe d'amis" => "Groupe d'amis",
+                    "Association" => "Association",
+                    "entreprise" => "entreprise",
+                ]
+            ))
+           /* ->add('destination', ChoiceType::class, array(
+                'required' => TRUE,
+                'destination' => [
+                    "Ain Draham" => "Ain Draham",
+                    "Bizerte" => "Bizerte",
+                    "Djerba" => "Djerba",
+                    "Douz" => "Douz",
+                    "El Jem" => "El Jem",
+                    "Gafsa" => "Gafsa",
+                    "Gammarth" => "Gammarth",
+                    "Hammamet" => "Hammamet",
+                    "Kairouan" => "Kairouan",
+                    "Mahdia" => "Mahdia",
+                    "Monastir" => "Monastir",
+                    "Nabeul" => "Nabeul",
+                    "Sbeitla" => "Sbeitla",
+                    "Sfax" => "Sfax",
+                    "Sousse" => "Sousse",
+                    "Tabarka" => "Tabarka",
+                    "Tozeur" => "Tozeur",
+                    "Tunis" => "Tunis",
+                    "Zarzis" => "Zarzis",
+                ]
+            ))*/
+            ->add('nom_hotel', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nom de Hôtel ou catégorie'
+                ]
+            ))
+
+            ->add('start', DateType::class, array(
+                'required' => TRUE,
+                'format' => 'yyyy-MM-dd',
+                'widget' => 'single_text',
+            ))
+            ->add('civ', ChoiceType::class, [
+                    'choices' => [
+                        "Mr" => "Mr",
+                        "Mme" => "Mme",
+                        "Mlle" => "Mlle",
+                    ]
+                ]
+            )
+            ->add('num_participants', IntegerType::class, array(
+                'mapped' => false,
+                'required' => false,
+                'constraints' => [new Positive()],
+                'attr' => [
+                    'min' => 20
+                ]
+            ))
+
+            ->add('num_nuite', IntegerType::class, array(
+                'mapped' => false,
+                'required' => false,
+                'constraints' => [new Positive()],
+                'attr' => [
+                    'min' => 1
+                ]
+            ))
+            ->add('num_budget', IntegerType::class, array(
+                'mapped' => false,
+                'required' => false,
+                'constraints' => [new Positive()],
+                'attr' => [
+                    'placeholder' => 'Budget/personne'
+                ]
+            ))
+            ->add('formule', ChoiceType::class, [
+                    'choices' => [
+                        "Logement Petit Déjeuner" => "Logement Petit Déjeuner",
+                        "Demi Pension" => "Demi Pension",
+                        "Pension Complète" => "Pension Complète",
+                        "Tous compris" => "Tous compris",
+                    ]
+                ]
+            )
+            ->add('demandespec', TextareaType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Demande spécifique'
+                ]
+            ))
+//        ->add('avatar', FileType::class, array(
+//            'required' => TRUE,
+//            ))
+            ->add('nom', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nom & prénom'
+                ]
+            ))
+            ->add('adresse', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Entrer votre adresse'
+                ]
+            ))
+
+            ->add('tel', IntegerType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Entrer votre Téléphone'
+                ]
+            ))
+            ->add('subject', HiddenType::class, [
+                'data' => 'demande-groupe-voyage',
+            ]);
+
+
+
+        $form = $form->getForm();
+        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+
+            try {
+                parse_str($request->request->get('form'), $form);
+                $data = $form['form'];
+
+                /* dd($data);*/
+                $body = $this->renderView('FrontCommun/formulaire_mail_body.html.twig', array(
+                    'Type_groupe' => $data['Type_groupe'],
+
+                    'num_participants' => $data['num_participants'],
+
+                    'email' => $data['email'],
+                    'civ' => $data['civ'],
+                    'nom_hotel' => $data['nom_hotel'],
+                    'nom' => $data['nom'],
+                    'num_nuite' => $data['num_nuite'],
+                    'tel' => $data['tel'],
+                    'start' => $data['start'],
+                    'formule' => $data['formule'],
+                    'num_budget' => $data['num_budget'],
+                    'adresse' => $data['adresse'],
+                    'subject' => $data['subject'],
+                    'demandespec' => $data['demandespec'],
+
+                ));
+                $params = array(
+                    'email' => $data['email'],
+
+                    'subject' => $data['subject'],
+                    'body' => $body,
+                );
+                $result = $WSCMS->SendMailLibre($params);
+
+            } catch (\Exception $e) {
+                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
+                return new Response($msg);
+            }
+
+            if ($result != 0) {
+                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+            } else {
+                $msg = '<span style="color:red">Echèc d\'envoi</span>';
+            }
+            return new Response($msg);
+        }
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
+        return $this->render($this->service->checkCustomTemplate('formulaire_voyage_groupe.html.twig'), array(
+            'form' => $form->createView(),
+            'configAffichage' => $configAffichage,
+
+        ));
+    }
+
+
 
     /**
      * @Route("/omra", name="omra")
