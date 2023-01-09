@@ -327,7 +327,7 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/{ville}-{pays}/{hotel}/{checkin}/{nuitees}/{rooms}/{hotelMonde}/{source}",
+     * @Route("/{pays}-{ville}/{hotel}/{checkin}/{nuitees}/{rooms}/{hotelMonde}/{source}",
      *     options={"expose"=true},
      *     name="sejour_hotel_availability",
      *     defaults={"checkin":"now","nuitees":1,"rooms":"2","pays":"all","ville":"all","hotel":"tous","source":"all","hotelMonde":0})
