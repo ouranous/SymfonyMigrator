@@ -75,9 +75,12 @@ class WSCMS
     function Slider()
     {
         $sliders = call_user_func($this->webService, 'CMS', 'Slider', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], $this->requestStack->getCurrentRequest()->getLocale());
-        
-        $sliders['Sliders']['desktop'] = array_filter($sliders['Sliders']['desktop'], 'self::filtreSlider');
-        $sliders['Sliders']['mobile'] = array_filter($sliders['Sliders']['mobile'], 'self::filtreSlider');
+
+        foreach (['desktop', 'mobile'] as $device) {
+            $sliders['Sliders'][$device] = array_filter($sliders['Sliders'][$device], 'self::filtreSlider');
+            if (count($sliders['Sliders'][$device]) == 1)
+                $sliders['Sliders'][$device][] = current($sliders['Sliders'][$device]);
+        }
 
         return $sliders;
     }
