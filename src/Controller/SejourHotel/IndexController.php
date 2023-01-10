@@ -385,7 +385,7 @@ class IndexController extends AbstractController
         }
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/availability/availability.html.twig'), [
-            '_destination' => $destination
+            '_destination' => isset($destination) ? $destination : 'v-'
         ]);
     }
 }
