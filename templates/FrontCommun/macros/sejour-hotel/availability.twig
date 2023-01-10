@@ -4,16 +4,17 @@
 {% endmacro recapSearch %}
 
 {% macro inputChambreRodio(configAffichage) %}
-    <label class="row col-md-12 col-sm-12 col-xs-12">
+    <div class="row custom-padding">
 
-        <div class="col-md-1 col-xs-1">
+        <div class="col-md-10 col-xs-10 d-flex">
             <input type="radio"
                    v-model="chambres[index_arr]['rooms'][index_occp]['chambre']"
                    @change="selectedRoom(index_occp)"
                    :value="chambre.Id"
+                   class="radio-button mr-2"
             >
-        </div>
-        <div {% if is_mobile() %} class="col-md-6 col-xs-8" {% endif%} v-html="`<div class='col-md-5 col-xs-10'>
+
+        <div  v-html="`
                       <span class='label-chambre-radio'>${ chambre.Name }</span>
 
                        </div>
@@ -27,11 +28,14 @@
                       ${ chambre.OnRequest ? `<span class='label label-warning mr-2'>{{ "Sur demande"|trans }}</span>` :
                       `<span class='label label-success' style='margin-left: 15px;'>${ chambre.disponible } {{ "Disponible"|trans }}</span>`}
                       {% endif %}
-                    </div>`"></div>
+                    </div>`">
+
+        </div>
+        </div>
         <div class="col-md-2 col-xs-2 align-small">
             <span class='checkbox-price'>${ parseFloat(chambre.Price).formatMoney(3, ',', ' ') }</span>
         </div>
-    </label>
+    </div>
 
     <div class="checkbox" v-for="(vue , index_vue) in chambre.View"
          :key="idHotel + '-' + index_arr + '-' + index_occp + '-v' + index_vue">
