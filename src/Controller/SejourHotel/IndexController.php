@@ -345,10 +345,23 @@ class IndexController extends AbstractController
                 'onlySearchCity' => true
             ])['ListCityHotel'];
 
-        $villes= array_filter($villes, function ($item) use ($ville) {
-            return $item['ville'] == $ville;
-        });
-        $destination = "v-".current($villes)['id'];
+        $search_recommended = explode('###', $this->cms->ConfigFrontOffice()['ConfigFrontOffice']['HOTEL']['SEARCH_RECOMMENDED']);
+        $search_recommended = (count($search_recommended) > 1 ? $search_recommended[1] : $search_recommended[0]);
+
+        if ($ville == "all") {
+            if ($key = array_search($search_recommended, array_column($villes, 'name')))
+                $destination = 'v-' . $villes[$key]['id'];
+        } else {
+            $villes = array_filter($villes, function ($item) use ($ville) {
+                return $item['ville'] == $ville;
+            });
+
+            if (!empty($villes))
+                $destination = 'v-' . current($villes)['id'];
+        }
+
+        if (!isset($destination) and $hotel == 'tous')
+            $hotel = $search_recommended;
 
         if ($hotel != 'tous') {
             if (!$hotelMonde)
@@ -358,15 +371,21 @@ class IndexController extends AbstractController
                     'Keywords' => $hotel,
                     'onlySearchCity' => false
                 ])['ListCityHotel'];
-            $hotels= array_filter($hotels, function ($item) use ($hotel) {
-                return $item['hotel'] == $hotel;
-            });
 
-            $destination = "h-".current($hotels)['id'];
+            if ($key = array_search($search_recommended, array_column($hotels, 'name')))
+                $destination = 'h-' . $hotels[$key]['id'];
+            else {
+                $hotels = array_filter($hotels, function ($item) use ($hotel) {
+                    return $item['hotel'] == $hotel;
+                });
+
+                if (!empty($hotels))
+                    $destination = 'h-' . current($hotels)['id'];
+            }
         }
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/availability/availability.html.twig'), [
-            '_destination' => $destination
+            '_destination' => isset($destination) ? $destination : 'v-'
         ]);
     }
 }
