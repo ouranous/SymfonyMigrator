@@ -189,6 +189,8 @@ class Generale
 
     public function hasModule($module)
     {
+        if($module=='sejour')
+            return false;
         $agence = $this->session->get('agence');
         $client = $this->session->get('client');
 
