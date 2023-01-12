@@ -29,6 +29,7 @@ class IndexController extends AbstractController
         5 => 'croisières',
         6 => 'Omra',
         7 => 'Omra À La Carte',
+        8 => 'Evenement',
     );
 
     private $routeListeVoyageByType = array(
@@ -59,6 +60,10 @@ class IndexController extends AbstractController
         7 => [
             'libelle' => 'Omra À La Carte',
             'route' => 'front_omracarte_liste'
+        ],
+        8 => [
+            'libelle' => 'Evenement',
+            'route' => 'front_evenement_liste'
         ]
     );
 
@@ -70,6 +75,7 @@ class IndexController extends AbstractController
      * @Route("/voyages-organises/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_voyageorganise_liste", defaults={"type":1,"themes":"all","destinations":"all","pays":"all"})
      * @Route("/omra-organisee/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_omraorganise_liste", defaults={"type":6,"themes":"all","destinations":"all","pays":"all"})
      * @Route("/omra-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_omracarte_liste", defaults={"type":7,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/evenement/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_evenement_liste", defaults={"type":8,"themes":"all","destinations":"all","pays":"all"})
      */
     public function listvoyages($type, $themes, $destinations, $pays, Session $session, Request $request): Response
     {
@@ -81,6 +87,7 @@ class IndexController extends AbstractController
             $session->set($key, $_GET['title']);
             return $this->redirectToRoute($request->get('_route'), $request->get('_route_params'));
         }
+
 
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/listvoyages.html.twig'), [
             'title' => $session->get($key, $this->typeVoyages[$type]),
@@ -95,6 +102,7 @@ class IndexController extends AbstractController
     public function jsonVoyages($type, WSVoyagesOrganise $voyagesOrganise)
     {
         $listeVoyages = $voyagesOrganise->getListe($_GET);
+        dd($_GET);
         $voyages = array();
         foreach ($listeVoyages['Resultat'] as $voyage) {
             if ($voyage['type'] == 1) {
@@ -130,6 +138,11 @@ class IndexController extends AbstractController
             if ($voyage['type'] == 7) {
                 $_voyages = $voyage;
                 $_voyages['route'] = $this->get('router')->generate('front_omracarte_details', array('slug' => $voyage['slug']));
+                $voyages['Voyage'][] = $_voyages;
+            }
+            if ($voyage['type'] == 8) {
+                $_voyages = $voyage;
+                $_voyages['route'] = $this->get('router')->generate('front_evenement_liste', array('slug' => $voyage['slug']));
                 $voyages['Voyage'][] = $_voyages;
             }
 
