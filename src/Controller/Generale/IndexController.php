@@ -1043,8 +1043,10 @@ class IndexController extends AbstractController
      */
     public function vol(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
     {
-        if (!$this->service->hasModule('vol'))
+        if (!$this->service->hasModule('vol')){
+            $this->addFlash('danger','Produit sans licence');
             return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
+        }
 
         $form = $this->createFormBuilder()
             ->add('email', EmailType::class, array(

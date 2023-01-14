@@ -335,7 +335,10 @@ class IndexController extends AbstractController
     public function searchHotel($ville, $hotel, $hotelMonde): Response
     {
         if (!$this->service->hasModule('sejour'))
+        {
+            $this->addFlash('danger','Produit sans licence');
             return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
+        }
 
         if (!$hotelMonde)
             $villes = $this->cms->Ville()['Villes'];
