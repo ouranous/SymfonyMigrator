@@ -121,7 +121,7 @@ class IndexController extends AbstractController
 
         if (isset($BookingCreation['Error'])) {
             $this->addFlash('danger', "Une erreur est survenue lors du traitement de votre demande.<span style='color: red' title='{$BookingCreation['Error']}'>:(</span>");
-            return $this->redirect($_SERVER['HTTP_REFERER']);
+            return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
         }
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/tarif-dispo.html.twig'), $BookingCreation);
