@@ -232,7 +232,6 @@ class IndexController extends AbstractController
      */
     public function contact(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
     {
-
         $infoAgence = $generaleExtension->getAgence()['information'];
 
         $form = $this->createFormBuilder(null, ['csrf_protection' => true])
@@ -431,7 +430,7 @@ class IndexController extends AbstractController
     }
 
     /**/
-    public function showTarifsChambre($id_hotel,WSCMS $WSCMS, WSSejourHotel $hotel): Response
+    public function showTarifsChambre($id_hotel, WSCMS $WSCMS, WSSejourHotel $hotel): Response
     {
         $groupeCategories = $WSCMS->Element()['Elements'];
 
@@ -447,8 +446,9 @@ class IndexController extends AbstractController
 
             }
         }
-        return $this->render($this->service->checkCustomTemplate('show-tarifschambre.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->TarifsChambre(['Hotel'=>$id_hotel])['TarifsChambre']]);
+        return $this->render($this->service->checkCustomTemplate('show-tarifschambre.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->TarifsChambre(['Hotel' => $id_hotel])['TarifsChambre']]);
     }
+
     /**/
 
 
@@ -695,7 +695,6 @@ class IndexController extends AbstractController
                     'placeholder' => 'Entrer votre adresse'
                 ]
             ))
-
             ->add('tel', IntegerType::class, array(
                 'required' => TRUE,
                 'attr' => [
@@ -705,7 +704,6 @@ class IndexController extends AbstractController
             ->add('subject', HiddenType::class, [
                 'data' => 'demande-inscription',
             ]);
-
 
 
         $form = $form->getForm();
@@ -778,37 +776,36 @@ class IndexController extends AbstractController
                     "entreprise" => "entreprise",
                 ]
             ))
-           /* ->add('destination', ChoiceType::class, array(
-                'required' => TRUE,
-                'destination' => [
-                    "Ain Draham" => "Ain Draham",
-                    "Bizerte" => "Bizerte",
-                    "Djerba" => "Djerba",
-                    "Douz" => "Douz",
-                    "El Jem" => "El Jem",
-                    "Gafsa" => "Gafsa",
-                    "Gammarth" => "Gammarth",
-                    "Hammamet" => "Hammamet",
-                    "Kairouan" => "Kairouan",
-                    "Mahdia" => "Mahdia",
-                    "Monastir" => "Monastir",
-                    "Nabeul" => "Nabeul",
-                    "Sbeitla" => "Sbeitla",
-                    "Sfax" => "Sfax",
-                    "Sousse" => "Sousse",
-                    "Tabarka" => "Tabarka",
-                    "Tozeur" => "Tozeur",
-                    "Tunis" => "Tunis",
-                    "Zarzis" => "Zarzis",
-                ]
-            ))*/
+            /* ->add('destination', ChoiceType::class, array(
+                 'required' => TRUE,
+                 'destination' => [
+                     "Ain Draham" => "Ain Draham",
+                     "Bizerte" => "Bizerte",
+                     "Djerba" => "Djerba",
+                     "Douz" => "Douz",
+                     "El Jem" => "El Jem",
+                     "Gafsa" => "Gafsa",
+                     "Gammarth" => "Gammarth",
+                     "Hammamet" => "Hammamet",
+                     "Kairouan" => "Kairouan",
+                     "Mahdia" => "Mahdia",
+                     "Monastir" => "Monastir",
+                     "Nabeul" => "Nabeul",
+                     "Sbeitla" => "Sbeitla",
+                     "Sfax" => "Sfax",
+                     "Sousse" => "Sousse",
+                     "Tabarka" => "Tabarka",
+                     "Tozeur" => "Tozeur",
+                     "Tunis" => "Tunis",
+                     "Zarzis" => "Zarzis",
+                 ]
+             ))*/
             ->add('nom_hotel', TextType::class, array(
                 'required' => TRUE,
                 'attr' => [
                     'placeholder' => 'Nom de Hôtel ou catégorie'
                 ]
             ))
-
             ->add('start', DateType::class, array(
                 'required' => TRUE,
                 'format' => 'yyyy-MM-dd',
@@ -830,7 +827,6 @@ class IndexController extends AbstractController
                     'min' => 20
                 ]
             ))
-
             ->add('num_nuite', IntegerType::class, array(
                 'mapped' => false,
                 'required' => false,
@@ -877,7 +873,6 @@ class IndexController extends AbstractController
                     'placeholder' => 'Entrer votre adresse'
                 ]
             ))
-
             ->add('tel', IntegerType::class, array(
                 'required' => TRUE,
                 'attr' => [
@@ -887,7 +882,6 @@ class IndexController extends AbstractController
             ->add('subject', HiddenType::class, [
                 'data' => 'demande-groupe-voyage',
             ]);
-
 
 
         $form = $form->getForm();
@@ -946,7 +940,6 @@ class IndexController extends AbstractController
 
         ));
     }
-
 
 
     /**
@@ -1043,9 +1036,6 @@ class IndexController extends AbstractController
      */
     public function vol(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
     {
-        if (!$this->service->hasModule('vol'))
-            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
-
         $form = $this->createFormBuilder()
             ->add('email', EmailType::class, array(
                 'required' => TRUE,

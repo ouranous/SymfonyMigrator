@@ -85,7 +85,7 @@ class IndexController extends AbstractController
 
         if (isset($preReservationPackage['Error'])) {
             $this->addFlash('danger', $preReservationPackage['Error']);
-            return $this->redirect($_SERVER['HTTP_REFERER']);
+            return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
         }
 
         $pointsventes = array_map(function ($item) {

@@ -121,7 +121,7 @@ class IndexController extends AbstractController
 
         if (isset($BookingCreation['Error'])) {
             $this->addFlash('danger', "Une erreur est survenue lors du traitement de votre demande.<span style='color: red' title='{$BookingCreation['Error']}'>:(</span>");
-            return $this->redirect($_SERVER['HTTP_REFERER']);
+            return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
         }
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/tarif-dispo.html.twig'), $BookingCreation);
@@ -335,7 +335,10 @@ class IndexController extends AbstractController
     public function searchHotel($ville, $hotel, $hotelMonde): Response
     {
         if (!$this->service->hasModule('sejour'))
+        {
+            $this->addFlash('danger','Produit sans licence');
             return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
+        }
 
         if (!$hotelMonde)
             $villes = $this->cms->Ville()['Villes'];

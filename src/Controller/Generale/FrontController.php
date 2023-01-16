@@ -70,7 +70,7 @@ class FrontController extends AbstractController
     {
         $devises = array_column($WSCMS->Devise()['Devises'], null, 'code');
         $session->set('devise', $devises[$code]);
-        return $this->redirect($_SERVER['HTTP_REFERER']);
+        return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
     }
 
     /**
@@ -84,15 +84,8 @@ class FrontController extends AbstractController
                 $data = array_slice($traductions, 1);
                 $mots = array_column($data, 0);
                 foreach (explode(",", $langues) as $i => $langue)
-                    file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump(array_combine($mots, array_column($data, $i + 1))));
-                file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump(array_combine($mots, $mots)));
-//                    $trd = array();
-//                    foreach ($traductions as $traduction) {
-//                        $k = "Traduction " . strtoupper($langue);
-//                        $trd[$traduction["Mots"]] = $traduction[$k];
-//                    }
-//                    file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump($trd));
-//                }
+                    file_put_contents("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.$langue.yaml", Yaml::dump(array_combine($mots, array_column($data, $i + 1))));
+                file_put_contents("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.$langue.yaml", Yaml::dump(array_combine($mots, $mots)));
 
                 do {
                     $result = shell_exec("rm -rf ../var/cache/prod");
@@ -113,16 +106,29 @@ class FrontController extends AbstractController
         $translation = [];
         foreach (explode(",", $langues) as $langue) {
             $allTranslations[$langue] = array();
-            if (file_exists($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml"))
-                $allTranslations[$langue] = Yaml::parse(file_get_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml"));
+            if (file_exists("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.$langue.yaml"))
+                $allTranslations[$langue] = Yaml::parse(file_get_contents("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.$langue.yaml"));
         }
 
-        if (file_exists($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.all.yaml"))
-            $translation = Yaml::parse(file_get_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.all.yaml"));
+        if (file_exists("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.all.yaml"))
+            $translation = Yaml::parse(file_get_contents("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.all.yaml"));
         return new JsonResponse([
             'translation' => $translation,
             'allTranslations' => $allTranslations
         ]);
+    }
+
+    /**
+     * @Route("/sitemap-robots")
+     */
+    public function seoSitemapRobots(Request $request)
+    {
+        $seo = json_decode($request->getContent(), true);
+
+        file_put_contents("{$this->getParameter('kernel.project_dir')}/public/robots.txt", $seo['robots']);
+        file_put_contents("{$this->getParameter('kernel.project_dir')}/public/sitemap.xml", $seo['sitemap']);
+
+        return new Response(1);
     }
 
     /**
@@ -177,7 +183,7 @@ class FrontController extends AbstractController
 
         if (isset($_GET['countryCode'])) {
             $this->get('session')->set('DOMAINE_BACK', 'DOMAINE_BACK');
-            $countryCode =  strtoupper($_GET['countryCode']);
+            $countryCode = strtoupper($_GET['countryCode']);
             if (isset($_SERVER["DOMAINE_BACK_$countryCode"]))
                 $this->get('session')->set('DOMAINE_BACK', "DOMAINE_BACK_$countryCode");
         }

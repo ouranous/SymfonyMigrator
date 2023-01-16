@@ -40,7 +40,7 @@ class RegistrationController extends AbstractController
         if($request->isMethod('POST')){
             if (isset($_POST['website']) && !empty($_POST['website'])){
                 $this->addFlash('danger',"no web site");
-                return $this->redirect($_SERVER['HTTP_REFERER']);
+                return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
             }
 
             $em->createQueryBuilder()

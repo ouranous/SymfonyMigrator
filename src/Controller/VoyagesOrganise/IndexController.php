@@ -88,7 +88,10 @@ class IndexController extends AbstractController
     public function listvoyages($type, $themes, $destinations, $pays, Session $session, Request $request): Response
     {
         if (!$this->service->hasModule('voyages-organise'))
+        {
+            $this->addFlash('danger','Produit sans licence');
             return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
+        }
 
         $key = "title_{$request->get('_route')}_" . implode('-', $request->get('_route_params'));
         if (isset($_GET['title'])) {
