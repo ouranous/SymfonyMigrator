@@ -1509,6 +1509,192 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/location-voiture", name="location_voiture")
+     */
+    public function locationVoiture(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
+    {
+        $form = $this->createFormBuilder()
+            ->add('titre', ChoiceType::class, [
+                    'choices' => [
+                        "Mr" => "Mr",
+                        "Mme" => "Mme",
+                        "Mlle" => "Mlle",
+                    ]
+                ]
+            )
+            ->add('nomPrenom', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nom & Prénom'
+                ]
+            ))
+            ->add('age', TextType::class, array(
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'Age'
+                ]
+            ))
+            ->add('tel', TextType::class, array(
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'téléphone'
+                ]
+            ))
+            ->add('email', EmailType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Email'
+                ]
+            ))
+            ->add('adresse', TextType::class, array(
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'adresse'
+                ]
+            ))
+            ->add('ville', TextType::class, array(
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'ville'
+                ]
+            ))
+            ->add('codePostal', TextType::class, array(
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'Code Postal'
+                ]
+            ))
+            ->add('typeVoiture', ChoiceType::class, [
+                    'choices' => [
+                        "Jamp" => "Jamp",
+                        "4 * 4" => "4 * 4",
+
+                    ]
+                ]
+            )
+            ->add('destination', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Destination'
+                ]
+            ))
+            ->add('nbrPersonne', TextType::class, array(
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'Nombre de personnes'
+                ]
+            ))
+            ->add('depart', ChoiceType::class, array(
+                'required' => TRUE,
+                'choices' => [
+                    "Aeroport djerba" => "Aéroport djerba",
+                    "Aeroport enfidha" => "Aéroport enfidha",
+                    "Aeroport monastir" => "Aéroport monastir",
+                    "Aeroport tunis carthage" => "Aéroport tunis carthage",
+                    "Djerba" => "Djerba",
+                    "Hammmamet" => "Hammmamet",
+                    "Nabeul" => "Nabeul",
+                    "Sousse" => "Sousse",
+                    "Tozeur" => "Tozeur",
+                    "Tunis" => "Tunis",
+
+                ]
+            ))
+            ->add('retour', ChoiceType::class, array(
+                'required' => TRUE,
+                'choices' => [
+                    "Aeroport djerba" => "Aéroport djerba",
+                    "Aeroport enfidha" => "Aéroport enfidha",
+                    "Aeroport monastir" => "Aéroport monastir",
+                    "Aeroport tunis carthage" => "Aéroport tunis carthage",
+                    "Djerba" => "Djerba",
+                    "Hammmamet" => "Hammmamet",
+                    "Nabeul" => "Nabeul",
+                    "Sousse" => "Sousse",
+                    "Tozeur" => "Tozeur",
+                    "Tunis" => "Tunis",
+
+                ]
+            ))
+            ->add('dateDepart', DateType::class, array(
+                'widget' => 'single_text',
+                'format' => 'yyyy-MM-dd',
+                'required' => TRUE,
+            ))
+            ->add('dateRetour', DateType::class, array(
+                'widget' => 'single_text',
+                'format' => 'yyyy-MM-dd',
+                'required' => TRUE,
+            ))
+            ->add('heureDepart', TimeType::class, array(
+                'input' => 'datetime',
+                'widget' => 'choice',
+                'required' => TRUE,
+            ))
+            ->add('heureRetour', TimeType::class, array(
+                'input' => 'datetime',
+                'widget' => 'choice',
+                'required' => TRUE,
+            ))
+            ->add('commentaire', TextareaType::class, array('required' => true));
+        $form = $form->getForm();
+        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+
+            try {
+                parse_str($request->request->get('form'), $form);
+                $data = $form['form'];
+
+                /* dd($data);*/
+                $body = $this->renderView('FrontCommun/formulaire_mail_body.html.twig', array(
+                    'nom' => $data['nomPrenom'],
+                    'titre' => $data['titre'],
+                    'age' => $data['age'],
+                    'adresse' => $data['adresse'],
+                    'ville' => $data['ville'],
+                    'codePostal' => $data['codePostal'],
+                    'tel' => $data['tel'],
+                    'email' => $data['email'],
+                    'typeVoiture' => $data['typeVoiture'],
+                    'destination' => $data['destination'],
+                    'nbrPersonne' => $data['nbrPersonne'],
+                    'depart' => $data['depart'],
+                    'retour' => $data['retour'],
+                    'datedepart' => $data['dateDepart'],
+                    'dateRetour' => $data['dateRetour'],
+                    'heureDepart' => $data['heureDepart'],
+                    'heureRetour' => $data['heureRetour'],
+                    'subject' => $data['commentaire'],
+                ));
+                $params = array(
+                    'email' => $data['email'],
+                    'subject' => $data['commentaire'],
+                    'body' => $body,
+                );
+                $result = $WSCMS->SendMailLibre($params);
+
+            } catch (\Exception $e) {
+                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
+                return new Response($msg);
+            }
+
+            if ($result != 0) {
+                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+            } else {
+                $msg = '<span style="color:red">Echèc d\'envoi</span>';
+            }
+            return new Response($msg);
+        }
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
+        return $this->render($this->service->checkCustomTemplate('demande_location_voiture.html.twig'), array(
+            'form' => $form->createView(),
+            'configAffichage' => $configAffichage,
+        ));
+    }
+
+
+    /**
      * @Route("/newsletter", name="newsletter")
      */
     public function newsletter(WSCMS $WSCMS): Response
