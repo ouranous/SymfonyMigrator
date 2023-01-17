@@ -140,6 +140,7 @@
 
 
 <div id="tarifs" class="detail-block f">
+    {% if details.firstPeriode is not null %}
     <div class="detail-title">
         <h2 class="title-left">   {{ "Tarifs "|trans }} </h2>
     </div>
@@ -1104,6 +1105,7 @@
         </div>
 
     </div>
+    {% endif %}
 
     {% if details.hotelsHebergement|length>0 %}
         <div id="evenement" class="">
@@ -1114,12 +1116,20 @@
             {% for hotel in details.hotelsHebergement %}
                 <hr>
                 <div class="row">
-                    <div class="col-lg-9">
+                    <div class="col-lg-9 title-event">
                         Hébergement dans <b>{{ hotel.libelle }}</b>
                     </div>
                     <div class="col-lg-3 text-right">
 
-                        <a href="{{ path('details_hotel',{id:hotel.id,slug:hotel.slug,checkin:details.firstPeriode.depart,nuitees:details.firstPeriode.nbrNuit}) }}" class="btn btn-list btn-event"> RÉSERVER</a>
+
+                        {% if details.firstPeriode is null %}
+                            <a href="{{ path('details_hotel',{id:hotel.id,slug:hotel.slug}) }}" class="btn btn-list btn-event"> RÉSERVER</a>
+
+                        {% else %}
+                            <a href="{{ path('details_hotel',{id:hotel.id,slug:hotel.slug,checkin:details.firstPeriode.depart,nuitees:details.firstPeriode.nbrNuit}) }}" class="btn btn-list btn-event"> RÉSERVER</a>
+
+                        {% endif %}
+
 
                     </div>
                     <!-- End col-md-9  -->
