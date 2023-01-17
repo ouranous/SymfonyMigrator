@@ -187,7 +187,8 @@ class IndexController extends AbstractController
                 [
                     'details' => $detailsVoyages,
                     'configAffichage' => $configAffichage,
-                    'facebook' => $facebook
+                    'facebook' => $facebook,
+                    'type' => $type
                 ]);
         } else {
             return $this->render('bundles/TwigBundle/Exception/error500.html.twig');
@@ -254,7 +255,8 @@ class IndexController extends AbstractController
                 'typePayment' => $ModePayement['ModePayement']['TypePayment'],
                 'pointsventes' => $pointsventes,
                 'configAffichage' => $configAffichage,
-                'facebook' => $facebook
+                'facebook' => $facebook,
+                'type' => $type
             ]);
     }
 

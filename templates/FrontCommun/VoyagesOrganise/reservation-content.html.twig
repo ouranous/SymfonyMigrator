@@ -37,7 +37,12 @@
                                             {% set step=step+1 %}
                                         {% endif %}
 
-                                        {{"Type de chambre"|trans}} </h2>
+                                        {% if type==8 %}
+                                        {{"Occupations"|trans}}
+                                    {% else %}
+                                        {{"Type de chambre"|trans}}
+                                    {% endif %}
+                                    </h2>
                                 </div>
                                 <input type="hidden" name="pack" value="{{ packs.id }}">
                                 <input type="hidden" name="data[idPack]" value="{{ packs.id }}">
@@ -99,7 +104,14 @@
                                                 <div class="row row_billetterie">
                                                     <div class="col-md-4 textright margin-mobile-vo" style="margin-top: 10px;">
                                                         <div class="margtop15" {% if is_mobile() %} style="float: left;top: 12px;position: relative;" {% endif %}>
-                                                            <span class="dark"> {{"Chambre single"|trans}}</span>
+                                                            <span class="dark">
+                                                                {% if type == 8 %}
+                                                                {{"Nombre occupant"|trans}}
+                                                                {% else %}
+                                                                    {{"Chambre single"|trans}}
+                                                                {% endif %}
+
+                                                            </span>
                                                         </div>
                                                         {% if is_mobile() %}
                                                             <div style="float: right">
@@ -115,7 +127,13 @@
                                                              style="margin-bottom: 15px;">
                                                             <select data-name="single" name='data[chambresingle]'
                                                                     class="form-control selectpicker" id="single" required>
-                                                                <option value="0">selectionner chambre</option>
+                                                                <option value="0">
+                                                                    {% if type == 8 %}
+                                                                        selectionner nombre occupant
+                                                                {% else %}
+                                                                    selectionner chambre
+                                                                {% endif %}
+                                                                </option>
                                                                 {% for i in 1..10 %}
                                                                     <option value="{{ i }}">{{ i }}</option>
                                                                 {% endfor %}
@@ -782,7 +800,7 @@
                                         <template v-for="(chambre , index_chbr) in chambres">
                                             <li class="total-list-head" style=" padding-bottom: 0px; ">
 
-                                     <span class="pull-left">${ (index_chbr+1) }.  {{"Chambre"|trans}}  ${ chambre.chambre }
+                                     <span class="pull-left">${ (index_chbr+1) }.   {% if type == 8 %} {{ "Occupations"|trans }} {% else %} {{"Chambre"|trans}}  ${ chambre.chambre } {% endif %}
 
                                      </span>
                                             </li>

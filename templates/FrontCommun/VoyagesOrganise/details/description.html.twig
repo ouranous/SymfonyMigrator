@@ -1,5 +1,4 @@
 
-{#
 
 {% if details.hotelsHebergement|length>0 %}
 <div id="evenement" class="property-description detail-block ">
@@ -15,7 +14,7 @@
             </div>
             <div class="col-lg-3 text-right">
 
-                <a href="{{ path('details_hotel',{id:hotel.id,slug:hotel.slug}) }}" class="btn btn-list btn-event"> RÉSERVER</a>
+                <a href="{{ path('details_hotel',{id:hotel.id,slug:hotel.slug,checkin:details.firstPeriode.depart,nuitees:details.firstPeriode.nbrNuit}) }}" class="btn btn-list btn-event"> RÉSERVER</a>
 
             </div>
             <!-- End col-md-9  -->
@@ -25,7 +24,7 @@
 </div>
 {% endif %}
 
-#}
+
 
 
 
@@ -33,7 +32,11 @@
 
     <div id="description2" class="property-description detail-block e">
         <div class="detail-title">
-            <h2 class="title-left"> {{ "Carnet de voyage"|trans }} </h2>
+            {% if type ==8 %}
+                <h2 class="title-left"> {{ "Carnet de l'événement "|trans }} </h2>
+            {% else %}
+                <h2 class="title-left"> {{ "Carnet de voyage "|trans }} </h2>
+            {% endif %}
         </div>
         {% set index=1 %}
         <ul class="cbp_tmtimeline">
@@ -69,7 +72,11 @@
 
     <div id="description3" class="property-description detail-block">
         <div class="detail-title">
-            <h2 class="title-left"> {{ "Carnet de voyage"|trans }} </h2>
+            {% if type ==8 %}
+                <h2 class="title-left"> {{ "Carnet de l'événement "|trans }} </h2>
+            {% else %}
+                <h2 class="title-left"> {{ "Carnet de voyage "|trans }} </h2>
+            {% endif %}
         </div>
 
         <div class="panel ">
@@ -112,7 +119,11 @@
     {% if details.descriptionsNonLateral is defined and details.descriptionsNonLateral is not null and details.descriptionsNonLateral|length>0 %}
         <div id="description" class="property-description detail-block e">
             <div class="detail-title">
-                <h2 class="title-left"> {{ "Carnet de voyage"|trans }} </h2>
+                {% if type ==8 %}
+                <h2 class="title-left"> {{ "Carnet de l'événement "|trans }} </h2>
+                    {% else %}
+                        <h2 class="title-left"> {{ "Carnet de voyage "|trans }} </h2>
+                {% endif %}
             </div>
             {% set index=1 %}
             <ul class="cbp_tmtimeline">
@@ -180,7 +191,11 @@
 
             <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
                 <div class="form-group">
-                    <label class="control-label"> {{ "Prochains départs"|trans }}</label>
+                    {% if type ==8 %}
+                    <label class="control-label"> {{ "Prochains dates"|trans }}</label>
+                    {% else %}
+                        <label class="control-label"> {{ "Prochains départs"|trans }}</label>
+                    {% endif %}
                     {% for periode in details.PERIODES %}
                         <div>
                             <label>
@@ -221,7 +236,11 @@
 
             <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
                 <div class="form-group">
-                    <label class="control-label"> {{ "Prochains départs"|trans }}</label>
+                    {% if type ==8 %}
+                        <label class="control-label"> {{ "Prochains dates"|trans }}</label>
+                    {% else %}
+                        <label class="control-label"> {{ "Prochains départs"|trans }}</label>
+                    {% endif %}
                     <select class="form-control" id="sel1" style=" width: 100%; ">
                         {% for periode in details.PERIODES %}
                             <option value="{{ periode.id }}"
