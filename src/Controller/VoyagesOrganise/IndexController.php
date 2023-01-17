@@ -306,6 +306,7 @@ class IndexController extends AbstractController
             [
                 'succes' => $res,
                 'detailreservation' => $_POST,
+                'type' => $type
             ]
         );
 
