@@ -1116,20 +1116,22 @@
             <div class="">
                 <h2 class="title-left"> {{ "Événement Avec Hébergement"|trans }} </h2>
             </div>
+          
 
             {% for hotel in details.hotelsHebergement %}
+
                 <hr>
                 <div class="row">
-                    <div class="col-lg-9 title-event">
-                        Hébergement dans <b>{{ hotel.libelle }}</b>
+                    <div class="col-lg-8 title-event">
+                        Hébergement dans  <b>{{ hotel.libelle }}</b>
                     </div>
-                    <div class="col-lg-3 text-right">
-
-
-
-                            <a {#href="{{ path('details_hotel',{id:hotel.id,slug:hotel.slug}) }}"#} class="btn btn-list btn-event heberger" data-hotel="104" data-checkin="2023-02-01" data-nuitees="1" data-toggle="modal" data-target="#occupations{{ produit }}" > RÉSERVER</a>
-
-
+                    <div class="col-lg-4 text-right">
+                        {% for periode in hotel.periodes %}
+                            <div class="event-periode">
+                                <h2>{{ periode.libelle }}</h2>
+                            <a  class="btn btn-list btn-event heberger" data-hotel="{{ hotel.id }}" data-checkin="{{ periode.checkin }}" data-nuitees="{{ periode.nuitees }}" data-toggle="modal" data-target="#occupations{{ produit }}" > RÉSERVER</a>
+                            </div>
+                     {% endfor %}
                     </div>
                     <!-- End col-md-9  -->
                 </div>
@@ -1204,8 +1206,33 @@
                     </div>
                 </div>
             </div>
+
+
             <div id="event-room" class="collapse dropdown-select-open" aria-hidden="true">
-                <div >
+                <div id="result" class="padding-event-recap">
+                    <div class="capitulatif" style="min-height: 40px;">
+                        <div class="ligne_detaif">
+                            <div class="bloc_date">
+                                <i aria-hidden="true" class="fa fa-calendar fa-1 mr-2"></i>Arrivée :
+                                <span style="font-size:12px" id="recap-checkin"></span>
+                            </div>
+                            <div class="bloc_date">
+                                <i aria-hidden="true" class="fa fa-moon-o fa-1" style="margin-left: 1px;"></i>Durée :
+                                <span style="font-size:12px" id="recap-nuitees"></span>
+                            </div>
+                            <div class="bloc_date">
+                                <i aria-hidden="true" class="fa input-users fa-1 mr-2"></i></i>occupations :
+                                <span style="font-size:12px" id="recap-occupations"></span>
+                            </div>
+                            <div style="float: right">
+                                <button id="edit-search" class="btn btn-secondary " type="button">
+                                    Modifier
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="padding-event">
                     {% include checkCustomTemplate('SejourHotel/availability/list-hotels.html.twig') %}
                 </div>
             </div>
