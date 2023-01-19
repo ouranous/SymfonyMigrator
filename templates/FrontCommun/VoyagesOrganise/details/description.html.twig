@@ -1,8 +1,20 @@
+
+
+
+
+
+
+
+
 {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOC_CARNET is defined and configAffichage.VOYAGE.BLOC_CARNET ==2 %}
 
     <div id="description2" class="property-description detail-block e">
         <div class="detail-title">
-            <h2 class="title-left"> {{ "Carnet de voyage"|trans }} </h2>
+            {% if type ==8 %}
+                <h2 class="title-left"> {{ "Carnet de l'événement "|trans }} </h2>
+            {% else %}
+                <h2 class="title-left"> {{ "Carnet de voyage "|trans }} </h2>
+            {% endif %}
         </div>
         {% set index=1 %}
         <ul class="cbp_tmtimeline">
@@ -38,7 +50,11 @@
 
     <div id="description3" class="property-description detail-block">
         <div class="detail-title">
-            <h2 class="title-left"> {{ "Carnet de voyage"|trans }} </h2>
+            {% if type ==8 %}
+                <h2 class="title-left"> {{ "Carnet de l'événement "|trans }} </h2>
+            {% else %}
+                <h2 class="title-left"> {{ "Carnet de voyage "|trans }} </h2>
+            {% endif %}
         </div>
 
         <div class="panel ">
@@ -81,7 +97,11 @@
     {% if details.descriptionsNonLateral is defined and details.descriptionsNonLateral is not null and details.descriptionsNonLateral|length>0 %}
         <div id="description" class="property-description detail-block e">
             <div class="detail-title">
-                <h2 class="title-left"> {{ "Carnet de voyage"|trans }} </h2>
+                {% if type ==8 %}
+                <h2 class="title-left"> {{ "Carnet de l'événement "|trans }} </h2>
+                    {% else %}
+                        <h2 class="title-left"> {{ "Carnet de voyage "|trans }} </h2>
+                {% endif %}
             </div>
             {% set index=1 %}
             <ul class="cbp_tmtimeline">
@@ -117,7 +137,10 @@
 
 {% endif %}
 
+
+
 <div id="tarifs" class="detail-block f">
+    {% if details.firstPeriode is not null %}
     <div class="detail-title">
         <h2 class="title-left">   {{ "Tarifs "|trans }} </h2>
     </div>
@@ -147,7 +170,11 @@
 
             <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
                 <div class="form-group">
-                    <label class="control-label"> {{ "Prochains départs"|trans }}</label>
+                    {% if type ==8 %}
+                    <label class="control-label"> {{ "Prochains dates"|trans }}</label>
+                    {% else %}
+                        <label class="control-label"> {{ "Prochains départs"|trans }}</label>
+                    {% endif %}
                     {% for periode in details.PERIODES %}
                         <div>
                             <label>
@@ -188,7 +215,11 @@
 
             <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
                 <div class="form-group">
-                    <label class="control-label"> {{ "Prochains départs"|trans }}</label>
+                    {% if type ==8 %}
+                        <label class="control-label"> {{ "Prochains dates"|trans }}</label>
+                    {% else %}
+                        <label class="control-label"> {{ "Prochains départs"|trans }}</label>
+                    {% endif %}
                     <select class="form-control" id="sel1" style=" width: 100%; ">
                         {% for periode in details.PERIODES %}
                             <option value="{{ periode.id }}"
@@ -1074,9 +1105,140 @@
         </div>
 
     </div>
+    {% endif %}
 
+    {% if details.hotelsHebergement|length>0 %}
+        {% set produit = "SHT" %}
+        {% if not configAffichage is defined %}
+            {% set configAffichage = getConfigAffichage() %}
+        {% endif %}
+        <div id="evenement" class="">
+            <div class="">
+                <h2 class="title-left"> {{ "Événement Avec Hébergement"|trans }} </h2>
+            </div>
 
+       
+
+            {% for hebergement in details.hotelsHebergement %}
+                {% for hotel in hebergement.hotels %}
+                    <hr>
+                    <div class="row">
+                        <div class="col-lg-8 title-event">
+                            Hébergement dans  <b>{{ hotel.libelle }}</b>
+                        </div>
+                        <div class="col-lg-4 text-right">
+                            {% for periode in hebergement.periodes %}
+                                <div class="event-periode">
+                                    <h2>{{ periode.libelle }}</h2>
+                                    <a  class="btn btn-list btn-event heberger" data-title="{{ hotel.libelle }}" data-hotel="{{ hotel.id }}" data-checkin="{{ periode.checkin }}" data-nuitees="{{ periode.nuitees }}" data-toggle="modal" data-target="#occupations{{ produit }}" > RÉSERVER</a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <!-- End col-md-9  -->
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+        </div>
+    {% endif %}
 </div>
 
 
+{##}
+
+
+<div class="modal fade" id="occupations{{ produit }}" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3></h3>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="vjs-advanced-search-{{ produit|lower }}">
+                <template v-for="(room,index) in rooms">
+                    <h5 class="room-modal"> {{"Chambre"|trans}} ${index + 1} <i v-if="rooms.length>1"
+                                                                                title="{{ "Supprimer chambre"|trans }}"
+                                                                                @click="removeRoom(index)"
+                                                                                class="fa fa-trash"></i></h5>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-rooms"> {{"Adultes"|trans}}</label>
+                                <select class="selectpicker" v-model="room.Adult" ref="select"
+                                        data-live-search="false">
+                                    <option v-if="index == 0" v-for="item in {{ configAffichage.HOTEL.MAX_ADULTE }}">${item}</option>
+                                    <option v-if="index > 0" v-for="item in ({{ configAffichage.HOTEL.MAX_ADULTE }}+1)">${item-1}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="label-rooms"> {{"Enfants"|trans}}</label>
+                                <select class="selectpicker" v-model="room.children" @change="editChildren(index)"
+                                        ref="select" data-live-search="false">
+                                    <option v-for="item in ({{ configAffichage.HOTEL.MAX_ENFANT }}+1)">${item-1}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div v-for="(item , index) in room.Child" class="col-sm-3">
+                                <div class="form-group">
+                                    <label > {{"Age"|trans}}  ${index+1}</label>
+                                    <select class="selectpicker" ref="select" data-live-search="false"
+                                            v-model="room.Child[index]">
+                                        <option v-for="age in {{ configAffichage.HOTEL.MAX_AGE_ENFANT }}" v-if="age >= {{ configAffichage.HOTEL.MIN_AGE_ENFANT }}">${age}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <hr style=" margin-top: 0px;margin-bottom: 15px; ">
+                </template>
+
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <button class="btn btn-primary add-room-filtrev2 btn-block bnt-joli mobile-btn-liste-filtre btn-col-liste" @click="addRoom">+  {{"Ajouter une chambre"|trans}}
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button id="demande-hebergement" {#data-dismiss="modal"#} class="btn btn-primary btn-block bnt-joli btn-pink-list" {#@click="Recap"#} href="#event-room"  data-toggle="collapse" data-target="#event-room"> {{"Demander"|trans}} </button>
+
+                    </div>
+                </div>
+            </div>
+
+
+            <div id="event-room" class="collapse dropdown-select-open" aria-hidden="true">
+                <div id="result" class="padding-event-recap">
+                    <div class="capitulatif" style="min-height: 40px;">
+                        <div class="ligne_detaif">
+                            <div class="bloc_date">
+                                <i aria-hidden="true" class="fa fa-calendar fa-1 mr-2"></i>Arrivée :
+                                <span style="font-size:12px" id="recap-checkin"></span>
+                            </div>
+                            <div class="bloc_date">
+                                <i aria-hidden="true" class="fa fa-moon-o fa-1" style="margin-left: 1px;"></i>Durée :
+                                <span style="font-size:12px" id="recap-nuitees"></span>
+                            </div>
+                            <div class="bloc_date">
+                                <i aria-hidden="true" class="fa input-users fa-1 mr-2"></i></i>occupations :
+                                <span style="font-size:12px" id="recap-occupations"></span>
+                            </div>
+                            <div style="float: right">
+                                <button id="edit-search" class="btn btn-secondary " type="button">
+                                    Modifier
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="padding-event">
+                    {% include checkCustomTemplate('SejourHotel/availability/list-hotels.html.twig') %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 

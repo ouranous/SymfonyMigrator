@@ -35,35 +35,43 @@ class IndexController extends AbstractController
     private $routeListeVoyageByType = array(
         1 => [
             'libelle' => 'Voyages Organisés',
-            'route' => 'front_voyagecarte_liste'
+            'route' => 'front_voyagecarte_liste',
+            'route_details'=>'front_voyageorganise_details'
         ],
         2 => [
             'libelle' => 'Voyages à la carte',
-            'route' => 'front_voyagecarte_liste'
+            'route' => 'front_voyagecarte_liste',
+            'route_details'=>'front_voyagecarte_details'
         ],
         3 => [
             'libelle' => 'Circuits en tunisie organisés',
-            'route' => 'front_circuitorganise_liste'
+            'route' => 'front_circuitorganise_liste',
+            'route_details'=>'front_circuitorganise_details'
         ],
         4 => [
             'libelle' => 'Circuits en tunisie  à la carte',
-            'route' => 'front_circuitcarte_liste'
+            'route' => 'front_circuitcarte_liste',
+            'route_details'=>'front_circuitcarte_details'
         ],
         5 => [
             'libelle' => 'Croisières',
-            'route' => 'front_croisieres_liste'
+            'route' => 'front_croisieres_liste',
+            'route_details'=>'front_croisieres_details'
         ],
         6 => [
             'libelle' => 'Omra',
-            'route' => 'front_omraorganise_liste'
+            'route' => 'front_omraorganise_liste',
+            'route_details'=>'front_omraorganise_details'
         ],
         7 => [
             'libelle' => 'Omra À La Carte',
-            'route' => 'front_omracarte_liste'
+            'route' => 'front_omracarte_liste',
+            'route_details'=>'front_omracarte_details'
         ],
         8 => [
             'libelle' => 'Evenement',
-            'route' => 'front_evenement_liste'
+            'route' => 'front_evenement_liste',
+            'route_details'=>'front_evenement_details'
         ]
     );
 
@@ -104,50 +112,55 @@ class IndexController extends AbstractController
 
     public function jsonVoyages($type, WSVoyagesOrganise $voyagesOrganise)
     {
+
         $listeVoyages = $voyagesOrganise->getListe($_GET);
-        dd($_GET);
         $voyages = array();
         foreach ($listeVoyages['Resultat'] as $voyage) {
-            if ($voyage['type'] == 1) {
-                $_voyages = $voyage;
-                $_voyages['route'] = $this->get('router')->generate('front_voyageorganise_details', array('slug' => $voyage['slug']));
-                $voyages['Voyage'][] = $_voyages;
-            }
-            if ($voyage['type'] == 2) {
-                $_voyages = $voyage;
-                $_voyages['route'] = $this->get('router')->generate('front_voyagecarte_details', array('slug' => $voyage['slug']));
-                $voyages['Voyage'][] = $_voyages;
-            }
-            if ($voyage['type'] == 3) {
-                $_voyages = $voyage;
-                $_voyages['route'] = $this->get('router')->generate('front_circuitorganise_details', array('slug' => $voyage['slug']));
-                $voyages['Voyage'][] = $_voyages;
-            }
-            if ($voyage['type'] == 4) {
-                $_voyages = $voyage;
-                $_voyages['route'] = $this->get('router')->generate('front_circuitcarte_details', array('slug' => $voyage['slug']));
-                $voyages['Voyage'][] = $_voyages;
-            }
-            if ($voyage['type'] == 5) {
-                $_voyages = $voyage;
-                $_voyages['route'] = $this->get('router')->generate('front_croisieres_details', array('slug' => $voyage['slug']));
-                $voyages['Voyage'][] = $_voyages;
-            }
-            if ($voyage['type'] == 6) {
-                $_voyages = $voyage;
-                $_voyages['route'] = $this->get('router')->generate('front_omraorganise_details', array('slug' => $voyage['slug']));
-                $voyages['Voyage'][] = $_voyages;
-            }
-            if ($voyage['type'] == 7) {
-                $_voyages = $voyage;
-                $_voyages['route'] = $this->get('router')->generate('front_omracarte_details', array('slug' => $voyage['slug']));
-                $voyages['Voyage'][] = $_voyages;
-            }
-            if ($voyage['type'] == 8) {
-                $_voyages = $voyage;
-                $_voyages['route'] = $this->get('router')->generate('front_evenement_liste', array('slug' => $voyage['slug']));
-                $voyages['Voyage'][] = $_voyages;
-            }
+            $_voyages = $voyage;
+            $_voyages['route'] = $this->get('router')->generate($this->routeListeVoyageByType[$voyage['type']]['route_details'], array('slug' => $voyage['slug']));
+            $voyages['Voyage'][] = $_voyages;
+
+
+//            if ($voyage['type'] == 1) {
+//                $_voyages = $voyage;
+//                $_voyages['route'] = $this->get('router')->generate('front_voyageorganise_details', array('slug' => $voyage['slug']));
+//                $voyages['Voyage'][] = $_voyages;
+//            }
+//            if ($voyage['type'] == 2) {
+//                $_voyages = $voyage;
+//                $_voyages['route'] = $this->get('router')->generate('front_voyagecarte_details', array('slug' => $voyage['slug']));
+//                $voyages['Voyage'][] = $_voyages;
+//            }
+//            if ($voyage['type'] == 3) {
+//                $_voyages = $voyage;
+//                $_voyages['route'] = $this->get('router')->generate('front_circuitorganise_details', array('slug' => $voyage['slug']));
+//                $voyages['Voyage'][] = $_voyages;
+//            }
+//            if ($voyage['type'] == 4) {
+//                $_voyages = $voyage;
+//                $_voyages['route'] = $this->get('router')->generate('front_circuitcarte_details', array('slug' => $voyage['slug']));
+//                $voyages['Voyage'][] = $_voyages;
+//            }
+//            if ($voyage['type'] == 5) {
+//                $_voyages = $voyage;
+//                $_voyages['route'] = $this->get('router')->generate('front_croisieres_details', array('slug' => $voyage['slug']));
+//                $voyages['Voyage'][] = $_voyages;
+//            }
+//            if ($voyage['type'] == 6) {
+//                $_voyages = $voyage;
+//                $_voyages['route'] = $this->get('router')->generate('front_omraorganise_details', array('slug' => $voyage['slug']));
+//                $voyages['Voyage'][] = $_voyages;
+//            }
+//            if ($voyage['type'] == 7) {
+//                $_voyages = $voyage;
+//                $_voyages['route'] = $this->get('router')->generate('front_omracarte_details', array('slug' => $voyage['slug']));
+//                $voyages['Voyage'][] = $_voyages;
+//            }
+//            if ($voyage['type'] == 8) {
+//                $_voyages = $voyage;
+//                $_voyages['route'] = $this->get('router')->generate('front_evenement_liste', array('slug' => $voyage['slug']));
+//                $voyages['Voyage'][] = $_voyages;
+//            }
 
         }
         $voyages['filtre'] = $listeVoyages['filtre'];
@@ -174,7 +187,8 @@ class IndexController extends AbstractController
                 [
                     'details' => $detailsVoyages,
                     'configAffichage' => $configAffichage,
-                    'facebook' => $facebook
+                    'facebook' => $facebook,
+                    'type' => $type
                 ]);
         } else {
             return $this->render('bundles/TwigBundle/Exception/error500.html.twig');
@@ -241,7 +255,8 @@ class IndexController extends AbstractController
                 'typePayment' => $ModePayement['ModePayement']['TypePayment'],
                 'pointsventes' => $pointsventes,
                 'configAffichage' => $configAffichage,
-                'facebook' => $facebook
+                'facebook' => $facebook,
+                'type' => $type
             ]);
     }
 
@@ -291,6 +306,7 @@ class IndexController extends AbstractController
             [
                 'succes' => $res,
                 'detailreservation' => $_POST,
+                'type' => $type
             ]
         );
 
