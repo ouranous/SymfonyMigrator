@@ -1116,25 +1116,27 @@
             <div class="">
                 <h2 class="title-left"> {{ "Événement Avec Hébergement"|trans }} </h2>
             </div>
-          
 
-            {% for hotel in details.hotelsHebergement %}
+        
 
-                <hr>
-                <div class="row">
-                    <div class="col-lg-8 title-event">
-                        Hébergement dans  <b>{{ hotel.libelle }}</b>
+            {% for hebergement in details.hotelsHebergement %}
+                {% for hotel in hebergement %}
+                    <hr>
+                    <div class="row">
+                        <div class="col-lg-8 title-event">
+                            Hébergement dans  <b>{{ hotel.libelle }}</b>
+                        </div>
+                        <div class="col-lg-4 text-right">
+                            {% for periode in hotel.periodes %}
+                                <div class="event-periode">
+                                    <h2>{{ periode.libelle }}</h2>
+                                    <a  class="btn btn-list btn-event heberger" data-title="{{ hotel.libelle }}" data-hotel="{{ hotel.id }}" data-checkin="{{ periode.checkin }}" data-nuitees="{{ periode.nuitees }}" data-toggle="modal" data-target="#occupations{{ produit }}" > RÉSERVER</a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <!-- End col-md-9  -->
                     </div>
-                    <div class="col-lg-4 text-right">
-                        {% for periode in hotel.periodes %}
-                            <div class="event-periode">
-                                <h2>{{ periode.libelle }}</h2>
-                            <a  class="btn btn-list btn-event heberger" data-hotel="{{ hotel.id }}" data-checkin="{{ periode.checkin }}" data-nuitees="{{ periode.nuitees }}" data-toggle="modal" data-target="#occupations{{ produit }}" > RÉSERVER</a>
-                            </div>
-                     {% endfor %}
-                    </div>
-                    <!-- End col-md-9  -->
-                </div>
+                {% endfor %}
             {% endfor %}
 
         </div>
@@ -1149,7 +1151,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h3> {{"Chambres et occupations"|trans}}</h3>
+                <h3></h3>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
                 </button>
             </div>
