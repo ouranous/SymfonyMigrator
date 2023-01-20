@@ -102,16 +102,15 @@
                                     <div class="step">
                                         <ul class="nav nav-tabs">
                                             <li class="active">
-                                                <a data-toggle="tab"  href="#arrang" aria-expanded="true"><b>Arrangements </b></a>
-                                            </li>
-                                            <li class="">
-                                                <a data-toggle="tab" href="#supp" aria-expanded="false"><b>Suppléments </b></a>
+                                                <a data-toggle="tab"  :href="'#' + index_occp + '-' + index_chbr+ '-arrang'" aria-expanded="true"><b>Arrangements </b></a>
                                             </li>
 
+                                            <li class="" v-if="ChbrArr(chambre).View || ChbrArr(chambre).Supplement">
+                                                <a data-toggle="tab"  :href="'#' + index_occp + '-' + index_chbr+ '-supp'" aria-expanded="false"><b>Suppléments </b></a>
+                                            </li>
                                         </ul>
                                         <div class="tab-content" style="min-height: 70px;">
-                                            <div id="arrang" class="tab-pane fade active in" style="min-height: auto !important;">
-
+                                            <div :id="index_occp + '-' + index_chbr+ '-arrang'" class="tab-pane fade active in " style="min-height: auto !important;">
                                                 <select ref="select" v-model="arrangement"
                                                         class="select-liste-v2">
                                                     <option v-for="(arrangement , index_arr) in chambre.Boarding"
@@ -128,10 +127,9 @@
                                                             :value="arrangement.Id">
                                                     </option>
                                                 </select>
-
-
                                             </div>
-                                            <div id="supp" class="tab-pane" style="min-height: auto !important;">
+
+                                            <div :id="index_occp + '-' + index_chbr+ '-supp'" class="tab-pane" style="min-height: auto !important;">
                                                 <div class="checkbox" v-for="(vue , index_vue) in ChbrArr(chambre).View"
                                                      :key="idHotel + '-' + index_occp + '-' + index_chbr + '-v' + index_vue">
                                                     <label>
@@ -142,8 +140,7 @@
                                                     </label>
                                                 </div>
 
-                                                <div class="checkbox"
-                                                     v-for="(supp , index_supp) in ChbrArr(chambre).Supplement"
+                                                <div class="checkbox" v-for="(supp , index_supp) in ChbrArr(chambre).Supplement"
                                                      :key="idHotel + '-' + index_occp + '-' + index_chbr + '-s' + index_supp">
                                                     <label>
                                                         <input type="checkbox" :value="supp.Id"
