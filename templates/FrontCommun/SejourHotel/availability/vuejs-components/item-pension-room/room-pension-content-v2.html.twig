@@ -66,6 +66,7 @@
                                                        v-model="chambres[index_occp]['chambre']">
                                                 ${chambre.Name}
                                             </label>
+
                                             <div>
                                                 <p class="text-crope description-roomv2" v-html="chambre.Description"></p>
                                             </div>
@@ -98,12 +99,24 @@
 
 
 
+                                    <div class="step">
+                                        <ul class="nav nav-tabs">
+                                            <li class="active">
+                                                <a data-toggle="tab"  href="#arrang" aria-expanded="true"><b>Arrangements </b></a>
+                                            </li>
+                                            <li class="">
+                                                <a data-toggle="tab" href="#supp" aria-expanded="false"><b>Suppléments </b></a>
+                                            </li>
 
-                                    <select ref="select" v-model="arrangement"
-                                            class="select-liste-v2">
-                                        <option v-for="(arrangement , index_arr) in chambre.Boarding"
-                                                :key="idHotel + '-' + index_occp + '-' + index_chbr + '-' + index_arr"
-                                                :data-content="`<span style='display: inline-block;min-width:80px;'>${ arrangement.Name }{% if app.request.get('provider') %} <i><small color='blue'>${ arrangement.Provider }</small></i>{% endif %}</span>
+                                        </ul>
+                                        <div class="tab-content" style="min-height: 70px;">
+                                            <div id="arrang" class="tab-pane fade active in" style="min-height: auto !important;">
+
+                                                <select ref="select" v-model="arrangement"
+                                                        class="select-liste-v2">
+                                                    <option v-for="(arrangement , index_arr) in chambre.Boarding"
+                                                            :key="idHotel + '-' + index_occp + '-' + index_chbr + '-' + index_arr"
+                                                            :data-content="`<span style='display: inline-block;min-width:80px;'>${ arrangement.Name }{% if app.request.get('provider') %} <i><small color='blue'>${ arrangement.Provider }</small></i>{% endif %}</span>
                                                                 {% if configAffichage.HOTEL.INFO_SELECT_CHAMBRE == 'dans-select-chambre' %}
                                                                     ${ arrangement.NotRefundable ? `{% if  is_mobile() %}<br> {% endif %}<span class='label label-danger-v2' {% if not is_mobile() %} style='margin-left: 15px;' {% endif %} >{{ "non remboursable"|trans }}</span>` : ''}
 
@@ -112,30 +125,38 @@
                                                                 {% endif %}
                                                                     <span class='price-select-room' style=' {% if not is_mobile() %} float: right; {% endif %} ' >${ parseFloat(arrangement.Price).formatMoney(3, ',', ' ') } </span>
                                                                     `"
-                                                :value="arrangement.Id">
-                                        </option>
-                                    </select>
+                                                            :value="arrangement.Id">
+                                                    </option>
+                                                </select>
 
-                                    <div class="checkbox" v-for="(vue , index_vue) in ChbrArr(chambre).View"
-                                         :key="idHotel + '-' + index_occp + '-' + index_chbr + '-v' + index_vue">
-                                        <label>
-                                            <input type="checkbox" :value="vue.Id"
-                                                   v-model="chambres[index_occp]['vues'][index_chbr]"
-                                                   :ref="vue.Required ? 'required' : 'nrequired'">
-                                            ${vue.Name}: +${ parseFloat(vue.Price).formatMoney(3, ',', ' ') }
-                                        </label>
+
+                                            </div>
+                                            <div id="supp" class="tab-pane" style="min-height: auto !important;">
+                                                <div class="checkbox" v-for="(vue , index_vue) in ChbrArr(chambre).View"
+                                                     :key="idHotel + '-' + index_occp + '-' + index_chbr + '-v' + index_vue">
+                                                    <label>
+                                                        <input type="checkbox" :value="vue.Id"
+                                                               v-model="chambres[index_occp]['vues'][index_chbr]"
+                                                               :ref="vue.Required ? 'required' : 'nrequired'">
+                                                        ${vue.Name}: +${ parseFloat(vue.Price).formatMoney(3, ',', ' ') }
+                                                    </label>
+                                                </div>
+
+                                                <div class="checkbox"
+                                                     v-for="(supp , index_supp) in ChbrArr(chambre).Supplement"
+                                                     :key="idHotel + '-' + index_occp + '-' + index_chbr + '-s' + index_supp">
+                                                    <label>
+                                                        <input type="checkbox" :value="supp.Id"
+                                                               v-model="chambres[index_occp]['supps'][index_chbr]"
+                                                               :ref="supp.Required ? 'required' : 'nrequired'">
+                                                        ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
 
-                                    <div class="checkbox"
-                                         v-for="(supp , index_supp) in ChbrArr(chambre).Supplement"
-                                         :key="idHotel + '-' + index_occp + '-' + index_chbr + '-s' + index_supp">
-                                        <label>
-                                            <input type="checkbox" :value="supp.Id"
-                                                   v-model="chambres[index_occp]['supps'][index_chbr]"
-                                                   :ref="supp.Required ? 'required' : 'nrequired'">
-                                            ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
-                                        </label>
-                                    </div>
+
                                 </div>
                             </div>
 
