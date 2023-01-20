@@ -2239,19 +2239,19 @@ $(window).scroll(function () {
 
 $(function () {
     var topPadding = 50;
-    var offset = $("#recap-room").offset();
+    var offset = $("#room-recap").offset();
 
     $(window).scroll(function () {
         if (offset === undefined)
             return
         if ($(window).scrollTop() > offset.top) {
             marginTop = $(window).scrollTop() - offset.top + topPadding
-            if ((marginTop + offset.top + $("#recap-room").height()) < ($("#vjs-list-hotels").offset().top + $("#vjs-list-hotels").height()))
-                $("#recap-room").stop().animate({
+            if ((marginTop + offset.top + $("#room-recap").height()) < ($("#vjs-list-hotels").offset().top + $("#vjs-list-hotels").height()))
+                $("#room-recap").stop().animate({
                     marginTop: marginTop
                 });
         } else {
-            $("#recap-room").stop().animate({
+            $("#room-recap").stop().animate({
                 marginTop: 0
             });
         }
