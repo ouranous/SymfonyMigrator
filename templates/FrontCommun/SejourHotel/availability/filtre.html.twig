@@ -31,87 +31,87 @@
             <div id="vjs-refine-result" class="widget-body{% if plateforme_hotel == 'true' %} card reservation-detail{% endif %}" v-show="visible">
 
                 {% if plateforme_hotel == 'true' %}
-                {% if not is_mobile() %}
-                {#    <div class="hidden-sm hidden-xs card-header">
-                        <h2 id="availibility_hotel" class="mb-0 lh-1">
-                            {{ "Réservation détail"|trans }}
-                        </h2>
-                    </div>
-                    <template>
-                        <div class="card-body">
-                            <!-- Book Date -->
-                            <div class="book-date border-bottom mb-3 pb-3">
-                                <div class="clearfix">
-                                    <div>
-                                        <i aria-hidden="true" class="fa room-recap input-calendar fa-1" style="margin-left: 1px;"></i>Arrivée:
-                                        <strong>${ checkin }</strong>
-                                    </div>
-                                    <div>
-                                        <i aria-hidden="true" class="fa room-recap input-calendar fa-1" style="margin-left: 1px;"></i>Départ:
-                                        <strong> ${ checkout } </strong>
-                                    </div>
-                                    <div>
-                                        <i aria-hidden="true" class="fa  room-recap fa-moon-o fa-1" style="margin-left: 1px;"></i>Durée:
-                                        <strong>${ nuitees } nuitée(s)</strong>
-                                    </div>
-                                    <div>
-                                        <i aria-hidden="true" class="fa room-recap input-users fa-1" style="margin-left: 1px;"></i>occupations:
-                                        <strong>${ occupations }</strong>
-                                    </div>
-                                </div>
-
+                    {% if not is_mobile() %}
+                        {#    <div class="hidden-sm hidden-xs card-header">
+                                <h2 id="availibility_hotel" class="mb-0 lh-1">
+                                    {{ "Réservation détail"|trans }}
+                                </h2>
                             </div>
-
-                            <div class="clearfix">
-
-                                <div class="select-list border-bottom mb-3 pb-2" v-for="(chambre,index) in result">
-                                    <div class="select-item mb-2">
-                                        <div class="item-title">
-                                            <span>Chambre ${ index + 1 }</span>
-                                            <span v-if="chambre.Room.OnRequest" class='label float-end label-warning' style='margin-left: 5px;'>{{ "Sur demande"|trans }}</span>
-                                            <span v-else class='label float-end label-success'>{{ "Disponible"|trans }}</span>
-                                        </div>
-                                        <div class="extra-info">
+                            <template>
+                                <div class="card-body">
+                                    <!-- Book Date -->
+                                    <div class="book-date border-bottom mb-3 pb-3">
+                                        <div class="clearfix">
                                             <div>
-                                                <span>${ chambre.Room.Names }</span>
+                                                <i aria-hidden="true" class="fa room-recap input-calendar fa-1" style="margin-left: 1px;"></i>Arrivée:
+                                                <strong>${ checkin }</strong>
                                             </div>
                                             <div>
-                                                <span>${ chambre.Room.Name }</span>
-                                                <span class="text-primary float-end fw-bold-1">${ chambre.Room.Price.formatMoney(3, ',', ' ') } <small>   {{ deviseSelected().symbole }}</small></span>
+                                                <i aria-hidden="true" class="fa room-recap input-calendar fa-1" style="margin-left: 1px;"></i>Départ:
+                                                <strong> ${ checkout } </strong>
                                             </div>
-                                            <div v-for="(Views,index) in chambre.Room.View">
-                                                <span>Suppléments: <strong>${Views.Name }</strong></span>
-                                                <span class="text-primary float-end fw-bold-1">${Views.Price } <small>   {{ deviseSelected().symbole }}</small></span>
+                                            <div>
+                                                <i aria-hidden="true" class="fa  room-recap fa-moon-o fa-1" style="margin-left: 1px;"></i>Durée:
+                                                <strong>${ nuitees } nuitée(s)</strong>
+                                            </div>
+                                            <div>
+                                                <i aria-hidden="true" class="fa room-recap input-users fa-1" style="margin-left: 1px;"></i>occupations:
+                                                <strong>${ occupations }</strong>
                                             </div>
                                         </div>
+
                                     </div>
 
+                                    <div class="clearfix">
+
+                                        <div class="select-list border-bottom mb-3 pb-2" v-for="(chambre,index) in result">
+                                            <div class="select-item mb-2">
+                                                <div class="item-title">
+                                                    <span>Chambre ${ index + 1 }</span>
+                                                    <span v-if="chambre.Room.OnRequest" class='label float-end label-warning' style='margin-left: 5px;'>{{ "Sur demande"|trans }}</span>
+                                                    <span v-else class='label float-end label-success'>{{ "Disponible"|trans }}</span>
+                                                </div>
+                                                <div class="extra-info">
+                                                    <div>
+                                                        <span>${ chambre.Room.Names }</span>
+                                                    </div>
+                                                    <div>
+                                                        <span>${ chambre.Room.Name }</span>
+                                                        <span class="text-primary float-end fw-bold-1">${ chambre.Room.Price.formatMoney(3, ',', ' ') } <small>   {{ deviseSelected().symbole }}</small></span>
+                                                    </div>
+                                                    <div v-for="(Views,index) in chambre.Room.View">
+                                                        <span>Suppléments: <strong>${Views.Name }</strong></span>
+                                                        <span class="text-primary float-end fw-bold-1">${Views.Price } <small>   {{ deviseSelected().symbole }}</small></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                        <div class="total-amount mb-4" v-if="result != null">
+
+                                            <span>Total Réservation:</span>
+                                            <span class="text-primary float-end fw-bold-1">${result.Total.formatMoney(3, ',', ' ')}  <small>   {{ deviseSelected().symbole }}</small></span>
+                                        </div>
+                                        <div class="padding-8" v-if="result != null">
+                                            <span class="label label-danger" v-for="(stopSale , index) in result.StopSales" :key="idHotel + '-' + index"><span class="room-info">
+                                                    <a href="#" class="room-info">${ stopSale }</a></span></span>
+
+                                            <span class="label label-danger" v-if="result.MinStay"><span class="room-info">
+                                                    <a href="#" class="room-info"> {{ "Min Stay de"|trans }} ${ result.MinStay }   {{ "jours requis"|trans }}</a></span></span>
+                                            <span class="label label-warning" v-if="result.retrocession > 0"><span class="room-info">
+                                                    <a href="#" class="room-info">${result.retrocession }   {{ "jours rétrocession"|trans }}</a></span></span>
+                                            <span class="label label-warning" v-if="!result.allotement"><span class="room-info"><a href="#" class="room-info">  {{ "Pas d'allotement"|trans }}</a></span></span>
+                                            <span class="label label-warning" v-if="result.chambreSurDemande"><span class="room-info"><a href="#" class="room-info">  {{ "Chambre sur demande"|trans }}</a></span></span>
+
+                                            <button type="button" #}{#v-if="result.btnReserver"#}{# @click="tarifDispo" class="btn btn-primary btn-reservation-liste pull-left " style="margin-top: 10px">  {{ "Réserver"|trans }}:
+                                                <span class="prix-list-sht"><span> ${ result.Total.formatMoney(3, ',', ' ') } </span><sup style=" font-size: 75%; ">{{ deviseSelected().symbole }} </sup>
+                                        <i class="fa fa-angle-right fa-right"></i>
+                                    </span></button>
+                                        </div>
+                                    </div>
                                 </div>
-
-                                <div class="total-amount mb-4" v-if="result != null">
-
-                                    <span>Total Réservation:</span>
-                                    <span class="text-primary float-end fw-bold-1">${result.Total.formatMoney(3, ',', ' ')}  <small>   {{ deviseSelected().symbole }}</small></span>
-                                </div>
-                                <div class="padding-8" v-if="result != null">
-                                    <span class="label label-danger" v-for="(stopSale , index) in result.StopSales" :key="idHotel + '-' + index"><span class="room-info">
-                                            <a href="#" class="room-info">${ stopSale }</a></span></span>
-
-                                    <span class="label label-danger" v-if="result.MinStay"><span class="room-info">
-                                            <a href="#" class="room-info"> {{ "Min Stay de"|trans }} ${ result.MinStay }   {{ "jours requis"|trans }}</a></span></span>
-                                    <span class="label label-warning" v-if="result.retrocession > 0"><span class="room-info">
-                                            <a href="#" class="room-info">${result.retrocession }   {{ "jours rétrocession"|trans }}</a></span></span>
-                                    <span class="label label-warning" v-if="!result.allotement"><span class="room-info"><a href="#" class="room-info">  {{ "Pas d'allotement"|trans }}</a></span></span>
-                                    <span class="label label-warning" v-if="result.chambreSurDemande"><span class="room-info"><a href="#" class="room-info">  {{ "Chambre sur demande"|trans }}</a></span></span>
-
-                                    <button type="button" #}{#v-if="result.btnReserver"#}{# @click="tarifDispo" class="btn btn-primary btn-reservation-liste pull-left " style="margin-top: 10px">  {{ "Réserver"|trans }}:
-                                        <span class="prix-list-sht"><span> ${ result.Total.formatMoney(3, ',', ' ') } </span><sup style=" font-size: 75%; ">{{ deviseSelected().symbole }} </sup>
-                                <i class="fa fa-angle-right fa-right"></i>
-                            </span></button>
-                                </div>
-                            </div>
-                        </div>
-                    </template>#}
+                            </template>#}
                         <div class="hidden-sm hidden-xs booking-sidebar listing-side-content">
                             <div class="booking-item">
                                 <div class="search-form">
@@ -127,7 +127,7 @@
                                                                     <div class="passenger-total">
                                                                         ${ checkin }
                                                                     </div>
-                                                                    <i class="fal fa fa-1 fa-calendar-days"></i>
+                                                                    <img src="{{ asset('assets/images/Kalendar.svg') }}" class=" recap-img" alt="icon">
                                                                 </div>
 
                                                             </div>
@@ -138,12 +138,12 @@
                                                     <div class="form-group">
                                                         <div class="search-form-date">
                                                             <div class="search-form-return">
-                                                                <label>Départ</label>
+                                                                <label>Départ tt</label>
                                                                 <div class="form-group-icon">
                                                                     <div class="passenger-total">
                                                                         ${ checkout }
                                                                     </div>
-                                                                    <i class="fal fa fa-1 fa-calendar-days"></i>
+                                                                    <img src="{{ asset('assets/images/Kalendar.svg') }}" class=" recap-img" alt="icon">
                                                                 </div>
 
                                                             </div>
@@ -158,7 +158,7 @@
                                                                 <div class="passenger-total">
                                                                     ${ occupations }
                                                                 </div>
-                                                                <i class="fal fa fa-1 fa-user-plus"></i>
+                                                                <img src="{{ asset('assets/images/Person.svg') }}" class=" recap-img" alt="icon">
                                                             </div>
 
                                                         </div>
@@ -173,233 +173,233 @@
 
                             </div>
                         </div>
-                    {#    <div class="hidden-sm hidden-xs booking-summary">
-                        <div class="booking-info-summary">
-                            <h5>RÉSERVATION DÉTAIL</h5>
-                        </div>
-                        <div class="booking-order-info">
-                            <div class="booking-pay-info"  v-for="(chambre,index) in result">
-                                <h5>Chambre ${ index + 1 }</h5>
-                                <ul>
-                                    <li> ${ chambre.Room.Names } <span v-if="chambre.Room.OnRequest" class='label float-end label-warning' style='margin-left: 5px;'>{{ "Sur demande"|trans }}</span></li>
-                                    <li> ${ chambre.Room.Names } <span v-else class='label float-end label-success'>{{ "Disponible"|trans }}</span></li>
-                                    <li>${ chambre.Room.Name }: <span>${ chambre.Room.Price.formatMoney(3, ',', ' ') } <sup>   {{ deviseSelected().symbole }}</sup></span></li>
-
-                                    <div v-for="(Views,index) in chambre.Room.View">
-                                        <li>Suppléments: <strong>${Views.Name }</strong> <span>${Views.Price } <sup>   {{ deviseSelected().symbole }}</sup></span></li>
-                                    </div>
-
-
-                                </ul>
+                        {#    <div class="hidden-sm hidden-xs booking-summary">
+                            <div class="booking-info-summary">
+                                <h5>RÉSERVATION DÉTAIL</h5>
                             </div>
-                            <div class="booking-pay-info">
-                                <ul>
-                                    <li>Total Réservation: <span>${result.Total.formatMoney(3, ',', ' ')}  <small>   {{ deviseSelected().symbole }}</small></span></li>
-                                    <li>Discount: <span>$600.00</span></li>
-                                    <li>Taxes: <span>$560.00</span></li>
-                                    <li class="order-total">You Pay: <span>$51,543.00</span></li>
-                                </ul>
-                            </div>
+                            <div class="booking-order-info">
+                                <div class="booking-pay-info"  v-for="(chambre,index) in result">
+                                    <h5>Chambre ${ index + 1 }</h5>
+                                    <ul>
+                                        <li> ${ chambre.Room.Names } <span v-if="chambre.Room.OnRequest" class='label float-end label-warning' style='margin-left: 5px;'>{{ "Sur demande"|trans }}</span></li>
+                                        <li> ${ chambre.Room.Names } <span v-else class='label float-end label-success'>{{ "Disponible"|trans }}</span></li>
+                                        <li>${ chambre.Room.Name }: <span>${ chambre.Room.Price.formatMoney(3, ',', ' ') } <sup>   {{ deviseSelected().symbole }}</sup></span></li>
 
-                            <div class="text-end mt-40">
-                                <a href="#" class="theme-btn d-block">Confirm Booking<i class="far fa-arrow-right"></i></a>
-                            </div>
-                        </div>
-                    </div>#}
-
-                    <div id="room-recap">
-                    <div class="hidden-sm hidden-xs card-header">
-                        <h2 id="availibility_hotel" class="mb-0 lh-1">
-                            {{ "Réservation détail"|trans }}
-                        </h2>
-                    </div>
-                    <template>
-                        <div class="card-body">
-                            <!-- Book Date -->
-
-
-                            <div class="clearfix">
-
-                                <div class="select-list border-bottom mb-3 pb-2" v-for="(chambre,index) in result">
-                                    <div class="select-item mb-2">
-                                        <div class="item-title">
-                                            <span>Chambre ${ index + 1 }</span>
-                                            <span v-if="chambre.Room.OnRequest" class='label float-end label-warning'
-                                                  style='margin-left: 5px;'>{{ "Sur demande"|trans }}</span>
-                                            <span v-else
-                                                  class='label float-end label-success'>{{ "Disponible"|trans }}</span>
+                                        <div v-for="(Views,index) in chambre.Room.View">
+                                            <li>Suppléments: <strong>${Views.Name }</strong> <span>${Views.Price } <sup>   {{ deviseSelected().symbole }}</sup></span></li>
                                         </div>
-                                        <div class="extra-info">
-                                            <div class="recap-room-item">
-                                                <span>${ chambre.Room.Names }</span>
 
 
-                                            </div>
-                                            <div class="recap-room-item">
-                                                <span>${ chambre.Room.Name }</span>
-                                                <span class="text-primary float-end fw-bold-1">${ chambre.Room.Price.formatMoney(3, ',', ' ') } <small>   {{ deviseSelected().symbole }}</small></span>
-
-
-                                            </div>
-                                            <div class="recap-room-item" v-for="(Views,index) in chambre.Room.View">
-                                                <span>Suppléments: <strong>${Views.Name }</strong></span>
-                                                <span class="text-primary float-end fw-bold-1">${Views.Price } <small>   {{ deviseSelected().symbole }}</small></span>
-                                            </div>
-                                        </div>
-                                    </div>
-
+                                    </ul>
+                                </div>
+                                <div class="booking-pay-info">
+                                    <ul>
+                                        <li>Total Réservation: <span>${result.Total.formatMoney(3, ',', ' ')}  <small>   {{ deviseSelected().symbole }}</small></span></li>
+                                        <li>Discount: <span>$600.00</span></li>
+                                        <li>Taxes: <span>$560.00</span></li>
+                                        <li class="order-total">You Pay: <span>$51,543.00</span></li>
+                                    </ul>
                                 </div>
 
-                                <div class="total-amount mb-4" v-if="result != null">
-
-                                    <span>Total Réservation:</span>
-                                    <span class="text-primary float-end fw-bold-1">${result.Total.formatMoney(3, ',', ' ')}  <small>   {{ deviseSelected().symbole }}</small></span>
+                                <div class="text-end mt-40">
+                                    <a href="#" class="theme-btn d-block">Confirm Booking<i class="far fa-arrow-right"></i></a>
                                 </div>
-                                <div class="padding-8" v-if="result != null">
-                                    {#  <hr class="list-hotels-separator">#}
-                                    <span class="label label-danger" v-for="(stopSale , index) in result.StopSales"
-                                          :key="idHotel + '-' + index"><span
-                                                class="room-info"><a href="#"
-                                                                     class="room-info">${ stopSale }</a></span></span>
-
-                                    <span class="label label-danger" v-if="result.MinStay"><span
-                                                class="room-info"><a href="#"
-                                                                     class="room-info"> {{ "Min Stay de"|trans }} ${ result.MinStay }   {{ "jours requis"|trans }}</a></span></span>
-                                    <span class="label label-warning" v-if="result.retrocession > 0"><span
-                                                class="room-info"><a href="#"
-                                                                     class="room-info">${result.retrocession }   {{ "jours rétrocession"|trans }}</a></span></span>
-                                    <span class="label label-warning" v-if="!result.allotement"><span
-                                                class="room-info"><a href="#"
-                                                                     class="room-info">  {{ "Pas d'allotement"|trans }}</a></span></span>
-                                    <span class="label label-warning" v-if="result.chambreSurDemande"><span
-                                                class="room-info"><a href="#"
-                                                                     class="room-info">  {{ "Chambre sur demande"|trans }}</a></span></span>
-
-                                    <button type="button" {#v-if="result.btnReserver"#} @click="tarifDispo"
-                                            class="btn btn-primary btn-reservation-liste pull-left "
-                                            style="margin-top: 10px">  {{ "Réserver"|trans }}
-                                        :
-                                        <span class="prix-list-sht"><span> ${ result.Total.formatMoney(3, ',', ' ') } </span><sup
-                                                    style=" font-size: 75%; ">{{ deviseSelected().symbole }} </sup>
-                                <i class="fa fa-angle-right fa-right"></i>
-                            </span></button>
-                                </div>
-
-
                             </div>
-                        </div>
-                    </template>
-                    </div>
-                {% else %}
+                        </div>#}
 
-                    <div class="row" id="sticky-row">
-
-                        <div class="col-md-3 " >
-                            <div class="row align-items-center">
-                                <div class="col-6 ">
-                                    <p class="text-white text-center">
-                                        {{"Prix Total :"|trans}}
-
-                                    </p>
-                                    <div class="font-size-24 text-center text-white font-weight-bold ml-1 price_list text-center loadedprice ">${result.Total.formatMoney(3, ',', ' ')}  {{ deviseSelected().symbole }}</div>
-
-                                    <p></p>
-
-                                </div>
-
-                                <div class="col-sm-12 bg-yellow text-center">
-                                    <a data-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample" class="collapsed title-recap-mobile">
-                                        {{"Afficher détails"|trans}} <i class="flaticon-arrow"></i>
-                                    </a>
-                                    <div class="collapse" id="collapseExample" style="">
+                        <div id="room-recap">
+                            <div class="hidden-sm hidden-xs card-header">
+                                <h2 id="availibility_hotel" class="mb-0 lh-1">
+                                    {{ "Réservation détail"|trans }}
+                                </h2>
+                            </div>
+                            <template>
+                                <div class="card-body">
+                                    <!-- Book Date -->
 
 
-                                        <div id="vjs-recap" class="bg-yellow">
-                                            <div id="basicsAccordion">
-                                                <div class="card rounded-0 border-top-0 border-left-0 border-right-0">
-                                                    <div id="basicsHeadingOne" class="card-header card-collapse bg-transparent border-0">
-                                                        <h5 class="mb-0 text-center">
-                                                            {{"Récap Reservation"|trans}}
-                                                        </h5>
+                                    <div class="clearfix">
+
+                                        <div class="select-list border-bottom mb-3 pb-2" v-for="(chambre,index) in result">
+                                            <div class="select-item mb-2">
+                                                <div class="item-title">
+                                                    <span>Chambre ${ index + 1 }</span>
+                                                    <span v-if="chambre.Room.OnRequest" class='label float-end label-warning'
+                                                          style='margin-left: 5px;'>{{ "Sur demande"|trans }}</span>
+                                                    <span v-else
+                                                          class='label float-end label-success'>{{ "Disponible"|trans }}</span>
+                                                </div>
+                                                <div class="extra-info">
+                                                    <div class="recap-room-item">
+                                                        <span>${ chambre.Room.Names }</span>
+
+
                                                     </div>
-
-                                                    <div id="basicsCollapseOne" aria-labelledby="basicsHeadingOne" data-parent="#basicsAccordion" class="collapse show">
-                                                        <div class="card-body px-4 pt-0">
-
-                                                            <template v-for="(chambre,index) in result">
-                                                                <div class="select-item mb-2" id="recap-room-mobile">
-                                                                    <div class="item-title">
-                                                                        <span>Chambre ${ index + 1 } </span>
-                                                                        <span v-if="chambre.Room.OnRequest" class='label float-end label-warning'
-                                                                              style='margin-left: 5px;'>{{ "Sur demande"|trans }}</span>
-                                                                        <span v-else
-                                                                              class='label float-end label-success'>{{ "Disponible"|trans }}</span>
-                                                                    </div>
-                                                                    <div class="extra-info">
-                                                                        <div>
-                                                                            <span>${ chambre.Room.Names }</span>
+                                                    <div class="recap-room-item">
+                                                        <span>${ chambre.Room.Name }</span>
+                                                        <span class="text-primary float-end fw-bold-1">${ chambre.Room.Price.formatMoney(3, ',', ' ') } <small>   {{ deviseSelected().symbole }}</small></span>
 
 
-                                                                        </div>
-                                                                        <div>
-                                                                            <span>${ chambre.Room.Name }</span>
-                                                                            <span class="text-primary float-end fw-bold-1">${ chambre.Room.Price.formatMoney(3, ',', ' ') } <small>   {{ deviseSelected().symbole }}</small></span>
-
-
-                                                                        </div>
-                                                                        <div v-for="(Views,index) in chambre.Room.View">
-                                                                            <span>Suppléments: <strong>${Views.Name }</strong></span>
-                                                                            <span class="text-primary float-end fw-bold-1">${Views.Price } <small>   {{ deviseSelected().symbole }}</small></span>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </template>
-
-                                                        </div>
-
-                                                        <div class="c" v-if="result != null">
-                                                            {#  <hr class="list-hotels-separator">#}
-                                                            <span class="label label-danger" v-for="(stopSale , index) in result.StopSales"
-                                                                  :key="idHotel + '-' + index"><span
-                                                                        class="room-info"><a href="#"
-                                                                                             class="room-info">${ stopSale }</a></span></span>
-
-                                                            <span class="label label-danger" v-if="result.MinStay"><span
-                                                                        class="room-info"><a href="#"
-                                                                                             class="room-info"> {{ "Min Stay de"|trans }} ${ result.MinStay }   {{ "jours requis"|trans }}</a></span></span>
-                                                            <span class="label label-warning" v-if="result.retrocession > 0"><span
-                                                                        class="room-info"><a href="#"
-                                                                                             class="room-info">${result.retrocession }   {{ "jours rétrocession"|trans }}</a></span></span>
-                                                            <span class="label label-warning" v-if="!result.allotement"><span
-                                                                        class="room-info"><a href="#"
-                                                                                             class="room-info">  {{ "Pas d'allotement"|trans }}</a></span></span>
-                                                            <span class="label label-warning" v-if="result.chambreSurDemande"><span
-                                                                        class="room-info"><a href="#"
-                                                                                             class="room-info">  {{ "Chambre sur demande"|trans }}</a></span></span>
-
-                                                            <button type="button" {#v-if="result.btnReserver"#} @click="tarifDispo"
-                                                                    class="btn btn-primary btn-reservation-liste  "
-                                                                    style="margin-bottom: 10px;float: none;width: 90%;">  {{ "Réserver"|trans }}
-                                                                :
-                                                                <span class="prix-list-sht"><span> ${ result.Total.formatMoney(3, ',', ' ') } </span><sup
-                                                                            style=" font-size: 75%; ">{{ deviseSelected().symbole }} </sup>
-                                <i class="fa fa-angle-right fa-right"></i>
-                            </span></button>
-                                                        </div>
+                                                    </div>
+                                                    <div class="recap-room-item" v-for="(Views,index) in chambre.Room.View">
+                                                        <span>Suppléments: <strong>${Views.Name }</strong></span>
+                                                        <span class="text-primary float-end fw-bold-1">${Views.Price } <small>   {{ deviseSelected().symbole }}</small></span>
                                                     </div>
                                                 </div>
-                                                <a data-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample" class="collapsed title-recap-mobile">
-                                                    {{"Masquer détails"|trans}} <i class="flaticon-down-chevron"></i></a>
                                             </div>
+
                                         </div>
+
+                                        <div class="total-amount mb-4" v-if="result != null">
+
+                                            <span>Total Réservation:</span>
+                                            <span class="text-primary float-end fw-bold-1">${result.Total.formatMoney(3, ',', ' ')}  <small>   {{ deviseSelected().symbole }}</small></span>
+                                        </div>
+                                        <div class="padding-8" v-if="result != null">
+                                            {#  <hr class="list-hotels-separator">#}
+                                            <span class="label label-danger" v-for="(stopSale , index) in result.StopSales"
+                                                  :key="idHotel + '-' + index"><span
+                                                        class="room-info"><a href="#"
+                                                                             class="room-info">${ stopSale }</a></span></span>
+
+                                            <span class="label label-danger" v-if="result.MinStay"><span
+                                                        class="room-info"><a href="#"
+                                                                             class="room-info"> {{ "Min Stay de"|trans }} ${ result.MinStay }   {{ "jours requis"|trans }}</a></span></span>
+                                            <span class="label label-warning" v-if="result.retrocession > 0"><span
+                                                        class="room-info"><a href="#"
+                                                                             class="room-info">${result.retrocession }   {{ "jours rétrocession"|trans }}</a></span></span>
+                                            <span class="label label-warning" v-if="!result.allotement"><span
+                                                        class="room-info"><a href="#"
+                                                                             class="room-info">  {{ "Pas d'allotement"|trans }}</a></span></span>
+                                            <span class="label label-warning" v-if="result.chambreSurDemande"><span
+                                                        class="room-info"><a href="#"
+                                                                             class="room-info">  {{ "Chambre sur demande"|trans }}</a></span></span>
+
+                                            <button type="button" {#v-if="result.btnReserver"#} @click="tarifDispo"
+                                                    class="btn btn-primary btn-reservation-liste pull-left "
+                                                    style="margin-top: 10px">  {{ "Réserver"|trans }}
+                                                :
+                                                <span class="prix-list-sht"><span> ${ result.Total.formatMoney(3, ',', ' ') } </span><sup
+                                                            style=" font-size: 75%; ">{{ deviseSelected().symbole }} </sup>
+                                <i class="fa fa-angle-right fa-right"></i>
+                            </span></button>
+                                        </div>
+
+
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    {% else %}
+
+                        <div class="row" id="sticky-row">
+
+                            <div class="col-md-3 " >
+                                <div class="row align-items-center">
+                                    <div class="col-6 ">
+                                        <p class="text-white text-center">
+                                            {{"Prix Total :"|trans}}
+
+                                        </p>
+                                        <div class="font-size-24 text-center text-white font-weight-bold ml-1 price_list text-center loadedprice ">${result.Total.formatMoney(3, ',', ' ')}  {{ deviseSelected().symbole }}</div>
+
+                                        <p></p>
+
                                     </div>
 
+                                    <div class="col-sm-12 bg-yellow text-center">
+                                        <a data-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample" class="collapsed title-recap-mobile">
+                                            {{"Afficher détails"|trans}} <i class="flaticon-arrow"></i>
+                                        </a>
+                                        <div class="collapse" id="collapseExample" style="">
+
+
+                                            <div id="vjs-recap" class="bg-yellow">
+                                                <div id="basicsAccordion">
+                                                    <div class="card rounded-0 border-top-0 border-left-0 border-right-0">
+                                                        <div id="basicsHeadingOne" class="card-header card-collapse bg-transparent border-0">
+                                                            <h5 class="mb-0 text-center">
+                                                                {{"Récap Reservation"|trans}}
+                                                            </h5>
+                                                        </div>
+
+                                                        <div id="basicsCollapseOne" aria-labelledby="basicsHeadingOne" data-parent="#basicsAccordion" class="collapse show">
+                                                            <div class="card-body px-4 pt-0">
+
+                                                                <template v-for="(chambre,index) in result">
+                                                                    <div class="select-item mb-2" id="recap-room-mobile">
+                                                                        <div class="item-title">
+                                                                            <span>Chambre ${ index + 1 } </span>
+                                                                            <span v-if="chambre.Room.OnRequest" class='label float-end label-warning'
+                                                                                  style='margin-left: 5px;'>{{ "Sur demande"|trans }}</span>
+                                                                            <span v-else
+                                                                                  class='label float-end label-success'>{{ "Disponible"|trans }}</span>
+                                                                        </div>
+                                                                        <div class="extra-info">
+                                                                            <div>
+                                                                                <span>${ chambre.Room.Names }</span>
+
+
+                                                                            </div>
+                                                                            <div>
+                                                                                <span>${ chambre.Room.Name }</span>
+                                                                                <span class="text-primary float-end fw-bold-1">${ chambre.Room.Price.formatMoney(3, ',', ' ') } <small>   {{ deviseSelected().symbole }}</small></span>
+
+
+                                                                            </div>
+                                                                            <div v-for="(Views,index) in chambre.Room.View">
+                                                                                <span>Suppléments: <strong>${Views.Name }</strong></span>
+                                                                                <span class="text-primary float-end fw-bold-1">${Views.Price } <small>   {{ deviseSelected().symbole }}</small></span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </template>
+
+                                                            </div>
+
+                                                            <div class="c" v-if="result != null">
+                                                                {#  <hr class="list-hotels-separator">#}
+                                                                <span class="label label-danger" v-for="(stopSale , index) in result.StopSales"
+                                                                      :key="idHotel + '-' + index"><span
+                                                                            class="room-info"><a href="#"
+                                                                                                 class="room-info">${ stopSale }</a></span></span>
+
+                                                                <span class="label label-danger" v-if="result.MinStay"><span
+                                                                            class="room-info"><a href="#"
+                                                                                                 class="room-info"> {{ "Min Stay de"|trans }} ${ result.MinStay }   {{ "jours requis"|trans }}</a></span></span>
+                                                                <span class="label label-warning" v-if="result.retrocession > 0"><span
+                                                                            class="room-info"><a href="#"
+                                                                                                 class="room-info">${result.retrocession }   {{ "jours rétrocession"|trans }}</a></span></span>
+                                                                <span class="label label-warning" v-if="!result.allotement"><span
+                                                                            class="room-info"><a href="#"
+                                                                                                 class="room-info">  {{ "Pas d'allotement"|trans }}</a></span></span>
+                                                                <span class="label label-warning" v-if="result.chambreSurDemande"><span
+                                                                            class="room-info"><a href="#"
+                                                                                                 class="room-info">  {{ "Chambre sur demande"|trans }}</a></span></span>
+
+                                                                <button type="button" {#v-if="result.btnReserver"#} @click="tarifDispo"
+                                                                        class="btn btn-primary btn-reservation-liste  "
+                                                                        style="margin-bottom: 10px;float: none;width: 90%;">  {{ "Réserver"|trans }}
+                                                                    :
+                                                                    <span class="prix-list-sht"><span> ${ result.Total.formatMoney(3, ',', ' ') } </span><sup
+                                                                                style=" font-size: 75%; ">{{ deviseSelected().symbole }} </sup>
+                                <i class="fa fa-angle-right fa-right"></i>
+                            </span></button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <a data-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample" class="collapsed title-recap-mobile">
+                                                        {{"Masquer détails"|trans}} <i class="flaticon-down-chevron"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                    </div>
-                {% endif %}
+                        </div>
+                    {% endif %}
 
                 {% else %}
 
