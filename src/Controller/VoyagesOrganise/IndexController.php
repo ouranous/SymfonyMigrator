@@ -29,7 +29,7 @@ class IndexController extends AbstractController
         5 => 'croisières',
         6 => 'Omra',
         7 => 'Omra À La Carte',
-        8 => 'Evenement',
+        8 => 'Événements',
     );
 
     private $routeListeVoyageByType = array(
