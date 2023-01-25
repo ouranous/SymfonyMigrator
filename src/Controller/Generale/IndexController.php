@@ -623,7 +623,9 @@ class IndexController extends AbstractController
                     'subject' => $data['subject'],
                     'body' => $body,
                 );
-                $result = $WSCMS->SendMailLibre($params);
+                $result=$WSCMS->SendMailLibre($params);
+                $params['mailToClient'] = true;
+                $result=$WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
@@ -732,7 +734,9 @@ class IndexController extends AbstractController
                     'subject' => $data['subject'],
                     'body' => $body,
                 );
-                $result = $WSCMS->SendMailLibre($params);
+                $result=$WSCMS->SendMailLibre($params);
+                $params['mailToClient'] = true;
+                $result=$WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
@@ -917,7 +921,9 @@ class IndexController extends AbstractController
                     'subject' => $data['subject'],
                     'body' => $body,
                 );
-                $result = $WSCMS->SendMailLibre($params);
+                $result=$WSCMS->SendMailLibre($params);
+                $params['mailToClient'] = true;
+                $result=$WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
@@ -1008,7 +1014,9 @@ class IndexController extends AbstractController
                     'subject' => $data['subject'],
                     'body' => $body,
                 );
-                $result = $WSCMS->SendMailLibre($params);
+                $result=$WSCMS->SendMailLibre($params);
+                $params['mailToClient'] = true;
+                $result=$WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
@@ -1141,7 +1149,10 @@ class IndexController extends AbstractController
                     'body' => $body,
 
                 );
-                $result = $WSCMS->SendMailLibre($params);
+                $result=$WSCMS->SendMailLibre($params);
+                $params['mailToClient'] = true;
+                $result=$WSCMS->SendMailLibre($params);
+
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
@@ -1290,7 +1301,9 @@ class IndexController extends AbstractController
                     'subject' => $data['commentaire'],
                     'body' => $body,
                 );
-                $result = $WSCMS->SendMailLibre($params);
+                $result=$WSCMS->SendMailLibre($params);
+                $params['mailToClient'] = true;
+                $result=$WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
@@ -1475,7 +1488,9 @@ class IndexController extends AbstractController
                     'subject' => $data['commentaire'],
                     'body' => $body,
                 );
-                $result = $WSCMS->SendMailLibre($params);
+                $result=$WSCMS->SendMailLibre($params);
+                $params['mailToClient'] = true;
+                $result=$WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
@@ -1660,7 +1675,9 @@ class IndexController extends AbstractController
                     'subject' => $data['commentaire'],
                     'body' => $body,
                 );
-                $result = $WSCMS->SendMailLibre($params);
+                $result=$WSCMS->SendMailLibre($params);
+                $params['mailToClient'] = true;
+                $result=$WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
