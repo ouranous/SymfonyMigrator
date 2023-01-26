@@ -47,7 +47,7 @@
     {% if 'name="title"' not in seo_begin_head %}
         {% block meta_title %}{% endblock %}
     {% endif %}
-    
+
     {% if 'name="description"' not in seo_begin_head %}
         {% block meta_description %}{% endblock %}
     {% endif %}
@@ -85,7 +85,10 @@
 
     {% endblock %}
 
-    {{ referencement.googleanalytics|raw }}
+    {% if referencement.googleanalytics is defined %}
+        {{ referencement.googleanalytics|raw }}
+    {% endif %}
+
     {% block injection_head %}{% endblock %}
     {% if configAffichage.GENERALE.STYLESHEETS != "" %}
         <!--start my stylesheet-->
@@ -98,7 +101,11 @@
 <body id="body-book">
 <p hidden>{% block breadcrumb_title %}{{ block('title') }}{% endblock %}</p>
 {{ referencementByRoute(app.request.get('_route'),url(app.request.get('_route'),app.request.get('_route_params')),'begin_body')|raw }}
-{{ referencement.googleanalyticsbody|raw }}
+
+{% if referencement.googleanalyticsbody is defined %}
+    {{ referencement.googleanalyticsbody|raw }}
+{% endif %}
+
 {% block injection_body %}{% endblock %}
 
 {% for article in ArticlesElement().desktop %}
