@@ -28,7 +28,6 @@ class ExceptionListener
     public function onKernelException(ExceptionEvent $event)
     {
         $exception = $event->getThrowable();
-
         if ($exception instanceof NotFoundHttpException)
             $event->setResponse(new RedirectResponse($this->container->get('router')->generate('accueil')));
     }
