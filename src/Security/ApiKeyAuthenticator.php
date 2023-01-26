@@ -12,7 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface As Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -88,7 +88,9 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
         }
 
         if (isset($checkCredential['username'])) {
-            $user = $this->userRepository->findOneBy([/*'username'=>$username,*/ 'email' => $checkCredential['email']]);
+            $user = $this->userRepository->findOneBy(['email' => $checkCredential['email']]);
+            if (!$user)
+                $user = $this->userRepository->findOneBy(['username' => $username]);
             if (!$user) {
                 $user = new User();
                 $user->setIsVerified(true);
@@ -152,9 +154,9 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
     {
         $username = $request->request->get('_username');
         $password = $request->request->get('_password');
-        $d=date('Ymd-His');
-        if(is_dir('LogAuthenticationFailure'))
-            file_put_contents("LogAuthenticationFailure/log_$d.txt","username: $username\n\rpassword: $password\n\rexception: {$exception->getMessage()}");
+        $d = date('Ymd-His');
+        if (is_dir('LogAuthenticationFailure'))
+            file_put_contents("LogAuthenticationFailure/log_$d.txt", "username: $username\n\rpassword: $password\n\rexception: {$exception->getMessage()}");
         $request->getSession()->set(Security::AUTHENTICATION_ERROR, $exception);
 
         if (isset($_POST['http_referer']))
