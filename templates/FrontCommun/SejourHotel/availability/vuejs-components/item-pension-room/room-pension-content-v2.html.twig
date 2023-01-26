@@ -99,38 +99,40 @@
 
 
 
-                                    <div class="step">
-                                        <ul class="nav nav-tabs">
-                                            <li class="active">
-                                                <a data-toggle="tab"  :href="'#' + index_occp + '-' + index_chbr+ '-arrang'" aria-expanded="true"><b>Arrangements </b></a>
-                                            </li>
 
-                                            <li class="" v-if="ChbrArr(chambre).View || ChbrArr(chambre).Supplement">
-                                                <a data-toggle="tab"  :href="'#' + index_occp + '-' + index_chbr+ '-supp'" aria-expanded="false"><b>Suppléments </b></a>
-                                            </li>
-                                        </ul>
-                                        <div class="tab-content" style="min-height: 70px;">
-                                            <div :id="index_occp + '-' + index_chbr+ '-arrang'" class="tab-pane fade active in " style="min-height: auto !important;">
+
+
+
                                                 <select ref="select" v-model="arrangement"
                                                         class="select-liste-v2">
                                                     <option v-for="(arrangement , index_arr) in chambre.Boarding"
                                                             :key="idHotel + '-' + index_occp + '-' + index_chbr + '-' + index_arr"
                                                             :data-content="`<span style='display: inline-block;min-width:80px;'>${ arrangement.Name }{% if app.request.get('provider') %} <i><small color='blue'>${ arrangement.Provider }</small></i>{% endif %}</span>
-                                                                {% if configAffichage.HOTEL.INFO_SELECT_CHAMBRE == 'dans-select-chambre' %}
-                                                                    ${ arrangement.NotRefundable ? `{% if  is_mobile() %}<br> {% endif %}<span class='label label-danger-v2' {% if not is_mobile() %} style='margin-left: 15px;' {% endif %} >{{ "non remboursable"|trans }}</span>` : ''}
 
-                                                                    ${ arrangement.CancellationDeadline ? `<span class='label label-success' {% if not is_mobile() %} style='margin-left: 15px;' {% endif %} >{{ "Annulation gratuite avant"|trans }} ${ arrangement.CancellationDeadline }</span>` : ''}
-                                                                    ${ arrangement.OnRequest ? `<span class='label label-warning' {% if not is_mobile() %} style='margin-left: 5px;'  {% endif %} >{{ "Sur demande"|trans }}</span>` : `<span class='label label-success'>{{ "Disponible"|trans }}</span>`}
-                                                                {% endif %}
                                                                     <span class='price-select-room' style=' {% if not is_mobile() %} float: right; {% endif %} ' >${ parseFloat(arrangement.Price).formatMoney(3, ',', ' ') } </span>
                                                                     `"
                                                             :value="arrangement.Id">
                                                     </option>
                                                 </select>
-                                            </div>
+                                    {##}
 
-                                            <div :id="index_occp + '-' + index_chbr+ '-supp'" class="tab-pane" style="min-height: auto !important;">
-                                                <div class="checkbox" v-for="(vue , index_vue) in ChbrArr(chambre).View"
+                                    {##}
+                                {#    <div class="row" v-for="(arrangement , index_arr) in chambre.Boarding"
+                                         :key="idHotel + '-' + index_occp + '-' + index_chbr + '-' + index_arr">
+                                        <div class="col-md-10">
+                                            <div class="md-radio">
+                                                <input  type="radio" #}{#name="chambres[332][2][5][standard][arrangement]"#}{# class="radio-arrangement":value="idHotel + '-' + index_occp + '-' + index_chbr + '-' + index_arr"  v-model="chambres[index_occp][index_chbr]" :name="arrangement">
+                                                <label  > ${ arrangement.Name }{% if app.request.get('provider') %} <i><small color='blue'>${ arrangement.Provider }</small></i>{% endif %}:</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <span class="price-arrang-room">${ parseFloat(arrangement.Price).formatMoney(3, ',', ' ') } <sup>{{ deviseSelected().symbole }}</sup></span></div>
+                                    </div>#}
+                                    {##}
+
+                                    {##}
+                                               <div class="checkbox" v-for="(vue , index_vue) in ChbrArr(chambre).View"
                                                      :key="idHotel + '-' + index_occp + '-' + index_chbr + '-v' + index_vue">
                                                     <label>
                                                         <input type="checkbox" :value="vue.Id"
@@ -149,9 +151,9 @@
                                                         ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
                                                     </label>
                                                 </div>
-                                            </div>
-                                        </div>
-                                    </div>
+
+
+
 
 
                                 </div>
