@@ -119,49 +119,6 @@ class IndexController extends AbstractController
             $_voyages = $voyage;
             $_voyages['route'] = $this->get('router')->generate($this->routeListeVoyageByType[$voyage['type']]['route_details'], array('slug' => $voyage['slug']));
             $voyages['Voyage'][] = $_voyages;
-
-
-//            if ($voyage['type'] == 1) {
-//                $_voyages = $voyage;
-//                $_voyages['route'] = $this->get('router')->generate('front_voyageorganise_details', array('slug' => $voyage['slug']));
-//                $voyages['Voyage'][] = $_voyages;
-//            }
-//            if ($voyage['type'] == 2) {
-//                $_voyages = $voyage;
-//                $_voyages['route'] = $this->get('router')->generate('front_voyagecarte_details', array('slug' => $voyage['slug']));
-//                $voyages['Voyage'][] = $_voyages;
-//            }
-//            if ($voyage['type'] == 3) {
-//                $_voyages = $voyage;
-//                $_voyages['route'] = $this->get('router')->generate('front_circuitorganise_details', array('slug' => $voyage['slug']));
-//                $voyages['Voyage'][] = $_voyages;
-//            }
-//            if ($voyage['type'] == 4) {
-//                $_voyages = $voyage;
-//                $_voyages['route'] = $this->get('router')->generate('front_circuitcarte_details', array('slug' => $voyage['slug']));
-//                $voyages['Voyage'][] = $_voyages;
-//            }
-//            if ($voyage['type'] == 5) {
-//                $_voyages = $voyage;
-//                $_voyages['route'] = $this->get('router')->generate('front_croisieres_details', array('slug' => $voyage['slug']));
-//                $voyages['Voyage'][] = $_voyages;
-//            }
-//            if ($voyage['type'] == 6) {
-//                $_voyages = $voyage;
-//                $_voyages['route'] = $this->get('router')->generate('front_omraorganise_details', array('slug' => $voyage['slug']));
-//                $voyages['Voyage'][] = $_voyages;
-//            }
-//            if ($voyage['type'] == 7) {
-//                $_voyages = $voyage;
-//                $_voyages['route'] = $this->get('router')->generate('front_omracarte_details', array('slug' => $voyage['slug']));
-//                $voyages['Voyage'][] = $_voyages;
-//            }
-//            if ($voyage['type'] == 8) {
-//                $_voyages = $voyage;
-//                $_voyages['route'] = $this->get('router')->generate('front_evenement_liste', array('slug' => $voyage['slug']));
-//                $voyages['Voyage'][] = $_voyages;
-//            }
-
         }
         $voyages['filtre'] = $listeVoyages['filtre'];
         $voyages['referentielle'] = $listeVoyages['referentielle'];
