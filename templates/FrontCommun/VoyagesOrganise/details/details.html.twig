@@ -57,7 +57,7 @@
             js.src = "//connect.facebook.net/fr_FR/sdk.js#xfbml=1&version=v2.5&appId=1312988775401737";
             fjs.parentNode.insertBefore(js, fjs);
         }(document, 'script', 'facebook-jssdk'));</script>
-    {#  <script type="application/ld+json">
+      <script type="application/ld+json">
          {
               "telephone" : "{{ getAgence().tel1 }}",
               "@context" : "http://schema.org",
@@ -70,8 +70,8 @@
                   "@type": "Brand",
                   "name": "{{ agence.nom }}"
               },
-              "description" : "",
-              "priceRange" : "Prix disponible dès {{ details.prix }} {{ url(app.request.get('_route'),app.request.get('_route_params')) }}",
+              "description" : "{{ details.descriptionCourte }}",
+              "priceRange" : "Prix disponible dès {{ details.prix }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}",
               "@type" : "Voyage",
               "name" : "{{ details.libelle }}",
               "image" : "{{ details.photoPrincipal }}",
@@ -84,7 +84,7 @@
                   "itemCondition": "https://schema.org/NewCondition"
               }
           }
-      </script>#}
+      </script>
 
 {% endblock %}
 
@@ -93,13 +93,13 @@
         <meta name="keywords" content="{{ details.referencement.metaKeywords|raw }}">
     {% endif %}
     {#open_graph#}
-    {#  <meta property="og:locale" content="fr_FR" />
+     <meta property="og:locale" content="fr_FR" />
       <meta property="og:type" content="article" />
-      <meta property="og:title" content="{{ details.referencement.title }}" />
-      <meta property="og:description" content="{{ details.referencement.metaDescription|striptags|trim|e }}" />
+      <meta property="og:title" content="{{ details.libelle }}" />
+      <meta property="og:description" content="{{ details.descriptionCourte }}" />
       <meta property="og:url" content="{{ url(app.request.get('_route'),app.request.get('_route_params')) }}" />
       <meta property="og:site_name" content="{{ agence.nom }}" />
-      <meta property="og:image" content="{{ details.photoPrincipal }}" />#}
+      <meta property="og:image" content="{{ details.photoPrincipal }}" />
 
 
 
@@ -145,6 +145,7 @@
             </ul>
         </div>
     </div>
+
     {% if details|length>0 %}
 
         <!--end property menu-->

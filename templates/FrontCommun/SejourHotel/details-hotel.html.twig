@@ -71,7 +71,7 @@
 
         {% endif %}
     </style>
-   {# <script type="application/ld+json">
+    <script type="application/ld+json">
         {
             "telephone" : "{{ getAgence().tel1 }}",
             "@context" : "http://schema.org",
@@ -85,14 +85,13 @@
             "description" : "{{HotelDetail.ShortDescription}}",
             "hasMap" : "https://www.google.com/maps/dir/?api=1&origin=&destination={{ agence.latitude }},{{ agence.longitude }}",
             "address" : {
-                "addressRegion" : "Hammamet",
-                "addressCountry" : "Tunisie",
+                "addressRegion" : "{{ HotelDetail.City.Name }}",
+                "addressCountry" : "{{ HotelDetail.City.Country }}",
                 "@type" : "PostalAddress",
-                "postalCode" : "",
                 "addressLocality" : "{{ agence.adresse }}",
-                "streetAddress" : "{{ agence.adresse }}"
+
             },
-            "priceRange" : "Prix disponible dès {{ HotelDetail.min_price.price }} {{ url(app.request.get('_route'),app.request.get('_route_params')) }}",
+            "priceRange" : "Prix disponible dès {{ HotelDetail.min_price.price }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}",
             "@type" : "Hotel",
             "name" : "{{ HotelDetail.Name }}",
             "image" : "{{ HotelDetail.Image }}",
@@ -104,7 +103,7 @@
                 "price": "{{ HotelDetail.min_price.price }}"
             }
         }
-    </script>#}
+    </script>
 
 {% endblock %}
 
@@ -112,13 +111,13 @@
     {% if HotelDetail.referencement.metaKeywords is defined and HotelDetail.referencement.metaKeywords != null %}
         <meta name="keywords" content="{{ HotelDetail.referencement.metaKeywords|raw }}">
     {% endif %}
-   {# <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale" content="fr_FR" />
     <meta property="og:type" content="article" />
-    <meta property="og:title" content="{{ HotelDetail.referencement.title }}" />
-    <meta property="og:description" content="{{ HotelDetail.referencement.metaDescription|striptags|trim|e }}" />
+    <meta property="og:title" content="{{ HotelDetail.Name }}" />
+    <meta property="og:description" content="{{HotelDetail.ShortDescription}}" />
     <meta property="og:url" content="{{ url(app.request.get('_route'),app.request.get('_route_params')) }}" />
     <meta property="og:site_name" content="{{ agence.nom }}" />
-    <meta property="og:image" content="{{ HotelDetail.Image }}" />#}
+    <meta property="og:image" content="{{ HotelDetail.Image }}" />
 {% endblock %}
 
 {% block meta_description %}
@@ -133,6 +132,7 @@
     {% endif %}
 {% endblock %}
 {% block body %}
+    {{ dump(HotelDetail) }}
 
     {% block injection_body %}
         {% if HotelDetail.referencement.injectionBody is defined and HotelDetail.referencement.injectionBody != null %}
