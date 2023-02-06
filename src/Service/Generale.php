@@ -76,7 +76,10 @@ class Generale
 
         $headers [] = "ClientIp:{$request->getClientIp()}";
         $headers [] = "Language:{$request->getLocale()}";
-        $headers [] = "ClientHost:{$request->getSchemeAndHttpHost()}";
+        $clientHost = $request->getSchemeAndHttpHost();
+        if (isset($_SERVER['PREFIXE_ROUTE']))
+            $clientHost .= "/{$_SERVER['PREFIXE_ROUTE']}";
+        $headers [] = "ClientHost:$clientHost";
         if (isset($this->session->get('client', [])['id']))
             $headers [] = "ClientId:" . $this->session->get('client')['id'];
         elseif (isset($this->session->get('amicale', [])['clients'][0])) {
