@@ -229,7 +229,7 @@
                         <select class="form-control" id="sel1" style=" width: 100%; ">
                             {% for periode in details.PERIODES %}
                                 <option value="{{ periode.id }}"
-                                        {% if loop.first %}selected{% endif %}>
+                                        {% if loop.first %}selected{% endif %}  {% if periode.nombreInscription >= periode.maxInscription or  periode.complet == true %} disabled {% endif %}>
                                     {% if configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle" %}
                                         {{ periode.libelle }}
                                     {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "periode" %}
@@ -237,6 +237,8 @@
                                     {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle-periode" %}
                                         {{ periode.libelle }} {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
                                     {% endif %}
+
+
                                 </option>
                             {% endfor %}
                         </select>
@@ -1325,7 +1327,7 @@
 
                                                         </div>
                                                         <!--/table items-->
-    
+
                                                         <div class="avn-btn-main">
                                                             <!--table button-->
                                                 {% if periode.nombreInscription >= periode.maxInscription or  periode.complet == true %}
