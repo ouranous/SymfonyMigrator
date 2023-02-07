@@ -147,9 +147,9 @@
         </div>
 
         <div class="row">
-
             {% if type_champ_periode == 'radio' %}
                 {% if add_select_pack %}
+
                     <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
                         <div class="form-group">
                             <label class="control-label"> {{ "Pack "|trans }}</label>
@@ -159,7 +159,8 @@
                                         <label class="packs-{{ periode.id }} packs"
                                                {% if not loop.parent.loop.first %}hidden{% endif %}>
                                             <input type="radio" name="packs" value="{{ pack.id }}"
-                                                   {% if loop.parent.loop.first and loop.first %}checked{% endif %}>
+                                                   {% if loop.parent.loop.first and loop.first %}checked{% endif %}
+                                                   >
                                             {{ pack.libelle }}
                                         </label>
                                     </div>
@@ -174,13 +175,14 @@
                         {% if type ==8 %}
                             <label class="control-label"> {{ "Prochains dates"|trans }}</label>
                         {% else %}
-                            <label class="control-label"> {{ "Prochains départs"|trans }}</label>
+                            <label class="control-label"> {{ "Prochains départs "|trans }}</label>
                         {% endif %}
                         {% for periode in details.PERIODES %}
                             <div>
                                 <label>
                                     <input type="radio" name="sel1" value="{{ periode.id }}"
-                                           {% if loop.first %}checked{% endif %}>
+                                            {% if periode.nombreInscription >= periode.maxInscription or  periode.complet == true %} disabled {% endif %}
+                                            {% if loop.first %}checked{% endif %}>
                                     {% if configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle" %}
                                         {{ periode.libelle }}
                                     {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "periode" %}
@@ -206,13 +208,16 @@
                                     {% for pack in periode.PACKS %}
                                         <option class="packs-{{ periode.id }}"
                                                 {% if not loop.parent.loop.first %}hidden{% endif %} value="{{ pack.id }}"
-                                                {% if loop.parent.loop.first and loop.first %}selected{% endif %}>{{ pack.libelle }}</option>
+                                                {% if loop.parent.loop.first and loop.first %}selected{% endif %}>{{ pack.libelle }}
+                                            {% if periode.nombreInscription >= periode.maxInscription or  periode.complet == true %} disabled {% endif %}
+                                        </option>
                                     {% endfor %}
                                 {% endfor %}
                             </select>
                         </div>
                     </div>
                 {% endif %}
+
 
                 <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
                     <div class="form-group">
@@ -405,7 +410,8 @@
                                                                 </li>
                                                             {% endif %}
                                                             {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                                <li class="font-front">
+                                                                                                                          {{ "Réserver "|trans }}
+          <li class="font-front">
                                                                     <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}  {{ "dans la chambre des parents"|trans }}</span>
 
                                                                     {% if pack.tarifs.enfant2.parent > 0.000 %}
@@ -549,7 +555,7 @@
                                                                             {% else %}
                                                                                 {{ "sur demande"|trans }}
                                                                             {% endif %}
-                                                                        </li>
+                                                    ff                    </li>
                                                                     {% endif %}
                                                                     {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
                                                                         <li class="font-front">
@@ -619,11 +625,14 @@
 
                                                             <div class="avn-btn-main">
                                                                 <!--table button-->
-                                                                <a href='{{ path('reservation',{'slug':details.slug,'pack':pack.id,'periode':periode.id}) }}'
+                                                                {% if periode.nombreInscription >= periode.maxInscription or  periode.complet == true %}
+                                                                {% else%}
+                                                                <a   href='{{ path('reservation',{'slug':details.slug,'pack':pack.id,'periode':periode.id}) }}'
                                                                    class="avn-btn">
                                                                     <i class="ion-ios-cart"></i>
-                                                                    {{ "Réserver"|trans }}
+                                                                  {{ "Réserver "|trans }}
                                                                 </a>
+                                                                {% endif %}
                                                                 <!--/table button-->
                                                             </div>
 
