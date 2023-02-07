@@ -366,6 +366,7 @@ class IndexController extends AbstractController
      * showCircuits
      * showTopHotelTunisie (topventes)
      * showHotelsRecommandes (bonplan)
+     * showPackPromo (promo)
      * showOmra
      * showHTML
      * showHTML2
@@ -427,6 +428,23 @@ class IndexController extends AbstractController
             }
         }
         return $this->render($this->service->checkCustomTemplate('show-hotels-tunisie.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->PackTopVente()['PackTopVente']]);
+    }
+
+    public function showPackPromo(WSCMS $WSCMS, WSSejourHotel $hotel): Response
+    {
+        $groupeCategories = $WSCMS->Element()['Elements'];
+        $elements = array();
+        foreach ($groupeCategories as $groupeCategory) {
+            if ($groupeCategory['groupeCategorie'] == 'PackPromo') {
+                foreach ($groupeCategory['categories'] as $category) {
+                    $elements['titreBloc'] = $groupeCategory['titre'];
+                    $elements['description'] = $groupeCategory['description'];
+                    $elements['image1'] = $groupeCategory['image1'];
+                }
+
+            }
+        }
+        return $this->render($this->service->checkCustomTemplate('show-hotels-promo.html.twig'), ['groupe' => $elements, 'hotels' => $hotel->PackPromo()['PackPromo']]);
     }
 
     /**/

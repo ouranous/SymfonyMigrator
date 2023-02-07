@@ -33,6 +33,12 @@ class WSSejourHotel
     }
 
     public
+    function PackPromo()
+    {
+        return call_user_func($this->webService, 'SHT', 'PackPromo', [], $this->requestStack->getCurrentRequest()->getLocale());
+    }
+
+    public
     function TarifsChambre($param)
     {
         return call_user_func($this->webService, 'SHT', 'TarifsChambre', $param,date('dmY'));

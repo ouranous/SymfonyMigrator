@@ -1403,6 +1403,50 @@ var nice = false;
             p_carousel_3.trigger('next.owl.carousel', [600])
         });
     }
+    var p_carousel_7 = $("#properties-carousel-promo-packpromo");
+    if (p_carousel_7.length > 0) {
+
+        p_carousel_7.owlCarousel({
+
+            rtl: houzez_rtl,
+            loop: true,
+            dots: false,
+            items: 3,
+            slideBy: 1,
+            autoplay: true,
+            autoplayTimeout: 3000,
+            autoplayHoverPause: true,
+            nav: true,
+            navText: ["<i class='fa fa-angle-left'></i>", "<i class='fa fa-angle-right'></i>"],
+            smartSpeed: 900,
+            responsive: {
+                0: {
+                    items: 1
+                },
+                320: {
+                    items: 1
+                },
+                767: {
+                    items: 2
+                },
+                992: {
+                    items: 3,
+                    nav: false,
+                },
+                1124: {
+                    items: 3,
+
+                }
+            }
+        });
+
+        $('.btn-crl-7-prev').on('click', function () {
+            p_carousel_7.trigger('prev.owl.carousel', [600])
+        });
+        $('.btn-crl-7-next').on('click', function () {
+            p_carousel_7.trigger('next.owl.carousel', [600])
+        });
+    }
 
     var p_carousel_2 = $("#properties-carousel-circuits");
     if (p_carousel_2.length > 0) {
