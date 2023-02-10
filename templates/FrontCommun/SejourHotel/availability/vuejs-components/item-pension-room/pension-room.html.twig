@@ -10,10 +10,21 @@
             this.hotel.Price.Boarding.map((arr, idx) => {
                 var rooms = []
                 arr.Pax.map((occp, idx) => {
+                    let vues = []
+                    let supps = []
+                    {% if configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'radiobox' %}
+                        occp.Rooms.map((room, idx) => {
+                            vues.push([])
+                            supps.push([])
+                        });
+                    {% elseif configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'select' %}
+                        vues.push([])
+                        supps.push([])
+                    {% endif %}
                     rooms.push({
                         'chambre': occp.Rooms[0].Id,
-                        'vues': [],
-                        'supps': []
+                        'vues': vues,
+                        'supps': supps
                     })
                 })
                 chambres[idx] = {
@@ -73,6 +84,9 @@
                         })
 
                     chbr = chbr[0]
+
+                    let index_chbr = {% if configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'radiobox' %}occp.Rooms.indexOf(chbr){% else %}0{% endif %};
+
                     room['chambre'] = chbr.Id
 
                     var infos = []
@@ -100,7 +114,7 @@
 
                     if (chbr.View !== undefined)
                         $.each(chbr.View, function (index, vue) {
-                            if ($.inArray(vue.Id, room['vues']) >= 0) {
+                            if ($.inArray(vue.Id, room['vues'][index_chbr]) >= 0) {
                                 vue.Price = parseFloat(vue.Price)
                                 vue.BasePrice = parseFloat(vue.BasePrice)
 
@@ -111,7 +125,7 @@
 
                     if (chbr.Supplement !== undefined)
                         $.each(chbr.Supplement, function (index, supp) {
-                            if ($.inArray(supp.Id, room['supps']) >= 0) {
+                            if ($.inArray(supp.Id, room['supps'][index_chbr]) >= 0) {
                                 supp.Price = parseFloat(supp.Price)
                                 supp.BasePrice = parseFloat(supp.BasePrice)
 
@@ -173,6 +187,7 @@
                     var chbr = occp.Rooms.filter(function (chambre) {
                         return chambre.Id == room['chambre']
                     })[0]
+                    let index_chbr = {% if configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'radiobox' %}occp.Rooms.indexOf(chbr){% else %}0{% endif %};
 
                     idVille = chbr.ville
                     idHotel = chbr.hotel
@@ -209,18 +224,18 @@
 
                     if (chbr.Supplement !== undefined)
                         $.each(chbr.Supplement, function (i, supp) {
-                            if (supp.Required || $.inArray(supp.Id, room['supps']) >= 0)
+                            if (supp.Required || $.inArray(supp.Id, room['supps'][index_chbr]) >= 0)
                                 BookingRooms[index]._Supplement.push(supp)
                         })
 
                     if (chbr.View !== undefined)
                         $.each(chbr.View, function (i, vue) {
-                            if (vue.Required || $.inArray(vue.Id, room['vues']) >= 0)
+                            if (vue.Required || $.inArray(vue.Id, room['vues'][index_chbr]) >= 0)
                                 BookingRooms[index]._View.push(vue)
                         })
 
-                    BookingRooms[index].View = room['vues']
-                    BookingRooms[index].Supplement = room['supps']
+                    BookingRooms[index].View = room['vues'][index_chbr]
+                    BookingRooms[index].Supplement = room['supps'][index_chbr]
 
                     delete occp.Rooms
                     occp.Room = chbr
