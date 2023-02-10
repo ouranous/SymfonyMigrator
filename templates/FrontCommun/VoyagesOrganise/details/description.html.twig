@@ -134,7 +134,7 @@
 <div id="tarifs" class="detail-block f">
     {% if details.firstPeriode is not null %}
         <div class="detail-title">
-            <h2 class="title-left">    {% if type ==8 %} {{"Événement Sans Hébergement" |trans}} {% else %} {{ "Tarifs "|trans }} {% endif %}</h2>
+            <h2 class="title-left">    {% if type ==8 %} {{ (details.titreEvenSansHebergement ? details.titreEvenSansHebergement : "Événement Sans Hébergement")|trans}} {% else %} {{ "Tarifs "|trans }} {% endif %}</h2>
 
         </div>
 
@@ -164,11 +164,7 @@
 
                 <div class="col-md-6 col-sm-12 col-xs-12 pull-right">
                     <div class="form-group">
-                        {% if type ==8 %}
-                            <label class="control-label"> {{ "Prochaines dates"|trans }}</label>
-                        {% else %}
-                            <label class="control-label"> {{ "Prochaines départs "|trans }}</label>
-                        {% endif %}
+                        <label class="control-label"> {{ "Prochains #{type==8?'date':'départs'}"|trans }}</label>
                         {% for periode in details.PERIODES %}
                             <div>
                                 <label>
@@ -1921,10 +1917,8 @@
         {% endif %}
         <div id="evenement">
 
-            <h2> {{ "Événement Avec Hébergement"|trans }} </h2>
-
-
-
+            <h2> {{ (details.titreEvenAvecHebergement ? details.titreEvenAvecHebergement : "Événement Avec Hébergement")|trans }} </h2>
+            
             {% for hebergement in details.hotelsHebergement %}
                 {% for hotel in hebergement.hotels %}
                     <hr>
