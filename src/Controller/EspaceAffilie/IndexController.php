@@ -67,6 +67,19 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/reservation/sejour/send-request-cancellation/{id}", name="reservation_send_request_cancellation")
+     */
+    public function sendRequestCancellation($id, WSSejourHotel $hotel): Response
+    {
+        $res = $hotel->SendRequestCancellation([
+            'id' => $id,
+            'description' => $_POST['description']
+        ])['SendRequestCancellation'];
+        $this->addFlash($res['ok'] ? 'success' : 'danger', $res['message']);
+        return $this->redirectToRoute('espace_affilie_reservation_detail', ['id' => $id]);
+    }
+
+    /**
      * @Route("/reservations/circuits/{type}", name="reservations_circuitorganise", defaults={"type":"3,4"})
      * @Route("/reservations/croisieres/{type}", name="reservations_croisieres", defaults={"type":5})
      * @Route("/reservations/voyages/{type}", name="reservations_voyageorganise", defaults={"type":"1,2"})
@@ -97,10 +110,10 @@ class IndexController extends AbstractController
     {
         if ($request->get('_route') == 'espace_affilie_reservation_detail_package')
             $detailReservation = $affilie->DetailsReservationsPackage($id)['Book'];
-         else
+        else
             $detailReservation = $affilie->DetailsReservationsVO($id)['Book'];
 
-        $trail->add('Liste Réservations', str_replace('reservation_detail_','reservations_',$request->get('_route')));
+        $trail->add('Liste Réservations', str_replace('reservation_detail_', 'reservations_', $request->get('_route')));
 
         if (isset($detailReservation['Error'])) {
             $this->addFlash('danger', $detailReservation['Error']);
