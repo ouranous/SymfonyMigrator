@@ -23,7 +23,7 @@ class LoginController extends AbstractController
         $error = $authenticationUtils->getLastAuthenticationError();
         $lastUsername = $authenticationUtils->getLastUsername();
 
-        if($error/* && $error->getMessage()!="Invalid CSRF token."*/)
+        if($error&& $error->getMessage()!="Invalid CSRF token.")
             $this->addFlash('danger',$error->getMessage());
 
         if(isset($_GET['http_referer']))
