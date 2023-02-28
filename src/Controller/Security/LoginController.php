@@ -37,7 +37,6 @@ class LoginController extends AbstractController
         $pays = array_column($WSCMS->Pays()['Pays'], 'id', 'name');
         $_pays = array_column($WSCMS->Pays()['Pays'], 'id', 'code');
         $agence = $WSCMS->Agence()['Agence'];
-
         $form = $this->get('form.factory')->createNamed('', SubscribeFormType::class, null, [
             'pays' => $pays,
             'nationalite' => $_pays[$agence['nationalite']],

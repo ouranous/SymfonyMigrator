@@ -66,7 +66,6 @@ class SubscribeController extends AbstractController
                 $this->addFlash('danger', (string)$form->getErrors(true, false));
                 return $this->redirect($_SERVER['HTTP_REFERER']);
             }
-
         }
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Subscribe/subscribe.html.twig'), [
