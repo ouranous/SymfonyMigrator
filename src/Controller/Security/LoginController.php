@@ -2,7 +2,9 @@
 
 namespace App\Controller\Security;
 
+use App\Form\SubscribeFormType;
 use App\Service\Generale;
+use App\Service\WSCMS;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -18,7 +20,7 @@ class LoginController extends AbstractController
     /**
      * @Route("/login", name="app_login")
      */
-    public function index(AuthenticationUtils $authenticationUtils): Response
+    public function index(AuthenticationUtils $authenticationUtils,WSCMS $WSCMS): Response
     {
         $error = $authenticationUtils->getLastAuthenticationError();
         $lastUsername = $authenticationUtils->getLastUsername();
@@ -32,8 +34,19 @@ class LoginController extends AbstractController
         if(isset($_SERVER['APP_MODAL_LOGIN_REGISTER']))
             return $this->redirectToRoute('accueil',['mdl'=>'login']);
 
+        $pays = array_column($WSCMS->Pays()['Pays'], 'id', 'name');
+        $_pays = array_column($WSCMS->Pays()['Pays'], 'id', 'code');
+        $agence = $WSCMS->Agence()['Agence'];
+
+        $form = $this->get('form.factory')->createNamed('', SubscribeFormType::class, null, [
+            'pays' => $pays,
+            'nationalite' => $_pays[$agence['nationalite']],
+            'csrf_protection' => true
+        ]);
+
         return $this->render($this->service->checkCustomTemplate('login/index.html.twig','login/index'.($_SERVER['APP_ACCESS_CONTROL']=='ROLE_CLIENT_B2B'?'-b2b':'').'.html.twig'), [
-            'last_username' => $lastUsername
+            'last_username' => $lastUsername,
+            'form' => $form->createView()
         ]);
     }
 }
