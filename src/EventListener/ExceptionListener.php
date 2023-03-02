@@ -5,6 +5,7 @@ namespace App\EventListener;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -30,5 +31,7 @@ class ExceptionListener
         $exception = $event->getThrowable();
         if ($exception instanceof NotFoundHttpException)
             $event->setResponse(new RedirectResponse($this->container->get('router')->generate('accueil')));
+        else
+            $event->setResponse(new Response($this->container->get('twig')->render('bundles/TwigBundle/Exception/error500.html.twig', ['exception' => $exception])));
     }
 }
