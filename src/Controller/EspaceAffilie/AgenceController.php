@@ -6,8 +6,6 @@ use App\Service\Generale;
 use App\Service\WSEspaceAffilie;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
-use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -29,14 +27,9 @@ class AgenceController extends AbstractController
     public function profile(Request $request, WSEspaceAffilie $affilie)
     {
         $etablissment = $affilie->ProfileAgence()['ProfileAgence'];
-
+        $session = $this->get('session');
         if ($request->isMethod('POST')) {
             $file = $request->files->get('image');
-            $path = str_replace('uploads/B2B/', '', $etablissment['logo']);
-            if (isset($file))
-                $path = sha1(uniqid(mt_rand(), TRUE)) . '.' . $file->guessExtension();
-            $agence = $affilie->ProfileAgence()['ProfileAgence'];
-            $uploadRootDir = $agence['uploadRootDir'];
             $amicale = [
                 'amicale' => [
                     'libelle' => $_POST['libelle'],
@@ -46,13 +39,20 @@ class AgenceController extends AbstractController
                     'matriculeFiscale' => $_POST['matriculeFiscale'],
                     'registreCommercie' => $_POST['registreCommercie'],
                     'adresse' => $_POST['adresse'],
-                    'path' => $path
                 ]
             ];
+            if (isset($file))
+                $amicale['amicale']['file'] = json_encode([
+                    'base64' => base64_encode(file_get_contents($file->getPathName())),
+                    'originalName' => $file->getClientOriginalName(),
+                    'size' => $file->getSize(),
+                    'mimeType' => $file->getMimeType()
+                ]);
             $agence = $affilie->ProfileAgence($amicale);
             if (!isset($agence['Error'])) {
-                if (isset($file))
-                    $file->move($uploadRootDir, $path);
+                $client = $session->get('client');
+                $client['amicale']['path'] = $agence['ProfileAgence']['path'];
+                $session->set('client', $client);
                 $this->addFlash('success', 'Opération terminé avec succès');
             } else
                 $this->addFlash('danger', $agence['Error']);
@@ -147,72 +147,72 @@ class AgenceController extends AbstractController
     {
         $client = $session->get('client');
         $form = $this->createFormBuilder($client['amicale']['marges'])
-            ->add('margeSHT',IntegerType::class,['required'=>false])
+            ->add('margeSHT', IntegerType::class, ['required' => false])
             ->add('margePourSHT', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeB',IntegerType::class,['required'=>false])
+            ->add('margeB', IntegerType::class, ['required' => false])
             ->add('margePourB', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeBE',IntegerType::class,['required'=>false])
+            ->add('margeBE', IntegerType::class, ['required' => false])
             ->add('margePourBE', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeM',IntegerType::class,['required'=>false])
+            ->add('margeM', IntegerType::class, ['required' => false])
             ->add('margePourM', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margePR',IntegerType::class,['required'=>false])
+            ->add('margePR', IntegerType::class, ['required' => false])
             ->add('margePourPR', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeRB',IntegerType::class,['required'=>false])
+            ->add('margeRB', IntegerType::class, ['required' => false])
             ->add('margePourRB', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeT',IntegerType::class,['required'=>false])
+            ->add('margeT', IntegerType::class, ['required' => false])
             ->add('margePourT', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeVO',IntegerType::class,['required'=>false])
+            ->add('margeVO', IntegerType::class, ['required' => false])
             ->add('margePourVO', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeDIV',IntegerType::class,['required'=>false])
+            ->add('margeDIV', IntegerType::class, ['required' => false])
             ->add('margePourDIV', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeSHE',IntegerType::class,['required'=>false])
+            ->add('margeSHE', IntegerType::class, ['required' => false])
             ->add('margePourSHE', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeMICE',IntegerType::class,['required'=>false])
+            ->add('margeMICE', IntegerType::class, ['required' => false])
             ->add('margePourMICE', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeBVol',IntegerType::class,['required'=>false])
+            ->add('margeBVol', IntegerType::class, ['required' => false])
             ->add('margePourBVol', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeBTrain',IntegerType::class,['required'=>false])
+            ->add('margeBTrain', IntegerType::class, ['required' => false])
             ->add('margePourBTrain', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeBBus',IntegerType::class,['required'=>false])
+            ->add('margeBBus', IntegerType::class, ['required' => false])
             ->add('margePourBBus', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
@@ -222,7 +222,7 @@ class AgenceController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $affilie->MargesAgence($form->getData());
-            $client['amicale']['marges']=$form->getData();
+            $client['amicale']['marges'] = $form->getData();
             $session->set('client', $client);
             $this->addFlash('success', 'Opération terminé avec succès');
 
