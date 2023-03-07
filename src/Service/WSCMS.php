@@ -32,7 +32,7 @@ class WSCMS
     public
     function Hotel()
     {
-        return call_user_func($this->webService, 'CMS', 'Hotel', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], $this->requestStack->getCurrentRequest()->getLocale());
+        return call_user_func($this->webService, 'CMS', 'Hotel', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
@@ -74,7 +74,7 @@ class WSCMS
     public
     function Slider()
     {
-        $sliders = call_user_func($this->webService, 'CMS', 'Slider', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], $this->requestStack->getCurrentRequest()->getLocale());
+        $sliders = call_user_func($this->webService, 'CMS', 'Slider', [], $this->requestStack->getCurrentRequest()->getLocale());
 
         foreach (['desktop', 'mobile'] as $device) {
             $sliders['Sliders'][$device] = array_filter($sliders['Sliders'][$device], 'self::filtreSlider');
@@ -94,7 +94,7 @@ class WSCMS
     public
     function Element()
     {
-        return call_user_func($this->webService, 'CMS', 'Element', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], $this->requestStack->getCurrentRequest()->getLocale());
+        return call_user_func($this->webService, 'CMS', 'Element', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public

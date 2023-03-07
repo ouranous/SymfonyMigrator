@@ -86,7 +86,7 @@ class Generale
             $headers [] = "ClientId:" . $this->session->get('amicale')['clients'][0];
             $headers [] = "ClientAnonyme: True";
         }
-
+        $param['B2B'] = ($_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B');
         if ($produit == "AUTH" || ($produit == "AFFILIE" && $service == 'Subscribe'))
             curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
         else

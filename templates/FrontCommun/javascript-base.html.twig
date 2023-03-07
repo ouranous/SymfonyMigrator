@@ -8,9 +8,33 @@
 <script src="{{ asset('assets-commun/js/jquery-confirm.min.js') }}"></script>
 
 <script>
+    //================== Text Crope ==========================================
+    $.fn.extend({
+        toggleHtml: function (a, b) {
+            return this.html(this.html() == b ? a : b);
+        }
+    });
+
+    function checkEllipsisActive(div) {
+        var a = `<a href="javascript:void(0)" class="lire-la-suite" onclick="$(this).toggleHtml('Suite','Moins'); $(this).prev().toggleClass('text-crope')"><i>Suite</i></a>`
+        setTimeout(function () {
+            $(`${div} .text-crope`).each(function (i) {
+                if ($(this).innerHeight() < $(this)[0].scrollHeight && $(this).parent().find('.lire-la-suite').length==0)
+                    $(a).insertAfter($(this));
+            });
+            $(`${div} .text-crope`).each(function (i) {
+                if ($(this).innerWidth() < $(this)[0].scrollWidth && $(this).parent().find('.lire-la-suite').length==0)
+                    $(this).attr('title', $(this).html())
+            });
+        }, 500)
+    }
+
+    //checkEllipsisActive()
+    //================================================================================
+
     {% if app.request.get('mdl') %}
     $('#modal-login-register').modal()
-        $('#modal-login-register input.{{ app.request.get('mdl') }}').click()
+    $('#modal-login-register input.{{ app.request.get('mdl') }}').click()
     {% endif %}
 
     const slugify = str =>
@@ -193,7 +217,7 @@
         }
     });
 
-    if ($('#plainPassword').length > 0 && $('#confirm_password').length > 0){
+    if ($('#plainPassword').length > 0 && $('#confirm_password').length > 0) {
         var password = document.getElementById("plainPassword")
             , confirm_password = document.getElementById("confirm_password");
 
