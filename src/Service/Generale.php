@@ -49,8 +49,9 @@ class Generale
         if ($sub_dir == '')
             $sub_dir = "data";
 
-        $folder_json_file = "cache-webservices/{$service}/{$sub_dir}";
-        $path_json_file = "{$folder_json_file}/$cache.json";
+        $DIR_SEP=DIRECTORY_SEPARATOR;
+        $folder_json_file = "cache-webservices{$DIR_SEP}{$service}{$DIR_SEP}{$sub_dir}";
+        $path_json_file = "{$folder_json_file}{$DIR_SEP}$cache.json";
 
         if ($cache and file_exists($path_json_file) and !$request->get('not-cache'))
             return json_decode(file_get_contents($path_json_file), true);
@@ -86,11 +87,13 @@ class Generale
             $headers [] = "ClientId:" . $this->session->get('amicale')['clients'][0];
             $headers [] = "ClientAnonyme: True";
         }
-        $param['B2B'] = ($_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B');
+
         if ($produit == "AUTH" || ($produit == "AFFILIE" && $service == 'Subscribe'))
             curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
-        else
+        else {
+            //$param['B2B'] = ($_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B');
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
+        }
 
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         $output = curl_exec($ch);
@@ -103,7 +106,11 @@ class Generale
         try {
             if ($cache and self::isJson($output)) {
                 if (!is_dir($folder_json_file))
-                    exec("mkdir -p -m 777 $folder_json_file");
+                    if (PHP_OS_FAMILY === "Linux")
+                        exec("mkdir -p -m 777 $folder_json_file");
+                    elseif (PHP_OS_FAMILY === "Windows")
+                        exec("mkdir $folder_json_file");
+
                 file_put_contents($path_json_file, $output);
             }
         } catch (\Exception $exception) {
