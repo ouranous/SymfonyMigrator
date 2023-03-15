@@ -56,7 +56,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
     {
         $username = $request->request->get('_username');
         $password = $request->request->get('_password');
-
+        $conn = $this->em->getConnection();
         /*$domaines_back = array_filter(
             $_SERVER,
             function ($key) {
@@ -129,7 +129,12 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                 ->setRoles($roles);
 
             $this->em->persist($user);
-            $this->em->flush();
+            try {
+                $this->em->flush();
+            } catch (\Exception $exception) {
+                $stmt = $conn->prepare("delete from User where username='$username' or email='{$checkCredential['email']}'");
+                $stmt->execute();
+            }
             $this->session->remove('devise');
             $this->session->remove('devise-agence');
         } elseif (isset($checkCredential['Error']))
