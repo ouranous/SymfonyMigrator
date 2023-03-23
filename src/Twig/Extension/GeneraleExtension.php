@@ -225,12 +225,19 @@ class GeneraleExtension extends AbstractExtension
 
     function format_jsuites($item)
     {
-        return [
+        $_item = [
+            'pays' => $item['pays'],
+            'ville' => $item['ville'],
             'group' => isset($item['group']) ? $item['group'] : ['v' => 'Ville', 'h' => 'Hôtel'][$item['type']],
             'value' => "{$item['type']}-{$item['id']}",
             'text' => "{$item['name']}, {$item['destination']}",
             'image' => ['v' => "/assets-commun/images/icons-jsuites/map.svg", 'h' => "/assets-commun/images/icons-jsuites/chambre.svg"][$item['type']],
         ];
+
+        if (isset($item['hotel']))
+            $_item['hotel'] = $item['hotel'];
+
+        return $_item;
     }
 
     public function checkCustomTemplate($template)
