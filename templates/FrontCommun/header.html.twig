@@ -1,21 +1,15 @@
 {% if app.request.get('_route') == 'header' %}
     {% set agence = getAgence() %}
+    {% set client = app.session.get('client') %}
     {% set src_logo = domaineBack() ~ '/' ~ agence.logo %}
     {% set alt_logo = agence.nom %}
     {% set reseauxSociaux = getReseauxSociaux() %}
-
     <link href="{{ asset('assets-commun/css/bootstrap.css') }}" rel="stylesheet" type="text/css"/>
-
     <link href="{{ asset('assets-commun/css/font-awesome.css') }}" rel="stylesheet" type="text/css"/>
-
-
-
-
-
 {% endif %}
 
 <link href="{{ asset('assets-commun/css/header-commun.css') }}" rel="stylesheet" type="text/css"/>
-<header class="common-header hidden-sm hidden-xs" >
+<header class="common-header hidden-sm hidden-xs">
     <nav class="navbar navbar-info" role="navigation">
         <div class="container-fluid">
 
@@ -38,7 +32,6 @@
                                 </ul>
                             </div>
                         {% endif %}
-
 
 
                         <li class="list-inline-item ">
@@ -195,22 +188,31 @@
                                 </button>
                                 <ul class="dropdown-menu">
                                     {% if hasModule('sejour') or hasModule('voyages-organise') or hasModule('voyages-package') %}
-                                        <li><a href="{{ path('espace_affilie_reservations') }}"> <i class="fa fa-file-text-o"></i> Réservations</a>
+                                        <li><a href="{{ path('espace_affilie_reservations') }}"> <i
+                                                        class="fa fa-file-text-o"></i> Réservations</a>
                                             <ul class="niveau3">
                                                 {% for route in routeReservation() %}
-                                                    <li class="{{ route.route_liste }}"><a href="{{ path(route.route_liste) }}">  {{ ("Réservations " ~ route.libelle)|trans }}</a></li>
+                                                    <li class="{{ route.route_liste }}"><a
+                                                                href="{{ path(route.route_liste) }}">  {{ ("Réservations " ~ route.libelle)|trans }}</a>
+                                                    </li>
                                                 {% endfor %}
                                             </ul>
                                         </li>
                                     {% endif %}
 
-                                    <li><a href="{{ path('espace_affilie_reglements') }}"> <i class="fa fa-credit-card"></i>  comptabilité </a></li>
-                                    <li><a href="{{ path('espace_affilie_balance') }}"> <i class="fa fa-balance-scale"></i>Balance</a></li>
-                                    <li><a href="{{ path('espace_affilie_factures') }}"> <i class="fa fa-file-archive-o"></i> Factures et avoirs</a></li>
+                                    <li><a href="{{ path('espace_affilie_reglements') }}"> <i
+                                                    class="fa fa-credit-card"></i> comptabilité </a></li>
+                                    <li><a href="{{ path('espace_affilie_balance') }}"> <i
+                                                    class="fa fa-balance-scale"></i>Balance</a></li>
+                                    <li><a href="{{ path('espace_affilie_factures') }}"> <i
+                                                    class="fa fa-file-archive-o"></i> Factures et avoirs</a></li>
                                     {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
-                                        <li><a href="{{ path('espace_agence_utilisateurs') }}"> <i class="fa fa-user"></i> Utilisateurs</a></li>
-                                        <li><a href="{{ path('espace_agence_profile') }}"> <i class="fa fa-cog"></i> Etablissement</a></li>
-                                        <li><a href="{{ path('espace_agence_marges') }}"> <i class="fa fa-bar-chart"></i>  Marges</a></li>
+                                        <li><a href="{{ path('espace_agence_utilisateurs') }}"> <i
+                                                        class="fa fa-user"></i> Utilisateurs</a></li>
+                                        <li><a href="{{ path('espace_agence_profile') }}"> <i class="fa fa-cog"></i>
+                                                Etablissement</a></li>
+                                        <li><a href="{{ path('espace_agence_marges') }}"> <i
+                                                        class="fa fa-bar-chart"></i> Marges</a></li>
                                     {% endif %}
 
                                 </ul>
@@ -267,7 +269,7 @@
                             {% if hasModule('vol') %}
                                 <li><a href="{{ path('vol') }} "> VOL</a></li>
                             {% endif %}
-                          {#  <li><a href="/"> VISA ASSURANCES</a></li>#}
+                            {#  <li><a href="/"> VISA ASSURANCES</a></li>#}
                             {% if is_granted('IS_AUTHENTICATED_FULLY') %}
                                 <li><a href="{{ path('contact') }} ">CONTACT</a></li>
                             {% endif %}
@@ -310,29 +312,14 @@
 
 {% if app.request.get('_route') == 'header' %}
     <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>
-
     <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap.js') }}"></script>
+    <script>$(document).ready(function () {
+
+            $('.toggle-navbar').on('click', function (e) {
+                e.preventDefault();
+                $('body').toggleClass('navbar-open');
 
 
-
-<script>$(document).ready(function () {
-
-        $('.toggle-navbar').on('click', function (e) {
-            e.preventDefault();
-            $('body').toggleClass('navbar-open');
-
-
-        });
-
-    });</script>
-
-
-
-
-
-
-
-
-
-
+            });
+        });</script>
 {% endif %}
