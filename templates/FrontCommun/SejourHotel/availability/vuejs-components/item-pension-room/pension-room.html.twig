@@ -13,13 +13,13 @@
                     let vues = []
                     let supps = []
                     {% if configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'radiobox' %}
-                        occp.Rooms.map((room, idx) => {
-                            vues.push([])
-                            supps.push([])
-                        });
-                    {% elseif configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'select' %}
+                    occp.Rooms.map((room, idx) => {
                         vues.push([])
                         supps.push([])
+                    });
+                    {% elseif configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'select' %}
+                    vues.push([])
+                    supps.push([])
                     {% endif %}
                     rooms.push({
                         'chambre': occp.Rooms[0].Id,
@@ -85,7 +85,8 @@
 
                     chbr = chbr[0]
 
-                    let index_chbr = {% if configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'radiobox' %}occp.Rooms.indexOf(chbr){% else %}0{% endif %};
+                    let index_chbr = {% if configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'radiobox' %}occp.Rooms.indexOf(chbr)
+                    {% else %}0{% endif %};
 
                     room['chambre'] = chbr.Id
 
@@ -187,7 +188,8 @@
                     var chbr = occp.Rooms.filter(function (chambre) {
                         return chambre.Id == room['chambre']
                     })[0]
-                    let index_chbr = {% if configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'radiobox' %}occp.Rooms.indexOf(chbr){% else %}0{% endif %};
+                    let index_chbr = {% if configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'radiobox' %}occp.Rooms.indexOf(chbr)
+                    {% else %}0{% endif %};
 
                     idVille = chbr.ville
                     idHotel = chbr.hotel
@@ -252,17 +254,17 @@
                         BoardingName: arrg.Name,
                         Total: result.Total,
                         Client: {
-                        {% if is_granted('ROLE_CLIENT_B2B') %}
+                            {% if is_granted('ROLE_CLIENT_B2B') %}
                             Name: '{{ client.nomPrenom }}',
                             Email: '{{ client.email ? client.email : amicale.email }}',
                             GSM: '{{ client.tel ? client.tel : amicale.tel }}',
                             Adresse: '{{ client.adresse ? client.adresse : amicale.adresse }}',
-                        {% else %}
+                            {% else %}
                             Name: '',
                             Email: '',
                             GSM: '',
                             Adresse: '',
-                        {% endif %}
+                            {% endif %}
                             Comment: '',
                             Matricule: ''
                         },
@@ -305,15 +307,18 @@
             }
         },
         mounted() {
-            $(this.$refs.select).selectpicker('refresh')
+            if (typeof $(this.$refs.select).selectpicker === "function")
+                $(this.$refs.select).selectpicker('refresh')
             $(this.$refs.required).prop('checked', true).prop('disabled', true)
         },
         updated() {
+            if (typeof $(this.$refs.select).selectpicker === "function")
+                $(this.$refs.select).selectpicker('refresh')
             $(this.$refs.required).prop('checked', true).prop('disabled', true)
-            $(this.$refs.select).selectpicker('refresh')
         },
         destroyed() {
-            $(this.$refs.select).off().selectpicker('destroy')
+            if (typeof $(this.$refs.select).selectpicker === "function")
+                $(this.$refs.select).off().selectpicker('destroy')
         }
     }
 </script>

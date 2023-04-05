@@ -103,9 +103,9 @@
 
                                 chbr.Price += vue.Price
                                 chbr.BasePrice += vue.BasePrice
-                                vue.selected=true
-                            }else
-                                vue.selected=false
+                                vue.selected = true
+                            } else
+                                vue.selected = false
                         })
 
                     if (chbr.Supplement !== undefined)
@@ -116,9 +116,9 @@
 
                                 chbr.Price += supp.Price
                                 chbr.BasePrice += supp.BasePrice
-                                supp.selected=true
-                            }else
-                                supp.selected=false
+                                supp.selected = true
+                            } else
+                                supp.selected = false
                         })
 
                     delete occp.Rooms
@@ -152,7 +152,10 @@
         },
         methods: {
             selectArrangement: function (idArr) {
-                this.arrangement=idArr
+                this.arrangement = idArr
+            },
+            editTarifArr: function (ref,prix1,prix2,signe) {
+                debugger
             },
             popupInfosChbr: function (index_occp) {
                 viewAlert(this.result.Pax[index_occp].Room.infos, '')
@@ -305,15 +308,18 @@
             }
         },
         mounted() {
-            $(this.$refs.select).selectpicker('refresh')
+            if (typeof $(this.$refs.select).selectpicker === "function")
+                $(this.$refs.select).selectpicker('refresh')
             $(this.$refs.required).prop('checked', true).prop('disabled', true)
         },
         updated() {
+            if (typeof $(this.$refs.select).selectpicker === "function")
+                $(this.$refs.select).selectpicker('refresh')
             $(this.$refs.required).prop('checked', true).prop('disabled', true)
-            $(this.$refs.select).selectpicker('refresh')
         },
         destroyed() {
-            $(this.$refs.select).off().selectpicker('destroy')
+            if (typeof $(this.$refs.select).selectpicker === "function")
+                $(this.$refs.select).off().selectpicker('destroy')
         }
     }
 

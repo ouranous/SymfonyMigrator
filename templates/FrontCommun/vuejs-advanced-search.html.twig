@@ -147,9 +147,15 @@
                 vjsListHotels.nbr_room = this.rooms.length
 
                 vjsListHotels.recap = {
+                    ville: this.ville,
+                    hotel: this.hotel,
                     checkin: this.checkin_fr,
                     checkout: this.checkout_fr,
                     destination: this.lbl_destination,
+                    nuitees: this.nuitees,
+                    nbrRoom:window.nbrRoom,
+                    nbrAdult:window.nbrAdult,
+                    nbrChild:window.nbrChild,
                     occupations: this.recap_occupations
                 }
 
@@ -174,6 +180,9 @@
                 {% if app.request.get('source','~') != '~' and app.request.get('city','~') != '~' %}
                 BookingDetails['XMLCity'] = '{{ app.request.get('city') }}'
                 {% endif %}
+
+                if (typeof vjsListHotels.beginAvailability !== 'undefined')
+                    vjsListHotels.beginAvailability()
 
                 axios
                     .get('{{ path('sejour_hotel_ajax_availability') }}',
@@ -282,6 +291,9 @@
                                 var totalTime = new Date().getTime() - ajaxTime;
                                 console.log(`first timing ${duration} second timing ${totalTime}`)
                             }
+
+                            if (typeof vjsListHotels.endAvailability !== 'undefined')
+                                vjsListHotels.endAvailability()
                         }
                     );
                 {% endif %}
@@ -306,7 +318,12 @@
                 this.recap_occupations = text
                 this._recap_occupations = _text
 
+                window.nbrRoom=nbrR
+                window.nbrAdult=nbrA
+                window.nbrChild=nbrC
+
                 {% if app.request.get('_route') not in ['front_evenement_details'] %}
+                if (typeof $('#occupations{{ produit }}').modal === "function")
                     $('#occupations{{ produit }}').modal('hide')
                 {% endif %}
             },
@@ -339,13 +356,16 @@
             $('.typeahead.destination{{ produit }}').val(this.lbl_destination)
             $('#nuitees').val(this.nuitees)
             this.Recap()
-            $(this.$refs.select).selectpicker('refresh')
+            if (typeof $(this.$refs.select).selectpicker === "function")
+                $(this.$refs.select).selectpicker('refresh')
         },
         updated() {
-            $(this.$refs.select).selectpicker('refresh')
+            if (typeof $(this.$refs.select).selectpicker === "function")
+                $(this.$refs.select).selectpicker('refresh')
         },
         destroyed() {
-            $(this.$refs.select).off().selectpicker('destroy')
+            if (typeof $(this.$refs.select).selectpicker === "function")
+                $(this.$refs.select).off().selectpicker('destroy')
         }
     })
     var date = new Date();
