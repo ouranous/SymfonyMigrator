@@ -284,7 +284,7 @@ class GeneraleExtension extends AbstractExtension
             return "";
 
         $referencements = array_filter($referencements['ReferencementRoute'], function ($referencement) use ($route, $path) {
-            return is_null($referencement['path']) or ($referencement['avecParams'] and strpos($path,$referencement['path']) === 0) or (!$referencement['avecParams'] and $referencement['route'] == $route);
+            return is_null($referencement['path']) or ($referencement['avecParams'] and strpos($path, $referencement['path']) === 0) or (!$referencement['avecParams'] and $referencement['route'] == $route);
         });
         $injection = "";
         foreach ($referencements as $referencement)
@@ -319,8 +319,7 @@ class GeneraleExtension extends AbstractExtension
 
     public function getVille()
     {
-        $ville = $this->cms->Ville()['Villes'];
-        return $ville;
+        return $this->cms->Ville()['Villes'];
     }
 
     public function getDeviseSelected()

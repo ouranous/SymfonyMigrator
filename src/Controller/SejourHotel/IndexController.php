@@ -39,6 +39,28 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/all-hotel/{ville}/{hotel}",
+     *     options={"expose"=true},
+     *     name="all_hotel",defaults={"ville":"tous","hotel":"tous"})
+     */
+    public function getAllHotel($ville, $hotel, WSCMS $WSCMS): Response
+    {
+        $hotels = $WSCMS->Hotel()['Hotels'];
+
+        if ($ville != 'tous')
+            $hotels = array_filter($hotels, function ($h) use ($ville) {
+                return $h['ville'] == $ville;
+            });
+
+        if ($hotel != 'tous')
+            $hotels = array_filter($hotels, function ($h) use ($hotel) {
+                return $h['hotel'] == $hotel;
+            });
+
+        return new JsonResponse(array_values($hotels));
+    }
+
+    /**
      * @Route("/ajax-availability",
      *     name="sejour_hotel_ajax_availability")
      */
@@ -334,9 +356,8 @@ class IndexController extends AbstractController
      */
     public function searchHotel($ville, $hotel, $hotelMonde): Response
     {
-        if (!$this->service->hasModule('sejour'))
-        {
-            $this->addFlash('danger','Produit sans licence');
+        if (!$this->service->hasModule('sejour')) {
+            $this->addFlash('danger', 'Produit sans licence');
             return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
         }
 
