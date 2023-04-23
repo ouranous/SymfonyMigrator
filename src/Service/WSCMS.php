@@ -107,7 +107,7 @@ class WSCMS
     public
     function Amicale()
     {
-        return call_user_func($this->webService, 'CMS', 'InfosAmicale');
+        return call_user_func($this->webService, 'CMS', 'InfosAmicale', [], $this->requestStack->getCurrentRequest()->getHost());
     }
 
     public

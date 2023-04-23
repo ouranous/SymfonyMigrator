@@ -250,6 +250,7 @@ class IndexController extends AbstractController
 
         $HotelDetail = $sejourHotel->HotelDetail($prm);
         $params['HotelDetail'] = $HotelDetail['HotelDetail'];
+        $params['_destination'] = 'h-'.$HotelDetail['HotelDetail']['Id'];
 
         if (isset($_POST['BookingCreation'])) {
             $params['BookingDetails'] = json_decode(base64_decode($_POST['BookingCreation']), true);
