@@ -57,24 +57,6 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
         $username = $request->request->get('_username');
         $password = $request->request->get('_password');
         $conn = $this->em->getConnection();
-        /*$domaines_back = array_filter(
-            $_SERVER,
-            function ($key) {
-                return strpos($key, 'DOMAINE_BACK') !== false;
-            },
-            ARRAY_FILTER_USE_KEY
-        );
-
-        $this->session->remove('DOMAINE_BACK');
-        foreach ($domaines_back as $key => $value) {
-            $this->session->set('DOMAINE_BACK', $key);
-            $checkCredential = $this->auth->checkCredential([
-                'login' => $username,
-                'password' => $password
-            ]);
-            if (isset($checkCredential['username']))
-                break;
-        }*/
 
         $checkCredential = $this->auth->checkCredential([
             'login' => $username,
@@ -88,21 +70,11 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
         }
 
         if (isset($checkCredential['username'])) {
-            $user = $this->userRepository->findOneBy(['email' => $checkCredential['email']]);
-            if (!$user)
-                $user = $this->userRepository->findOneBy(['username' => $username]);
-            if (!$user) {
-                $user = new User();
-                $user->setIsVerified(true);
-            }
-
-            $hashedPassword = $this->passwordHasher->hashPassword(
-                $user,
-                $password
-            );
+            /*$user = $this->userRepository->findOneBy(['email' => $checkCredential['email']]);
+            if (!$user)*/
+            $user = $this->userRepository->findOneBy(['username' => $username]);
 
             $this->session->set('client', $checkCredential['client']);
-
             $roles = $checkCredential['roles'];
             if ($checkCredential['client']) {
                 if ($checkCredential['client']['amicale']) {
@@ -120,17 +92,39 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                     $roles[] = 'ROLE_CLIENT_B2C';
             }
 
-            $user
-                ->setUserId($checkCredential['id'])
-                ->setNomPrenom($checkCredential['nomPrenom'])
-                ->setEmail($checkCredential['email'])
-                ->setUsername($username)
-                ->setPassword($hashedPassword)
-                ->setRoles($roles);
+            $flush = false;
+            if (!$user) {
+                $user = new User();
+                $this->em->persist($user);
 
-            $this->em->persist($user);
+                $hashedPassword = $this->passwordHasher->hashPassword(
+                    $user,
+                    $password
+                );
+
+                $user
+                    ->setUserId($checkCredential['id'])
+                    ->setNomPrenom($checkCredential['nomPrenom'])
+                    ->setEmail($checkCredential['email'])
+                    ->setUsername($username)
+                    ->setPassword($hashedPassword)
+                    ->setIsVerified(true)
+                    ->setRoles($roles);
+                $flush = true;
+            } elseif (
+                $user->getNomPrenom() != $checkCredential['nomPrenom'] or
+                $user->getEmail() != $checkCredential['email'] or
+                $user->getRoles() != $roles
+            ) {
+                $user->setNomPrenom($checkCredential['nomPrenom'])
+                    ->setEmail($checkCredential['email'])
+                    ->setRoles($roles);
+                $flush = true;
+            }
+
             try {
-                $this->em->flush();
+                if ($flush)
+                    $this->em->flush();
             } catch (\Exception $exception) {
                 $stmt = $conn->prepare("delete from User where username='$username' or email='{$checkCredential['email']}'");
                 $stmt->execute();
@@ -159,6 +153,11 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
     {
         $username = $request->request->get('_username');
         $password = $request->request->get('_password');
+
+        $conn = $this->em->getConnection();
+        $stmt = $conn->prepare("delete from User where username='$username'");
+        $stmt->execute();
+
         $d = date('Ymd-His');
         if (is_dir('LogAuthenticationFailure'))
             file_put_contents("LogAuthenticationFailure/log_$d.txt", "username: $username\n\rpassword: $password\n\rexception: {$exception->getMessage()}");
