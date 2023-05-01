@@ -1,3 +1,5 @@
+
+{% set configAffichage = getConfigAffichage() %}
 {% extends 'FrontCommun/base.html.twig' %}
 {% block title %}
     {% if type == 1 %}
@@ -117,17 +119,25 @@
 
 
                         </div>
-                        <div class="col-lg-3 col-md-3 col-xs-6 no-padding list-tabs" v-show="visible">
-                            <div class="sort-tab table-cell">
-                                {{ "Trier par:"|trans }}
-                                <select v-model="trie" ref="select"
-                                        @change="selectTrieVO">
-                                    <option data-sort="1" value="prix" {% if configAffichage.VOYAGE.TRI_RESULTAT == 'prix-asc' %} selected{% endif %} data-content="{{"Prix ASC"|trans}}  <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
-                                    <option data-sort="-1" value="prix" {% if configAffichage.VOYAGE.TRI_RESULTAT == 'prix-desc' %} selected{% endif %} data-content="{{"Prix DESC"|trans}} <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
-                                    <option data-sort="-1" value="ordre" {% if configAffichage.VOYAGE.TRI_RESULTAT == 'recommander-desc' %} selected{% endif %} data-content="{{"Recommandé"|trans}}  <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
+                        <div class="col-lg-3 col-md-3 col-xs-6 no-padding list-tabs">
 
+
+                            <div class="sort-tab table-cell" v-show="visible">
+                                {{ "Trier par:"|trans }}
+                                <select class="selectpicker bs-select-hidden" v-model="trie" ref="select" @change="selectTrie">
+                                    <option data-sort="1"
+                                            value="prix"{% if configAffichage.VOYAGE.TRI_RESULTAT == 'prix-asc' %} selected{% endif %}
+                                            data-content=" {{"Prix ASC"|trans}} <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
+                                    <option data-sort="-1"
+                                            value="prix"{% if configAffichage.VOYAGE.TRI_RESULTAT == 'prix-desc' %} selected{% endif %}
+                                            data-content=" {{"Prix DESC"|trans}} <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
+
+                                    <option data-sort="-1"
+                                            value="recommander"{% if configAffichage.VOYAGE.TRI_RESULTAT == 'recommander-desc' %} selected{% endif %}
+                                            data-content=" {{"Recommandé"|trans}}"></option>
                                 </select>
                             </div>
+
                         </div>
                         <div class=" col-lg-3 col-md-3  col-xs-6 no-padding list-tabs text-end">
                             <div class="sort-tab table-cell" v-show="visible">
@@ -224,8 +234,8 @@
             el: "#vjs-sort-voyages",
             data: {
                 nbr_voyages: 0,
-                trie: 'prix',
-                direction: '1',
+                trie: '{{ configAffichage.VOYAGE.TRI_RESULTAT|split('-')[0] }}',
+                direction: {{ configAffichage.VOYAGE.TRI_RESULTAT|split('-')[1] == 'asc' ? 1 : -1 }},
                 visible: true,
                 voyage_loading: 0
             },
