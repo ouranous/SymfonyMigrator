@@ -5,6 +5,7 @@ namespace App\Controller\Security;
 use App\Form\SubscribeFormType;
 use App\Service\Generale;
 use App\Service\WSCMS;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -20,13 +21,16 @@ class LoginController extends AbstractController
     /**
      * @Route("/login", name="app_login")
      */
-    public function index(AuthenticationUtils $authenticationUtils,WSCMS $WSCMS): Response
+    public function index(AuthenticationUtils $authenticationUtils,EntityManagerInterface $em,WSCMS $WSCMS): Response
     {
         $error = $authenticationUtils->getLastAuthenticationError();
         $lastUsername = $authenticationUtils->getLastUsername();
 
-        if($error /*&& $error->getMessage()!="Invalid CSRF token."*/)
+        if($error){
+            $stmt = $em->getConnection()->prepare("delete from User where username='$lastUsername'");
+            $stmt->execute();
             $this->addFlash('danger',$error->getMessage());
+        }
 
         if(isset($_GET['http_referer']))
             return $this->redirect($_GET['http_referer']);
