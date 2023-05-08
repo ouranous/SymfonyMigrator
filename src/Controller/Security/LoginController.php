@@ -27,7 +27,7 @@ class LoginController extends AbstractController
         $lastUsername = $authenticationUtils->getLastUsername();
 
         if($error){
-            $stmt = $em->getConnection()->prepare("delete from User where username='$lastUsername'");
+            $stmt = $em->getConnection()->prepare("delete from user where username='$lastUsername'");
             $stmt->execute();
             $this->addFlash('danger',$error->getMessage());
         }

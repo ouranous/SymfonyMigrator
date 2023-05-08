@@ -126,7 +126,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                 if ($flush)
                     $this->em->flush();
             } catch (\Exception $exception) {
-                $stmt = $conn->prepare("delete from User where username='$username' or email='{$checkCredential['email']}'");
+                $stmt = $conn->prepare("delete from user where username='$username' or email='{$checkCredential['email']}'");
                 $stmt->execute();
             }
             $this->session->remove('devise');
@@ -155,7 +155,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
         $password = $request->request->get('_password');
 
         $conn = $this->em->getConnection();
-        $stmt = $conn->prepare("delete from User where username='$username'");
+        $stmt = $conn->prepare("delete from user where username='$username'");
         $stmt->execute();
 
         $d = date('Ymd-His');
