@@ -61,8 +61,9 @@
             js.src = "//connect.facebook.net/fr_FR/sdk.js#xfbml=1&version=v2.5&appId=1312988775401737";
             fjs.parentNode.insertBefore(js, fjs);
         }(document, 'script', 'facebook-jssdk'));</script>
-      <script type="application/ld+json">
+    <script type="application/ld+json">
          {
+              "telephone" : "{{ getAgence().tel1 }}",
               "@context" : "http://schema.org",
               "@type": "Product",
               "name": "{{ details.libelle }}",
@@ -74,6 +75,9 @@
                   "name": "{{ agence.nom }}"
               },
               "description" : "{{ details.descriptionCourte }}",
+              "priceRange" : "Prix disponible dès {{ details.prix }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}",
+              "@type" : "Voyage",
+              "name" : "{{ details.libelle }}",
               "image" : "{{ details.photoPrincipal }}",
               "url" : "{{ url(app.request.get('_route'),app.request.get('_route_params')) }}",
               "offers": {
@@ -124,6 +128,12 @@
             {{ details.referencement.injectionBody|raw }}
         {% endif %}
     {% endblock %}
+
+
+
+
+
+
 
     {% set image=null %}
     {% if details.photoBanniere !=null %}
@@ -867,7 +877,7 @@
             window.checkin_en=vjsAdvancedSearchSHT.checkin_en
             window.checkout_en=vjsAdvancedSearchSHT.checkout_en
             vjsAdvancedSearchSHT.destination = `h-${$(this).data('hotel')}`
-           $('#occupationsSHT .modal-header h3').html(` ${$(this).data('title')}`)
+            $('#occupationsSHT .modal-header h3').html(` ${$(this).data('title')}`)
         })
 
         $('#demande-hebergement').click(function () {
