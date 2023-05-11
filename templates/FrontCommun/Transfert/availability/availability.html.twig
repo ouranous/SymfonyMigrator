@@ -1,0 +1,123 @@
+{% extends 'FrontCommun/base.html.twig' %}
+{% block title %}Transfert{% endblock %}
+{% block breadcrumb_title %}Transfert{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/choices.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/loading.css') }}"/>
+
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/vuejs-component/vue-slider.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/mobile-sidebar.css') }}">
+    <style>
+        ul.pagination li a {
+            cursor: pointer;
+        }
+
+        .h-300 {
+            height: 300px !important;
+        }
+    </style>
+{% endblock %}
+
+{% block banner %}
+        {% include checkCustomTemplate('transfert-search.html.twig') %}
+{% endblock %}
+
+
+{% block body %}
+    {% include checkCustomTemplate('Transfert/availability/availability-content.html.twig') %}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.ui.touch-punch.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/slick.min.js') }}"></script>
+    <script src="{{ asset('assets-commun/js/choices.min.js') }}"></script>
+
+    <script src="{{ asset('assets-commun/js/vuejs-component/vue-paginate.js') }}"></script>
+    <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
+    <script src="{{ asset('assets-commun/js/vuejs-component/vue-slider.min.js') }}"></script>
+
+    {% include 'FrontCommun/vuejs-transfert-search.html.twig' %}
+    {% include 'FrontCommun/Transfert/availability/vuejs-list-cars.html.twig' %}
+
+    <script>
+        var vjsRefineResult = new Vue({
+            el: "#vjs-refine-result",
+            data: {
+                min_prix: 0,
+                max_prix: 0,
+                filre_prix: [0, 0],
+                hotel_loading: 0,
+
+                liste_marques: [],
+                liste_modeles: [],
+                liste_equipements: [],
+
+                filtre_marques: [],
+                filtre_modeles: [],
+                filtre_equipements: [],
+
+                visible: true,
+                Tformatter: val => {
+                    return val + ' {{ deviseSelected().symbole }}';
+                }
+            },
+            components: {
+                'vueSlider': window['vue-slider-component'],
+            },
+            methods: {
+                tarifDispo: function () {
+                    $(`#tarifDispo${this.result.hotel}`).click()
+                }
+            },
+            updated() {
+                $('aside#sidebar').toggle(this.visible)
+            }
+        })
+
+        $(document).on('click', '.pagination-main li', function () {
+            $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 500, 'swing');
+        })
+
+        var vjsSortResult = new Vue({
+            el: "#vjs-sort-hotels",
+            data: {
+                trie: 'prix',
+                direction: 1,
+                recapSearch: '',
+                visible: true,
+                hotel_loading: 0
+            },
+            methods: {
+                selectTrie(event) {
+                    this.direction = event.target.options[event.target.selectedIndex].dataset.sort
+                }
+            },
+            computed: {
+                paginate_per: {
+                    get() {
+                        return vjsListCars.paginate_per
+                    },
+                    set(val) {
+                        vjsListCars.paginate_per = parseInt(val)
+                    }
+                }
+            },
+            mounted() {
+                if (typeof $('#vjs-sort-cars select').selectpicker === "function")
+                    $('#vjs-sort-cars select').selectpicker('refresh')
+            },
+            updated() {
+                if (typeof $('#vjs-sort-cars select').selectpicker === "function")
+                    $('#vjs-sort-cars select').selectpicker('refresh')
+            },
+            destroyed() {
+                if (typeof $('#vjs-sort-cars select').selectpicker === "function")
+                    $('#vjs-sort-cars select').off().selectpicker('destroy')
+            }
+        })
+
+        vjsTransfertSearch.callAvailability()
+    </script>
+{% endblock %}

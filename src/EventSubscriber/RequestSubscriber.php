@@ -3,6 +3,7 @@
 namespace App\EventSubscriber;
 
 use App\Service\WSCMS;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Twig\Environment;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -15,7 +16,7 @@ use Symfony\Component\Security\Core\Security;
 
 class RequestSubscriber implements EventSubscriberInterface
 {
-    public function __construct(AuthorizationCheckerInterface $authorizationChecker, RouterInterface $router, Security $security, Session $session, WSCMS $WSCMS, Environment $twig)
+    public function __construct(ContainerInterface $container,AuthorizationCheckerInterface $authorizationChecker, RouterInterface $router, Security $security, Session $session, WSCMS $WSCMS, Environment $twig)
     {
         $this->authorizationChecker = $authorizationChecker;
         $this->router = $router;
@@ -23,6 +24,7 @@ class RequestSubscriber implements EventSubscriberInterface
         $this->security = $security;
         $this->session = $session;
         $this->WSCMS = $WSCMS;
+        $this->container = $container;
     }
 
     public static function getSubscribedEvents(): array
@@ -84,11 +86,14 @@ class RequestSubscriber implements EventSubscriberInterface
                 $event->setResponse(new Response($this->twig->render("maintenance.html.twig", ['dateFin' => $dateF])));
         }
 
-        if (isset($_SERVER['CHECK_CLIENT_BY_HOST']) and
-            $_SERVER['CHECK_CLIENT_BY_HOST'] == "true" and
+        if ($_SERVER['CHECK_CLIENT_BY_HOST'] == "true" and
             !$this->session->has('amicale') and
             !empty($amicale = $this->WSCMS->Amicale()))
             $this->session->set('amicale', $amicale);
+
+        if ($_SERVER['FORCE_CHECK_CLIENT_BY_HOST'] == "true" and
+            !$this->session->has('amicale'))
+            $event->setResponse(new RedirectResponse($this->container->get('router')->generate('app_login')));
 
         if (!$this->session->has('devise')) {
             $devises = array_column($this->WSCMS->Devise()['Devises'], null, 'code');

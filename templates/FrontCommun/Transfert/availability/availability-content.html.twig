@@ -1,0 +1,58 @@
+<div class="container" id="container">
+    <div class="page-title breadcrumb-top">
+        <div class="row">
+
+            <div class="col-sm-12" id="vjs-sort-hotels">
+                <div class="ssc-head-line mb" v-if="hotel_loading>0"></div>
+                <template v-else>
+                    <div class="col-sm-7 no-padding  page-title-left">
+                        <h1 class="title-head" v-html="recapSearch"></h1>
+                    </div>
+
+                    <div class="col-lg-3 col-md-9 col-sm-9  col-xs-6 no-padding list-tabs text-end">
+                        <div class="sort-tab table-cell" v-show="visible">
+                             {{ "Afficher par:"|trans }}
+                            <select class="selectpicker bs-select-hidden" v-model="paginate_per">
+                                {% for paginate in [10,25,50,100,500] %}
+                                    <option value="{{ paginate }}" selected data-content="{{ paginate }} {{"véhicules"|trans}}"></option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+
+                    </div>
+
+                    <div class="col-lg-2 col-md-3 col-sm-3 col-xs-6 no-padding list-tabs">
+                        <div class="sort-tab table-cell" v-show="visible">
+                             {{ "Trier par:"|trans }}
+                            <select class="selectpicker bs-select-hidden" v-model="trie" ref="select" @change="selectTrie">
+                                <option data-sort="1"
+                                        value="prix" selected data-content=" {{"Prix ASC"|trans}} <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
+                                <option data-sort="-1"
+                                        value="prix" data-content=" {{"Prix DESC"|trans}} <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
+                            </select>
+                        </div>
+
+
+                    </div>
+
+                </template>
+            </div>
+        </div>
+    </div>
+    <div class="row  {% if not is_mobile() %} row-room {% endif %}">
+
+
+        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 mt-2">
+            {% include checkCustomTemplate('Transfert/availability/filtre.html.twig') %}
+
+        </div>
+
+        <div class="col-lg-9 col-md-9 col-sm-12 col-xs-12  mt-2">
+
+            <div id="content-area">
+                {% include checkCustomTemplate('Transfert/availability/list-cars.html.twig') %}
+            </div>
+        </div>
+    </div>
+</div>

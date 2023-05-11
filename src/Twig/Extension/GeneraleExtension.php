@@ -12,6 +12,7 @@ use App\Controller\Generale\IndexController;
 use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
+use App\Service\WSTransfert;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
@@ -27,12 +28,13 @@ class GeneraleExtension extends AbstractExtension
      * @param $sejourHotel
      * @param $cms
      */
-    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, Session $session, Generale $service)
+    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, Session $session, Generale $service, WSTransfert $transfert)
     {
         $this->em = $em;
         $this->service = $service;
         $this->sejourHotel = $sejourHotel;
         $this->cms = $cms;
+        $this->transfert = $transfert;
         $this->session = $session;
 
     }
@@ -50,6 +52,7 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('referencementByRoute', [$this, 'referencementByRoute']),
             new TwigFunction('rand_chaine', [$this, 'genererChaineAleatoire']),
             new TwigFunction('getVillesHotels', [$this, 'getVillesHotels']),
+            new TwigFunction('getDestinations', [$this, 'getDestinations']),
             new TwigFunction('getReferencement', [$this, 'getReferencement']),
             new TwigFunction('roomsToArray', [$this, 'roomsToArray']),
             new TwigFunction('file_exists', 'file_exists'),
@@ -169,6 +172,11 @@ class GeneraleExtension extends AbstractExtension
     public function hasModule($module)
     {
         return $this->service->hasModule($module);
+    }
+
+    public function getDestinations()
+    {
+        return $this->transfert->Destination()['Destinations'];
     }
 
     public function getVillesHotels($produit = 'SHT', $onlySearchCity = false, $destination = '', $format = 'typeahead')

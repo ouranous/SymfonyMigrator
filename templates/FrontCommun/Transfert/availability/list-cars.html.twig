@@ -1,0 +1,64 @@
+<div class="property-listing list-view" id="vjs-list-cars">
+
+    <div v-if="car_loading>0">
+        {% if configAffichage.HOTEL.LOADING_LIST == 'html' %}
+            {% include checkCustomTemplate('Transfert/availability/load-full-screen.html.twig') %}
+        {% else %}
+            <template v-for="item in car_loading">
+                <div class="ssc-card ssc-wrapper">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="ssc-square mb"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="ssc-line mb"></div>
+                            <div class="ssc-line mb w-50"></div>
+                            <div class="ssc-square mb" style="height: 94px"></div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="ssc-square mb"></div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+            </template>
+        {% endif %}
+
+    </div>
+
+
+    <template v-if="cars.length == 0 && car_loading == 0">
+        <div>
+            <div class="col-8 text-center">
+                <img src="{{ asset('assets-commun/images/emotion.png') }}">
+            </div>
+            <h5 class="title-head text-center"
+                style=" margin-bottom: 0px; color: #adada8 "> {{ "Désolé nous n'avons trouvé aucun résultat"|trans }}</h5>
+        </div>
+    </template>
+
+    <div class="row">
+        <paginate name="pagin_cars" :list="filteredCars" :per="paginate_per" tag="div"
+                  class="paginate-cars" ref="paginator">
+            <template v-for="(response , index_car) in paginated('pagin_cars')">
+                <item-car :key="'car-' + index_car + '-' + response.Car.Id" :index_car=index_car
+                          :response=response></item-car>
+            </template>
+        </paginate>
+    </div>
+    <!--end property items-->
+    <hr class="hr-list-car">
+    <!--start Pagination-->
+    <div class="pagination-main">
+        <paginate-links for="pagin_cars" :show-step-links="true" :limit="4"
+                        :classes="{'ul': 'pagination'}"
+                        :hide-single-page="true">
+        </paginate-links>
+        <!--start Pagination-->
+    </div>
+
+    <form action="{{ path('transfert_tarif_dispo') }}" ref="tarifDispo" id="tarif-dispo" target="_blank" method="post">
+        <textarea name="BookingCreation" hidden ref="requestBookingCreation"></textarea>
+    </form>
+
+</div>

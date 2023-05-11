@@ -36,6 +36,7 @@ class Generale
         $urlOldSHT = "$endpoint/api-sht/";
         $urlVO = "$endpoint/api-vo/";
         $urlCMS = "$endpoint/api-cms/";
+        $urlTransfert = "$endpoint/api-t/";
         $urlAUTH = "$endpoint/api-auth/";
         $urlAFFILIE = "$endpoint/api-espace-affilie/";
 

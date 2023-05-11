@@ -1,0 +1,133 @@
+<link href="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.css') }}" rel="stylesheet"
+      type="text/css"/>
+<style>
+    .typeahead__container.transfert {
+        width: 20%;
+    }
+
+    .typeahead__container.transfert .input-icon:before {
+        font-size: 20px;
+    }
+
+    input.typeahead_depart, input.typeahead_arriver {
+        padding-left: 35px !important;
+        color: #959595;
+        height: 42px;
+        border-radius: 0px;
+    }
+
+    .search {
+        background-color: #fff;
+        border: none;
+        border-right: 0;
+        border-radius: 4px 0 0 4px;
+        display: flex;
+    }
+
+    .search > div {
+        flex: auto;
+    }
+
+    #dropdown input {
+        color: #95a2c1;
+        height: 42px;
+    }
+</style>
+<!--start transfert search section-->
+<div class="modal fade" id="passagers-bagage" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <p style=" color: #fff; position: absolute; left: 15px; top: 20px; ">  {{ "Passagers et bagages"|trans }}</p>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="vjs-transfert-search">
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label> {{ "Passagers"|trans }} </label>
+                            <select class="selectpicker" v-model="passagers" ref="select"
+                                    data-live-search="false">
+                                <option v-for="item in 5">
+                                    ${item}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>  {{ "Bagage(s)"|trans }}</label>
+                            <select class="selectpicker" v-model="bagage"
+                                    ref="select" data-live-search="false">
+                                <option v-for="item in 6">${item-1}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <button data-dismiss="modal" class="btn btn-primary btn-block" @click="Recap"> {{ "Demander"|trans }}</button>
+                    </div>
+                </div>
+                <button hidden @click="callAvailability" id="callAvailabilityTransfert"></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="transfert-search advance-search-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-12">
+                <form>
+                    <div class="form-group search-long ">
+                        <div class="search display-grid-mobile ">
+                            <div class="typeahead__container transfert">
+                                <div class="typeahead__field">
+                                    <div class="typeahead__query input-marker input-icon">
+                                        <input class="typeahead_depart"
+                                               placeholder="{{ "Lieu de prise en charge"|trans }}"
+                                               onclick="this.value=''"
+                                               autocomplete="off">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="typeahead__container transfert">
+                                <div class="typeahead__field">
+                                    <div class="typeahead__query input-marker input-icon">
+                                        <input class="typeahead_arriver"
+                                               placeholder="{{ "Lieu de dépôt"|trans }}"
+                                               onclick="this.value=''"
+                                               autocomplete="off">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="input-calendar input-icon">
+                                <input class="form-control read-only" type="text" id="pickup_datetime"
+                                       placeholder="{{ "Date et heure de prise en charge"|trans }}"
+                                       readonly>
+                            </div>
+                            <div class="input-users input-icon">
+                                <input class="form-control read-only" type="text" readonly="readonly"
+                                       placeholder="{{ "Passagers et bagages"|trans }}"
+                                       data-toggle="modal" data-target="#passagers-bagage" value="">
+                            </div>
+                            <div class="search-btn display-grid-mobile">
+                                <button id="search" class="btn btn-secondary filtre-v2" type="button"
+                                        onclick="$('button#callAvailabilityTransfert').click()">
+                                    {{ "Recherche"|trans }}
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</section>

@@ -21,13 +21,13 @@
         </div>
 
     </div>
-    {% else %}
+{% else %}
 
-        <div class="banner-bg-wrap">
-            <div class="hero-inner">
-                <img src="{{ domaineBack() }}{{ '/file_manager/source/default-slider.png' }}" alt="">
-            </div>
+    <div class="banner-bg-wrap">
+        <div class="hero-inner">
+            <img src="{{ domaineBack() }}{{ '/file_manager/source/default-slider.png' }}" alt="">
         </div>
+    </div>
 
 {% endif %}
 <div id="search">
@@ -52,155 +52,250 @@
                                 </a>
                             </li>
                         {% endif %}
+                        {% if hasModule('transfert') %}
+                            <li {% if not hasModule('sejour') and not hasModule('voyages-package') %}class="active"{% endif %}>
+                                <a href="#tab-transfert" data-toggle="tab">
+                                    <span>  <img src="{{ asset('assets-commun/images/icons/icon-6.png') }}"
+                                                 class="img-filtre" alt=" "> Transfert</span>
+                                </a>
+                            </li>
+                        {% endif %}
                     </ul>
                 </div>
                 <div class="panel-body" id="form-search">
                     <div class="tab-content">
-                        <div class="tab-pane fade in active" id="tab-search">
-                            <input type="hidden" id="search-type" value="hotel">
-                            <div class="row">
-                                <div id="input-destination" class="col-md-3 borderright">
-                                    <div class="form-group">
-                                        <div class='input-group' id='localisation'>
+                        {% if hasModule('sejour') or hasModule('voyages-package') %}
+                            <div class="tab-pane fade in active" id="tab-search">
+                                <input type="hidden" id="search-type" value="hotel">
+                                <div class="row">
+                                    <div id="input-destination" class="col-md-3 borderright">
+                                        <div class="form-group">
+                                            <div class='input-group' id='localisation'>
                                                 <span class="input-group-addon">
                                                     <img src="{{ asset('assets-commun/images/icons/map.svg') }} "
                                                          class="social-icon-svg " alt=" ">
                                                 </span>
-                                            <label>Destination</label>
-                                            {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
-                                                <div id="dropdown" class="jsuite-home"></div>
-                                            {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
-                                                <div class="typeahead__container destination">
-                                                    <div class="typeahead__field">
-                                                        <div class="typeahead__query input-marker input-icon">
-                                                            <input class="typeahead_destination"
-                                                                   placeholder="{{ "Ville ou hôtel"|trans }}"
-                                                                   onclick="this.value=''" autocomplete="off">
+                                                <label>Destination</label>
+                                                {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
+                                                    <div id="dropdown" class="jsuite-home"></div>
+                                                {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
+                                                    <div class="typeahead__container destination">
+                                                        <div class="typeahead__field">
+                                                            <div class="typeahead__query input-marker input-icon">
+                                                                <input class="typeahead_destination"
+                                                                       placeholder="{{ "Ville ou hôtel"|trans }}"
+                                                                       onclick="this.value=''" autocomplete="off">
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                            {% endif %}
+                                                {% endif %}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div id="input-daterange" class="col-md-3 borderright">
-                                    <div class="form-group">
-                                        <div class='input-group' id='date'>
+                                    <div id="input-daterange" class="col-md-3 borderright">
+                                        <div class="form-group">
+                                            <div class='input-group' id='date'>
                                                 <span class="input-group-addon">
                                                 <img src="{{ asset('assets-commun/images/icons/calendar.svg') }}"
                                                      class="social-icon-svg " alt=" ">
                                                 </span>
-                                            <label>Arrivée - Départ</label>
-                                            <input type='text' class="form-control read-only" name="daterange"
-                                                   readonly="readonly">
+                                                <label>Arrivée - Départ</label>
+                                                <input type='text' class="form-control read-only" name="daterange"
+                                                       readonly="readonly">
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="col-md-1 col-sm-12 col-xs-12 borderright">
-                                    <div class="form-group" id="number-night">
-                                        <div class="input-group">
-                                            <label class="label-filtre" for="nuitees">Nuit(s)</label>
-                                            <input min="1" id="nuitees" type="number" class="form-control bg-input" value="1"
-                                                   name="nuitees">
+                                    <div class="col-md-1 col-sm-12 col-xs-12 borderright">
+                                        <div class="form-group" id="number-night">
+                                            <div class="input-group">
+                                                <label class="label-filtre" for="nuitees">Nuit(s)</label>
+                                                <input min="1" id="nuitees" type="number" class="form-control bg-input"
+                                                       value="1"
+                                                       name="nuitees">
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
 
-                                {% if configAffichage.HOTEL.INPUT_OCCUPATIONS == 'collapsse'  and   not is_mobile() %}
-                                    <div id="input-occupation" class="col-md-4">
-                                        <div class="form-group">
-                                            <div class='input-group' id='passagers'>
+                                    {% if configAffichage.HOTEL.INPUT_OCCUPATIONS == 'collapsse'  and   not is_mobile() %}
+                                        <div id="input-occupation" class="col-md-4">
+                                            <div class="form-group">
+                                                <div class='input-group' id='passagers'>
                                                 <span class="input-group-addon">
                                             <img src=".{{ asset('assets-commun/images/icons/person.svg') }}"
                                                  class="social-icon-svg " alt=" ">
                                                </span>
-                                                <label>Chambre(s)</label>
-                                                <input class="form-control read-only" type="text" readonly="readonly"
-                                                       data-toggle="collapse" href="#occupations"
-                                                       data-target="#occupations" value="">
-                                            </div>
-                                        </div>
-                                        <div id="occupations" class="collapse dropdown-select-open room-v2"
-                                             aria-hidden="true">
-                                            <div class="modal-header">
-                                                <h4 style="font-size: 15px;margin: 0">Chambres et occupations</h4>
-                                                <button type="button" class="close" data-dismiss="collapse"
-                                                        aria-label="Close" id="cls">
-                                                    <i class="fa fa-close"></i>
-                                                </button>
-                                            </div>
-                                            <div class="modal-body" id="vjs-advanced-search">
-                                                <template v-for="(room,index) in rooms">
-                                                    <h5 class="room-modal">Chambre ${index + 1}
-                                                        <i v-if="rooms.length>1" title="Supprimer chambre"
-                                                           @click="removeRoom(index)"
-                                                           class="fa fa-trash"></i>
-                                                    </h5>
-                                                    <div class="row">
-                                                        <div class="col-sm-6 col-xs-12">
-                                                            <label class="label-rooms">Adultes</label>
-                                                            <div class="form-group">
-
-                                                                <select class="selectpicker" v-model="room.Adult"
-                                                                        ref="select" data-live-search="false">
-                                                                    <option v-if="index == 0" v-for="item in 10">
-                                                                        ${item}
-                                                                    </option>
-                                                                    <option v-if="index > 0" v-for="item in 11">
-                                                                        ${item-1}
-                                                                    </option>
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-6 col-xs-12">
-                                                            <label class="label-rooms">Enfants </label>
-                                                            <div class="form-group">
-
-                                                                <select class="selectpicker" v-model="room.children"
-                                                                        @change="editChildren(index)"
-                                                                        ref="select" data-live-search="false">
-                                                                    <option v-for="item in 5">${item-1}</option>
-                                                                </select>
-                                                            </div>
-                                                        </div>
-
-
-                                                    </div>
-                                                    <div class="row ">
-                                                        <div v-for="(item , index) in room.Child" class=" col-sm-3">
-                                                            <div class="form-group">
-                                                                <label class="label-rooms">Age ${index+1}</label>
-                                                                <select class="selectpicker" ref="select"
-                                                                        data-live-search="false"
-                                                                        v-model="room.Child[index]">
-                                                                    <option v-for="age in 17">${age}</option>
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <hr style=" margin-top: 0px;margin-bottom: 15px; ">
-                                                </template>
-                                                <div class="row ">
-                                                    <div class="col-md-6 mb-sm-3 col-xs-12">
-                                                        <button class="btn btn-secondary btn-block bnt-joli"
-                                                                @click="addRoom">+ Ajouter une chambre
-                                                        </button>
-                                                    </div>
-                                                    <div class="col-md-6 col-xs-12 ">
-                                                        <button id="confirm" class="btn btn-pink btn-block bnt-joli"
-                                                                @click="Recap">Demander
-                                                        </button>
-                                                    </div>
-
+                                                    <label>Chambre(s)</label>
+                                                    <input class="form-control read-only" type="text"
+                                                           readonly="readonly"
+                                                           data-toggle="collapse" href="#occupations"
+                                                           data-target="#occupations" value="">
                                                 </div>
-                                                <button hidden @click="callAvailability" id="callAvailability"></button>
+                                            </div>
+                                            <div id="occupations" class="collapse dropdown-select-open room-v2"
+                                                 aria-hidden="true">
+                                                <div class="modal-header">
+                                                    <h4 style="font-size: 15px;margin: 0">Chambres et occupations</h4>
+                                                    <button type="button" class="close" data-dismiss="collapse"
+                                                            aria-label="Close" id="cls">
+                                                        <i class="fa fa-close"></i>
+                                                    </button>
+                                                </div>
+                                                <div class="modal-body" id="vjs-advanced-search">
+                                                    <template v-for="(room,index) in rooms">
+                                                        <h5 class="room-modal">Chambre ${index + 1}
+                                                            <i v-if="rooms.length>1" title="Supprimer chambre"
+                                                               @click="removeRoom(index)"
+                                                               class="fa fa-trash"></i>
+                                                        </h5>
+                                                        <div class="row">
+                                                            <div class="col-sm-6 col-xs-12">
+                                                                <label class="label-rooms">Adultes</label>
+                                                                <div class="form-group">
+
+                                                                    <select class="selectpicker" v-model="room.Adult"
+                                                                            data-live-search="false">
+                                                                        <option v-if="index == 0" v-for="item in 10">
+                                                                            ${item}
+                                                                        </option>
+                                                                        <option v-if="index > 0" v-for="item in 11">
+                                                                            ${item-1}
+                                                                        </option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-6 col-xs-12">
+                                                                <label class="label-rooms">Enfants </label>
+                                                                <div class="form-group">
+
+                                                                    <select class="selectpicker" v-model="room.children"
+                                                                            @change="editChildren(index)"
+                                                                            data-live-search="false">
+                                                                        <option v-for="item in 5">${item-1}</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+
+
+                                                        </div>
+                                                        <div class="row ">
+                                                            <div v-for="(item , index) in room.Child" class=" col-sm-3">
+                                                                <div class="form-group">
+                                                                    <label class="label-rooms">Age ${index+1}</label>
+                                                                    <select class="selectpicker"
+                                                                            data-live-search="false"
+                                                                            v-model="room.Child[index]">
+                                                                        <option v-for="age in 17">${age}</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <hr style=" margin-top: 0px;margin-bottom: 15px; ">
+                                                    </template>
+                                                    <div class="row ">
+                                                        <div class="col-md-6 mb-sm-3 col-xs-12">
+                                                            <button class="btn btn-secondary btn-block bnt-joli"
+                                                                    @click="addRoom">+ Ajouter une chambre
+                                                            </button>
+                                                        </div>
+                                                        <div class="col-md-6 col-xs-12 ">
+                                                            <button id="confirm" class="btn btn-pink btn-block bnt-joli"
+                                                                    @click="Recap">Demander
+                                                            </button>
+                                                        </div>
+
+                                                    </div>
+                                                    <button hidden @click="callAvailability"
+                                                            id="callAvailability"></button>
+                                                </div>
                                             </div>
 
                                         </div>
-
+                                    {% else %}
+                                        <div id="input-occupation" class="col-md-3">
+                                            <div class="form-group">
+                                                <div class='input-group' id='passagers'>
+                                                <span class="input-group-addon">
+                                            <img src=".{{ asset('assets-commun/images/icons/person.svg') }}"
+                                                 class="social-icon-svg " alt=" ">
+                                               </span>
+                                                    <label>Chambre(s)</label>
+                                                    <input class="form-control read-only" type="text"
+                                                           readonly="readonly"
+                                                           data-toggle="modal" data-target="#occupations" value="">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                    <div class="col-md-2 {% if  not is_mobile() %}no-padding  {% endif %}">
+                                        <button class="btn btn-list" onclick="$('button#callAvailability').click()"
+                                                type="button" id="btnSearch">RECHERCHER
+                                        </button>
                                     </div>
-                                {% else %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if hasModule('transfert') %}
+                            <div class="tab-pane fade {% if not hasModule('sejour') and not hasModule('voyages-package') %}in active{% endif %}"
+                                 id="tab-transfert">
+                                <div class="row">
+                                    <div id="input-destination" class="col-md-2 borderright">
+                                        <div class="form-group">
+                                            <div class='input-group' id='localisation'>
+                                                <span class="input-group-addon">
+                                                    <img src="{{ asset('assets-commun/images/icons/map.svg') }} "
+                                                         class="social-icon-svg " alt=" ">
+                                                </span>
+                                                <label>Lieu de prise en charge</label>
+                                                    <div class="typeahead__container">
+                                                        <div class="typeahead__field">
+                                                            <div class="typeahead__query input-marker input-icon">
+                                                                <input class="typeahead_depart"
+                                                                       placeholder="{{ "Lieu de prise en charge"|trans }}"
+                                                                       onclick="this.value=''" autocomplete="off">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="input-destination" class="col-md-2 borderright">
+                                        <div class="form-group">
+                                            <div class='input-group' id='localisation'>
+                                                <span class="input-group-addon">
+                                                    <img src="{{ asset('assets-commun/images/icons/map.svg') }} "
+                                                         class="social-icon-svg " alt=" ">
+                                                </span>
+                                                <label>Lieu de dépôt</label>
+                                                    <div class="typeahead__container">
+                                                        <div class="typeahead__field">
+                                                            <div class="typeahead__query input-marker input-icon">
+                                                                <input class="typeahead_arriver"
+                                                                       placeholder="{{ "Lieu de dépôt"|trans }}"
+                                                                       onclick="this.value=''" autocomplete="off">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="input-daterange" class="col-md-3 borderright">
+                                        <div class="form-group">
+                                            <div class='input-group' id='date'>
+                                                <span class="input-group-addon">
+                                                <img src="{{ asset('assets-commun/images/icons/calendar.svg') }}"
+                                                     class="social-icon-svg " alt=" ">
+                                                </span>
+                                                <label>Date et heure de prise en charge</label>
+                                                <input type='text' class="form-control read-only" id="pickup_datetime"
+                                                       readonly="readonly">
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div id="input-occupation" class="col-md-3">
                                         <div class="form-group">
                                             <div class='input-group' id='passagers'>
@@ -208,20 +303,23 @@
                                             <img src=".{{ asset('assets-commun/images/icons/person.svg') }}"
                                                  class="social-icon-svg " alt=" ">
                                                </span>
-                                                <label>Chambre(s)</label>
-                                                <input class="form-control read-only" type="text" readonly="readonly"
-                                                       data-toggle="modal" data-target="#occupations" value="">
+                                                <label>Passagers et bagages</label>
+                                                <input class="form-control read-only" type="text"
+                                                       readonly="readonly"
+                                                       data-toggle="modal" data-target="#passagers-bagage" value="">
                                             </div>
                                         </div>
                                     </div>
-                                {% endif %}
-                                <div class="col-md-2 {% if  not is_mobile() %}no-padding  {% endif %}">
-                                    <button class="btn btn-list" onclick="$('button#callAvailability').click()"
-                                            type="button" id="btnSearch">RECHERCHER
-                                    </button>
+                                    <div class="col-md-2 {% if  not is_mobile() %}no-padding  {% endif %}">
+                                        <button class="btn btn-list"
+                                                onclick="$('button#callAvailabilityTransfert').click()"
+                                                type="button" id="btnSearch">RECHERCHER
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        {% endif %}
+
                     </div>
                 </div>
             </div>
@@ -250,7 +348,7 @@
                         <div class="col-sm-3 col-xs-12">
                             <div class="form-group">
                                 <label style="font-weight: bold">Adultes</label>
-                                <select class="selectpicker" v-model="room.Adult" ref="select" data-live-search="false">
+                                <select class="selectpicker" v-model="room.Adult" data-live-search="false">
                                     <option v-if="index == 0" v-for="item in {{ configAffichage.HOTEL.MAX_ADULTE }}">
                                         ${item}
                                     </option>
@@ -264,7 +362,7 @@
                             <div class="form-group">
                                 <label style="font-weight: bold">Enfants</label>
                                 <select class="selectpicker" v-model="room.children" @change="editChildren(index)"
-                                        ref="select" data-live-search="false">
+                                        data-live-search="false">
                                     <option v-for="item in ({{ configAffichage.HOTEL.MAX_ENFANT }}+1)">${item-1}
                                     </option>
                                 </select>
@@ -275,7 +373,7 @@
                             <div v-for="(item , index) in room.Child" class="col-sm-3">
                                 <div class="form-group">
                                     <label style=" white-space: nowrap;font-weight: bold ">Age ${index+1}</label>
-                                    <select class="selectpicker" ref="select" data-live-search="false"
+                                    <select class="selectpicker" data-live-search="false"
                                             v-model="room.Child[index]">
                                         <option v-for="age in {{ configAffichage.HOTEL.MAX_AGE_ENFANT }}"
                                                 v-if="age >= {{ configAffichage.HOTEL.MIN_AGE_ENFANT }}">${age}
@@ -304,16 +402,57 @@
     </div>
 </div>
 
-<script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>
-<script>
+<div class="modal fade" id="passagers-bagage" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <p style=" color: #fff; position: absolute; left: 15px; top: 20px; ">  {{ "Passagers et bagages"|trans }}</p>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="vjs-transfert-search">
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label> {{ "Passagers"|trans }} </label>
+                            <select class="selectpicker" v-model="passagers"
+                                    data-live-search="false">
+                                <option v-for="item in 5">
+                                    ${item}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>  {{ "Bagage(s)"|trans }}</label>
+                            <select class="selectpicker" v-model="bagage"
+                                    data-live-search="false">
+                                <option v-for="item in 6">${item-1}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <hr style=" margin-top: 0px;margin-bottom: 15px; ">
+                <div class="row">
+                    <div class="col-md-6">
+                        <button data-dismiss="modal" class="btn btn-primary btn-block" @click="Recap"> {{ "Demander"|trans }}</button>
+                    </div>
+                </div>
+                <button hidden @click="callAvailability" id="callAvailabilityTransfert"></button>
+            </div>
+        </div>
+    </div>
+</div>
 
-    $(document).ready(function () {
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
         $("button#cls").click(function () {
             $(".collapse").removeClass("in");
         });
         $("button#confirm").click(function () {
             $(".collapse").removeClass("in");
         });
-
     });
 </script>
