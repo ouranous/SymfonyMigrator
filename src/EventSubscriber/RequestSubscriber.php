@@ -3,7 +3,6 @@
 namespace App\EventSubscriber;
 
 use App\Service\WSCMS;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Twig\Environment;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -16,7 +15,7 @@ use Symfony\Component\Security\Core\Security;
 
 class RequestSubscriber implements EventSubscriberInterface
 {
-    public function __construct(ContainerInterface $container,AuthorizationCheckerInterface $authorizationChecker, RouterInterface $router, Security $security, Session $session, WSCMS $WSCMS, Environment $twig)
+    public function __construct(AuthorizationCheckerInterface $authorizationChecker, RouterInterface $router, Security $security, Session $session, WSCMS $WSCMS, Environment $twig)
     {
         $this->authorizationChecker = $authorizationChecker;
         $this->router = $router;
@@ -24,7 +23,6 @@ class RequestSubscriber implements EventSubscriberInterface
         $this->security = $security;
         $this->session = $session;
         $this->WSCMS = $WSCMS;
-        $this->container = $container;
     }
 
     public static function getSubscribedEvents(): array
@@ -37,11 +35,11 @@ class RequestSubscriber implements EventSubscriberInterface
     public function onKernelRequest(RequestEvent $event)
     {
         $request = $event->getRequest();
-        
+
         if (!$this->session->has('DOMAINE_BACK')) {
             $this->session->set('DOMAINE_BACK', 'DOMAINE_BACK');
 
-            if($_SERVER['CHECK_GEO_IP']=='true'){
+            if ($_SERVER['CHECK_GEO_IP'] == 'true') {
                 $ch = curl_init();
                 curl_setopt($ch, CURLOPT_URL, "https://os-travel.com/_script?geoip={$request->getClientIp()}");
                 curl_setopt($ch, CURLOPT_TIMEOUT, 5);
@@ -61,12 +59,12 @@ class RequestSubscriber implements EventSubscriberInterface
         }
 
         if (isset($_GET['seo'])) {
-            $token=base64_encode(json_encode([
-                'route'=>$request->get('_route'),
-                'params'=>$request->get('_route_params'),
-                'path'=>$this->router->generate($request->get('_route'), $request->get('_route_params'), 0)
-            ])) ;
-            $event->setResponse(new RedirectResponse($_SERVER[$this->session->get('DOMAINE_BACK','DOMAINE_BACK')]."/_script?seo=$token"));
+            $token = base64_encode(json_encode([
+                'route' => $request->get('_route'),
+                'params' => $request->get('_route_params'),
+                'path' => $this->router->generate($request->get('_route'), $request->get('_route_params'), 0)
+            ]));
+            $event->setResponse(new RedirectResponse($_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')] . "/_script?seo=$token"));
         }
 
         if ($this->session->has('langue-translat'))
@@ -92,8 +90,9 @@ class RequestSubscriber implements EventSubscriberInterface
             $this->session->set('amicale', $amicale);
 
         if ($_SERVER['FORCE_CHECK_CLIENT_BY_HOST'] == "true" and
-            !$this->session->has('amicale'))
-            $event->setResponse(new RedirectResponse($this->container->get('router')->generate('app_login')));
+            !$this->session->has('amicale') and
+            !in_array($request->get('_route'), ['app_login', 'app_register']))
+            $event->setResponse(new RedirectResponse($this->router->generate('app_login')));
 
         if (!$this->session->has('devise')) {
             $devises = array_column($this->WSCMS->Devise()['Devises'], null, 'code');
