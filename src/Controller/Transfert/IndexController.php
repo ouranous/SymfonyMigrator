@@ -49,7 +49,7 @@ class IndexController extends AbstractController
 
 
     /**
-     * @Route("/{depart}/{arriver}/{pickup_datetime}/{passagers}/{bagage}",
+     * @Route("/{id_depart}-{depart}/{id_arriver}-{arriver}/{pickup_datetime}/{passagers}/{bagage}",
      *     options={"expose"=true},
      *     name="transfert_availability",
      *     defaults={"pickup_datetime":"now","passagers":1,"bagage":0})
