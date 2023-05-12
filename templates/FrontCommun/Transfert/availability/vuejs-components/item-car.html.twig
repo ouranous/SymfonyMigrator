@@ -1,0 +1,80 @@
+{% include checkCustomTemplate("Transfert/availability/vuejs-components/item-car-content.html.twig") %}
+
+<script>
+    let itemCar = {
+        template: "#item-car",
+        props: ['response', 'index_car'],
+        data: function () {
+            return {}
+        },
+        computed: {
+            car: function () {
+                var photo = this.response.Car.Image;
+                if (photo == null || photo.indexOf('https://via.placeholder.com') > -1)
+                    photo = '{{ asset('assets-commun/images/img_placeholder.jpg') }}'
+                
+                return {
+                    photo: photo,
+                    prix: parseFloat(this.response.Price).formatMoney(3, ',', ' '),
+                    basePrix: parseFloat(this.response.BasePrice).formatMoney(3, ',', ' '),
+                    id: this.response.Car.Id,
+                    description:'Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusantium adipisci asperiores at atque culpa enim eos illo incidunt, minus natus quae saepe totam? Adipisci cumque excepturi explicabo iure molestias nulla?',
+                    equipements: this.response.Car.Equipements,
+                    modele: this.response.Car.Modele,
+                    marque: this.response.Car.Marque
+                }
+            }
+        },
+        mounted() {},
+        methods: {
+            tarifDispo: function () {
+                var BookingRooms = []
+                var arrg = this.combinaison
+                var lblArrg = this.lblArrg
+
+                var BookingCreation = utf8_to_b64(JSON.stringify({
+                    HotelBooking: {
+                        PreBooking: true,
+                        BoardingName: lblArrg,
+                        Total: arrg.Price,
+                        Client: {
+                            {% if is_granted('ROLE_CLIENT_B2B') %}
+                            Name: '{{ client.nomPrenom }}',
+                            Email: '{{ client.email ? client.email : amicale.email }}',
+                            GSM: '{{ client.tel ? client.tel : amicale.tel }}',
+                            Adresse: '{{ client.adresse ? client.adresse : amicale.adresse }}',
+                            {% else %}
+                            Name: '',
+                            Email: '',
+                            GSM: '',
+                            Adresse: '',
+                            {% endif %}
+                            Comment: '',
+                            Matricule: ''
+                        },
+                        City: arrg.ville,
+                        Hotel: arrg.hotel,
+                        Option: [],
+                        CheckIn: window.checkin_en,
+                        CheckOut: window.checkout_en,
+                        Source: arrg.Source,
+                        DiscountCoupon: '',
+                        MethodPayment: 1,
+                        AdrsLivraison: {
+                            Adresse: '',
+                            Ville: '',
+                            CodePostal: ''
+                        },
+                        PointVente: null,
+                        ConfigurationPayement: null,
+                        Token: this.token,
+                        Rooms: BookingRooms
+                    }
+                }))
+
+                $(vjsListCars.$refs.requestBookingCreation).val(BookingCreation)
+                $(vjsListCars.$refs.tarifDispo).submit()
+            }
+        }
+    }
+</script>

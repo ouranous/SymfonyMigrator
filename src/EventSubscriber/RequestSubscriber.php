@@ -35,11 +35,11 @@ class RequestSubscriber implements EventSubscriberInterface
     public function onKernelRequest(RequestEvent $event)
     {
         $request = $event->getRequest();
-        
+
         if (!$this->session->has('DOMAINE_BACK')) {
             $this->session->set('DOMAINE_BACK', 'DOMAINE_BACK');
 
-            if($_SERVER['CHECK_GEO_IP']=='true'){
+            if ($_SERVER['CHECK_GEO_IP'] == 'true') {
                 $ch = curl_init();
                 curl_setopt($ch, CURLOPT_URL, "https://os-travel.com/_script?geoip={$request->getClientIp()}");
                 curl_setopt($ch, CURLOPT_TIMEOUT, 5);
@@ -59,12 +59,12 @@ class RequestSubscriber implements EventSubscriberInterface
         }
 
         if (isset($_GET['seo'])) {
-            $token=base64_encode(json_encode([
-                'route'=>$request->get('_route'),
-                'params'=>$request->get('_route_params'),
-                'path'=>$this->router->generate($request->get('_route'), $request->get('_route_params'), 0)
-            ])) ;
-            $event->setResponse(new RedirectResponse($_SERVER[$this->session->get('DOMAINE_BACK','DOMAINE_BACK')]."/_script?seo=$token"));
+            $token = base64_encode(json_encode([
+                'route' => $request->get('_route'),
+                'params' => $request->get('_route_params'),
+                'path' => $this->router->generate($request->get('_route'), $request->get('_route_params'), 0)
+            ]));
+            $event->setResponse(new RedirectResponse($_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')] . "/_script?seo=$token"));
         }
 
         if ($this->session->has('langue-translat'))
@@ -84,11 +84,15 @@ class RequestSubscriber implements EventSubscriberInterface
                 $event->setResponse(new Response($this->twig->render("maintenance.html.twig", ['dateFin' => $dateF])));
         }
 
-        if (isset($_SERVER['CHECK_CLIENT_BY_HOST']) and
-            $_SERVER['CHECK_CLIENT_BY_HOST'] == "true" and
+        if ($_SERVER['CHECK_CLIENT_BY_HOST'] == "true" and
             !$this->session->has('amicale') and
             !empty($amicale = $this->WSCMS->Amicale()))
             $this->session->set('amicale', $amicale);
+
+        if ($_SERVER['FORCE_CHECK_CLIENT_BY_HOST'] == "true" and
+            !$this->session->has('amicale') and
+            !in_array($request->get('_route'), ['app_login', 'app_register']))
+            $event->setResponse(new RedirectResponse($this->router->generate('app_login')));
 
         if (!$this->session->has('devise')) {
             $devises = array_column($this->WSCMS->Devise()['Devises'], null, 'code');

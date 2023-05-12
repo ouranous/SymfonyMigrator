@@ -1,0 +1,54 @@
+{% include 'FrontCommun/Transfert/availability/vuejs-components/item-car.html.twig' %}
+<script>
+    var vjsListCars = new Vue({
+        el: "#vjs-list-cars",
+        data: {
+            paginate: ['pagin_cars'],
+            cars: [],
+            BookingCreation: [],
+            car_loading: 1,
+            paginate_per: 10
+        },
+        computed: {
+            filteredCars() {
+                return this.cars
+                    .filter(car => {
+                        if (typeof vjsRefineResult === 'undefined')
+                            return true;
+
+                        return (
+                            (vjsRefineResult.filtre_marques.length == 0 || $.inArray(car.Car.Marque, vjsRefineResult.filtre_marques) != -1) &&
+                            (vjsRefineResult.filtre_modeles.length == 0 || $.inArray(car.Car.Modele, vjsRefineResult.filtre_modeles) != -1) &&
+                            (vjsRefineResult.filtre_equipements.length == 0 || ($(car.Car.Equipements).filter(vjsRefineResult.filtre_equipements)).length > 0) &&
+
+                            (car.Price >= vjsRefineResult.filre_prix[0] && car.Price <= vjsRefineResult.filre_prix[1])
+                        )
+                    })
+                    .sort((a, b) => {
+                            if (typeof vjsSortResult === 'undefined')
+                                return true;
+
+                            //var a1 = a.DataSort[vjsSortResult.trie], b1 = b.DataSort[vjsSortResult.trie];
+                            var a1 = a.Price, b1 = b.Price;
+                            if (a1 == b1) return 0;
+                            return a1 > b1 ? 1 * vjsSortResult.direction : -1 * vjsSortResult.direction;
+                        }
+                    );
+            }
+        },
+        updated() {
+        },
+        watch: {
+            filteredCars(newVal, oldVal) {
+                if (newVal.length !== 0 && oldVal.length === 0) {
+                    setTimeout(() => {
+                        if (this.$refs.paginator) {
+                            this.$refs.paginator.goToPage(1)
+                        }
+                    }, 50)
+                }
+            }
+        },
+        components: {itemCar}
+    })
+</script>

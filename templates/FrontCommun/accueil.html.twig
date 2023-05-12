@@ -110,18 +110,17 @@
             $('#form-search').hide()
             $('#tab-search input#search-type').val(search_type)
             setTimeout(function () {
-                if(search_type=='hotel'){
+                if (search_type == 'hotel') {
                     $('#tab-search #input-daterange').addClass('col-md-3').removeClass('col-md-4')
                     $('#tab-search #input-occupation').addClass('col-md-4').removeClass('col-md-6')
                     $('#tab-search #input-destination').show()
-                }
-                else if(search_type=='voyages'){
+                } else if (search_type == 'voyages') {
                     $('#tab-search #input-destination').hide()
                     $('#tab-search #input-daterange').removeClass('col-md-3').addClass('col-md-4')
                     $('#tab-search #input-occupation').removeClass('col-md-4').addClass('col-md-6')
                 }
                 $('#form-search').show()
-            },100)
+            }, 100)
         }
 
         $(window).on('load', function () {
@@ -132,6 +131,13 @@
             }, delayMs);
         });
     </script>
-    {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:'', onlySearchCity:false } %}
+
+    {% if hasModule('sejour') or hasModule('voyages-package') %}
+        {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:'', onlySearchCity:false } %}
+    {% endif %}
+
+    {% if hasModule('transfert') %}
+        {% include 'FrontCommun/vuejs-transfert-search.html.twig' %}
+    {% endif %}
 
 {% endblock %}

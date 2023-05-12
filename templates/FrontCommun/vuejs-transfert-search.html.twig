@@ -1,0 +1,315 @@
+{% set pickup_datetime = app.request.get('pickup_datetime',"now"|date('Y-m-d H:i')) %}
+<script src="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.js') }}"></script>
+{% set destinations = getDestinations() %}
+<script>
+    var vjsTransfertSearch = new Vue({
+        el: '#vjs-transfert-search',
+        data: {
+            pickup_datetime_fr: '{{ pickup_datetime|date('d/m/Y H:i') }}',
+            pickup_datetime_en: '{{ pickup_datetime|date('Y-m-d H:i') }}',
+            depart: "{{ app.request.get('depart','') }}",
+            arriver: "{{ app.request.get('arriver','') }}",
+            id_depart: {{ app.request.get('id_depart',0) }},
+            id_arriver: {{ app.request.get('id_arriver',0) }},
+
+            {% set depart = destinations|filter(v => v.id == app.request.get('id_depart'))|first %}
+            {% set arriver = destinations|filter(v => v.id == app.request.get('id_arriver'))|first %}
+
+            lbl_depart: "{{ depart ? depart.name : '' }}",
+            lbl_arriver: "{{ arriver ? arriver.name : '' }}",
+
+            passagers: {{ app.request.get('passagers',1) }},
+            bagage: {{ app.request.get('bagage',0) }}
+        },
+        methods: {
+            Recap() {
+                $('[data-target="#passagers-bagage"]').val(`${this.passagers} passager${this.passagers > 1 ? 's' : ''}, ${this.bagage} bagage${this.bagage > 1 ? 's' : ''}`)
+            },
+            callAvailability() {
+                if (this.depart == '') {
+                    viewAlert('Veuillez choisir une lieu de prise en charge', 'danger')
+                    return
+                }
+
+                if (this.arriver == '') {
+                    viewAlert('Veuillez choisir une lieu de dépôt', 'danger')
+                    return
+                }
+
+                var routeFiltre = Routing.generate('transfert_availability', {
+                    ...{
+                        pickup_datetime: this.pickup_datetime_en,
+                        depart: this.depart,
+                        arriver: this.arriver,
+                        id_depart: this.id_depart,
+                        id_arriver: this.id_arriver,
+                        passagers: this.passagers,
+                        bagage: this.bagage
+                    }, ...{{ app.request.query.all|json_encode|raw }}
+                })
+
+                {% if app.request.get('_route') in ['accueil'] %}
+                window.location = routeFiltre
+                {% else %}
+
+                {% if app.request.get('_route') == 'transfert_availability' %}
+                window.history.pushState('data', 'title', routeFiltre);
+                {% endif %}
+
+                vjsListCars.cars = []
+                vjsListCars.car_loading = vjsListCars.paginate_per
+
+                if (typeof vjsSortResult !== 'undefined') {
+                    vjsSortResult.car_loading = vjsListCars.paginate_per
+                    vjsSortResult.visible = true
+                }
+
+                if (typeof vjsRefineResult !== 'undefined') {
+                    vjsRefineResult.car_loading = vjsListCars.paginate_per
+                    vjsRefineResult.visible = true
+                }
+
+                var ajaxTime = new Date().getTime();
+
+                /*window.pickup_datetime = this.pickup_datetime_en
+                window.depart = this.depart
+                window.arriver = this.arriver
+                window.passagers = this.passagers
+                window.bagage = this.bagage*/
+
+                axios
+                    .get('{{ path('transfert_ajax_availability') }}',
+                        {
+                            params: {
+                                TransfertSearch: utf8_to_b64(JSON.stringify({
+                                    pickup_datetime: this.pickup_datetime_en,
+                                    depart: this.depart,
+                                    arriver: this.arriver,
+                                    id_depart: this.id_depart,
+                                    id_arriver: this.id_arriver,
+                                    pax: this.passagers,
+                                    bagage: this.bagage
+                                }))
+                            }
+                        })
+                    .then(response => {
+                            vjsListCars.car_loading = 0
+
+                            if (typeof vjsSortResult !== 'undefined') {
+                                vjsSortResult.car_loading = 0
+
+                                vjsSortResult.trie = 'prix'
+                                vjsSortResult.direction = 1
+                            }
+
+                            if (typeof vjsRefineResult !== 'undefined') {
+                                vjsRefineResult.car_loading = 0
+
+                                vjsRefineResult.filtre_marques.length = 0
+                                vjsRefineResult.filtre_modeles.length = 0
+                                vjsRefineResult.filtre_equipements.length = 0
+                            }
+
+                            if (response.data.Error !== undefined) {
+                                viewAlert('Erreur', 'danger')
+                                console.error(response.data.Error)
+                            } else {
+                                var cars = response.data.CarsSearch
+                                var filtres = response.data.DataFiltre
+                                var duration = response.data.Timing.Duration
+
+                                vjsListCars.cars = cars;
+
+                                if (typeof vjsRefineResult !== 'undefined') {
+                                    vjsRefineResult.visible = (cars.length > 0)
+
+                                    if (cars.length > 0) {
+                                        vjsRefineResult.min_prix = parseInt(filtres.minPrix);
+                                        vjsRefineResult.max_prix = parseInt(filtres.maxPrix) + 1;
+                                        vjsRefineResult.filre_prix = [vjsRefineResult.min_prix, vjsRefineResult.max_prix]
+
+                                        vjsRefineResult.liste_marques = filtres.marques;
+                                        vjsRefineResult.liste_modeles = filtres.modeles;
+                                        vjsRefineResult.liste_equipements = filtres.equipements;
+                                    }
+                                }
+
+                                if (typeof vjsSortResult !== 'undefined') {
+                                    vjsSortResult.recapSearch = `${vjsListCars.cars.length} {{ "résultat trouvés"|trans }} {{ "du"|trans }} ${this.lbl_depart} {{ "au"|trans }} ${this.lbl_arriver} {{ "le"|trans }} ${this.pickup_datetime_fr} {{ "pour"|trans }} ${this.passagers} {{ "passager(s)"|trans }}, ${this.bagage} bagage(s)`
+                                    vjsSortResult.visible = (cars.length > 0)
+                                }
+
+                                var totalTime = new Date().getTime() - ajaxTime;
+                                console.log(`first timing ${duration} second timing ${totalTime}`)
+                            }
+                        }
+                    );
+                {% endif %}
+            }
+        },
+        mounted() {
+            this.Recap()
+            // window.pickup_datetime_en = this.pickup_datetime_en
+            $('.typeahead_depart').val(this.lbl_depart)
+            $('.typeahead_arriver').val(this.lbl_arriver)
+
+            if (typeof $(this.$refs.select).selectpicker === "function")
+                $('#vjs-transfert-search .selectpicker').selectpicker('refresh')
+        },
+        updated() {
+        },
+        destroyed() {
+            if (typeof $(this.$refs.select).selectpicker === "function")
+                $('#vjs-transfert-search .selectpicker').off().selectpicker('destroy')
+        }
+    })
+
+    $.typeahead({
+        input: '.typeahead_depart',
+        minLength: 1,
+        maxItem: 30,
+        hint: true,
+        accent: true,
+        dynamic: true,
+        loadingAnimation: false,
+        cancelButton: false,
+        delay: 500,
+        template: function (query, item) {
+            return '<span class="row">' +
+                '<i color="grey" class="fa fa-map-marker"></i> {{ '{{name}}' }}' +
+                "</span>"
+        },
+        emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
+        source: {
+            ville: {
+                display: "name",
+                data:{{ destinations|json_encode|raw }}
+            }
+        },
+        callback: {
+            onClickAfter: function (node, a, item, event) {
+                jQuery(node).val(item.name);
+
+                vjsTransfertSearch.depart = item.slug
+                vjsTransfertSearch.id_depart = item.id
+                vjsTransfertSearch.lbl_depart = item.name
+            },
+            onSendRequest: function (node, query) {
+                jQuery(node).parent().removeClass('input-marker').addClass('input-spinner');
+            },
+            onReceiveRequest: function (node, query) {
+                jQuery(node).parent().addClass('input-marker').removeClass('input-spinner');
+            }
+        },
+        debug: true
+    });
+
+    $.typeahead({
+        input: '.typeahead_arriver',
+        minLength: 1,
+        maxItem: 30,
+        hint: true,
+        accent: true,
+        dynamic: true,
+        loadingAnimation: false,
+        cancelButton: false,
+        delay: 500,
+        template: function (query, item) {
+            return '<span class="row">' +
+                '<i color="grey" class="fa fa-map-marker"></i> {{ '{{name}}' }}' +
+                "</span>"
+        },
+        emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
+        source: {
+            ville: {
+                display: "name",
+                data:{{ destinations|json_encode|raw }}
+            }
+        },
+        callback: {
+            onClickAfter: function (node, a, item, event) {
+                jQuery(node).val(item.name);
+
+                vjsTransfertSearch.arriver = item.slug
+                vjsTransfertSearch.id_arriver = item.id
+                vjsTransfertSearch.lbl_arriver = item.name
+            },
+            onSendRequest: function (node, query) {
+                jQuery(node).parent().removeClass('input-marker').addClass('input-spinner');
+            },
+            onReceiveRequest: function (node, query) {
+                jQuery(node).parent().addClass('input-marker').removeClass('input-spinner');
+            }
+        },
+        debug: true
+    });
+
+    let nowDate = new Date();
+    let defaultDate = new Date(vjsTransfertSearch.pickup_datetime_en);
+    let today = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate(), 0, 0, 0, 0);
+
+    let pickup_datetime = flatpickr('#pickup_datetime', {
+        inline: Boolean($('#pickup_datetime').data('rp-is-inline')), // boolean
+        mode: $('#pickup_datetime').data('rp-type') ? $('#pickup_datetime').data('rp-type') : 'single', // 'single', 'multiple', 'range'
+        dateFormat: $('#pickup_datetime').data('rp-date-format') ? $('#pickup_datetime').data('rp-date-format') : 'd M Y H:i',
+        singleDatePicker: true,
+        appendTo: $($('#pickup_datetime').data('rp-wrapper'))[0],
+        maxDate: $('#pickup_datetime').data('rp-is-disable-future-dates') ? 'today' : false,
+        minDate: today,
+        defaultDate: defaultDate,
+        defaultHour: defaultDate.getHours(),
+        defaultMinute: defaultDate.getMinutes(),
+        enableTime: true,
+        beforeShowDay: function (d) {
+            var dmy = (d.getMonth() + 1);
+            if (d.getMonth() < 9)
+                dmy = "0" + dmy;
+            5
+
+            if ($.inArray(dmy, availableDates) != -1) {
+                return [true, "", "Available"];
+            } else {
+                return [false, "", "unAvailable"];
+            }
+        },
+        locale: {
+            firstDayOfWeek: 1,
+            weekdays: {
+                shorthand: ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"]
+            },
+            rangeSeparator: ' - ',
+            months: {
+                shorthand: ["Jan", "Fév", "Mar", "Avr", "Mai", "Jui", "Juil", "Auo", "Sep", "Oct", "Nov", "Déc"],
+                longhand: ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"],
+            }
+
+        },
+        onChange: function (selectedDates, dateStr, instance) {
+            let pickup_datetime = new Date(selectedDates);
+            vjsTransfertSearch.pickup_datetime_fr = `${pickup_datetime.getDate()}/${pickup_datetime.getMonth() + 1}/${pickup_datetime.getFullYear()} ${pickup_datetime.getHours()}:${pickup_datetime.getMinutes()}`;
+            vjsTransfertSearch.pickup_datetime_en = `${pickup_datetime.getFullYear()}-${pickup_datetime.getMonth() + 1}-${pickup_datetime.getDate()} ${pickup_datetime.getHours()}:${pickup_datetime.getMinutes()}:00`
+        }
+    });
+
+    $(window).scroll(function () {
+        if ($(window).scrollTop() >= 300) {
+            $('#navbar').addClass('stikynavbar');
+        } else {
+            $('#navbar').removeClass('stikynavbar');
+        }
+    });
+    $(window).scroll(function () {
+        if ($(this).scrollTop() > 100) {
+            $('.advanced-search-mobile').addClass('sticky-advanced-search')
+        } else {
+            $('.advanced-search-mobile').removeClass('sticky-advanced-search')
+        }
+    });
+    $(window).scroll(function () {
+        if ($(this).scrollTop() > 100) {
+            $('.advance-search-header').addClass('sticky-advanced-search')
+        } else {
+            $('.advance-search-header').removeClass('sticky-advanced-search')
+        }
+    });
+</script>

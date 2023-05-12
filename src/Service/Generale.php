@@ -37,6 +37,7 @@ class Generale
         $urlVO = "$endpoint/api-vo/";
         $urlLV = "$endpoint/api-lv/";
         $urlCMS = "$endpoint/api-cms/";
+        $urlTransfert = "$endpoint/api-t/";
         $urlAUTH = "$endpoint/api-auth/";
         $urlAFFILIE = "$endpoint/api-espace-affilie/";
 
