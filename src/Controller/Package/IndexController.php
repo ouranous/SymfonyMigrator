@@ -108,7 +108,7 @@ class IndexController extends AbstractController
             'montant' => $preReservationPackage['total']['vente']
         ]);
 
-        return $this->render($this->service->checkCustomTemplate('Package/reservation.html.twig'), [
+        return $this->render($this->service->checkCustomTemplate('Package/success.html.twig'), [
             'package' => $preReservationPackage,
             'rib' => $ModePayement['ModePayement']['CoordonnnesBancarie'],
             'rip' => $ModePayement['ModePayement']['CoordonnnesPostales'],

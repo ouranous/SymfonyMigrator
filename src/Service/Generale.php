@@ -35,6 +35,7 @@ class Generale
         $urlSHT = "$endpoint/api/hotel/";
         $urlOldSHT = "$endpoint/api-sht/";
         $urlVO = "$endpoint/api-vo/";
+        $urlLV = "$endpoint/api-lv/";
         $urlCMS = "$endpoint/api-cms/";
         $urlAUTH = "$endpoint/api-auth/";
         $urlAFFILIE = "$endpoint/api-espace-affilie/";

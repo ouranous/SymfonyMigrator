@@ -1,0 +1,256 @@
+<?php
+
+
+namespace App\Controller\LocationVoiture;
+
+
+use App\Service\Generale;
+use App\Service\WSCMS;
+use App\Service\WSLocationVoiture;
+use App\Twig\Extension\GeneraleExtension;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
+
+/**
+ * @Route("/locationVoiture")
+ */
+class IndexController extends AbstractController
+{
+    public function __construct(Generale $service, WSLocationVoiture $WSLocationVoiture)
+    {
+        $this->service = $service;
+        $this->WSLocationVoiture = $WSLocationVoiture;
+    }
+
+    /**
+     * @Route("/availibility", name="availibility")
+     */
+    public function filtreLocation(Request $request, WSLocationVoiture $WSLocationVoiture): Response
+    {
+
+        $lieux = $WSLocationVoiture->LieuxPriseEnCharge();
+
+        $lieuDepart = $request->get('lieu_depart');
+        $lieuArrivee = $request->get('lieu_arrivee');
+        $dateDebutFin = $request->get('date_debut_fin');
+        $dateDebut = null;
+        $dateFin = null;
+        $modelesXml = array();
+        $nbreJourLocation = null;
+
+        if ($request->isMethod('POST')) {
+            $d = explode('-', $dateDebutFin);
+
+            $dateDebut = trim(str_replace('/', '-', $d[0]));
+            $dateFin = trim(str_replace('/', '-', $d[1]));
+
+           /* $monthDateDebut = substr($dateDebut, 0, 2);
+            $dayDateDebut = substr($dateDebut, 3, 2);
+            $monthDateFin = substr($dateFin, 0, 2);
+            $dayDateFin = substr($dateFin, 3, 2);
+            $dateDebut = substr_replace($dateDebut,$dayDateDebut,0,2) ;
+            $dateDebut = substr_replace($dateDebut,$monthDateDebut,3,2);
+            $dateFin = substr_replace($dateFin,$dayDateFin,0,2) ;
+            $dateFin = substr_replace($dateFin,$monthDateFin,3,2);*/
+
+            $nbreJourLocation = (new \DateTime($dateDebut))->diff((new \DateTime($dateFin)))->d;
+
+            $modelesXml = $WSLocationVoiture->AvailibiltyCars([
+                "dateDebut" => $dateDebut,
+                "dateFin" => $dateFin,
+                "temps_attente" => "0",
+                "lieuDepart" => $lieuDepart,
+                "lieuArrivee" => $lieuArrivee,
+                "backEnd" => true,
+                "idVoiture" => null,
+                "source" => "all"
+            ]);
+        }
+
+        return $this->render($this->service->checkCustomTemplate('LocationVoiture/availibility.html.twig'), array(
+                'lieuArrivee' => $lieuArrivee,
+                'lieuDepart' => $lieuDepart,
+                'lieux' => $lieux,
+                'dateFin' => new \DateTime($dateFin),
+                'dateDebut' => new \DateTime($dateDebut),
+                'modelesXml' => $modelesXml,
+                'nbreJourLocation' => $nbreJourLocation,
+                'dateDebutFin' => $dateDebutFin,
+                'source' => 'all'
+            )
+        );
+    }
+
+    /**
+     * @Route("/tarifs-dispo", name="tarifsDispo")
+     */
+    public function tarifsDispoLocation(Request $request, WSLocationVoiture $WSLocationVoiture, WSCMS $WSCMS): Response
+    {
+        $params = [
+            "searchCode" => $request->get('searchCode'),
+            "currency" => $request->get('currency'),
+            "pickUpId" => $request->get('lieu_dep'),
+            "dropOffId" => $request->get('lieu_arr'),
+            "pickupDate" => (new \DateTime($request->get('date_dep')))->format('Y-m-d'),
+            "dropoffDate" => (new \DateTime($request->get('date_arr')))->format('Y-m-d'),
+            "pickupTime" => (new \DateTime($request->get('date_dep')))->format('H:i'),
+            "dropoffTime" => (new \DateTime($request->get('date_arr')))->format('H:i'),
+            "modelId" => $request->get('modele'),
+            "source" => $request->get('source_xml')
+        ];
+
+        $checkRate = $WSLocationVoiture->CheckRate($params);
+
+        $pointsventes = array_map(function ($item) {
+            $tel = [];
+            if ($item['tel1'])
+                $tel[] = $item['tel1'];
+            if ($item['tel2'])
+                $tel[] = $item['tel2'];
+            if ($item['fax'])
+                $tel[] = $item['fax'];
+            return [
+                'id' => $item['id'],
+                'libelle' => $item['libelle'],
+                'tel' => implode(' / ', $tel),
+                'adresse' => $item['adresse'],
+            ];
+        }, $WSCMS->PointVente()['PointsVente']);
+        $ModePayement = $WSCMS->ModePayement([
+            'produit' => 'VO',
+            'montant' => $checkRate['Resultat']['car']['totalAmount']
+        ]);
+
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
+
+        $libelleLieuDep = null;
+        $libelleLieuArr = null;
+        foreach ($WSLocationVoiture->LieuxPriseEnCharge()['Resultat'] as $lieu) {
+            if ($lieu['id'] == $request->get('lieu_dep') or $lieu['id'] == $request->get('lieu_arr')) {
+                $libelleLieuDep = $lieu['libelle'];
+                $libelleLieuArr = $lieu['libelle'];
+            }
+        }
+
+        $nbreJourLocation = (new \DateTime($request->get('date_dep')))->diff((new \DateTime($request->get('date_arr'))))->d;
+
+        $data = array();
+        $data['saison_supp'] = null;
+        $data['id_voiture'] = $checkRate['Resultat']['carId'];
+        $data['id_client'] = $request->get('id_client');
+        $data['dateDebut'] = $request->get('date_dep');
+        $data['dateArrivee'] = $request->get('date_arr');
+        $data['lieuDep'] = $request->get('lieu_dep');
+        $data['lieuArr'] = $request->get('lieu_arr');
+
+        $dates = array((new \DateTime($request->get('date_dep')))->format('Y-m-d') );
+        for ($i=1;$i<$nbreJourLocation;$i++) {
+            $dates[] = date('Y-m-d', strtotime(end($dates) . ' +1 day'));
+        }
+
+        foreach ($dates as $date) {
+            $tarifs[$date] = [
+                'tarif_voiture' => $checkRate['Resultat']['car']['totalAmount'] / $nbreJourLocation,
+                'tarif_lieu_prendre' => 0,
+                'tarif_lieu_repondre' => 0,
+                'tarif_achat_voiture' => $checkRate['Resultat']['car']['totalAchat'] / $nbreJourLocation,
+                'tarif_achat_lieu_prendre' => 0,
+                'tarif_achat_lieu_repondre' => 0,
+                'liste_supp' => null, //$option
+                'minJourLocation' => null
+            ];
+        }
+        $data['voitureSel'] = [
+            'tarifs_detaille' => $tarifs,
+            'total' => [
+                'tarif_voiture' => $checkRate['Resultat']['car']['totalAmount'] / $nbreJourLocation,
+                'tarif_achat_voiture' => $checkRate['Resultat']['car']['totalAchat'] / $nbreJourLocation,
+                'id_supp_commun' => '',
+                'supp_commun' => null, //$supp_commun,
+                'minJourLocation' => null,
+                'tarif_lieu_prendre' => 0,
+                'tarif_achat_lieu_prendre' => 0,
+                'tarif_lieu_repondre' => 0,
+                'tarif_achat_lieu_repondre' => 0,
+                'tarif_total' => $checkRate['Resultat']['car']['totalAmount'],
+            ]
+        ];
+
+        return $this->render($this->service->checkCustomTemplate('LocationVoiture/tarifsDispo.html.twig'), array(
+            'source' => $request->get('source_xml'),
+            'checkRate' => $checkRate,
+            'lieu_depart' => $libelleLieuDep,
+            'lieu_arrivee' => $libelleLieuArr,
+            'dateDebut' => (new \DateTime($request->get('date_dep'))),
+            'dateArrivee' => (new \DateTime($request->get('date_arr'))),
+            'nbreJrsLocation' => $nbreJourLocation,
+            'rib' => $ModePayement['ModePayement']['CoordonnnesBancarie'],
+            'rip' => $ModePayement['ModePayement']['CoordonnnesPostales'],
+            'methodPayment' => $ModePayement['ModePayement']['MethodPayment'],
+            'typePayment' => $ModePayement['ModePayement']['TypePayment'],
+            'pointsventes' => $pointsventes,
+            'configAffichage' => $configAffichage,
+            'data' => base64_encode(serialize($data)),
+            'params' => $params
+            )
+        );
+    }
+
+    /**
+     * @Route("/save-reservation-location", name="saveReservationLocation")
+     */
+    public function saveReservationLocation(Request $request, WSLocationVoiture $WSLocationVoiture): Response
+    {
+        foreach (explode('os2023-04-12', $request->get('params')) as $key => $item)
+            $param[$key] = $item;
+
+        $data = unserialize(base64_decode($request->get('data')));
+
+        if ($request->get('optionsId')) {
+            foreach (explode(',', $request->get('optionsId')) as $id => $key) {
+                $options[$key] = array(
+                    'Prix' => explode(',', $request->get('optionsPrice'))[$id],
+                    'PrixAchat' => explode(',', $request->get('optionsPrice'))[$id],
+                    'Libelle' => explode(',', $request->get('optionsName'))[$id],
+                    'Supplement' => null
+                );
+                $supp_commun[$key] = array(
+                    'supp' => null,
+                    'libelle' => explode(',', $request->get('optionsName'))[$id],
+                    'tarif' => explode(',', $request->get('optionsPrice'))[$id],
+                    'tarif_achat' => null
+                );
+            }
+            $data['voitureSel']['total']['tarif_voiture'] = $request->get('total') / $request->get('nbreJrsLocation');
+            $data['voitureSel']['total']['supp_commun'] = $supp_commun;
+
+            $dates = array((new \DateTime($request->get('date_dep')))->format('Y-m-d') );
+            for ($i=1;$i<$request->get('nbreJrsLocation');$i++) {
+                $dates[] = date('Y-m-d', strtotime(end($dates) . ' +1 day'));
+            }
+            foreach ($dates as $date) {
+                $data['voitureSel']['tarifs_detaille'][$date]['liste_supp'] = $options;
+            }
+        }
+
+        $data['conducteurs'] = $request->get('conducteurs');
+        $data['param'] = $param;
+
+        $data['param']['voitureXmlName'] = $request->get('voitureXmlName');
+        $data['param']['voitureXmlCategory'] =  $request->get('voitureXmlCategory');
+        $data['param']['optionsId'] =  $request->get('optionsId');
+        $data['param']['optionsName'] =  $request->get('optionsName');
+        $data['param']['point_vente'] =  $request->get('point_vente');
+
+        $resultat=$WSLocationVoiture->saveCars($data);
+
+        return $this->render($this->service->checkCustomTemplate('LocationVoiture/success.html.twig'), array(
+            'success' => $resultat
+            )
+        );
+    }
+}
