@@ -153,9 +153,9 @@
                     checkout: this.checkout_fr,
                     destination: this.lbl_destination,
                     nuitees: this.nuitees,
-                    nbrRoom:window.nbrRoom,
-                    nbrAdult:window.nbrAdult,
-                    nbrChild:window.nbrChild,
+                    nbrRoom: window.nbrRoom,
+                    nbrAdult: window.nbrAdult,
+                    nbrChild: window.nbrChild,
                     occupations: this.recap_occupations
                 }
 
@@ -318,9 +318,9 @@
                 this.recap_occupations = text
                 this._recap_occupations = _text
 
-                window.nbrRoom=nbrR
-                window.nbrAdult=nbrA
-                window.nbrChild=nbrC
+                window.nbrRoom = nbrR
+                window.nbrAdult = nbrA
+                window.nbrChild = nbrC
 
                 {% if app.request.get('_route') not in ['front_evenement_details'] %}
                 if (typeof $('#occupations{{ produit }}').modal === "function")
@@ -409,6 +409,22 @@
             vjsAdvancedSearch{{ produit }}.nuitees = parseInt((end - start) / 1000 / 60 / 60 / 24)
             $('#nuitees').val(vjsAdvancedSearch{{ produit }}.nuitees)
         });
+
+    Date.prototype.addDays = function (days) {
+        var date = new Date(this.valueOf());
+        date.setDate(date.getDate() + days);
+        return date;
+    }
+
+    $('#nuitees').change(function () {
+        vjsAdvancedSearch{{ produit }}.nuitees = parseInt($(this).val())
+        let checkin = new Date(vjsAdvancedSearch{{ produit }}.checkin_en)
+        let checkout = checkin.addDays(parseInt($(this).val()))
+        $('input[name="daterange{{ produit }}"]').data('daterangepicker').setEndDate(checkout)
+
+        vjsAdvancedSearch{{ produit }}.checkout_en = checkout.toISOString().slice(0,10)
+        vjsAdvancedSearch{{ produit }}.checkout_fr = checkout.toISOString().slice(0,10).split('-').reverse().join('/')
+    })
 
     {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
 

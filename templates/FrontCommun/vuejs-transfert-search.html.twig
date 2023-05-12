@@ -9,8 +9,15 @@
             pickup_datetime_en: '{{ pickup_datetime|date('Y-m-d H:i') }}',
             depart: "{{ app.request.get('depart','') }}",
             arriver: "{{ app.request.get('arriver','') }}",
-            lbl_depart: "La Goulette",
-            lbl_arriver: "Mresgua",
+            id_depart: {{ app.request.get('id_depart',0) }},
+            id_arriver: {{ app.request.get('id_arriver',0) }},
+
+            {% set depart = destinations|filter(v => v.id == app.request.get('id_depart'))|first %}
+            {% set arriver = destinations|filter(v => v.id == app.request.get('id_arriver'))|first %}
+
+            lbl_depart: "{{ depart ? depart.name : '' }}",
+            lbl_arriver: "{{ arriver ? arriver.name : '' }}",
+
             passagers: {{ app.request.get('passagers',1) }},
             bagage: {{ app.request.get('bagage',0) }}
         },
@@ -34,6 +41,8 @@
                         pickup_datetime: this.pickup_datetime_en,
                         depart: this.depart,
                         arriver: this.arriver,
+                        id_depart: this.id_depart,
+                        id_arriver: this.id_arriver,
                         passagers: this.passagers,
                         bagage: this.bagage
                     }, ...{{ app.request.query.all|json_encode|raw }}
@@ -62,11 +71,11 @@
 
                 var ajaxTime = new Date().getTime();
 
-                window.pickup_datetime = this.pickup_datetime_en
+                /*window.pickup_datetime = this.pickup_datetime_en
                 window.depart = this.depart
                 window.arriver = this.arriver
                 window.passagers = this.passagers
-                window.bagage = this.bagage
+                window.bagage = this.bagage*/
 
                 axios
                     .get('{{ path('transfert_ajax_availability') }}',
@@ -76,6 +85,8 @@
                                     pickup_datetime: this.pickup_datetime_en,
                                     depart: this.depart,
                                     arriver: this.arriver,
+                                    id_depart: this.id_depart,
+                                    id_arriver: this.id_arriver,
                                     pax: this.passagers,
                                     bagage: this.bagage
                                 }))
@@ -180,6 +191,7 @@
                 jQuery(node).val(item.name);
 
                 vjsTransfertSearch.depart = item.slug
+                vjsTransfertSearch.id_depart = item.id
                 vjsTransfertSearch.lbl_depart = item.name
             },
             onSendRequest: function (node, query) {
@@ -219,6 +231,7 @@
                 jQuery(node).val(item.name);
 
                 vjsTransfertSearch.arriver = item.slug
+                vjsTransfertSearch.id_arriver = item.id
                 vjsTransfertSearch.lbl_arriver = item.name
             },
             onSendRequest: function (node, query) {
