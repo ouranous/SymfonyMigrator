@@ -85,7 +85,7 @@ class IndexController extends AbstractController
      * @Route("/omra-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_omracarte_liste", defaults={"type":7,"themes":"all","destinations":"all","pays":"all"})
      * @Route("/evenement/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_evenement_liste", defaults={"type":8,"themes":"all","destinations":"all","pays":"all"})
      */
-    public function listvoyages($type, $themes, $destinations, $pays, Session $session, Request $request): Response
+    public function listvoyages($type, $themes, $destinations, $pays, Session $session, WSVoyagesOrganise $voyagesOrganise, Request $request): Response
     {
         if (!$this->service->hasModule('voyages-organise'))
         {
@@ -100,8 +100,12 @@ class IndexController extends AbstractController
         }
 
 
+       // dump($session->get($key, $this->typeVoyages[$type]),$themes,$pays,$type).die;
+
+
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/listvoyages.html.twig'), [
             'title' => $session->get($key, $this->typeVoyages[$type]),
+            /*'detailsVoyages'=>$detailsVoyages,*/
             'themes' => $themes,
             'destinations' => $destinations,
             'pays' => $pays,
@@ -116,6 +120,7 @@ class IndexController extends AbstractController
         $listeVoyages = $voyagesOrganise->getListe($_GET);
         $voyages = array();
         foreach ($listeVoyages['Resultat'] as $voyage) {
+
             $_voyages = $voyage;
             $_voyages['route'] = $this->get('router')->generate($this->routeListeVoyageByType[$voyage['type']]['route_details'], array('slug' => $voyage['slug']));
             $voyages['Voyage'][] = $_voyages;
@@ -129,6 +134,7 @@ class IndexController extends AbstractController
     {
 
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
+
         $type = $detailsVoyages['Resultat'] ['type'];
 
         $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
@@ -140,6 +146,9 @@ class IndexController extends AbstractController
 
         if (isset($detailsVoyages['Resultat'])) {
             $detailsVoyages = $detailsVoyages['Resultat'];
+
+
+
             return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/details/details.html.twig'),
                 [
                     'details' => $detailsVoyages,
@@ -157,6 +166,7 @@ class IndexController extends AbstractController
      */
     public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
     {
+      
         $detailsVoyages=$voyagesOrganise->getDetails(['slug' => $slug])['Resultat'];
         $type =  $detailsVoyages['type'];
         $libelle = $detailsVoyages['libelle'];

@@ -1,0 +1,139 @@
+{% set configAffichage = getConfigAffichage() %}
+
+{% extends 'FrontCommun/base.html.twig' %}
+
+{% block title %}{% if referencement.title is defined and referencement.title != null %}{{ getAgence().nom }}{% endif %}{% endblock %}
+
+{% block meta_keywords %}
+    {% if referencement.keywords is defined and referencement.keywords != null %}
+        {% if '<meta' in referencement.keywords %}
+            {{ referencement.keywords|raw }}
+        {% else %}
+            <meta name="keywords" content="{{ referencement.keywords|raw }}">
+        {% endif %}
+    {% endif %}
+{% endblock %}
+
+{% block meta_description %}
+    {% if referencement.descriptions is defined and referencement.descriptions != null %}
+        {% if '<meta' in referencement.descriptions %}
+            {{ referencement.descriptions|raw }}
+        {% else %}
+            <meta name="description" content="{{ referencement.descriptions|raw }}">
+        {% endif %}
+    {% endif %}
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
+        <link href="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.css') }}" rel="stylesheet"
+              type="text/css"/>
+    {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
+        <link rel="stylesheet" href="{{ asset('assets-commun/css/jsuites.css') }}" type="text/css"/>
+    {% endif %}
+
+{% endblock %}
+
+
+{% block banner %}
+    {% include checkCustomTemplate('banner.html.twig') %}
+{% endblock %}
+
+{% block injection_head %}{% if referencement.SEOHomepage is defined and referencement.SEOHomepage != null %}{{ referencement.SEOHomepage|raw }}{% endif %}{% endblock %}
+
+{% block body %}
+    {% block injection_body %}{% if referencement.SEOBodyHomepage is defined and referencement.SEOBodyHomepage != null %}{{ referencement.SEOBodyHomepage|raw }}{% endif %}{% endblock %}
+
+    {% for article in ArticlesElement().desktop %}
+        {% if article.code=="promo-popup-home" %}
+            {% for ele in article.elements %}
+                <div class="  modal fade" id="modal-login-register">
+                    <div class="  swal2-container swal2-center modal swal2-show modal-dialog modal-lg modal-dialog-centered"
+                         role="document" style="overflow-y: auto;">
+                        <div aria-labelledby="swal2-title" aria-describedby="swal2-html-container"
+                             class="swal2-popup swal2-modal modal_popup modal_popup--promo fadeIn" tabindex="-1"
+                             role="dialog" aria-live="assertive" aria-modal="true" style="display: grid;">
+                            <button type="button" class="swal2-close modal_popup-close close popup-home-close"
+                                    data-dismiss="modal" aria-label="Close"
+                                    style="display: flex;background: transparent">
+                                <i class="fa fa-close"></i>
+                            </button>
+                            <div class="swal2-html-container modal_popup-content" id="swal2-html-container"
+                                 style="display: block;">
+                                <div class="modal_popup-wrapper d-lg-flex">
+                                    {% if ele.texte is not null %}
+                                        <div class="main  popup-promo {% if ele.photo is not null %} col-lg-6 {% endif %}"
+                                             style="padding: 15px;">
+                                            {{ ele.texte|raw }}
+                                        </div>
+                                    {% endif %}
+                                    {% if ele.photo is not null %}
+                                        <div class=" popup-promo {% if ele.texte is not null %} media col-lg-6 {% endif %}"
+                                             style="margin-top: 0 !important;">
+                                            <picture>
+                                                <source data-srcset=" {{ domaineBack() }}/{{ ele.photo }}"
+                                                        srcset=" {{ domaineBack() }}/{{ ele.photo }}">
+                                                <img class="lazy" data-src=" {{ domaineBack() }}/{{ ele.photo }}"
+                                                     src=" {{ domaineBack() }}/{{ ele.photo }}" alt="media">
+                                            </picture>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endfor %}
+
+
+
+    {% for groupe in elements %}
+
+        {% if groupe.groupeCategorie!='indépendant' %}
+            {% if method_exists('App\\Controller\\Generale\\IndexController','show'~groupe.groupeCategorie) %}
+                {{ render(controller('App\\Controller\\Generale\\IndexController::show'~groupe.groupeCategorie)) }}
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+
+
+
+
+{% endblock %}
+
+{% block jquery %}
+    <script>
+        function FormSearch(search_type) {
+            $('#form-search').hide()
+            $('#tab-search input#search-type').val(search_type)
+            setTimeout(function () {
+                if(search_type=='hotel'){
+                    $('#tab-search #input-daterange').addClass('col-md-3').removeClass('col-md-4')
+                    $('#tab-search #input-occupation').addClass('col-md-4').removeClass('col-md-6')
+                    $('#tab-search #input-destination').show()
+                }
+                else if(search_type=='voyages'){
+                    $('#tab-search #input-destination').hide()
+                    $('#tab-search #input-daterange').removeClass('col-md-3').addClass('col-md-4')
+                    $('#tab-search #input-occupation').removeClass('col-md-4').addClass('col-md-6')
+                }
+                $('#form-search').show()
+            },100)
+        }
+
+        $(window).on('load', function () {
+            var delayMs = 1500;
+
+            setTimeout(function () {
+                $('#modal-login-register').modal('show');
+            }, delayMs);
+        });
+    </script>
+    {% include 'FrontCommun/vuejs-filtre-home.html.twig' %}
+    {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:'', onlySearchCity:false } %}
+
+
+{% endblock %}

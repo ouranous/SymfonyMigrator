@@ -5,6 +5,7 @@ namespace App\Controller\Generale;
 use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
+use App\Service\WSLocationVoiture;
 use App\Service\WSSejourHotel;
 use App\Twig\Extension\GeneraleExtension;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -57,7 +58,7 @@ class IndexController extends AbstractController
             if (!isset($a['Error']))
                 $file->move($uploadRootDir, $path);
         }
-
+        /*dd($this->service);*/
         return $this->render($this->service->checkCustomTemplate('accueil.html.twig'), [
             'elements' => $WSCMS->Element()['Elements'],
             'sliders' => $WSCMS->Slider()['Sliders'],
@@ -1192,6 +1193,7 @@ class IndexController extends AbstractController
             'configAffichage' => $configAffichage,
         ));
     }
+
 
     /**
      * @Route("/maritime", name="maritime")
