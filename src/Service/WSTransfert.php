@@ -17,7 +17,7 @@ class WSTransfert
     public
     function Destination()
     {
-        return call_user_func($this->webService, 'Transfert', 'Destination'/*, [], $this->requestStack->getCurrentRequest()->getLocale()*/);
+        return call_user_func($this->webService, 'Transfert', 'Destination', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
@@ -25,6 +25,19 @@ class WSTransfert
     {
         return call_user_func($this->webService, 'Transfert', 'CarsSearch',$params);
     }
+
+    public
+    function CreateBooking($params)
+    {
+        return call_user_func($this->webService, 'Transfert', 'CreateBooking',$params);
+    }
+
+    public
+    function BookingDetails($params)
+    {
+        return call_user_func($this->webService, 'Transfert', 'BookingDetails',$params);
+    }
+
 }
 
 

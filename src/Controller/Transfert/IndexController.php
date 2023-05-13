@@ -16,7 +16,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
 /**
- * @Route("/transfert")
+ * @Route("/transfert" ,name="transfert_")
  */
 class IndexController extends AbstractController
 {
@@ -28,7 +28,7 @@ class IndexController extends AbstractController
 
     /**
      * @Route("/ajax-availability",
-     *     name="transfert_ajax_availability")
+     *     name="ajax_availability")
      */
     public function availabilityCar(WSTransfert $transfert): Response
     {
@@ -38,20 +38,100 @@ class IndexController extends AbstractController
     /**
      * @Route("/tarif-dispo",
      *     options={"expose"=true},
-     *     name="transfert_tarif_dispo")
+     *     name="tarif_dispo")
      */
-    public function tarifDispo(Trail $trail, Session $session, Request $request): Response
+    public function tarifDispo(WSCMS $WSCMS, WSTransfert $transfert, Trail $trail, Session $session, Request $request): Response
     {
-        $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
+        $trail->add('Liste Véhicules', 'transfert_availability', $session->get('last_route_params.transfert_availability', []));
 
-        return $this->render($this->service->checkCustomTemplate('Transfert/tarif-dispo.html.twig'), []);
+        $BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
+
+        $params = [
+            'horaire' => $BookingCreation['CarBooking']['Horaire'],
+            'passagers' => call_user_func_array('array_merge', array_map(function ($i) {
+                return ["passager_{$i}_nom" => "", "passager_{$i}_prenom" => "", "passager_{$i}_codeSiege" => "A-$i"];
+            }, range(1, $BookingCreation['CarBooking']['Pax']))),
+            'dateDepart' => explode(' ', $BookingCreation['CarBooking']['PickupDateTimeEN'])[0],
+            'heureDepart' => explode(' ', $BookingCreation['CarBooking']['PickupDateTimeEN'])[1],
+            'pax' => [
+                'adultes' => $BookingCreation['CarBooking']['Pax'],
+                'enfants' => 0
+            ],
+            'PreBooking'=>true
+        ];
+
+        $BookingCreation['CarBooking']['params'] = $params;
+        $PreBooking = $transfert->CreateBooking($BookingCreation['CarBooking'])['Booking'];
+        $BookingCreation['PreBooking'] = $PreBooking;
+
+        $ModePayement = $WSCMS->ModePayement([
+            'produit' => 'SHT',
+            'montant' => $PreBooking['TotalPrice']
+        ]);
+
+        $pointsventes = array_map(function ($item) {
+            $tel = [];
+            if ($item['tel1'])
+                $tel[] = $item['tel1'];
+            if ($item['tel2'])
+                $tel[] = $item['tel2'];
+            if ($item['fax'])
+                $tel[] = $item['fax'];
+            return [
+                'id' => $item['id'],
+                'libelle' => $item['libelle'],
+                'tel' => implode(' / ', $tel),
+                'adresse' => $item['adresse'],
+            ];
+        }, $WSCMS->PointVente()['PointsVente']);
+
+        $BookingCreation['rib'] = $ModePayement['ModePayement']['CoordonnnesBancarie'];
+        $BookingCreation['rip'] = $ModePayement['ModePayement']['CoordonnnesPostales'];
+        $BookingCreation['methodPayment'] = $ModePayement['ModePayement']['MethodPayment'];
+        $BookingCreation['typePayment'] = $ModePayement['ModePayement']['TypePayment'];
+        $BookingCreation['pointsventes'] = $pointsventes;
+        $BookingCreation['ConfigurationPayement'] = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
+
+        return $this->render($this->service->checkCustomTemplate('Transfert/tarif-dispo.html.twig'), $BookingCreation);
+    }
+
+    /**
+     * @Route("/save-reservation",
+     *     name="save_reservation")
+     */
+    public function saveReservation(WSTransfert $transfert): Response
+    {
+        $BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
+        unset($BookingCreation['params']['PreBooking']);
+        $Booking = $transfert->CreateBooking($BookingCreation)['Booking'];
+
+        $route_confir = $this->generateUrl('transfert_confirmation', ['id' => $Booking['Id']], 0);
+        $url_echec = $this->generateUrl('echec_sejour', [], 0);
+
+        if ($Booking['PaymentOnline'])
+            return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$Booking['Id']}/B?url_succes=$route_confir&url_echec=$url_echec");
+
+        return $this->redirect($route_confir);
+    }
+
+    /**
+     * @Route("/confirmation/{id}",
+     *     options={"expose"=true},
+     *     name="confirmation")
+     */
+    public function confirmation($id, WSTransfert $transfert, Trail $trail, Session $session, SluggerInterface $slugger): Response
+    {
+        $trail->add('Liste Véhicules', 'transfert_availability', $session->get('last_route_params.transfert_availability', []));
+
+        $BookingDetails = $transfert->BookingDetails(["Booking" => $id]);
+        return $this->render($this->service->checkCustomTemplate('Transfert/confirmation.html.twig'), $BookingDetails);
     }
 
 
     /**
      * @Route("/{id_depart}-{depart}/{id_arriver}-{arriver}/{pickup_datetime}/{passagers}/{bagage}",
      *     options={"expose"=true},
-     *     name="transfert_availability",
+     *     name="availability",
      *     defaults={"pickup_datetime":"now","passagers":1,"bagage":0})
      */
     public function searchCar(): Response

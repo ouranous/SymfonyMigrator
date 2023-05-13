@@ -67,6 +67,38 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/reservations/transfert", name="reservations_transfert")
+     */
+    public function reservationsT(WSEspaceAffilie $affilie): Response
+    {
+        if (isset($_GET['request']))
+            return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true)));
+
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationSHT/reservations.html.twig'), [
+            'hotels' => /*isset($WSCMS->Hotel()['Hotels']) ? $WSCMS->Hotel()['Hotels'] :*/ [],
+        ]);
+    }
+
+    /**
+     * @Route("/reservation/transfert/detail/{id}", name="reservation_transfert_detail")
+     */
+    public function detailsReservationsT($id, WSSejourHotel $hotel, Trail $trail): Response
+    {
+        $trail->add('Liste Réservations', 'espace_affilie_reservations');
+        $detailReservation = $hotel->BookingDetails(["Booking" => $id]);
+
+        if (isset($detailReservation['Error'])) {
+            $this->addFlash('danger', $detailReservation['Error']);
+            return $this->redirectToRoute('espace_affilie_reservations');
+        }
+
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationSHT/details-reservation.html.twig'), [
+            'details' => isset($detailReservation['Booking']) ? $detailReservation['Booking'] : [],
+
+        ]);
+    }
+
+    /**
      * @Route("/reservation/sejour/send-request-cancellation/{id}", name="reservation_send_request_cancellation")
      */
     public function sendRequestCancellation($id, WSSejourHotel $hotel): Response
