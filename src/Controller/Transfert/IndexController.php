@@ -65,7 +65,7 @@ class IndexController extends AbstractController
         $BookingCreation['PreBooking'] = $PreBooking;
 
         $ModePayement = $WSCMS->ModePayement([
-            'produit' => 'SHT',
+            'produit' => 'B',
             'montant' => $PreBooking['TotalPrice']
         ]);
 
