@@ -118,6 +118,10 @@ class IndexController extends AbstractController
     {
 
         $listeVoyages = $voyagesOrganise->getListe($_GET);
+
+        if(isset($listeVoyages['Error']))
+            return new JsonResponse(['Error'=>$listeVoyages['Error']]);
+
         $voyages = array();
         foreach ($listeVoyages['Resultat'] as $voyage) {
 
@@ -240,6 +244,7 @@ class IndexController extends AbstractController
         $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
 
         $uniqid = sha1(uniqid(mt_rand(), TRUE));
+
         if ($request->files->get('fichier') != null) {
             foreach ($request->files->get('fichier') as $i => $file)
                 $_POST['data']['file-passeport'][] = [
@@ -258,8 +263,8 @@ class IndexController extends AbstractController
             if (strpos($key, '_nom_') !== false && $value == "")
                 $value = "*";
 
-
         $res = $voyagesOrganise->saveReservation($_POST);
+
 
         if ($request->isXmlHttpRequest())
             return new JsonResponse($res);
@@ -268,6 +273,7 @@ class IndexController extends AbstractController
             if ($request->files->get('fichier') != null)
                 foreach ($request->files->get('fichier') as $i => $file)
                     $file->move($res['uploadRootDir'], "$i-$uniqid.{$file->guessExtension()}");
+
 
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/succes.html.twig'),
             [
