@@ -140,10 +140,12 @@
                 photoHotel: hotel.Image,
                 chambres: chambres,
                 etatChambres: etatChambres,
+                editMontantHotel: false,
                 sousTotal: parseFloat(BookingCreation.SubTotal).formatMoney(3, ',', ' '),
                 remise: parseFloat(BookingCreation.Discount).formatMoney(3, ',', ' '),
                 frais: parseFloat(BookingCreation.Charge).formatMoney(3, ',', ' '),
                 timbre: parseFloat(BookingCreation.Timbre).formatMoney(3, ',', ' '),
+                montantHotel: parseFloat(vjsForm.request.HotelBooking.PayAtHotel).formatMoney(3, ',', ' '),
                 conditionsAnn: conditionsAnn,
                 coupon: {
                     code: '',
@@ -174,6 +176,13 @@
                 }
             },
             methods: {
+                saveMontantHotel() {
+                    let val = (this.$refs.montantHotel).value
+                    if (val == '')
+                        val = 0..formatMoney(3, ',', ' ')
+                    vjsForm.request.HotelBooking.PayAtHotel = val
+                    this.montantHotel = val
+                },
                 onInputCoupon() {
                     vjsForm.request.HotelBooking.DiscountCoupon = this.coupon.code
                 },

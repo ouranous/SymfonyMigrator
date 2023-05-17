@@ -104,6 +104,7 @@ class IndexController extends AbstractController
         if (isset($Request['Request']))
             $Request = $Request['Request'];
         $BookingCreation = $sejourHotel->BookingCreation($Request);
+        $Request['HotelBooking']['PayAtHotel']=$BookingCreation['BookingCreation']['PayAtHotel'];
 
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         if (isset($Request['name_hotel']))
