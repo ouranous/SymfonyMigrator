@@ -179,13 +179,20 @@ class FrontController extends AbstractController
      */
     public function script(): Response
     {
+        $session = $this->get('session');
         if (isset($_GET['domaine-back'])) return new Response($_SERVER['DOMAINE_BACK']);
 
+        if (isset($_GET['force-templates-front-commun']))
+            if ($_GET['force-templates-front-commun'])
+                $session->set('force-templates-front-commun', 1);
+            else
+                $session->remove('force-templates-front-commun');
+
         if (isset($_GET['countryCode'])) {
-            $this->get('session')->set('DOMAINE_BACK', 'DOMAINE_BACK');
+            $session->set('DOMAINE_BACK', 'DOMAINE_BACK');
             $countryCode = strtoupper($_GET['countryCode']);
             if (isset($_SERVER["DOMAINE_BACK_$countryCode"]))
-                $this->get('session')->set('DOMAINE_BACK', "DOMAINE_BACK_$countryCode");
+                $session->set('DOMAINE_BACK', "DOMAINE_BACK_$countryCode");
         }
 
         return new Response("<span style='color:green'>Opération terminée avec succès</span>");

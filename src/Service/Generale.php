@@ -140,6 +140,9 @@ class Generale
 
     public function checkCustomTemplate($template, $template_commun = null)
     {
+        if($this->session->has('force-templates-front-commun'))
+            return "FrontCommun/$template";
+
         if (file_exists("../templates/$template"))
             return $template;
         if (!$template_commun)
