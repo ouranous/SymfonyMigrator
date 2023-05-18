@@ -91,7 +91,15 @@ class RequestSubscriber implements EventSubscriberInterface
 
         if ($_SERVER['FORCE_CHECK_CLIENT_BY_HOST'] == "true" and
             !$this->session->has('amicale') and
-            !in_array($request->get('_route'), ['app_login', 'app_register']))
+            !in_array($request->get('_route'), [
+                'app_login',
+                'app_register',
+                'reset_cache_webservices',
+                'check_cache_webservices',
+                'comming_soon',
+                'maintenance_site',
+                'script'
+            ]))
             $event->setResponse(new RedirectResponse($this->router->generate('app_login')));
 
         if (!$this->session->has('devise')) {

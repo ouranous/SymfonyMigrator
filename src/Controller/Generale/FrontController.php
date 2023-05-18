@@ -175,7 +175,7 @@ class FrontController extends AbstractController
     private $key_crypt = '$octa|soft@os#travel';
 
     /**
-     * @Route("/script")
+     * @Route("/script",name="script")
      */
     public function script(): Response
     {
