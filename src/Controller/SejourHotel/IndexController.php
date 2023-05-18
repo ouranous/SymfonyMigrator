@@ -104,7 +104,8 @@ class IndexController extends AbstractController
         if (isset($Request['Request']))
             $Request = $Request['Request'];
         $BookingCreation = $sejourHotel->BookingCreation($Request);
-        $Request['HotelBooking']['PayAtHotel']=$BookingCreation['BookingCreation']['PayAtHotel'];
+
+        $Request['HotelBooking']['PayAtHotel'] = isset($BookingCreation['BookingCreation']['PayAtHotel']) ? $BookingCreation['BookingCreation']['PayAtHotel'] : 0;
 
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         if (isset($Request['name_hotel']))
@@ -251,7 +252,7 @@ class IndexController extends AbstractController
 
         $HotelDetail = $sejourHotel->HotelDetail($prm);
         $params['HotelDetail'] = $HotelDetail['HotelDetail'];
-        $params['_destination'] = 'h-'.$HotelDetail['HotelDetail']['Id'];
+        $params['_destination'] = 'h-' . $HotelDetail['HotelDetail']['Id'];
 
         if (isset($_POST['BookingCreation'])) {
             $params['BookingDetails'] = json_decode(base64_decode($_POST['BookingCreation']), true);
