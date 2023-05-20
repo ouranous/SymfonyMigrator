@@ -42,6 +42,7 @@ class GeneraleExtension extends AbstractExtension
     public function getFilters()
     {
         return array(
+
             new TwigFilter('devise', array($this, 'devise')),
             new TwigFilter('changeDeviseInString', array($this, 'changeDeviseInString'))
         );
