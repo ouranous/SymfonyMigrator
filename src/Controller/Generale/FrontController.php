@@ -179,6 +179,9 @@ class FrontController extends AbstractController
      */
     public function script(): Response
     {
+
+
+
         if (isset($_GET['domaine-back'])) return new Response($_SERVER['DOMAINE_BACK']);
 
         if (isset($_GET['countryCode'])) {

@@ -42,7 +42,8 @@ class GeneraleExtension extends AbstractExtension
     public function getFilters()
     {
         return array(
-            new TwigFilter('devise', array($this, 'devise'))
+            new TwigFilter('devise', array($this, 'devise')),
+            new TwigFilter('changeDeviseInString', array($this, 'changeDeviseInString'))
         );
     }
 
@@ -168,6 +169,33 @@ class GeneraleExtension extends AbstractExtension
         } else
             return $montant;
     }
+
+    public function changeDeviseInString ($str){
+
+        $tabStr=explode(" ", $str);
+        $tabFinal=[];
+
+        foreach ($tabStr as $value) {
+            if (strtoupper($value) !== "DT" && strtoupper($value) !== "TND"){
+
+                if (filter_var($value, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION )){
+
+                    array_push($tabFinal,$this->devise(filter_var($value, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION ),true) );
+                }else{
+                    array_push($tabFinal, $value);
+                }
+
+            }
+
+        }
+
+        $res=implode(" ", $tabFinal);
+
+       return $res;
+    }
+
+
+
 
     public function hasModule($module)
     {
