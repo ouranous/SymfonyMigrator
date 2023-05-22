@@ -112,13 +112,13 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/reservations/circuits/{type}", name="reservations_circuitorganise", defaults={"type":"3,4"})
-     * @Route("/reservations/croisieres/{type}", name="reservations_croisieres", defaults={"type":5})
-     * @Route("/reservations/voyages/{type}", name="reservations_voyageorganise", defaults={"type":"1,2"})
-     * @Route("/reservations/omra/{type}", name="reservations_omraorganise", defaults={"type":"6,7"})
-     * @Route("/reservations/package/{type}", name="reservations_package", defaults={"type":"package"})
+     * @Route("/reservations/circuits/{type}/{themes}", name="reservations_circuitorganise", defaults={"type":"3,4","themes":null})
+     * @Route("/reservations/croisieres/{type}/{themes}", name="reservations_croisieres", defaults={"type":5,"themes":null})
+     * @Route("/reservations/voyages/{type}/{themes}", name="reservations_voyageorganise", defaults={"type":"1,2","themes":null})
+     * @Route("/reservations/omra/{type}/{themes}", name="reservations_omraorganise", defaults={"type":"6,7","themes":null})
+     * @Route("/reservations/package/{type}/{themes}", name="reservations_package", defaults={"type":"package","themes":null})
      */
-    public function reservationsVO($type, WSEspaceAffilie $affilie, Request $request): Response
+    public function reservationsVO($type,$themes, WSEspaceAffilie $affilie, Request $request): Response
     {
         if (isset($_GET['request']))
             if ($type == 'package')
@@ -127,7 +127,8 @@ class IndexController extends AbstractController
                 return new JsonResponse($affilie->ReservationsVO(json_decode(base64_decode($_GET['request']), true)));
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationVO/reservations.html.twig'), [
-            'type' => $type
+            'type' => $type,
+            'themes' => $themes
         ]);
     }
 
