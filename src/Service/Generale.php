@@ -206,9 +206,11 @@ class Generale
     {
         $agence = $this->session->get('agence');
         $client = $this->session->get('client');
+        $amicale = $this->session->get('amicale');
 
         if (
             (!isset($agence['Agence']['modules'][$module]) || $agence['Agence']['modules'][$module]) &&
+            (!isset($amicale['modules'][$module]) || $amicale['modules'][$module]) &&
             (!isset($client['amicale']['modules'][$module]) || $client['amicale']['modules'][$module])
         )
             return true;
