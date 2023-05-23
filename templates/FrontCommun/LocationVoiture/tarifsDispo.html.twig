@@ -231,7 +231,7 @@
                 </div>
                 <div class="col-md-12" style="margin-top:20px">
                     <form action="{{ path('saveReservationLocation') }}" method="post"
-                          class="form-horizontal">
+                          class="form-horizontal" id="tarif_dispo">
 
                              {% include checkCustomTemplate('LocationVoiture/conducteurs.html.twig') %}
 
@@ -247,19 +247,24 @@
                         </div>
                         <div class="step">
                             <ul class="nav nav-tabs">
+                                {% if checkRate.Resultat.car.availability == 0 %}
+                                    {% set methodPayment = methodPayment|filter((v, k) => v != 'Paiement en ligne')|slice(0) %}
+                                    {% set typePayment = typePayment|filter((v, k) => k != '1')|slice(0) %}  {# pour le moment filter with k, psq on connait que k=1 c'est pour paiement en ligne #}
+                                {% endif %}
                                 {% for method in methodPayment %}
                                     <li {% if loop.first %}class="active"{% endif %}>
-                                        <a data-toggle="tab" onclick="$('[name=payment_type][value=\'{{ typePayment[loop.index0][0]['value'] }}\']').prop('checked',true)" href="#method{{ loop.index }}"><b>{{ method }}</b></a>
+                                        <a data-toggle="tab"
+                                           onclick="$('[name=payment_type][value=\'{{ typePayment[loop.index0][0]['value'] }}\']').prop('checked',true)"
+                                           href="#method{{ loop.index }}"><b>{{ method }}</b></a>
                                     </li>
                                 {% endfor %}
                             </ul>
                             <div class="tab-content" style=" margin-top: 25px; ">
-
                                 {% for type in typePayment %}
                                     <div id="method{{ loop.index }}"
                                          class="tab-pane {% if loop.first %}fade in active{% endif %}"
                                          style="min-height: auto !important;">
-                                        {% for item in type %}
+                                        {% for  item in type %}
                                             <div class="custom-control custom-radio">
                                                 <label class="custom-control-label">
                                                     <input type="radio"  name="payment_type" {% if loop.parent.loop.first and loop.first %}checked{% endif %}
@@ -281,16 +286,11 @@
                                                 </div>
                                             {% endfor %}
                                         {% endif %}
+                                            {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
+                                                <h5> {{ "Coordonnées Bancaire :"|trans }}</h5>
+                                                <p>{{ rib|raw }}</p>
+                                            {% endif %}
 
-                                        {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
-                                            <h5> {{"Coordonnées Bancaire :"|trans}}</h5>
-                                            <p>{{ rib|raw }}</p>
-                                        {% endif %}
-
-                                        {% if methodPayment[loop.index0] == "Mondat Postal" and rip %}
-                                            <h5> {{"Coordonnées Postales :"|trans}}</h5>
-                                            <p>{{ rip|raw }}</p>
-                                        {% endif %}
                                     </div>
                                 {% endfor %}
                             </div>
@@ -327,8 +327,13 @@
                         <input type="hidden" name="optionsName" id="optionsName">
                         <input type="hidden" name="totalOptions" id="totalOptionsXml">
                         <input type="hidden" name="total" id="totalXml">
-                        <input type="hidden" name="optionsPrice" id="optionsPrice">
+                        <input type="hidden" name="optionsPrice" id="optionsPrice"> {##}
                         <input type="hidden" name="nbreJrsLocation" value="{{ nbreJrsLocation }}">
+                        <input type="hidden" name="optionsPrices" id="optionsPrices">
+                        <input type="hidden" name="nbreJrsLocation" value="{{ nbreJrsLocation }}">
+                        <input type="hidden" value='{{ checkRate.Resultat.car.cancellationPolicies|json_encode }}' name="annulation">
+                        <input type="hidden" value='{{ checkRate.Resultat.car.priceIncluded|json_encode }}' name="tarifInclus">
+                        <input type="hidden" value='{{ checkRate.Resultat.car.terms|json_encode }}' name="conditionsLocation">
 
                         <div class="text-right">
                             <input type="hidden" name="data" value="{{ data }}">
@@ -360,9 +365,11 @@
             var totalOptions = 0;
             var optionsName = [];
             var optionsId = [];
+            var optionsPrices = []
 
             $($(`#optionsService [type=checkbox]:checked`)).each(function() {
                 options.push($(this).attr('data-price'));
+                optionsPrices.push($(this).attr('data-price-option'));
                 totalOptions = totalOptions + Number($(this).attr('data-price')) ;
                 total = Number($(this).attr('data-total')) + totalOptions;
                 optionsName.push($(this).attr('data-name'));
@@ -376,12 +383,11 @@
             $('#optionsId').val(optionsId);
             $('#optionsName').val(optionsName);
             $('#optionsPrice').val(options);
-
+            $('#optionsPrices').val(optionsPrices);
         }
 
         function popup() {
             window.open("{{ path('condition_vente',{produit:'LV'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
         }
-
     </script>
 {% endblock %}

@@ -18,7 +18,7 @@
                                     <select class="select-search form-control select2-hidden-accessible " required
                                             id="depart"
                                             name="lieu_depart">
-                                        <option value="" default selected>{{ "Lieu Départ"|trans }}</option>
+                                        <option value="" default selected>{{ "Lieu de prise en charge"|trans }}</option>
                                         {% for lieu_depart in lieux.Resultat %}
                                             <option {% if lieu_depart.id == lieuDepart %} selected {% endif %}
                                                     value="{{ lieu_depart.id }}">{{ lieu_depart.libelle }}</option>
@@ -30,7 +30,7 @@
                                 <div class="form-group">
                                     <select class="select-search form-control select2-hidden-accessible " required
                                             name="lieu_arrivee">
-                                        <option value="" default selected> {{ "Lieu Arrivée"|trans }}</option>
+                                        <option value="" default selected> {{ "Lieu de restitution"|trans }}</option>
                                         {% for lieu_arrivee in lieux.Resultat %}
                                             <option {% if lieu_arrivee.id == lieuArrivee %} selected {% endif %}
                                                     value="{{ lieu_arrivee.id }}">{{ lieu_arrivee.libelle }}</option>
@@ -170,11 +170,16 @@
                                     <div class="row">
                                         <div class="col-md-3">
                                             {% for img in car.voiture.images %}
-                                                <figure>
-                                                    <img src="{{ asset(img) }}" alt="{{ car.voiture.name }}"
+                                                {% if img %}
+                                                    <figure>
+                                                        <img src="{{ asset(img) }}" alt="{{ car.voiture.name }}"
+                                                             style="width: 100%">
+                                                        <figcaption>{{ car.voiture.marketingText }}</figcaption>
+                                                    </figure>
+                                                {% else %}
+                                                    <img src="{{ asset('assets-commun/images/img_placeholder.jpg') }}"
                                                          style="width: 100%">
-                                                    <figcaption>{{ car.voiture.marketingText }}</figcaption>
-                                                </figure>
+                                                {% endif %}
                                             {% endfor %}
                                         </div>
                                         <div class="col-md-6 d-flex justify-content-between">
