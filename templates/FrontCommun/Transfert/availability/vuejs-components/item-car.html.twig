@@ -5,38 +5,30 @@
         template: "#item-car",
         props: ['response', 'index_car'],
         data: function () {
-            return {}
+            return {
+                passagers: vjsTransfertSearch.passagers,
+                bagage: vjsTransfertSearch.bagage
+            }
         },
         computed: {
             car: function () {
-                var photo = this.response.Car.Image;
-                if (photo == null || photo.indexOf('https://via.placeholder.com') > -1)
-                    photo = '{{ asset('assets-commun/images/img_placeholder.jpg') }}'
-                
                 return {
-                    photo: photo,
+                    photo: this.response.Car.Image== null?'{{ asset('assets-commun/images/img_placeholder.jpg') }}':this.response.Car.Image,
                     prix: parseFloat(this.response.Price).formatMoney(3, ',', ' '),
                     basePrix: parseFloat(this.response.BasePrice).formatMoney(3, ',', ' '),
-                    id: this.response.Car.Id,
-                    description:'Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusantium adipisci asperiores at atque culpa enim eos illo incidunt, minus natus quae saepe totam? Adipisci cumque excepturi explicabo iure molestias nulla?',
                     equipements: this.response.Car.Equipements,
                     modele: this.response.Car.Modele,
                     marque: this.response.Car.Marque
                 }
             }
         },
-        mounted() {},
+        mounted() {
+        },
         methods: {
             tarifDispo: function () {
-                var BookingRooms = []
-                var arrg = this.combinaison
-                var lblArrg = this.lblArrg
-
                 var BookingCreation = utf8_to_b64(JSON.stringify({
-                    HotelBooking: {
-                        PreBooking: true,
-                        BoardingName: lblArrg,
-                        Total: arrg.Price,
+                    CarBooking: {
+                        Horaire: this.response.Horaire,
                         Client: {
                             {% if is_granted('ROLE_CLIENT_B2B') %}
                             Name: '{{ client.nomPrenom }}',
@@ -52,13 +44,6 @@
                             Comment: '',
                             Matricule: ''
                         },
-                        City: arrg.ville,
-                        Hotel: arrg.hotel,
-                        Option: [],
-                        CheckIn: window.checkin_en,
-                        CheckOut: window.checkout_en,
-                        Source: arrg.Source,
-                        DiscountCoupon: '',
                         MethodPayment: 1,
                         AdrsLivraison: {
                             Adresse: '',
@@ -67,8 +52,10 @@
                         },
                         PointVente: null,
                         ConfigurationPayement: null,
-                        Token: this.token,
-                        Rooms: BookingRooms
+                        PickupDateTimeEN: window.pickup_datetime_en,
+                        PickupDateTimeFR: window.pickup_datetime_fr,
+                        Pax: window.passagers,
+                        Bagage: window.bagage,
                     }
                 }))
 

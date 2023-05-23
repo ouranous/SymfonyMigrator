@@ -72,7 +72,7 @@ class AgenceController extends AbstractController
         $affilie->validationAmicale(['id' => $id, 'code' => $code]);
         switch ($code) {
             case 'SHT':
-                $route_detail = 'espace_affilie_reservations_detail';
+                $route_detail = 'espace_affilie_reservation_detail';
                 break;
         }
         return $this->redirectToRoute($route_detail, ['id' => $id]);

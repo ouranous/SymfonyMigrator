@@ -96,6 +96,7 @@
 		computed: {
 			voyage: function () {
 				var photo = this.response.photoPrincipal;
+
 				if (photo.indexOf('/http') > 0)
 					photo = photo.replace('{{ domaine_back }}/', '')
 
@@ -207,44 +208,50 @@
 								}
 							})
 					.then(response => {
-						if (typeof vjsRefineResult !== 'undefined') {
-							vjsRefineResult.filtre_destinations.length = 0
-							vjsRefineResult.filtre_themes.length = 0
-							vjsRefineResult.filtre_pays.length = 0
-							vjsRefineResult.voyage_loading = 0
-							vjsRefineResult.visible = false
-						}
+						if (response.data.Error !== undefined) {
+							viewAlert('Erreur', 'danger')
+							console.error(response.data.Error)
+						} else {
+							if (typeof vjsRefineResult !== 'undefined') {
+								vjsRefineResult.filtre_destinations.length = 0
+								vjsRefineResult.filtre_themes.length = 0
+								vjsRefineResult.filtre_pays.length = 0
+								vjsRefineResult.voyage_loading = 0
+								vjsRefineResult.visible = false
+							}
 
-
-						if (typeof vjsSortResult !== 'undefined') {
-							vjsSortResult.voyage_loading = 0
-							vjsSortResult.visible = false
-						}
-
-
-						this.voyage_loading = 0
-
-						if (response.data.Voyage !== undefined) {
-							var voyages = response.data.Voyage
-
-							var filtres = response.data.filtre
-
-							vjsListvoyages.voyages = voyages;
-							vjsListvoyages.voyages = voyages;
-							vjsListvoyages.referentielle = response.data.referentielle;
 
 							if (typeof vjsSortResult !== 'undefined') {
-								vjsSortResult.nbr_voyages = voyages.length
-								vjsSortResult.visible = (voyages.length > 0)
+								vjsSortResult.voyage_loading = 0
+								vjsSortResult.visible = false
 							}
 
-							if (typeof vjsRefineResult !== 'undefined') {
-								vjsRefineResult.visible = (voyages.length > 0)
-								vjsRefineResult.liste_destinations = filtres.destinations;
-								vjsRefineResult.liste_themes = filtres.themes;
-								vjsRefineResult.liste_pays = filtres.pays;
+
+							this.voyage_loading = 0
+
+							if (response.data.Voyage !== undefined) {
+								var voyages = response.data.Voyage
+
+								var filtres = response.data.filtre
+
+								vjsListvoyages.voyages = voyages;
+								vjsListvoyages.voyages = voyages;
+								vjsListvoyages.referentielle = response.data.referentielle;
+
+								if (typeof vjsSortResult !== 'undefined') {
+									vjsSortResult.nbr_voyages = voyages.length
+									vjsSortResult.visible = (voyages.length > 0)
+								}
+
+								if (typeof vjsRefineResult !== 'undefined') {
+									vjsRefineResult.visible = (voyages.length > 0)
+									vjsRefineResult.liste_destinations = filtres.destinations;
+									vjsRefineResult.liste_themes = filtres.themes;
+									vjsRefineResult.liste_pays = filtres.pays;
+								}
 							}
 						}
+
 
 					});
 		},

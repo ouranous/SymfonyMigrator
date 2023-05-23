@@ -12,11 +12,11 @@
             id_depart: {{ app.request.get('id_depart',0) }},
             id_arriver: {{ app.request.get('id_arriver',0) }},
 
-            {% set depart = destinations|filter(v => v.id == app.request.get('id_depart'))|first %}
-            {% set arriver = destinations|filter(v => v.id == app.request.get('id_arriver'))|first %}
+            {% set depart = destinations|filter(v => v.Id == app.request.get('id_depart'))|first %}
+            {% set arriver = destinations|filter(v => v.Id == app.request.get('id_arriver'))|first %}
 
-            lbl_depart: "{{ depart ? depart.name : '' }}",
-            lbl_arriver: "{{ arriver ? arriver.name : '' }}",
+            lbl_depart: "{{ depart ? depart.Name : '' }}",
+            lbl_arriver: "{{ arriver ? arriver.Name : '' }}",
 
             passagers: {{ app.request.get('passagers',1) }},
             bagage: {{ app.request.get('bagage',0) }}
@@ -71,11 +71,12 @@
 
                 var ajaxTime = new Date().getTime();
 
-                /*window.pickup_datetime = this.pickup_datetime_en
-                window.depart = this.depart
-                window.arriver = this.arriver
+                window.pickup_datetime_en = this.pickup_datetime_en
+                window.pickup_datetime_fr = this.pickup_datetime_fr
+                window.lbl_depart = this.lbl_depart
+                window.lbl_arriver = this.lbl_arriver
                 window.passagers = this.passagers
-                window.bagage = this.bagage*/
+                window.bagage = this.bagage
 
                 axios
                     .get('{{ path('transfert_ajax_availability') }}',
@@ -149,7 +150,6 @@
         },
         mounted() {
             this.Recap()
-            // window.pickup_datetime_en = this.pickup_datetime_en
             $('.typeahead_depart').val(this.lbl_depart)
             $('.typeahead_arriver').val(this.lbl_arriver)
 
@@ -176,23 +176,23 @@
         delay: 500,
         template: function (query, item) {
             return '<span class="row">' +
-                '<i color="grey" class="fa fa-map-marker"></i> {{ '{{name}}' }}' +
+                '<i color="grey" class="fa fa-map-marker"></i> {{ '{{Name}}' }}' +
                 "</span>"
         },
         emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
         source: {
             ville: {
-                display: "name",
+                display: "Name",
                 data:{{ destinations|json_encode|raw }}
             }
         },
         callback: {
             onClickAfter: function (node, a, item, event) {
-                jQuery(node).val(item.name);
+                jQuery(node).val(item.Name);
 
-                vjsTransfertSearch.depart = item.slug
-                vjsTransfertSearch.id_depart = item.id
-                vjsTransfertSearch.lbl_depart = item.name
+                vjsTransfertSearch.depart = item.Slug
+                vjsTransfertSearch.id_depart = item.Id
+                vjsTransfertSearch.lbl_depart = item.Name
             },
             onSendRequest: function (node, query) {
                 jQuery(node).parent().removeClass('input-marker').addClass('input-spinner');
@@ -216,23 +216,23 @@
         delay: 500,
         template: function (query, item) {
             return '<span class="row">' +
-                '<i color="grey" class="fa fa-map-marker"></i> {{ '{{name}}' }}' +
+                '<i color="grey" class="fa fa-map-marker"></i> {{ '{{Name}}' }}' +
                 "</span>"
         },
         emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
         source: {
             ville: {
-                display: "name",
+                display: "Name",
                 data:{{ destinations|json_encode|raw }}
             }
         },
         callback: {
             onClickAfter: function (node, a, item, event) {
-                jQuery(node).val(item.name);
+                jQuery(node).val(item.Name);
 
-                vjsTransfertSearch.arriver = item.slug
-                vjsTransfertSearch.id_arriver = item.id
-                vjsTransfertSearch.lbl_arriver = item.name
+                vjsTransfertSearch.arriver = item.Slug
+                vjsTransfertSearch.id_arriver = item.Id
+                vjsTransfertSearch.lbl_arriver = item.Name
             },
             onSendRequest: function (node, query) {
                 jQuery(node).parent().removeClass('input-marker').addClass('input-spinner');
@@ -248,7 +248,7 @@
     let defaultDate = new Date(vjsTransfertSearch.pickup_datetime_en);
     let today = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate(), 0, 0, 0, 0);
 
-    let pickup_datetime = flatpickr('#pickup_datetime', {
+    flatpickr('#pickup_datetime', {
         inline: Boolean($('#pickup_datetime').data('rp-is-inline')), // boolean
         mode: $('#pickup_datetime').data('rp-type') ? $('#pickup_datetime').data('rp-type') : 'single', // 'single', 'multiple', 'range'
         dateFormat: $('#pickup_datetime').data('rp-date-format') ? $('#pickup_datetime').data('rp-date-format') : 'd M Y H:i',

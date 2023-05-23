@@ -89,11 +89,6 @@ class RequestSubscriber implements EventSubscriberInterface
             !empty($amicale = $this->WSCMS->Amicale()))
             $this->session->set('amicale', $amicale);
 
-        if ($_SERVER['FORCE_CHECK_CLIENT_BY_HOST'] == "true" and
-            !$this->session->has('amicale') and
-            !in_array($request->get('_route'), ['app_login', 'app_register']))
-            $event->setResponse(new RedirectResponse($this->router->generate('app_login')));
-
         if (!$this->session->has('devise')) {
             $devises = array_column($this->WSCMS->Devise()['Devises'], null, 'code');
             $devise = array_filter($devises, function ($devise) {
