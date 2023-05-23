@@ -206,6 +206,7 @@ class IndexController extends AbstractController
      */
     public function saveReservationLocation(Request $request, WSLocationVoiture $WSLocationVoiture, WSCMS $WSCMS): Response
     {
+
         foreach (explode('os2023-04-12', $request->get('params')) as $key => $item)
             $param[$key] = $item;
 
@@ -226,13 +227,16 @@ class IndexController extends AbstractController
                     'tarif_achat' => null
                 );
             }
+
             $data['voitureSel']['total']['tarif_voiture'] = $request->get('total') ;
             $data['voitureSel']['total']['supp_commun'] = $supp_commun;
 
-            $dates = array((new \DateTime($request->get('date_dep')))->format('Y-m-d') );
+            $dates = array((new \DateTime($param[4]))->format('Y-m-d') );
+
             for ($i=1;$i<$request->get('nbreJrsLocation');$i++) {
                 $dates[] = date('Y-m-d', strtotime(end($dates) . ' +1 day'));
             }
+
             foreach ($dates as $date) {
                 $data['voitureSel']['tarifs_detaille'][$date]['liste_supp'] = $options;
             }
