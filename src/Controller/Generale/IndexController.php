@@ -33,7 +33,7 @@ class IndexController extends AbstractController
     /**
      * @Route("/", name="accueil")
      */
-    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request): Response
+    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie,Generale $generale, Request $request): Response
     {
         if ($request->isMethod('POST')) {
             $file = $request->files->get('image');
@@ -642,9 +642,9 @@ class IndexController extends AbstractController
                     'subject' => $data['subject'],
                     'body' => $body,
                 );
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
                 $params['mailToClient'] = true;
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
@@ -753,9 +753,9 @@ class IndexController extends AbstractController
                     'subject' => $data['subject'],
                     'body' => $body,
                 );
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
                 $params['mailToClient'] = true;
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
@@ -940,9 +940,9 @@ class IndexController extends AbstractController
                     'subject' => $data['subject'],
                     'body' => $body,
                 );
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
                 $params['mailToClient'] = true;
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
@@ -1033,9 +1033,9 @@ class IndexController extends AbstractController
                     'subject' => $data['subject'],
                     'body' => $body,
                 );
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
                 $params['mailToClient'] = true;
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
@@ -1168,9 +1168,9 @@ class IndexController extends AbstractController
                     'body' => $body,
 
                 );
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
                 $params['mailToClient'] = true;
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
 
 
             } catch (\Exception $e) {
@@ -1321,9 +1321,9 @@ class IndexController extends AbstractController
                     'subject' => $data['commentaire'],
                     'body' => $body,
                 );
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
                 $params['mailToClient'] = true;
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
@@ -1508,9 +1508,9 @@ class IndexController extends AbstractController
                     'subject' => $data['commentaire'],
                     'body' => $body,
                 );
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
                 $params['mailToClient'] = true;
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
@@ -1695,9 +1695,9 @@ class IndexController extends AbstractController
                     'subject' => $data['commentaire'],
                     'body' => $body,
                 );
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
                 $params['mailToClient'] = true;
-                $result=$WSCMS->SendMailLibre($params);
+                $result = $WSCMS->SendMailLibre($params);
 
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';

@@ -63,11 +63,11 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
             'password' => $password
         ]);
 
-        if ($_SERVER['CHECK_CLIENT_BY_HOST'] == "true") {
+        /*if ($_SERVER['CHECK_CLIENT_BY_HOST'] == "true") {
             $infosAmicale = $this->WSCMS->Amicale();
-            if (isset($infosAmicale['clients']) && isset($checkCredential['client']['id']) && !in_array($checkCredential['client']['id'], $infosAmicale['clients']))
+            if (isset($infosAmicale['libelle']) && isset($checkCredential['client']['id']) && !in_array($checkCredential['client']['id'], $infosAmicale['clients']))
                 throw new CustomUserMessageAuthenticationException('Client introuvable !!');
-        }
+        }*/
 
         if (isset($checkCredential['username'])) {
             /*$user = $this->userRepository->findOneBy(['email' => $checkCredential['email']]);
