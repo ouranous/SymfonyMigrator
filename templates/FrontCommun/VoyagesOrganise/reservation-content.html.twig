@@ -571,7 +571,11 @@
 
                                             </div>
                                         </div>
-                                        <div class="col-sm-6">
+
+
+
+                                        {% set matricule = (configAffichage.VOYAGE.INPUT_MATRICULE_TARIFS_DISPO == 'oui' and (amicale or (client and client.amicale))) %}
+                                        <div class="col-sm-{{ matricule == 'oui' ? '4' : '6' }}">
                                             <div class="form-group">
                                                 <div class="input-phone input-icon icon-v2">
                                                     <label for=""> {{"GSM"|trans}} <span class="obligatoire">*</span></label>
@@ -582,17 +586,33 @@
 
                                             </div>
                                         </div>
-                                        <div class="col-sm-6">
+                                        <div class="col-sm-{{ matricule ? '4' : '6' }}">
                                             <div class="form-group">
                                                 <div class="input-phone input-icon icon-v2">
-                                                    <label for=""> {{"Adresse"|trans}} <span class="obligatoire">*</span> </label>
-                                                    <input type="text" name="data[form][client][adresse]" required
+                                                    <label for=""> {{"Adresse"|trans}}</label>
+                                                    <input type="text" name="data[form][client][adresse]"
                                                            id="adresse" class="form-control"
-                                                           placeholder="Entrez votre adresse  *">
+                                                           placeholder="Entrez votre adresse *">
                                                 </div>
 
                                             </div>
                                         </div>
+
+                                        {% if matricule %}
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <div class="input-barcode input-icon icon-v2">
+                                                        <label for=""> {{ "Matricule"|trans }} <span
+                                                                    class="obligatoire">*</span></label>
+                                                        <input type="text" class="form-control" required
+                                                               name="data[form][client][matricule]"
+                                                               placeholder="{{ "Entrez votre matricule"|trans }}">
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        {% endif %}
+
                                         {% if  configAffichage.VOYAGE.JOINDER_PASSPORT == 'oui' %}
                                             <div class="col-sm-6">
                                                 <div class="form-group">
@@ -707,6 +727,7 @@
                             </form>
                         </div>
                     </div>
+
                     <div class="col-lg-4 col-md-4 col-sm-6 col-md-offset-0 col-sm-offset-3 container-sidebar">
                         <aside id="sidebar" class="mob-side payment-side-block">
                             <div class="widget widget-recommend ">
@@ -955,6 +976,7 @@
 
 
                     </div>
+
                 </div>
             </div>
 

@@ -119,9 +119,10 @@ class IndexController extends AbstractController
             ];
         }, $WSCMS->PointVente()['PointsVente']);
         $ModePayement = $WSCMS->ModePayement([
-            'produit' => 'VO',
+            'produit' => 'LV',
             'montant' => $checkRate['Resultat']['car']['totalAmount']
         ]);
+
 
         $configAffichage = array();
         if (!is_null($WSCMS->ConfigFrontOffice()))
@@ -167,8 +168,8 @@ class IndexController extends AbstractController
         $data['voitureSel'] = [
             'tarifs_detaille' => $tarifs,
             'total' => [
-                'tarif_voiture' => $checkRate['Resultat']['car']['totalAmount'] / $nbreJourLocation,
-                'tarif_achat_voiture' => $checkRate['Resultat']['car']['totalAchat'] / $nbreJourLocation,
+                'tarif_voiture' => $checkRate['Resultat']['car']['totalAmount'],
+                'tarif_achat_voiture' => $checkRate['Resultat']['car']['totalAchat'],
                 'id_supp_commun' => '',
                 'supp_commun' => null, //$supp_commun,
                 'minJourLocation' => null,
@@ -203,7 +204,7 @@ class IndexController extends AbstractController
     /**
      * @Route("/save-reservation-location", name="saveReservationLocation")
      */
-    public function saveReservationLocation(Request $request, WSLocationVoiture $WSLocationVoiture): Response
+    public function saveReservationLocation(Request $request, WSLocationVoiture $WSLocationVoiture, WSCMS $WSCMS): Response
     {
         foreach (explode('os2023-04-12', $request->get('params')) as $key => $item)
             $param[$key] = $item;
@@ -225,7 +226,7 @@ class IndexController extends AbstractController
                     'tarif_achat' => null
                 );
             }
-            $data['voitureSel']['total']['tarif_voiture'] = $request->get('total') / $request->get('nbreJrsLocation');
+            $data['voitureSel']['total']['tarif_voiture'] = $request->get('total') ;
             $data['voitureSel']['total']['supp_commun'] = $supp_commun;
 
             $dates = array((new \DateTime($request->get('date_dep')))->format('Y-m-d') );
@@ -237,19 +238,73 @@ class IndexController extends AbstractController
             }
         }
 
+        foreach (json_decode($request->get('tarifInclus')) as $tarif) {
+            $tarifCode []= $tarif->code;
+        }
+        foreach (json_decode($request->get('annulation')) as $annulation) {
+            $annulationDescr []= $annulation->description;
+        }
+
         $data['conducteurs'] = $request->get('conducteurs');
         $data['param'] = $param;
 
         $data['param']['voitureXmlName'] = $request->get('voitureXmlName');
-        $data['param']['voitureXmlCategory'] =  $request->get('voitureXmlCategory');
-        $data['param']['optionsId'] =  $request->get('optionsId');
-        $data['param']['optionsName'] =  $request->get('optionsName');
-        $data['param']['point_vente'] =  $request->get('point_vente');
+        $data['param']['voitureXmlCategory'] = $request->get('voitureXmlCategory');
+        $data['param']['optionsId'] = $request->get('optionsId');
+        $data['param']['optionsName'] = $request->get('optionsName');
+        $data['param']['point_vente'] = $request->get('point_vente');
+        $data['payment_type'] = $request->get('payment_type');
 
-        $resultat=$WSLocationVoiture->saveCars($data);
+        $data['param']['availibility'] = $request->get('availability');
+        $data['param']['totalAchatXml'] = $request->get('totalVente');
+        $data['param']['optionsPrices'] = $request->get('optionsPrices');
+        $data['param']['tarifInclus'] = $tarifCode;
+        $data['param']['annulation'] = $annulationDescr;
+        $data['param']['conditionsLocation'] = $request->get('conditionsLocation');
+        $data['param']['totalOptions'] = $request->get('totalOptions');
+
+        $resultat = $WSLocationVoiture->saveCars($data);
+
+        if (array_key_exists('errors', $resultat['Resultat'])) {
+            return $this->redirectToRoute('confirmationReservation', ['id' => $resultat['Resultat']['reservation']['id'], 'errors' => $resultat['Resultat']['errors']]);
+        }
+        if ($resultat['Resultat']['montantPayementElectronique'] != null) {
+            $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
+            $route_confir = $this->generateUrl('confirmationReservation', ['id' => $resultat['Resultat']['id']], 0);
+            $url_echec = $this->generateUrl('echec_sejour', [], 0);
+            return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$resultat['Resultat']['id']}/LV?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
+        }
+
+        return $this->redirectToRoute('confirmationReservation', ['id' =>  $resultat['Resultat']['id']]);
+    }
+
+    /**
+     * @Route("/confirmation-reservation/{id}", name="confirmationReservation")
+     */
+    public function confirmationReservation(Request $request, WSLocationVoiture $WSLocationVoiture, WSCMS $WSCMS, $id): Response
+    {
+        $response = null;
+        $paramsModif = $request->get('errors')[1];
+        if ($request->get('errors')) {
+           // $this->addFlash('warning', implode('<br>', $request->get('errors')[0]));
+             $response = new Response(implode('<br>', $request->get('errors')[0]));
+            $response = $response->getContent();
+        }
+
+        if ($request->get('error')) {
+            $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
+            $route_confir = $this->generateUrl('confirmationReservation', ['id' => $id], 0);
+            $url_echec = $this->generateUrl('echec_sejour', [], 0);
+            return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$id}/LV?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
+        }
+
+        $detailsReservation = $WSLocationVoiture->DetailsReservation([
+            'id' => $id
+        ]);
 
         return $this->render($this->service->checkCustomTemplate('LocationVoiture/success.html.twig'), array(
-            'success' => $resultat
+                'success' => $detailsReservation,
+                'response' => $response
             )
         );
     }

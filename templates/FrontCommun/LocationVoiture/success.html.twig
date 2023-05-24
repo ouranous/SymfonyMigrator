@@ -1,7 +1,8 @@
 {% extends 'FrontCommun/base.html.twig' %}
-{% block title %}Succés{% endblock %}
+{% block title %}Succès{% endblock %}
 
 {% block body %}
+    <input type="hidden" value="{{ response }}" name="alert" id="alert">
     <section id="section-body">
         <div class="container">
             <div class="membership-content-area"
@@ -13,18 +14,20 @@
                         <p>  {{ "Cher(e) Mr/ Mme"|trans }} {{ success.Resultat.conducteurs.1.prenom }} {{ success.Resultat.conducteurs.1.nom }}</p>
                         <p style=" margin-bottom: 0px; ">  {{ "Nous avons bien pris en considération votre demande de réservation de location de voiture "|trans }}
                              {{ success.Resultat.bookingProviderDetails.detailsVoiture.modele.libelle }}  {{ "du"|trans }} {{ success.Resultat.dateDebut|date("m/d/Y") }} {{ success.Resultat.dateDebut|date("H:i") }}
-                            {{ "au"|trans }} {{ success.Resultat.dateFin|date("m/d/Y") }} {{ success.Resultat.dateFin|date("H:i") }} {{ "ce comme suit:"|trans }}</p>
-                        <p style=" margin-top: 25px; ">  {{ "Un conseiller de"|trans }} {{ agence.nom }}   {{ "vous contactera afin de finaliser votre demande. Pour plus d'informations veuillez nous contacter aux"|trans }} {{ agence.tel1 }}   {{ "ou au"|trans }} {{ agence.tel2 }}</p>
+                            {{ "au"|trans }} {{ success.Resultat.dateFin|date("m/d/Y") }} {{ success.Resultat.dateFin|date("H:i") }} {{ "et ce comme suit:"|trans }}</p>
 
                         <ul class="pkg-total-list">
-                           <li>
-                                <span class="pull-left"
-                                      style=" text-align: left; "> {{ "Total Réservation:"|trans }}</br>{% if detailreservation.payment_type is defined %} {{ "Modalité de paiement choisie:"|trans }}{% endif %}</span>
+                            <li>
+                        <span class="pull-left"
+                              style=" text-align: left; "> {{ "Total Réservation:"|trans }}</br> {{ "Modalité de paiement choisie:"|trans }}</span>
                                 <span class="pull-right"
-                                      style=" text-align: right; ">{{ success.Resultat.tarifVoitureVente }} {{ success.Resultat.bookingProviderDetails.detailsVoiture.devise }} </br>
-                                    {% if detailreservation.payment_type is defined and detailreservation.payment_type == "option2" %}  {{ "Paiement en ligne"|trans }} {% else %}  {{ "A l'agence"|trans }}  {% endif %} </span>
+                                      style=" text-align: right; ">{{ success.Resultat.tarifVoitureVente|number_format(3) }} {{ success.Resultat.bookingProviderDetails.detailsVoiture.devise }} </br>
+                                    {% if success.Resultat.typePayement == 1 %} {{ "A l'agence"|trans }} {% elseif success.Resultat.typePayement == 2 %} {{ "Paiement en ligne"|trans }}
+                                    {% else %} {{ "Versement bancaire"|trans }} {% endif %}</span>
                             </li>
                         </ul>
+
+                        <p style=" margin-top: 25px; ">  {{ "Un conseiller de"|trans }} {{ agence.nom }}   {{ "vous contactera afin de finaliser votre demande. Pour plus d'informations veuillez nous contacter aux"|trans }} {{ agence.tel1 }}   {{ "ou au"|trans }} {{ agence.tel2 }}</p>
 
                         <a href="/" class="btn btn-primary btn-long">  {{ "Revenir à la page d'accueil"|trans }} </a>
                     </div>
@@ -32,11 +35,25 @@
             </div>
         </div>
     </section>
+
 {% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
     <script src="{{ asset('assets-commun/js/confetti.browser.min.js') }}"></script>
+    <script>
+        $(document).ready(function () {
+            if ($("input[name='alert']").val() != null) {
+                viewAlert($("input[name='alert']").val(), 'warning');
+
+                $(document).on('click', '.jconfirm-buttons button', function () {
+                    console.log('btn-default');
+                    window.open("{{ path('confirmationReservation',{id:success.Resultat.id, error:1}) }}", "_self");
+                });
+            }
+        });
+    </script>
+
 
 {% endblock %}
 

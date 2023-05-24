@@ -21,13 +21,6 @@ class WSLocationVoiture
     }
 
     public
-    function PointDeVente()
-    {
-        return call_user_func($this->webService, 'LV', 'PointDeVente',[],$this->requestStack->getCurrentRequest()->getLocale());
-    }
-
-
-    public
     function AvailibiltyCars($params)
     {
         return call_user_func($this->webService, 'LV', 'AvailibiltyCars',$params);
@@ -43,6 +36,18 @@ class WSLocationVoiture
     function saveCars($params)
     {
         return call_user_func($this->webService, 'LV', 'saveCars',$params);
+    }
+
+    public
+    function ConfirmBook($params)
+    {
+        return call_user_func($this->webService, 'LV', 'ConfirmBook',$params);
+    }
+
+    public
+    function DetailsReservation($data)
+    {
+        return call_user_func($this->webService, 'LV', 'DetailsReservation',$data);
     }
 
 }
