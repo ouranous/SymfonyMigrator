@@ -29,7 +29,6 @@ class IndexController extends AbstractController
      */
     public function filtreLocation(Request $request, WSLocationVoiture $WSLocationVoiture): Response
     {
-
         $lieux = $WSLocationVoiture->LieuxPriseEnCharge();
 
         $lieuDepart = $request->get('lieu_depart');
@@ -45,15 +44,6 @@ class IndexController extends AbstractController
 
             $dateDebut = trim(str_replace('/', '-', $d[0]));
             $dateFin = trim(str_replace('/', '-', $d[1]));
-
-           /* $monthDateDebut = substr($dateDebut, 0, 2);
-            $dayDateDebut = substr($dateDebut, 3, 2);
-            $monthDateFin = substr($dateFin, 0, 2);
-            $dayDateFin = substr($dateFin, 3, 2);
-            $dateDebut = substr_replace($dateDebut,$dayDateDebut,0,2) ;
-            $dateDebut = substr_replace($dateDebut,$monthDateDebut,3,2);
-            $dateFin = substr_replace($dateFin,$dayDateFin,0,2) ;
-            $dateFin = substr_replace($dateFin,$monthDateFin,3,2);*/
 
             $nbreJourLocation = (new \DateTime($dateDebut))->diff((new \DateTime($dateFin)))->d;
 
@@ -122,7 +112,6 @@ class IndexController extends AbstractController
             'produit' => 'LV',
             'montant' => $checkRate['Resultat']['car']['totalAmount']
         ]);
-
 
         $configAffichage = array();
         if (!is_null($WSCMS->ConfigFrontOffice()))
@@ -206,7 +195,6 @@ class IndexController extends AbstractController
      */
     public function saveReservationLocation(Request $request, WSLocationVoiture $WSLocationVoiture, WSCMS $WSCMS): Response
     {
-
         foreach (explode('os2023-04-12', $request->get('params')) as $key => $item)
             $param[$key] = $item;
 
@@ -232,11 +220,9 @@ class IndexController extends AbstractController
             $data['voitureSel']['total']['supp_commun'] = $supp_commun;
 
             $dates = array((new \DateTime($param[4]))->format('Y-m-d') );
-
             for ($i=1;$i<$request->get('nbreJrsLocation');$i++) {
                 $dates[] = date('Y-m-d', strtotime(end($dates) . ' +1 day'));
             }
-
             foreach ($dates as $date) {
                 $data['voitureSel']['tarifs_detaille'][$date]['liste_supp'] = $options;
             }
@@ -270,9 +256,10 @@ class IndexController extends AbstractController
         $resultat = $WSLocationVoiture->saveCars($data);
 
         if (array_key_exists('errors', $resultat['Resultat'])) {
+            //dd( $resultat['Resultat']['errors']);
             return $this->redirectToRoute('confirmationReservation', ['id' => $resultat['Resultat']['reservation']['id'], 'errors' => $resultat['Resultat']['errors']]);
         }
-        if ($resultat['Resultat']['montantPayementElectronique'] != null) {
+        if ($resultat['Resultat']['montantPayementElectronique'] > 0) {
             $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
             $route_confir = $this->generateUrl('confirmationReservation', ['id' => $resultat['Resultat']['id']], 0);
             $url_echec = $this->generateUrl('echec_sejour', [], 0);
@@ -287,28 +274,37 @@ class IndexController extends AbstractController
      */
     public function confirmationReservation(Request $request, WSLocationVoiture $WSLocationVoiture, WSCMS $WSCMS, $id): Response
     {
+        if ($request->get('confirm')) {
+            $resultReservation = $WSLocationVoiture->ConfirmBook([
+                'id' => $id,
+                'confirm' => $request->get('confirm'),
+                'paramsModifs' => json_decode($request->get('amp;paramsModifs'), true),
+            ]);
+
+            if (array_key_exists('id', $resultReservation['Resultat'])) {
+                $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
+                $route_confir = $this->generateUrl('confirmationReservation', ['id' => $id], 0);
+                $url_echec = $this->generateUrl('echec_sejour', [], 0);
+                return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$id}/LV?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
+            }
+        }
+
         $response = null;
-        $paramsModif = $request->get('errors')[1];
+        $paramsModifs = [];
         if ($request->get('errors')) {
-           // $this->addFlash('warning', implode('<br>', $request->get('errors')[0]));
-             $response = new Response(implode('<br>', $request->get('errors')[0]));
+            $response = new Response(implode('<br>', $request->get('errors')[0]));
             $response = $response->getContent();
+            $paramsModifs = $request->get('errors')[1];
         }
 
-        if ($request->get('error')) {
-            $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
-            $route_confir = $this->generateUrl('confirmationReservation', ['id' => $id], 0);
-            $url_echec = $this->generateUrl('echec_sejour', [], 0);
-            return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$id}/LV?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
-        }
-
-        $detailsReservation = $WSLocationVoiture->DetailsReservation([
+        $reservation = $WSLocationVoiture->DetailsReservation([
             'id' => $id
         ]);
 
         return $this->render($this->service->checkCustomTemplate('LocationVoiture/success.html.twig'), array(
-                'success' => $detailsReservation,
-                'response' => $response
+                'success' => $reservation,
+                'response' => $response,
+                'paramsModifs' => json_encode($paramsModifs)
             )
         );
     }
