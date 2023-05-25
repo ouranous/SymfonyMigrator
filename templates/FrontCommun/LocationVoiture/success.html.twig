@@ -2,7 +2,6 @@
 {% block title %}Succès{% endblock %}
 
 {% block body %}
-    <input type="hidden" value="{{ response }}" name="alert" id="alert">
     <section id="section-body">
         <div class="container">
             <div class="membership-content-area"
@@ -13,8 +12,8 @@
                         <h2>  {{ "Demande de réservation effectuée avec succès!"|trans }}  </h2>
                         <p>  {{ "Cher(e) Mr/ Mme"|trans }} {{ success.Resultat.conducteurs.1.prenom }} {{ success.Resultat.conducteurs.1.nom }}</p>
                         <p style=" margin-bottom: 0px; ">  {{ "Nous avons bien pris en considération votre demande de réservation de location de voiture "|trans }}
-                             {{ success.Resultat.bookingProviderDetails.detailsVoiture.modele.libelle }}  {{ "du"|trans }} {{ success.Resultat.dateDebut|date("m/d/Y") }} {{ success.Resultat.dateDebut|date("H:i") }}
-                            {{ "au"|trans }} {{ success.Resultat.dateFin|date("m/d/Y") }} {{ success.Resultat.dateFin|date("H:i") }} {{ "et ce comme suit:"|trans }}</p>
+                             {{ success.Resultat.bookingProviderDetails.detailsVoiture.modele.libelle }}  {{ "du"|trans }} {{ success.Resultat.dateDebut|date("d/m/Y") }} {{ success.Resultat.dateDebut|date("H:i") }}
+                            {{ "au"|trans }} {{ success.Resultat.dateFin|date("d/m/Y") }} {{ success.Resultat.dateFin|date("H:i") }} {{ "et ce comme suit:"|trans }}</p>
 
                         <ul class="pkg-total-list">
                             <li>
@@ -42,15 +41,49 @@
     {{ parent() }}
     <script src="{{ asset('assets-commun/js/confetti.browser.min.js') }}"></script>
     <script>
-        $(document).ready(function () {
-            if ($("input[name='alert']").val() != '') {
-                viewAlert($("input[name='alert']").val(), 'warning');
+        // ************************* BEGIN confetti ********************************
+        var count = 200;
+        var defaults = {
+            origin: {y: 0.7}
+        };
 
-                $(document).on('click', '.jconfirm-buttons button', function () {
-                    window.open("{{ path('confirmationReservation',{'id':success.Resultat.id,'confirm':true,'paramsModifs':paramsModifs}) }}", "_self");
-                });
-            }
+        function fire(particleRatio, opts) {
+            confetti(Object.assign({}, defaults, opts, {
+                particleCount: Math.floor(count * particleRatio)
+            }));
+        }
+
+        fire(0.25, {
+            spread: 26,
+            startVelocity: 55,
         });
+        fire(0.2, {
+            spread: 60,
+        });
+        fire(0.35, {
+            spread: 100,
+            decay: 0.91,
+            scalar: 0.8
+        });
+        fire(0.1, {
+            spread: 120,
+            startVelocity: 25,
+            decay: 0.92,
+            scalar: 1.2
+        });
+        fire(0.1, {
+            spread: 120,
+            startVelocity: 45,
+        });
+        // ************************* END confetti ********************************
+
+
+        {% if response|length > 0 %}
+            viewAlert("{{ response }}", 'warning');
+            $(document).on('click', '.jconfirm-buttons button', function () {
+                window.open("{{ path('confirmationReservation',{'id':success.Resultat.id,'confirm':true,'paramsModifs':paramsModifs}) }}", "_self");
+            });
+        {% endif %}
     </script>
 {% endblock %}
 
