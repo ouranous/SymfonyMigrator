@@ -80,14 +80,13 @@ class Generale
         $headers [] = "ClientIp:{$request->getClientIp()}";
         $headers [] = "Language:{$request->getLocale()}";
 
-        //$clientHost = isset($_SERVER['DOMAINE_FRONT']) ? $_SERVER['DOMAINE_FRONT'] : $request->getSchemeAndHttpHost();
-        $clientHost = $request->getSchemeAndHttpHost();
+        $clientHost = isset($_SERVER['DOMAINE_FRONT']) ? $_SERVER['DOMAINE_FRONT'] : $request->getSchemeAndHttpHost();
         $_clientHost = self::domain($clientHost);
         if (isset($_SERVER['PREFIXE_ROUTE']))
             $clientHost .= "/{$_SERVER['PREFIXE_ROUTE']}";
 
         $headers [] = "ClientHost:$clientHost";
-        $headers [] = "_ClientHost:$_clientHost";
+        $headers [] = "ClientHost2:$_clientHost";
 
         if (isset($this->session->get('client', [])['id']))
             $headers [] = "ClientId:" . $this->session->get('client')['id'];
