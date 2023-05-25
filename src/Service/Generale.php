@@ -51,7 +51,7 @@ class Generale
         if ($sub_dir == '')
             $sub_dir = "data";
 
-        $DIR_SEP=DIRECTORY_SEPARATOR;
+        $DIR_SEP = DIRECTORY_SEPARATOR;
         $folder_json_file = "cache-webservices{$DIR_SEP}{$service}{$DIR_SEP}{$sub_dir}";
         $path_json_file = "{$folder_json_file}{$DIR_SEP}$cache.json";
 
@@ -79,10 +79,16 @@ class Generale
 
         $headers [] = "ClientIp:{$request->getClientIp()}";
         $headers [] = "Language:{$request->getLocale()}";
+
+        //$clientHost = isset($_SERVER['DOMAINE_FRONT']) ? $_SERVER['DOMAINE_FRONT'] : $request->getSchemeAndHttpHost();
         $clientHost = $request->getSchemeAndHttpHost();
+        $_clientHost = self::domain($clientHost);
         if (isset($_SERVER['PREFIXE_ROUTE']))
             $clientHost .= "/{$_SERVER['PREFIXE_ROUTE']}";
+
         $headers [] = "ClientHost:$clientHost";
+        $headers [] = "_ClientHost:$_clientHost";
+
         if (isset($this->session->get('client', [])['id']))
             $headers [] = "ClientId:" . $this->session->get('client')['id'];
         elseif (isset($this->session->get('amicale', [])['clients'][0])) {
@@ -140,7 +146,7 @@ class Generale
 
     public function checkCustomTemplate($template, $template_commun = null)
     {
-        if($this->session->has('force-templates-front-commun'))
+        if ($this->session->has('force-templates-front-commun'))
             return "FrontCommun/$template";
 
         if (file_exists("../templates/$template"))
@@ -215,5 +221,51 @@ class Generale
         )
             return true;
         return false;
+    }
+
+    public function domain($domainb)
+    {
+        $_domainb = $domainb;
+        $bits = explode('/', $domainb);
+        if ($bits[0] == 'http:' || $bits[0] == 'https:') {
+            $domainb = $bits[2];
+        } else {
+            $domainb = $bits[0];
+        }
+        unset($bits);
+        $bits = explode('.', $domainb);
+        $idz = 0;
+        while (isset($bits[$idz])) {
+            $idz += 1;
+        }
+        $idz -= 3;
+        $idy = 0;
+        while ($idy < $idz) {
+            unset($bits[$idy]);
+            $idy += 1;
+        }
+        $part = array();
+        foreach ($bits as $bit) {
+            $part[] = $bit;
+        }
+        unset($bit);
+        unset($bits);
+        unset($domainb);
+        $domainb = '';
+        if (strlen($part[1]) > 3) {
+            unset($part[0]);
+        }
+        foreach ($part as $bit) {
+            $domainb .= $bit . '.';
+        }
+        unset($bit);
+
+        $domainb = preg_replace('/(.*)\./', '$1', $domainb);
+
+        $domainb = strpos($_domainb, 'www') !== false ? "www.$domainb" : $domainb;
+        $domainb = strpos($_domainb, 'https:') !== false ? "https://$domainb" : $domainb;
+        $domainb = strpos($_domainb, 'http:') !== false ? "http://$domainb" : $domainb;
+
+        return $domainb;
     }
 }
