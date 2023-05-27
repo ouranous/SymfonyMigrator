@@ -105,6 +105,9 @@ class IndexController extends AbstractController
             $Request = $Request['Request'];
         $BookingCreation = $sejourHotel->BookingCreation($Request);
 
+        if ($session->get('devise')['code'] != $session->get('devise-agence')['code'])
+            $Request['HotelBooking']['Currency'] = $session->get('devise')['code'];
+
         if ($WSCMS->ConfigFrontOffice()['ConfigFrontOffice']['HOTEL']['EDIT_PAY_AT_HOTEL'] == 'oui')
             $Request['HotelBooking']['PayAtHotel'] = !isset($BookingCreation['Error']) ? $BookingCreation['BookingCreation']['PayAtHotel'] : 0;
 
