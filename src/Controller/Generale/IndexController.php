@@ -74,6 +74,16 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="recu_paiement")
      */
+    public function sesss(Request $request, WSCMS $WSCMS): Response
+    {
+        setcookie("user", "John Doe", 0, "/");
+    }
+
+    /**
+     * @Route("/recu-paiement",
+     *     options={"expose"=true},
+     *     name="recu_paiement")
+     */
     public function recuPaiement(Request $request, WSCMS $WSCMS): Response
     {
         $params = json_decode(base64_decode($_GET['params']), true);
