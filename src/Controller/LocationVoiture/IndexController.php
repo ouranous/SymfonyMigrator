@@ -137,8 +137,8 @@ class IndexController extends AbstractController
         $data['lieuDep'] = $request->get('lieu_dep');
         $data['lieuArr'] = $request->get('lieu_arr');
 
-        $dates = array((new \DateTime($request->get('date_dep')))->format('Y-m-d') );
-        for ($i=1;$i<$nbreJourLocation;$i++) {
+        $dates = array((new \DateTime($request->get('date_dep')))->format('Y-m-d'));
+        for ($i = 1; $i < $nbreJourLocation; $i++) {
             $dates[] = date('Y-m-d', strtotime(end($dates) . ' +1 day'));
         }
 
@@ -171,21 +171,21 @@ class IndexController extends AbstractController
         ];
 
         return $this->render($this->service->checkCustomTemplate('LocationVoiture/tarifsDispo.html.twig'), array(
-            'source' => $request->get('source_xml'),
-            'checkRate' => $checkRate,
-            'lieu_depart' => $libelleLieuDep,
-            'lieu_arrivee' => $libelleLieuArr,
-            'dateDebut' => (new \DateTime($request->get('date_dep'))),
-            'dateArrivee' => (new \DateTime($request->get('date_arr'))),
-            'nbreJrsLocation' => $nbreJourLocation,
-            'rib' => $ModePayement['ModePayement']['CoordonnnesBancarie'],
-            'rip' => $ModePayement['ModePayement']['CoordonnnesPostales'],
-            'methodPayment' => $ModePayement['ModePayement']['MethodPayment'],
-            'typePayment' => $ModePayement['ModePayement']['TypePayment'],
-            'pointsventes' => $pointsventes,
-            'configAffichage' => $configAffichage,
-            'data' => base64_encode(serialize($data)),
-            'params' => $params
+                'source' => $request->get('source_xml'),
+                'checkRate' => $checkRate,
+                'lieu_depart' => $libelleLieuDep,
+                'lieu_arrivee' => $libelleLieuArr,
+                'dateDebut' => (new \DateTime($request->get('date_dep'))),
+                'dateArrivee' => (new \DateTime($request->get('date_arr'))),
+                'nbreJrsLocation' => $nbreJourLocation,
+                'rib' => $ModePayement['ModePayement']['CoordonnnesBancarie'],
+                'rip' => $ModePayement['ModePayement']['CoordonnnesPostales'],
+                'methodPayment' => $ModePayement['ModePayement']['MethodPayment'],
+                'typePayment' => $ModePayement['ModePayement']['TypePayment'],
+                'pointsventes' => $pointsventes,
+                'configAffichage' => $configAffichage,
+                'data' => base64_encode(serialize($data)),
+                'params' => $params
             )
         );
     }
@@ -252,6 +252,7 @@ class IndexController extends AbstractController
         $data['param']['annulation'] = $annulationDescr;
         $data['param']['conditionsLocation'] = $request->get('conditionsLocation');
         $data['param']['totalOptions'] = $request->get('totalOptions');
+        $data['param']['logs'] = json_decode($request->get('logs'), true);
 
         $resultat = $WSLocationVoiture->saveCars($data);
 
@@ -281,7 +282,7 @@ class IndexController extends AbstractController
                 'paramsModifs' => json_decode($request->get('amp;paramsModifs'), true),
             ]);
 
-            if (array_key_exists('id', $resultReservation['Resultat'])) {
+            if (array_key_exists('id', $resultReservation['Resultat']) and $resultReservation['Resultat']['bookingProviderDetails']['detailsVoiture']['availibility'] == 1) {
                 $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
                 $route_confir = $this->generateUrl('confirmationReservation', ['id' => $id], 0);
                 $url_echec = $this->generateUrl('echec_sejour', [], 0);
@@ -295,6 +296,9 @@ class IndexController extends AbstractController
             $response = new Response(implode('<br>', $request->get('errors')[0]));
             $response = $response->getContent();
             $paramsModifs = $request->get('errors')[1];
+           // dd($paramsModifs);
+            if ($paramsModifs['availibility'] == 0)
+                $response = 'Désolé, la voiture est devenu sur demande. Vous ne pouvez pas payer par carte électronique.';
         }
 
         $reservation = $WSLocationVoiture->DetailsReservation([
