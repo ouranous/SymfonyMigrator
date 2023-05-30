@@ -33,7 +33,7 @@ class IndexController extends AbstractController
     /**
      * @Route("/", name="accueil")
      */
-    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie,Generale $generale, Request $request): Response
+    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request): Response
     {
         if ($request->isMethod('POST')) {
             $file = $request->files->get('image');
@@ -74,16 +74,6 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="recu_paiement")
      */
-    public function sesss(Request $request, WSCMS $WSCMS): Response
-    {
-        setcookie("user", "John Doe", 0, "/");
-    }
-
-    /**
-     * @Route("/recu-paiement",
-     *     options={"expose"=true},
-     *     name="recu_paiement")
-     */
     public function recuPaiement(Request $request, WSCMS $WSCMS): Response
     {
         $params = json_decode(base64_decode($_GET['params']), true);
@@ -105,6 +95,7 @@ class IndexController extends AbstractController
                 ],
                 'body' => $this->renderView($this->service->checkCustomTemplate('recu-paiement.html.twig'), [
                     'client' => $client,
+                    'showLogo' => false,
                     'date' => $date,
                     'reference' => $reference,
                     'montant' => $montant,
@@ -120,6 +111,7 @@ class IndexController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('recu-paiement.html.twig'), [
             'client' => $client,
             'date' => $date,
+            'showLogo' => true,
             'reference' => $reference,
             'montant' => $montant,
             'params' => $params,
@@ -243,6 +235,7 @@ class IndexController extends AbstractController
      */
     public function contact(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
     {
+        //setcookie("user", date('d/m/Y H:i:s'), 0, "/", "", false, true);
         $infoAgence = $generaleExtension->getAgence()['information'];
 
         $form = $this->createFormBuilder(null, ['csrf_protection' => true])

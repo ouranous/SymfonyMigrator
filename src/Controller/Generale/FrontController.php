@@ -177,7 +177,7 @@ class FrontController extends AbstractController
     /**
      * @Route("/script")
      */
-    public function script(): Response
+    public function script(WSCMS $WSCMS): Response
     {
         if (isset($_GET['domaine-back'])) return new Response($_SERVER['DOMAINE_BACK']);
 
