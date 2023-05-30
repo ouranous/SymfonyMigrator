@@ -675,69 +675,71 @@
                                     {{ amicale.configs.COMMENT_PAYEMENT|raw }}
                                 {% endif %}
 
-                                <div class="info-title">
-                                    <h2 class="info-title-left">
-                                        {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
-                                            <strong>{{ step }}</strong>
-                                            {% set step=step+1 %}
-                                        {% endif %}
-                                        {{ "Mode de paiement"|trans }} </h2>
-                                </div>
-                                <div class="step">
-                                    <ul class="nav nav-tabs">
-                                        {% for method in methodPayment %}
-                                            <li {% if loop.first %}class="active"{% endif %}>
-                                                <a data-toggle="tab"
-                                                   onclick="$('[name=payment_type][value=\'{{ typePayment[loop.index0][0]['value'] }}\']').prop('checked',true)"
-                                                   href="#method{{ loop.index }}"><b>{{ method }}</b></a>
-                                            </li>
-                                        {% endfor %}
-                                    </ul>
-                                    <div class="tab-content" style=" margin-top: 25px; ">
+                                {% if not (amicale and amicale.configs.HIDE_METHOD_PAYEMENT_IN_TARIF_DISPO is defined and amicale.configs.HIDE_METHOD_PAYEMENT_IN_TARIF_DISPO|upper == 'TRUE') %}
+                                    <div class="info-title">
+                                        <h2 class="info-title-left">
+                                            {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                                <strong>{{ step }}</strong>
+                                                {% set step=step+1 %}
+                                            {% endif %}
+                                            {{ "Mode de paiement"|trans }} </h2>
+                                    </div>
+                                    <div class="step">
+                                        <ul class="nav nav-tabs">
+                                            {% for method in methodPayment %}
+                                                <li {% if loop.first %}class="active"{% endif %}>
+                                                    <a data-toggle="tab"
+                                                       onclick="$('[name=payment_type][value=\'{{ typePayment[loop.index0][0]['value'] }}\']').prop('checked',true)"
+                                                       href="#method{{ loop.index }}"><b>{{ method }}</b></a>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                        <div class="tab-content" style=" margin-top: 25px; ">
 
-                                        {% for type in typePayment %}
-                                            <div id="method{{ loop.index }}"
-                                                 class="tab-pane {% if loop.first %}fade in active{% endif %}"
-                                                 style="min-height: auto !important;">
-                                                {% for item in type %}
-                                                    <div class="custom-control custom-radio">
-                                                        <label class="custom-control-label">
-                                                            <input type="radio" name="payment_type"
-                                                                   {% if loop.parent.loop.first and loop.first %}checked{% endif %}
-                                                                   value="{{ item.value }}"
-                                                                   class="custom-control-input">
-                                                            {{ item.libelle|raw }}</label>
-                                                    </div>
-                                                {% endfor %}
-                                                {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
-                                                    <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
-                                                    {% for pointvente in pointsventes %}
+                                            {% for type in typePayment %}
+                                                <div id="method{{ loop.index }}"
+                                                     class="tab-pane {% if loop.first %}fade in active{% endif %}"
+                                                     style="min-height: auto !important;">
+                                                    {% for item in type %}
                                                         <div class="custom-control custom-radio">
                                                             <label class="custom-control-label">
-                                                                <input type="radio"
-                                                                       {% if loop.first %}checked{% endif %}
-                                                                       name="point_vente" value="{{ pointvente.id }}"
+                                                                <input type="radio" name="payment_type"
+                                                                       {% if loop.parent.loop.first and loop.first %}checked{% endif %}
+                                                                       value="{{ item.value }}"
                                                                        class="custom-control-input">
-                                                                {{ pointvente.libelle }}
-                                                                : {{ pointvente.adresse }}.
-                                                                {{ "Tél:"|trans }} {{ pointvente.tel }}</label>
+                                                                {{ item.libelle|raw }}</label>
                                                         </div>
                                                     {% endfor %}
-                                                {% endif %}
+                                                    {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
+                                                        <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+                                                        {% for pointvente in pointsventes %}
+                                                            <div class="custom-control custom-radio">
+                                                                <label class="custom-control-label">
+                                                                    <input type="radio"
+                                                                           {% if loop.first %}checked{% endif %}
+                                                                           name="point_vente" value="{{ pointvente.id }}"
+                                                                           class="custom-control-input">
+                                                                    {{ pointvente.libelle }}
+                                                                    : {{ pointvente.adresse }}.
+                                                                    {{ "Tél:"|trans }} {{ pointvente.tel }}</label>
+                                                            </div>
+                                                        {% endfor %}
+                                                    {% endif %}
 
-                                                {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
-                                                    <h5> {{ "Coordonnées Bancaire :"|trans }}</h5>
-                                                    <p>{{ rib|raw }}</p>
-                                                {% endif %}
+                                                    {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
+                                                        <h5> {{ "Coordonnées Bancaire :"|trans }}</h5>
+                                                        <p>{{ rib|raw }}</p>
+                                                    {% endif %}
 
-                                                {% if methodPayment[loop.index0] == "Mondat Postal" and rip %}
-                                                    <h5> {{ "Coordonnées Postales :"|trans }}</h5>
-                                                    <p>{{ rip|raw }}</p>
-                                                {% endif %}
-                                            </div>
-                                        {% endfor %}
+                                                    {% if methodPayment[loop.index0] == "Mondat Postal" and rip %}
+                                                        <h5> {{ "Coordonnées Postales :"|trans }}</h5>
+                                                        <p>{{ rip|raw }}</p>
+                                                    {% endif %}
+                                                </div>
+                                            {% endfor %}
+                                        </div>
                                     </div>
-                                </div>
+                                {% endif %}
 
                                 <hr/>
                                 <div class="checkbox">
