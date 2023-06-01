@@ -59,7 +59,10 @@
                                         </div>
                                     </div>
                                     {% set matricule = (configAffichage.HOTEL.INPUT_MATRICULE_TARIFS_DISPO == 'oui' and (amicale or (client and client.amicale))) %}
-                                    <div class="col-sm-{{ matricule == 'oui' ? '4' : '6' }}">
+                                    {% set adresse = not (amicale and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO is defined and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO|upper == 'TRUE') %}
+                                    {% set colmd = 12 /  (1 + (matricule ? 1 : 0) + (adresse ? 1 : 0)) %}
+
+                                    <div class="col-sm-{{ colmd }}">
                                         <div class="form-group">
                                             <div class="input-phone input-icon icon-v2">
                                                 <label for="">  {{ "Numéro de Mobile"|trans }} <span
@@ -73,19 +76,23 @@
 
                                         </div>
                                     </div>
-                                    <div id="adresse-hotel" class="col-sm-{{ matricule ? '4' : '6' }} ">
-                                        <div class="form-group">
-                                            <div class="input-marker input-icon icon-v2">
-                                                <label for=""> {{ "Adresse"|trans }}</label>
-                                                <input type="text" class="form-control"
-                                                       v-model{#.lazy#}="request.HotelBooking.Client.Adresse"
-                                                       placeholder="{{ "Entrez votre adresse"|trans }}">
-                                            </div>
 
+                                    {% if adresse %}
+                                        <div id="adresse-hotel" class="col-sm-{{ colmd }} ">
+                                            <div class="form-group">
+                                                <div class="input-marker input-icon icon-v2">
+                                                    <label for=""> {{ "Adresse"|trans }}</label>
+                                                    <input type="text" class="form-control"
+                                                           v-model{#.lazy#}="request.HotelBooking.Client.Adresse"
+                                                           placeholder="{{ "Entrez votre adresse"|trans }}">
+                                                </div>
+
+                                            </div>
                                         </div>
-                                    </div>
+                                    {% endif %}
+
                                     {% if matricule %}
-                                        <div class="col-sm-4">
+                                        <div class="col-sm-{{ colmd }}">
                                             <div class="form-group">
                                                 <div class="input-barcode input-icon icon-v2">
                                                     <label for=""> {{ "Matricule"|trans }} <span
@@ -273,6 +280,10 @@
                             </div>
                         </div>
 
+                        {% if amicale and amicale.configs.COMMENT_PAYEMENT is defined %}
+                            {{ amicale.configs.COMMENT_PAYEMENT|raw }}
+                        {% endif %}
+
                         <template v-if="methodPayment.length > 0">
                             <div class="info-title paiement-titre">
                                 <h2 class="info-title-left"> {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
@@ -410,7 +421,6 @@
                             </div>
                         </template>
 
-
                         {% if BookingCreation.InsuffisanceSolde is not defined and BookingCreation.NonAutoriser is not defined %}
                             <hr/>
                             <div class="checkbox">
@@ -500,14 +510,17 @@
 
                             <li>
                                 <template v-if="sousTotal != total">
-                                    <span class="pull-left"> {{ "Sous total:"|trans }}</span>
+                                    <span class="pull-left">
+                                        {{ "Sous total:"|trans }}
+                                    </span>
                                     <span class="pull-right"><strong>${ sousTotal } {{ deviseSelected().symbole }} </strong></span>
                                     </br>
                                 </template>
                                 <template v-if="remise != (0).formatMoney(3, ',', ' ')">
-                                    <span class="pull-left"> {{ "Remise internet:"|trans }}</span>
+                                    <span class="pull-left">{{ "Remise internet:"|trans }}</span>
                                     <span class="pull-right"><strong>- ${ remise } {{ deviseSelected().symbole }} </strong></span>
-                                    </br>
+                                    <span class="pull-left" v-if="modeReglements != ''" color="red">${modeReglements}</span>
+                                    <br>
                                 </template>
                                 <template v-if="frais != (0).formatMoney(3, ',', ' ')">
                                     <span class="pull-left"> {{ "Frais de dossier:"|trans }}</span>
