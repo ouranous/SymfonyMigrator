@@ -32,14 +32,17 @@ class RegistrationController extends AbstractController
     /**
      * @Route("/register", name="app_register")
      */
-    public function register(Request $request, EntityManagerInterface $em,UserPasswordHasherInterface $userPasswordHasherInterface, WSAuth $auth, WSCMS $WSCMS, Generale $generale): Response
+    public function register(Request $request, EntityManagerInterface $em, UserPasswordHasherInterface $userPasswordHasherInterface, WSAuth $auth, WSCMS $WSCMS, Generale $generale): Response
     {
+        if ($_SERVER['DISABLE_REGISTRATION'] == 'true')
+            return new Response("Service Indisponible");
+
         $user = new User();
         $form = $this->get('form.factory')->createNamed('', RegistrationFormType::class, $user, ['csrf_protection' => true]);
 
-        if($request->isMethod('POST')){
-            if (isset($_POST['website']) && !empty($_POST['website'])){
-                $this->addFlash('danger',"no web site");
+        if ($request->isMethod('POST')) {
+            if (isset($_POST['website']) && !empty($_POST['website'])) {
+                $this->addFlash('danger', "no web site");
                 return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
             }
 
@@ -48,8 +51,8 @@ class RegistrationController extends AbstractController
                 ->where('u.username = :username')
                 ->OrWhere('u.email = :email')
                 ->setParameters([
-                    'username'=>$_POST['username'],
-                    'email'=>$_POST['email']
+                    'username' => $_POST['username'],
+                    'email' => $_POST['email']
                 ])
                 ->getQuery()->execute();
         }
@@ -59,37 +62,37 @@ class RegistrationController extends AbstractController
             if ($form->isValid()) {
                 $params = $request->request->all();
                 unset($params['_token']);
-                    $register = $auth->register($params);
-                    if (isset($register['Error']))
-                        $this->addFlash('danger', $register['Error']);
-                    else {
-                        // encode the plain password
-                        $user->setPassword(
-                            $userPasswordHasherInterface->hashPassword(
-                                $user,
-                                $form->get('plainPassword')->getData()
-                            )
-                        );
+                $register = $auth->register($params);
+                if (isset($register['Error']))
+                    $this->addFlash('danger', $register['Error']);
+                else {
+                    // encode the plain password
+                    $user->setPassword(
+                        $userPasswordHasherInterface->hashPassword(
+                            $user,
+                            $form->get('plainPassword')->getData()
+                        )
+                    );
 
-                        $entityManager = $this->getDoctrine()->getManager();
-                        $entityManager->persist($user->setUserId(0));
-                        $entityManager->flush();
-                        // generate a signed url and email it to the user
+                    $entityManager = $this->getDoctrine()->getManager();
+                    $entityManager->persist($user->setUserId(0));
+                    $entityManager->flush();
+                    // generate a signed url and email it to the user
 
-                        $agence = $WSCMS->Agence()['Agence'];
-                        $this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
-                            (new TemplatedEmail())
-                                ->from(new Address($agence['contactEmail'], $agence['nom']))
-                                ->to($user->getEmail())
-                                ->subject('Veuillez confirmer votre email')
-                                ->htmlTemplate($this->service->checkCustomTemplate('registration/confirmation_email.html.twig'))
-                        );
+                    $agence = $WSCMS->Agence()['Agence'];
+                    $this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
+                        (new TemplatedEmail())
+                            ->from(new Address($agence['contactEmail'], $agence['nom']))
+                            ->to($user->getEmail())
+                            ->subject('Veuillez confirmer votre email')
+                            ->htmlTemplate($this->service->checkCustomTemplate('registration/confirmation_email.html.twig'))
+                    );
 
-                        $this->addFlash('info', 'Un message avec un lien de confirmation vous a été envoyé par mail. Veuillez suivre ce lien pour activer votre compte.');
-                    }
+                    $this->addFlash('info', 'Un message avec un lien de confirmation vous a été envoyé par mail. Veuillez suivre ce lien pour activer votre compte.');
+                }
             } else
                 $this->addFlash('danger', (string)$form->getErrors(true, false));
-                //$this->addFlash('danger', implode("\n", $generale->getErrorsForm($form)));
+            //$this->addFlash('danger', implode("\n", $generale->getErrorsForm($form)));
 
             if (isset($_SERVER['HTTP_REFERER']))
                 return $this->redirect($_SERVER['HTTP_REFERER']);
@@ -100,10 +103,10 @@ class RegistrationController extends AbstractController
         if (!is_null($WSCMS->ConfigFrontOffice()))
             $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
 
-        if(isset($_SERVER['APP_MODAL_LOGIN_REGISTER']))
-            return $this->redirectToRoute('accueil',['mdl'=>'register']);
+        if (isset($_SERVER['APP_MODAL_LOGIN_REGISTER']))
+            return $this->redirectToRoute('accueil', ['mdl' => 'register']);
 
-        return $this->render($this->service->checkCustomTemplate('registration/register.html.twig','registration/register'.($_SERVER['APP_ACCESS_CONTROL']=='ROLE_CLIENT_B2B'?'-b2b':'').'.html.twig'), [
+        return $this->render($this->service->checkCustomTemplate('registration/register.html.twig', 'registration/register' . ($_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B' ? '-b2b' : '') . '.html.twig'), [
             'registrationForm' => $form->createView(),
             'configAffichage' => $configAffichage,
         ]);
