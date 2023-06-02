@@ -53,7 +53,7 @@ class IndexController extends AbstractController
                 "temps_attente" => "0",
                 "lieuDepart" => $lieuDepart,
                 "lieuArrivee" => $lieuArrivee,
-                "backEnd" => true,
+                "backEnd" => false,
                 "idVoiture" => null,
                 "source" => "all"
             ]);
