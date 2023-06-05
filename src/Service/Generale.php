@@ -8,6 +8,7 @@
 
 namespace App\Service;
 
+use App\Entity\LogCache;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
@@ -55,8 +56,41 @@ class Generale
         $folder_json_file = "cache-webservices{$DIR_SEP}{$service}{$DIR_SEP}{$sub_dir}";
         $path_json_file = "{$folder_json_file}{$DIR_SEP}$cache.json";
 
-        if ($cache and file_exists($path_json_file) and !$request->get('not-cache'))
+        if ($cache and file_exists($path_json_file) and !$request->get('not-cache')) {
+
+            /*$logDeleted = $this->em->createQueryBuilder()
+                ->select('lc.date')
+                ->from(LogCache::class, 'lc')
+                ->where('lc.action = :action')
+                ->andWhere('lc.nameService = :nameService')
+                ->setParameters([
+                    'action' => 'deleted',
+                    'nameService' => $service
+                ])
+                ->orderBy('lc.date', 'DESC')
+                ->getQuery()->getOneOrNullResult();
+
+            $logUpdated = $this->em->createQueryBuilder()
+                ->select('lc.date')
+                ->from(LogCache::class, 'lc')
+                ->where('lc.action = :action')
+                ->andWhere('lc.nameService = :nameService')
+                ->setParameters([
+                    'action' => 'updated',
+                    'nameService' => $service
+                ])
+                ->orderBy('lc.date', 'DESC')
+                ->getQuery()->getOneOrNullResult();
+
+            if (!$logDeleted or !$logUpdated or $logUpdated['date'] > $logDeleted['date']){
+                $log = new LogCache($service, 'updated');
+                $this->em->persist($log);
+                $this->em->flush();
+            }*/
+
             return json_decode(file_get_contents($path_json_file), true);
+        }
+
 
         $connexion = [
             'login' => $login,
@@ -107,8 +141,8 @@ class Generale
         $info = curl_getinfo($ch);
         $curl_error = curl_error($ch);
         curl_close($ch);
-
-//        dd(json_encode($param), $output, $info, $curl_error);
+//        if ($service == "Marges")
+//            dd(json_encode($param), $output, $info, $curl_error);
 
         try {
             if ($cache and self::isJson($output)) {
@@ -124,7 +158,6 @@ class Generale
         }
 
         $response = json_decode($output, true);
-        //dd($response);
         if (isset($response["ErrorMessage"]["Description"]))
             return array("Error" => "Error XML: " . $response["ErrorMessage"]["Description"]); //throw new \Exception()
 
@@ -133,7 +166,6 @@ class Generale
 
         if (isset($response["Erreur"]))
             return array("Error" => $response["Erreur"]);
-
         return $response;
     }
 

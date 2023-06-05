@@ -23,7 +23,7 @@ class WSEspaceAffilie
         return call_user_func($this->webService, 'AFFILIE', 'ProfileAgence', $params);
     }
 
-    public function MargesAgence($params = [])
+    public function Marges($params = [])
     {
         return call_user_func($this->webService, 'AFFILIE', 'Marges', $params);
     }

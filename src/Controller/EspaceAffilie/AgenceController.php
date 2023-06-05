@@ -59,7 +59,7 @@ class AgenceController extends AbstractController
 
             return $this->redirectToRoute('espace_agence_profile');
         }
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/AgenceSHT/agence.html.twig'), [
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Agence/agence.html.twig'), [
             'etablissment' => $etablissment
         ]);
     }
@@ -217,18 +217,23 @@ class AgenceController extends AbstractController
                 'label' => "En %",
                 'required' => false
             ))
+            ->add('margeLV', IntegerType::class, ['required' => false])
+            ->add('margePourLV', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
             ->getForm();
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $affilie->MargesAgence($form->getData());
-            $client['amicale']['marges'] = $form->getData();
+            $marges=$affilie->Marges($form->getData());
+            $client['amicale']['marges'] = $marges['Marges'];
             $session->set('client', $client);
             $this->addFlash('success', 'Opération terminé avec succès');
 
             return $this->redirectToRoute('espace_agence_marges');
         }
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/AgenceSHT/marges.html.twig'), [
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Agence/marges.html.twig'), [
             'form' => $form->createView()
         ]);
     }

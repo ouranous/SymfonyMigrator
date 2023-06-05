@@ -125,6 +125,11 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
             try {
                 if ($flush)
                     $this->em->flush();
+
+                if($_SERVER['ENABLE_SESSION_FLIGHTS_WORLDSOFT'] == 'true'){
+
+                }
+
             } catch (\Exception $exception) {
                 $stmt = $conn->prepare("delete from user where username='$username' or email='{$checkCredential['email']}'");
                 $stmt->execute();

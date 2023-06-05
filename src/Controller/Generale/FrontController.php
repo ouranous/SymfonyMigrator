@@ -2,8 +2,10 @@
 
 namespace App\Controller\Generale;
 
+use App\Entity\LogCache;
 use App\Service\Generale;
 use App\Service\WSCMS;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -237,8 +239,12 @@ class FrontController extends AbstractController
     /**
      * @Route("/reset-cache-webservices/{name}", name="reset_cache_webservices", defaults={"name"="all"})
      */
-    public function resetCacheWebServices($name, Request $request): Response
+    public function resetCacheWebServices(EntityManagerInterface $em, $name, Request $request): Response
     {
+       /* $log = new LogCache($name, 'deleted');
+        $em->persist($log);
+        $em->flush();*/
+
         $endpoint = $request->headers->get('clienthost');
 
         $sub_dir = array_filter($_SERVER, function ($v, $k) use ($endpoint) {
