@@ -21,6 +21,6 @@ class LoginListener
 
     public function onSecurityInteractiveLogin(InteractiveLoginEvent $event)
     {
-        $this->flashBag->add('success', 'Connexion rÃ©ussie!');
+        #$this->flashBag->add('success', 'Connexion réussie!');
     }
 }
