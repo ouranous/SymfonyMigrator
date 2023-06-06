@@ -239,12 +239,16 @@ class FrontController extends AbstractController
     /**
      * @Route("/reset-cache-webservices/{name}", name="reset_cache_webservices", defaults={"name"="all"})
      */
-    public function resetCacheWebServices(EntityManagerInterface $em, $name, Request $request): Response
+    public function resetCacheWebServices($name,/*EntityManagerInterface $em,*/ Request $request): Response
     {
-       /* $log = new LogCache($name, 'deleted');
-        $em->persist($log);
-        $em->flush();*/
-
+        if ($name == 'list') {
+            $dirs = array_filter(glob('cache-webservices/*'), 'is_dir');
+            $dirs = array_map(function ($d) {
+                $d = str_replace('cache-webservices/', '', $d);
+                return "Reset Cache <a target='_blank' href='/reset-cache-webservices/$d'>$d</a>";
+            }, $dirs);
+            return new Response('<ul><li>' . implode('</li><li>', $dirs) . '</li></ul>');
+        }
         $endpoint = $request->headers->get('clienthost');
 
         $sub_dir = array_filter($_SERVER, function ($v, $k) use ($endpoint) {
@@ -259,11 +263,19 @@ class FrontController extends AbstractController
         if ($sub_dir == '')
             $sub_dir = "data";
 
-        if ($name == "all")
-            $cmd = "rm -rf cache-webservices/*";
-        else
-            $cmd = "rm -rf cache-webservices/{$name}/{$sub_dir}";
-        shell_exec($cmd);
+        if ($_SERVER['VERSION_CACHE'] == 1) {
+            if ($name == "all")
+                $cmd = "rm -rf cache-webservices/*";
+            else
+                $cmd = "rm -rf cache-webservices/{$name}/{$sub_dir}";
+            shell_exec($cmd);
+        }
+
+        if ($_SERVER['VERSION_CACHE'] == 2) {
+            /* $log = new LogCache($name, 'deleted');
+        $this->em->persist($log);
+        $this->em->flush();*/
+        }
 
         return new Response("Operation successfully completed : $cmd");
     }

@@ -196,7 +196,7 @@ class IndexController extends AbstractController
      */
     public function confirmation($id, WSSejourHotel $sejourHotel, Trail $trail, Session $session, SluggerInterface $slugger): Response
     {
-        $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id]);
+        $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id, "DisableClientVerification" => true]);
         $BookingDetails['BookingCreation'] = $BookingDetails['Booking'];
         unset($BookingDetails['Booking']);
 

@@ -56,41 +56,43 @@ class Generale
         $folder_json_file = "cache-webservices{$DIR_SEP}{$service}{$DIR_SEP}{$sub_dir}";
         $path_json_file = "{$folder_json_file}{$DIR_SEP}$cache.json";
 
-        if ($cache and file_exists($path_json_file) and !$request->get('not-cache')) {
 
-            /*$logDeleted = $this->em->createQueryBuilder()
-                ->select('lc.date')
-                ->from(LogCache::class, 'lc')
-                ->where('lc.action = :action')
-                ->andWhere('lc.nameService = :nameService')
-                ->setParameters([
-                    'action' => 'deleted',
-                    'nameService' => $service
-                ])
-                ->orderBy('lc.date', 'DESC')
-                ->getQuery()->getOneOrNullResult();
+        if ($cache and !$request->get('not-cache')) {
+            if ($_SERVER['VERSION_CACHE'] == 1 and file_exists($path_json_file))
+                return json_decode(file_get_contents($path_json_file), true);
 
-            $logUpdated = $this->em->createQueryBuilder()
-                ->select('lc.date')
-                ->from(LogCache::class, 'lc')
-                ->where('lc.action = :action')
-                ->andWhere('lc.nameService = :nameService')
-                ->setParameters([
-                    'action' => 'updated',
-                    'nameService' => $service
-                ])
-                ->orderBy('lc.date', 'DESC')
-                ->getQuery()->getOneOrNullResult();
+            if ($_SERVER['VERSION_CACHE'] == 2) {
+                /*$logDeleted = $this->em->createQueryBuilder()
+                    ->select('lc.date')
+                    ->from(LogCache::class, 'lc')
+                    ->where('lc.action = :action')
+                    ->andWhere('lc.nameService = :nameService')
+                    ->setParameters([
+                        'action' => 'deleted',
+                        'nameService' => $service
+                    ])
+                    ->orderBy('lc.date', 'DESC')
+                    ->getQuery()->getOneOrNullResult();
 
-            if (!$logDeleted or !$logUpdated or $logUpdated['date'] > $logDeleted['date']){
-                $log = new LogCache($service, 'updated');
-                $this->em->persist($log);
-                $this->em->flush();
-            }*/
+                $logUpdated = $this->em->createQueryBuilder()
+                    ->select('lc.date')
+                    ->from(LogCache::class, 'lc')
+                    ->where('lc.action = :action')
+                    ->andWhere('lc.nameService = :nameService')
+                    ->setParameters([
+                        'action' => 'updated',
+                        'nameService' => $service
+                    ])
+                    ->orderBy('lc.date', 'DESC')
+                    ->getQuery()->getOneOrNullResult();
 
-            return json_decode(file_get_contents($path_json_file), true);
+                if (!$logDeleted or !$logUpdated or $logUpdated['date'] > $logDeleted['date']){
+                    $log = new LogCache($service, 'updated');
+                    $this->em->persist($log);
+                    $this->em->flush();
+                }*/
+            }
         }
-
 
         $connexion = [
             'login' => $login,
@@ -146,13 +148,19 @@ class Generale
 
         try {
             if ($cache and self::isJson($output)) {
-                if (!is_dir($folder_json_file))
-                    if (PHP_OS_FAMILY === "Linux")
-                        exec("mkdir -p -m 777 $folder_json_file");
-                    elseif (PHP_OS_FAMILY === "Windows")
-                        exec("mkdir $folder_json_file");
+                if ($_SERVER['VERSION_CACHE'] == 1) {
+                    if (!is_dir($folder_json_file))
+                        if (PHP_OS_FAMILY === "Linux")
+                            exec("mkdir -p -m 777 $folder_json_file");
+                        elseif (PHP_OS_FAMILY === "Windows")
+                            exec("mkdir $folder_json_file");
 
-                file_put_contents($path_json_file, $output);
+                    file_put_contents($path_json_file, $output);
+                }
+
+                if ($_SERVER['VERSION_CACHE'] == 2) {
+
+                }
             }
         } catch (\Exception $exception) {
         }
