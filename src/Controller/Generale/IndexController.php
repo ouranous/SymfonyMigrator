@@ -95,7 +95,6 @@ class IndexController extends AbstractController
                 ],
                 'body' => $this->renderView($this->service->checkCustomTemplate('recu-paiement.html.twig'), [
                     'client' => $client,
-                    'showLogo' => false,
                     'date' => $date,
                     'reference' => $reference,
                     'montant' => $montant,
@@ -111,7 +110,6 @@ class IndexController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('recu-paiement.html.twig'), [
             'client' => $client,
             'date' => $date,
-            'showLogo' => true,
             'reference' => $reference,
             'montant' => $montant,
             'params' => $params,
