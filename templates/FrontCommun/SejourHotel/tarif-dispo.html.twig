@@ -8,6 +8,7 @@
     {% endif %}
 
     {% include checkCustomTemplate("SejourHotel/tarif-dispo-content.html.twig") %}
+
 {% endblock %}
 
 {% block jquery %}
@@ -24,6 +25,7 @@
         var options = []
         var corrdBancaire = ''
         var pointsVente = []
+        var pointsVenteFranchise = []
         var methodPayment = []
         var typePayment = []
         var etatChambres = {
@@ -57,12 +59,39 @@
         configurationPayement = {{ ConfigurationPayement|json_encode|raw }}
         if (configurationPayement == null)
             configurationPayement = []
-        methodPayment = BookingCreation.MethodPayment
+        //methodPayment = BookingCreation.MethodPayment
         typePayment = BookingCreation.TypePayment
         corrdBancaire = BookingCreation.BankingDetails
         hotel = BookingCreation.Hotel
         options = hotel.Option
         {% endif %}
+
+
+    /*   BookingCreation.PointVente.forEach((PV) => {
+            if (PV.details.franchise){
+                pointsVenteFranchise.push(PV);
+            }else{
+                pointsVente.push(PV);
+
+            }
+        });*/
+        BookingCreation.MethodPayment.forEach((MP,index) => {
+
+            methodPayment.push({"value": MP ,"franchise":false })
+        });
+
+
+
+
+    BookingCreation.TypePayment.forEach((TP,index) => {
+        if ([1, 12, 10].includes(TP[0].value)){
+
+            typePayment.push(TP);
+             methodPayment.push({"value": "Franchise" ,"franchise":true });
+        }
+    });
+
+
 
         var Request ={{ Request|json_encode|raw }};
         var paramsRouteDetails = Request.params_route_details_hotel;
@@ -84,7 +113,10 @@
 
         if (Request.HotelBooking.ConfigurationPayement == null && configurationPayement.length > 0)
             Request.HotelBooking.ConfigurationPayement = configurationPayement[0].id
-
+        console.log("methodPayment => ", methodPayment);
+        console.log("typePayment => ", typePayment);
+        console.log("pointsVenteFranchise => ", pointsVenteFranchise);
+        console.log("pointsVente => ", pointsVente);
         var vjsForm = new Vue({
             el: "#vjs-form",
             data: {
@@ -93,6 +125,7 @@
                 options1: options.slice(0, Math.ceil(options.length / 2)),
                 options2: options.slice(Math.ceil(options.length / 2)),
                 pointsVente: pointsVente,
+                franchise:false,
                 configurationPayement: configurationPayement,
                 methodPayment: methodPayment,
                 typePayment: typePayment,
@@ -121,7 +154,8 @@
                 },
             },
             methods: {
-                selectModePayement(index) {
+                selectModePayement(index,franchise) {
+                    this.franchise=franchise
                     this.request.HotelBooking.MethodPayment = this.typePayment[index][0].value
                 }
             },

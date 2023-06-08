@@ -100,8 +100,6 @@ class IndexController extends AbstractController
         }
 
 
-       // dump($session->get($key, $this->typeVoyages[$type]),$themes,$pays,$type).die;
-
 
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/listvoyages.html.twig'), [
             'title' => $session->get($key, $this->typeVoyages[$type]),
@@ -205,6 +203,7 @@ class IndexController extends AbstractController
                 'libelle' => $item['libelle'],
                 'tel' => implode(' / ', $tel),
                 'adresse' => $item['adresse'],
+                'franchise' => $item['franchise'],
             ];
         }, $WSCMS->PointVente()['PointsVente']);
         $ModePayement = $WSCMS->ModePayement([
@@ -265,9 +264,9 @@ class IndexController extends AbstractController
 
         $res = $voyagesOrganise->saveReservation($_POST);
 
-
         if ($request->isXmlHttpRequest())
             return new JsonResponse($res);
+
 
         if (isset($res['Resultat']['id']))
             if ($request->files->get('fichier') != null)
