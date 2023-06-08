@@ -684,16 +684,31 @@
                                             {% endif %}
                                             {{ "Mode de paiement"|trans }} </h2>
                                     </div>
+                                    {% set  tablePv = pointsventes | filter (p=>not p.franchise) %}
+                                    {% set  tablePvFranchise =pointsventes | filter (p=>p.franchise) %}
+                                   {% set typePaymentAgence = typePayment | filter (tp=> tp | filter (tp1=> tp1.value in [1,12,10]) | length > 0) %}
+
                                     <div class="step">
                                         <ul class="nav nav-tabs">
                                             {% for method in methodPayment %}
                                                 <li {% if loop.first %}class="active"{% endif %}>
                                                     <a data-toggle="tab"
-                                                       onclick="$('[name=payment_type][value=\'{{ typePayment[loop.index0][0]['value'] }}\']').prop('checked',true)"
+                                                       onclick="$('#method{{ loop.index }} [name=payment_type]:first').prop('checked',true) ; $('#method{{ loop.index }} [name=point_vente]:first').prop('checked',true)"
                                                        href="#method{{ loop.index }}"><b>{{ method }}</b></a>
                                                 </li>
                                             {% endfor %}
+                                            {# --------------------------------------------- Start Btn Franchise ---------------------------------- #}
+                                            {% if  tablePvFranchise | length > 0 %}
+                                                <li >
+                                                    <a data-toggle="tab"
+                                                       onclick="$('#methodfranchise [name=payment_type]:first').prop('checked',true); $('#methodfranchise [name=point_vente]:first').prop('checked',true)  "
+                                                            href="#methodfranchise"><b>Franchise</b></a>
+                                                </li>
+                                            {% endif %}
+                                            {# --------------------------------------------- Start Btn Franchise ---------------------------------- #}
                                         </ul>
+
+
                                         <div class="tab-content" style=" margin-top: 25px; ">
 
                                             {% for type in typePayment %}
@@ -712,7 +727,7 @@
                                                     {% endfor %}
                                                     {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
                                                         <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
-                                                        {% for pointvente in pointsventes %}
+                                                        {% for pointvente in tablePv %}
                                                             <div class="custom-control custom-radio">
                                                                 <label class="custom-control-label">
                                                                     <input type="radio"
@@ -737,6 +752,42 @@
                                                     {% endif %}
                                                 </div>
                                             {% endfor %}
+
+{# --------------------------------------------- Start Container Franchise ---------------------------------- #}
+
+                                            {% for type in typePaymentAgence %}
+                                            <div id="methodfranchise"
+                                                 class="tab-pane {% if loop.first %}fade in active{% endif %}"
+                                                 style="min-height: auto !important;">
+                                                {% for item in type %}
+                                                    <div class="custom-control custom-radio">
+                                                        <label class="custom-control-label">
+                                                            <input type="radio"    name="payment_type"
+                                                                   value="{{ item.value }}"
+                                                                   class="custom-control-input">
+                                                            {{ item.libelle|raw }} </label>
+                                                    </div>
+                                                {% endfor %}
+                                                {% endfor %}
+                                                    <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+                                                    {% for pointvente in tablePvFranchise %}
+                                                        <div class="custom-control custom-radio">
+                                                            <label class="custom-control-label">
+                                                                <input type="radio"
+                                                                       name="point_vente" value="{{ pointvente.id }}"
+                                                                       class="custom-control-input">
+                                                                {{ pointvente.libelle }}
+                                                                : {{ pointvente.adresse }}.
+                                                                {{ "Tél:"|trans }} {{ pointvente.tel }}</label>
+                                                        </div>
+                                                    {% endfor %}
+                                            </div>
+
+
+
+
+{# --------------------------------------------- End Container Franchise ------------------------------------ #}
+
                                         </div>
                                     </div>
                                 {% endif %}

@@ -294,35 +294,31 @@
                             </div>
                             <div class="step paiement-tabs">
                                 <ul class="nav nav-tabs">
-                                    <li :class="{ active: typePayment[index_mode].map(x => x['value']).includes(request.HotelBooking.MethodPayment) }"
+                                    <li :class="{ active: typePayment[index_mode].map(x => x['value']).includes(request.HotelBooking.MethodPayment)  && mode.franchise == franchise }"
                                         v-for="(mode , index_mode) in methodPayment"
-                                        @click="selectModePayement(index_mode)">
-                                        <a data-toggle="tab" :href="'#mode-' + index_mode"><b>${ mode }</b></a>
+                                        @click="selectModePayement(index_mode,mode.franchise)">
+                                        <a data-toggle="tab" :href="'#mode.value-' + index_mode"><b>${ mode.value } </b></a>
                                     </li>
                                 </ul>
                                 <div class="tab-content" style=" margin-top: 25px; ">
 
-                                    <div v-for="(mode , index_mode) in methodPayment" :id="'mode-' + index_mode"
+                                    <div v-for="(mode , index_mode) in methodPayment" :id="'mode.value-' + index_mode"
                                          class="tab-pane fade"
-                                         :class="{ 'in active': typePayment[index_mode].map(x => x['value']).includes(request.HotelBooking.MethodPayment) }">
-                                        <div class="custom-control custom-radio"
-                                             v-for="(type , index_type) in typePayment[index_mode]">
-                                            <input type="radio" :id="'radio-' + index_mode + index_type"
-                                                   :value="type.value"
-                                                   name="type-payment"
-                                                   v-model="request.HotelBooking.MethodPayment"
-                                                   class="custom-control-input typePayment">
-                                            <label class="custom-control-label"
-                                                   :for="'radio-' + index_mode + index_type"
-                                                   v-html="type.libelle"></label>
+                                         :class="{ 'in active': typePayment[index_mode].map(x => x['value']).includes(request.HotelBooking.MethodPayment) && mode.franchise == franchise }">
+
+                                        <div v-if="mode.franchise == franchise" class="custom-control custom-radio"  v-for="(type , index_type) in typePayment[index_mode]">
+
+                                            <input type="radio" :id="'radio-' + index_mode + index_type"  :value="type.value"
+                                                   name="type-payment" v-model="request.HotelBooking.MethodPayment"   class="custom-control-input typePayment">
+                                            <label class="custom-control-label"  :for="'radio-' + index_mode + index_type"   v-html="type.libelle"></label>
                                         </div>
+
                                     </div>
-                                </div>
 
                                 <template v-if="pointsVente.length > 0">
                                     <h5 v-show="viewPointVente">  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
                                     <div v-show="viewPointVente" class="custom-control custom-radio pt-vente-tarif"
-                                         v-for="(point_vente , index) in pointsVente">
+                                         v-for="(point_vente , index) in pointsVente.filter(p => p.details.franchise == franchise)">
                                         <input type="radio" :id="'pointvente' + index" :value="point_vente.id"
                                                name="pointvente" v-model="request.HotelBooking.PointVente"
                                                class="custom-control-input pointvente">
@@ -338,6 +334,7 @@
                                         </label>
                                     </div>
                                 </template>
+
 
                                 <template v-if="configurationPayement.length > 0">
                                     <h5 v-show="viewConfigurationPayement && configurationPayement.length > 1">  {{ "Veuillez sélectionner un mode de paiement éléctronique :"|trans }}</h5>
