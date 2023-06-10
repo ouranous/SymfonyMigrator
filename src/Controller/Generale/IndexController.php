@@ -233,7 +233,6 @@ class IndexController extends AbstractController
      */
     public function contact(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
     {
-        //setcookie("user", date('d/m/Y H:i:s'), 0, "/", "", false, true);
         $infoAgence = $generaleExtension->getAgence()['information'];
 
         $form = $this->createFormBuilder(null, ['csrf_protection' => true])
