@@ -17,6 +17,7 @@
             vjsForm.request.HotelBooking.Client.GSM = $('#gsm').val().replace(/[^0-9 ]/g, '')
         }
 
+
         var BookingCreation = []
         var chambres = []
         var conditionsAnn = []
@@ -67,33 +68,24 @@
         {% endif %}
 
 
-    /*   BookingCreation.PointVente.forEach((PV) => {
-            if (PV.details.franchise){
-                pointsVenteFranchise.push(PV);
-            }else{
-                pointsVente.push(PV);
+        BookingCreation.MethodPayment.forEach((MP, index) => {
 
-            }
-        });*/
-        BookingCreation.MethodPayment.forEach((MP,index) => {
-
-            methodPayment.push({"value": MP ,"franchise":false })
+            methodPayment.push({"value": MP, "franchise": false})
         });
 
 
+        BookingCreation.TypePayment.forEach((TP, index) => {
+            if ([1, 12, 10].includes(TP[0].value)) {
+
+                typePayment.push(TP);
+                methodPayment.push({"value": "Franchise", "franchise": true});
+            }
+        });
 
 
-    BookingCreation.TypePayment.forEach((TP,index) => {
-        if ([1, 12, 10].includes(TP[0].value)){
-
-            typePayment.push(TP);
-             methodPayment.push({"value": "Franchise" ,"franchise":true });
-        }
-    });
-
-
-
+        console.log("Request.HotelBooking => ", Request.HotelBooking)
         var Request ={{ Request|json_encode|raw }};
+        console.log("Request.HotelBooking 11 => ", Request.HotelBooking)
         var paramsRouteDetails = Request.params_route_details_hotel;
 
         var url = Routing.generate('details_hotel', {
@@ -107,6 +99,10 @@
         $('.modifier_recherche').attr("href", url);
 
         Request.HotelBooking.PreBooking = false
+
+
+        if (Request.HotelBooking.PointVente == null && pointsVente.length > 0)
+            Request.HotelBooking.PointVente = pointsVente[0].id
 
         if (Request.HotelBooking.PointVente == null && pointsVente.length > 0)
             Request.HotelBooking.PointVente = pointsVente[0].id
@@ -125,7 +121,7 @@
                 options1: options.slice(0, Math.ceil(options.length / 2)),
                 options2: options.slice(Math.ceil(options.length / 2)),
                 pointsVente: pointsVente,
-                franchise:false,
+                franchise: false,
                 configurationPayement: configurationPayement,
                 methodPayment: methodPayment,
                 typePayment: typePayment,
@@ -154,9 +150,16 @@
                 },
             },
             methods: {
-                selectModePayement(index,franchise) {
-                    this.franchise=franchise
+                selectModePayement(index, franchise) {
+                    this.franchise = franchise
                     this.request.HotelBooking.MethodPayment = this.typePayment[index][0].value
+                    this.request.HotelBooking.PointVente = this.pointsVente.filter(p => p.details.franchise == this.franchise)[0].id
+
+                },
+                selectAgence() {
+                    $('input:not(:checked)').parent().removeClass("pt-vente-select");
+                    $('input:checked').attr("id",this.request.HotelBooking.PointVente).parent().addClass("pt-vente-select");
+
                 }
             },
             mounted() {
@@ -177,7 +180,7 @@
                 editMontantHotel: false,
                 sousTotal: parseFloat(BookingCreation.SubTotal).formatMoney(3, ',', ' '),
                 remise: parseFloat(BookingCreation.Discount).formatMoney(3, ',', ' '),
-                modeReglements: BookingCreation.PaymentMethodForDiscount !== undefined ? 'En cas de paiement par: '+BookingCreation.PaymentMethodForDiscount : '',
+                modeReglements: BookingCreation.PaymentMethodForDiscount !== undefined ? 'En cas de paiement par: ' + BookingCreation.PaymentMethodForDiscount : '',
                 frais: parseFloat(BookingCreation.Charge).formatMoney(3, ',', ' '),
                 timbre: parseFloat(BookingCreation.Timbre).formatMoney(3, ',', ' '),
                 {% if configAffichage.HOTEL.EDIT_PAY_AT_HOTEL == 'oui' %}
@@ -275,11 +278,12 @@
         </script>
     {% endif %}
     <script>
-        $(document).ready(function () {
-            $('.pointvente').click(function () {
-                $('input:not(:checked)').parent().removeClass("pt-vente-select");
-                $('input:checked').parent().addClass("pt-vente-select");
-            });
+
+        $(document).on('click', '.pointvente', function () {
+
+            $('input:not(:checked)').parent().removeClass("pt-vente-select");
+             $('input:checked').parent().addClass("pt-vente-select");
         });
+
     </script
 {% endblock %}

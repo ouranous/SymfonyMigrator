@@ -293,10 +293,10 @@
                                     {{ "Mode de paiement"|trans }}</h2>
                             </div>
                             <div class="step paiement-tabs">
-                                <ul class="nav nav-tabs">
+                                <ul class="nav nav-tabs " @click="selectAgence() ">
                                     <li :class="{ active: typePayment[index_mode].map(x => x['value']).includes(request.HotelBooking.MethodPayment)  && mode.franchise == franchise }"
                                         v-for="(mode , index_mode) in methodPayment"
-                                        @click="selectModePayement(index_mode,mode.franchise)">
+                                        @click="selectModePayement(index_mode,mode.franchise);">
                                         <a data-toggle="tab" :href="'#mode.value-' + index_mode"><b>${ mode.value } </b></a>
                                     </li>
                                 </ul>
@@ -315,15 +315,19 @@
 
                                     </div>
 
-                                <template v-if="pointsVente.length > 0">
+                                <template v-if="pointsVente.length > 0"  >
+
                                     <h5 v-show="viewPointVente">  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+
                                     <div v-show="viewPointVente" class="custom-control custom-radio pt-vente-tarif"
-                                         v-for="(point_vente , index) in pointsVente.filter(p => p.details.franchise == franchise)">
-                                        <input type="radio" :id="'pointvente' + index" :value="point_vente.id"
-                                               name="pointvente" v-model="request.HotelBooking.PointVente"
+                                         v-for="(point_vente , index) in pointsVente.filter(p => p.details.franchise == franchise)"
+                                         id = "pointVente">
+
+                                        <input type="radio" :id="'pointvente' + point_vente.id" :value="point_vente.id"
+                                               name="pointVente" v-model="request.HotelBooking.PointVente"
                                                class="custom-control-input pointvente">
                                         <label class="custom-control-label label-pt-vente-tarif"
-                                               :for="'pointvente' + index">
+                                               :for="'pointvente' + point_vente.id">
                                             <span class="font-weight-500"> ${ point_vente.details.libelle }</span>
                                             <p class="mb-1 margin-no">
                                                 <i class="fa fa-map-marker"></i> ${ point_vente.details.adresse }
