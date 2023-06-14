@@ -176,6 +176,15 @@ class IndexController extends AbstractController
      */
     public function facteurs(WSEspaceAffilie $WSEspaceAffelie): Response
     {
+
+        $client =$this->get('session')->get('client');
+
+       if (isset($client["amicale"]["configs"]["HIDE_LIST_FACTURE"]) && strtoupper($client["amicale"]["configs"]["HIDE_LIST_FACTURE"]) == "TRUE"){
+           $this->addFlash('danger', 'accès refusé');
+           return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
+       }
+
+
         $params = ['Paginator' => [
             'Page' => 1,
             'CountPerPage' => 10
