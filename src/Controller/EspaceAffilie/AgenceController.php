@@ -74,6 +74,8 @@ class AgenceController extends AbstractController
             case 'SHT':
                 $route_detail = 'espace_affilie_reservation_detail';
                 break;
+            case 'VO':
+                $route_detail = 'espace_affilie_reservation_detail_voyageorganise';
         }
         return $this->redirectToRoute($route_detail, ['id' => $id]);
     }
