@@ -130,11 +130,10 @@
 {% endif %}
 
 
-
-<div id="tarifs" class="detail-block f">
+<div id="tarifs" class="detail-block">
     {% if details.firstPeriode is not null %}
         <div class="detail-title">
-            <h2 class="title-left">    {% if type ==8 %} {{ (details.titreEvenSansHebergement ? details.titreEvenSansHebergement : "Événement Sans Hébergement")|trans}} {% else %} {{ "Tarifs "|trans }} {% endif %}</h2>
+            <h2 class="title-left">    {% if type ==8 %} {{ (details.titreEvenSansHebergement ? details.titreEvenSansHebergement : "Événement Sans Hébergement")|trans }} {% else %} {{ "Tarifs "|trans }} {% endif %}</h2>
 
         </div>
 
@@ -152,7 +151,7 @@
                                                {% if not loop.parent.loop.first %}hidden{% endif %}>
                                             <input type="radio" name="packs" value="{{ pack.id }}"
                                                    {% if loop.parent.loop.first and loop.first %}checked{% endif %}
-                                                   >
+                                            >
                                             {{ pack.libelle }}
                                         </label>
                                     </div>
@@ -195,7 +194,8 @@
                                 {% for periode in details.PERIODES %}
                                     {% for pack in periode.PACKS %}
                                         <option class="packs-{{ periode.id }}"
-                                                {% if not loop.parent.loop.first %}hidden{% endif %} value="{{ pack.id }}"
+                                                {% if not loop.parent.loop.first %}hidden{% endif %}
+                                                value="{{ pack.id }}"
                                                 {% if loop.parent.loop.first and loop.first %}selected{% endif %}>{{ pack.libelle }}
                                             {% if (periode.nombreInscription >= periode.maxInscription or  periode.complet == true) and (type !=8 ) %} disabled {% endif %}
                                         </option>
@@ -212,6 +212,7 @@
                             {% for periode in details.PERIODES %}
                                 <option value="{{ periode.id }}"
                                         {% if loop.first %}selected{% endif %}   {% if (periode.nombreInscription >= periode.maxInscription or  periode.complet == true) and (type !=8 ) %} disabled {% endif %}>
+                                    ({{ periode.PACKS| length }}packs)
                                     {% if configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle" %}
                                         {{ periode.libelle }} {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}({{ periode.maxInscription - periode.nombreInscription }} Nbr places disponibles)
                                     {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "periode" %}
@@ -229,273 +230,16 @@
             {% endif %}
 
 
-
             <div class="col-md-12 col-sm-12 col-xs-12">
                 <div class="avn-price-table avn-style15 avn-col-4">
                     {% if details.PERIODES | length > 0 %}
                         {% for periode in details.PERIODES %}
-                            {% set comptePack=periode.PACKS|length %}
                             {% if type == 8 %}
                                 <div class="pack_item" id="p-{{ periode.id }}"
                                      style="padding-top:20px;{% if loop.first %}display:block;{% else %}display:none;{% endif %}">
 
-                                    <div class="avn-price-table avn-style15 avn-col-4">
-                                        <!--items-->
-                                        <div class="avn-items1">
-                                            {% set pack = periode.PACKS[0] %}
-                                            <style>
-                                                {% for order in ['single','double','triple','quadruple'] %}
-                                                ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
-                                                    order: {{ attribute( pack.orderChambres, order) }}
-                                                }
-
-                                                {% endfor %}
-                                            </style>
-                                            <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
-                                                {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
-                                                    <li class="font-front single">
-                                                        <span> {{ pack.tarifs.single.name|trans }} </span>
-                                                    </li>
-                                                {% endif %}
-
-                                                {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                    <li class="font-front">
-                                                        <span> {{ "Tarif Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}</span>
-                                                    </li>
-                                                {% endif %}
-
-                                                {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                    <li class="font-front">
-                                                        <span>{{ "Tarif Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}</span>
-                                                    </li>
-                                                {% endif %}
-                                                {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
-                                                    <li class="font-front">
-                                                        <span> {{ "Tarif Bébé"|trans }}</span>
-                                                    </li>
-                                                {% endif %}
-                                            </ul>
-                                        </div>
-                                        <!--/items-->
-                                        {% if add_select_pack %}
-
-                                            <div class="avn-tables">
-                                                {% for pack in periode.PACKS %}
-                                                    <div id="periode{{ periode.id }}-pack{{ pack.id }}"
-                                                         {% if not (loop.parent.loop.first and loop.first ) %}style="display: none"{% endif %}
-                                                         class="avn-table periode-pack">
-
-                                                        <!--table header-->
-                                                        <div class="header">
-
-                                                            <!--package-->
-                                                            <h4 class="package"
-                                                                title="{{ pack.libelle }}">{{ pack.libelle }} </h4>
-                                                            <!--/package-->
-                                                        </div>
-                                                        <!--/table header-->
-
-
-                                                        <!--table items-->
-                                                        <div class="avn-items2">
-                                                            <style>
-                                                                {% for order in ['single','double','triple','quadruple'] %}
-                                                                ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
-                                                                    order: {{ attribute( pack.orderChambres, order) }}
-                                                                }
-
-                                                                {% endfor %}
-                                                            </style>
-                                                            <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
-                                                                {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
-                                                                    <li class="font-front single">
-                                                                        <span>  {{ pack.tarifs.single.name|trans }}</span>
-                                                                        {% if  pack.tarifs.single.vente > 0.000 %}
-                                                                            {{ pack.tarifs.single.vente }}
-                                                                            <sup>TND </sup>
-                                                                        {% elseif pack.tarifs.single.vente == "0.000" %}
-                                                                            {{ "gratuit"|trans }}
-                                                                        {% else %}
-                                                                            {#  <i class="fa fa-close avn-icon-red"></i>#}
-                                                                            {{ "sur demande"|trans }}
-                                                                        {% endif %}
-                                                                    </li>
-                                                                {% endif %}
-                                                                {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                                    <li class="font-front">
-                                                                        <span>  {{ "Tarif Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}   {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}</span>
-                                                                        {% if pack.tarifs.enfant1.separer > 0.000 %}
-                                                                            {{ pack.tarifs.enfant1.separer }}
-                                                                            <sup>TND </sup>
-                                                                        {% elseif pack.tarifs.enfant1.separer == "0.000" %}
-                                                                            {{ "gratuit"|trans }}
-                                                                        {% else %}
-                                                                            {{ "sur demande"|trans }}
-                                                                        {% endif %}
-                                                                    </li>
-                                                                {% endif %}
-                                                                {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                                    <li class="font-front">
-                                                                        <span>{{ "Tarif Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}</span>
-
-                                                                        {% if pack.tarifs.enfant2.separer > 0.000 %}
-                                                                            {{ pack.tarifs.enfant2.separer }}
-                                                                            <sup>TND </sup>
-                                                                        {% elseif pack.tarifs.enfant2.separer == "0.000" %}
-                                                                            {{ "gratuit"|trans }}
-                                                                        {% else %}
-                                                                            {{ "sur demande"|trans }}
-                                                                        {% endif %}
-
-                                                                    </li>
-                                                                {% endif %}
-                                                                {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
-                                                                    <li class="font-front">
-                                                                        <span>  {{ "Tarif Bébé"|trans }}</span>
-                                                                        {% if pack.tarifs.bebe > 0.000 %}
-                                                                            {{ pack.tarifs.bebe }}
-                                                                            <sup>TND </sup>
-                                                                        {% elseif pack.tarifs.bebe == "0.000" %}
-                                                                            {{ "gratuit"|trans }}
-                                                                        {% else %}
-                                                                            {{ "sur demande"|trans }}
-                                                                        {% endif %}
-                                                                    </li>
-                                                                {% endif %}
-
-                                                            </ul>
-
-                                                        </div>
-                                                        <!--/table items-->
-
-                                                        <div class="avn-btn-main">
-                                                            <!--table button-->
-                                                            <a href='{{ path('reservation',{'slug':details.slug,'pack':pack.id,'periode':periode.id}) }}'
-                                                               class="avn-btn">
-                                                                <i class="ion-ios-cart"></i>
-                                                                {{ "Réserver"|trans }}
-                                                            </a>
-                                                            <!--/table button-->
-                                                        </div>
-
-                                                    </div>
-                                                {% endfor %}
-                                            </div>
-
-                                        {% else %}
-
-                                            <div class="avn-tables">
-                                                {% if periode.PACKS | length > 0 %}
-                                                    {% for pack in periode.PACKS %}
-                                                        {% if loop.index<=2 %}
-                                                            <!--table-->
-                                                            <div class="avn-table">
-
-                                                                <!--table header-->
-                                                                <div class="header">
-
-                                                                    <!--package-->
-                                                                    <h4 class="package"
-                                                                        title="{{ pack.libelle }}">{{ pack.libelle }} </h4>
-                                                                    <!--/package-->
-                                                                </div>
-                                                                <!--/table header-->
-
-
-                                                                <!--table items-->
-                                                                <div class="avn-items2">
-                                                                    <style>
-                                                                        {% for order in ['single','double','triple','quadruple'] %}
-                                                                        ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
-                                                                            order: {{ attribute( pack.orderChambres, order) }}
-                                                                        }
-
-                                                                        {% endfor %}
-                                                                    </style>
-                                                                    <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
-                                                                        {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
-                                                                            <li class="font-front single">
-                                                                                <span>  {{ pack.tarifs.single.name|trans }}</span>
-                                                                                {% if  pack.tarifs.single.vente > 0.000 %}
-                                                                                    {{ pack.tarifs.single.vente }}
-                                                                                    <sup>TND </sup>
-                                                                                {% elseif pack.tarifs.single.vente == "0.000" %}
-                                                                                    {{ "gratuit"|trans }}
-                                                                                {% else %}
-                                                                                    {#  <i class="fa fa-close avn-icon-red"></i>#}
-                                                                                    {{ "sur demande"|trans }}
-                                                                                {% endif %}
-                                                                            </li>
-                                                                        {% endif %}
-                                                                        {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                                            <li class="font-front">
-                                                                                <span>  {{ "Tarif Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}   {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}</span>
-                                                                                {% if pack.tarifs.enfant1.separer > 0.000 %}
-                                                                                    {{ pack.tarifs.enfant1.separer }}
-                                                                                    <sup>TND </sup>
-                                                                                {% elseif pack.tarifs.enfant1.separer == "0.000" %}
-                                                                                    {{ "gratuit"|trans }}
-                                                                                {% else %}
-                                                                                    {{ "sur demande"|trans }}
-                                                                                {% endif %}
-                                                                            </li>
-                                                                        {% endif %}
-                                                                        {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                                            <li class="font-front">
-                                                                                <span>{{ "Tarif Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}</span>
-
-                                                                                {% if pack.tarifs.enfant2.separer > 0.000 %}
-                                                                                    {{ pack.tarifs.enfant2.separer }}
-                                                                                    <sup>TND </sup>
-                                                                                {% elseif pack.tarifs.enfant2.separer == "0.000" %}
-                                                                                    {{ "gratuit"|trans }}
-                                                                                {% else %}
-                                                                                    {{ "sur demande"|trans }}
-                                                                                {% endif %}
-
-                                                                            </li>
-                                                                        {% endif %}
-                                                                        {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
-                                                                            <li class="font-front">
-                                                                                <span>  {{ "Tarif Bébé"|trans }}</span>
-                                                                                {% if pack.tarifs.bebe > 0.000 %}
-                                                                                    {{ pack.tarifs.bebe }}
-                                                                                    <sup>TND </sup>
-                                                                                {% elseif pack.tarifs.bebe == "0.000" %}
-                                                                                    {{ "gratuit"|trans }}
-                                                                                {% else %}
-                                                                                    {{ "sur demande"|trans }}
-                                                                                {% endif %}
-                                                                            </li>
-                                                                        {% endif %}
-
-                                                                    </ul>
-
-                                                                </div>
-                                                                <!--/table items-->
-
-                                                                <div class="avn-btn-main">
-                                                                    <!--table button-->
-                                                                    <a href='{{ path('reservation',{'slug':details.slug,'pack':pack.id,'periode':periode.id}) }}'
-                                                                       class="avn-btn">
-                                                                        <i class="ion-ios-cart"></i>
-                                                                        {{ "Réserver"|trans }}
-                                                                    </a>
-                                                                    <!--/table button-->
-                                                                </div>
-
-                                                            </div>
-                                                            <!--/table-->
-                                                        {% endif %}
-                                                    {% endfor %}
-                                                {% endif %}
-                                            </div>
-
-                                        {% endif %}
-
-                                    </div>
-                                    {% if not add_select_pack and comptePack>=3 %}
-                                        <br>
+                                    {% for packs in periode.PACKS|array_chunk(2) %}
+                                        {% if not loop.first %}<br>{% endif %}
                                         <div class="avn-price-table avn-style15 avn-col-4">
                                             <!--items-->
                                             <div class="avn-items1">
@@ -511,45 +255,43 @@
                                                 <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
                                                     {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
                                                         <li class="font-front single">
-                                                            <span>{{ pack.tarifs.single.name }}</span>
+                                                            <span> {{ pack.tarifs.single.name|trans }} </span>
                                                         </li>
                                                     {% endif %}
 
                                                     {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
                                                         <li class="font-front">
-                                                            <span>{{ "Tarif Enfant entre " |trans }} {{ details.agesEnfant.minAge1 }}  {{ "et" |trans }} {{ details.agesEnfant.maxAge1 }}</span>
+                                                            <span> {{ "Tarif Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}</span>
                                                         </li>
                                                     {% endif %}
 
                                                     {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
                                                         <li class="font-front">
-                                                            <span>{{ "Tarif Enfant entre " |trans }} {{ details.agesEnfant.minAge2 }}  {{ "et" |trans }} {{ details.agesEnfant.maxAge2 }}</span>
+                                                            <span>{{ "Tarif Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}</span>
                                                         </li>
                                                     {% endif %}
-
                                                     {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
                                                         <li class="font-front">
-                                                            <span>  {{ "Tarif Bébé" |trans }}</span>
+                                                            <span> {{ "Tarif Bébé"|trans }}</span>
                                                         </li>
                                                     {% endif %}
                                                 </ul>
-
                                             </div>
                                             <!--/items-->
+                                            {% if add_select_pack %}
 
-                                            <div class="avn-tables">
-
-                                                {% for pack in periode.PACKS %}
-                                                    {% if loop.index>=3 and loop.index<=4 %}
-                                                        <!--table-->
-                                                        <div class="avn-table">
+                                                <div class="avn-tables">
+                                                    {% for pack in packs %}
+                                                        <div id="periode{{ periode.id }}-pack{{ pack.id }}"
+                                                             {% if not (loop.parent.loop.first and loop.first ) %}style="display: none"{% endif %}
+                                                             class="avn-table periode-pack">
 
                                                             <!--table header-->
                                                             <div class="header">
 
                                                                 <!--package-->
                                                                 <h4 class="package"
-                                                                    title="{{ pack.libelle }}"> {{ pack.libelle }} </h4>
+                                                                    title="{{ pack.libelle }}">{{ pack.libelle }} </h4>
                                                                 <!--/package-->
                                                             </div>
                                                             <!--/table header-->
@@ -568,7 +310,7 @@
                                                                 <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
                                                                     {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
                                                                         <li class="font-front single">
-                                                                            <span>  {{ pack.tarifs.single.name |trans }}  </span>
+                                                                            <span>  {{ pack.tarifs.single.name|trans }}</span>
                                                                             {% if  pack.tarifs.single.vente > 0.000 %}
                                                                                 {{ pack.tarifs.single.vente }}
                                                                                 <sup>TND </sup>
@@ -576,26 +318,26 @@
                                                                                 {{ "gratuit"|trans }}
                                                                             {% else %}
                                                                                 {#  <i class="fa fa-close avn-icon-red"></i>#}
-                                                                                {{ "sur demande " |trans }}
+                                                                                {{ "sur demande"|trans }}
                                                                             {% endif %}
                                                                         </li>
                                                                     {% endif %}
                                                                     {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
                                                                         <li class="font-front">
-                                                                            <span> {{ "Tarif Enfant"|trans }}</span>
+                                                                            <span>  {{ "Tarif Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}   {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}</span>
                                                                             {% if pack.tarifs.enfant1.separer > 0.000 %}
                                                                                 {{ pack.tarifs.enfant1.separer }}
                                                                                 <sup>TND </sup>
                                                                             {% elseif pack.tarifs.enfant1.separer == "0.000" %}
                                                                                 {{ "gratuit"|trans }}
                                                                             {% else %}
-                                                                                {{ "sur demande " |trans }}
+                                                                                {{ "sur demande"|trans }}
                                                                             {% endif %}
                                                                         </li>
                                                                     {% endif %}
                                                                     {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
                                                                         <li class="font-front">
-                                                                            <span>{{ "Tarif Enfant"|trans }}</span>
+                                                                            <span>{{ "Tarif Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}</span>
 
                                                                             {% if pack.tarifs.enfant2.separer > 0.000 %}
                                                                                 {{ pack.tarifs.enfant2.separer }}
@@ -603,21 +345,21 @@
                                                                             {% elseif pack.tarifs.enfant2.separer == "0.000" %}
                                                                                 {{ "gratuit"|trans }}
                                                                             {% else %}
-                                                                                {{ "sur demande " |trans }}
+                                                                                {{ "sur demande"|trans }}
                                                                             {% endif %}
 
                                                                         </li>
                                                                     {% endif %}
                                                                     {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
                                                                         <li class="font-front">
-                                                                            <span>  {{ "tarif bébé" |trans }} </span>
+                                                                            <span>  {{ "Tarif Bébé"|trans }}</span>
                                                                             {% if pack.tarifs.bebe > 0.000 %}
                                                                                 {{ pack.tarifs.bebe }}
                                                                                 <sup>TND </sup>
                                                                             {% elseif pack.tarifs.bebe == "0.000" %}
                                                                                 {{ "gratuit"|trans }}
                                                                             {% else %}
-                                                                                {{ "sur demande " |trans }}
+                                                                                {{ "sur demande"|trans }}
                                                                             {% endif %}
                                                                         </li>
                                                                     {% endif %}
@@ -632,67 +374,19 @@
                                                                 <a href='{{ path('reservation',{'slug':details.slug,'pack':pack.id,'periode':periode.id}) }}'
                                                                    class="avn-btn">
                                                                     <i class="ion-ios-cart"></i>
-                                                                    {{ "Réserver " |trans }}
+                                                                    {{ "Réserver"|trans }}
                                                                 </a>
                                                                 <!--/table button-->
                                                             </div>
 
                                                         </div>
-                                                        <!--/table-->
-                                                    {% endif %}
-                                                {% endfor %}
-
-                                            </div>
-
-                                        </div>
-                                    {% endif %}
-                                    {% if not add_select_pack and comptePack>=5 %}
-                                        <br>
-                                        <div class="avn-price-table avn-style15 avn-col-4">
-                                            <!--items-->
-                                            <div class="avn-items1">
-                                                {% set pack = periode.PACKS[0] %}
-                                                <style>
-                                                    {% for order in ['single','double','triple','quadruple'] %}
-                                                    ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
-                                                        order: {{ attribute( pack.orderChambres, order) }}
-                                                    }
-
                                                     {% endfor %}
-                                                </style>
-                                                <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
-                                                    {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
-                                                        <li class="font-front single">
-                                                            <span> {{ pack.tarifs.single.name }}</b></span>
-                                                        </li>
-                                                    {% endif %}
+                                                </div>
 
-                                                    {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                        <li class="font-front">
-                                                            <span>{{ "Tarif Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}</span>
-                                                        </li>
-                                                    {% endif %}
+                                            {% else %}
 
-                                                    {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                        <li class="font-front">
-                                                            <span>{{ "Tarif Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}</span>
-                                                        </li>
-                                                    {% endif %}
-
-                                                    {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
-                                                        <li class="font-front">
-                                                            <span> {{ "Tarif Bébé"|trans }}</span>
-                                                        </li>
-                                                    {% endif %}
-                                                </ul>
-
-                                            </div>
-                                            <!--/items-->
-
-                                            <div class="avn-tables">
-
-                                                {% for pack in periode.PACKS %}
-                                                    {% if loop.index>=5 and  loop.index<=10 %}
+                                                <div class="avn-tables">
+                                                    {% for pack in packs %}
                                                         <!--table-->
                                                         <div class="avn-table">
 
@@ -720,7 +414,7 @@
                                                                 <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
                                                                     {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
                                                                         <li class="font-front single">
-                                                                            <span>{{ pack.tarifs.single.name|trans }} </span>
+                                                                            <span>  {{ pack.tarifs.single.name|trans }}</span>
                                                                             {% if  pack.tarifs.single.vente > 0.000 %}
                                                                                 {{ pack.tarifs.single.vente }}
                                                                                 <sup>TND </sup>
@@ -734,7 +428,7 @@
                                                                     {% endif %}
                                                                     {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
                                                                         <li class="font-front">
-                                                                            <span>{{ "Tarif Enfant"|trans }}</span>
+                                                                            <span>  {{ "Tarif Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}   {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}</span>
                                                                             {% if pack.tarifs.enfant1.separer > 0.000 %}
                                                                                 {{ pack.tarifs.enfant1.separer }}
                                                                                 <sup>TND </sup>
@@ -747,7 +441,7 @@
                                                                     {% endif %}
                                                                     {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
                                                                         <li class="font-front">
-                                                                            <span>  {{ "Tarif Enfant"|trans }}</span>
+                                                                            <span>{{ "Tarif Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}</span>
 
                                                                             {% if pack.tarifs.enfant2.separer > 0.000 %}
                                                                                 {{ pack.tarifs.enfant2.separer }}
@@ -762,7 +456,7 @@
                                                                     {% endif %}
                                                                     {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
                                                                         <li class="font-front">
-                                                                            <span> {{ "Tarif Bébé"|trans }}</span>
+                                                                            <span>  {{ "Tarif Bébé"|trans }}</span>
                                                                             {% if pack.tarifs.bebe > 0.000 %}
                                                                                 {{ pack.tarifs.bebe }}
                                                                                 <sup>TND </sup>
@@ -781,7 +475,6 @@
 
                                                             <div class="avn-btn-main">
                                                                 <!--table button-->
-
                                                                 <a href='{{ path('reservation',{'slug':details.slug,'pack':pack.id,'periode':periode.id}) }}'
                                                                    class="avn-btn">
                                                                     <i class="ion-ios-cart"></i>
@@ -792,411 +485,20 @@
 
                                                         </div>
                                                         <!--/table-->
-                                                    {% endif %}
-                                                {% endfor %}
+                                                    {% endfor %}
+                                                </div>
 
-                                            </div>
+                                            {% endif %}
 
                                         </div>
-                                    {% endif %}
+                                    {% endfor %}
+
                                 </div>
                             {% else %}
                                 <div class="pack_item" id="p-{{ periode.id }}"
                                      style="padding-top:20px;{% if loop.first %}display:block;{% else %}display:none;{% endif %}">
-
-                                    <div class="avn-price-table avn-style15 avn-col-4">
-                                        <!--items-->
-                                        <div class="avn-items1">
-                                            {% set pack = periode.PACKS[0] %}
-                                            <style>
-                                                {% for order in ['single','double','triple','quadruple'] %}
-                                                ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
-                                                    order: {{ attribute( pack.orderChambres, order) }}
-                                                }
-
-                                                {% endfor %}
-                                            </style>
-                                            <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
-                                                {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
-                                                    <li class="font-front single">
-                                                        <span> {{ pack.tarifs.single.name }} </span>
-                                                    </li>
-                                                {% endif %}
-                                                {% if pack.tarifs.double is defined and pack.tarifs.double is not null %}
-                                                    <li class="font-front double">
-                                                        <span> {{ pack.tarifs.double.name }}  </span>
-                                                    </li>
-                                                {% endif %}
-                                                {% if pack.tarifs.triple is defined and pack.tarifs.triple is not null %}
-                                                    <li class="font-front triple">
-                                                        <span> {{ pack.tarifs.triple.name }} </span>
-                                                    </li>
-                                                {% endif %}
-                                                {% if pack.tarifs.quadruple is defined and pack.tarifs.quadruple is not null %}
-                                                    <li class="font-front quadruple">
-                                                        <span> {{ pack.tarifs.quadruple.name }} </span>
-                                                    </li>
-                                                {% endif %}
-
-
-                                                {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                    <li class="font-front">
-                                                        <span> {{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}  {{ "dans la chambre des parents"|trans }}</span>
-                                                    </li>
-                                                {% endif %}
-
-                                                {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                    <li class="font-front">
-                                                        <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}  {{ "dans la chambre des parents"|trans }}</span>
-                                                    </li>
-                                                {% endif %}
-
-                                                {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                    <li class="font-front">
-                                                        <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}  {{ "en chambre séparée"|trans }} </span>
-                                                    </li>
-                                                {% endif %}
-
-                                                {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                    <li class="font-front">
-                                                        <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}  {{ "en chambre séparée"|trans }}</span>
-                                                    </li>
-                                                {% endif %}
-                                                {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
-                                                    <li class="font-front">
-                                                        <span> {{ "Tarif bébé"|trans }}</span>
-                                                    </li>
-                                                {% endif %}
-                                            </ul>
-                                        </div>
-                                        <!--/items-->
-                                        {% if add_select_pack %}
-
-                                            <div class="avn-tables">
-                                                {% for pack in periode.PACKS %}
-                                                    <div id="periode{{ periode.id }}-pack{{ pack.id }}"
-                                                         {% if not (loop.parent.loop.first and loop.first ) %}hidden{% endif %}
-                                                         class="avn-table periode-pack">
-
-                                                        <!--table header-->
-                                                        <div class="header">
-
-                                                            <!--package-->
-                                                            <h4 class="package"
-                                                                title="{{ pack.libelle }}">{{ pack.libelle }} </h4>
-                                                            <!--/package-->
-                                                        </div>
-                                                        <!--/table header-->
-
-
-                                                        <!--table items-->
-                                                        <div class="avn-items2">
-                                                            <style>
-                                                                {% for order in ['single','double','triple','quadruple'] %}
-                                                                ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
-                                                                    order: {{ attribute( pack.orderChambres, order) }}
-                                                                }
-
-                                                                {% endfor %}
-                                                            </style>
-                                                            <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
-                                                                {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
-                                                                    <li class="font-front single">
-                                                                        <span>  {{ pack.tarifs.single.name }}</span>
-                                                                        {% if  pack.tarifs.single.vente > 0.000 %}
-                                                                            {{ pack.tarifs.single.vente|devise }}
-                                                                            <sup>{{ deviseSelected().symbole }} </sup>
-                                                                        {% else %}
-                                                                            {#  <i class="fa fa-close avn-icon-red"></i>#}
-                                                                            {{ "sur demande"|trans }}
-                                                                        {% endif %}
-                                                                    </li>
-                                                                {% endif %}
-                                                                {% if pack.tarifs.double is defined and pack.tarifs.double is not null %}
-                                                                    <li class="font-front double">
-                                                                        <span> {{ pack.tarifs.double.name }} </span>
-                                                                        {% if pack.tarifs.double.vente > 0.000 %}
-                                                                            {{ pack.tarifs.double.vente|devise }}
-                                                                            <sup>{{ deviseSelected().symbole }} </sup>
-                                                                        {% else %}
-                                                                            {{ "sur demande"|trans }}
-                                                                        {% endif %}
-
-                                                                    </li>
-                                                                {% endif %}
-                                                                {% if pack.tarifs.triple is defined and pack.tarifs.triple is not null %}
-                                                                    <li class="font-front triple">
-                                                                        <span> {{ pack.tarifs.triple.name }} </span>
-                                                                        {% if pack.tarifs.triple.vente > 0.000 %}
-                                                                            {{ pack.tarifs.triple.vente|devise }}
-                                                                            <sup>{{ deviseSelected().symbole }} </sup>
-                                                                        {% else %}
-                                                                            {{ "sur demande"|trans }}
-                                                                        {% endif %}
-                                                                    </li>
-                                                                {% endif %}
-
-                                                                {% if pack.tarifs.quadruple is defined and pack.tarifs.quadruple is not null %}
-                                                                    <li class="font-front quadruple">
-                                                                        <span> {{ pack.tarifs.quadruple.name }} </span>
-                                                                        {% if pack.tarifs.quadruple.vente > 0.000 %}
-                                                                            {{ pack.tarifs.quadruple.vente|devise }}
-                                                                            <sup>{{ deviseSelected().symbole }} </sup>
-                                                                        {% else %}
-                                                                            {{ "sur demande"|trans }}
-                                                                        {% endif %}
-                                                                    </li>
-                                                                {% endif %}
-                                                                {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                                    <li class="font-front">
-                                                                        <span>  {{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}   {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }} {{ "dans la chambre des parents" |trans }}</span>
-                                                                        {% if pack.tarifs.enfant1.parent > 0.000 %}
-                                                                            {{ pack.tarifs.enfant1.parent|devise }}
-                                                                            <sup>{{ deviseSelected().symbole }} </sup>
-                                                                        {% else %}
-                                                                            {{ "sur demande"|trans }}
-                                                                        {% endif %}
-                                                                    </li>
-                                                                {% endif %}
-                                                                {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                                    {{ "Réserver "|trans }}
-                                                                    <li class="font-front">
-                                                                        <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}  {{ "dans la chambre des parents"|trans }}</span>
-
-                                                                        {% if pack.tarifs.enfant2.parent > 0.000 %}
-                                                                            {{ pack.tarifs.enfant2.parent|devise }}
-                                                                            <sup>{{ deviseSelected().symbole }} </sup>
-                                                                        {% else %}
-                                                                            {{ "sur demande"|trans }}
-                                                                        {% endif %}
-
-                                                                    </li>
-                                                                {% endif %}
-                                                                {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                                    <li class="font-front">
-                                                                        <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}  {{ "dans la chambre separer"|trans }}</span>
-                                                                        {% if pack.tarifs.enfant1.separer > 0.000 %}
-                                                                            {{ pack.tarifs.enfant1.separer|devise }}
-                                                                            <sup>{{ deviseSelected().symbole }} </sup>
-                                                                        {% else %}
-                                                                            {{ "sur demande"|trans }}
-                                                                        {% endif %}
-
-
-                                                                    </li>
-                                                                {% endif %}
-                                                                {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null  and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                                    <li class="font-front">
-                                                                        <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}  {{ "dans la chambre separer"|trans }}</span>
-                                                                        {% if pack.tarifs.enfant2.separer > 0.000 %}
-                                                                            {{ pack.tarifs.enfant2.separer|devise }}
-                                                                            <sup>{{ deviseSelected().symbole }} </sup>
-                                                                        {% else %}
-                                                                            {{ "sur demande"|trans }}
-                                                                        {% endif %}
-
-                                                                    </li>
-                                                                {% endif %}
-                                                                {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
-                                                                    <li class="font-front">
-                                                                        <span>  {{ "Tarif bébé"|trans }}</span>
-                                                                        {% if pack.tarifs.bebe > 0.000 %}
-                                                                            {{ pack.tarifs.bebe|devise }}
-                                                                            <sup>{{ deviseSelected().symbole }} </sup>
-                                                                        {% else %}
-                                                                            {{ "sur demande"|trans }}
-                                                                        {% endif %}
-                                                                    </li>
-                                                                {% endif %}
-
-                                                            </ul>
-
-                                                        </div>
-                                                        <!--/table items-->
-
-                                                        <div class="avn-btn-main">
-                                                            <!--table button-->
-                                                            <a href='{{ path('reservation',{'slug':details.slug,'pack':pack.id,'periode':periode.id}) }}'
-                                                               class="avn-btn">
-                                                                <i class="ion-ios-cart"></i>
-                                                                {{ "Réserver"|trans }}
-                                                            </a>
-                                                            <!--/table button-->
-                                                        </div>
-
-                                                    </div>
-                                                {% endfor %}
-                                            </div>
-
-                                        {% else %}
-
-                                            <div class="avn-tables">
-                                                {% if periode.PACKS | length > 0 %}
-                                                    {% for pack in periode.PACKS %}
-                                                        {% if loop.index<=2 %}
-                                                            <!--table-->
-                                                            <div class="avn-table">
-
-                                                                <!--table header-->
-                                                                <div class="header">
-
-                                                                    <!--package-->
-                                                                    <h4 class="package"
-                                                                        title="{{ pack.libelle }}">{{ pack.libelle }} </h4>
-                                                                    <!--/package-->
-                                                                </div>
-                                                                <!--/table header-->
-
-
-                                                                <!--table items-->
-                                                                <div class="avn-items2">
-                                                                    <style>
-                                                                        {% for order in ['single','double','triple','quadruple'] %}
-                                                                        ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
-                                                                            order: {{ attribute( pack.orderChambres, order) }}
-                                                                        }
-
-                                                                        {% endfor %}
-                                                                    </style>
-                                                                    <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
-                                                                        {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
-                                                                            <li class="font-front single">
-                                                                                <span> {{ pack.tarifs.single.name }}</span>
-                                                                                {% if  pack.tarifs.single.vente > 0.000 %}
-                                                                                    {{ pack.tarifs.single.vente|devise }}
-                                                                                    <sup>{{ deviseSelected().symbole }} </sup>
-                                                                                {% else %}
-                                                                                    {#  <i class="fa fa-close avn-icon-red"></i>#}
-                                                                                    {{ "sur demande"|trans }}
-                                                                                {% endif %}
-                                                                            </li>
-                                                                        {% endif %}
-                                                                        {% if pack.tarifs.double is defined and pack.tarifs.double is not null %}
-                                                                            <li class="font-front double">
-                                                                                <span> {{ pack.tarifs.double.name }} </span>
-                                                                                {% if pack.tarifs.double.vente > 0.000 %}
-                                                                                    {{ pack.tarifs.double.vente|devise }}
-                                                                                    <sup>{{ deviseSelected().symbole }} </sup>
-                                                                                {% else %}
-                                                                                    {{ "sur demande"|trans }}
-                                                                                {% endif %}
-
-                                                                            </li>
-                                                                        {% endif %}
-                                                                        {% if pack.tarifs.triple is defined and pack.tarifs.triple is not null %}
-                                                                            <li class="font-front triple">
-                                                                                <span>  {{ pack.tarifs.triple.name }} </span>
-                                                                                {% if pack.tarifs.triple.vente > 0.000 %}
-                                                                                    {{ pack.tarifs.triple.vente|devise }}
-                                                                                    <sup>{{ deviseSelected().symbole }} </sup>
-                                                                                {% else %}
-                                                                                    {{ "sur demande"|trans }}
-                                                                                {% endif %}
-                                                                            </li>
-                                                                        {% endif %}
-
-                                                                        {% if pack.tarifs.quadruple is defined and pack.tarifs.quadruple is not null %}
-                                                                            <li class="font-front quadruple">
-                                                                                <span> {{ pack.tarifs.quadruple.name }} </span>
-                                                                                {% if pack.tarifs.quadruple.vente > 0.000 %}
-                                                                                    {{ pack.tarifs.quadruple.vente|devise }}
-                                                                                    <sup>{{ deviseSelected().symbole }} </sup>
-                                                                                {% else %}
-                                                                                    {{ "sur demande"|trans }}
-                                                                                {% endif %}
-                                                                                ff                    </li>
-                                                                        {% endif %}
-                                                                        {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                                            <li class="font-front">
-                                                                                <span>  {{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}   {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }} {{ "dans la chambre des parents" |trans }}</span>
-                                                                                {% if pack.tarifs.enfant1.parent > 0.000 %}
-                                                                                    {{ pack.tarifs.enfant1.parent|devise }}
-                                                                                    <sup>{{ deviseSelected().symbole }} </sup>
-                                                                                {% else %}
-                                                                                    {{ "sur demande"|trans }}
-                                                                                {% endif %}
-                                                                            </li>
-                                                                        {% endif %}
-                                                                        {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                                            <li class="font-front">
-                                                                                <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}  {{ "dans la chambre des parents"|trans }}</span>
-
-                                                                                {% if pack.tarifs.enfant2.parent > 0.000 %}
-                                                                                    {{ pack.tarifs.enfant2.parent|devise }}
-                                                                                    <sup>{{ deviseSelected().symbole }} </sup>
-                                                                                {% else %}
-                                                                                    {{ "sur demande"|trans }}
-                                                                                {% endif %}
-
-                                                                            </li>
-                                                                        {% endif %}
-                                                                        {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                                            <li class="font-front">
-                                                                                <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}  {{ "dans la chambre separer"|trans }}</span>
-                                                                                {% if pack.tarifs.enfant1.separer > 0.000 %}
-                                                                                    {{ pack.tarifs.enfant1.separer|devise }}
-                                                                                    <sup>{{ deviseSelected().symbole }} </sup>
-                                                                                {% else %}
-                                                                                    {{ "sur demande"|trans }}
-                                                                                {% endif %}
-
-
-                                                                            </li>
-                                                                        {% endif %}
-                                                                        {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null  and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                                            <li class="font-front">
-                                                                                <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}  {{ "dans la chambre separer"|trans }}</span>
-                                                                                {% if pack.tarifs.enfant2.separer > 0.000 %}
-                                                                                    {{ pack.tarifs.enfant2.separer|devise }}
-                                                                                    <sup>{{ deviseSelected().symbole }} </sup>
-                                                                                {% else %}
-                                                                                    {{ "sur demande"|trans }}
-                                                                                {% endif %}
-
-                                                                            </li>
-                                                                        {% endif %}
-                                                                        {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
-                                                                            <li class="font-front">
-                                                                                <span>  {{ "Tarif bébé"|trans }}</span>
-                                                                                {% if pack.tarifs.bebe > 0.000 %}
-                                                                                    {{ pack.tarifs.bebe|devise }}
-                                                                                    <sup>{{ deviseSelected().symbole }} </sup>
-                                                                                {% else %}
-                                                                                    {{ "sur demande"|trans }}
-                                                                                {% endif %}
-                                                                            </li>
-                                                                        {% endif %}
-
-                                                                    </ul>
-
-                                                                </div>
-                                                                <!--/table items-->
-
-                                                                <div class="avn-btn-main">
-                                                                    <!--table button-->
-                                                                    {% if (periode.nombreInscription >= periode.maxInscription or  periode.complet == true) and (type !=8 ) %}
-                                                                    {% else%}
-                                                                        <a   href='{{ path('reservation',{'slug':details.slug,'pack':pack.id,'periode':periode.id}) }}'
-                                                                             class="avn-btn">
-                                                                            <i class="ion-ios-cart"></i>
-                                                                            {{ "Réserver "|trans }}
-                                                                        </a>
-                                                                    {% endif %}
-                                                                    <!--/table button-->
-                                                                </div>
-
-                                                            </div>
-                                                            <!--/table-->
-                                                        {% endif %}
-                                                    {% endfor %}
-                                                {% endif %}
-                                            </div>
-
-                                        {% endif %}
-
-                                    </div>
-                                    {% if not add_select_pack and comptePack>=3 %}
-                                        <br>
+                                    {% for packs in periode.PACKS|array_chunk(2) %}
+                                        {% if not loop.first %}<br>{% endif %}
                                         <div class="avn-price-table avn-style15 avn-col-4">
                                             <!--items-->
                                             <div class="avn-items1">
@@ -1212,72 +514,71 @@
                                                 <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
                                                     {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
                                                         <li class="font-front single">
-                                                            <span> {{ pack.tarifs.single.name }}</span>
+                                                            <span> {{ pack.tarifs.single.name }} </span>
                                                         </li>
                                                     {% endif %}
                                                     {% if pack.tarifs.double is defined and pack.tarifs.double is not null %}
                                                         <li class="font-front double">
-                                                            <span> {{ pack.tarifs.double.name }}</span>
+                                                            <span> {{ pack.tarifs.double.name }}  </span>
                                                         </li>
                                                     {% endif %}
                                                     {% if pack.tarifs.triple is defined and pack.tarifs.triple is not null %}
                                                         <li class="font-front triple">
-                                                            <span>  {{ pack.tarifs.triple.name }}</span>
+                                                            <span> {{ pack.tarifs.triple.name }} </span>
                                                         </li>
                                                     {% endif %}
                                                     {% if pack.tarifs.quadruple is defined and pack.tarifs.quadruple is not null %}
                                                         <li class="font-front quadruple">
-                                                            <span>   {{ pack.tarifs.quadruple.name }}</span>
+                                                            <span> {{ pack.tarifs.quadruple.name }} </span>
                                                         </li>
                                                     {% endif %}
 
 
                                                     {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
                                                         <li class="font-front">
-                                                            <span>{{ "Enfant entre " |trans }} {{ details.agesEnfant.minAge1 }}  {{ "et" |trans }} {{ details.agesEnfant.maxAge1 }}   {{ "dans la chambre des parents" |trans }}</span>
+                                                            <span> {{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}  {{ "dans la chambre des parents"|trans }}</span>
                                                         </li>
                                                     {% endif %}
 
                                                     {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
                                                         <li class="font-front">
-                                                            <span>{{ "Enfant entre " |trans }} {{ details.agesEnfant.minAge2 }}  {{ "et" |trans }} {{ details.agesEnfant.maxAge2 }}  {{ "dans la chambre des parents" |trans }}</span>
+                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}  {{ "dans la chambre des parents"|trans }}</span>
                                                         </li>
                                                     {% endif %}
 
                                                     {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
                                                         <li class="font-front">
-                                                            <span>{{ "Enfant entre " |trans }} {{ details.agesEnfant.minAge1 }}  {{ "et" |trans }} {{ details.agesEnfant.maxAge1 }}  {{ "en chambre séparée" |trans }} </span>
+                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}  {{ "en chambre séparée"|trans }} </span>
                                                         </li>
                                                     {% endif %}
 
                                                     {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
                                                         <li class="font-front">
-                                                            <span>{{ "Enfant entre " |trans }} {{ details.agesEnfant.minAge2 }}  {{ "et" |trans }}  {{ details.agesEnfant.maxAge2 }}  {{ "en chambre séparée" |trans }} </span>
+                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}  {{ "en chambre séparée"|trans }}</span>
                                                         </li>
                                                     {% endif %}
                                                     {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
                                                         <li class="font-front">
-                                                            <span>  {{ "Tarif bébé" |trans }}</span>
+                                                            <span> {{ "Tarif bébé"|trans }}</span>
                                                         </li>
                                                     {% endif %}
                                                 </ul>
-
                                             </div>
                                             <!--/items-->
+                                            {% if add_select_pack %}
 
-                                            <div class="avn-tables">
-
-                                                {% for pack in periode.PACKS %}
-                                                    {% if loop.index>=3 and loop.index<=4 %}
-                                                        <!--table-->
-                                                        <div class="avn-table">
+                                                <div class="avn-tables">
+                                                    {% for pack in packs %}
+                                                        <div id="periode{{ periode.id }}-pack{{ pack.id }}" 0
+                                                             {% if not (loop.parent.loop.first and loop.first ) %}hidden{% endif %}
+                                                             class="avn-table periode-pack">
 
                                                             <!--table header-->
                                                             <div class="header">
 
                                                                 <!--package-->
                                                                 <h4 class="package"
-                                                                    title="{{ pack.libelle }}"> {{ pack.libelle }} </h4>
+                                                                    title="{{ pack.libelle }}">{{ pack.libelle }} </h4>
                                                                 <!--/package-->
                                                             </div>
                                                             <!--/table header-->
@@ -1296,83 +597,84 @@
                                                                 <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
                                                                     {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
                                                                         <li class="font-front single">
-                                                                            <span>  {{ pack.tarifs.single.name }}  </span>
+                                                                            <span>  {{ pack.tarifs.single.name }}</span>
                                                                             {% if  pack.tarifs.single.vente > 0.000 %}
                                                                                 {{ pack.tarifs.single.vente|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
                                                                             {% else %}
                                                                                 {#  <i class="fa fa-close avn-icon-red"></i>#}
-                                                                                {{ "sur demande " |trans }}
+                                                                                {{ "sur demande"|trans }}
                                                                             {% endif %}
                                                                         </li>
                                                                     {% endif %}
                                                                     {% if pack.tarifs.double is defined and pack.tarifs.double is not null %}
                                                                         <li class="font-front double">
-                                                                            <span>  {{ pack.tarifs.double.name }} </span>
+                                                                            <span> {{ pack.tarifs.double.name }} </span>
                                                                             {% if pack.tarifs.double.vente > 0.000 %}
                                                                                 {{ pack.tarifs.double.vente|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
                                                                             {% else %}
-                                                                                {{ "sur demande " |trans }}
+                                                                                {{ "sur demande"|trans }}
                                                                             {% endif %}
 
                                                                         </li>
                                                                     {% endif %}
                                                                     {% if pack.tarifs.triple is defined and pack.tarifs.triple is not null %}
                                                                         <li class="font-front triple">
-                                                                            <span>   {{ pack.tarifs.triple.name }} </span>
+                                                                            <span> {{ pack.tarifs.triple.name }} </span>
                                                                             {% if pack.tarifs.triple.vente > 0.000 %}
                                                                                 {{ pack.tarifs.triple.vente|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
                                                                             {% else %}
-                                                                                {{ "sur demande " |trans }}
+                                                                                {{ "sur demande"|trans }}
                                                                             {% endif %}
                                                                         </li>
                                                                     {% endif %}
 
                                                                     {% if pack.tarifs.quadruple is defined and pack.tarifs.quadruple is not null %}
                                                                         <li class="font-front quadruple">
-                                                                            <span> {{ pack.tarifs.quadruple.name }}  </span>
+                                                                            <span> {{ pack.tarifs.quadruple.name }} </span>
                                                                             {% if pack.tarifs.quadruple.vente > 0.000 %}
                                                                                 {{ pack.tarifs.quadruple.vente|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
                                                                             {% else %}
-                                                                                {{ "sur demande " |trans }}
+                                                                                {{ "sur demande"|trans }}
                                                                             {% endif %}
                                                                         </li>
                                                                     {% endif %}
                                                                     {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
                                                                         <li class="font-front">
-                                                                            <span> {{ "Enfant dans la chambre des parents"|trans }}</span>
+                                                                            <span>  {{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}   {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }} {{ "dans la chambre des parents" |trans }}</span>
                                                                             {% if pack.tarifs.enfant1.parent > 0.000 %}
                                                                                 {{ pack.tarifs.enfant1.parent|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
                                                                             {% else %}
-                                                                                {{ "sur demande " |trans }}
+                                                                                {{ "sur demande"|trans }}
                                                                             {% endif %}
                                                                         </li>
                                                                     {% endif %}
                                                                     {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
+                                                                        {{ "Réserver "|trans }}
                                                                         <li class="font-front">
-                                                                            <span>{{ "Enfant dans la chambre des parents"|trans }}</span>
+                                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}  {{ "dans la chambre des parents"|trans }}</span>
 
                                                                             {% if pack.tarifs.enfant2.parent > 0.000 %}
                                                                                 {{ pack.tarifs.enfant2.parent|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
                                                                             {% else %}
-                                                                                {{ "sur demande " |trans }}
+                                                                                {{ "sur demande"|trans }}
                                                                             {% endif %}
 
                                                                         </li>
                                                                     {% endif %}
                                                                     {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
                                                                         <li class="font-front">
-                                                                            <span> {{ "Enfant dans la chambre separer"|trans }}</span>
+                                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}  {{ "dans la chambre separer"|trans }}</span>
                                                                             {% if pack.tarifs.enfant1.separer > 0.000 %}
                                                                                 {{ pack.tarifs.enfant1.separer|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
                                                                             {% else %}
-                                                                                {{ "sur demande " |trans }}
+                                                                                {{ "sur demande"|trans }}
                                                                             {% endif %}
 
 
@@ -1380,24 +682,24 @@
                                                                     {% endif %}
                                                                     {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null  and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
                                                                         <li class="font-front">
-                                                                            <span>  {{ "Enfant dans la chambre separer"|trans }}</span>
+                                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}  {{ "dans la chambre separer"|trans }}</span>
                                                                             {% if pack.tarifs.enfant2.separer > 0.000 %}
                                                                                 {{ pack.tarifs.enfant2.separer|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
                                                                             {% else %}
-                                                                                {{ "sur demande " |trans }}
+                                                                                {{ "sur demande"|trans }}
                                                                             {% endif %}
 
                                                                         </li>
                                                                     {% endif %}
                                                                     {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
                                                                         <li class="font-front">
-                                                                            <span>  {{ "tarif bébé " |trans }} </span>
+                                                                            <span>  {{ "Tarif bébé"|trans }}</span>
                                                                             {% if pack.tarifs.bebe > 0.000 %}
                                                                                 {{ pack.tarifs.bebe|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
                                                                             {% else %}
-                                                                                {{ "sur demande " |trans }}
+                                                                                {{ "sur demande"|trans }}
                                                                             {% endif %}
                                                                         </li>
                                                                     {% endif %}
@@ -1409,100 +711,22 @@
 
                                                             <div class="avn-btn-main">
                                                                 <!--table button-->
-                                                                {% if (periode.nombreInscription >= periode.maxInscription or  periode.complet == true) and (type !=8 ) %}
-                                                                {% else%}
-                                                                    <a href='{{ path('reservation',{'slug':details.slug,'pack':pack.id,'periode':periode.id}) }}'
-                                                                       class="avn-btn">
-                                                                        <i class="ion-ios-cart"></i>
-                                                                        {{ "Réserver " |trans }}
-                                                                    </a>
-                                                                {% endif %}
+                                                                <a href='{{ path('reservation',{'slug':details.slug,'pack':pack.id,'periode':periode.id}) }}'
+                                                                   class="avn-btn">
+                                                                    <i class="ion-ios-cart"></i>
+                                                                    {{ "Réserver"|trans }}
+                                                                </a>
                                                                 <!--/table button-->
                                                             </div>
 
                                                         </div>
-                                                        <!--/table-->
-                                                    {% endif %}
-                                                {% endfor %}
-
-                                            </div>
-
-                                        </div>
-                                    {% endif %}
-                                    {% if not add_select_pack and comptePack>=5 %}
-                                        <br>
-                                        <div class="avn-price-table avn-style15 avn-col-4">
-                                            <!--items-->
-                                            <div class="avn-items1">
-                                                {% set pack = periode.PACKS[0] %}
-                                                <style>
-                                                    {% for order in ['single','double','triple','quadruple'] %}
-                                                    ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
-                                                        order: {{ attribute( pack.orderChambres, order) }}
-                                                    }
-
                                                     {% endfor %}
-                                                </style>
-                                                <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
-                                                    {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
-                                                        <li class="font-front single">
-                                                            <span> {{ pack.tarifs.single.name }}</span>
-                                                        </li>
-                                                    {% endif %}
-                                                    {% if pack.tarifs.double is defined and pack.tarifs.double is not null %}
-                                                        <li class="font-front double">
-                                                            <span>{{ pack.tarifs.double.name }}</span>
-                                                        </li>
-                                                    {% endif %}
-                                                    {% if pack.tarifs.triple is defined and pack.tarifs.triple is not null %}
-                                                        <li class="font-front triple">
-                                                            <span> {{ pack.tarifs.triple.name }}</span>
-                                                        </li>
-                                                    {% endif %}
-                                                    {% if pack.tarifs.quadruple is defined and pack.tarifs.quadruple is not null %}
-                                                        <li class="font-front quadruple">
-                                                            <span> {{ pack.tarifs.quadruple.name }}</span>
-                                                        </li>
-                                                    {% endif %}
+                                                </div>
 
+                                            {% else %}
 
-                                                    {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                        <li class="font-front">
-                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}  {{ "dans la chambre des parents"|trans }}</span>
-                                                        </li>
-                                                    {% endif %}
-
-                                                    {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                        <li class="font-front">
-                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}  {{ "dans la chambre des parents"|trans }}</span>
-                                                        </li>
-                                                    {% endif %}
-
-                                                    {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                        <li class="font-front">
-                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }} {{ "et"|trans }}{{ details.agesEnfant.maxAge1 }} {{ "en chambre séparée"|trans }}</span>
-                                                        </li>
-                                                    {% endif %}
-
-                                                    {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                        <li class="font-front">
-                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }} {{ "en chambre séparée"|trans }}</span>
-                                                        </li>
-                                                    {% endif %}
-                                                    {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
-                                                        <li class="font-front">
-                                                            <span> {{ "Tarif bébé"|trans }}</span>
-                                                        </li>
-                                                    {% endif %}
-                                                </ul>
-
-                                            </div>
-                                            <!--/items-->
-
-                                            <div class="avn-tables">
-
-                                                {% for pack in periode.PACKS %}
-                                                    {% if loop.index>=5 and  loop.index<=6 %}
+                                                <div class="avn-tables">
+                                                    {% for pack in packs %}
                                                         <!--table-->
                                                         <div class="avn-table">
 
@@ -1530,7 +754,7 @@
                                                                 <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
                                                                     {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
                                                                         <li class="font-front single">
-                                                                            <span>{{ pack.tarifs.single.name }} </span>
+                                                                            <span> {{ pack.tarifs.single.name }}</span>
                                                                             {% if  pack.tarifs.single.vente > 0.000 %}
                                                                                 {{ pack.tarifs.single.vente|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
@@ -1542,7 +766,7 @@
                                                                     {% endif %}
                                                                     {% if pack.tarifs.double is defined and pack.tarifs.double is not null %}
                                                                         <li class="font-front double">
-                                                                            <span> {{ pack.tarifs.double.name }}  </span>
+                                                                            <span> {{ pack.tarifs.double.name }} </span>
                                                                             {% if pack.tarifs.double.vente > 0.000 %}
                                                                                 {{ pack.tarifs.double.vente|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
@@ -1554,7 +778,7 @@
                                                                     {% endif %}
                                                                     {% if pack.tarifs.triple is defined and pack.tarifs.triple is not null %}
                                                                         <li class="font-front triple">
-                                                                            <span> {{ pack.tarifs.triple.name }}  </span>
+                                                                            <span>  {{ pack.tarifs.triple.name }} </span>
                                                                             {% if pack.tarifs.triple.vente > 0.000 %}
                                                                                 {{ pack.tarifs.triple.vente|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
@@ -1566,7 +790,7 @@
 
                                                                     {% if pack.tarifs.quadruple is defined and pack.tarifs.quadruple is not null %}
                                                                         <li class="font-front quadruple">
-                                                                            <span> {{ pack.tarifs.quadruple.name }}  </span>
+                                                                            <span> {{ pack.tarifs.quadruple.name }} </span>
                                                                             {% if pack.tarifs.quadruple.vente > 0.000 %}
                                                                                 {{ pack.tarifs.quadruple.vente|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
@@ -1577,7 +801,7 @@
                                                                     {% endif %}
                                                                     {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
                                                                         <li class="font-front">
-                                                                            <span>{{ "Enfant dans la chambre des parents"|trans }}</span>
+                                                                            <span>  {{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}   {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }} {{ "dans la chambre des parents" |trans }}</span>
                                                                             {% if pack.tarifs.enfant1.parent > 0.000 %}
                                                                                 {{ pack.tarifs.enfant1.parent|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
@@ -1588,7 +812,7 @@
                                                                     {% endif %}
                                                                     {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
                                                                         <li class="font-front">
-                                                                            <span>  {{ "Enfant dans la chambre des parents"|trans }}</span>
+                                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}  {{ "dans la chambre des parents"|trans }}</span>
 
                                                                             {% if pack.tarifs.enfant2.parent > 0.000 %}
                                                                                 {{ pack.tarifs.enfant2.parent|devise }}
@@ -1601,7 +825,7 @@
                                                                     {% endif %}
                                                                     {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
                                                                         <li class="font-front">
-                                                                            <span> {{ "Enfant dans la chambre separer"|trans }}</span>
+                                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}  {{ "dans la chambre separer"|trans }}</span>
                                                                             {% if pack.tarifs.enfant1.separer > 0.000 %}
                                                                                 {{ pack.tarifs.enfant1.separer|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
@@ -1614,7 +838,7 @@
                                                                     {% endif %}
                                                                     {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null  and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
                                                                         <li class="font-front">
-                                                                            <span>{{ "Enfant dans la chambre separer"|trans }}</span>
+                                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }}  {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}  {{ "dans la chambre separer"|trans }}</span>
                                                                             {% if pack.tarifs.enfant2.separer > 0.000 %}
                                                                                 {{ pack.tarifs.enfant2.separer|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
@@ -1626,7 +850,7 @@
                                                                     {% endif %}
                                                                     {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
                                                                         <li class="font-front">
-                                                                            <span> {{ "Tarif bébé"|trans }}</span>
+                                                                            <span>  {{ "Tarif bébé"|trans }}</span>
                                                                             {% if pack.tarifs.bebe > 0.000 %}
                                                                                 {{ pack.tarifs.bebe|devise }}
                                                                                 <sup>{{ deviseSelected().symbole }} </sup>
@@ -1644,7 +868,7 @@
                                                             <div class="avn-btn-main">
                                                                 <!--table button-->
                                                                 {% if (periode.nombreInscription >= periode.maxInscription or  periode.complet == true) and (type !=8 ) %}
-                                                                {% else%}
+                                                                {% else %}
                                                                     <a href='{{ path('reservation',{'slug':details.slug,'pack':pack.id,'periode':periode.id}) }}'
                                                                        class="avn-btn">
                                                                         <i class="ion-ios-cart"></i>
@@ -1656,250 +880,14 @@
 
                                                         </div>
                                                         <!--/table-->
-                                                    {% endif %}
-                                                {% endfor %}
-
-                                            </div>
-
-                                        </div>
-                                    {% endif %}
-                                    {% if not add_select_pack and comptePack>=7 %}
-                                        <br>
-                                        <div class="avn-price-table avn-style15 avn-col-4">
-                                            <!--items-->
-                                            <div class="avn-items1">
-                                                {% set pack = periode.PACKS[0] %}
-                                                <style>
-                                                    {% for order in ['single','double','triple','quadruple'] %}
-                                                    ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
-                                                        order: {{ attribute( pack.orderChambres, order) }}
-                                                    }
-
                                                     {% endfor %}
-                                                </style>
-                                                <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
-                                                    {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
-                                                        <li class="font-front single">
-                                                            <span> {{ pack.tarifs.single.name }}</span>
-                                                        </li>
-                                                    {% endif %}
-                                                    {% if pack.tarifs.double is defined and pack.tarifs.double is not null %}
-                                                        <li class="font-front double">
-                                                            <span>{{ pack.tarifs.double.name }}</span>
-                                                        </li>
-                                                    {% endif %}
-                                                    {% if pack.tarifs.triple is defined and pack.tarifs.triple is not null %}
-                                                        <li class="font-front triple">
-                                                            <span> {{ pack.tarifs.triple.name }}</span>
-                                                        </li>
-                                                    {% endif %}
-                                                    {% if pack.tarifs.quadruple is defined and pack.tarifs.quadruple is not null %}
-                                                        <li class="font-front quadruple">
-                                                            <span> {{ pack.tarifs.quadruple.name }}</span>
-                                                        </li>
-                                                    {% endif %}
-
-
-                                                    {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                        <li class="font-front">
-                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}  {{ "dans la chambre des parents"|trans }}</span>
-                                                        </li>
-                                                    {% endif %}
-
-                                                    {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                        <li class="font-front">
-                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}  {{ "dans la chambre des parents"|trans }}</span>
-                                                        </li>
-                                                    {% endif %}
-
-                                                    {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                        <li class="font-front">
-                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge1 }} {{ "et"|trans }}{{ details.agesEnfant.maxAge1 }} {{ "en chambre séparée"|trans }}</span>
-                                                        </li>
-                                                    {% endif %}
-
-                                                    {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                        <li class="font-front">
-                                                            <span>{{ "Enfant entre"|trans }} {{ details.agesEnfant.minAge2 }} {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }} {{ "en chambre séparée"|trans }}</span>
-                                                        </li>
-                                                    {% endif %}
-                                                    {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
-                                                        <li class="font-front">
-                                                            <span> {{ "Tarif bébé"|trans }}</span>
-                                                        </li>
-                                                    {% endif %}
-                                                </ul>
-
-                                            </div>
-                                            <!--/items-->
-
-                                            <div class="avn-tables">
-
-                                                {% for pack in periode.PACKS %}
-                                                    {% if loop.index>=7 and  loop.index<=8 %}
-                                                        <!--table-->
-                                                        <div class="avn-table">
-
-                                                            <!--table header-->
-                                                            <div class="header">
-
-                                                                <!--package-->
-                                                                <h4 class="package"
-                                                                    title="{{ pack.libelle }}">{{ pack.libelle }} </h4>
-                                                                <!--/package-->
-                                                            </div>
-                                                            <!--/table header-->
-
-
-                                                            <!--table items-->
-                                                            <div class="avn-items2">
-                                                                <style>
-                                                                    {% for order in ['single','double','triple','quadruple'] %}
-                                                                    ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
-                                                                        order: {{ attribute( pack.orderChambres, order) }}
-                                                                    }
-
-                                                                    {% endfor %}
-                                                                </style>
-                                                                <ul class="tarifs-pack" id="tarifs-pack-{{ pack.id }}">
-                                                                    {% if pack.tarifs.single is defined and pack.tarifs.single is not null %}
-                                                                        <li class="font-front single">
-                                                                            <span>{{ pack.tarifs.single.name }} </span>
-                                                                            {% if  pack.tarifs.single.vente > 0.000 %}
-                                                                                {{ pack.tarifs.single.vente|devise }}
-                                                                                <sup>{{ deviseSelected().symbole }} </sup>
-                                                                            {% else %}
-                                                                                {#  <i class="fa fa-close avn-icon-red"></i>#}
-                                                                                {{ "sur demande"|trans }}
-                                                                            {% endif %}
-                                                                        </li>
-                                                                    {% endif %}
-                                                                    {% if pack.tarifs.double is defined and pack.tarifs.double is not null %}
-                                                                        <li class="font-front double">
-                                                                            <span> {{ pack.tarifs.double.name }}  </span>
-                                                                            {% if pack.tarifs.double.vente > 0.000 %}
-                                                                                {{ pack.tarifs.double.vente|devise }}
-                                                                                <sup>{{ deviseSelected().symbole }} </sup>
-                                                                            {% else %}
-                                                                                {{ "sur demande"|trans }}
-                                                                            {% endif %}
-
-                                                                        </li>
-                                                                    {% endif %}
-                                                                    {% if pack.tarifs.triple is defined and pack.tarifs.triple is not null %}
-                                                                        <li class="font-front triple">
-                                                                            <span> {{ pack.tarifs.triple.name }}  </span>
-                                                                            {% if pack.tarifs.triple.vente > 0.000 %}
-                                                                                {{ pack.tarifs.triple.vente|devise }}
-                                                                                <sup>{{ deviseSelected().symbole }} </sup>
-                                                                            {% else %}
-                                                                                {{ "sur demande"|trans }}
-                                                                            {% endif %}
-                                                                        </li>
-                                                                    {% endif %}
-
-                                                                    {% if pack.tarifs.quadruple is defined and pack.tarifs.quadruple is not null %}
-                                                                        <li class="font-front quadruple">
-                                                                            <span> {{ pack.tarifs.quadruple.name }}  </span>
-                                                                            {% if pack.tarifs.quadruple.vente > 0.000 %}
-                                                                                {{ pack.tarifs.quadruple.vente|devise }}
-                                                                                <sup>{{ deviseSelected().symbole }} </sup>
-                                                                            {% else %}
-                                                                                {{ "sur demande"|trans }}
-                                                                            {% endif %}
-                                                                        </li>
-                                                                    {% endif %}
-                                                                    {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                                        <li class="font-front">
-                                                                            <span>{{ "Enfant dans la chambre des parents"|trans }}</span>
-                                                                            {% if pack.tarifs.enfant1.parent > 0.000 %}
-                                                                                {{ pack.tarifs.enfant1.parent|devise }}
-                                                                                <sup>{{ deviseSelected().symbole }} </sup>
-                                                                            {% else %}
-                                                                                {{ "sur demande"|trans }}
-                                                                            {% endif %}
-                                                                        </li>
-                                                                    {% endif %}
-                                                                    {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                                        <li class="font-front">
-                                                                            <span>  {{ "Enfant dans la chambre des parents"|trans }}</span>
-
-                                                                            {% if pack.tarifs.enfant2.parent > 0.000 %}
-                                                                                {{ pack.tarifs.enfant2.parent|devise }}
-                                                                                <sup>{{ deviseSelected().symbole }} </sup>
-                                                                            {% else %}
-                                                                                {{ "sur demande"|trans }}
-                                                                            {% endif %}
-
-                                                                        </li>
-                                                                    {% endif %}
-                                                                    {% if pack.tarifs.enfant1 is defined and pack.tarifs.enfant1 is not null and details.agesEnfant.minAge1 is not null and details.agesEnfant.maxAge1 is not null %}
-                                                                        <li class="font-front">
-                                                                            <span> {{ "Enfant dans la chambre separer"|trans }}</span>
-                                                                            {% if pack.tarifs.enfant1.separer > 0.000 %}
-                                                                                {{ pack.tarifs.enfant1.separer|devise }}
-                                                                                <sup>{{ deviseSelected().symbole }} </sup>
-                                                                            {% else %}
-                                                                                {{ "sur demande"|trans }}
-                                                                            {% endif %}
-
-
-                                                                        </li>
-                                                                    {% endif %}
-                                                                    {% if pack.tarifs.enfant2 is defined and pack.tarifs.enfant2 is not null  and details.agesEnfant.minAge2 is not null and details.agesEnfant.maxAge2 is not null %}
-                                                                        <li class="font-front">
-                                                                            <span>{{ "Enfant dans la chambre separer"|trans }}</span>
-                                                                            {% if pack.tarifs.enfant2.separer > 0.000 %}
-                                                                                {{ pack.tarifs.enfant2.separer|devise }}
-                                                                                <sup>{{ deviseSelected().symbole }} </sup>
-                                                                            {% else %}
-                                                                                {{ "sur demande"|trans }}
-                                                                            {% endif %}
-
-                                                                        </li>
-                                                                    {% endif %}
-                                                                    {% if pack.tarifs.bebe is defined and pack.tarifs.bebe is not null %}
-                                                                        <li class="font-front">
-                                                                            <span> {{ "Tarif bébé"|trans }}</span>
-                                                                            {% if pack.tarifs.bebe > 0.000 %}
-                                                                                {{ pack.tarifs.bebe|devise }}
-                                                                                <sup>{{ deviseSelected().symbole }} </sup>
-                                                                            {% else %}
-                                                                                {{ "sur demande"|trans }}
-                                                                            {% endif %}
-                                                                        </li>
-                                                                    {% endif %}
-
-                                                                </ul>
-
-                                                            </div>
-                                                            <!--/table items-->
-
-                                                            <div class="avn-btn-main">
-                                                                <!--table button-->
-                                                                {% if (periode.nombreInscription >= periode.maxInscription or  periode.complet == true) and (type !=8 ) %}
-                                                                {% else%}
-                                                                    <a href='{{ path('reservation',{'slug':details.slug,'pack':pack.id,'periode':periode.id}) }}'
-                                                                       class="avn-btn">
-                                                                        <i class="ion-ios-cart"></i>
-                                                                        {{ "Réserver "|trans }}
-                                                                    </a>
-                                                                {% endif %}
-                                                                <!--/table button-->
-                                                            </div>
-
-                                                        </div>
-                                                        <!--/table-->
-                                                    {% endif %}
-                                                {% endfor %}
-
-                                            </div>
-
+                                                </div>
+                                            {% endif %}
                                         </div>
-                                    {% endif %}
+                                    {% endfor %}
+
                                 </div>
                             {% endif %}
-
                         {% endfor %}
                     {% endif %}
                 </div>
@@ -1924,12 +912,15 @@
 
                     <div class="row">
                         <div class="title-event">
-                            Hébergement dans  <span class="text-bold font-color">{{ hotel.libelle }}</span>
+                            Hébergement dans <span class="text-bold font-color">{{ hotel.libelle }}</span>
                         </div>
                         {% for periode in hebergement.periodes %}
                             <div class="event-periode d-flex justify-content-between align-items-center mb-3">
                                 <h2>{{ periode.libelle }}</h2>
-                                <a  class="btn btn-list btn-event heberger" data-title="{{ hotel.libelle }}" data-hotel="{{ hotel.id }}" data-checkin="{{ periode.checkin }}" data-nuitees="{{ periode.nuitees }}" data-toggle="modal" data-target="#occupations{{ produit }}" > RÉSERVER</a>
+                                <a class="btn btn-list btn-event heberger" data-title="{{ hotel.libelle }}"
+                                   data-hotel="{{ hotel.id }}" data-checkin="{{ periode.checkin }}"
+                                   data-nuitees="{{ periode.nuitees }}" data-toggle="modal"
+                                   data-target="#occupations{{ produit }}"> RÉSERVER</a>
                             </div>
                         {% endfor %}
                     </div>
@@ -1956,37 +947,44 @@
             </div>
             <div class="modal-body" id="vjs-advanced-search-{{ produit|lower }}">
                 <template v-for="(room,index) in rooms">
-                    <h5 class="room-modal"> {{"Chambre"|trans}} ${index + 1} <i v-if="rooms.length>1"
-                                                                                title="{{ "Supprimer chambre"|trans }}"
-                                                                                @click="removeRoom(index)"
-                                                                                class="fa fa-trash"></i></h5>
+                    <h5 class="room-modal"> {{ "Chambre"|trans }} ${index + 1} <i v-if="rooms.length>1"
+                                                                                  title="{{ "Supprimer chambre"|trans }}"
+                                                                                  @click="removeRoom(index)"
+                                                                                  class="fa fa-trash"></i></h5>
                     <div class="row">
                         <div class="col-sm-3">
                             <div class="form-group">
-                                <label class="label-rooms"> {{"Adultes"|trans}}</label>
+                                <label class="label-rooms"> {{ "Adultes"|trans }}</label>
                                 <select class="selectpicker" v-model="room.Adult" ref="select"
                                         data-live-search="false">
-                                    <option v-if="index == 0" v-for="item in {{ configAffichage.HOTEL.MAX_ADULTE }}">${item}</option>
-                                    <option v-if="index > 0" v-for="item in ({{ configAffichage.HOTEL.MAX_ADULTE }}+1)">${item-1}</option>
+                                    <option v-if="index == 0" v-for="item in {{ configAffichage.HOTEL.MAX_ADULTE }}">
+                                        ${item}
+                                    </option>
+                                    <option v-if="index > 0" v-for="item in ({{ configAffichage.HOTEL.MAX_ADULTE }}+1)">
+                                        ${item-1}
+                                    </option>
                                 </select>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form-group">
-                                <label class="label-rooms"> {{"Enfants"|trans}}</label>
+                                <label class="label-rooms"> {{ "Enfants"|trans }}</label>
                                 <select class="selectpicker" v-model="room.children" @change="editChildren(index)"
                                         ref="select" data-live-search="false">
-                                    <option v-for="item in ({{ configAffichage.HOTEL.MAX_ENFANT }}+1)">${item-1}</option>
+                                    <option v-for="item in ({{ configAffichage.HOTEL.MAX_ENFANT }}+1)">${item-1}
+                                    </option>
                                 </select>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div v-for="(item , index) in room.Child" class="col-sm-3">
                                 <div class="form-group">
-                                    <label > {{"Age"|trans}}  ${index+1}</label>
+                                    <label> {{ "Age"|trans }} ${index+1}</label>
                                     <select class="selectpicker" ref="select" data-live-search="false"
                                             v-model="room.Child[index]">
-                                        <option v-for="age in {{ configAffichage.HOTEL.MAX_AGE_ENFANT }}" v-if="age >= {{ configAffichage.HOTEL.MIN_AGE_ENFANT }}">${age}</option>
+                                        <option v-for="age in {{ configAffichage.HOTEL.MAX_AGE_ENFANT }}"
+                                                v-if="age >= {{ configAffichage.HOTEL.MIN_AGE_ENFANT }}">${age}
+                                        </option>
                                     </select>
                                 </div>
                             </div>
@@ -1998,11 +996,15 @@
 
                 <div class="row">
                     <div class="col-sm-6">
-                        <button class="btn btn-primary add-room-filtrev2 btn-block bnt-joli mobile-btn-liste-filtre btn-col-liste" @click="addRoom">+  {{"Ajouter une chambre"|trans}}
+                        <button class="btn btn-primary add-room-filtrev2 btn-block bnt-joli mobile-btn-liste-filtre btn-col-liste"
+                                @click="addRoom">+ {{ "Ajouter une chambre"|trans }}
                         </button>
                     </div>
                     <div class="col-sm-6">
-                        <button id="demande-hebergement" {#data-dismiss="modal"#} class="btn btn-primary btn-block bnt-joli btn-pink-list" {#@click="Recap"#} href="#event-room"  data-toggle="collapse" data-target="#event-room"> {{"Demander"|trans}} </button>
+                        <button id="demande-hebergement" {#data-dismiss="modal"#}
+                                class="btn btn-primary btn-block bnt-joli btn-pink-list" {#@click="Recap"#}
+                                href="#event-room" data-toggle="collapse"
+                                data-target="#event-room"> {{ "Demander"|trans }} </button>
 
                     </div>
                 </div>
