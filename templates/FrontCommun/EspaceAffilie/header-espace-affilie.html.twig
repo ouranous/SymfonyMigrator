@@ -4,7 +4,8 @@
                     href="{{ path('espace_affilie_reservations') }}">  {{ "Réservations"|trans }}</a></li>
     {% elseif hasModule('voyages-organise') %}
         <li class="{% if app.request.get('_route')=="espace_affilie_reservations_voyageorganise" %}active{% endif %}"><a
-                    href="{{ path('espace_affilie_reservations_voyageorganise') }}">  {{ "Réservations"|trans }}</a></li>
+                    href="{{ path('espace_affilie_reservations_voyageorganise') }}">  {{ "Réservations"|trans }}</a>
+        </li>
     {% elseif hasModule('voyages-package') %}
         <li class="{% if app.request.get('_route')=="espace_affilie_reservations_package" %}active{% endif %}"><a
                     href="{{ path('espace_affilie_reservations_package') }}">  {{ "Réservations"|trans }}</a></li>
@@ -16,8 +17,10 @@
     <li class="{% if app.request.get('_route')=="espace_affilie_balance" %}active{% endif %}"><a
                 href="{{ path('espace_affilie_balance') }}"> {{ "Balance"|trans }}  </a></li>
 
-    <li class="{% if app.request.get('_route')=="espace_affilie_factures" %}active{% endif %}"><a
-                href="{{ path('espace_affilie_factures') }}"> {{ "Factures et avoirs"|trans }}  </a></li>
+    {% if not (amicale and amicale.configs.HIDE_LIST_FACTURE is defined and amicale.configs.HIDE_LIST_FACTURE|upper == 'TRUE') %}
+        <li class="{% if app.request.get('_route')=="espace_affilie_factures" %}active{% endif %}"><a
+                    href="{{ path('espace_affilie_factures') }}"> {{ "Factures et avoirs"|trans }}  </a></li>
+    {% endif %}
 
     {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
         <li class="{% if app.request.get('_route')=="espace_agence_utilisateurs" %}active{% endif %}"><a
@@ -26,8 +29,11 @@
         <li class="{% if app.request.get('_route')=="espace_agence_profile" %}active{% endif %}"><a
                     href="{{ path('espace_agence_profile') }}">  {{ "Etablissement"|trans }}  </a></li>
 
-        <li class="{% if app.request.get('_route')=="espace_agence_marges" %}active{% endif %}"><a
-                    href="{{ path('espace_agence_marges') }}">  {{ "Marges"|trans }}  </a></li>
+        {% if is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
+            <li class="{% if app.request.get('_route')=="espace_agence_marges" %}active{% endif %}"><a
+                        href="{{ path('espace_agence_marges') }}">  {{ "Marges"|trans }}  </a></li>
+        {% endif %}
+
     {% endif %}
 </ul>
 

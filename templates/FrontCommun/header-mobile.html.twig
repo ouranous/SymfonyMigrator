@@ -7,8 +7,6 @@
             <ul class="social-custom list-inline text-center">
 
 
-
-
                 {% if reseauxSociaux and reseauxSociaux.facebook  is not null %}
 
                     <li class="list-inline-item">
@@ -39,11 +37,6 @@
                         </a>
                     </li>
                 {% endif %}
-
-
-
-
-
 
 
             </ul>
@@ -91,7 +84,7 @@
                 {% for article in ArticlesElement().desktop %}
                     {% if article.code=="agence" %}
                         {% for ele in article.elements %}
-                            <li><a href="{{ ele.texte|raw}}"> Nos Agences </a></li>
+                            <li><a href="{{ ele.texte|raw }}"> Nos Agences </a></li>
                         {% endfor %}
                     {% endif %}
                 {% endfor %}
@@ -153,13 +146,21 @@
                             {% endif %}
                             <li><a href="{{ path('espace_affilie_reglements') }}"> Réglements </a></li>
                             <li><a href="{{ path('espace_affilie_balance') }}"> Balance</a></li>
-                            <li><a href="{{ path('espace_affilie_factures') }}"> Factures et avoirs</a></li>
+
+                            {% if not (amicale and amicale.configs.HIDE_LIST_FACTURE is defined and amicale.configs.HIDE_LIST_FACTURE|upper == 'TRUE') %}
+                                <li><a href="{{ path('espace_affilie_factures') }}"> Factures et avoirs</a></li>
+                            {% endif %}
+
                             {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
                                 <li><a href="{{ path('espace_agence_utilisateurs') }}"> Utilisateurs</a>
                                 </li>
 
                                 <li><a href="{{ path('espace_agence_profile') }}"> Etablissement</a></li>
-                                <li><a href="{{ path('espace_agence_marges') }}"> Marges</a></li>
+
+                                {% if is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
+                                    <li><a href="{{ path('espace_agence_marges') }}"> Marges</a></li>
+                                {% endif %}
+
                             {% endif %}
                             <li><a href="{{ path('app_logout') }}">Se déconnecter</a></li>
                         </ul>
@@ -173,7 +174,7 @@
                     <div class="navi background-solde d-flex align-items-start">
 
                         <a href="javascript:void(0);">
-                                         <span  class="glyphicon glyphicon-refresh"
+                                         <span class="glyphicon glyphicon-refresh"
                                                onclick="var $this=$(this);$this.addClass('fa-spin'); $.get('{{ path('espace_affilie_solde') }}',function(data) {
                                                        $this.removeClass('fa-spin');
                                                        $('.header-right-solde #date').html(data.date)
