@@ -45,7 +45,9 @@ class IndexController extends AbstractController
             $dateDebut = trim(str_replace('/', '-', $d[0]));
             $dateFin = trim(str_replace('/', '-', $d[1]));
 
-            $nbreJourLocation = (new \DateTime($dateDebut))->diff((new \DateTime($dateFin)))->d;
+
+            $nbreJourLocation = (new \DateTime($dateDebut))->diff((new \DateTime($dateFin)))->days;
+
 
             $modelesXml = $WSLocationVoiture->AvailibiltyCars([
                 "dateDebut" => $dateDebut,
@@ -126,7 +128,7 @@ class IndexController extends AbstractController
             }
         }
 
-        $nbreJourLocation = (new \DateTime($request->get('date_dep')))->diff((new \DateTime($request->get('date_arr'))))->d;
+        $nbreJourLocation = (new \DateTime($request->get('date_dep')))->diff((new \DateTime($request->get('date_arr'))))->days;
 
         $data = array();
         $data['saison_supp'] = null;
@@ -296,7 +298,7 @@ class IndexController extends AbstractController
             $response = new Response(implode('<br>', $request->get('errors')[0]));
             $response = $response->getContent();
             $paramsModifs = $request->get('errors')[1];
-           // dd($paramsModifs);
+            // dd($paramsModifs);
             if ($paramsModifs['availibility'] == 0)
                 $response = 'Désolé, la voiture est devenu sur demande. Vous ne pouvez pas payer par carte électronique.';
         }
