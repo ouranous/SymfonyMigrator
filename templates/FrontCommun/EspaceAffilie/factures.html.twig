@@ -32,58 +32,64 @@
         .form-control {
             height: 35px !important;
         }
-        #td_cursor{cursor: pointer;}
+
+        #td_cursor {
+            cursor: pointer;
+        }
     </style>
     <div class="container">
-        <div class="user-dashboard-full" >
+        <div class="user-dashboard-full">
             {#{% include checkCustomTemplate('EspaceAffilie/header-espace-affilie.html.twig') %}#}
             <div class="profile-area-content">
                 <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
 
                     <div class="invoice-form" id="vjs-filtre" style=" padding-left: 30px; padding-right: 30px; ">
 
-                            <div class="row">
-                                <div class="col-sm-12 col-xs-12">
-                                    <h4> {{ "Liste des factures et avoir"|trans }} </h4>
-                                </div>
-                                <div class="col-sm-2">
-                                    <div class="form-group">
-                                        <label for="facebook"> {{ "N° Facture"|trans }} </label>
-                                        <input type="text" id="facebook" class="form-control" placeholder="{{"entrez N° facture"|trans}}" v-model="num">
-                                    </div>
-                                </div>
-
-                                <div class="col-sm-2">
-                                    <div class="form-group">
-                                        <label for="type">  {{ "Type Facture"|trans }} </label>
-                                        <select class="selectpicker" id="type" data-live-search="false" title="{{"saisir état"|trans}}" v-model="type">
-                                            <option value="F"> {{ "Facture"|trans }} </option>
-                                            <option value="A"> {{ "Avoir "|trans }} </option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="col-sm-4">
-                                    <label for="type"> {{ "Date de validation de-au"|trans }} </label>
-                                    <div class="form-group " style="display: flex;">
-
-                                        <input class="form-control" v-model="validated_du"
-                                               type="date">
-                                        <input class="form-control" v-model="validated_au"
-                                               style="margin-left: 2px"
-                                               type="date">
-                                    </div>
-                                </div>
-
-                                <div class="col-sm-12 col-xs-12 text-right">
-                                    <div class="form-group ">
-                                        <button type="button" class="btn btn-primary" @click="loadBook">
-                                             {{ "Recherche"|trans }}
-                                        </button>
-                                        <button type="button" class="btn btn-success" @click="resetFiltre"> {{ "Réinitialiser les filtres"|trans }}
-                                        </button>
-                                    </div>
+                        <div class="row">
+                            <div class="col-sm-12 col-xs-12">
+                                <h4> {{ "Liste des factures et avoir"|trans }} </h4>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form-group">
+                                    <label for="facebook"> {{ "N° Facture"|trans }} </label>
+                                    <input type="text" id="facebook" class="form-control"
+                                           placeholder="{{ "entrez N° facture"|trans }}" v-model="num">
                                 </div>
                             </div>
+
+                            <div class="col-sm-2">
+                                <div class="form-group">
+                                    <label for="type">  {{ "Type Facture"|trans }} </label>
+                                    <select class="selectpicker" id="type" data-live-search="false"
+                                            title="{{ "saisir état"|trans }}" v-model="type">
+                                        <option value="F"> {{ "Facture"|trans }} </option>
+                                        <option value="A"> {{ "Avoir "|trans }} </option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <label for="type"> {{ "Date de validation de-au"|trans }} </label>
+                                <div class="form-group " style="display: flex;">
+
+                                    <input class="form-control" v-model="validated_du"
+                                           type="date">
+                                    <input class="form-control" v-model="validated_au"
+                                           style="margin-left: 2px"
+                                           type="date">
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-xs-12 text-right">
+                                <div class="form-group ">
+                                    <button type="button" class="btn btn-primary" @click="loadBook">
+                                        {{ "Recherche"|trans }}
+                                    </button>
+                                    <button type="button" class="btn btn-success"
+                                            @click="resetFiltre"> {{ "Réinitialiser les filtres"|trans }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="invoice-list" id="vjs-list-book">
@@ -165,7 +171,7 @@
 
 {% block jquery %}
     <script>
-        var dataFiltre={
+        var dataFiltre = {
             num: '',
             type: '',
             validated_du: '',
@@ -207,8 +213,8 @@
             methods: {
                 loadBook() {
                     this.load_book = true
-                    this.factures.length=0
-                    this.count=''
+                    this.factures.length = 0
+                    this.count = ''
                     $('.simple-pagination').toggle(false)
                     axios
                         .get('{{ path('espace_affilie_factures') }}',
@@ -230,12 +236,14 @@
                             })
                         .then(response => {
                                 this.load_book = false
-                                if (response.data.Error !== undefined) {
+                                if (response.data.Erreur !== undefined)
+                                    viewAlert(response.data.Erreur, 'danger')
+                                else if (response.data.Error !== undefined) {
                                     viewAlert('Erreur', 'danger')
                                     console.error(response.data.Error)
                                 } else {
                                     this.factures = response.data.Factures;
-                                    this.count=` (${this.factures.length}/${response.data.CountResults})`
+                                    this.count = ` (${this.factures.length}/${response.data.CountResults})`
                                     $('.simple-pagination').pagination({
                                         items: response.data.CountResults,
                                         currentPage: response.data.Page,

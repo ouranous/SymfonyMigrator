@@ -143,7 +143,7 @@ class Generale
         $info = curl_getinfo($ch);
         $curl_error = curl_error($ch);
         curl_close($ch);
-//        if ($service == "Marges")
+//        if ($service == "HotelSearch")
 //            dd(json_encode($param), $output, $info, $curl_error);
 
         try {
@@ -167,10 +167,10 @@ class Generale
 
         $response = json_decode($output, true);
         if (isset($response["ErrorMessage"]["Description"]))
-            return array("Error" => "Error XML: " . $response["ErrorMessage"]["Description"]); //throw new \Exception()
+            return array("Erreur" => $response["ErrorMessage"]["Description"]); //throw new \Exception()
 
         if (isset($response["error_message"]))
-            return array("Error" => "Error XML: " . $response["error_message"]); //throw new \Exception()
+            return array("Error" => $response["error_message"]); //throw new \Exception()
 
         if (isset($response["Erreur"]))
             return array("Error" => $response["Erreur"]);

@@ -228,7 +228,9 @@
                                 vjsRefineResult.collect_chambre = 1
                             }
 
-                            if (response.data.Error !== undefined) {
+                            if (response.data.Erreur !== undefined)
+                                viewAlert(response.data.Erreur, 'danger')
+                            else if (response.data.Error !== undefined) {
                                 viewAlert('Erreur', 'danger')
                                 console.error(response.data.Error)
                             } else {
@@ -416,8 +418,8 @@
         let checkout = checkin.addDays(parseInt($(this).val()))
         $('input[name="daterange{{ produit }}"]').data('daterangepicker').setEndDate(checkout)
 
-        vjsAdvancedSearch{{ produit }}.checkout_en = checkout.toISOString().slice(0,10)
-        vjsAdvancedSearch{{ produit }}.checkout_fr = checkout.toISOString().slice(0,10).split('-').reverse().join('/')
+        vjsAdvancedSearch{{ produit }}.checkout_en = checkout.toISOString().slice(0, 10)
+        vjsAdvancedSearch{{ produit }}.checkout_fr = checkout.toISOString().slice(0, 10).split('-').reverse().join('/')
     })
 
     {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}

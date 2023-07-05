@@ -37,7 +37,7 @@
     </style>
     <div class="container">
         <div class="user-dashboard-full">
-         {#   {% include checkCustomTemplate('EspaceAffilie/header-espace-affilie.html.twig') %}#}
+            {#   {% include checkCustomTemplate('EspaceAffilie/header-espace-affilie.html.twig') %}#}
             <div class="profile-area-content">
                 <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
 
@@ -57,8 +57,10 @@
                             </div>
                             <div class="col-sm-12 col-xs-12 text-right">
                                 <div class="form-group ">
-                                    <button type="button" class="btn btn-primary" @click="loadBook">  {{ "Recherche"|trans }} </button>
-                                    <button type="button" class="btn btn-success" @click="resetFiltre"> {{ "Réinitialiser les filtres"|trans }}
+                                    <button type="button" class="btn btn-primary"
+                                            @click="loadBook">  {{ "Recherche"|trans }} </button>
+                                    <button type="button" class="btn btn-success"
+                                            @click="resetFiltre"> {{ "Réinitialiser les filtres"|trans }}
                                     </button>
                                 </div>
                             </div>
@@ -67,7 +69,7 @@
                     </div>
 
                     <div class="invoice-list" id="vjs-list-book">
-                        <h4>{{"Liste des réglements"|trans}} ${count}</h4>
+                        <h4>{{ "Liste des réglements"|trans }} ${count}</h4>
                         <table class="table table-hover">
                             <thead>
                             <tr>
@@ -93,7 +95,7 @@
 
                                 <td>
                                     <a> ${reglement.reglement}</a><br/>
-                                    <span class="small">{{"Créé le:"|trans}} ${reglement.dateCreation} {#par Helmi ayari#}</span>
+                                    <span class="small">{{ "Créé le:"|trans }} ${reglement.dateCreation} {#par Helmi ayari#}</span>
                                 </td>
                                 <td>
                                     <a><span class="label label-info">${reglement.modeReglement}</span></a>
@@ -194,7 +196,9 @@
                             })
                         .then(response => {
                                 this.load_book = false
-                                if (response.data.Error !== undefined) {
+                                if (response.data.Erreur !== undefined)
+                                    viewAlert(response.data.Erreur, 'danger')
+                                else if (response.data.Error !== undefined) {
                                     viewAlert('Erreur', 'danger')
                                     console.error(response.data.Error)
                                 } else {
