@@ -74,7 +74,7 @@
         });
 
         BookingCreation.TypePayment.forEach((TP, index) => {
-            if ([1, 12, 10].includes(TP[0].value) && ( pointsVente.filter(p => p.details.franchise == true)).length > 0 ) {
+            if ([1, 12, 10].includes(TP[0].value) && (pointsVente.filter(p => p.details.franchise == true)).length > 0) {
 
                 typePayment.push(TP);
                 methodPayment.push({"value": "Franchise", "franchise": true});
@@ -154,7 +154,7 @@
                 },
                 selectAgence() {
                     $('input:not(:checked)').parent().removeClass("pt-vente-select");
-                    $('input:checked').attr("id",this.request.HotelBooking.PointVente).parent().addClass("pt-vente-select");
+                    $('input:checked').attr("id", this.request.HotelBooking.PointVente).parent().addClass("pt-vente-select");
 
                 }
             },
@@ -186,13 +186,14 @@
                 coupon: {
                     code: '',
                     reduction: 0,
+                    amount: 0,
                     montant: (0).formatMoney(3, ',', ' ')
                 },
                 remarques: remarques
             },
             computed: {
                 total: function () {
-                    return (parseFloat(BookingCreation.TotalPrice) - parseFloat(this.coupon.montant)).formatMoney(3, ',', ' ');
+                    return (parseFloat(BookingCreation.TotalPrice) - parseFloat(this.coupon.amount)).formatMoney(3, ',', ' ');
                 },
                 sejour: function () {
                     if (BookingCreation.length == 0)
@@ -239,6 +240,7 @@
                             viewAlert('Code coupon invalid', "danger")
                         else if (data.reduction !== undefined) {
                             vjsRecap.coupon.montant = parseFloat(data.reduction).formatMoney(3, ',', ' ')
+                            vjsRecap.coupon.amount = data.reduction
                             vjsRecap.coupon.reduction = data.valeurPour ? data.valeur + '%' : (parseFloat(data.valeur).formatMoney(3, ',', ' ') + ' {{ deviseSelected().symbole }}')
                         }
                         $("i#load-coupon").addClass("hidden")
@@ -278,7 +280,7 @@
         $(document).on('click', '.pointvente', function () {
 
             $('input:not(:checked)').parent().removeClass("pt-vente-select");
-             $('input:checked').parent().addClass("pt-vente-select");
+            $('input:checked').parent().addClass("pt-vente-select");
         });
 
     </script
