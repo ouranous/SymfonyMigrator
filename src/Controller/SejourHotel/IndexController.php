@@ -105,6 +105,11 @@ class IndexController extends AbstractController
             $Request = $Request['Request'];
         $BookingCreation = $sejourHotel->BookingCreation($Request);
 
+        if(isset($BookingCreation['Erreur'])){
+            $BookingCreation['Error']=$BookingCreation['Erreur'];
+            unset($BookingCreation['Erreur']);
+        }
+
         if ($session->get('devise')['code'] != $session->get('devise-agence')['code'])
             $Request['HotelBooking']['Currency'] = $session->get('devise')['code'];
 
