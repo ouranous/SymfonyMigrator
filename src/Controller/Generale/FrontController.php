@@ -182,7 +182,7 @@ class FrontController extends AbstractController
     public function script(WSCMS $WSCMS): Response
     {
         $session = $this->get('session');
-        if (isset($_GET['domaine-back'])) return new Response($_SERVER['DOMAINE_BACK']);
+        if (isset($_GET['domaine-back'])) return new Response($_SERVER[$this->get('session')->get('DOMAINE_BACK', 'DOMAINE_BACK')]);
 
         if (isset($_GET['force-templates-front-commun']))
             if ($_GET['force-templates-front-commun'])
