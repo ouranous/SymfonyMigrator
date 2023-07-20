@@ -59,12 +59,12 @@
                                 </h6>
                                 <div class="row">
                                     <div class="col-md-2">
-                                        {% for img in checkRate.Resultat.car.images %}
+                                        {% if checkRate.Resultat.car.images %}
                                             <figure>
-                                                <img src="{{ asset(img) }}" alt="{{ checkRate.Resultat.car.name }}"
+                                                <img src="{{ asset(checkRate.Resultat.car.images|first) }}" alt="{{ checkRate.Resultat.car.name }}"
                                                      style="width: 100%">
                                             </figure>
-                                        {% endfor %}
+                                        {% endif %}
                                     </div>
                                     <div class="col-md-6 d-flex justify-content-between">
                                         <ul class="d-flex justify-content-between">
@@ -264,12 +264,16 @@
                                     <div id="method{{ loop.index }}"
                                          class="tab-pane {% if loop.first %}fade in active{% endif %}"
                                          style="min-height: auto !important;">
-                                        {% for  item in type %}
+                                        {% for item in type %}
                                             <div class="custom-control custom-radio">
                                                 <label class="custom-control-label">
                                                     <input type="radio"  name="payment_type" {% if loop.parent.loop.first and loop.first %}checked{% endif %}
                                                            value="{{ item.value }}" class="custom-control-input">
-                                                    {{ item.libelle|raw }}</label>
+                                                    {{ item.libelle|raw }}
+                                                    {% if item.avance is defined %}
+                                                        <input type="hidden" value="{{ item.avance }}" id="avancePour">
+                                                    {% endif %}
+                                                </label>
                                             </div>
                                         {% endfor %}
                                         {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
@@ -334,6 +338,7 @@
                         <input type="hidden" value='{{ checkRate.Resultat.car.priceIncluded|json_encode }}' name="tarifInclus">
                         <input type="hidden" value='{{ checkRate.Resultat.car.terms|json_encode }}' name="conditionsLocation">
                         <input type="hidden" value='{{ checkRate.Resultat.log|json_encode }}' name="logs">
+                        <input type="hidden" id="totalAvance" name="totalAvance">
 
                         <div class="text-right">
                             <input type="hidden" name="data" value="{{ data }}">
@@ -365,7 +370,10 @@
             var totalOptions = 0;
             var optionsName = [];
             var optionsId = [];
-            var optionsPrices = []
+            var optionsPrices = [];
+            var totalAvanceOptions;
+            var totalAvanceInitial = $('#total_avance_initial_lv').val();
+            var totalAvanceNouveau;
 
             $($(`#optionsService [type=checkbox]:checked`)).each(function() {
                 options.push($(this).attr('data-price'));
@@ -376,6 +384,14 @@
                 optionsId.push($(this).attr('data-id'));
             });
 
+            if ($('#avancePour').val() > 0 ) {
+                totalAvanceOptions = (totalOptions * $('#avancePour').val()) /100
+                totalAvanceNouveau = Number(totalAvanceInitial) + totalAvanceOptions;
+
+                $('#avance_lv').html(totalAvanceNouveau);
+                $('#totalAvance').val(totalAvanceNouveau);
+            }
+
             $('#totalOptions').html(totalOptions);
             $('#total').html(total);
             $('#totalOptionsXml').val(totalOptions);
@@ -384,6 +400,10 @@
             $('#optionsName').val(optionsName);
             $('#optionsPrice').val(options);
             $('#optionsPrices').val(optionsPrices);
+        }
+
+        if ($('#totalAvance').val() == '') {
+            $('#totalAvance').val($('#total_avance_initial_lv').val())
         }
 
         function popup() {
