@@ -105,8 +105,8 @@ class IndexController extends AbstractController
             $Request = $Request['Request'];
         $BookingCreation = $sejourHotel->BookingCreation($Request);
 
-        if(isset($BookingCreation['Erreur'])){
-            $BookingCreation['Error']=$BookingCreation['Erreur'];
+        if (isset($BookingCreation['Erreur'])) {
+            $BookingCreation['Error'] = $BookingCreation['Erreur'];
             unset($BookingCreation['Erreur']);
         }
 
@@ -152,10 +152,11 @@ class IndexController extends AbstractController
         if ($request->isXmlHttpRequest())
             return new JsonResponse($BookingCreation);
 
-        if (isset($BookingCreation['Error'])) {
-            $this->addFlash('danger', "Une erreur est survenue lors du traitement de votre demande.<span style='color: red' title='{$BookingCreation['Error']}'>:(</span>");
-            return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
-        }
+        if (isset($BookingCreation['Error']))
+            return $this->render('bundles/TwigBundle/Exception/error.html.twig', [
+                'title' => "Une erreur est survenue lors du traitement de votre demande",
+                'message' => $BookingCreation['Error']
+            ]);
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/tarif-dispo.html.twig'), $BookingCreation);
     }
@@ -167,7 +168,7 @@ class IndexController extends AbstractController
      */
     public function tarifDispoV2(WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
     {
-        dump($_POST).die;
+        dump($_POST) . die;
 
         $BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
         $Request = $BookingCreation['Request'];
@@ -203,7 +204,7 @@ class IndexController extends AbstractController
      */
     public function confirmation($id, WSSejourHotel $sejourHotel, Trail $trail, Session $session, SluggerInterface $slugger): Response
     {
-        $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id,"dev"=>false, "DisableClientVerification" => true]);
+        $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id, "dev" => false, "DisableClientVerification" => true]);
         $BookingDetails['BookingCreation'] = $BookingDetails['Booking'];
         unset($BookingDetails['Booking']);
 
