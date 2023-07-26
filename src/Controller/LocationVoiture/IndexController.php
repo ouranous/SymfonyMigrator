@@ -262,11 +262,12 @@ class IndexController extends AbstractController
             //dd( $resultat['Resultat']['errors']);
             return $this->redirectToRoute('confirmationReservation', ['id' => $resultat['Resultat']['reservation']['id'], 'errors' => $resultat['Resultat']['errors']]);
         }
+
         if ($resultat['Resultat']['montantPayementElectronique'] > 0) {
             $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
             $route_confir = $this->generateUrl('confirmationReservation', ['id' => $resultat['Resultat']['id']], 0);
             $url_echec = $this->generateUrl('echec_sejour', [], 0);
-            return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$resultat['Resultat']['id']}/LV?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
+            return $this->redirect("{$this->service->domaineBack()}/payment-electronique/2/{$resultat['Resultat']['id']}/LV?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
         }
 
         return $this->redirectToRoute('confirmationReservation', ['id' =>  $resultat['Resultat']['id']]);
@@ -288,7 +289,7 @@ class IndexController extends AbstractController
                 $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
                 $route_confir = $this->generateUrl('confirmationReservation', ['id' => $id], 0);
                 $url_echec = $this->generateUrl('echec_sejour', [], 0);
-                return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$id}/LV?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
+                return $this->redirect("{$this->service->domaineBack()}/payment-electronique/2/{$id}/LV?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
             }
         }
 

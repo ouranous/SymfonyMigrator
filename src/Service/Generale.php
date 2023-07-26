@@ -29,7 +29,7 @@ class Generale
 
     public function WebService($produit, $service, $param = array(), $cache = false, $headers = [])
     {
-        $endpoint = $_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
+        $endpoint =$this->domaineBack();
         $login = $_SERVER['LOGIN_XML'];
         $pwd = $_SERVER['PWD_XML'];
 
@@ -306,5 +306,12 @@ class Generale
         $domainb = strpos($_domainb, 'http:') !== false ? "http://$domainb" : $domainb;
 
         return $domainb;
+    }
+
+    public function domaineBack($domaine_back = null)
+    {
+        if ($domaine_back)
+            return $_SERVER[$domaine_back];
+        return $_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
     }
 }

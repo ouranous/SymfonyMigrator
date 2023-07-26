@@ -109,7 +109,7 @@ class IndexController extends AbstractController
         $url_echec = $this->generateUrl('echec_sejour', [], 0);
 
         if ($Booking['PaymentOnline'])
-            return $this->redirect("{$_SERVER['DOMAINE_BACK']}/payment-electronique/2/{$Booking['Id']}/B?url_succes=$route_confir&url_echec=$url_echec");
+            return $this->redirect("{$this->service->domaineBack()}/payment-electronique/2/{$Booking['Id']}/B?url_succes=$route_confir&url_echec=$url_echec");
 
         return $this->redirect($route_confir);
     }

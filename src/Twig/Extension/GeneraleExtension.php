@@ -14,7 +14,6 @@ use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
 use App\Service\WSTransfert;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -296,9 +295,7 @@ class GeneraleExtension extends AbstractExtension
 
     public function domaineBack($domaine_back = null)
     {
-        if ($domaine_back)
-            return $_SERVER[$domaine_back];
-        return $_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
+        return $this->service->domaineBack($domaine_back);
     }
 
     public function getPointVente()

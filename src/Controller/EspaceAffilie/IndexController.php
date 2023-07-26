@@ -164,7 +164,7 @@ class IndexController extends AbstractController
     public function loadDemandeAnnulation($id): Response
     {
         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, "{$_SERVER['DOMAINE_BACK']}/espace_amicale/load-demande-annulation/$id");
+        curl_setopt($ch, CURLOPT_URL, "{$this->service->domaineBack()}/espace_amicale/load-demande-annulation/$id");
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
         $output = curl_exec($ch);
         curl_close($ch);
