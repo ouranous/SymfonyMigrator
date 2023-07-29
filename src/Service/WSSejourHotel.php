@@ -81,6 +81,12 @@ class WSSejourHotel
     }
 
     public
+    function BookingCancellation($params)
+    {
+        return call_user_func($this->webService, 'SHT', 'BookingCancellation', $params);
+    }
+
+    public
     function SendRequestCancellation($params)
     {
         return call_user_func($this->webService, 'SHT', 'SendRequestCancellation', $params);

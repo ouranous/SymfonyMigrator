@@ -58,6 +58,23 @@
                                     </a>
                                 {% endif %}
 
+                                {% if details.State != 'Cancelled' and (is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE')) %}{#and date(details.CheckIn) >= date("now"|date('Y-m-d'))#}
+                                    <a data-toggle="modal" href="#annulation_reservation"
+                                       onclick="$('#annulation_reservation button[type=submit]').addClass('hidden')
+                                               $('#annulation_reservation .modal-body').html('Lecture frais d\'annulation en cours ...');
+                                               $.get('{{ path('espace_affilie_annulation_reservation_sht',{id:details.Id,'only-cancellation-fees':1}) }}',function(data) {
+                                                   if(data.frais !== undefined){
+                                                           $('#annulation_reservation .modal-body').html(data.frais)
+                                                           $('#annulation_reservation button[type=submit]').removeClass('hidden')
+                                                       }else
+                                                            $('#annulation_reservation .modal-body').html(data.error)
+
+                                               })"
+                                       data-id="{{ details.Id }}">
+                                        <button class="btn btn-small btn-danger"> {{ "Annulation réservation"|trans }} </button>
+                                    </a>
+                                {% endif %}
+
                             </div>
                         </div>
 
@@ -179,7 +196,7 @@
                             </div>
 
                         </div>
-                    {#    {{ dump (details.Client) }}#}
+                        {#    {{ dump (details.Client) }}#}
 
                         <div class="info-title">
                             <h2 class="info-title-left">  {{ "Chambres & Occupations"|trans }}
@@ -337,6 +354,7 @@
         </div>
 
     </div>
+
     <div id="demande_annulation" class="modal fade">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -355,6 +373,30 @@
                         </button>
                         <button type="submit" class="btn btn-primary"
                                 id="envoyer-demande"> {{ "Envoyer votre demande"|trans }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="annulation_reservation" class="modal fade">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form method="post" action="{{ path('espace_affilie_annulation_reservation_sht',{id:details.Id}) }}">
+                    <div class="modal-header">
+                        <h5 class="modal-title"> {{ "Annulation réservation"|trans }}</h5>
+                    </div>
+
+                    <div class="modal-body" style="text-align: center;font-size: 20px">
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-link" data-dismiss="modal"
+                                id="fermer-conf-hotel"> {{ "Fermer"|trans }}
+                        </button>
+                        <button type="submit" class="btn btn-primary"> {{ "Confirmer l'annulation"|trans }}
                         </button>
                     </div>
                 </form>
@@ -382,7 +424,7 @@
                 $('.modal#demande_annulation .modal-title').html("Demande d'annulation #" + $(this).data('voucher'));
                 $('.modal#demande_annulation .modal-body').html("Téléchargement des données en cours ...");
                 $('.modal#demande_annulation .modal-footer').hide();
-                var action = '{{ path('espace_affilie_reservation_send_request_cancellation',{id:details.Id}) }}' ;
+                var action = '{{ path('espace_affilie_reservation_send_request_cancellation',{id:details.Id}) }}';
 
                 $.ajax({
                     url: '/espace-affilie/load-demande-annulation/' + $(this).data('id'),

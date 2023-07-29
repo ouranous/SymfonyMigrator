@@ -6,6 +6,7 @@ use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
 use App\Service\WSSejourHotel;
+use App\Twig\Extension\GeneraleExtension;
 use APY\BreadcrumbTrailBundle\BreadcrumbTrail\Trail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -19,9 +20,11 @@ use Symfony\Component\Validator\Constraints\Date;
  */
 class IndexController extends AbstractController
 {
-    public function __construct(Generale $service)
+    public function __construct(Generale $service, WSSejourHotel $sejourHotel, GeneraleExtension $extension)
     {
         $this->service = $service;
+        $this->sejourHotel = $sejourHotel;
+        $this->extension = $extension;
     }
 
     /**
@@ -118,7 +121,7 @@ class IndexController extends AbstractController
      * @Route("/reservations/omra/{type}/{themes}", name="reservations_omraorganise", defaults={"type":"6,7","themes":null})
      * @Route("/reservations/package/{type}/{themes}", name="reservations_package", defaults={"type":"package","themes":null})
      */
-    public function reservationsVO($type,$themes, WSEspaceAffilie $affilie, Request $request): Response
+    public function reservationsVO($type, $themes, WSEspaceAffilie $affilie, Request $request): Response
     {
         if (isset($_GET['request']))
             if ($type == 'package')
@@ -172,17 +175,45 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/annulation-reservation-sht/{id}", name="annulation_reservation_sht")
+     */
+    public function annulationRreservationSHT($id,Request $request): Response
+    {
+        $bookingCancellation = $this->sejourHotel->BookingCancellation(['Booking' => $id, 'OnlyCancellationFees' => isset($_GET['only-cancellation-fees'])]);
+
+        $error = null;
+        if (isset($bookingCancellation["ErrorMessage"]["Description"]))
+            $error = $bookingCancellation["ErrorMessage"]["Description"];
+
+        if (isset($bookingCancellation["Erreur"]))
+            $error = $bookingCancellation["Erreur"];
+
+        if ($request->isXmlHttpRequest()) {
+            if ($error)
+                return new JsonResponse(['error' => "<p color='red'>$error</p>"]);
+
+            $deviseAgence = $this->get('session')->get('devise-agence');
+            $fee = number_format($bookingCancellation["BookingCancellation"]["Fee"], $deviseAgence['scale'], ',', ' ');
+            return new JsonResponse(['frais' => "<b>Frais d'annulation : </b>$fee {$deviseAgence['symbole']}"]);
+        }
+
+        if ($error)
+            $this->addFlash('danger',$error);
+        return $this->redirectToRoute('espace_affilie_reservation_detail', ['id' => $id]);
+    }
+
+    /**
      * @Route("/factures", name="factures")
      */
     public function facteurs(WSEspaceAffilie $WSEspaceAffelie): Response
     {
 
-        $client =$this->get('session')->get('client');
+        $client = $this->get('session')->get('client');
 
-       if (isset($client["amicale"]["configs"]["HIDE_LIST_FACTURE"]) && strtoupper($client["amicale"]["configs"]["HIDE_LIST_FACTURE"]) == "TRUE"){
-           $this->addFlash('danger', 'accès refusé');
-           return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
-       }
+        if (isset($client["amicale"]["configs"]["HIDE_LIST_FACTURE"]) && strtoupper($client["amicale"]["configs"]["HIDE_LIST_FACTURE"]) == "TRUE") {
+            $this->addFlash('danger', 'accès refusé');
+            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
+        }
 
 
         $params = ['Paginator' => [
