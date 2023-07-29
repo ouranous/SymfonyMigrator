@@ -111,7 +111,8 @@ class IndexController extends AbstractController
             'description' => $_POST['description']
         ])['SendRequestCancellation'];
         $this->addFlash($res['ok'] ? 'success' : 'danger', $res['message']);
-        return $this->redirectToRoute('espace_affilie_reservation_detail', ['id' => $id]);
+        return $this->redirect($_SERVER['HTTP_REFERER']);
+        #return $this->redirectToRoute('espace_affilie_reservation_detail', ['id' => $id]);
     }
 
     /**
@@ -199,7 +200,8 @@ class IndexController extends AbstractController
 
         if ($error)
             $this->addFlash('danger',$error);
-        return $this->redirectToRoute('espace_affilie_reservation_detail', ['id' => $id]);
+        return $this->redirect($_SERVER['HTTP_REFERER']);
+        #return $this->redirectToRoute('espace_affilie_reservation_detail', ['id' => $id]);
     }
 
     /**

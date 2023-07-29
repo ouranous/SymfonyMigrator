@@ -60,17 +60,16 @@
 
                                 {% if details.State != 'Cancelled' %}{#and date(details.CheckIn) >= date("now"|date('Y-m-d')) and (is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE'))#}
                                     <a data-toggle="modal" href="#annulation_reservation"
-                                       onclick="$('#annulation_reservation button[type=submit]').addClass('hidden')
+                                       onclick="$('#annulation_reservation button[type=submit]').hide()
                                                $('#annulation_reservation .modal-body').html('Lecture frais d\'annulation en cours ...');
                                                $.get('{{ path('espace_affilie_annulation_reservation_sht',{id:details.Id,'only-cancellation-fees':1}) }}',function(data) {
                                                    if(data.frais !== undefined){
                                                            $('#annulation_reservation .modal-body').html(data.frais)
-                                                           $('#annulation_reservation button[type=submit]').removeClass('hidden')
+                                                           $('#annulation_reservation button[type=submit]').show()
                                                        }else
                                                             $('#annulation_reservation .modal-body').html(data.error)
 
-                                               })"
-                                       data-id="{{ details.Id }}">
+                                               })">
                                         <button class="btn btn-small btn-danger"> {{ "Annulation réservation"|trans }} </button>
                                     </a>
                                 {% endif %}
