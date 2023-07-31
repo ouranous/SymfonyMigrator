@@ -250,10 +250,12 @@ class IndexController extends AbstractController
         $data['param']['availibility'] = $request->get('availability');
         $data['param']['totalAchatXml'] = $request->get('totalVente');
         $data['param']['optionsPrices'] = $request->get('optionsPrices');
+        $data['param']['optionsPriceXml'] = $request->get('optionsPriceXml');
         $data['param']['tarifInclus'] = $tarifCode;
         $data['param']['annulation'] = $annulationDescr;
         $data['param']['conditionsLocation'] = $request->get('conditionsLocation');
         $data['param']['totalOptions'] = $request->get('totalOptions');
+        $data['param']['totalOptionsAchat'] = $request->get('totalOptionsAchat');
         $data['param']['logs'] = json_decode($request->get('logs'), true);
 
         $resultat = $WSLocationVoiture->saveCars($data);

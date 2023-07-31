@@ -198,12 +198,14 @@
                                    value='{{ checkRate.Resultat.car.options|json_encode|raw }}'>
                             {% for option in checkRate.Resultat.car.options %}
                                 {% set price = option.price * nbreJrsLocation %}
+                                {% set priceXml = option.priceXml * nbreJrsLocation %}
 
                                 <input type="checkbox" name="service_add" value="{{ option.optionId }}"
-                                       data-price="{% if option.name == 'Siège bébé' %}{{ price }}{% else %} {{ option.price }} {% endif %}"
-                                       class="styled" onchange="prixOptions()"
+                                       data-price="{% if option.name == 'Siège bébé' %}{{ price }}{% else %} {{ option.price }} {% endif %}" class="styled" onchange="prixOptions()"
+                                       data-price-xml ="{% if option.name == 'Siège bébé' %}{{ priceXml }}{% else %} {{ option.priceXml }} {% endif %}" class="styled" onchange="prixOptions()"
                                        data-total="{{ checkRate.Resultat.car.totalAmount }}"
                                        data-price-option="{{ option.price }}"
+                                       data-priceXml-option="{{ option.priceXml }}"
                                        data-name="{{ option.name }}" data-id="{{ option.optionId }}">
                                 <label>{{ option.name }} :
                                     {% if option.name == 'Siège bébé' %}
@@ -328,11 +330,13 @@
                         <input type="hidden" name="voitureXmlNum" value="{{ checkRate.Resultat.carId }}">
                         <input type="hidden" name="optionsId" id="optionsId">
                         <input type="hidden" name="optionsName" id="optionsName">
-                        <input type="hidden" name="totalOptions" id="totalOptionsXml">
+                        <input type="hidden" name="totalOptions" id="totalOptionsVente">
+                        <input type="hidden" name="totalOptionsAchat" id="totalOptionsXml">
                         <input type="hidden" name="total" id="totalXml">
                         <input type="hidden" name="optionsPrice" id="optionsPrice"> {##}
                         <input type="hidden" name="nbreJrsLocation" value="{{ nbreJrsLocation }}">
-                        <input type="hidden" name="optionsPrices" id="optionsPrices">
+                        <input type="hidden" name="optionsPrices" id="optionsPrices"> {# price of options from xml withoud calcul #}
+                        <input type="hidden" name="optionsPriceXml" id="optionsPriceXml"> {# priceAchat of options from xml withoud calcul #}
                         <input type="hidden" name="nbreJrsLocation" value="{{ nbreJrsLocation }}">
                         <input type="hidden" value='{{ checkRate.Resultat.car.cancellationPolicies|json_encode }}' name="annulation">
                         <input type="hidden" value='{{ checkRate.Resultat.car.priceIncluded|json_encode }}' name="tarifInclus">
@@ -368,9 +372,11 @@
             var options = [];
             var total = $(`#optionsService [type=checkbox]`).attr('data-total');
             var totalOptions = 0;
+            var totalOptionsXml = 0;
             var optionsName = [];
             var optionsId = [];
             var optionsPrices = [];
+            var optionsPriceXml = [];
             var totalAvanceOptions;
             var totalAvanceInitial = $('#total_avance_initial_lv').val();
             var totalAvanceNouveau;
@@ -378,7 +384,9 @@
             $($(`#optionsService [type=checkbox]:checked`)).each(function() {
                 options.push($(this).attr('data-price'));
                 optionsPrices.push($(this).attr('data-price-option'));
+                optionsPriceXml.push($(this).attr('data-priceXml-option'));
                 totalOptions = totalOptions + Number($(this).attr('data-price')) ;
+                totalOptionsXml = totalOptionsXml + Number($(this).attr('data-price-xml')) ;
                 total = Number($(this).attr('data-total')) + totalOptions;
                 optionsName.push($(this).attr('data-name'));
                 optionsId.push($(this).attr('data-id'));
@@ -394,12 +402,14 @@
 
             $('#totalOptions').html(totalOptions);
             $('#total').html(total);
-            $('#totalOptionsXml').val(totalOptions);
+            $('#totalOptionsXml').val(totalOptionsXml);
+            $('#totalOptionsVente').val(totalOptions);
             $('#totalXml').val(total);
             $('#optionsId').val(optionsId);
             $('#optionsName').val(optionsName);
             $('#optionsPrice').val(options);
             $('#optionsPrices').val(optionsPrices);
+            $('#optionsPriceXml').val(optionsPriceXml);
         }
 
         if ($('#totalAvance').val() == '') {
