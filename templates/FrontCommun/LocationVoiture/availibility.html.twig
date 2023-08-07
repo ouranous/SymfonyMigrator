@@ -2,74 +2,126 @@
 {% block title %}{{ "Liste des voitures"|trans }}{% endblock %}
 {% block stylesheets %}
     {{ parent() }}
-
+    <link href="{{ asset('assets-commun/css/location.css') }}" rel="stylesheet" type="text/css"/>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0-3/css/all.min.css">
 {% endblock %}
 {% block body %}
 
-    <section class="advanced-search advance-search-header">
-        <div class="container">
-            <div class="row">
-                <div class="col-sm-12">
-                    <form method="post" action="{{ path('availibility') }}">
-                        <div class="row">
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <select class="select-search form-control select2-hidden-accessible " required
-                                            id="depart"
-                                            name="lieu_depart">
-                                        <option value="" default selected>{{ "Lieu de prise en charge"|trans }}</option>
-                                        {% for lieu_depart in lieux.Resultat %}
-                                            <option {% if lieu_depart.id == lieuDepart %} selected {% endif %}
-                                                    value="{{ lieu_depart.id }}">{{ lieu_depart.libelle }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <select class="select-search form-control select2-hidden-accessible " required
-                                            name="lieu_arrivee">
-                                        <option value="" default selected> {{ "Lieu de restitution"|trans }}</option>
-                                        {% for lieu_arrivee in lieux.Resultat %}
-                                            <option {% if lieu_arrivee.id == lieuArrivee %} selected {% endif %}
-                                                    value="{{ lieu_arrivee.id }}">{{ lieu_arrivee.libelle }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-3" id="input-daterange">
-                                <div class="form-group">
-                                    <div class="input-group input-calendar input-icon" id='date'>
-                                        <span class="input-group-addon"> <img src="{{ asset('assets-commun/images/icons/calendar.svg') }}"
-                                                                              class="social-icon-svg " alt=" "></span>
-                                        <input type="text" class="form-control" name="date_debut_fin" readonly="readonly">
+
+    <div class="body-location">
+        <div class="banner">
+            <img src=" {{ domaineBack() }}{{ asset('/file_manager/source/location/banner-car.jpg') }}" alt="banner-car"
+                 class="d-block w-100">
+
+
+        </div>
+        <div class="filter">
+
+            <div class="container">
+
+
+                <div class="checkin-wrapper bg-warning p-md-3">
+                    <h2 class="text-dark p-15  mb-4"> Réservez votre location de voiture en
+                        Tunisie </h2>
+
+                    <div class="row">
+
+                        <form method="post" action="{{ path('availibility') }}">
+                            <div class="col-lg-12">
+                                <div class="col-lg-3">
+                                    <div class="form-group">
+                                        <label class="mb label-p text-dark font-weight-bold label-index" for="depart">
+                                            <i class="bi bi-geo pr-2"></i> Lieu de prise en charge
+                                        </label>
+                                        <select class="select-search form-control select2-hidden-accessible "
+                                                required
+                                                id="depart"
+                                                name="lieu_depart">
+                                            <option value="" default
+                                                    selected>{{ "Lieu de prise en charge"|trans }}</option>
+                                            {% for lieu_depart in lieux.Resultat %}
+                                                <option {% if lieu_depart.id == lieuDepart %} selected {% endif %}
+                                                        value="{{ lieu_depart.id }}">{{ lieu_depart.libelle }}</option>
+                                            {% endfor %}
+                                        </select>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="col-md-2">
-                                <button type="submit" class="btn btn-list" id="btnSearch">RECHERCHER</button>
-                            </div>
+                                <div class="col-lg-3">
+                                    <div class="form-group">
+                                        <label class="mb label-p text-dark font-weight-bold label-index" for="lieu_arrivee">
+                                            <i class="bi bi-geo pr-2"></i> Lieu de restitution
+                                        </label>
+                                        <select class="select-search form-control select2-hidden-accessible "
+                                                required
+                                                name="lieu_arrivee">
+                                            <option value="" default
+                                                    selected> {{ "Lieu de restitution"|trans }}</option>
+                                            {% for lieu_arrivee in lieux.Resultat %}
+                                                <option {% if lieu_arrivee.id == lieuArrivee %} selected {% endif %}
+                                                        value="{{ lieu_arrivee.id }}">{{ lieu_arrivee.libelle }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4" id="input-daterange">
+                                    <div class="form-group">
+                                        <div class="  inputicon" id='date'>
+                                            <label class="mb label-p label-index text-dark font-weight-bold" for="depDate">
+                                                <i class="bi bi-calendar pr-2"></i> Date et heure de prise en
+                                                charge
+                                            </label>
+                                            <input type="text" class="form-control" name="date_debut_fin"
+                                                   readonly="readonly">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-2">
+                                    <button type="submit" class="btn btn-danger" id="btnSearch">RECHERCHER <i
+                                                class="bi bi-search bi-lg"></i></button>
+                                </div>
 
 
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </section>
-    <section>
-        <div class="container">
-            {% if modelesXml|length>0 %}
-                {% if 'error' in modelesXml.Resultat.0|keys or modelesXml.Resultat.0 is empty %}
-                    <div class="col-8 text-center">
-                        <img src="{{ asset('assets-commun/images/emotion.png') }}">
+                            </div>
+                        </form>
 
                     </div>
-                    <h5 class="title-head text-center"
-                        style=" margin-bottom: 0px; color: #adada8 ">{% if modelesXml.Resultat.0 is empty %}{{ "Désolé, nous n'avons trouvé aucun résultat"|trans }} {% else %}{{ modelesXml.Resultat.0.error }}{% endif %}</h5>
-                {% else %}
-                    <ul class="media-list" id="ct-container">
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+        <section class="cars-available">
+            <div class="container">
+                {% if modelesXml|length>0 %}
+                    {% if 'error' in modelesXml.Resultat.0|keys or modelesXml.Resultat.0 is empty %}
+
+                        <section class="error-page section">
+                            <div class="container">
+                                <div class="row">
+
+                                    <!-- Error Inner -->
+                                    <div class="error-inner">
+                                        <img src="{{ asset('assets-commun/images/vehicule.svg') }}">
+
+                                        <div class="alert alert-warning" role="alert">
+                                            {% if modelesXml.Resultat.0 is empty %}
+                                                {{ "Désolé, nous n'avons trouvé aucun résultat"|trans }}
+                                            {% else %}
+                                                {{ modelesXml.Resultat.0.error }}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <!--/ End Error Inner -->
+
+                                </div>
+                            </div>
+                        </section>
+
+                    {% else %}
+
                         {% for car in modelesXml.Resultat.0.cars %}
                             {% set i1 = loop.index %}
                             {% set nbreBaggage = 0 %}
@@ -84,17 +136,18 @@
 
                             <div id="equipment-{{ i1 }}" class="modal fade"
                                  tabindex="-1">
-                                <div class="modal-dialog modal-md">
+                                <div class="modal-dialog">
                                     <div class="modal-content">
                                         <div class="modal-header bg-primary">
-                                            <h6 class="modal-title"
-                                                style="padding: 0;">{{ "Equipements"|trans }}</h6>
-                                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                            <h6 class="modal-title">{{ "Equipements"|trans }}</h6>
+                                            <button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close">&times;</button>
                                         </div>
 
                                         <div class="modal-body">
                                             <div class="row">
+                                                <div class="col-lg-12">
                                                 {{ car.voiture.equipment.more|raw }}
+                                            </div>
                                             </div>
                                         </div>
                                     </div>
@@ -103,16 +156,14 @@
 
                             <div id="condition-{{ i1 }}" class="modal fade"
                                  tabindex="-1">
-                                <div class="modal-dialog modal-md">
+                                <div class="modal-dialog">
                                     <div class="modal-content">
                                         <div class="modal-header bg-primary">
-                                            <h6 class="modal-title"
-                                                style="padding: 0;">{{ "Conditions de location"|trans }}</h6>
-                                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                            <h6 class="modal-title">{{ "Conditions de location"|trans }}</h6>
+                                            <button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close">&times;</button>
                                         </div>
 
-                                        <div class="modal-body"
-                                             style="overflow:hidden;">
+                                        <div class="modal-body">
                                             <div>
                                                 {{ car.conditionsGenerales.conditionsLocation|join('<br/>')|raw }}
                                             </div>
@@ -123,16 +174,15 @@
 
                             <div id="annulation-{{ i1 }}" class="modal fade"
                                  tabindex="-1">
-                                <div class="modal-dialog modal-md">
+                                <div class="modal-dialog ">
                                     <div class="modal-content">
                                         <div class="modal-header bg-primary">
-                                            <h6 class="modal-title"
-                                                style="padding: 0;">{{ "Conditions d'annulation"|trans }}</h6>
-                                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                            <h6 class="modal-title">{{ "Conditions d'annulation"|trans }}</h6>
+                                            <button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close">&times;</button>
                                         </div>
 
-                                        <div class="modal-body"
-                                             style="overflow:hidden;">
+                                        <div class="modal-body">
+
                                             {% for annulation in car.conditionsGenerales.conditionsAnnulation %}
                                                 {{ annulation.description }}
                                             {% endfor %}
@@ -140,162 +190,179 @@
                                     </div>
                                 </div>
                             </div>
-                            <li class="media panel panel-body stack-media-on-mobile">
-                                <div class="media-body">
-                                    <h6 class="media-heading text-semibold titreModele">
-                                        {{ car.voiture.name }}
-                                        , {{ car.voiture.category.name }}
-                                        {% if  car.voiture.availability is empty %}
-                                            {% if voiture.date_retour.dateFin is defined and voiture.date_retour.dateFin < dateDebut %}
-                                                {% set duree = date(voiture.date_retour.dateFin).diff(date(dateDebut)) %}
-                                                {% set dispo = (duree.y > 0 ? duree.y ~ ' année ' : '' ) ~ (duree.m > 0 ? duree.m ~ ' mois ' : '' ) ~ (duree.d > 0 ? duree.d ~ ' jours ' : '' ) ~ (duree.h > 0 ? duree.h ~ ' heures' : '' )  ~ (duree.i > 0 ? duree.i ~ 'minutes' : '' ) %}
-                                                {% if dispo != '' %}
-                                                    <span class="label label-success">{{ "Disponible"|trans }} {{ dispo }}</span>
-                                                {% endif %}
-                                            {% endif %}
-                                            {% if voiture.date_retour.dateReception is defined and voiture.date_retour.dateReception < dateDebut %}
-                                                {% set duree = date(voiture.date_retour.dateReception).diff(date(dateDebut)) %}
-                                                {% set repos = (duree.y > 0 ? duree.y ~ ' année ' : '' ) ~ (duree.m > 0 ? duree.m ~ ' mois ' : '' ) ~ (duree.d > 0 ? duree.d ~ ' jours ' : '' ) ~ (duree.h > 0 ? duree.h ~ ' heures' : '' )  ~ (duree.i > 0 ? duree.i ~ 'minutes' : '' ) %}
-                                                {% if repos != '' %}
-                                                    <span class="label label-warning">{{ "Repos"|trans }} {{ repos }}</span>
-                                                {% endif %}
-                                            {% endif %}
 
-                                        {% elseif car.voiture.availability == 0 %} <span
-                                                class="label label-warning">{{ "Sur demande"|trans }}</span>
+
+
+
+                            <div class="card mb-4 shadow item_car">
+
+                                <div class="row">
+                                    <div class="col-lg-3">
+
+                                        {% if car.voiture.images %}
+                                            <figure>
+                                                <img src="{{ asset(car.voiture.images|first) }}"
+                                                     alt="{{ car.voiture.name }}" class="h-200">
+                                                <figcaption>
+                                                    <div class="price-box">{{ car.voiture.marketingText }}</div>
+                                                </figcaption>
+                                            </figure>
                                         {% else %}
-                                            <span class="label label-success"> {{ "Disponible"|trans }}</span>
+                                            <img src="{{ asset('assets-commun/images/img_placeholder.jpg') }}"
+                                                 style="width: 100%">
                                         {% endif %}
-                                    </h6>
-                                    <div class="row">
-                                        <div class="col-md-3">
-                                            {#{% for img in car.voiture.images %}#}
-                                                {% if car.voiture.images %}
-                                                    <figure>
-                                                        <img src="{{ asset(car.voiture.images|first) }}" alt="{{ car.voiture.name }}"
-                                                             style="width: 100%">
-                                                        <figcaption>{{ car.voiture.marketingText }}</figcaption>
-                                                    </figure>
-                                                {% else %}
-                                                    <img src="{{ asset('assets-commun/images/img_placeholder.jpg') }}"
-                                                         style="width: 100%">
-                                                {% endif %}
-                                            {#{% endfor %}#}
-                                        </div>
-                                        <div class="col-md-6 d-flex justify-content-between">
-                                            <div>
-                                                <div>
-                                                    <ul class="d-flex justify-content-between">
 
-                                                        <li>
-                                                            <i class="fa fa-user"
-                                                               aria-hidden="true"></i> {{ car.voiture.equipment.seats }}
-                                                        </li>&nbsp;
+                                    </div>
+                                    <div class="col-lg-3">
 
-                                                        <li>
-                                                            <i class="fa fa-suitcase"
-                                                               aria-hidden="true"></i> {{ nbreBaggage }}
-                                                        </li>
+                                         <div class="titreModele">
+                                                                           {{ car.voiture.name }}
+                                                                           , {{ car.voiture.category.name }}
+                                                                           {% if  car.voiture.availability is empty %}
+                                                                               {% if voiture.date_retour.dateFin is defined and voiture.date_retour.dateFin < dateDebut %}
+                                                                                   {% set duree = date(voiture.date_retour.dateFin).diff(date(dateDebut)) %}
+                                                                                   {% set dispo = (duree.y > 0 ? duree.y ~ ' année ' : '' ) ~ (duree.m > 0 ? duree.m ~ ' mois ' : '' ) ~ (duree.d > 0 ? duree.d ~ ' jours ' : '' ) ~ (duree.h > 0 ? duree.h ~ ' heures' : '' )  ~ (duree.i > 0 ? duree.i ~ 'minutes' : '' ) %}
+                                                                                   {% if dispo != '' %}
+                                                                                       <span class="label label-success fs-10">{{ "Disponible"|trans }} {{ dispo }}</span>
+                                                                                   {% endif %}
+                                                                               {% endif %}
+                                                                               {% if voiture.date_retour.dateReception is defined and voiture.date_retour.dateReception < dateDebut %}
+                                                                                   {% set duree = date(voiture.date_retour.dateReception).diff(date(dateDebut)) %}
+                                                                                   {% set repos = (duree.y > 0 ? duree.y ~ ' année ' : '' ) ~ (duree.m > 0 ? duree.m ~ ' mois ' : '' ) ~ (duree.d > 0 ? duree.d ~ ' jours ' : '' ) ~ (duree.h > 0 ? duree.h ~ ' heures' : '' )  ~ (duree.i > 0 ? duree.i ~ 'minutes' : '' ) %}
+                                                                                   {% if repos != '' %}
+                                                                                       <span class="label label-warning fs-10">{{ "Repos"|trans }} {{ repos }}</span>
+                                                                                   {% endif %}
+                                                                               {% endif %}
 
-                                                        <li>
-                                                            <i class="fas fa-car-side"></i>
-                                                            {{ car.voiture.equipment.dors }}
-                                                        </li>&nbsp;
+                                                                           {% elseif car.voiture.availability == 0 %} <span
+                                                                                   class="label label-warning">{{ "Sur demande"|trans }}</span>
+                                                                           {% else %}
+                                                                               <span class="label label-success"> {{ "Disponible"|trans }}</span>
+                                                                           {% endif %}
+                                                                       </div>
+                                        <ul class="list-inline">
 
-                                                        {% if car.voiture.equipment.ac is not empty %}
-                                                            <li><i class="fa fa-cog"
-                                                                                           aria-hidden="true"></i> {{ "Climatiseur"|trans }}
-                                                            </li>
-                                                        {% endif %}
-                                                        <br>
-                                                        {% if car.voiture.equipment.gearbox is not empty %}
-                                                            <li><i class="fa fa-road"
-                                                                                           aria-hidden="true"></i>
-                                                                {% if car.voiture.equipment.gearbox == 'M' %} {{ "Boîte Manuelle"|trans }}
-                                                                {% elseif car.voiture.equipment.gearbox == 'A' %} {{ "Boîte Automatique"|trans }}
-                                                                {% else %} {{ car.voiture.equipment.gearbox }}
-                                                                {% endif %}
-                                                            </li>
-                                                        {% endif %}
+                                            <li class="list-inline-item">
+                                                <i class="bi bi-person-circle"></i> {{ car.voiture.equipment.seats }}
+                                            </li>&nbsp;
 
-                                                        <li>
-                                                            <i class="fas fa-gas-pump"></i>
-                                                            {% if car.voiture.equipment.fuel == 'E' %} {{ "Essence"|trans }}
-                                                            {% else %} {{ car.voiture.equipment.fuel }}
-                                                            {% endif %}
+                                            <li class="list-inline-item">
+                                                <i class="bi bi-briefcase"></i> {{ nbreBaggage }}
+                                            </li>
 
-                                                        </li>
-                                                    </ul>
-                                                </div>
+                                            <li class="list-inline-item">
+                                                <i class="bi bi-ev-front"></i>
+                                                {{ car.voiture.equipment.dors }}
+                                            </li>&nbsp;
 
-                                                <div style="margin-top:40px;">
-                                                    <ul>
-                                                        {% if car.voiture.equipment.more is not empty  %}
-                                                            <li><a href="#" data-target="#equipment-{{ i1 }}" data-toggle="modal">{{ "Equipements"|trans }}</a></li>
-                                                        {% endif %}
-                                                        {% if car.conditionsGenerales.conditionsLocation is not empty %}
-                                                            <li><a href="#" data-target="#condition-{{ i1 }}"
-                                                                    data-toggle="modal">{{ "Conditions de location"|trans }}</a>
-                                                            </li>
-                                                        {% endif %}
-                                                        {% if car.conditionsGenerales.conditionsAnnulation is not empty %}
-                                                            <li><a href="#" data-target="#annulation-{{ i1 }}"
-                                                                   data-toggle="modal">{{ "Conditions d'annulation"|trans }}</a>
-                                                            </li>
-                                                        {% endif %}
-                                                    </ul>
-                                                </div>
-                                            </div>
 
-                                            <div>
-                                                {% if car.supplements.priceIncluded|first.name is not empty %}
-                                                    <ul>
-                                                        <h6> {{ "Ce prix inclus :"|trans }} </h6>
-                                                        {% for prixInclus in car.supplements.priceIncluded %}
-                                                            <li>
-                                                                <i class="fas fa-check"></i>
-                                                                {{ prixInclus.name }}
-                                                            </li>
-                                                        {% endfor %}
-                                                    </ul>
-                                                {% endif %}
-                                                <br>
+                                        </ul>
+                                          <ul>
 
-                                                {% if car.supplements.offers|first.name is not empty %}
-                                                    <ul>
-                                                        <h6> {{ "Offres :"|trans }}</h6>
-                                                        {% for offre in car.supplements.offers %}
-                                                            <li>
-                                                                <i class="fas fa-check"></i>
-                                                                {{ offre.name }}
-                                                            </li>
-                                                        {% endfor %}
-                                                    </ul>
+                                            {% if car.voiture.equipment.ac is not empty %}
+                                                <li>
+                                                    <i class="bi bi-gear"></i> {{ "Climatiseur"|trans }}
+                                                </li>
+                                            {% endif %}
+
+                                            {% if car.voiture.equipment.gearbox is not empty %}
+                                                <li><i class="fa fa-road"
+                                                       aria-hidden="true"></i>
+                                                    {% if car.voiture.equipment.gearbox == 'M' %} {{ "Boîte Manuelle"|trans }}
+                                                    {% elseif car.voiture.equipment.gearbox == 'A' %} {{ "Boîte Automatique"|trans }}
+                                                    {% else %} {{ car.voiture.equipment.gearbox }}
+                                                    {% endif %}
+                                                </li>
+                                            {% endif %}
+
+                                            <li>
+                                                <i class="bi bi-fuel-pump"></i>
+                                                {% if car.voiture.equipment.fuel == 'E' %} {{ "Essence"|trans }}
+                                                {% else %} {{ car.voiture.equipment.fuel }}
                                                 {% endif %}
 
+                                            </li>
+                                        </ul>
+
+
+                                        <ul>
+                                            {% if car.voiture.equipment.more is not empty %}
+                                                <li><a href="#" data-target="#equipment-{{ i1 }}"
+                                                       data-toggle="modal">{{ "Equipements"|trans }}</a></li>
+                                            {% endif %}
+                                            {% if car.conditionsGenerales.conditionsLocation is not empty %}
+                                                <li><a href="#" data-target="#condition-{{ i1 }}"
+                                                       data-toggle="modal">{{ "Conditions de location"|trans }}</a>
+                                                </li>
+                                            {% endif %}
+                                            {% if car.conditionsGenerales.conditionsAnnulation is not empty %}
+                                                <li><a href="#" data-target="#annulation-{{ i1 }}"
+                                                       data-toggle="modal">{{ "Conditions d'annulation"|trans }}</a>
+                                                </li>
+                                            {% endif %}
+                                        </ul>
+
+
+                                    </div>
+
+
+                                    <div class="col-lg-3">
+
+                                        {% if car.supplements.priceIncluded|first.name is not empty %}
+                                            <ul>
+                                                <h4 class="text-16 text-warning"> {{ "Ce prix inclus :"|trans }} </h4>
+                                                {% for prixInclus in car.supplements.priceIncluded %}
+                                                    <li>
+                                                        <i class="bi bi-check2-square"></i>
+                                                        {{ prixInclus.name }}
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% endif %}
+
+
+                                        {% if car.supplements.offers|first.name is not empty %}
+                                            <ul>
+                                                <h6 class="text-warning fs-18"> {{ "Offres :"|trans }}</h6>
+                                                {% for offre in car.supplements.offers %}
+                                                    <li>
+                                                        <i class="bi bi-check2-square"></i>
+                                                        {{ offre.name }}
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% endif %}
+
+
+                                    </div>
+
+
+                                    <div class="col-lg-3    text-center">
+                                        <div class="bg-light h-100 d-flex flex-colmun justify-content-between ">
+                                            <div class="price-unitaire mb-4">
+                                                {% set total = car.voiture.totalAmount %}
+                                                {% set prixJour = total / nbreJourLocation %}
+                                                <h6>{{ "Prix par jour"|trans }} </h6>
+                                              <span>{{ prixJour|number_format(3) }}</span> <b>{{ car.voiture.currency }}</b>
+
+
                                             </div>
-                                        </div>
-                                        <div class="col-md-3 text-center">
-                                            <div style="background-color: #f5f5f5;">
-                                                <div>
-                                                    {% set total = car.voiture.totalAmount %}
-                                                    {% set prixJour = total / nbreJourLocation %}
-                                                    <h5><b>{{ "Prix par jour"|trans }}</b></h5>
-                                                    {{ prixJour|number_format(3) }} {{ car.voiture.currency }}
-                                                </div>
-                                                <div>
-                                                    <h5>
-                                                        <b>{{ "Prix pour "|trans }}{{ nbreJourLocation }} {{ " jour(s)"|trans }}</b>
-                                                    </h5>
-                                                    {{ car.voiture.totalAmount|number_format(3) }} {{ car.voiture.currency }}
-                                                </div>
+                                            <div class="price-totale">
+                                                <h6>
+                                                    {{ "Prix pour "|trans }}{{ nbreJourLocation }} {{ " jour(s)"|trans }} </h6>
+                                               <span>{{ car.voiture.totalAmount|number_format(3) }}</span> <b>{{ car.voiture.currency }}</b>
+
+
+
                                             </div>
-                                            <br>
-                                            <div>
+
+
+                                            <div class="mt-auto">
                                                 {% if car.nbrJoursLocation is not empty and car.minJourLocation is not empty %}
                                                     {% if car.nbrJoursLocation>=car.minJourLocation %}
                                                         {% if car.total.supp_commun|length > 0 %}
-                                                            <button type="button" class="btn btn-primary btn-sm btnReserver"
+                                                            <button type="button"
+                                                                    class="btn btn-reserve btn-sm btnReserver"
                                                                     data-toggle="modal"
                                                                     data-target="#modal{{ car.voiture.voitureId }}">
                                                                 {{ "Réserver"|trans }} <i
@@ -310,14 +377,16 @@
                                                                        value="{{ car.voiture.voitureId }}">
                                                                 <input type="hidden" name="modele"
                                                                        value="{{ car.voiture.modelId }}">
-                                                                <button type="submit" class="btn btn-primary btn-sm">
+                                                                <button type="submit"
+                                                                        class="btn btn-reserve rounded-25 btn-block">
                                                                     {{ "Réserver"|trans }} <i
-                                                                            class="icon-play3 position-right"></i></button>
+                                                                            class="icon-play3 position-right"></i>
+                                                                </button>
                                                             </form>
                                                         {% endif %}
 
                                                     {% else %}
-                                                        <b style="color: red">{{ "Le nombre des jours minimum de location pour cette voiture est"|trans }} {{ voiture.minJourLocation }} {{ "jours"|trans }}</b>
+                                                        <b class="text-danger">{{ "Le nombre des jours minimum de location pour cette voiture est"|trans }} {{ voiture.minJourLocation }} {{ "jours"|trans }}</b>
                                                     {% endif %}
                                                 {% else %}
                                                     <form method="post" class="form-reservation"
@@ -335,8 +404,9 @@
                                                         <input type="hidden" name="nbreJrsLocation"
                                                                value="{{ nbreJourLocation }}">
                                                         <button type="submit"
-                                                                class="btn btn-primary btn-sm btn-reserver-xml">
-                                                            {{ "Réserver"|trans }} <i class="icon-play3 position-right"></i>
+                                                                class="btn btn-reserve btn-sm btn-reserver-xml">
+                                                            {{ "Réserver"|trans }} <i
+                                                                    class="icon-play3 position-right"></i>
                                                         </button>
                                                     </form>
                                                 {% endif %}
@@ -358,7 +428,7 @@
                                                                     <div class="modal-body">
                                                                         {% for supplement in car.total.supp_commun %}
                                                                             <div class="row">
-                                                                                <div class="col-md-4">
+                                                                                <div class="col-lg-4">
                                                                                     <div class="checkbox">
                                                                                         <label>
                                                                                             <input type="checkbox"
@@ -371,22 +441,20 @@
                                                                                         </label>
                                                                                     </div>
                                                                                 </div>
-                                                                                <div class="col-md-4">
+                                                                                <div class="col-lg-4">
                                                                                     <div class="form-group">
-                                                                                <span style="color:#000; font-size: 18px; font-weight: bold;display: inline-block;margin-top: 10px; ">
+                                                                                <span>
                                                                                     {{ supplement.tarif }}
-                                                                                    <sup style=" font-size: 50% !important; top: -10px; ">DT</sup>
+                                                                                    <sup>DT</sup>
                                                                                 </span>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
 
                                                                         {% endfor %}
-                                                                        <div class="row"
-                                                                             style="position: absolute;bottom: 0;right: 20px;font-size:30px ">
-                                                                            <div class="col-md-12">
-                                                                            <span id="TotalPrix"
-                                                                                  style="float: left;"> {{ car.total.tarif_total }}</span> {#{{ getDefaultDevise().symbole }}#}
+                                                                        <div class="row">
+                                                                            <div class="col-lg-12">
+                                                                                <span id="TotalPrix"> {{ car.total.tarif_total }}</span> {#{{ getDefaultDevise().symbole }}#}
                                                                             </div>
                                                                         </div>
                                                                         <input type="hidden" name="toalReservation"
@@ -413,30 +481,35 @@
                                                 {% endif %}
 
                                             </div>
-                                            <br>
                                         </div>
                                     </div>
                                 </div>
-                            </li>
+                            </div>
+
                         {% endfor %}
-                    </ul>
+
+                    {% endif %}
+                {% elseif dateDebutFin != null %}
+                    <div class="error-inner">
+                        <img src="{{ asset('assets-commun/images/vehicule.svg') }}">
+
+                        <div class="alert alert-warning" role="alert">
+                            {% if modelesXml.Resultat.0 is empty %}
+                                {{ "Désolé, nous n'avons trouvé aucun résultat"|trans }}
+                            {% else %}
+                                {{ modelesXml.Resultat.0.error }}
+                            {% endif %}
+                        </div>
+                    </div>
                 {% endif %}
-            {% elseif dateDebutFin != null %}
-                <div class="col-8 text-center">
-                    <img src="{{ asset('assets/images/emotion.png') }}">
-
-                </div>
-                <h5 class="title-head text-center"
-                    style=" margin-bottom: 0px; color: #adada8 ">{{ "Désolé nous n'avons trouvé aucun résultat"|trans }}</h5>
-            {% endif %}
-        </div>
-    </section>
-
+            </div>
+        </section>
+    </div>
 {% endblock %}
 {% block jquery %}
     {{ parent() }}
 
- <script>
+    <script>
         $(document).ready(function () {
             $('input[name="date_debut_fin"]').daterangepicker({
                 "startDate": "{{ dateDebut|date('d/m/Y H:i') }}",

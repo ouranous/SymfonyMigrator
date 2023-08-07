@@ -2,357 +2,376 @@
 {% block title %}{{ "Détails Réservation"|trans }}{% endblock %}
 {% block stylesheets %}
     {{ parent() }}
-
+    <link href="{{ asset('assets-commun/css/location.css') }}" rel="stylesheet" type="text/css"/>
 {% endblock %}
 
 {% block body %}
 
     <div class="container">
-        <div class="panel panel-flat">
-            <div class="panel-body">
-                <div class="row">
-                    <div class="col-md-9">
-                        <fieldset>
-                            <legend class="text-semibold"><i
-                                        class="icon-info22 position-left"></i> {{ "Détails Voiture"|trans }}</legend>
 
-                            <div class="media-body">
-                                {% set nbreBaggage = 0 %}
-                                {% if checkRate.Resultat.car.equipment.largeBag is not empty %}
-                                    {% set largeBag = checkRate.Resultat.car.equipment.largeBag %}
-                                    {% set nbreBaggage = nbreBaggage + largeBag %}
-                                {% endif %}
-                                {% if checkRate.Resultat.car.equipment.smallBag is not empty %}
-                                    {% set smallBag = checkRate.Resultat.car.equipment.smallBag %}
-                                    {% set nbreBaggage = nbreBaggage + smallBag %}
-                                {% endif %}
+        <div class="row">
+            <div class="col-lg-8 col-md-8 col-sm-12">
+                <div class="card shadow p-2">
 
-                                <div id="modal_equipment" class="modal fade equipment"
-                                     tabindex="-1">
-                                    <div class="modal-dialog modal-md">
-                                        <div class="modal-content">
-                                            <div class="modal-header bg-primary">
-                                                <h6 class="modal-title"
-                                                    style="padding: 0;">{{ "Equipements"|trans }}</h6>
-                                                <button type="button" class="close" data-dismiss="modal">&times;
-                                                </button>
-                                            </div>
 
-                                            <div class="modal-body"
-                                                 style="overflow:hidden;">
-                                                <div class="row">
-                                                    {{ checkRate.Resultat.car.equipment.more|raw }}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                        <form action="{{ path('saveReservationLocation') }}" method="post"
+                              class="form-horizontal" id="tarif_dispo">
+
+                            {% include checkCustomTemplate('LocationVoiture/conducteurs.html.twig') %}
+
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <h6>{{ "Conditions de location"|trans }}</h6>
+                                    <label >
+                                        <input type="hidden" value="{{ checkRate.Resultat.car.terms|join(',') }}"
+                                               id="terms"> {{ checkRate.Resultat.car.terms|join('<br/>')|raw }}
+                                    </label>
                                 </div>
-
-                                <h6 class="media-heading text-semibold titreModele">
-                                       <span> {{ checkRate.Resultat.car.name }}
-                                        , {{ checkRate.Resultat.car.category.name }}</span>
-                                    {% if checkRate.Resultat.car.availability == 0 %} <span
-                                            class="label label-warning">{{ "Sur demande"|trans }}</span>
-                                    {% else %}
-                                        <span class="label label-success"> {{ "Disponible"|trans }}</span>
-                                    {% endif %}
-                                </h6>
-                                <div class="row">
-                                    <div class="col-md-2">
-                                        {% if checkRate.Resultat.car.images %}
-                                            <figure>
-                                                <img src="{{ asset(checkRate.Resultat.car.images|first) }}" alt="{{ checkRate.Resultat.car.name }}"
-                                                     style="width: 100%">
-                                            </figure>
-                                        {% endif %}
-                                    </div>
-                                    <div class="col-md-6 d-flex justify-content-between">
-                                        <ul class="d-flex justify-content-between">
-                                            <li>
-                                                <i class="fa fa-user"
-                                                   aria-hidden="true"></i> {{ checkRate.Resultat.car.equipment.seats }}
-                                            </li>&nbsp;
-
-                                            <li>
-                                                <i class="fa fa-suitcase"
-                                                   aria-hidden="true"></i> {{ nbreBaggage }}
-                                            </li>
-
-                                            <li>
-                                                <i class="fas fa-car-side"></i>
-                                                {{ checkRate.Resultat.car.equipment.dors }}
-                                            </li>&nbsp;
-
-                                            {% if checkRate.Resultat.car.equipment.ac is not empty %}
-                                                <li><i class="fa fa-cog"
-                                                       aria-hidden="true"></i> {{ "Climatiseur"|trans }}
-                                                </li>
-                                            {% endif %}
-
-                                            {% if checkRate.Resultat.car.equipment.gearbox is not empty %}
-                                                <li><i class="fa fa-road"
-                                                       aria-hidden="true"></i>
-                                                    {% if checkRate.Resultat.car.equipment.gearbox == 'M' %} {{ "Boîte Manuelle"|trans }}
-                                                    {% elseif checkRate.Resultat.car.equipment.gearbox == 'A' %} {{ "Boîte Automatique"|trans }}
-                                                    {% endif %}
-                                                </li>
-                                            {% endif %}
-
-                                            <li>
-                                                <i class="fas fa-gas-pump"></i>
-                                                {% if checkRate.Resultat.car.equipment.fuel == 'E' %} {{ "Essence"|trans }}
-                                                {% else %} {{ checkRate.Resultat.car.equipment.fuel }}
-                                                {% endif %}
-                                            </li>
-                                        </ul>
-
-                                    </div>
-                                    {% if checkRate.Resultat.car.equipment.more is not empty %}
-                                        <div class="col-md-4" style="padding-top:40px;">
-                                            <a href="#">{{ "EQUIPEMENTS"|trans }} <i class="fa fa-info-circle info"
-                                                                                     title=""></i></a>
-                                        </div>
-                                    {% endif %}
-                                </div>
-                            </div>
-                        </fieldset>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-8">
-                        <fieldset>
-                            <legend class="text-semibold"><i
-                                        class="icon-file-text3 position-left"></i> {{ "Détails Réservation"|trans }}
-                            </legend>
-                            <div class="form-group">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <label class="col-md-6 control-label">{{ "Départ"|trans }}</label>
-                                        <div class="form-group">
-                                            <label class="col-lg-12 control-label"><i
-                                                        class="fa fa-map-marker position-left"></i> {{ lieu_depart ? lieu_depart : 'agence' }}
-                                            </label>
-                                            <label class="col-lg-12 control-label"><i
-                                                        class="fa fa-calendar position-left"></i> {{ dateDebut|date('d/m/Y H:i') }}
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="col-md-6 control-label">{{ "Retour"|trans }}</label>
-                                        <div class="form-group">
-                                            <label class="col-lg-12 control-label"><i
-                                                        class="fa fa-map-marker position-left"></i> {{ lieu_arrivee ? lieu_arrivee : 'agence' }}
-                                            </label>
-                                            <label class="col-lg-12 control-label"><i
-                                                        class="fa fa-calendar position-left"></i> {{ dateArrivee|date('d/m/Y H:i') }}
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="col-md-6 control-label">{{ "Durée"|trans }}</label>
-                                        <label class="col-lg-12 control-label">{{ nbreJrsLocation }} {{ " jour(s)"|trans }}</label>
-                                    </div>
-
-                                </div>
-                                <br>
-
-                                <br>
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <h6>{{ "Conditions de location"|trans }}</h6>
-                                        <label class="col-lg-12 control-label">
-                                            <input type="hidden" value="{{ checkRate.Resultat.car.terms|join(',') }}"
-                                                   id="terms"> {{ checkRate.Resultat.car.terms|join('<br/>')|raw }}
+                                <div class="col-md-12 alert alert-danger">
+                                    <h6>{{ "Conditions d'annulation"|trans }}</h6>
+                                    {% for annulation in checkRate.Resultat.car.cancellationPolicies %}
+                                        <label >
+                                            <input type="hidden" value="{{ annulation.description }}"
+                                                   id="annulation"> {{ annulation.description }}
                                         </label>
-                                    </div>
-                                    <div class="col-md-4 alert alert-danger">
-                                        <h6>{{ "Conditions d'annulation"|trans }}</h6>
-                                        {% for annulation in checkRate.Resultat.car.cancellationPolicies %}
-                                            <label class="col-lg-12 control-label">
-                                                <input type="hidden" value="{{ annulation.description }}"
-                                                       id="annulation"> {{ annulation.description }}
-                                            </label>
-                                        {% endfor %}
-                                    </div>
-                                    <div class="col-md-4">
-                                        <h6>{{ "Tarif inclus"|trans }}</h6>
-                                        {% for prix in checkRate.Resultat.car.priceIncluded %}
-                                            <label class="col-lg-12 control-label">
-                                                <input type="hidden" value="{{ prix.code }}"
-                                                       id="priceIncluded"> {{ prix.name }}</label>
-                                        {% endfor %}
-                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="col-md-12">
+                                    <h6>{{ "Tarif inclus"|trans }}</h6>
+                                    {% for prix in checkRate.Resultat.car.priceIncluded %}
+                                        <label >
+                                            <input type="hidden" value="{{ prix.code }}"
+                                                   id="priceIncluded"> {{ prix.name }}</label>
+                                    {% endfor %}
                                 </div>
                             </div>
-                        </fieldset>
-                    </div>
-
-                    <div class="col-md-4">
-                        <legend class="text-semibold"><i
-                                    class="icon-file-text3 position-left"></i> {{ "Détails Prix"|trans }}
-                        </legend>
-
-                        <h5>{{ "Services additionnels"|trans }}</h5>
-                        <div class="col-lg-12" id="optionsService">
-                            <input type="hidden" name="options" id="options"
-                                   value='{{ checkRate.Resultat.car.options|json_encode|raw }}'>
-                            {% for option in checkRate.Resultat.car.options %}
-                                {% set price = option.price * nbreJrsLocation %}
-                                {% set priceXml = option.priceXml * nbreJrsLocation %}
-
-                                <input type="checkbox" name="service_add" value="{{ option.optionId }}"
-                                       data-price="{% if option.name == 'Siège bébé' %}{{ price }}{% else %} {{ option.price }} {% endif %}" class="styled" onchange="prixOptions()"
-                                       data-price-xml ="{% if option.name == 'Siège bébé' %}{{ priceXml }}{% else %} {{ option.priceXml }} {% endif %}" class="styled" onchange="prixOptions()"
-                                       data-total="{{ checkRate.Resultat.car.totalAmount }}"
-                                       data-price-option="{{ option.price }}"
-                                       data-priceXml-option="{{ option.priceXml }}"
-                                       data-name="{{ option.name }}" data-id="{{ option.optionId }}">
-                                <label>{{ option.name }} :
-                                    {% if option.name == 'Siège bébé' %}
-                                        <span>{{ price }} {{ checkRate.Resultat.car.currency }} {{ " (soit "|trans }} {{ option.price }} {{ checkRate.Resultat.car.currency }} {{ " par jour)"|trans }} </span>
-                                    {% else %}
-                                        <span>{{ option.price }} {{ checkRate.Resultat.car.currency }}</span>
+                            <div class="info-title">
+                                <h2 class="text-color">
+                                    {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                        <strong>{{ step }}</strong>
+                                        {% set step=step+1 %}
                                     {% endif %}
+                                    {{ "Mode de paiement"|trans }}
+                                </h2>
+                            </div>
 
-                                </label>
-                                <br>
-                            {% endfor %}
-                        </div>
-                        <br>
 
-                        <h5>{{ "Montant à payer"|trans }}</h5>
-                        <label class="col-lg-12 control-label">{{ "Total location "|trans }} {{ nbreJrsLocation }} {{ " jours(s) : " }} {{ checkRate.Resultat.car.totalAmount }} {{ checkRate.Resultat.car.currency }}</label>
-                        <label class="col-lg-12 control-label">{{ "Options : "|trans }} <label
-                                    id="totalOptions">0 </label> {{ checkRate.Resultat.car.currency }}
-                        </label>
-                        <label class="col-lg-12 control-label">{{ "Montant total TTC : "|trans }} <label
-                                    id="total">{{ checkRate.Resultat.car.totalAmount }} </label> {{ checkRate.Resultat.car.currency }}
-                        </label>
 
-                    </div>
-                </div>
-                <div class="col-md-12" style="margin-top:20px">
-                    <form action="{{ path('saveReservationLocation') }}" method="post"
-                          class="form-horizontal" id="tarif_dispo">
-
-                             {% include checkCustomTemplate('LocationVoiture/conducteurs.html.twig') %}
-
-                        <br>
-                        <div class="info-title">
-                            <legend class="text-semibold"><i class="clip-banknote"></i>
-                                {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
-                                    <strong>{{ step }}</strong>
-                                    {% set step=step+1 %}
-                                {% endif %}
-                                {{"Mode de paiement"|trans}}
-                            </legend>
-                        </div>
-                        <div class="step">
-                            <ul class="nav nav-tabs">
-                                {% if checkRate.Resultat.car.availability == 0 %}
-                                    {% set methodPayment = methodPayment|filter((v, k) => v != 'Paiement en ligne')|slice(0) %}
-                                    {% set typePayment = typePayment|filter((v, k) => k != '1')|slice(0) %}  {# pour le moment filter with k, psq on connait que k=1 c'est pour paiement en ligne #}
-                                {% endif %}
-                                {% for method in methodPayment %}
-                                    <li {% if loop.first %}class="active"{% endif %}>
-                                        <a data-toggle="tab"
-                                           onclick="$('[name=payment_type][value=\'{{ typePayment[loop.index0][0]['value'] }}\']').prop('checked',true)"
-                                           href="#method{{ loop.index }}"><b>{{ method }}</b></a>
-                                    </li>
-                                {% endfor %}
-                            </ul>
-                            <div class="tab-content" style=" margin-top: 25px; ">
-                                {% for type in typePayment %}
-                                    <div id="method{{ loop.index }}"
-                                         class="tab-pane {% if loop.first %}fade in active{% endif %}"
-                                         style="min-height: auto !important;">
-                                        {% for item in type %}
-                                            <div class="custom-control custom-radio">
-                                                <label class="custom-control-label">
-                                                    <input type="radio"  name="payment_type" {% if loop.parent.loop.first and loop.first %}checked{% endif %}
-                                                           value="{{ item.value }}" class="custom-control-input">
-                                                    {{ item.libelle|raw }}
-                                                    {% if item.avance is defined %}
-                                                        <input type="hidden" value="{{ item.avance }}" id="avancePour">
-                                                    {% endif %}
-                                                </label>
-                                            </div>
-                                        {% endfor %}
-                                        {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
-                                            <h5>  {{"Veuillez sélectionner une agence :"|trans}}</h5>
-                                            {% for pointvente in pointsventes %}
+                            <div class="step">
+                                <ul class="nav nav-tabs">
+                                    {% if checkRate.Resultat.car.availability == 0 %}
+                                        {% set methodPayment = methodPayment|filter((v, k) => v != 'Paiement en ligne')|slice(0) %}
+                                        {% set typePayment = typePayment|filter((v, k) => k != '1')|slice(0) %}  {# pour le moment filter with k, psq on connait que k=1 c'est pour paiement en ligne #}
+                                    {% endif %}
+                                    {% for method in methodPayment %}
+                                        <li {% if loop.first %}class="active"{% endif %}>
+                                            <a data-toggle="tab"
+                                               onclick="$('[name=payment_type][value=\'{{ typePayment[loop.index0][0]['value'] }}\']').prop('checked',true)"
+                                               href="#method{{ loop.index }}"><b>{{ method }}</b></a>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                                <div class="tab-content">
+                                    {% for type in typePayment %}
+                                        <div id="method{{ loop.index }}"
+                                             class="tab-pane {% if loop.first %}fade in active{% endif %}">
+                                            {% for item in type %}
                                                 <div class="custom-control custom-radio">
                                                     <label class="custom-control-label">
-                                                        <input type="radio" {% if loop.first %}checked{% endif %}
-                                                               name="point_vente" value="{{ pointvente.id }}"
-                                                               class="custom-control-input">
-                                                        {{ pointvente.libelle }}
-                                                        : {{ pointvente.adresse }}.
-                                                        {{"Tél:"|trans}} {{ pointvente.tel }}</label>
+                                                        <input type="radio" name="payment_type"
+                                                               {% if loop.parent.loop.first and loop.first %}checked{% endif %}
+                                                               value="{{ item.value }}" class="custom-control-input">
+                                                        {{ item.libelle|raw }}
+                                                        {% if item.avance is defined %}
+                                                            <input type="hidden" value="{{ item.avance }}" id="avancePour">
+                                                        {% endif %}
+                                                    </label>
                                                 </div>
                                             {% endfor %}
-                                        {% endif %}
+                                            {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
+                                                <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+                                                {% for pointvente in pointsventes %}
+                                                    <div class="custom-control custom-radio">
+                                                        <label class="custom-control-label">
+                                                            <input type="radio" {% if loop.first %}checked{% endif %}
+                                                                   name="point_vente" value="{{ pointvente.id }}"
+                                                                   class="custom-control-input">
+                                                            {{ pointvente.libelle }}
+                                                            : {{ pointvente.adresse }}.
+                                                            {{ "Tél:"|trans }} {{ pointvente.tel }}</label>
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
                                             {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
                                                 <h5> {{ "Coordonnées Bancaire :"|trans }}</h5>
                                                 <p>{{ rib|raw }}</p>
                                             {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <hr/>
+                            <div class="checkbox">
+                                <label>
+                                    <input type="checkbox" name=""  required value="option1" class="text-danger">
+                                    {{ " En cliquant sur Finalisez ma réservation vous confirmez accepter nos "|trans }} <a
+                                            href="javascript:void(-1)" onClick="popup()"> {{ "conditions générales de vente."|trans }}</a>
+                                </label>
+                            </div>
+                            {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                                <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
+                                <br>
+                            {% endif %}
+
+                            {% for offre in checkRate.Resultat.car.offers %}
+                                <input type="hidden" value="{{ offre.code }}" id="offers">
+                            {% endfor %}
+                            <input type="hidden" name="params" id="params" value="{{ params|join('os2023-04-12') }}">
+                            <input type="hidden" name="availability" id="availability"
+                                   value='{{ checkRate.Resultat.car.availability }}'>
+                            <input type="hidden" name="totalVente" id="totalVente"
+                                   value='{{ checkRate.Resultat.car.totalAmount }}'>
+                            <input type="hidden" name="voitureXmlName" value="{{ checkRate.Resultat.car.name }}">
+                            <input type="hidden" name="voitureXmlCategory"
+                                   value="{{ checkRate.Resultat.car.category.name }}">
+                            <input type="hidden" name="voitureXmlCategoryId"
+                                   value="{{ checkRate.Resultat.categoryId }}">
+                            <input type="hidden" name="voitureXmlNum" value="{{ checkRate.Resultat.carId }}">
+                            <input type="hidden" name="optionsId" id="optionsId">
+                            <input type="hidden" name="optionsName" id="optionsName">
+                            <input type="hidden" name="totalOptions" id="totalOptionsVente">
+                            <input type="hidden" name="totalOptionsAchat" id="totalOptionsXml">
+                            <input type="hidden" name="total" id="totalXml">
+                            <input type="hidden" name="optionsPrice" id="optionsPrice"> {##}
+                            <input type="hidden" name="nbreJrsLocation" value="{{ nbreJrsLocation }}">
+                            <input type="hidden" name="optionsPrices"
+                                   id="optionsPrices"> {# price of options from xml withoud calcul #}
+                            <input type="hidden" name="optionsPriceXml"
+                                   id="optionsPriceXml"> {# priceAchat of options from xml withoud calcul #}
+                            <input type="hidden" name="nbreJrsLocation" value="{{ nbreJrsLocation }}">
+                            <input type="hidden" value='{{ checkRate.Resultat.car.cancellationPolicies|json_encode }}'
+                                   name="annulation">
+                            <input type="hidden" value='{{ checkRate.Resultat.car.priceIncluded|json_encode }}' name="tarifInclus">
+                            <input type="hidden" value='{{ checkRate.Resultat.car.terms|json_encode }}' name="conditionsLocation">
+                            <input type="hidden" value='{{ checkRate.Resultat.log|json_encode }}' name="logs">
+                            <input type="hidden" id="totalAvance" name="totalAvance">
+
+                            <div class="text-right">
+                                <input type="hidden" name="data" value="{{ data }}">
+                                <button type="submit"
+                                        class="btn btn-success btn-submit">{{ "Finalisez ma réservation"|trans }} </button>
+                            </div>
+                        </form>
+
+                </div>
+
+
+            </div>
+            <div class="col-lg-4 col-md-4 col-sm-12">
+                <div class="card shadow border-warning border  ">
+
+
+                    <div class="bg-info"> {#{{ "Détails Voiture"|trans }}#}  <div class="titreModele">
+                                       <span> {{ checkRate.Resultat.car.name }}
+                                        , {{ checkRate.Resultat.car.category.name }}</span>
+                            {% if checkRate.Resultat.car.availability == 0 %} <span
+                                    class="label label-warning">{{ "Sur demande"|trans }}</span>
+                            {% else %}
+                                <span class="label label-success"> {{ "Disponible"|trans }}</span>
+                            {% endif %}
+                        </div></div>
+
+                    <div class="card-body p-2">
+                        {% set nbreBaggage = 0 %}
+                        {% if checkRate.Resultat.car.equipment.largeBag is not empty %}
+                            {% set largeBag = checkRate.Resultat.car.equipment.largeBag %}
+                            {% set nbreBaggage = nbreBaggage + largeBag %}
+                        {% endif %}
+                        {% if checkRate.Resultat.car.equipment.smallBag is not empty %}
+                            {% set smallBag = checkRate.Resultat.car.equipment.smallBag %}
+                            {% set nbreBaggage = nbreBaggage + smallBag %}
+                        {% endif %}
+
+                        <div id="modal_equipment" class="modal fade equipment"
+                             tabindex="-1">
+                            <div class="modal-dialog modal-md">
+                                <div class="modal-content">
+                                    <div class="modal-header bg-primary">
+                                        <h6 class="modal-title"
+                                            style="padding: 0;">{{ "Equipements"|trans }}</h6>
+                                        <button type="button" class="close" data-dismiss="modal">&times;
+                                        </button>
                                     </div>
-                                {% endfor %}
+
+                                    <div class="modal-body"
+                                         style="overflow:hidden;">
+                                        <div class="row">
+                                            {{ checkRate.Resultat.car.equipment.more|raw }}
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <hr/>
-                        <div class="checkbox">
-                            <label>
-                                <input type="checkbox" name="" required value="option1">
-                                {{" En cliquant sur Finalisez ma réservation vous confirmez accepter nos "|trans}} <a
-                                        href="javascript:void(-1)" onClick="popup()" style="color: red"> {{"conditions générales de vente."|trans}}</a>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                {% if checkRate.Resultat.car.images %}
+
+                                    <img src="{{ asset(checkRate.Resultat.car.images|first) }}"
+                                         alt="{{ checkRate.Resultat.car.name }}" class="card-img-top">
+
+                                {% endif %}
+                            </div>
+                            <div class="col-md-12 ">
+                                <ul class="list-inline">
+                                    <li class="list-inline-item">
+                                        <i class="bi bi-person-circle mr-2"></i>{{ checkRate.Resultat.car.equipment.seats }}
+                                    </li>
+
+                                    <li class="list-inline-item">
+                                       <i class="bi bi-briefcase"></i> {{ nbreBaggage }}
+                                    </li>
+
+                                    <li class="list-inline-item">
+                                          <i class="bi bi-ev-front"></i>
+                                        {{ checkRate.Resultat.car.equipment.dors }}
+                                    </li>
+
+                                    {% if checkRate.Resultat.car.equipment.ac is not empty %}
+                                        <li><i class="bi bi-gear"></i> {{ "Climatiseur"|trans }} </li>
+
+                                    {% endif %}
+                                </ul>
+                                <ul>
+                                    {% if checkRate.Resultat.car.equipment.gearbox is not empty %}
+                                        <li><i class="fa fa-road"
+                                               aria-hidden="true"></i>
+                                            {% if checkRate.Resultat.car.equipment.gearbox == 'M' %} {{ "Boîte Manuelle"|trans }}
+                                            {% elseif checkRate.Resultat.car.equipment.gearbox == 'A' %} {{ "Boîte Automatique"|trans }}
+                                            {% endif %}
+                                        </li>
+                                    {% endif %}
+
+                                    <li>
+                                       <i class="bi bi-fuel-pump"></i>
+                                        {% if checkRate.Resultat.car.equipment.fuel == 'E' %} {{ "Essence"|trans }}
+                                        {% else %} {{ checkRate.Resultat.car.equipment.fuel }}
+                                        {% endif %}
+                                    </li>
+
+                                    <li>    {% if checkRate.Resultat.car.equipment.more is not empty %}
+
+                                            <a href="#">{{ "EQUIPEMENTS"|trans }} <i class="fa fa-info-circle info"
+                                                                                     title=""></i></a>
+
+                                        {% endif %}</li>
+                                </ul>
+
+                            </div>
+
+
+                        <div class="col-md-12">
+
+                                <h4 class="title-card-price">
+                                     {{ "Détails Réservation"|trans }}
+                                </h4>
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <h5 >{{ "Départ"|trans }}</h5>
+
+                                                <p>
+                                                <i class="bi bi-geo-alt"></i>{{ lieu_depart ? lieu_depart : 'agence' }}
+                                                </p>
+                                                <p >
+                                                <i class="bi bi-calendar-check"></i> {{ dateDebut|date('d/m/Y H:i') }}
+                                                </p>
+
+                                        </div>
+                                        <div class="col-md-12">
+                                            <h5>{{ "Retour"|trans }}</h5>
+
+                                                <p> <i class="bi bi-geo-alt"></i> {{ lieu_arrivee ? lieu_arrivee : 'agence' }}
+                                                </p>
+                                                <p> <i class="bi bi-calendar-check"></i>{{ dateArrivee|date('d/m/Y H:i') }}
+                                                </p>
+
+                                        </div>
+                                        <div class="col-md-12">
+                                            <label>{{ "Durée"|trans }}</label>
+                                            <label>{{ nbreJrsLocation }} {{ " jour(s)"|trans }}</label>
+                                        </div>
+
+                                    </div>
+                                    <br>
+
+
+
+                                </div>
+
+                        </div>
+                        <div class="col-md-12">
+                            <h4 class="title-card-price"> {{ "Détails Prix"|trans }} </h4>
+
+
+                            <h5>{{ "Services additionnels"|trans }}</h5>
+                            <div class="col-lg-12" id="optionsService">
+                                <input type="hidden" name="options" id="options"
+                                       value='{{ checkRate.Resultat.car.options|json_encode|raw }}'>
+                                {% for option in checkRate.Resultat.car.options %}
+                                    {% set price = option.price * nbreJrsLocation %}
+                                    {% set priceXml = option.priceXml * nbreJrsLocation %}
+
+                                    <input type="checkbox" name="service_add" value="{{ option.optionId }}"
+                                           data-price="{% if option.name == 'Siège bébé' %}{{ price }}{% else %} {{ option.price }} {% endif %}"
+                                           class="styled" onchange="prixOptions()"
+                                           data-price-xml="{% if option.name == 'Siège bébé' %}{{ priceXml }}{% else %} {{ option.priceXml }} {% endif %}"
+                                           class="styled" onchange="prixOptions()"
+                                           data-total="{{ checkRate.Resultat.car.totalAmount }}"
+                                           data-price-option="{{ option.price }}"
+                                           data-priceXml-option="{{ option.priceXml }}"
+                                           data-name="{{ option.name }}" data-id="{{ option.optionId }}">
+                                    <label>{{ option.name }} :
+                                        {% if option.name == 'Siège bébé' %}
+                                            <span>{{ price }} {{ checkRate.Resultat.car.currency }} {{ " (soit "|trans }} {{ option.price }} {{ checkRate.Resultat.car.currency }} {{ " par jour)"|trans }} </span>
+                                        {% else %}
+                                            <span>{{ option.price }} {{ checkRate.Resultat.car.currency }}</span>
+                                        {% endif %}
+
+                                    </label>
+                                    <br>
+                                {% endfor %}
+                            </div>
+
+
+                            <h5>{{ "Montant à payer"|trans }}</h5>
+                            <label class="col-lg-12 control-label">{{ "Total location "|trans }} {{ nbreJrsLocation }} {{ " jours(s) : " }} {{ checkRate.Resultat.car.totalAmount }} {{ checkRate.Resultat.car.currency }}</label>
+                            <label class="col-lg-12 control-label">{{ "Options : "|trans }} <label
+                                        id="totalOptions">0 </label> {{ checkRate.Resultat.car.currency }}
                             </label>
-                        </div>
-                        {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
-                            <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}" ></div>
-                            <br>
-                        {% endif %}
+                            <label class="col-lg-12 control-label">{{ "Montant total TTC : "|trans }} <label
+                                        id="total">{{ checkRate.Resultat.car.totalAmount }} </label> {{ checkRate.Resultat.car.currency }}
+                            </label>
 
-                        {% for offre in checkRate.Resultat.car.offers %}
-                            <input type="hidden" value="{{ offre.code }}" id="offers">
-                        {% endfor %}
-                        <input type="hidden" name="params" id="params" value="{{ params|join('os2023-04-12') }}">
-                        <input type="hidden" name="availability" id="availability"
-                               value='{{ checkRate.Resultat.car.availability }}'>
-                        <input type="hidden" name="totalVente" id="totalVente"
-                               value='{{ checkRate.Resultat.car.totalAmount }}'>
-                        <input type="hidden" name="voitureXmlName" value="{{ checkRate.Resultat.car.name }}">
-                        <input type="hidden" name="voitureXmlCategory"
-                               value="{{ checkRate.Resultat.car.category.name }}">
-                        <input type="hidden" name="voitureXmlCategoryId"
-                               value="{{ checkRate.Resultat.categoryId }}">
-                        <input type="hidden" name="voitureXmlNum" value="{{ checkRate.Resultat.carId }}">
-                        <input type="hidden" name="optionsId" id="optionsId">
-                        <input type="hidden" name="optionsName" id="optionsName">
-                        <input type="hidden" name="totalOptions" id="totalOptionsVente">
-                        <input type="hidden" name="totalOptionsAchat" id="totalOptionsXml">
-                        <input type="hidden" name="total" id="totalXml">
-                        <input type="hidden" name="optionsPrice" id="optionsPrice"> {##}
-                        <input type="hidden" name="nbreJrsLocation" value="{{ nbreJrsLocation }}">
-                        <input type="hidden" name="optionsPrices" id="optionsPrices"> {# price of options from xml withoud calcul #}
-                        <input type="hidden" name="optionsPriceXml" id="optionsPriceXml"> {# priceAchat of options from xml withoud calcul #}
-                        <input type="hidden" name="nbreJrsLocation" value="{{ nbreJrsLocation }}">
-                        <input type="hidden" value='{{ checkRate.Resultat.car.cancellationPolicies|json_encode }}' name="annulation">
-                        <input type="hidden" value='{{ checkRate.Resultat.car.priceIncluded|json_encode }}' name="tarifInclus">
-                        <input type="hidden" value='{{ checkRate.Resultat.car.terms|json_encode }}' name="conditionsLocation">
-                        <input type="hidden" value='{{ checkRate.Resultat.log|json_encode }}' name="logs">
-                        <input type="hidden" id="totalAvance" name="totalAvance">
-
-                        <div class="text-right">
-                            <input type="hidden" name="data" value="{{ data }}">
-                            <button type="submit" class="btn btn-success btn-submit">{{ "Finalisez ma réservation"|trans }} </button>
                         </div>
-                    </form>
+
+                    </div>
+
+
                 </div>
 
+
             </div>
+
         </div>
+
+
+
+
+
+
     </div>
     <div id="tooltip-content" hidden>
         <div id="tt-content" style='text-align: left'>
@@ -381,19 +400,19 @@
             var totalAvanceInitial = $('#total_avance_initial_lv').val();
             var totalAvanceNouveau;
 
-            $($(`#optionsService [type=checkbox]:checked`)).each(function() {
+            $($(`#optionsService [type=checkbox]:checked`)).each(function () {
                 options.push($(this).attr('data-price'));
                 optionsPrices.push($(this).attr('data-price-option'));
                 optionsPriceXml.push($(this).attr('data-priceXml-option'));
-                totalOptions = totalOptions + Number($(this).attr('data-price')) ;
-                totalOptionsXml = totalOptionsXml + Number($(this).attr('data-price-xml')) ;
+                totalOptions = totalOptions + Number($(this).attr('data-price'));
+                totalOptionsXml = totalOptionsXml + Number($(this).attr('data-price-xml'));
                 total = Number($(this).attr('data-total')) + totalOptions;
                 optionsName.push($(this).attr('data-name'));
                 optionsId.push($(this).attr('data-id'));
             });
 
-            if ($('#avancePour').val() > 0 ) {
-                totalAvanceOptions = (totalOptions * $('#avancePour').val()) /100
+            if ($('#avancePour').val() > 0) {
+                totalAvanceOptions = (totalOptions * $('#avancePour').val()) / 100
                 totalAvanceNouveau = Number(totalAvanceInitial) + totalAvanceOptions;
 
                 $('#avance_lv').html(totalAvanceNouveau);
