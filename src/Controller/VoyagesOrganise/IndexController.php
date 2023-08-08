@@ -35,7 +35,7 @@ class IndexController extends AbstractController
     private $routeListeVoyageByType = array(
         1 => [
             'libelle' => 'Voyages Organisés',
-            'route' => 'front_voyagecarte_liste',
+            'route' => 'front_voyageorganise_liste',
             'route_details'=>'front_voyageorganise_details'
         ],
         2 => [
