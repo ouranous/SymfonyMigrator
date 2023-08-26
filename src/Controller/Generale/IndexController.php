@@ -33,7 +33,7 @@ class IndexController extends AbstractController
     /**
      * @Route("/", name="accueil")
      */
-    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request): Response
+    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request,WSLocationVoiture $WSLocationVoiture): Response
     {
         if ($request->isMethod('POST')) {
             $file = $request->files->get('image');
@@ -64,7 +64,12 @@ class IndexController extends AbstractController
             'sliders' => $WSCMS->Slider()['Sliders'],
             'hotels' => $hotel->PackTopVente()['PackTopVente'],
             'hotelsRecommandes' => $hotel->PackBonPlan()['PackBonPlan'],
-
+            'lieux' => $WSLocationVoiture->LieuxPriseEnCharge(),
+            'lieuArrivee' => $request->get('lieu_arrivee'),
+            'lieuDepart' => $request->get('lieu_depart'),
+            'dateDebutFin' => $request->get('date_debut_fin'),
+            'dateDebut' => null,
+            'dateFin' => null,
         ]);
 
     }
