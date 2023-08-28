@@ -1,4 +1,4 @@
-{% extends 'FrontCommun/base.html.twig' %}
+{% extends "FrontCommun/base.html.twig" %}
 {% block title %}Succès{% endblock %}
 
 {% block body %}
@@ -17,12 +17,18 @@
 
                         <ul class="pkg-total-list">
                             <li>
-                        <span class="pull-left"
-                              style=" text-align: left; "> {{ "Total Réservation:"|trans }}</br> {% if success.Resultat.typePayement == 12 %} {{ "Montant payé en ligne:"|trans }} {% endif %}</br> {{ "Modalité de paiement choisie:"|trans }} </span>
-                                <span class="pull-right"
-                                      style=" text-align: right; ">{{ success.Resultat.tarifVoitureVente|number_format(3) }} {{ success.Resultat.bookingProviderDetails.detailsVoiture.devise }}
-                                    </br>{% if success.Resultat.typePayement == 12  %} {{ succes.Resultat.montantPayementElectronique }} {% endif %}
-                                    </br>  {% if success.Resultat.typePayement == 2 or success.Resultat.typePayement == 12 %} {{ "Paiement en ligne"|trans }} {% else %} {{ "A l'agence"|trans }}{% endif %} </span>
+                                <span class="pull-left" style=" text-align: left; ">
+                                    {% if success.Resultat.timbre  >0 %}{{ "Timbre fiscal:"|trans }} {% endif %} <br>
+                                    {{ "Total Réservation:"|trans }}<br>
+                                    {% if success.Resultat.typePayement == 12 %} {{ "Montant payé en ligne:"|trans }} {% endif %}
+                                    <br> {{ "Modalité de paiement choisie:"|trans }}
+                                </span>
+
+                                <span class="pull-right" style=" text-align: right; ">
+                                    {% if success.Resultat.timbre  >0 %}<strong>{{ succes.Resultat.timbre }} {{ deviseSelected().symbole }} </strong>{% endif %} <br>
+                                    {{ success.Resultat.total|number_format(3) }} {{ success.Resultat.bookingProviderDetails.detailsVoiture.devise }}
+                                    <br>{% if success.Resultat.typePayement == 12 %} {{ succes.Resultat.montantPayementElectronique }} {% endif %}
+                                    <br>{% if success.Resultat.typePayement == 2 or success.Resultat.typePayement == 12 %} {{ "Paiement en ligne"|trans }} {% else %} {{ "A l'agence"|trans }}{% endif %} </span>
                             </li>
                         </ul>
 
