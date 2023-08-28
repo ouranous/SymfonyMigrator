@@ -122,10 +122,10 @@ class IndexController extends AbstractController
         $libelleLieuDep = null;
         $libelleLieuArr = null;
         foreach ($WSLocationVoiture->LieuxPriseEnCharge()['Resultat'] as $lieu) {
-            if ($lieu['id'] == $request->get('lieu_dep') or $lieu['id'] == $request->get('lieu_arr')) {
+            if ($lieu['id'] == $request->get('lieu_dep'))
                 $libelleLieuDep = $lieu['libelle'];
+            if ($lieu['id'] == $request->get('lieu_arr'))
                 $libelleLieuArr = $lieu['libelle'];
-            }
         }
 
         $nbreJourLocation = (new \DateTime($request->get('date_dep')))->diff((new \DateTime($request->get('date_arr'))))->days;
@@ -248,7 +248,7 @@ class IndexController extends AbstractController
         $data['payment_type'] = $request->get('payment_type');
 
         $data['param']['availibility'] = $request->get('availability');
-        $data['param']['totalAchatXml'] = $request->get('totalVente');
+        $data['param']['totalVenteXml'] = $request->get('totalVente');
         $data['param']['optionsPrices'] = $request->get('optionsPrices');
         $data['param']['optionsPriceXml'] = $request->get('optionsPriceXml');
         $data['param']['tarifInclus'] = $tarifCode;
