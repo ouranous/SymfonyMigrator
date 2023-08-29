@@ -385,7 +385,8 @@
                                                    class="styled" onchange="prixOptions()"
                                                    data-price-xml="{% if option.name == 'Siège bébé' %}{{ priceXml|number_format(3) }}{% else %} {{ option.priceXml|number_format(3) }} {% endif %}"
                                                    class="styled" onchange="prixOptions()"
-                                                   data-total="{% if checkRate.Resultat.timbre != 0 %}{{ (checkRate.Resultat.car.totalAmount + checkRate.Resultat.timbre)|number_format(3) }}{% else %}{{ checkRate.Resultat.car.totalAmount|number_format(3) }}{% endif %}"
+                                                   data-total-timbre="{% if checkRate.Resultat.timbre != 0 %}{{ (checkRate.Resultat.car.totalAmount + checkRate.Resultat.timbre)|number_format(3) }}{% else %}{{ checkRate.Resultat.car.totalAmount|number_format(3) }}{% endif %}"
+                                                   data-total="{{ checkRate.Resultat.car.totalAmount|number_format(3) }}"
                                                    data-price-option="{{ option.price|number_format(3) }}"
                                                    data-priceXml-option="{{ option.priceXml|number_format(3) }}"
                                                    data-name="{{ option.name }}" data-id="{{ option.optionId }}">
@@ -474,6 +475,7 @@
         function prixOptions() {
             var options = [];
             var total = $(`#optionsService [type=checkbox]`).attr('data-total');
+            var total_timbre = $(`#optionsService [type=checkbox]`).attr('data-total-timbre');
             var totalOptions = 0;
             var total_options = 0;
             var totalOptionsXml = 0;
@@ -495,6 +497,7 @@
                 totalOptionsXml += Number($(this).attr('data-price-xml'));
                 total_options_xml = totalOptionsXml.formatMoney(3, ',', ' ');
                 total = Number($(this).attr('data-total')) + totalOptions;
+                total_timbre = Number($(this).attr('data-total-timbre')) + totalOptions;
                 optionsName.push($(this).attr('data-name'));
                 optionsId.push($(this).attr('data-id'));
             });
@@ -508,7 +511,7 @@
             }
 
             $('#totalOptions').html(total_options);
-            $('#total').html(total);
+            $('#total').html(total_timbre);
             $('#totalOptionsXml').val(totalOptionsXml);
             $('#totalOptionsVente').val(total_options);
             $('#totalXml').val(total);
