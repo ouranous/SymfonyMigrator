@@ -381,20 +381,20 @@
                                         {% set priceXml = option.priceXml * nbreJrsLocation %}
                                         <div class="group-input">
                                             <input type="checkbox" name="service_add" value="{{ option.optionId }}"
-                                                   data-price="{% if option.name == 'Siège bébé' %}{{ price }}{% else %} {{ option.price }} {% endif %}"
+                                                   data-price="{% if option.name == 'Siège bébé' %}{{ price|number_format(3) }}{% else %} {{ option.price|number_format(3) }} {% endif %}"
                                                    class="styled" onchange="prixOptions()"
-                                                   data-price-xml="{% if option.name == 'Siège bébé' %}{{ priceXml }}{% else %} {{ option.priceXml }} {% endif %}"
+                                                   data-price-xml="{% if option.name == 'Siège bébé' %}{{ priceXml|number_format(3) }}{% else %} {{ option.priceXml|number_format(3) }} {% endif %}"
                                                    class="styled" onchange="prixOptions()"
-                                                   data-total="{{ checkRate.Resultat.car.totalAmount }}"
-                                                   data-price-option="{{ option.price }}"
-                                                   data-priceXml-option="{{ option.priceXml }}"
+                                                   data-total="{% if checkRate.Resultat.timbre != 0 %}{{ (checkRate.Resultat.car.totalAmount + checkRate.Resultat.timbre)|number_format(3) }}{% else %}{{ checkRate.Resultat.car.totalAmount|number_format(3) }}{% endif %}"
+                                                   data-price-option="{{ option.price|number_format(3) }}"
+                                                   data-priceXml-option="{{ option.priceXml|number_format(3) }}"
                                                    data-name="{{ option.name }}" data-id="{{ option.optionId }}">
 
                                             <label>{{ option.name }} :
                                                 {% if option.name == 'Siège bébé' %}
-                                                    <span>{{ price }} {{ checkRate.Resultat.car.currency }} {{ " (soit "|trans }} {{ option.price }} {{ checkRate.Resultat.car.currency }} {{ " par jour)"|trans }} </span>
+                                                    <span>{{ price|number_format(3) }} {{ checkRate.Resultat.car.currency }} {{ " (soit "|trans }} {{ option.price|number_format(3) }} {{ checkRate.Resultat.car.currency }} {{ " par jour)"|trans }} </span>
                                                 {% else %}
-                                                    <span>{{ option.price }} {{ checkRate.Resultat.car.currency }}</span>
+                                                    <span>{{ option.price|number_format(3) }} {{ checkRate.Resultat.car.currency }}</span>
                                                 {% endif %}
 
                                             </label>
@@ -408,7 +408,7 @@
                                     <div class="col-xs-12 bg-light p-2">
                                         <div class="col-xs-8">{{ "Total location "|trans }} {{ nbreJrsLocation }} {{ " jours(s) : " }}</div>
 
-                                        <div class="col-xs-4 text-end">  {{ checkRate.Resultat.car.totalAmount }} {{ checkRate.Resultat.car.currency }}</div>
+                                        <div class="col-xs-4 text-end">  {{ checkRate.Resultat.car.totalAmount|number_format(3) }} {{ checkRate.Resultat.car.currency }}</div>
 
 
                                         <div class="col-xs-8">{{ "Options : "|trans }} </div>
@@ -416,6 +416,14 @@
                                         <div class="col-xs-4 text-end">
                                             <label id="totalOptions">0 </label> {{ checkRate.Resultat.car.currency }}
                                         </div>
+
+                                        {% if checkRate.Resultat.timbre != 0 %}
+                                            <div class="col-xs-8">{{ "Timbre fiscale : "|trans }} </div>
+
+                                            <div class="col-xs-4 text-end">
+                                                <label id="totalOptions">{{ checkRate.Resultat.timbre|number_format(3) }}</label> {{ checkRate.Resultat.car.currency }}
+                                            </div>
+                                        {% endif %}
                                     </div>
 
 
@@ -425,7 +433,14 @@
                                             {{ "Montant total TTC : "|trans }}
                                         </div>
                                         <div class="col-xs-5 my-total text-end">
-                                            <label id="total">{{ checkRate.Resultat.car.totalAmount }} </label>
+                                            <label id="total">
+                                                {% if checkRate.Resultat.timbre != 0 %}
+                                                    {% set total = checkRate.Resultat.car.totalAmount + checkRate.Resultat.timbre %}
+                                                {% else %}
+                                                    {% set total = checkRate.Resultat.car.totalAmount %}
+                                                {% endif %}
+                                                {{ total|number_format(3) }}
+                                                {#{{ checkRate.Resultat.car.totalAmount|number_format(3) }}#} </label>
 
                                                 {{ checkRate.Resultat.car.currency }}
                                         </div>
@@ -460,7 +475,9 @@
             var options = [];
             var total = $(`#optionsService [type=checkbox]`).attr('data-total');
             var totalOptions = 0;
+            var total_options = 0;
             var totalOptionsXml = 0;
+            var total_options_xml = 0;
             var optionsName = [];
             var optionsId = [];
             var optionsPrices = [];
@@ -473,8 +490,10 @@
                 options.push($(this).attr('data-price'));
                 optionsPrices.push($(this).attr('data-price-option'));
                 optionsPriceXml.push($(this).attr('data-priceXml-option'));
-                totalOptions = totalOptions + Number($(this).attr('data-price'));
-                totalOptionsXml = totalOptionsXml + Number($(this).attr('data-price-xml'));
+                totalOptions +=  Number($(this).attr('data-price'));
+                total_options = totalOptions.formatMoney(3, ',', ' ')
+                totalOptionsXml += Number($(this).attr('data-price-xml'));
+                total_options_xml = totalOptionsXml.formatMoney(3, ',', ' ');
                 total = Number($(this).attr('data-total')) + totalOptions;
                 optionsName.push($(this).attr('data-name'));
                 optionsId.push($(this).attr('data-id'));
@@ -488,10 +507,10 @@
                 $('#totalAvance').val(totalAvanceNouveau);
             }
 
-            $('#totalOptions').html(totalOptions);
+            $('#totalOptions').html(total_options);
             $('#total').html(total);
             $('#totalOptionsXml').val(totalOptionsXml);
-            $('#totalOptionsVente').val(totalOptions);
+            $('#totalOptionsVente').val(total_options);
             $('#totalXml').val(total);
             $('#optionsId').val(optionsId);
             $('#optionsName').val(optionsName);
