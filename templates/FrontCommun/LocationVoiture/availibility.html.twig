@@ -346,7 +346,7 @@
                                     <div class="col-lg-3    text-center">
                                         <div class="bg-light h-100 d-flex flex-colmun justify-content-between ">
                                             <div class="price-unitaire mb-4">
-                                                {% set total = car.voiture.totalAmount %}
+                                                {% set total = car.voiture.totalWithoutDiscountVente ? car.voiture.totalWithoutDiscountVente : car.voiture.totalAmount %}
                                                 {% set prixJour = total / nbreJourLocation %}
                                                 <h6>{{ "Prix par jour"|trans }} </h6>
                                               <span>{{ prixJour|number_format(3) }}</span> <b>{{ car.voiture.currency }}</b>
@@ -356,9 +356,13 @@
                                             <div class="price-totale">
                                                 <h6>
                                                     {{ "Prix pour "|trans }}{{ nbreJourLocation }} {{ " jour(s)"|trans }} </h6>
-                                               <span>{{ car.voiture.totalAmount|number_format(3) }}</span> <b>{{ car.voiture.currency }}</b>
 
-
+                                                {% if car.voiture.totalWithoutDiscountVente %}
+                                                    <span style="text-decoration: line-through;">{{ car.voiture.totalAmount|number_format(3) }}</span> <b>{{ car.voiture.currency }}</b>
+                                                    <span>{{ car.voiture.totalWithoutDiscountVente|number_format(3) }}</span> <b>{{ car.voiture.currency }}</b>
+                                                {% else %}
+                                                    <span>{{ car.voiture.totalAmount|number_format(3) }}</span> <b>{{ car.voiture.currency }}</b>
+                                                {% endif %}
 
                                             </div>
 
@@ -406,7 +410,7 @@
                                                         <input type="hidden" name="source_xml"
                                                                value="{{ source }}">
                                                         <input type="hidden" name="toalReservation"
-                                                               value="{{ car.voiture.totalAmount }}">
+                                                               value="{{ car.voiture.totalWithoutDiscountVente ? car.voiture.totalWithoutDiscountVente : car.voiture.totalAmount }}">
                                                         <input type="hidden" name="nbreJrsLocation"
                                                                value="{{ nbreJourLocation }}">
                                                         <button type="submit"

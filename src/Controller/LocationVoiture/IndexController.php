@@ -95,83 +95,88 @@ class IndexController extends AbstractController
 
         $checkRate = $WSLocationVoiture->CheckRate($params);
 
-        $pointsventes = array_map(function ($item) {
-            $tel = [];
-            if ($item['tel1'])
-                $tel[] = $item['tel1'];
-            if ($item['tel2'])
-                $tel[] = $item['tel2'];
-            if ($item['fax'])
-                $tel[] = $item['fax'];
-            return [
-                'id' => $item['id'],
-                'libelle' => $item['libelle'],
-                'tel' => implode(' / ', $tel),
-                'adresse' => $item['adresse'],
+        if (isset($checkRate['Resultat']['error'])) {
+            $this->addFlash('danger', $checkRate['Resultat']['error']);
+            return $this->redirectToRoute('availibility');
+        }
+        else {
+            $pointsventes = array_map(function ($item) {
+                $tel = [];
+                if ($item['tel1'])
+                    $tel[] = $item['tel1'];
+                if ($item['tel2'])
+                    $tel[] = $item['tel2'];
+                if ($item['fax'])
+                    $tel[] = $item['fax'];
+                return [
+                    'id' => $item['id'],
+                    'libelle' => $item['libelle'],
+                    'tel' => implode(' / ', $tel),
+                    'adresse' => $item['adresse'],
+                ];
+            }, $WSCMS->PointVente()['PointsVente']);
+            $ModePayement = $WSCMS->ModePayement([
+                'produit' => 'LV',
+                'montant' => $checkRate['Resultat']['car']['totalWithoutDiscountVente'] ? $checkRate['Resultat']['car']['totalWithoutDiscountVente'] : $checkRate['Resultat']['car']['totalAmount']
+            ]);
+
+            $configAffichage = array();
+            if (!is_null($WSCMS->ConfigFrontOffice()))
+                $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
+
+            $libelleLieuDep = null;
+            $libelleLieuArr = null;
+            foreach ($WSLocationVoiture->LieuxPriseEnCharge()['Resultat'] as $lieu) {
+                if ($lieu['id'] == $request->get('lieu_dep'))
+                    $libelleLieuDep = $lieu['libelle'];
+                if ($lieu['id'] == $request->get('lieu_arr'))
+                    $libelleLieuArr = $lieu['libelle'];
+            }
+
+            $nbreJourLocation = (new \DateTime($request->get('date_dep')))->diff((new \DateTime($request->get('date_arr'))))->days;
+
+            $data = array();
+            $data['saison_supp'] = null;
+            $data['id_voiture'] = $checkRate['Resultat']['carId'];
+            $data['id_client'] = $request->get('id_client');
+            $data['dateDebut'] = $request->get('date_dep');
+            $data['dateArrivee'] = $request->get('date_arr');
+            $data['lieuDep'] = $request->get('lieu_dep');
+            $data['lieuArr'] = $request->get('lieu_arr');
+
+            $dates = array((new \DateTime($request->get('date_dep')))->format('Y-m-d'));
+            for ($i = 1; $i < $nbreJourLocation; $i++) {
+                $dates[] = date('Y-m-d', strtotime(end($dates) . ' +1 day'));
+            }
+
+            foreach ($dates as $date) {
+                $tarifs[$date] = [
+                    'tarif_voiture' => $checkRate['Resultat']['car']['totalWithoutDiscountVente'] ? $checkRate['Resultat']['car']['totalWithoutDiscountVente'] / $nbreJourLocation : $checkRate['Resultat']['car']['totalAmount'] / $nbreJourLocation,
+                    'tarif_lieu_prendre' => 0,
+                    'tarif_lieu_repondre' => 0,
+                    'tarif_achat_voiture' => $checkRate['Resultat']['car']['totalWithoutDiscountAchat'] ? $checkRate['Resultat']['car']['totalWithoutDiscountAchat'] / $nbreJourLocation : $checkRate['Resultat']['car']['totalAchat'] / $nbreJourLocation,
+                    'tarif_achat_lieu_prendre' => 0,
+                    'tarif_achat_lieu_repondre' => 0,
+                    'liste_supp' => null, //$option
+                    'minJourLocation' => null
+                ];
+            }
+            $data['voitureSel'] = [
+                'tarifs_detaille' => $tarifs,
+                'total' => [
+                    'tarif_voiture' => $checkRate['Resultat']['car']['totalWithoutDiscountVente'] ? $checkRate['Resultat']['car']['totalWithoutDiscountVente'] : $checkRate['Resultat']['car']['totalAmount'],
+                    'tarif_achat_voiture' => $checkRate['Resultat']['car']['totalWithoutDiscountAchat'] ? $checkRate['Resultat']['car']['totalWithoutDiscountAchat'] : $checkRate['Resultat']['car']['totalAchat'],
+                    'id_supp_commun' => '',
+                    'supp_commun' => null, //$supp_commun,
+                    'minJourLocation' => null,
+                    'tarif_lieu_prendre' => 0,
+                    'tarif_achat_lieu_prendre' => 0,
+                    'tarif_lieu_repondre' => 0,
+                    'tarif_achat_lieu_repondre' => 0,
+                    'tarif_total' => $checkRate['Resultat']['car']['totalWithoutDiscountVente'] ? $checkRate['Resultat']['car']['totalWithoutDiscountVente'] : $checkRate['Resultat']['car']['totalAmount'],
+                ]
             ];
-        }, $WSCMS->PointVente()['PointsVente']);
-        $ModePayement = $WSCMS->ModePayement([
-            'produit' => 'LV',
-            'montant' => $checkRate['Resultat']['car']['totalAmount']
-        ]);
-
-        $configAffichage = array();
-        if (!is_null($WSCMS->ConfigFrontOffice()))
-            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
-
-        $libelleLieuDep = null;
-        $libelleLieuArr = null;
-        foreach ($WSLocationVoiture->LieuxPriseEnCharge()['Resultat'] as $lieu) {
-            if ($lieu['id'] == $request->get('lieu_dep'))
-                $libelleLieuDep = $lieu['libelle'];
-            if ($lieu['id'] == $request->get('lieu_arr'))
-                $libelleLieuArr = $lieu['libelle'];
         }
-
-        $nbreJourLocation = (new \DateTime($request->get('date_dep')))->diff((new \DateTime($request->get('date_arr'))))->days;
-
-        $data = array();
-        $data['saison_supp'] = null;
-        $data['id_voiture'] = $checkRate['Resultat']['carId'];
-        $data['id_client'] = $request->get('id_client');
-        $data['dateDebut'] = $request->get('date_dep');
-        $data['dateArrivee'] = $request->get('date_arr');
-        $data['lieuDep'] = $request->get('lieu_dep');
-        $data['lieuArr'] = $request->get('lieu_arr');
-
-        $dates = array((new \DateTime($request->get('date_dep')))->format('Y-m-d'));
-        for ($i = 1; $i < $nbreJourLocation; $i++) {
-            $dates[] = date('Y-m-d', strtotime(end($dates) . ' +1 day'));
-        }
-
-        foreach ($dates as $date) {
-            $tarifs[$date] = [
-                'tarif_voiture' => $checkRate['Resultat']['car']['totalAmount'] / $nbreJourLocation,
-                'tarif_lieu_prendre' => 0,
-                'tarif_lieu_repondre' => 0,
-                'tarif_achat_voiture' => $checkRate['Resultat']['car']['totalAchat'] / $nbreJourLocation,
-                'tarif_achat_lieu_prendre' => 0,
-                'tarif_achat_lieu_repondre' => 0,
-                'liste_supp' => null, //$option
-                'minJourLocation' => null
-            ];
-        }
-        $data['voitureSel'] = [
-            'tarifs_detaille' => $tarifs,
-            'total' => [
-                'tarif_voiture' => $checkRate['Resultat']['car']['totalAmount'],
-                'tarif_achat_voiture' => $checkRate['Resultat']['car']['totalAchat'],
-                'id_supp_commun' => '',
-                'supp_commun' => null, //$supp_commun,
-                'minJourLocation' => null,
-                'tarif_lieu_prendre' => 0,
-                'tarif_achat_lieu_prendre' => 0,
-                'tarif_lieu_repondre' => 0,
-                'tarif_achat_lieu_repondre' => 0,
-                'tarif_total' => $checkRate['Resultat']['car']['totalAmount'],
-            ]
-        ];
-
         return $this->render($this->service->checkCustomTemplate('LocationVoiture/tarifsDispo.html.twig'), array(
                 'source' => $request->get('source_xml'),
                 'checkRate' => $checkRate,
