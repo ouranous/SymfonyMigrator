@@ -226,20 +226,24 @@
                     vjsForm.request.HotelBooking.DiscountCoupon = this.coupon.code
                 },
                 verifCoupon() {
+                    this.coupon.reduction= 0
+                    this.coupon.amount= 0
+                    this.coupon.montant= (0).formatMoney(3, ',', ' ')
+
                     if (this.coupon.code == "")
                         return;
 
                     $("i#load-coupon").removeClass("hidden")
-                    this.coupon.montant = (0).formatMoney(3, ',', ' ')
 
                     $.get(Routing.generate('verif_couponreduction', {
-                        amount: this.total,
+                        amount: BookingCreation.TotalPrice,
                         code: encodeURIComponent(this.coupon.code)
                     }), function (data) {
                         if (data.error !== undefined)
                             viewAlert('Code coupon invalid', "danger")
                         else if (data.reduction !== undefined) {
                             vjsRecap.coupon.montant = parseFloat(data.reduction).formatMoney(3, ',', ' ')
+
                             vjsRecap.coupon.amount = data.reduction
                             vjsRecap.coupon.reduction = data.valeurPour ? data.valeur + '%' : (parseFloat(data.valeur).formatMoney(3, ',', ' ') + ' {{ deviseSelected().symbole }}')
                         }
