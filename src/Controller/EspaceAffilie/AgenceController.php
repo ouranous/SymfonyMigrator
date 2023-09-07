@@ -32,7 +32,7 @@ class AgenceController extends AbstractController
             $file = $request->files->get('image');
             $amicale = [
                 'amicale' => [
-                    'libelle' => $_POST['libelle'],
+                    'libelle' => isset($_POST['libelle']) ? $_POST['libelle'] : $etablissment['libelle'],
                     'tel' => $_POST['tel'],
                     'fax' => $_POST['fax'],
                     'email' => $_POST['email'],
@@ -41,6 +41,8 @@ class AgenceController extends AbstractController
                     'adresse' => $_POST['adresse'],
                 ]
             ];
+
+            $amicale['amicale']['file'] = null;
             if (isset($file))
                 $amicale['amicale']['file'] = json_encode([
                     'base64' => base64_encode(file_get_contents($file->getPathName())),
@@ -48,6 +50,7 @@ class AgenceController extends AbstractController
                     'size' => $file->getSize(),
                     'mimeType' => $file->getMimeType()
                 ]);
+
             $agence = $affilie->ProfileAgence($amicale);
             if (!isset($agence['Error'])) {
                 $client = $session->get('client');
@@ -105,13 +108,12 @@ class AgenceController extends AbstractController
                     'responsable' => $responsable,
                     'id' => $user['id'],
                     'adresse' => $_POST['adresse'],
-
-
+                    'email' => $_POST['email'],
                 ];
             } else {
                 $params = [
                     'nomPrenom' => $_POST['nomPrenom'],
-
+                    'email' => $_POST['email'],
                     'tel1' => $_POST['tel1'],
                     'tel2' => $_POST['tel2'],
                     'responsable' => $responsable,
