@@ -117,7 +117,7 @@ class IndexController extends AbstractController
             }, $WSCMS->PointVente()['PointsVente']);
             $ModePayement = $WSCMS->ModePayement([
                 'produit' => 'LV',
-                'montant' => $checkRate['Resultat']['car']['totalWithoutDiscountVente'] ? $checkRate['Resultat']['car']['totalWithoutDiscountVente'] : $checkRate['Resultat']['car']['totalAmount']
+                'montant' => $checkRate['Resultat']['car']['totalAmount']
             ]);
 
             $configAffichage = array();
@@ -151,10 +151,10 @@ class IndexController extends AbstractController
 
             foreach ($dates as $date) {
                 $tarifs[$date] = [
-                    'tarif_voiture' => $checkRate['Resultat']['car']['totalWithoutDiscountVente'] ? $checkRate['Resultat']['car']['totalWithoutDiscountVente'] / $nbreJourLocation : $checkRate['Resultat']['car']['totalAmount'] / $nbreJourLocation,
+                    'tarif_voiture' => $checkRate['Resultat']['car']['totalAmount'] / $nbreJourLocation,
                     'tarif_lieu_prendre' => 0,
                     'tarif_lieu_repondre' => 0,
-                    'tarif_achat_voiture' => $checkRate['Resultat']['car']['totalWithoutDiscountAchat'] ? $checkRate['Resultat']['car']['totalWithoutDiscountAchat'] / $nbreJourLocation : $checkRate['Resultat']['car']['totalAchat'] / $nbreJourLocation,
+                    'tarif_achat_voiture' => $checkRate['Resultat']['car']['totalAchat'] / $nbreJourLocation,
                     'tarif_achat_lieu_prendre' => 0,
                     'tarif_achat_lieu_repondre' => 0,
                     'liste_supp' => null, //$option
@@ -164,8 +164,8 @@ class IndexController extends AbstractController
             $data['voitureSel'] = [
                 'tarifs_detaille' => $tarifs,
                 'total' => [
-                    'tarif_voiture' => $checkRate['Resultat']['car']['totalWithoutDiscountVente'] ? $checkRate['Resultat']['car']['totalWithoutDiscountVente'] : $checkRate['Resultat']['car']['totalAmount'],
-                    'tarif_achat_voiture' => $checkRate['Resultat']['car']['totalWithoutDiscountAchat'] ? $checkRate['Resultat']['car']['totalWithoutDiscountAchat'] : $checkRate['Resultat']['car']['totalAchat'],
+                    'tarif_voiture' => $checkRate['Resultat']['car']['totalAmount'],
+                    'tarif_achat_voiture' => $checkRate['Resultat']['car']['totalAchat'],
                     'id_supp_commun' => '',
                     'supp_commun' => null, //$supp_commun,
                     'minJourLocation' => null,
@@ -173,7 +173,7 @@ class IndexController extends AbstractController
                     'tarif_achat_lieu_prendre' => 0,
                     'tarif_lieu_repondre' => 0,
                     'tarif_achat_lieu_repondre' => 0,
-                    'tarif_total' => $checkRate['Resultat']['car']['totalWithoutDiscountVente'] ? $checkRate['Resultat']['car']['totalWithoutDiscountVente'] : $checkRate['Resultat']['car']['totalAmount'],
+                    'tarif_total' => $checkRate['Resultat']['car']['totalAmount'],
                 ]
             ];
         }
