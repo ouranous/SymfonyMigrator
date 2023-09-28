@@ -24,8 +24,8 @@ class IndexController extends AbstractController
     private $typeVoyages = array(
         1 => 'Voyages Organisés',
         2 => 'voyages à la carte',
-        3 => 'circuits en tunisie organisés',
-        4 => 'circuits en tunisie  à la carte',
+        3 => 'circuits  organisés',
+        4 => 'circuits  à la carte',
         5 => 'croisières',
         6 => 'Omra',
         7 => 'Omra À La Carte',
@@ -44,7 +44,7 @@ class IndexController extends AbstractController
             'route_details'=>'front_voyagecarte_details'
         ],
         3 => [
-            'libelle' => 'Circuits en tunisie organisés',
+            'libelle' => 'Circuits  organisés',
             'route' => 'front_circuitorganise_liste',
             'route_details'=>'front_circuitorganise_details'
         ],
