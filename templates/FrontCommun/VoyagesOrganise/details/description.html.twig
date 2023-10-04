@@ -496,12 +496,40 @@
                                 {% else %}
                                     <div class="pack_item" id="p-{{ periode.id }}"
                                          style="padding-top:20px;{% if loop.first %}display:block;{% else %}display:none;{% endif %}">
-                                        {% for packs in periode.PACKS|array_chunk(2) %}
+                                        {% for packs in periode.PACKS|array_chunk(1) %}
                                             {% if not loop.first %}<br>{% endif %}
                                             <div class="avn-price-table avn-style15 avn-col-4">
                                                 <!--items-->
                                                 <div class="avn-items1">
-                                                    {% set pack = periode.PACKS[0] %}
+                                                    {#{% set index = periode.PACKS |sort((a, b) => a.tarifs | length < b.tarifs | length)|keys|first %}#}
+                                                    {% set pack = packs[0] %}
+                                                  {#  {% set tarifs0 = [] %}
+                                                    {% set tarifs1 = [] %}
+                                                    {% set packs = [] %}#}
+
+
+
+                                                   {# {% for key,value in array_diff_key(periode.PACKS|last.tarifs,periode.PACKS|first.tarifs) %}
+                                                        {% set tarifs0 = {tarifs : periode.PACKS|first.tarifs|merge({(key) :{ "name" : value.name,"vente" : "non disponible", "ordre" : value.ordre}})} %}
+                                                    {% endfor %}
+
+
+                                                    {% for key,value in array_diff_key(periode.PACKS|first.tarifs,periode.PACKS|last.tarifs) %}
+                                                        {% set tarifs1 = {tarifs : periode.PACKS|last.tarifs|merge({(key) :{ "name" : value.name,"vente" : "non disponible", "ordre" : value.ordre}})} %}
+                                                    {% endfor %}
+
+
+
+
+                                                    {% if  loop.first %}
+                                                        {% set pack =array_replace(periode.PACKS|first,tarifs0) %}
+                                                        {% set packs =merge(array_replace(periode.PACKS|first,tarifs0) %}
+                                                    {% else %}
+                                                        {% set pack = array_replace(periode.PACKS|last,tarifs1) %}
+                                                        {% set packs =merge(array_replace(periode.PACKS|last,tarifs1) %}
+                                                    {% endif %}
+#}
+
                                                     <style>
                                                         {% for order in ['single','double','triple','quadruple'] %}
                                                         ul#tarifs-pack-{{ pack.id }} li.{{ order }} {
@@ -631,6 +659,7 @@
                                                                         {% endif %}
 
                                                                         {% if pack.tarifs.quadruple is defined and pack.tarifs.quadruple is not null %}
+
                                                                             <li class="font-front quadruple">
                                                                                 <span> {{ pack.tarifs.quadruple.name }} </span>
                                                                                 {% if pack.tarifs.quadruple.vente > 0.000 %}
@@ -788,6 +817,7 @@
                                                                         {% endif %}
 
                                                                         {% if pack.tarifs.quadruple is defined and pack.tarifs.quadruple is not null %}
+
                                                                             <li class="font-front quadruple">
                                                                                 <span> {{ pack.tarifs.quadruple.name }} </span>
                                                                                 {% if pack.tarifs.quadruple.vente > 0.000 %}
