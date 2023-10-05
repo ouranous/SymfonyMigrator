@@ -507,7 +507,7 @@
                                                     {% set tarifs1 = [] %}
                                                     {% set packs = [] %}#}
 
-
+{#{{ dump(pack) }}#}
 
                                                    {# {% for key,value in array_diff_key(periode.PACKS|last.tarifs,periode.PACKS|first.tarifs) %}
                                                         {% set tarifs0 = {tarifs : periode.PACKS|first.tarifs|merge({(key) :{ "name" : value.name,"vente" : "non disponible", "ordre" : value.ordre}})} %}
@@ -898,11 +898,19 @@
                                                                     <!--table button-->
                                                                     {% if (periode.nombreInscription >= periode.maxInscription or  periode.complet == true) and (type !=8 ) %}
                                                                     {% else %}
-                                                                        <a href='{{ path('reservation',{'slug':details.slug,'pack':pack.id,'periode':periode.id}) }}'
-                                                                           class="avn-btn">
-                                                                            <i class="ion-ios-cart"></i>
-                                                                            {{ "Réserver "|trans }}
-                                                                        </a>
+                                                                        {% if pack.complet is defined and pack.complet == true  %}
+                                                                            <a href='{{ path('reservation',{'slug':details.slug,'pack':pack.id,'periode':periode.id}) }}'
+                                                                               class="avn-btn disabled" >
+                                                                                <i class="ion-ios-cart"></i>
+                                                                                {{ "Complet "|trans }}
+                                                                            </a>
+                                                                        {% else  %}
+                                                                            <a href='{{ path('reservation',{'slug':details.slug,'pack':pack.id,'periode':periode.id}) }}'
+                                                                               class="avn-btn">
+                                                                                <i class="ion-ios-cart"></i>
+                                                                                {{ "Réserver "|trans }}
+                                                                            </a>
+                                                                        {% endif  %}
                                                                     {% endif %}
                                                                     <!--/table button-->
                                                                 </div>
