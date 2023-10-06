@@ -73,9 +73,10 @@
             methodPayment.push({"value": MP, "franchise": false})
         });
 
-        BookingCreation.TypePayment.forEach((TP, index) => {
-            if ([1, 12, 10].includes(TP[0].value) && (pointsVente.filter(p => p.details.franchise == true)).length > 0) {
 
+        BookingCreation.TypePayment.forEach((TP, index) => {
+
+            if ([1, 12, 10].includes(TP[0].value) && (pointsVente.filter(p => p.details.franchise == true)).length > 0) {
                 typePayment.push(TP);
                 methodPayment.push({"value": "Franchise", "franchise": true});
             }
@@ -109,6 +110,8 @@
         if (Request.HotelBooking.ConfigurationPayement == null && configurationPayement.length > 0)
             Request.HotelBooking.ConfigurationPayement = configurationPayement[0].id
 
+
+
         var vjsForm = new Vue({
             el: "#vjs-form",
             data: {
@@ -119,15 +122,41 @@
                 pointsVente: pointsVente,
                 franchise: false,
                 configurationPayement: configurationPayement,
+                avance: BookingCreation.Advance,
                 methodPayment: methodPayment,
                 typePayment: typePayment,
                 corrdBancaire: corrdBancaire,
                 chambres: chambres,
                 conditionsAnn: conditionsAnn,
                 remarques: remarques,
+                coupon: {
+                    code: '',
+                    reduction: 0,
+                    amount: 0,
+                    montant: (0).formatMoney(3, ',', ' ')
+                },
                 //BookingCreation: ''
             },
             computed: {
+                avanceApreReduction: function () {
+                    return this.avance;
+                },
+                totalmode: function () {
+                    var valcoupon = "17.000";
+                    var tab = [];
+                    BookingCreation.TypePayment.forEach((TP, index) => {
+
+                        tab.push({
+                            "value": TP[0].value,
+                            "libelle": (TP[0].libelle.split(valcoupon))[0] + (parseFloat(valcoupon) - parseFloat(this.coupon.amount)).formatMoney(3, ',', ' ') + (TP[0].libelle.split(valcoupon))[1]
+                        })
+                    });
+
+                    this.typePayment = tab;
+                    return typePayment;
+                    //      return tab;
+
+                },
                 BookingCreation() {
                     //return JSON.stringify(this.request)
                     return utf8_to_b64(JSON.stringify({Request: this.request}))
@@ -146,6 +175,10 @@
                 },
             },
             methods: {
+                libelleTransform(libelle){
+
+                   return (libelle.split(this.avance))[0] + (parseFloat(this.avance) - parseFloat(this.coupon.amount)).formatMoney(3, ',', ' ') + (libelle.split(this.avance))[1]
+                },
                 selectModePayement(index, franchise) {
                     this.franchise = franchise
                     this.request.HotelBooking.MethodPayment = this.typePayment[index][0].value
@@ -226,9 +259,14 @@
                     vjsForm.request.HotelBooking.DiscountCoupon = this.coupon.code
                 },
                 verifCoupon() {
-                    this.coupon.reduction= 0
-                    this.coupon.amount= 0
-                    this.coupon.montant= (0).formatMoney(3, ',', ' ')
+                    this.coupon.reduction = 0
+                    this.coupon.amount = 0
+                    this.coupon.montant = (0).formatMoney(3, ',', ' ')
+
+                    vjsForm.coupon.reduction = 0
+                    vjsForm.coupon.amount = 0
+                    vjsForm.coupon.montant = (0).formatMoney(3, ',', ' ')
+
 
                     if (this.coupon.code == "")
                         return;
@@ -243,12 +281,32 @@
                             viewAlert('Code coupon invalid', "danger")
                         else if (data.reduction !== undefined) {
                             vjsRecap.coupon.montant = parseFloat(data.reduction).formatMoney(3, ',', ' ')
-
                             vjsRecap.coupon.amount = data.reduction
                             vjsRecap.coupon.reduction = data.valeurPour ? data.valeur + '%' : (parseFloat(data.valeur).formatMoney(3, ',', ' ') + ' {{ deviseSelected().symbole }}')
+
+
                         }
                         $("i#load-coupon").addClass("hidden")
                     });
+
+
+                    $.get(Routing.generate('verif_couponreduction', {
+                        amount: 17.000,
+                        code: encodeURIComponent(this.coupon.code)
+                    }), function (data) {
+                        if (data.error !== undefined)
+                            viewAlert('Code coupon invalid', "danger")
+                        else if (data.reduction !== undefined) {
+                            vjsForm.coupon.montant = parseFloat(data.reduction).formatMoney(3, ',', ' ')
+                            vjsForm.coupon.amount = data.reduction
+                            vjsForm.coupon.reduction = data.valeurPour ? data.valeur + '%' : (parseFloat(data.valeur).formatMoney(3, ',', ' ') + ' {{ deviseSelected().symbole }}')
+
+
+                        }
+                        $("i#load-coupon").addClass("hidden")
+                    });
+
+
                 },
                 villeHotel() {
                     var ville = ''
