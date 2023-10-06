@@ -138,25 +138,6 @@
                 //BookingCreation: ''
             },
             computed: {
-                avanceApreReduction: function () {
-                    return this.avance;
-                },
-                totalmode: function () {
-                    var valcoupon = "17.000";
-                    var tab = [];
-                    BookingCreation.TypePayment.forEach((TP, index) => {
-
-                        tab.push({
-                            "value": TP[0].value,
-                            "libelle": (TP[0].libelle.split(valcoupon))[0] + (parseFloat(valcoupon) - parseFloat(this.coupon.amount)).formatMoney(3, ',', ' ') + (TP[0].libelle.split(valcoupon))[1]
-                        })
-                    });
-
-                    this.typePayment = tab;
-                    return typePayment;
-                    //      return tab;
-
-                },
                 BookingCreation() {
                     //return JSON.stringify(this.request)
                     return utf8_to_b64(JSON.stringify({Request: this.request}))
@@ -176,8 +157,10 @@
             },
             methods: {
                 libelleTransform(libelle){
-
-                   return (libelle.split(this.avance))[0] + (parseFloat(this.avance) - parseFloat(this.coupon.amount)).formatMoney(3, ',', ' ') + (libelle.split(this.avance))[1]
+                  if (libelle.includes(this.avance))
+                      return (libelle.split(this.avance))[0] + (parseFloat(this.avance) - parseFloat(this.coupon.amount)).formatMoney(3, ',', ' ') + (libelle.split(this.avance))[1]
+                  else
+                   return  libelle
                 },
                 selectModePayement(index, franchise) {
                     this.franchise = franchise
