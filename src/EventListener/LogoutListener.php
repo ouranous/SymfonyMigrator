@@ -28,7 +28,7 @@ class LogoutListener
      */
     public function __invoke(LogoutEvent $event)
     {
-        if(isset($_SERVER['FLIGHTS_WORLDSOFT_SUB_DOMAINE']) and isset($_COOKIE['WSSESSIONID'])){
+        if (isset($_SERVER['FLIGHTS_WORLDSOFT_SUB_DOMAINE']) and isset($_COOKIE['WSSESSIONID'])) {
             $sessionId = $_COOKIE['WSSESSIONID'];
             $apiKey = $_SERVER['FLIGHTS_WORLDSOFT_API_KEY'];
             $ch = curl_init();
