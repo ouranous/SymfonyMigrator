@@ -25,6 +25,8 @@
     <link rel="stylesheet" href="{{ asset('assets-commun/css/prettyPhoto.css') }}">
 
 
+
+
     {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOC_CARNET is defined and configAffichage.VOYAGE.BLOC_CARNET ==2 %}
         <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-02.css') }}">
     {% elseif configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOC_CARNET is defined and configAffichage.VOYAGE.BLOC_CARNET == 3 %}
@@ -42,10 +44,12 @@
             display: flex;
             flex-direction: column;
         }
+
         .loading img {
             width: 15%;
         }
-        .title-event .text-bold.font-color{
+
+        .title-event .text-bold.font-color {
             font-weight: 600;
             color: #f26622;
         }
@@ -75,7 +79,8 @@
                   "name": "{{ agence.nom }}"
               },
               "description" : "{{ details.descriptionCourte }}",
-              "priceRange" : "Prix disponible dès {{ details.prix }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}",
+              "priceRange" : "Prix disponible dès {{ details.prix }}
+         {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}",
               "@type" : "Voyage",
               "name" : "{{ details.libelle }}",
               "image" : "{{ details.photoPrincipal }}",
@@ -88,7 +93,9 @@
                   "itemCondition": "https://schema.org/NewCondition"
               }
           }
-      </script>
+
+
+    </script>
 
 {% endblock %}
 
@@ -111,13 +118,13 @@
         {{ details.referencement.injectionHeader|raw }}
     {% endif %}
     {% block metas %}
-        <meta property="og:locale" content="fr_FR" />
-        <meta property="og:type" content="article" />
-        <meta property="og:title" content="{{ details.libelle }}" />
-        <meta property="og:description" content="{{ details.descriptionCourte }}" />
-        <meta property="og:url" content="{{ url(app.request.get('_route'),app.request.get('_route_params')) }}" />
-        <meta property="og:site_name" content="{{ agence.nom }}" />
-        <meta property="og:image" content="{{ details.photoPrincipal }}" />
+        <meta property="og:locale" content="fr_FR"/>
+        <meta property="og:type" content="article"/>
+        <meta property="og:title" content="{{ details.libelle }}"/>
+        <meta property="og:description" content="{{ details.descriptionCourte }}"/>
+        <meta property="og:url" content="{{ url(app.request.get('_route'),app.request.get('_route_params')) }}"/>
+        <meta property="og:site_name" content="{{ agence.nom }}"/>
+        <meta property="og:image" content="{{ details.photoPrincipal }}"/>
     {% endblock %}
 {% endblock %}
 
@@ -146,7 +153,8 @@
     <div class="property-menu-wrap">
         <div class="container">
             <ul class="property-menu">
-                <li><a class="back-top" href="#header-section"><i class="fa fa-long-arrow-up"></i> {{ "Remonter en haut"|trans }}</a></li>
+                <li><a class="back-top" href="#header-section"><i
+                                class="fa fa-long-arrow-up"></i> {{ "Remonter en haut"|trans }}</a></li>
                 <li><a class="target" href="#galleries"> {{ "Gallerie Photos"|trans }} </a></li>
                 <li><a class="target" href="#description"> {{ "Description"|trans }} </a></li>
                 <li><a class="target" href="#tarifs"> {{ "Tarifs"|trans }}</a></li>
@@ -486,7 +494,8 @@
 
                                                 <select class="form-control" id="sel2" style=" width: 100%; ">
                                                     {% for periode in details.PERIODES %}
-                                                        <option value="{{ periode.id }}" {% if loop.first %}selected{% endif %}>
+                                                        <option value="{{ periode.id }}"
+                                                                {% if loop.first %}selected{% endif %}>
                                                             {% if configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle" %}
                                                                 {{ periode.libelle }}
                                                             {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "periode" %}
@@ -612,10 +621,40 @@
                                 {% endif %}
                                 <ul id="tools_2">
                                     <li class="dropdown-new">
-                                        <div class="addthis_inline_share_toolbox_i134 position-partage"></div>
-                                        <a href="javascript:void(0)">
-                                            <i id="addthis" class="fa fa-share-alt"></i> {{ "Partager"|trans }}
-                                        </a>
+                                        <div class="widget">
+                                            {#<a href="javascript:void(0)">
+                                                <i id="addthis" class="fa fa-share-alt"></i> {{ "Partager"|trans }}
+                                            </a>#}
+                                            <div class="share-buttons align-items-center">
+
+                                                <i class="fa fa-share-alt"></i> {{ "Partager"|trans }}
+
+                                                {% if reseauxSociaux and reseauxSociaux.facebook  is not null %}
+                                                    <button class="share-button facebook">
+                                                        <i class="fab fa-facebook-f"></i>
+                                                    </button>
+                                                {% endif %}
+                                                {% if reseauxSociaux and reseauxSociaux.twitter  is not null %}
+
+                                                    <button class="share-button twitter">
+                                                        <i class="fab fa-twitter"></i>
+                                                    </button>
+                                                {% endif %}
+
+                                                {% if reseauxSociaux and reseauxSociaux.twitter  is not null %}
+                                                    <button class="share-button linkedin">
+                                                        <i class="fab fa-linkedin"></i>
+                                                    </button>
+                                                {% endif %}
+
+                                                {% if reseauxSociaux and reseauxSociaux.instagram  is not null %}
+                                                    <button class="share-button instagram">
+                                                        <i class="fab fa-instagram"></i>
+                                                    </button>
+                                                {% endif %}
+
+                                            </div>
+                                        </div>
                                     </li>
                                     {% if  details.maps |length > 0 %}
                                         <li>
@@ -639,12 +678,12 @@
                                     {% endif %}
                                     {% if details.visa_pdf is not null %}
                                         <li><a target="_blank" href="{{ asset(details.visa_pdf) }}"><i
-                                                        class="fa fa-cloud-download"></i> {{ "Visas demandés"|trans }}
+                                                        class="fas fa-cloud-download-alt"></i> {{ "Visas demandés"|trans }}
                                             </a></li>
                                     {% endif %}
                                     {% if details.docs_pdf is not null %}
                                         <li><a target="_blank" href="{{ asset(details.docs_pdf) }}"><i
-                                                        class="fa fa-cloud-download"></i> {{ "Papiers necessaires"|trans }}
+                                                        class="fas fa-cloud-download-alt"></i> {{ "Papiers necessaires"|trans }}
                                             </a></li>
                                     {% endif %}
                                     {% if details.videos|length > 0 %}
@@ -777,7 +816,8 @@
 {% block javascripts %}
 
     {{ parent() }}
-    <script type="text/javascript" src="//s7.addthis.com/js/300/addthis_widget.js#pubid=ra-61d2ef47fa39ad61"></script>
+    <script type="text/javascript"
+            src="https://s7.addthis.com/js/300/addthis_widget.js#pubid=ra-61d2ef47fa39ad61"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/html5lightbox/html5lightbox.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.jclock.js') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.6/d3.min.js" charset="utf-8"></script>
@@ -873,8 +913,8 @@
             vjsAdvancedSearchSHT.checkin_en = $(this).data('checkin')
             vjsAdvancedSearchSHT.checkout_en = checkout.toISOString().split('T')[0]
             vjsAdvancedSearchSHT.nuitees = $(this).data('nuitees')
-            window.checkin_en=vjsAdvancedSearchSHT.checkin_en
-            window.checkout_en=vjsAdvancedSearchSHT.checkout_en
+            window.checkin_en = vjsAdvancedSearchSHT.checkin_en
+            window.checkout_en = vjsAdvancedSearchSHT.checkout_en
             vjsAdvancedSearchSHT.destination = `h-${$(this).data('hotel')}`
             $('#occupationsSHT .modal-header h3').html(` ${$(this).data('title')}`)
         })
@@ -917,7 +957,42 @@
 
 
     </script>
+    <script>
+        // Get all share buttons
+        const shareButtons = document.querySelectorAll('.share-button');
+        // Add click event listener to each button
+        shareButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Get the URL of the current page
+                const url = window.location.href;
+                // Get the social media platform from the button's class name
+                const platform = button.classList[1];
+                // Set the URL to share based on the social media platform
+                let shareUrl;
+                switch (platform) {
+                    case 'facebook':
+                        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+                        break;
+                    case 'twitter':
+                        shareUrl = `https://twitter.com/share?url=${encodeURIComponent(url)}`;
+                        break;
+                    case 'linkedin':
+                        shareUrl = `https://www.linkedin.com/shareArticle?url=${encodeURIComponent(url)}`;
+                        break;
+                    case 'instagram':
+                        shareUrl = `https://www.instagram.com/?url=${encodeURIComponent(url)}`;
+                        break;
 
+                    case 'whatsapp':
+                        shareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(url)}`;
+                        break;
+                }
+                // Open a new window to share the URL
+                window.open(shareUrl, '_blank');
+            });
+        });
+    </script>
+    </body>
 {% endblock %}
 
 
