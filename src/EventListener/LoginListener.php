@@ -28,7 +28,6 @@ class LoginListener
         if (isset($_SERVER['FLIGHTS_WORLDSOFT_SUB_DOMAINE']) and isset($client['amicale']['id']) and $client['amicale']['modules']['vol']) {
             $professionalId = $_SERVER['FLIGHTS_WORLDSOFT_PROFESSIONAL_ID'];
             $partnerId = $this->session->get('client')['amicale']['id'];
-            $partnerId = 12087;
             $apiKey = $_SERVER['FLIGHTS_WORLDSOFT_API_KEY'];
 
             $ch = curl_init();
