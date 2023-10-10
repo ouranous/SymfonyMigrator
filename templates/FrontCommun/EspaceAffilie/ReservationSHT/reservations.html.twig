@@ -140,63 +140,66 @@
                             </div>
                         </div>
                     </div>
-                    <template id="vjs-list-book">
-                        <div class="invoice-list table-responsive">
-                            <h4> {{ "Liste des réservations"|trans }} ${count}</h4>
-                            <table class="table table-hover">
-                                <thead>
-                                <tr>
-                                    <th>{{ "N° Res."|trans }}</th>
-                                    <th> {{ "Client"|trans }}</th>
-                                    <th> {{ "Hôtel"|trans }}</th>
-                                    <th> {{ "Période Séjour"|trans }} </th>
-                                    <th> {{ "Etat"|trans }} </th>
-                                    <th> {{ "Montant"|trans }} </th>
-                                    <th> {{ "Actions"|trans }} </th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <tr v-if="load_book" v-for="item in countPerPage">
-                                    <td colspan="7">
-                                        <div class="ssc-line mb"></div>
-                                    </td>
-                                </tr>
-                                <tr v-for="(book , index) in books" id="td_cursor">
-                                    <td>
-                                        <a :href="'{{ path('espace_affilie_reservation_detail',{id: '_id_' }) }}'.replace('_id_',book.id)"
-                                           target="_blank"> ${ book.id }</a><br/>
-                                        <span class="small">${ book.created }</span>
-                                    </td>
+                    <div  id="vjs-list-book">
+                        <template>
+                            <div class="invoice-list table-responsive">
+                                <h4> {{ "Liste des réservations"|trans }} ${count}</h4>
+                                <table class="table table-hover">
+                                    <thead>
+                                    <tr>
+                                        <th>{{ "N° Res."|trans }}</th>
+                                        <th> {{ "Client"|trans }}</th>
+                                        <th> {{ "Hôtel"|trans }}</th>
+                                        <th> {{ "Période Séjour"|trans }} </th>
+                                        <th> {{ "Etat"|trans }} </th>
+                                        <th> {{ "Montant"|trans }} </th>
+                                        <th> {{ "Actions"|trans }} </th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr v-if="load_book" v-for="item in countPerPage">
+                                        <td colspan="7">
+                                            <div class="ssc-line mb"></div>
+                                        </td>
+                                    </tr>
+                                    <tr v-for="(book , index) in books" id="td_cursor">
+                                        <td>
+                                            <a :href="'{{ path('espace_affilie_reservation_detail',{id: '_id_' }) }}'.replace('_id_',book.id)"
+                                               target="_blank"> ${ book.id }</a><br/>
+                                            <span class="small">${ book.created }</span>
+                                        </td>
 
-                                    <td>${ book.client }</td>
-                                    <td>${ book.hotel }</td>
-                                    <td>
-                                        ${ book.checkIn } {{ "au"|trans }} ${ book.checkOut }<br/><span class="small">${ book.nuitees }  {{ "nuitées"|trans }} </span>
-                                    </td>
-                                    <td>
+                                        <td>${ book.client }</td>
+                                        <td>${ book.hotel }</td>
+                                        <td>
+                                            ${ book.checkIn } {{ "au"|trans }} ${ book.checkOut }<br/><span class="small">${ book.nuitees }  {{ "nuitées"|trans }} </span>
+                                        </td>
+                                        <td>
                                     <span class="label"
                                           :class="'label-'+{1:'primary',2:'success',9:'danger'}[book.etat]">${ book.showEtat }</span>
-                                        <span v-if="book.validationAmicale !== undefined && book.etat == 1"
-                                              class="small"><br>  {{ "validation responsable le"|trans }}  ${ book.validationAmicale.date }  {{ "par"|trans }}  ${ book.validationAmicale.responsable }</span>
-                                        <span v-if="book.etat == 2" class="small"><br> {{ "le"|trans }}  ${ book.validated }</span>
-                                        <span v-if="book.etat == 9" class="small"><br>  {{ "le"|trans }} ${ book.cancellation }</span>
-                                    </td>
-                                    <td class="text-right">
-                                        <template v-if="book.commission > 0">
-                                            <span class="small"> {{ "Achat:"|trans }}  ${ book.achat }<sup>{{ deviseAgence().symbole }}</sup><br></span>
-                                            <span class="small"> {{ "Comm.:"|trans }}  ${ book.commission }<sup>{{ deviseAgence().symbole }}</sup><br></span>
-                                        </template>
-                                        <b>${ book.vente }<sup>{{ deviseAgence().symbole }}</sup></b>
-                                    </td>
-                                    <td class="text-center">
-                                        <a :href="'{{ path('espace_affilie_reservation_detail',{id: '_id_' }) }}'.replace('_id_',book.id)"
-                                           target="_blank"><i class="fa fa-eye" style="margin-left: 20px"></i></a>
-                                    </td>
-                                </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </template>
+                                            <span v-if="book.validationAmicale !== undefined && book.etat == 1"
+                                                  class="small"><br>  {{ "validation responsable le"|trans }}  ${ book.validationAmicale.date }  {{ "par"|trans }}  ${ book.validationAmicale.responsable }</span>
+                                            <span v-if="book.etat == 2" class="small"><br> {{ "le"|trans }}  ${ book.validated }</span>
+                                            <span v-if="book.etat == 9" class="small"><br>  {{ "le"|trans }} ${ book.cancellation }</span>
+                                        </td>
+                                        <td class="text-right">
+                                            <template v-if="book.commission > 0">
+                                                <span class="small"> {{ "Achat:"|trans }}  ${ book.achat }<sup>{{ deviseAgence().symbole }}</sup><br></span>
+                                                <span class="small"> {{ "Comm.:"|trans }}  ${ book.commission }<sup>{{ deviseAgence().symbole }}</sup><br></span>
+                                            </template>
+                                            <b>${ book.vente }<sup>{{ deviseAgence().symbole }}</sup></b>
+                                        </td>
+                                        <td class="text-center">
+                                            <a :href="'{{ path('espace_affilie_reservation_detail',{id: '_id_' }) }}'.replace('_id_',book.id)"
+                                               target="_blank"><i class="fa fa-eye" style="margin-left: 20px"></i></a>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                    </div>
+
 
                 </div>
                 <div class="simple-pagination"></div>
@@ -261,6 +264,7 @@
                 books: [],
                 page: 1,
                 countPerPage: 10,
+                count : ''
             },
             methods: {
                 loadBook() {
@@ -299,7 +303,7 @@
                                 else if (response.data.Error !== undefined) {
                                     viewAlert('Erreur', 'danger')
                                     console.error(response.data.Error)
-                                } else {
+                                } else  {
                                     this.books = response.data.Reservations;
                                     this.count = ` (${this.books.length}/${response.data.CountResults})`
                                     console.log(this.books)
