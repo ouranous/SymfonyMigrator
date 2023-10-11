@@ -958,7 +958,11 @@
                                                 <br>
                                             </template>
                                             <template v-if="commission != 0..formatMoney(3, ',', ' ')">
-                                                <span class="pull-left"> {{ "Commission:"|trans }} </span>
+                                                {% if is_granted('ROLE_CLIENT_B2B') %}
+                                                    <span class="pull-left"> {{ "Commission:"|trans }} </span>
+                                                {% else %}
+                                                    <span class="pull-left"> {{ "Remise:"|trans }} </span>
+                                                {% endif %}
                                                 <span class="pull-right"><strong>${ commission|devise } {{ deviseSelected().symbole }} </strong></span>
                                                 <br>
                                                 <span class="pull-left"> {{ "Total à payer:"|trans }} </span>
@@ -1088,12 +1092,7 @@
                                                                                 v-if="commission != 0..formatMoney(3, ',', ' ')">
                                                                             <div class="row">
                                                                                 <div class="col-xs-12">
-                                                                                    {% if is_granted('ROLE_CLIENT_B2B') %}
-                                                                                        <div class="col-xs-6"> {{ "Commission:"|trans }}   </div>
-                                                                                    {% else %}
-                                                                                        <div class="col-xs-6"> {{ "Remise:"|trans }}   </div>
-                                                                                    {% endif %}
-
+                                                                                    <div class="col-xs-6"> {{ "Commission:"|trans }}   </div>
                                                                                     <div class="col-xs-6"><strong>${
                                                                                             commission|devise
                                                                                             } {{ deviseSelected().symbole }} </strong>
