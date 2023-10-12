@@ -18,6 +18,8 @@ use Symfony\Component\Routing\Annotation\Route;
  */
 class SubscribeController extends AbstractController
 {
+    private $service;
+
     public function __construct(Generale $service)
     {
         $this->service = $service;
@@ -40,7 +42,8 @@ class SubscribeController extends AbstractController
 
         if (isset($_SERVER['LIST_OFFICES']))
             $form->add('bureau', ChoiceType::class, [
-                'choices' => array_flip(json_decode($_SERVER['LIST_OFFICES'], true))
+                'choices' => array_flip(json_decode($_SERVER['LIST_OFFICES'], true)),
+                'required'=>false
             ]);
 
         $form->handleRequest($request);
@@ -58,8 +61,9 @@ class SubscribeController extends AbstractController
                     ]);
 
                 if (isset($data['bureau']))
-                    $this->session->set('DOMAINE_BACK', $data['bureau']);
+                    $session->set('DOMAINE_BACK', $data['bureau']);
 
+                unset($data['bureau']);
                 $subscribe = $affilie->Subscribe($data);
 
                 if (isset($subscribe['Erreur']))
@@ -69,6 +73,7 @@ class SubscribeController extends AbstractController
                 elseif (isset($subscribe['succes']) && $subscribe['succes'] == 'ok')
                     return $this->redirectToRoute('sucess_subscribe');
             } else {
+                dd((string)$form->getErrors(true, false));
                 $this->addFlash('danger', (string)$form->getErrors(true, false));
                 return $this->redirect($_SERVER['HTTP_REFERER']);
             }

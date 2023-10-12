@@ -75,10 +75,10 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
             ARRAY_FILTER_USE_KEY
         );
 
-
         if (count($domaines_back) > 1) {
             if ($user and $user->getDomaineBack())
                 $domaines_back = [$user->getDomaineBack() => ''];
+
             foreach ($domaines_back as $key => $value) {
                 $this->session->set('DOMAINE_BACK', $key);
                 $checkCredential = $this->auth->checkCredential([
