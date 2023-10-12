@@ -7,8 +7,10 @@ use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Routing\Annotation\Route;
 
 /**
@@ -24,7 +26,7 @@ class SubscribeController extends AbstractController
     /**
      * @Route("/", name="subscribe")
      */
-    public function subscribe(WSCMS $WSCMS, WSEspaceAffilie $affilie, Request $request): Response
+    public function subscribe(WSCMS $WSCMS, WSEspaceAffilie $affilie, Session $session, Request $request): Response
     {
         $pays = array_column($WSCMS->Pays()['Pays'], 'id', 'name');
         $_pays = array_column($WSCMS->Pays()['Pays'], 'id', 'code');
@@ -35,6 +37,12 @@ class SubscribeController extends AbstractController
             'nationalite' => $_pays[$agence['nationalite']],
             'csrf_protection' => true
         ]);
+
+        if (isset($_SERVER['LIST_OFFICES']))
+            $form->add('bureau', ChoiceType::class, [
+                'choices' => array_flip(json_decode($_SERVER['LIST_OFFICES'], true))
+            ]);
+
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
@@ -48,6 +56,9 @@ class SubscribeController extends AbstractController
                         'size' => $data['file']->getSize(),
                         'mimeType' => $data['file']->getMimeType()
                     ]);
+
+                if (isset($data['bureau']))
+                    $this->session->set('DOMAINE_BACK', $data['bureau']);
 
                 $subscribe = $affilie->Subscribe($data);
 

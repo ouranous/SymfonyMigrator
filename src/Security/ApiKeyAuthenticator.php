@@ -26,6 +26,15 @@ use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPasspor
 
 class ApiKeyAuthenticator extends AbstractAuthenticator
 {
+    private $passwordHasher;
+    private $auth;
+    private $em;
+    private $router;
+    private $session;
+    private $WSCMS;
+    private $espaceAffilie;
+    private $userRepository;
+
     /**
      * ApiKeyAuthenticator constructor.
      */
@@ -40,7 +49,6 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
         $this->espaceAffilie = $espaceAffilie;
         $this->userRepository = $userRepository;
     }
-
 
     /**
      * Called on every request to decide if this authenticator should be
@@ -57,11 +65,35 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
         $username = $request->request->get('_username');
         $password = $request->request->get('_password');
         $conn = $this->em->getConnection();
+        $user = $this->userRepository->findOneBy(['username' => $username]);
 
-        $checkCredential = $this->auth->checkCredential([
-            'login' => $username,
-            'password' => $password
-        ]);
+        $domaines_back = array_filter(
+            $_SERVER,
+            function ($key) {
+                return strpos($key, 'DOMAINE_BACK') !== false;
+            },
+            ARRAY_FILTER_USE_KEY
+        );
+
+
+        if (count($domaines_back) > 1) {
+            if ($user and $user->getDomaineBack())
+                $domaines_back = [$user->getDomaineBack() => ''];
+            foreach ($domaines_back as $key => $value) {
+                $this->session->set('DOMAINE_BACK', $key);
+                $checkCredential = $this->auth->checkCredential([
+                    'login' => $username,
+                    'password' => $password
+                ]);
+                if (isset($checkCredential['username']))
+                    break;
+            }
+        } else
+            $checkCredential = $this->auth->checkCredential([
+                'login' => $username,
+                'password' => $password
+            ]);
+
 
         /*if ($_SERVER['CHECK_CLIENT_BY_HOST'] == "true") {
             $infosAmicale = $this->WSCMS->Amicale();
@@ -72,7 +104,6 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
         if (isset($checkCredential['username'])) {
             /*$user = $this->userRepository->findOneBy(['email' => $checkCredential['email']]);
             if (!$user)*/
-            $user = $this->userRepository->findOneBy(['username' => $username]);
 
             $this->session->set('client', $checkCredential['client']);
             $roles = $checkCredential['roles'];
@@ -109,6 +140,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                     ->setUsername($username)
                     ->setPassword($hashedPassword)
                     ->setIsVerified(true)
+                    ->setDomaineBack($this->session->get('DOMAINE_BACK', 'DOMAINE_BACK'))
                     ->setRoles($roles);
                 $flush = true;
             } elseif (
