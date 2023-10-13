@@ -1,0 +1,237 @@
+{% extends "FrontCommun/base.html.twig" %}
+{% block title %}{{ "Détails Réservation"|trans }}{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+{% endblock %}
+{% block body %}
+    <div class="container form-reservation">
+        {{ form_start(form) }}
+
+        <input type="hidden" name="client" value='{{ client }}'>
+        <input type="hidden" name="price" value='{{ price|json_encode|raw }}'>
+        <input type="hidden" name="sessionId" value="{{ sessionId }}">
+        <input type="hidden" name="recommendationKey" value="{{ recommendationKey }}">
+        <input type="hidden" name="flightKeys" value="{{ flightKeys }}">
+        <input type="hidden" name="flights" value="{{ flights|json_encode|raw }}">
+
+        <div class="detail-clt">
+            <h4>Détails du client</h4>
+            <div class="info-detail">
+                <div class="row"
+                     style="background-color: #fff;margin-bottom: 10px!important;padding: 15px 20px 15px 20px;border-radius: 3px;">
+
+                    <div class="col-md-6">
+                        <label class="control-label">{{ "Email"|trans }} </label>
+                        {{ form_widget(form.customer.email,{attr:{class:'form-control'}}) }}
+                    </div>
+                    <div class="col-md-2">
+                        <label class="control-label">{{ "Code du pays"|trans }} </label>
+                        {{ form_widget(form.customer.phoneCountrycode,{attr:{class:'form-control'}}) }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="control-label">{{ "Numéro du téléphone"|trans }} </label>
+                        {{ form_widget(form.customer.phoneNumber,{attr:{class:'form-control'}}) }}
+                    </div>
+                    <br><br>
+                    <div class="col-md-4">
+                        <label class="control-label">{{ "Pays"|trans }} </label>
+                        {{ form_widget(form.customer.country,{attr:{class:'form-control'}}) }}
+                    </div>
+                    <div class="col-md-8">
+                        <label class="control-label">{{ "Adresse"|trans }} </label>
+                        {{ form_widget(form.customer.address,{attr:{class:'form-control'}}) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="detail-passager">
+            {% for frm in form.children.travellers %}
+                <h4>
+                    Détails {{ frm.vars.name|replace({'-': ' '})|capitalize }}</h4>
+                <div class="row"
+                     style="background-color: #fff;margin-bottom: 10px!important;padding: 15px 20px 15px 20px;border-radius: 3px;">
+                    <div class="col-md-4">
+                        <label class="control-label">{{ "Sexe"|trans }} </label>
+                        {{ form_widget(frm.sex,{attr:{class:'form-control'}}) }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="control-label">{{ "Prénom"|trans }} </label>
+                        {{ form_widget(frm.firstname,{attr:{class:'form-control'}}) }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="control-label">{{ "Nom"|trans }} </label>
+                        {{ form_widget(frm.lastname,{attr:{class:'form-control'}}) }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="control-label">{{ "Date de naissance"|trans }} </label>
+                        {{ form_widget(frm.birthDate,{attr:{class:'form-control'}}) }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="control-label">{{ "Nationalité"|trans }} </label>
+                        {{ form_widget(frm.nationality,{attr:{class:'form-control'}}) }}
+                    </div>
+                    <div class="col-md-6" >
+                          <label class="control-label">{{ "Passeport"|trans }} </label>
+                       {{ form_widget(frm.passportNumber,{attr:{class:'form-control'}}) }}
+
+                    </div>
+                    <div class="col-md-6" id="input-daterange">
+                        <label class="control-label">{{ "Date d'expiration Passeport"|trans }} </label>
+                        {{ form_widget(frm.passportExpirationDate,{attr:{class:'form-control'}}) }}
+                    </div>
+
+                    {% if frm.infant is defined %}
+                        <h5>Bébé</h5>
+                        <div class="col-md-4">
+                            <label class="control-label">{{ "Sexe"|trans }} </label>
+                            {{ form_widget(frm.infant.sex,{attr:{class:'form-control'}}) }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="control-label">{{ "Prénom"|trans }} </label>
+                            {{ form_widget(frm.infant.firstname,{attr:{class:'form-control'}}) }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="control-label">{{ "Nom"|trans }} </label>
+                            {{ form_widget(frm.infant.lastname,{attr:{class:'form-control'}}) }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="control-label">{{ "Date de naissance"|trans }} </label>
+                            {{ form_widget(frm.infant.birthDate,{attr:{class:'form-control'}}) }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="control-label">{{ "Nationalité"|trans }} </label>
+                            {{ form_widget(frm.infant.nationality,{attr:{class:'form-control'}}) }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="control-label">{{ "Passeport"|trans }} </label>
+                            {{ form_widget(frm.infant.passportNumber,{attr:{class:'form-control'}}) }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="control-label">{{ "Date d'expiration Passeport"|trans }} </label>
+                            {{ form_widget(frm.infant.passportExpirationDate,{attr:{class:'form-control'}}) }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+       {# <div class="col-md-12 input-checkbox-group-addon">
+            {{ form_widget(form.onholdbooking) }}
+        </div>#}
+        <br>
+        <div class="detail-paiement">
+            <div class="info-title">
+                <h2 class="info-title-left">
+                    {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                        <strong>{{ step }}</strong>
+                        {% set step=step+1 %}
+                    {% endif %}
+                    {{ "Mode de paiement"|trans }} </h2>
+            </div>
+            <div class="step">
+                <ul class="nav nav-tabs">
+                    {% for method in methodPayment %}
+                        <li {% if loop.first %}class="active"{% endif %}>
+                            <a data-toggle="tab"
+                               onclick="$('#method{{ loop.index }} [name=payment_type]:first').prop('checked',true) ; $('#method{{ loop.index }} [name=point_vente]:first').prop('checked',true)"
+                               href="#method{{ loop.index }}"><b>{{ method }}</b></a>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+
+                <div class="tab-content" style=" margin-top: 25px; ">
+
+                    {% for type in typePayment %}
+                        <div id="method{{ loop.index }}"
+                             class="tab-pane {% if loop.first %}fade in active{% endif %}">
+                            {% for item in type %}
+                                <div class="custom-control custom-radio">
+                                    <label class="custom-control-label">
+                                        <input type="radio" name="payment_type"
+                                               {% if loop.parent.loop.first and loop.first %}checked{% endif %}
+                                               value="{{ item.value }}" class="custom-control-input">
+                                        {{ item.libelle|raw }}
+                                        {% if item.avance is defined %}
+                                            <input type="hidden" value="{{ item.avance }}" id="avancePour">
+                                        {% endif %}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                            {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
+                                <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+                                {% for pointvente in pointsventes %}
+                                    <div class="custom-control custom-radio">
+                                        <label class="custom-control-label">
+                                            <input type="radio" {% if loop.first %}checked{% endif %}
+                                                   name="point_vente" value="{{ pointvente.id }}"
+                                                   class="custom-control-input">
+                                            {{ pointvente.libelle }}
+                                            : {{ pointvente.adresse }}.
+                                            {{ "Tél:"|trans }} {{ pointvente.tel }}</label>
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                            {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
+                                <h5> {{ "Coordonnées Bancaire :"|trans }}</h5>
+                                <p>{{ rib|raw }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12" style="text-align: center;">
+            <button type="submit" class="btn btn-primary btn-tarif-dispo">Continuer</button>
+        </div>
+        {{ form_widget(form._token) }}
+        {{ form_end(form) }}
+    </div>
+
+
+{% endblock %}
+{% block jquery %}
+   {{ parent() }}
+   <script type="text/javascript" src="{{ asset("assets-commun/js/jasny_bootstrap.min.js") }}"></script>
+{#    <script>#}
+
+{#        $(document).on('submit','.form-reservation form', function (e) {#}
+{#            e.preventDefault();#}
+{#            var form = $(this);#}
+
+{#            var url = form.attr('action');#}
+
+{#            btn = $(this).find('[type=submit]')#}
+{#            btn.prop('disabled', true)#}
+{#            btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter')#}
+
+{#            $.ajax({#}
+{#                url: url,#}
+{#                type: 'POST',#}
+{#                data: form.serialize(),#}
+{#                dataType: 'json',#}
+{#                success: function (data) {#}
+{#                    if (data.error) {#}
+{#                        viewAlert(data.error, 'danger')#}
+
+{#                    }#}
+{#                    else {#}
+{#                        var id = data.id;#}
+{#                        var url = '{{ path("confirmReservation", {'id': 'id'}) }}';#}
+{#                        url = url.replace("id", id);#}
+{#                        window.open(url, '_self');#}
+{#                    }#}
+{#                },#}
+{#                error: function () {#}
+
+{#                },#}
+{#                complete: function () {#}
+{#                    btn.prop('disabled', false)#}
+{#                    btn.html('Continuer')#}
+{#                }#}
+{#            })#}
+{#        });#}
+{#    </script>#}
+{% endblock %}

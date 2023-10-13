@@ -41,6 +41,7 @@ class Generale
         $urlTransfert = "$endpoint/api-t/";
         $urlAUTH = "$endpoint/api-auth/";
         $urlAFFILIE = "$endpoint/api-espace-affilie/";
+        $urlVOL = "$endpoint/api-vol/";
 
         if (is_null($param))
             $param = [];
