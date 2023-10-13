@@ -1,0 +1,669 @@
+{% extends "FrontCommun/base.html.twig" %}
+{% block title %}{{ "Liste des billets Avion"|trans }}{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.css') }}" rel="stylesheet"
+          type="text/css"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0-3/css/all.min.css">
+{% endblock %}
+
+{% block body %}
+    <style>
+        .plus, .minus {
+            text-align: center;
+            width: 50px;
+            height: 36px;
+            color: #333333;
+            margin: 0;
+            border: none;
+            box-shadow: none;
+            background: 0 0;
+            display: block;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            /* position: absolute;*/
+            background-color: #f9f9f9;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+            z-index: 1;
+            border-radius: 4px;
+        }
+
+        .dropbtn:hover, .dropbtn:focus {
+            white-space: nowrap;
+            margin: 0;
+            font-weight: 300;
+            text-transform: inherit;
+        }
+
+        .dropbtn {
+            display: block;
+            cursor: pointer;
+        }
+
+        .dropbtninputF {
+            height: 36px;
+            width: 100%;
+            padding: 7px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        [type="number"] {
+            text-align: center;
+            width: 20%;
+            height: 30px;
+            /*background-color: rgba(44, 80, 80, 0.31);*/
+            display: inline-block;
+            vertical-align: top;
+            border: 1px solid #ddd;
+        }
+        .hidden {
+            display: none;
+        }
+
+
+
+        [data-toggle=collapse] i:before {
+            content: "\f068";
+        }
+
+        [data-toggle=collapse].collapsed i:before {
+            content: "\f067";
+        }
+
+        #accordion .card-header {
+            margin-bottom: 8px;
+        }
+        #accordion .accordion-title {
+            position: relative;
+            display: block;
+            padding: 8px 0 8px 50px;
+            /*background: #213744;*/
+            /*border-radius: 8px;*/
+            overflow: hidden;
+            text-decoration: none;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            width: 100%;
+            text-align: left;
+            transition: all 0.4s ease-in-out;
+        }
+        #accordion .accordion-title i {
+            position: absolute;
+            width: 40px;
+            height: 100%;
+            left: 0;
+            top: 0;
+            color: #eee;
+            /*background: radial-gradient(rgba(33, 55, 68, 0.8), #213744);*/
+            text-align: center;
+            border-right: 1px solid transparent;
+        }
+        #accordion .accordion-title:hover {
+            padding-left: 60px;
+            /*background:  #213744;*/
+            color: #fff;
+        }
+        #accordion .accordion-title:hover i {
+            border-right: 1px solid #fff;
+        }
+        #accordion .accordion-body {
+            padding: 40px 55px;
+        }
+        #accordion .accordion-body ul {
+            list-style: none;
+            margin-left: 0;
+            padding-left: 0;
+        }
+        #accordion .accordion-body li {
+            padding-left: 1.2rem;
+            text-indent: -1.2rem;
+        }
+        #accordion .accordion-body li:before {
+            content: "\f10a";
+            padding-right: 5px;
+            font-family: "Flaticon";
+            font-size: 16px;
+            font-style: normal;
+            color: #213744;
+        }
+
+        #btnSearch {
+            margin-top: 20px;
+            margin-left: 50px;
+            width: 60%
+        }
+
+    </style>
+    <div class="filter">
+        <div class="container">
+            <div class="checkin-wrapper bg-color-theme p-md-3">
+                <h2 class="text-dark   mb-4"> RÉSERVER DES BILLETS D'AVION </h2>
+                <div class="row">
+                    <form method="post" action="{{ path('availibilityVol') }}" class="form-reservation">
+                        <div class="row">
+                            <div class="col-md-3 form-group">
+                                <div class="typeahead__container destination">
+                                    <div class="typeahead__field">
+                                        <div class="typeahead__query input-marker">
+                                            <label class="mb label-p text-dark font-weight-bold label-index"
+                                                   for="depart">
+                                                Départ de
+                                            </label>
+                                            <input class="form-control select2-hidden-accessible typeahead_destination"
+                                                   required
+                                                   id="depart" name="depart">
+                                            <input type="hidden" name="departDe">
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <div class="typeahead__container destination">
+                                    <div class="typeahead__field">
+                                        <div class="typeahead__query input-marker ">
+                                            <label class="mb label-p text-dark font-weight-bold label-index"
+                                                   for="arrivee">
+                                                Arrivée à
+                                            </label>
+                                            <input class="form-control select2-hidden-accessible typeahead_destination"
+                                                   required
+                                                   name="arrivee">
+                                            <input type="hidden" name="arriveeA">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label for="allerRetour">Aller simple / Aller retour</label><br>
+                                <select name="allerRetour" class="select-search form-control" id="type_vol">
+                                    <option value="1">Aller-Simple</option>
+                                    <option value="2">Aller-Retour</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3" id="input-daterange">
+                                <div class="form-group">
+                                    <div class=" input-icon" id='date_aller_simple'>
+                                        <label class="mb label-p label-index text-dark font-weight-bold"
+                                               for="date_debut_fin">
+                                            Heure de départ
+                                        </label>
+                                        <input type="text" class="form-control" name="date_debut"
+                                               readonly="readonly">
+                                    </div>
+                                    <div class="hidden input-icon" id='date_aller_retour'>
+                                        <label class="mb label-p label-index text-dark font-weight-bold"
+                                               for="date_debut_fin">
+                                            Heure de départ / Heure de retour
+                                        </label>
+                                        <input type="text" class="form-control" name="date_debut_fin"
+                                               readonly="readonly">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-3 dropdown">
+                                <label>Passager(s)</label>
+
+                                <input onclick="myFunction()" readonly class="dropbtn form-control" id="passager"
+                                       type="text"
+                                       value="Passager(s) : 1">
+
+                                <div id="myDropdown" class="dropdown-content">
+                                    <div class="passengers">
+
+                                        <div style="display: inline-flex">
+                                            <label class="col-md-6">Adulte</label>
+                                            <button onclick="document.getElementById('adulte').stepDown();setCountPassage()"
+                                                    class="minus dropbtn col-md-1">-
+                                            </button>
+                                            <input class="quantity form-control col-md-4" min="0" id="adulte"
+                                                   readonly
+                                                   value="1"
+                                                   type="number" name="adulte">
+                                            <button onclick="document.getElementById('adulte').stepUp();setCountPassage()"
+                                                    class="plus dropbtn col-md-1">+
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="passengers">
+
+                                        <div style="display: inline-flex">
+                                            <label class="col-md-6">Enfant (2-11 ans)</label>
+                                            <button onclick="document.getElementById('enfant').stepDown();setCountPassage()"
+                                                    class="minus dropbtn col-md-1">-
+                                            </button>
+                                            <input class="quantity form-control col-md-4" min="0" id="enfant"
+                                                   readonly
+                                                   value="0"
+                                                   type="number" name="enfant">
+                                            <button onclick="document.getElementById('enfant').stepUp();setCountPassage()"
+                                                    class="plus dropbtn col-md-1">+
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="passengers">
+
+                                        <div style="display: inline-flex">
+                                            <label class="col-md-6">Bébé sur les genoux (-2ans)</label>
+                                            <button onclick="document.getElementById('bebe').stepDown();setCountPassage()"
+                                                    class="minus dropbtn col-md-1">-
+                                            </button>
+                                            <input class="quantity form-control col-md-4" min="0" id="bebe" readonly
+                                                   value="0"
+                                                   type="number" name="bebe">
+                                            <button onclick="document.getElementById('bebe').stepUp();setCountPassage()"
+                                                    class="plus dropbtn col-md-1">+
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="passengers">
+
+                                        <div style="display: inline-flex">
+                                            <label class="col-md-6">Bébé avec siège (-2ans)</label>
+                                            <button onclick="document.getElementById('bebesiege').stepDown();setCountPassage()"
+                                                    class="minus dropbtn col-md-1">-
+                                            </button>
+                                            <input class="quantity form-control col-md-4" min="0" id="bebesiege"
+                                                   readonly value="0"
+                                                   type="number" name="bebesiege">
+                                            <button onclick="document.getElementById('bebesiege').stepUp();setCountPassage()"
+                                                    class="plus dropbtn col-md-1">+
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="passengers">
+                                        <div style="display: inline-flex">
+                                            <label class="col-md-6">Jeune (12-24 ans)</label>
+                                            <button onclick="document.getElementById('jeune').stepDown();setCountPassage()"
+                                                    class="minus dropbtn col-md-1">-
+                                            </button>
+                                            <input class="quantity form-control col-md-4" min="0" id="jeune"
+                                                   readonly
+                                                   value="0"
+                                                   type="number" name="jeune">
+                                            <button onclick="document.getElementById('jeune').stepUp();setCountPassage()"
+                                                    class="plus dropbtn col-md-1">+
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="passengers">
+
+                                        <div style="display: inline-flex">
+                                            <label class="col-md-6">Séniors (> 60 ans)</label>
+                                            <button onclick="document.getElementById('senior').stepDown();setCountPassage()"
+                                                    class="minus dropbtn col-md-1">-
+                                            </button>
+                                            <input class="quantity form-control col-md-4" min="0" id="senior"
+                                                   readonly
+                                                   value="0"
+                                                   type="number" name="senior">
+                                            <button onclick="document.getElementById('senior').stepUp();setCountPassage()"
+                                                    class="plus dropbtn col-md-1">+
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label class="mb label-p text-dark font-weight-bold label-index">
+                                        <i class="bi bi-geo pr-2"></i> Classe
+                                    </label>
+                                    <select class="select-search form-control select2-hidden-accessible "
+                                            required
+                                            name="classe">
+                                        <option value="" default
+                                                selected> {{ "classe"|trans }}</option>
+                                        {% for class in classes.Resultat %}
+                                            <option {% if class.id == classe %} selected {% endif %}
+                                                    value="{{ class.id }}">{{ class.typeClasse }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="checkbox" name="avec_baggages"> <label for="avec_baggages">Avec baggages</label><br>
+                                <input type="checkbox" name="remboursable"> <label for="remboursable">Remboursable</label><br>
+                                <input type="checkbox" name="vol_direct"> <label for="vol_direct">Vol direct</label>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-danger" id="btnSearch">RECHERCHER <i
+                                            class="bi bi-search bi-lg"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div id="response">
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+    </div>
+{% endblock %}
+
+{% block jquery %}
+    {{ parent() }}
+    <script src="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.js') }}"></script>
+    <script>
+        $(document).ready(function () {
+            if ($('#type_vol').val() == 1) {
+                $('input[name="date_debut"]').daterangepicker({
+                        singleDatePicker: true,
+                        locale: {
+                            format: 'DD/MM/YYYY'
+                        },
+                });
+            }
+        })
+
+
+        $(document).on('submit', '.form-reservation', function (e) {
+            e.preventDefault();
+            var form = $(this);
+            var url = form.attr('action');
+
+            btn = $(this).find('[type=submit]')
+            btn.prop('disabled', true)
+            btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter')
+
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: form.serialize(),
+                success: function (data) {
+                    if (data.error !== undefined) {
+                        viewAlert(data.error,'danger')
+                    } else {
+                        $('#response').html(data.twig);
+
+                    }
+                },
+                error: function () {
+
+                },
+                complete: function () {
+                    btn.prop('disabled', false)
+                    btn.html('RECHERCHER')
+                }
+            })
+        });
+
+        $(document).on("change", '#type_vol', function () {
+            if ($('#type_vol').val() == 2) {
+
+                $('#date_aller_retour').removeClass("hidden");
+                $('#date_aller_simple').addClass("hidden");
+
+                $('input[name="date_debut_fin"]').daterangepicker({
+                    locale: {
+                        format: 'DD/MM/YYYY'
+                    },
+                });
+            } else {
+                $('#date_aller_retour').addClass("hidden");
+                $('#date_aller_simple').removeClass("hidden");
+
+                $('input[name="date_debut"]').daterangepicker({
+                    singleDatePicker: true,
+                    locale: {
+                        format: 'DD/MM/YYYY'
+                    },
+                });
+            }
+        });
+
+
+        $(document).on('click', '.btn-condition', function (e) {
+            var options = {
+                //size:90%
+            };
+            var i1 = $(this).data('i1');
+            var flightKeys = [];
+            var depart = $(`#recommendation-${i1} [type=radio]:checked`).data('depart');
+            var retour = $(`#recommendation-${i1} [type=radio]:checked`).data('retour');
+
+            $(`#recommendation-${i1} [type=radio]:checked`).map((i, e) => {
+                flightKeys.push(e.value)
+            });
+            viewAlert('url:{{ path('condition_vol',{sessionId : 'sessionId' , recommendationKey : 'recommendationKey',flightKeys:'flightKeys', depart:'_depart_', retour:'_retour_'}) }}'
+                .replace('sessionId', $(this).data('session-id'))
+                .replace('recommendationKey', $(this).data('recommendation-key'))
+                .replace('flightKeys', flightKeys.join('ostravel'))
+                .replace('_depart_', depart)
+                .replace('_retour_', retour), 'info', null, null, 'Conditions', options)
+        })
+
+        $(document).on('click', '.btn-reserver', function (e) {
+            var i1 = $(this).data('i1');
+
+            var btn = $(this);
+            btn.prop('disabled', true);
+            btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter');
+
+            var flightKeys = []
+            $(`#recommendation-${i1} [type=radio]:checked`).map((i, e) => {
+                flightKeys.push(e.value)
+            });
+
+            $('.btn-reserver').addClass('buttonload')
+
+            var flights = [];
+            $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
+                flights.push(JSON.parse($(this).attr('data-flight')));
+            });
+
+
+            var form = $(document.createElement('form'));
+            $(form).attr("action", "{{ path('tarif_xml') }}");
+            $(form).attr("id", "tarif_dispo_xml");
+            $(form).attr("method", "POST");
+            $(form).attr("target", "_blank");
+
+            var sessionId = $("<input>").attr("type", "text")
+                .attr("name", "sessionId")
+                .val($(this).data('session-id'));
+            $(form).append($(sessionId));
+
+            var recommendationKey = $("<input>").attr("type", "text")
+                .attr("name", "recommendationKey")
+                .val($(this).data('recommendation-key'));
+            $(form).append($(recommendationKey));
+
+            var _flightKeys = $("<input>").attr("type", "text")
+                .attr("name", "flightKeys")
+                .val(flightKeys.join('ostravel'));
+            $(form).append($(_flightKeys));
+
+            var client = $("<input>").attr("type", "text")
+                .attr("name", "client")
+                .val($('#ReservationFlightFiltreType_client').val());
+            $(form).append($(client));
+
+            var price = $("<input>").attr("type", "text")
+                .attr("name", "price")
+                .val(JSON.stringify($(this).data('price')));
+            $(form).append($(price));
+
+            var flights = $("<input>").attr("type", "text")
+                .attr("name", "flights")
+                .val(JSON.stringify(flights));
+            $(form).append($(flights));
+
+            $.get('{{ path('is_bookable',{sessionId : 'sessionId' , recommendationKey : 'recommendationKey',flightKeys:'flightKeys', price:'price', client:'client', flights:'_flights_'}) }}'
+                .replace('sessionId', $(this).data('session-id'))
+                .replace('recommendationKey', $(this).data('recommendation-key'))
+                .replace('flightKeys', flightKeys.join('ostravel'))
+                .replace('price', JSON.stringify($(this).data('price')))
+                .replace('client', $('#ReservationFlightFiltreType_client').val())
+                .replace('_flights_', JSON.stringify(flights)), function (data) {
+                if (data == 1) {
+                    {#var bookedonhold = data;#}
+                    {#var url = '{{ path("tarif_xml") }}';#}
+                    {#url = url.replace("bookedonhold", bookedonhold);#}
+
+                    {#$(form).attr("action", url);#}
+
+                    $(document.body).append(form);
+                    $(form).submit();
+                    $('form#tarif_dispo_xml').remove()
+                    btn.prop('disabled', false)
+                    btn.html('Réserver')
+                    location.href('{{ path('tarif_xml') }}');
+
+                    {#window.open('{{ path('back_billetterie_reservation_tarif_dispo_xml') }}', '_blank');#}
+
+                    {# location.href(url);#}
+                } else
+                    viewAlert(data.error, 'danger')
+            })
+        })
+
+        $(document).on('change', '.vol_radio', function () {
+            var i1 = $(this).data('i1');
+
+            var flights = [];
+            $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
+                flights.push(JSON.parse($(this).attr('data-flight')));
+            });
+
+            var aller = flights[0]['departure']['locationId'].bold() + ' ' + flights[0]['departure']['time'] + ' - ' + flights[0]['arrival']['locationId'].bold() + ' ' + flights[0]['arrival']['time']
+            $(`#aller_${i1}`).html(aller);
+
+            if (typeof flights[1] != 'undefined') {
+                var retour = flights[1]['departure']['locationId'].bold() + ' ' + flights[1]['departure']['time'] + ' - ' + flights[1]['arrival']['locationId'].bold() + ' ' + flights[1]['arrival']['time']
+                $(`#retour_${i1}`).html(retour);
+            }
+
+
+            console.log(flights)
+
+        })
+
+        $(document).on('change', '.flight-recommendation [type=radio]', function () {
+            var divRecommendation = $(this).closest('.flight-recommendation')
+            $('.flight-recommendation button').prop('disabled', true)
+            divRecommendation.find('button').prop('disabled', false)
+
+            if (!divRecommendation.hasClass('active')) {
+                divRecommendation.find(`[name=${$(this).attr('name') == 'vol_aller' ? 'vol_retour' : 'vol_aller'}]:first`).prop('checked', true)
+
+            }
+
+            $('.flight-recommendation.active').removeClass('active')
+            divRecommendation.addClass('active')
+
+        })
+
+
+    </script>
+    <script type="text/javascript">
+
+        function setCountPassage() {
+            document.getElementById('passager').value = 'Passager(s) : ' + (parseInt(document.getElementById('adulte').value) + parseInt(document.getElementById('enfant').value) + parseInt(document.getElementById('bebe').value) + parseInt(document.getElementById('bebesiege').value) + parseInt(document.getElementById('jeune').value) + parseInt(document.getElementById('senior').value))
+        }
+
+        function myFunction() {
+            document.getElementById("myDropdown").classList.toggle("show");
+        }
+
+        window.onclick = function (event) {
+            if (!event.target.matches('.dropbtn')) {
+                var dropdowns = document.getElementsByClassName("dropdown-content");
+                var i;
+                for (i = 0; i < dropdowns.length; i++) {
+                    var openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+
+        window.query_cache = {};
+
+        $.typeahead({
+            input: '.typeahead_destination',
+            minLength: 1,
+            maxItem: 30,
+            hint: true,
+            accent: true,
+            dynamic: true,
+            loadingAnimation: false,
+            cancelButton: false,
+            delay: 500,
+
+           // backdrop: {"background-color": "#fff"},
+            template: function (query, item) {
+                /*var fa = (item.type == 'a' ? 'map-marker' : 'airoport')*/
+                return '<span class="row">' +
+                    '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}}' }}<br><small style="color:#999;">{{ '{{code}}' }}</small>' +
+                    "</span>"
+            },
+            emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
+            source: {
+                airoport: {
+                    display: "libelle",
+
+                    ajax: function (query) {
+                        if (query_cache[query])  // if in cache use cached value, if don't wanto use cache remove this if statement
+                            return query_cache[query];
+                        return {
+                            type: "POST",
+                            url: '{{ "#{domaine_back}/airoport" }}',
+                            path: "data",
+                            data: {
+                                query: "{{ '{{query}}' }}",
+                                length: 30
+                            },
+                            callback: {
+                                done: function (data) {
+                                    data.data = data
+                                    query_cache[query] = data;  // save result to cache, remove next line if you don't want to use cache
+                                    return data;
+                                }
+                            }
+                        }
+                    }
+                }
+
+
+            },
+            callback: {
+                onClickAfter: function (node, a, item, event) {
+                    jQuery(node).val(item.libelle);
+
+                    if (item.libelle == $('input[name="depart"]').val())
+                        ($('input[name="departDe"]')).val(`${item.id}#${$('input[name="depart"]').val()}`);
+
+                    if (item.libelle == $('input[name="arrivee"]').val())
+                        ($('input[name="arriveeA"]')).val(`${item.id}#${$('input[name="arrivee"]').val()}`);
+                },
+                onSendRequest: function (node, query) {
+                    jQuery(node).parent().removeClass('input-marker').addClass('input-spinner');
+                },
+                onReceiveRequest: function (node, query) {
+                    jQuery(node).parent().addClass('input-marker').removeClass('input-spinner');
+                }
+            },
+            debug: true
+        });
+    </script>
+
+{% endblock %}
