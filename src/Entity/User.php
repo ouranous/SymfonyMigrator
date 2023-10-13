@@ -43,6 +43,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $nomPrenom;
 
     /**
+     * @ORM\Column(type="string", length=50 ,nullable=true)
+     */
+    private $domaineBack;
+
+    /**
      * @ORM\Column(type="string",length=255,nullable=true)
      */
     private $usertel;
@@ -239,6 +244,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->userId = $userId;
         return $this;
+    }
+
+    public function getDomaineBack(): ?string
+    {
+        return $this->domaineBack;
+    }
+
+    public function setDomaineBack(?string $domaineBack): self
+    {
+        $this->domaineBack = $domaineBack;
+
+        return $this;
+    }
+
+    public function isIsVerified(): ?bool
+    {
+        return $this->isVerified;
     }
 
 }

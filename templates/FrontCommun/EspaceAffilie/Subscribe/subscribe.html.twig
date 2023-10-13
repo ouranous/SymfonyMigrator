@@ -45,26 +45,7 @@
 {% block body %}
     <section class="fxt-template-animation fxt-template-layout33">
         <div class="fxt-content-wrap">
-          {#  <div class="fxt-heading-content">
-                <div class="fxt-inner-wrap fxt-transformX-R-50 fxt-transition-delay-3">
-                    <div class="fxt-transformX-R-50 fxt-transition-delay-10">
-                        <a href="/" class="fxt-logo"><img src="{{ src_logo }}" alt="Logo"></a>
-                    </div>
-                    <div class="fxt-transformX-R-50 fxt-transition-delay-10">
-                        {% for article in ArticlesElement().desktop %}
-                            {% if article.code=="login" %}
-                                {% for ele in article.elements %}
-                                    {{ ele.texte|raw}}
-                                {% endfor %}
-                            {% endif %}
-                        {% endfor %}
-                    </div>
-                    <div class="fxt-transformX-R-50 fxt-transition-delay-10">
-                        <div class="fxt-switcher-description">Vous avez un compte ?<a href="{{ path('app_login') }}" class="fxt-switcher-text">Se Connecter</a></div>
-                    </div>
-                </div>
-            </div>#}
-            <div class="fxt-heading-content">
+          <div class="fxt-heading-content">
 
             </div>
             <div class="fxt-form-content">
@@ -167,19 +148,30 @@
 
                             </div>
                             <div class="row">
-                                <div class="col-md-6">
+                                {% set col_md = form.bureau is defined ? 4 : 6 %}
+                                <div class="col-md-{{ col_md }}">
 
                                     <div class="form-group">
                                         <label class="control-label">Pays (*)</label>
                                         {{ form_widget(form.pays) }}
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-{{ col_md }}">
                                     <div class="form-group">
                                         <label class="control-label">Ville (*)</label>
                                         {{ form_widget(form.ville) }}
                                     </div>
                                 </div>
+
+                                {% if form.bureau is defined %}
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="control-label">Bureau (*)</label>
+                                            {{ form_widget(form.bureau) }}
+                                        </div>
+                                    </div>
+                                {% endif %}
+
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="control-label">
@@ -308,5 +300,6 @@
         $('.view-password').prev().on('input',function(){
             $(this).next().toggle($(this).val() !='')
         })
+        $('#bureau').attr('required',true)
     </script>
 {% endblock %}
