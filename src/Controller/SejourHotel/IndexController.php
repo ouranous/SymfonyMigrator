@@ -70,13 +70,13 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/verif-couponreduction/{code}/{achat}/{vente}",
+     * @Route("/verif-couponreduction/{hotel}/{code}/{achat}/{vente}",
      *     options={"expose"=true},
      *     name="verif_couponreduction")
      */
-    public function verifCouponReduction($code, $achat,$vente, WSCMS $WSCMS): Response
+    public function verifCouponReduction($hotel, $code, $achat, $vente, WSCMS $WSCMS): Response
     {
-        return new JsonResponse($WSCMS->CouponReduction(['code' => $code, 'achat' => $achat, 'vente' => $vente, 'produit' => 'SHT']));
+        return new JsonResponse($WSCMS->CouponReduction(['hotel' => $hotel, 'code' => $code, 'achat' => $achat, 'vente' => $vente, 'produit' => 'SHT']));
     }
 
     /**
