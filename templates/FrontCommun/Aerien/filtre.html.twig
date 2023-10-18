@@ -465,8 +465,10 @@
             $('.btn-reserver').addClass('buttonload')
 
             var flights = [];
+            var flightsClass = [];
             $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
                 flights.push(JSON.parse($(this).attr('data-flight')));
+                flightsClass.push(JSON.parse($(this).attr('data-flight-class')));
             });
 
 
@@ -506,13 +508,19 @@
                 .val(JSON.stringify(flights));
             $(form).append($(flights));
 
-            $.get('{{ path('is_bookable',{sessionId : 'sessionId' , recommendationKey : 'recommendationKey',flightKeys:'flightKeys', price:'price', client:'client', flights:'_flights_'}) }}'
+            var _flightsClass = $("<input>").attr("type", "text")
+                .attr("name", "flightsClass")
+                .val(JSON.stringify(flightsClass));
+            $(form).append($(_flightsClass));
+
+            $.get('{{ path('is_bookable',{sessionId : 'sessionId' , recommendationKey : 'recommendationKey',flightKeys:'flightKeys', price:'price', client:'client', flights:'_flights_', flightsClass:'_flightsClass_'}) }}'
                 .replace('sessionId', $(this).data('session-id'))
                 .replace('recommendationKey', $(this).data('recommendation-key'))
                 .replace('flightKeys', flightKeys.join('ostravel'))
                 .replace('price', JSON.stringify($(this).data('price')))
                 .replace('client', $('#ReservationFlightFiltreType_client').val())
-                .replace('_flights_', JSON.stringify(flights)), function (data) {
+                .replace('_flights_', JSON.stringify(flights))
+                .replace('_flightsClass_', JSON.stringify(flightsClass)), function (data) {
                 if (data == 1) {
                     {#var bookedonhold = data;#}
                     {#var url = '{{ path("tarif_xml") }}';#}
