@@ -89,7 +89,7 @@ class IndexController extends AbstractController
                 }, array_keys($errors), $errors);
                 $response = new Response();
                 $response->setContent(json_encode([
-                    'error' => $result,
+                    'error' => implode("<br>", $result),
                 ]));
                 $response->headers->set('Content-Type', 'application/json');
                 return $response;
@@ -150,9 +150,9 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/bookable_vol/{sessionId}/{recommendationKey}/{flightKeys}/{price}/{client}/{flights}", name="is_bookable")
+     * @Route("/bookable_vol/{sessionId}/{recommendationKey}/{flightKeys}/{price}/{client}/{flights}/{flightsClass}", name="is_bookable")
      */
-    public function confirmBookableVol($sessionId, $recommendationKey, $flightKeys, $price, $client, $flights, WSAerien $WSAerien)
+    public function confirmBookableVol($sessionId, $recommendationKey, $flightKeys, $price, $client, $flights, $flightsClass, WSAerien $WSAerien)
     {
         $res = [
             'sessionId' => $sessionId,
@@ -169,12 +169,11 @@ class IndexController extends AbstractController
         if (isset($result['Resultat']['isBookable'])){
             if ($result['Resultat']['isBookable'])
                 //return new Response(1);
-               // return $response->setContent(1);
-            if ($result['Resultat']['canBeBookedOnhold'])
+           /* if ($result['Resultat']['canBeBookedOnhold'])
                 $content = 1;
             else
-                $content = 0;
-            return $response->setContent($content);
+                $content = 0;*/
+            return $response->setContent(1);
         }
         else {
             if (isset($result['Resultat']['errors'])) {
@@ -183,11 +182,12 @@ class IndexController extends AbstractController
                     return  $errors[$index]['message'];
                 }, array_keys($errors), $errors);
                 $response->setContent(json_encode([
-                    'error' => $result,
+                    'error' => implode("<br>", $result),
                 ]));
 
+                $response->headers->set('Content-Type', 'application/json');
+                return $response;
             }
-            return $response;
         }
         return $response;
 
@@ -205,6 +205,8 @@ class IndexController extends AbstractController
             $flightKeys[$key] = $item;
 
         $flights = json_decode($_POST['flights'], true);
+
+        $flightsClass = json_decode($_POST['flightsClass'], true);
 
         $date = null;
         $pays = include 'tc_pays.php';
@@ -232,6 +234,7 @@ class IndexController extends AbstractController
             ->add('recommendationKey', HiddenType::class, ['data' => $_POST['recommendationKey']])
             ->add('flightKeys', HiddenType::class, ['data' => json_encode($flightKeys)])
             ->add('flights', HiddenType::class, ['data' => json_encode($flights)])
+            ->add('flightsClass', HiddenType::class, ['data' => json_encode($flightsClass)])
             ->add($this->createFormBuilder()->create("customer", FormType::class, array('by_reference' => true, "label" => false))
                 ->add('email', EmailType::class, ['required' => true])
                 ->add('city', HiddenType::class, [
@@ -328,8 +331,17 @@ class IndexController extends AbstractController
                 ];
             }, array_keys($flights_details), $flights_details);
 
+            $classes = json_decode($data['flightsClass'], true);
+
+            $data['flightsClass'] = array_map(function ($item) use ($classes) {
+                $class = $classes[$item];
+                return array_map(function ($index) use ($class) {
+                    return $class[$index]['reservationClass'];
+                }, array_keys($class), $class);
+            }, array_keys($classes), $classes);
+
             $result = $WSAerien->SaveReservation($data);
-//dd($result);
+
             if ($result['Resultat']['montantPayementElectronique'] > 0) {
                 $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
                 $route_confir = $this->generateUrl('confirmReservation', ['id' => $result['Resultat']['id']], 0);
@@ -363,6 +375,7 @@ class IndexController extends AbstractController
             'recommendationKey' => $_POST['recommendationKey'],
             'flightKeys' => $_POST['flightKeys'],
             'flights' => $flights,
+            'flightsClass' => $flightsClass,
             'rib' => $ModePayement['ModePayement']['CoordonnnesBancarie'],
             'rip' => $ModePayement['ModePayement']['CoordonnnesPostales'],
             'methodPayment' => $ModePayement['ModePayement']['MethodPayment'],
@@ -456,9 +469,8 @@ class IndexController extends AbstractController
      */
     public function success($id, WSAerien $WSAerien, Request $request)
     {
-        //dd($reservation);
         $reservation = $WSAerien->DetailsReservation(['id' => $id]);
-//dd($reservation);
+
         return $this->render($this->service->checkCustomTemplate("Aerien/success.html.twig"), [
             'success' => $reservation
             ]);
