@@ -120,6 +120,7 @@
                                                     data-arrive-time="{{ flight.arrival.time|date('H:i') }}"#}
                                                    data-flight='{{ flight|json_encode|raw }}'
                                                    data-i1 = "{{ i1 }}"
+                                                   data-flight-class='{{ flightIdsPerBound.fareDetails|json_encode|raw }}'
                                             >
                                         </div>
 
@@ -206,6 +207,7 @@
                                                     style="padding: 0;">{{ "Détails"|trans }}</h6>
                                             </div>
                                             {% for segment in flight.segments %}
+                                                {% set i4 = loop.index - 1  %}
                                                 <div class="modal-body"
                                                      style="overflow:hidden;">
                                                     {% if segment.stopDuration > 0 %}
@@ -261,7 +263,7 @@
                                                                     <strong>{{ segment.equipmentType }}</strong>
                                                                 </li>
 
-                                                                {% for fare in flightIdsPerBound.fareDetails %}
+                                                                {% set fare = flightIdsPerBound.fareDetails[i4] %}
                                                                     <li>Cabine
                                                                         <strong>{{ fare.cabin }}</strong>
                                                                     </li>
@@ -272,7 +274,6 @@
                                                                     <li>Places disponibles
                                                                         <strong>{{ fare.availableStatus }}</strong>
                                                                     </li>
-                                                                {% endfor %}
                                                             </ul>
                                                         </div>
 
