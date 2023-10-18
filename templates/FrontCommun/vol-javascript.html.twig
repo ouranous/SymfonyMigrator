@@ -1,0 +1,171 @@
+<script>
+    $(document).ready(function () {
+        if ($('#type_vol').val() == 1) {
+            $('input[name="date_debut"]').daterangepicker({
+                singleDatePicker: true,
+                locale: {
+                    format: 'DD/MM/YYYY'
+                },
+            });
+        }
+    })
+
+
+    $(document).on('submit', '.form-reservation', function (e) {
+        e.preventDefault();
+        var form = $(this);
+        var url = form.attr('action');
+
+        btn = $(this).find('[type=submit]')
+        btn.prop('disabled', true)
+        btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter')
+
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: form.serialize(),
+            success: function (data) {
+                if (data.error !== undefined) {
+                    viewAlert(data.error, 'danger')
+                } else {
+                    $('#response').html(data.twig);
+
+                }
+            },
+            error: function () {
+
+            },
+            complete: function () {
+                btn.prop('disabled', false)
+                btn.html('RECHERCHER')
+            }
+        })
+    });
+
+    $(document).on("change", '#type_vol', function () {
+        if ($('#type_vol').val() == 2) {
+
+            $('#date_aller_retour').removeClass("hidden");
+            $('#date_aller_simple').addClass("hidden");
+
+            $('input[name="date_debut_fin"]').daterangepicker({
+                locale: {
+                    format: 'DD/MM/YYYY'
+                },
+            });
+        } else {
+            $('#date_aller_retour').addClass("hidden");
+            $('#date_aller_simple').removeClass("hidden");
+
+            $('input[name="date_debut"]').daterangepicker({
+                singleDatePicker: true,
+                locale: {
+                    format: 'DD/MM/YYYY'
+                },
+            });
+        }
+    });
+
+
+
+
+
+
+
+
+
+
+
+</script>
+<script type="text/javascript">
+
+    function setCountPassage() {
+        document.getElementById('passager').value = 'Passager(s) : ' + (parseInt(document.getElementById('adulte').value) + parseInt(document.getElementById('enfant').value) + parseInt(document.getElementById('bebe').value) + parseInt(document.getElementById('bebesiege').value) + parseInt(document.getElementById('jeune').value) + parseInt(document.getElementById('senior').value))
+    }
+
+    function myFunction() {
+        document.getElementById("myDropdown").classList.toggle("show");
+    }
+
+    window.onclick = function (event) {
+        if (!event.target.matches('.dropbtn')) {
+            var dropdowns = document.getElementsByClassName("dropdown-content");
+            var i;
+            for (i = 0; i < dropdowns.length; i++) {
+                var openDropdown = dropdowns[i];
+                if (openDropdown.classList.contains('show')) {
+                    openDropdown.classList.remove('show');
+                }
+            }
+        }
+    }
+
+    window.query_cache = {};
+
+    $.typeahead({
+        input: '.typeahead_destination',
+        minLength: 1,
+        maxItem: 30,
+        hint: true,
+        accent: true,
+        dynamic: true,
+        loadingAnimation: false,
+        cancelButton: false,
+        delay: 500,
+
+        // backdrop: {"background-color": "#fff"},
+        template: function (query, item) {
+            /*var fa = (item.type == 'a' ? 'map-marker' : 'airoport')*/
+            return '<span class="row">' +
+                '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}}' }}<br><small style="color:#999;">{{ '{{code}}' }}</small>' +
+                "</span>"
+        },
+        emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
+        source: {
+            airoport: {
+                display: "libelle",
+
+                ajax: function (query) {
+                    if (query_cache[query])  // if in cache use cached value, if don't wanto use cache remove this if statement
+                        return query_cache[query];
+                    return {
+                        type: "POST",
+                        url: '{{ "#{domaine_back}/airoport" }}',
+                        path: "data",
+                        data: {
+                            query: "{{ '{{query}}' }}",
+                            length: 30
+                        },
+                        callback: {
+                            done: function (data) {
+                                data.data = data
+                                query_cache[query] = data;  // save result to cache, remove next line if you don't want to use cache
+                                return data;
+                            }
+                        }
+                    }
+                }
+            }
+
+
+        },
+        callback: {
+            onClickAfter: function (node, a, item, event) {
+                jQuery(node).val(item.libelle);
+
+                if (item.libelle == $('input[name="depart"]').val())
+                    ($('input[name="departDe"]')).val(`${item.id}#${$('input[name="depart"]').val()}`);
+
+                if (item.libelle == $('input[name="arrivee"]').val())
+                    ($('input[name="arriveeA"]')).val(`${item.id}#${$('input[name="arrivee"]').val()}`);
+            },
+            onSendRequest: function (node, query) {
+                jQuery(node).parent().removeClass('input-marker').addClass('input-spinner');
+            },
+            onReceiveRequest: function (node, query) {
+                jQuery(node).parent().addClass('input-marker').removeClass('input-spinner');
+            }
+        },
+        debug: true
+    });
+</script>
