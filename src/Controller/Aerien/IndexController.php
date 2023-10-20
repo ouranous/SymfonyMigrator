@@ -340,6 +340,8 @@ class IndexController extends AbstractController
                 }, array_keys($class), $class);
             }, array_keys($classes), $classes);
 
+            $data['totalAvanceVol'] = $request->get('total_avance_vol');
+
             $result = $WSAerien->SaveReservation($data);
 
             if ($result['Resultat']['montantPayementElectronique'] > 0) {
