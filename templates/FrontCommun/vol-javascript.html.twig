@@ -1,3 +1,4 @@
+<script src="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.js') }}"></script>
 <script>
     $(document).ready(function () {
         if ($('#type_vol').val() == 1) {
@@ -42,20 +43,22 @@
         })
     });
 
-    $(document).on("change", '#type_vol', function () {
-        if ($('#type_vol').val() == 2) {
+    /*$(document).on("change", '#type_vol', function () {
+        if ($('#type_vol').val() == 2) {*/
 
-            $('#date_aller_retour').removeClass("hidden");
-            $('#date_aller_simple').addClass("hidden");
+         /*   $('#date_aller_retour').removeClass("hidden");
+            $('#date_aller_simple').addClass("hidden");*/
 
             $('input[name="date_debut_fin"]').daterangepicker({
                 locale: {
                     format: 'DD/MM/YYYY'
                 },
             });
-        } else {
+        /*} */
+
+        /*else {
             $('#date_aller_retour').addClass("hidden");
-            $('#date_aller_simple').removeClass("hidden");
+            $('#date_aller_simple').removeClass("hidden");*/
 
             $('input[name="date_debut"]').daterangepicker({
                 singleDatePicker: true,
@@ -63,17 +66,158 @@
                     format: 'DD/MM/YYYY'
                 },
             });
+        /*}
+    });*/
+
+
+    $(document).on('click', '.btn-condition', function (e) {
+        var options = {
+            //size:90%
+        };
+        var i1 = $(this).data('i1');
+        var flightKeys = [];
+        var depart = $(`#recommendation-${i1} [type=radio]:checked`).data('depart');
+        var retour = $(`#recommendation-${i1} [type=radio]:checked`).data('retour');
+
+        $(`#recommendation-${i1} [type=radio]:checked`).map((i, e) => {
+            flightKeys.push(e.value)
+        });
+        viewAlert('url:{{ path('condition_vol',{sessionId : 'sessionId' , recommendationKey : 'recommendationKey',flightKeys:'flightKeys', depart:'_depart_', retour:'_retour_'}) }}'
+            .replace('sessionId', $(this).data('session-id'))
+            .replace('recommendationKey', $(this).data('recommendation-key'))
+            .replace('flightKeys', flightKeys.join('ostravel'))
+            .replace('_depart_', depart)
+            .replace('_retour_', retour), 'info', null, null, 'Conditions', options)
+    })
+
+    $(document).on('click', '.btn-reserver', function (e) {
+        var i1 = $(this).data('i1');
+
+        var btn = $(this);
+        btn.prop('disabled', true);
+        btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter');
+
+        var flightKeys = []
+        $(`#recommendation-${i1} [type=radio]:checked`).map((i, e) => {
+            flightKeys.push(e.value)
+        });
+
+        $('.btn-reserver').addClass('buttonload')
+
+        var flights = [];
+        var flightsClass = [];
+        $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
+            flights.push(JSON.parse($(this).attr('data-flight')));
+            flightsClass.push(JSON.parse($(this).attr('data-flight-class')));
+        });
+
+
+        var form = $(document.createElement('form'));
+        $(form).attr("action", "{{ path('tarif_xml') }}");
+        $(form).attr("id", "tarif_dispo_xml");
+        $(form).attr("method", "POST");
+        $(form).attr("target", "_blank");
+
+        var sessionId = $("<input>").attr("type", "text")
+            .attr("name", "sessionId")
+            .val($(this).data('session-id'));
+        $(form).append($(sessionId));
+
+        var recommendationKey = $("<input>").attr("type", "text")
+            .attr("name", "recommendationKey")
+            .val($(this).data('recommendation-key'));
+        $(form).append($(recommendationKey));
+
+        var _flightKeys = $("<input>").attr("type", "text")
+            .attr("name", "flightKeys")
+            .val(flightKeys.join('ostravel'));
+        $(form).append($(_flightKeys));
+
+        var client = $("<input>").attr("type", "text")
+            .attr("name", "client")
+            .val($('#ReservationFlightFiltreType_client').val());
+        $(form).append($(client));
+
+        var price = $("<input>").attr("type", "text")
+            .attr("name", "price")
+            .val(JSON.stringify($(this).data('price')));
+        $(form).append($(price));
+
+        var flights = $("<input>").attr("type", "text")
+            .attr("name", "flights")
+            .val(JSON.stringify(flights));
+        $(form).append($(flights));
+
+        var _flightsClass = $("<input>").attr("type", "text")
+            .attr("name", "flightsClass")
+            .val(JSON.stringify(flightsClass));
+        $(form).append($(_flightsClass));
+
+        $.get('{{ path('is_bookable',{sessionId : 'sessionId' , recommendationKey : 'recommendationKey',flightKeys:'flightKeys', price:'price', client:'client', flights:'_flights_', flightsClass:'_flightsClass_'}) }}'
+            .replace('sessionId', $(this).data('session-id'))
+            .replace('recommendationKey', $(this).data('recommendation-key'))
+            .replace('flightKeys', flightKeys.join('ostravel'))
+            .replace('price', JSON.stringify($(this).data('price')))
+            .replace('client', $('#ReservationFlightFiltreType_client').val())
+            .replace('_flights_', JSON.stringify(flights))
+            .replace('_flightsClass_', JSON.stringify(flightsClass)), function (data) {
+            if (data == 1) {
+                {#var bookedonhold = data;#}
+                {#var url = '{{ path("tarif_xml") }}';#}
+                {#url = url.replace("bookedonhold", bookedonhold);#}
+
+                {#$(form).attr("action", url);#}
+
+                $(document.body).append(form);
+                $(form).submit();
+                $('form#tarif_dispo_xml').remove()
+                btn.prop('disabled', false)
+                btn.html('Réserver')
+                location.href('{{ path('tarif_xml') }}');
+
+                {#window.open('{{ path('back_billetterie_reservation_tarif_dispo_xml') }}', '_blank');#}
+
+                {# location.href(url);#}
+            } else
+                viewAlert(data.error, 'danger')
+        })
+    })
+
+    $(document).on('change', '.vol_radio', function () {
+        var i1 = $(this).data('i1');
+
+        var flights = [];
+        $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
+            flights.push(JSON.parse($(this).attr('data-flight')));
+        });
+
+        var aller = flights[0]['departure']['locationId'].bold() + ' ' + flights[0]['departure']['time'] + ' - ' + flights[0]['arrival']['locationId'].bold() + ' ' + flights[0]['arrival']['time']
+        $(`#aller_${i1}`).html(aller);
+
+        if (typeof flights[1] != 'undefined') {
+            var retour = flights[1]['departure']['locationId'].bold() + ' ' + flights[1]['departure']['time'] + ' - ' + flights[1]['arrival']['locationId'].bold() + ' ' + flights[1]['arrival']['time']
+            $(`#retour_${i1}`).html(retour);
         }
-    });
 
 
+        console.log(flights)
 
+    })
 
+    $(document).on('change', '.flight-recommendation [type=radio]', function () {
+        var divRecommendation = $(this).closest('.flight-recommendation')
+        $('.flight-recommendation button').prop('disabled', true)
+        divRecommendation.find('button').prop('disabled', false)
 
+        if (!divRecommendation.hasClass('active')) {
+            divRecommendation.find(`[name=${$(this).attr('name') == 'vol_aller' ? 'vol_retour' : 'vol_aller'}]:first`).prop('checked', true)
 
+        }
 
+        $('.flight-recommendation.active').removeClass('active')
+        divRecommendation.addClass('active')
 
-
+    })
 
 
 </script>
