@@ -1,59 +1,283 @@
-<style>
-
-    [type="number"] {
-        text-align: center;
-        width: 20%;
-        height: 30px;
-        /*background-color: rgba(44, 80, 80, 0.31);*/
-        display: inline-block;
-        vertical-align: top;
-        border: 1px solid #ddd;
-    }
-
-    .theme-search-results-item-flight-section-path-line-start, .theme-search-results-item-flight-section-path-line-end {
-        position: absolute;
-        left: -15px;
-        text-align: center;
-        width: 30px;
-    }
-
-    .theme-search-results-item-flight-section-path-line {
-        position: absolute;
-        top: 5px;
-        left: 0;
-        width: 100%;
-        height: 2px;
-        background: #dedede;
-    }
-
-    .theme-search-results-item-flight-section-path-line-title {
-        font-size: 9px;
-        opacity: .65;
-        -ms-filter: "alpha(opacity=65)";
-        filter: alpha(opacity=65);
-    }
-
-    .theme-search-results-item-flight-section-path-line-middle {
-        left: 50%;
-        -webkit-transform: translateX(-50%);
-        -moz-transform: translateX(-50%);
-        -o-transform: translateX(-50%);
-        -ms-transform: translateX(-50%);
-        transform: translateX(50%);
-    }
+<section class="billetterie_vol">
 
 
-    .flight-recommendation.bloc-recommendation {
-        border: 1px solid #cdcdcd;
-        margin-bottom: 20px !important
-    }
+    {% if availibility|length>0 %}
+        {% set vol = availibility.Resultat %}
+        {% if vol is empty %}
 
-    .flight-recommendation.active {
-        border: 1px solid orange
-    }
+            <!-- Error Inner -->
+            <div class="row">
 
-</style>
-<div class="filter">
+
+                <div class="col-lg-12 responsive-column justify-content-center">
+                    <div class="icon-box icon-layout-2 d-flex">
+                        <div class="info-icon flex-shrink-0 bg-rgb text-color-2">
+                            <i class="fas fa-exclamation-triangle font-size-20"></i>
+                        </div>
+                        <!-- end info-icon-->
+                        <div class="info-content">
+                            <h4 class="info__title">Oups</h4>
+                            <div class="info__desc font-size-20">
+                                {{ "Désolé, pas de résultat trouvé"|trans }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+            <!--/ End Error Inner -->
+        {% else %}
+            {% for volRecommendation in vol.recommendations %}
+                {% set i1 = loop.index %}
+
+
+                <div class="card mb-3 border padding-20  hover-bg-gray-1 ">
+
+                    {% for flightIdsPerBound in volRecommendation.flightIdsPerBound %}
+                        {% set i2 = loop.index %}
+
+                        <div class="card-title"><h5 class="font-weight-bold text-dark mb-3">
+                                <i class="fas fa-plane mr-2"></i>
+
+                                {{ {1:'Départ',2:'Retour'}[i2] }}
+                                en date du {{ flightIdsPerBound.date|date('d-m-Y') }}
+
+                            </h5>
+                        </div>
+
+                        {% for flight in flightIdsPerBound.billets %}
+                            {% set i3 = loop.index %}
+                        <div class="item-vol row d-lg-flex align-items-center">
+
+
+                            <div class="col text-center">
+
+
+                            <span class="avatar padding-10 bg-secondary text-white font-size-30">
+
+                             {% for airline in flight.airlines %}
+                                 {{ airline }}
+                             {% endfor %}
+
+                            </span>
+                            </div>
+                            <div class="col">
+                                <div class="flex-content-center d-block d-lg-flex">
+                                    <div class="mr-3 mb-1 mb-lg-0">
+                                        <i class="fas fa-plane-departure font-size-30 text-primary"></i>
+                                    </div>
+                                    <div class="text-lg-left">
+                                        <h6 class="font-weight-bold font-size-21 text-gray-5 mb-0">{{ flight.departure.time|date('H:i') }}</h6>
+                                        <span class="font-size-14 text-gray-1">{{ flight.departure.locationId }}</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="col">
+                                <div class="flex-content-center flex-column">
+                                    <h6 class="font-size-14 font-weight-bold text-gray-5 mb-0">{{ flight.flightDuration }}</h6>
+                                    <div class="width-60 border-top border-primary border-width-2 my-1"></div>
+                                    <div class="font-size-14 text-gray-1">{{ flight.nbStops }} Arrêt</div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="flex-content-center d-block d-lg-flex">
+                                    <div class="mr-3 mb-1 mb-lg-0">
+
+                                        <i class="d-block fas fa-plane-arrival font-size-30 text-primary"></i>
+                                    </div>
+                                    <div class="text-lg-left">
+                                        <h6 class="font-weight-bold font-size-21 text-gray-5 mb-0">{{ flight.arrival.time|date('H:i') }}</h6>
+                                        <span class="font-size-14 text-gray-1">{{ flight.arrival.locationId }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="text-center">
+                                    <div class="mb-2">
+                                        <div class="mb-2 text-lh-1dot4">
+                                            <span class="font-weight-bold font-size-16">{{ volRecommendation.price.total_vente }} {{ volRecommendation.price.devise }}</span>
+                                        </div>
+                                        <button type="submit"
+                                                data-session-id="{{ vol.sessionId }}"
+                                                data-recommendation-key="{{ volRecommendation.recommendationKey }}"
+                                                data-i1="{{ i1 }}"
+                                                data-price='{{ volRecommendation.price|json_encode|raw }}'
+                                                class="btn btn-primary  btn-reserver"
+                                                id="reserver-{{ i1 }}">
+                                            Réserver
+
+                                        </button>
+                                    </div>
+                                    <!-- On Target Modal -->
+                                    <a class="font-size-14 text-gray-1 d-block" data-toggle="modal"
+                                       data-target="#modal_segment-{{ i1 }}-{{ i2 }}-{{ i3 }}"
+                                       data-modal-effect="fadein">
+                                        Flight Details
+                                    </a>
+
+                                </div>
+                            </div>
+                            </div>
+
+
+                            <div id="modal_segment-{{ i1 }}-{{ i2 }}-{{ i3 }}" class="modal fade"
+                                 tabindex="-1">
+
+                                <div class="modal-dialog" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="exampleModalLabel">{{ "Détails"|trans }}</h5>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div class="modal-body">
+                                            {% for segment in flight.segments %}
+                                                {% set i4 = loop.index0 %}
+                                                <div class="modal-body"
+                                                     style="overflow:hidden;">
+                                                    {% if segment.stopDuration > 0 %}
+                                                        <div class="display_flex"
+                                                             style="text-align: center;">
+                                                            <i class="fa fa-clock-o"></i>
+                                                            <p>Temps
+                                                                d'attente {{ segment.stopDuration }}</p>
+                                                        </div>
+                                                    {% endif %}
+                                                    <div class="row">
+                                                        <div class="col-md-1">
+                                                            {% for airline in flight.airlines %}
+                                                                <p>{{ airline }}</p>
+                                                            {% endfor %}
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <ul style="list-style-type: none;">
+                                                                <li>
+                                                                    <h5>{{ segment.departure.locationId }}</h5>
+                                                                </li>
+                                                                <li>{{ segment.departure.date }}
+                                                                    à {{ segment.departure.time }}</li>
+                                                                <li>Aéroport</li>
+                                                                <li>
+                                                                    Terminal {{ segment.departure.terminal }}</li>
+                                                            </ul>
+                                                        </div>
+                                                        <div class="col-md-1" style="top:50px;">
+                                                            <i class="fa fa-arrow-right"
+                                                               aria-hidden="true"></i>
+                                                        </div>
+
+                                                        <div class="col-md-3">
+                                                            <ul style="list-style-type: none;">
+                                                                <li>
+                                                                    <h5>{{ segment.arrival.locationId }}</h5>
+                                                                </li>
+                                                                <li>{{ segment.arrival.date }}
+                                                                    à {{ segment.arrival.time }}</li>
+                                                                <li>Aéroport</li>
+                                                                <li>
+                                                                    Terminal {{ segment.arrival.terminal }}</li>
+                                                            </ul>
+                                                        </div>
+
+                                                        <div class="col-md-4">
+                                                            <ul style="list-style-type: none;">
+                                                                <li>Numéro de vol
+                                                                    <strong> {{ segment.numVol }}</strong>
+                                                                </li>
+                                                                <li>Avion
+                                                                    <strong>{{ segment.equipmentType }}</strong>
+                                                                </li>
+
+                                                                {% set fare = flightIdsPerBound.fareDetails[i4] %}
+                                                                <li>Cabine
+                                                                    <strong>{{ fare.cabin }}</strong>
+                                                                </li>
+                                                                <li>Classe de la
+                                                                    réservation
+                                                                    <strong>{{ fare.reservationClass }}</strong>
+                                                                </li>
+                                                                <li>Places disponibles
+                                                                    <strong>{{ fare.availableStatus }}</strong>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close
+                                            </button>
+                                            <button type="button" class="btn btn-primary">Save changes</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                {# <div class="modal-dialog modal-md">
+                                     <div class="modal-content">
+
+
+                                     </div>
+                                 </div>#}
+                            </div>
+                        {% endfor %}
+
+                        <hr>
+
+
+                    {% endfor %}
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="col-md-6">
+                                <div class="media mb-2 d-flex text-gray-1">
+                                    <small class="mr-2">
+
+                                        <small class="fas fa-suitcase font-size-16"></small>
+                                    </small>
+                                    <div class="media-body font-size-1">
+                                        Bagage: {{ volRecommendation.baggage.freeAllowance }} {{ volRecommendation.baggage.unitQualifier ? 'kg' : 'pièce(s)' }}
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6 text-end">
+
+                                <button type="button" class="btn btn-warning btn-condition"
+
+                                        data-session-id="{{ vol.sessionId }}"
+                                        data-recommendation-key="{{ volRecommendation.recommendationKey }}"
+                                        data-i1="{{ i1 }}">
+                                    Conditions
+                                </button>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+
+
+
+
+
+
+
+
+            {% endfor %}
+        {% endif %}
+    {% endif %}
+
+</section>
+
+
+{#
+
     <section class="billetterie_vol">
         <div class="container">
 
@@ -61,23 +285,30 @@
             {% set vol = availibility.Resultat %}
             {% if vol is empty %}
 
-            <section class="error-page section">
-                <div class="container">
-                    <div class="row">
 
-                        <!-- Error Inner -->
-                        <div class="error-inner text-center">
-                            <img src="{{ asset('assets-commun/images/emotion.png') }}">
+            <div class="row">
 
-                            <div class="alert alert-warning" role="alert">
-                                {{ "Désolé, pas de résultat trouvé"|trans }}
-                            </div>
+                <!-- Error Inner -->
+
+
+                <div class="col-lg-3 responsive-column">
+                    <div class="icon-box icon-layout-2 d-flex">
+                        <div class="info-icon flex-shrink-0 bg-rgb text-color-2">
+                            <i class="fas fa-exclamation-triangle"></i>
                         </div>
-                        <!--/ End Error Inner -->
+                        <!-- end info-icon-->
+                        <div class="info-content">
+                            <h4 class="info__title">Oups</h4>
+                            <p class="info__desc">
+                                {{ "Désolé, pas de résultat trouvé"|trans }}
+                            </p>
+                        </div>
 
                     </div>
+                    <!--/ End Error Inner -->
                 </div>
-            </section>
+            </div>
+
             {% else %}
             {% for volRecommendation in vol.recommendations %}
             {% set i1 = loop.index %}
@@ -100,10 +331,10 @@
                             {% if (i2 == 1 or i2 == 2) and i3 == 1 %}
                             <div id="collapse-{{ i1 }}-{{ i2 }}-{{ i3 }}"
                                  class="show" data-parent="#accordion">
-                            {% else %}
+                                {% else %}
                                 <div id="collapse-{{ i1 }}-{{ i2 }}-{{ i3 }}"
                                      class="collapse" data-parent="#accordion">
-                            {% endif %}
+                                    {% endif %}
                                     <div class="row-no-gutter row-eq-height mt-5 "
                                          style="position: relative;">
                                         <div id="vol-{{ i3 }}">
@@ -114,12 +345,14 @@
                                                    data-depart="{{ flight.departure.locationId }}"
                                                    data-retour="{{ flight.arrival.locationId }}"
 
-                                                    {#data-stop="{{ flight.nbStops }}"
+                                                    #}
+{#data-stop="{{ flight.nbStops }}"
                                                     data-duration="{{ flight.flightDuration }}"
                                                     data-depart-time="{{ flight.departure.time|date('H:i') }}"
-                                                    data-arrive-time="{{ flight.arrival.time|date('H:i') }}"#}
+                                                    data-arrive-time="{{ flight.arrival.time|date('H:i') }}"#}{#
+
                                                    data-flight='{{ flight|json_encode|raw }}'
-                                                   data-i1 = "{{ i1 }}"
+                                                   data-i1="{{ i1 }}"
                                                    data-flight-class='{{ flightIdsPerBound.fareDetails|json_encode|raw }}'
                                             >
                                         </div>
@@ -207,7 +440,7 @@
                                                     style="padding: 0;">{{ "Détails"|trans }}</h6>
                                             </div>
                                             {% for segment in flight.segments %}
-                                                {% set i4 = loop.index0  %}
+                                                {% set i4 = loop.index0 %}
                                                 <div class="modal-body"
                                                      style="overflow:hidden;">
                                                     {% if segment.stopDuration > 0 %}
@@ -264,16 +497,16 @@
                                                                 </li>
 
                                                                 {% set fare = flightIdsPerBound.fareDetails[i4] %}
-                                                                    <li>Cabine
-                                                                        <strong>{{ fare.cabin }}</strong>
-                                                                    </li>
-                                                                    <li>Classe de la
-                                                                        réservation
-                                                                        <strong>{{ fare.reservationClass }}</strong>
-                                                                    </li>
-                                                                    <li>Places disponibles
-                                                                        <strong>{{ fare.availableStatus }}</strong>
-                                                                    </li>
+                                                                <li>Cabine
+                                                                    <strong>{{ fare.cabin }}</strong>
+                                                                </li>
+                                                                <li>Classe de la
+                                                                    réservation
+                                                                    <strong>{{ fare.reservationClass }}</strong>
+                                                                </li>
+                                                                <li>Places disponibles
+                                                                    <strong>{{ fare.availableStatus }}</strong>
+                                                                </li>
                                                             </ul>
                                                         </div>
 
@@ -335,9 +568,16 @@
                             </p>
                         </div>
                         <div class="col-md-2 text-center">
-                            <label id="aller_{{ i1 }}"> <strong>{{ volRecommendation.flightIdsPerBound.0.billets|first.departure.locationId }}</strong> {{ volRecommendation.flightIdsPerBound.0.billets|first.departure.time }} - <strong>{{ volRecommendation.flightIdsPerBound.0.billets|first.arrival.locationId }}</strong> {{ volRecommendation.flightIdsPerBound.0.billets|first.arrival.time }}</label><br>
+                            <label id="aller_{{ i1 }}">
+                                <strong>{{ volRecommendation.flightIdsPerBound.0.billets|first.departure.locationId }}</strong> {{ volRecommendation.flightIdsPerBound.0.billets|first.departure.time }}
+                                -
+                                <strong>{{ volRecommendation.flightIdsPerBound.0.billets|first.arrival.locationId }}</strong> {{ volRecommendation.flightIdsPerBound.0.billets|first.arrival.time }}
+                            </label><br>
                             {% if volRecommendation.flightIdsPerBound.1 is defined %}
-                                <label id="retour_{{ i1 }}"><strong>{{ volRecommendation.flightIdsPerBound.1.billets|first.departure.locationId }}</strong> {{ volRecommendation.flightIdsPerBound.1.billets|first.departure.time }} - <strong>{{ volRecommendation.flightIdsPerBound.1.billets|first.arrival.locationId }}</strong> {{ volRecommendation.flightIdsPerBound.1.billets|first.arrival.time }}</label>
+                                <label id="retour_{{ i1 }}"><strong>{{ volRecommendation.flightIdsPerBound.1.billets|first.departure.locationId }}</strong> {{ volRecommendation.flightIdsPerBound.1.billets|first.departure.time }}
+                                    -
+                                    <strong>{{ volRecommendation.flightIdsPerBound.1.billets|first.arrival.locationId }}</strong> {{ volRecommendation.flightIdsPerBound.1.billets|first.arrival.time }}
+                                </label>
                             {% endif %}
                         </div>
                         <div class="col-md-3 text-right">
@@ -352,7 +592,8 @@
                                     data-recommendation-key="{{ volRecommendation.recommendationKey }}"
                                     data-i1="{{ i1 }}"
                                     data-price='{{ volRecommendation.price|json_encode|raw }}'
-                                    class="btn btn-primary btn-block theme-search-results-item-price-btn btn-reserver" id="reserver-{{ i1 }}">
+                                    class="btn btn-primary btn-block theme-search-results-item-price-btn btn-reserver"
+                                    id="reserver-{{ i1 }}">
                                 Réserver
 
                             </button>
@@ -365,7 +606,4 @@
                 {% endif %}
             </div>
         </div>
-    </section>
-
-</div>
-
+    </section>#}

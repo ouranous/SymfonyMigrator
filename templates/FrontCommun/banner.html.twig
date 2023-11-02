@@ -1,628 +1,1256 @@
-{% if sliders.desktop|length>0 %}
-    <div class="full-slider hidden-sm hidden-xs">
-        <!-- Owl Carousal -->
-        <div class="owl-slider  slide-animated" id="banner-slider">
-            <!-- slide 01 -->
+<div class="hero">
+    {% if sliders.desktop|length>0 %}
+        <div class="full-slider hidden-sm hidden-xs">
+            <!-- Owl Carousal -->
+            <div class="owl-slider  slide-animated" id="banner-slider">
+                <!-- slide 01 -->
 
 
-            {% for slider in sliders.desktop %}
-                <div class="slide">
-                    <div class="owl-slide">
-                        <div class="owl-image">
-                            <a href="{{ slider.url }}">
-                                <img src=" {{ domaineBack() }}/{{ asset(slider.photo) }}" alt="slide" width="100%"></a>
-                            <div class="moving-clouds"></div>
+                {% for slider in sliders.desktop %}
+                    <div class="slide">
+                        <div class="owl-slide">
+                            <div class="owl-image">
+                                <a href="{{ slider.url }}">
+                                    <img src=" {{ domaineBack() }}/{{ asset(slider.photo) }}" alt="slide" width="100%"></a>
+                                <div class="moving-clouds"></div>
+                            </div>
                         </div>
                     </div>
-                </div>
-            {% endfor %}
+                {% endfor %}
+
+
+            </div>
 
 
         </div>
+    {% else %}
 
-
-    </div>
-{% else %}
-
-    <div class="banner-bg-wrap">
-        <div class="hero-inner">
-            <img src="{{ domaineBack() }}{{ '/file_manager/source/default-slider.png' }}" alt="default-slider" width="100%">
+        <div class="banner-bg-wrap">
+            <div class="hero-inner">
+                <img src="{{ domaineBack() }}{{ '/file_manager/source/default-slider.png' }}" alt="default-slider"
+                     width="100%">
+            </div>
         </div>
-    </div>
 
-{% endif %}
-<div id="search">
-    <div class="container">
-        <div class="form">
-            <div class="with-nav-tabs panel-light">
-                <div class="panel-heading">
-                    <ul class="nav nav-tabs">
-                        {% if hasModule('sejour') %}
-                            <li class="active">
-                                <a href="#tab-search" onclick="FormSearch('hotel')" data-toggle="tab">
+    {% endif %}
+    <div id="search">
+        <div class="container">
+            <div class="form">
+                <div class="with-nav-tabs panel-light">
+                    <div class="panel-heading">
+                        <ul class="nav nav-tabs all">
+                            {% if hasModule('sejour') %}
+                                <li class="active">
+                                    <a href="#tab-search" onclick="FormSearch('hotel')" data-toggle="tab">
                                     <span>   <img src="{{ asset('assets-commun/images/icons/filtre-hotel.svg') }}"
                                                   class="img-filtre" alt=" "> Séjour Hôtels</span>
-                                </a>
-                            </li>
-                        {% endif %}
-                        {% if hasModule('voyages-package') %}
-                            <li {% if not hasModule('sejour') %}class="active"{% endif %}>
-                                <a href="#tab-voyages" onclick="FormSearch('voyages')" data-toggle="tab">
+                                    </a>
+                                </li>
+                            {% endif %}
+                            {% if hasModule('voyages-package') %}
+                                <li {% if not hasModule('sejour') %}class="active"{% endif %}>
+                                    <a href="#tab-voyages" onclick="FormSearch('voyages')" data-toggle="tab">
                                     <span>  <img src="{{ asset('assets-commun/images/icons/vo-filtre.svg') }}"
                                                  class="img-filtre" alt=" "> Voyages Organisés</span>
-                                </a>
-                            </li>
-                        {% endif %}
-                        {% if hasModule('transfert') %}
-                            <li {% if not hasModule('sejour') and not hasModule('voyages-package') %}class="active"{% endif %}>
-                                <a href="#tab-transfert" data-toggle="tab">
+                                    </a>
+                                </li>
+                            {% endif %}
+                            {% if hasModule('transfert') %}
+                                <li {% if not hasModule('sejour') and not hasModule('voyages-package') %}class="active"{% endif %}>
+                                    <a href="#tab-transfert" data-toggle="tab">
                                     <span>  <img src="{{ asset('assets-commun/images/icons/voiture-icon.png') }}"
                                                  class="img-filtre" alt=" "> Transfert</span>
-                                </a>
-                            </li>
-                        {% endif %}
-                    </ul>
-                </div>
-                <div class="panel-body" id="form-search">
-                    <div class="tab-content">
-                        {% if hasModule('sejour')  %}
-                            <div class="tab-pane fade in active" id="tab-search">
-                                <input type="hidden" id="search-type" value="hotel">
-                                <div class="row">
-                                    <div id="input-destination" class="col-md-3 borderright">
-                                        <div class="form-group">
-                                            <div class='input-group' id='localisation'>
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                            {% if hasModule('vol') %}
+                                <li {% if not hasModule('sejour') and not hasModule('voyages-package') %}class="active"{% endif %}>
+                                    <a href="#tab-vol" data-toggle="tab">
+                                    <span>  <img src="{{ asset('assets-commun/images/plane.svg') }}"
+                                                 class="img-filtre" alt=" "> Vols</span>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="panel-body" id="form-search">
+                        <div class="tab-content">
+                            {% if hasModule('sejour') %}
+                                <div class="tab-pane fade in active" id="tab-search">
+                                    <input type="hidden" id="search-type" value="hotel">
+                                    <div class="row">
+                                        <div id="input-destination" class="col-md-3 borderright">
+                                            <div class="form-group">
+                                                <div class='input-group' id='localisation'>
                                                 <span class="input-group-addon">
                                                     <img src="{{ asset('assets-commun/images/icons/map.svg') }} "
                                                          class="social-icon-svg " alt=" ">
                                                 </span>
-                                                <label>Destination</label>
-                                                {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
-                                                    <div id="dropdown" class="jsuite-home"></div>
-                                                {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
-                                                    <div class="typeahead__container destination">
-                                                        <div class="typeahead__field">
-                                                            <div class="typeahead__query input-marker input-icon">
-                                                                <input class="typeahead_destination"
-                                                                       placeholder="{{ "Ville ou hôtel"|trans }}"
-                                                                       onclick="this.value=''" autocomplete="off">
+                                                    <label>Destination</label>
+                                                    {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
+                                                        <div id="dropdown" class="jsuite-home"></div>
+                                                    {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
+                                                        <div class="typeahead__container destination">
+                                                            <div class="typeahead__field">
+                                                                <div class="typeahead__query input-marker input-icon">
+                                                                    <input class="typeahead_destination"
+                                                                           placeholder="{{ "Ville ou hôtel"|trans }}"
+                                                                           onclick="this.value=''" autocomplete="off">
+                                                                </div>
                                                             </div>
                                                         </div>
-                                                    </div>
-                                                {% endif %}
+                                                    {% endif %}
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div id="input-daterange" class="col-md-3 borderright">
-                                        <div class="form-group">
-                                            <div class='input-group' id='date'>
+                                        <div id="input-daterange" class="col-md-3 borderright">
+                                            <div class="form-group">
+                                                <div class='input-group' id='date'>
                                                 <span class="input-group-addon">
                                                 <img src="{{ asset('assets-commun/images/icons/calendar.svg') }}"
                                                      class="social-icon-svg " alt=" ">
                                                 </span>
-                                                <label>Arrivée - Départ</label>
-                                                <input type='text' class="form-control read-only" name="daterange" autocomplete="off"
-                                                       readonly="readonly">
+                                                    <label>Arrivée - Départ</label>
+                                                    <input type='text' class="form-control read-only" name="daterange"
+                                                           autocomplete="off"
+                                                           readonly="readonly">
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-1 col-sm-12 col-xs-12 borderright">
-                                        <div class="form-group" id="number-night">
-                                            <div class="input-group">
-                                                <label class="label-filtre" for="nuitees">Nuit(s)</label>
-                                                <input min="1" id="nuitees" type="number" class="form-control bg-input"
-                                                       value="1"
-                                                       name="nuitees">
+                                        <div class="col-md-1 col-sm-12 col-xs-12 borderright">
+                                            <div class="form-group" id="number-night">
+                                                <div class="input-group">
+                                                    <label class="label-filtre" for="nuitees">Nuit(s)</label>
+                                                    <input min="1" id="nuitees" type="number"
+                                                           class="form-control bg-input"
+                                                           value="1"
+                                                           name="nuitees">
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
 
-                                    {% if configAffichage.HOTEL.INPUT_OCCUPATIONS == 'collapsse'  and   not is_mobile() %}
-                                        <div id="input-occupation" class="col-md-3">
-                                            <div class="form-group">
-                                                <div class='input-group' id='passagers'>
+                                        {% if configAffichage.HOTEL.INPUT_OCCUPATIONS == 'collapsse'  and   not is_mobile() %}
+                                            <div id="input-occupation" class="col-md-3">
+                                                <div class="form-group">
+                                                    <div class='input-group' id='passagers'>
                                                 <span class="input-group-addon">
                                             <img src=".{{ asset('assets-commun/images/icons/person.svg') }}"
                                                  class="social-icon-svg " alt=" ">
                                                </span>
-                                                    <label>Chambre(s)</label>
-                                                    <input class="form-control read-only" type="text"
-                                                           readonly="readonly"
-                                                           data-toggle="collapse" href="#occupations"
-                                                           data-target="#occupations" value="">
+                                                        <label>Chambre(s)</label>
+                                                        <input class="form-control read-only" type="text"
+                                                               readonly="readonly"
+                                                               data-toggle="collapse" href="#occupations"
+                                                               data-target="#occupations" value="">
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div id="occupations" class="collapse dropdown-select-open room-v2"
-                                                 aria-hidden="true">
-                                                <div class="modal-header">
-                                                    <h4 style="font-size: 15px;margin: 0">Chambres et occupations</h4>
-                                                    <button type="button" class="close" data-dismiss="collapse"
-                                                            aria-label="Close" id="cls">
-                                                        <i class="fa fa-close"></i>
-                                                    </button>
-                                                </div>
-                                                <div class="modal-body" id="vjs-advanced-search">
-                                                    <template v-for="(room,index) in rooms">
-                                                        <h5 class="room-modal">Chambre ${index + 1}
-                                                            <i v-if="rooms.length>1" title="Supprimer chambre"
-                                                               @click="removeRoom(index)"
-                                                               class="fa fa-trash"></i>
-                                                        </h5>
-                                                        <div class="row">
-                                                            <div class="col-sm-6 col-xs-12">
-                                                                <label class="label-rooms">Adultes</label>
-                                                                <div class="form-group">
-
-                                                                    <select class="selectpicker" v-model="room.Adult"
-                                                                            data-live-search="false">
-                                                                        <option v-if="index == 0" v-for="item in 10">
-                                                                            ${item}
-                                                                        </option>
-                                                                        <option v-if="index > 0" v-for="item in 11">
-                                                                            ${item-1}
-                                                                        </option>
-                                                                    </select>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-6 col-xs-12">
-                                                                <label class="label-rooms">Enfants </label>
-                                                                <div class="form-group">
-
-                                                                    <select class="selectpicker" v-model="room.children"
-                                                                            @change="editChildren(index)"
-                                                                            data-live-search="false">
-                                                                        <option v-for="item in 5">${item-1}</option>
-                                                                    </select>
-                                                                </div>
-                                                            </div>
-
-
+                                                <div id="occupations" class="collapse dropdown-select-open room-v2"
+                                                     aria-hidden="true">
+                                                    <div class="modal-header">
+                                                        <div class="title-header text-white">Chambres et occupations
                                                         </div>
+                                                        <button type="button" class="close" data-dismiss="collapse"
+                                                                aria-label="Close" id="cls">
+                                                            <i class="fa fa-close"></i>
+                                                        </button>
+                                                    </div>
+                                                    <div class="modal-body" id="vjs-advanced-search">
+                                                        <template v-for="(room,index) in rooms">
+                                                            <h5 class="room-modal">Chambre ${index + 1}
+                                                                <i v-if="rooms.length>1" title="Supprimer chambre"
+                                                                   @click="removeRoom(index)"
+                                                                   class="fa fa-trash"></i>
+                                                            </h5>
+                                                            <div class="row">
+                                                                <div class="col-sm-6 col-xs-12">
+                                                                    <label class="label-rooms">Adultes</label>
+                                                                    <div class="form-group">
+
+                                                                        <select class="selectpicker"
+                                                                                v-model="room.Adult"
+                                                                                data-live-search="false">
+                                                                            <option v-if="index == 0"
+                                                                                    v-for="item in 10">
+                                                                                ${item}
+                                                                            </option>
+                                                                            <option v-if="index > 0" v-for="item in 11">
+                                                                                ${item-1}
+                                                                            </option>
+                                                                        </select>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-6 col-xs-12">
+                                                                    <label class="label-rooms">Enfants </label>
+                                                                    <div class="form-group">
+
+                                                                        <select class="selectpicker"
+                                                                                v-model="room.children"
+                                                                                @change="editChildren(index)"
+                                                                                data-live-search="false">
+                                                                            <option v-for="item in 5">${item-1}</option>
+                                                                        </select>
+                                                                    </div>
+                                                                </div>
+
+
+                                                            </div>
+                                                            <div class="row ">
+                                                                <div v-for="(item , index) in room.Child"
+                                                                     class=" col-sm-3">
+                                                                    <div class="form-group">
+                                                                        <label class="label-rooms">Age
+                                                                            ${index+1}</label>
+                                                                        <select class="selectpicker"
+                                                                                data-live-search="false"
+                                                                                v-model="room.Child[index]">
+                                                                            <option v-for="age in 17">${age}</option>
+                                                                        </select>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <hr>
+                                                        </template>
                                                         <div class="row ">
-                                                            <div v-for="(item , index) in room.Child" class=" col-sm-3">
-                                                                <div class="form-group">
-                                                                    <label class="label-rooms">Age ${index+1}</label>
-                                                                    <select class="selectpicker"
-                                                                            data-live-search="false"
-                                                                            v-model="room.Child[index]">
-                                                                        <option v-for="age in 17">${age}</option>
-                                                                    </select>
-                                                                </div>
+                                                            <div class="col-md-6 mb-sm-3 col-xs-12">
+                                                                <button class="btn btn-secondary btn-block bnt-joli"
+                                                                        @click="addRoom">+ Ajouter une chambre
+                                                                </button>
                                                             </div>
-                                                        </div>
+                                                            <div class="col-md-6 col-xs-12 ">
+                                                                <button id="confirm"
+                                                                        class="btn btn-pink btn-block bnt-joli"
+                                                                        @click="Recap">Demander
+                                                                </button>
+                                                            </div>
 
-                                                        <hr style=" margin-top: 0px;margin-bottom: 15px; ">
-                                                    </template>
-                                                    <div class="row ">
-                                                        <div class="col-md-6 mb-sm-3 col-xs-12">
-                                                            <button class="btn btn-secondary btn-block bnt-joli"
-                                                                    @click="addRoom">+ Ajouter une chambre
-                                                            </button>
                                                         </div>
-                                                        <div class="col-md-6 col-xs-12 ">
-                                                            <button id="confirm" class="btn btn-pink btn-block bnt-joli"
-                                                                    @click="Recap">Demander
-                                                            </button>
-                                                        </div>
-
+                                                        <button hidden @click="callAvailability"
+                                                                id="callAvailability"></button>
                                                     </div>
-                                                    <button hidden @click="callAvailability"
-                                                            id="callAvailability"></button>
                                                 </div>
-                                            </div>
 
-                                        </div>
-                                    {% else %}
-                                        <div id="input-occupation" class="col-md-3">
-                                            <div class="form-group">
-                                                <div class='input-group' id='passagers'>
+                                            </div>
+                                        {% else %}
+                                            <div id="input-occupation" class="col-md-3">
+                                                <div class="form-group">
+                                                    <div class='input-group' id='passagers'>
                                                 <span class="input-group-addon">
                                             <img src=".{{ asset('assets-commun/images/icons/person.svg') }}"
                                                  class="social-icon-svg " alt=" ">
                                                </span>
-                                                    <label>Chambre(s)</label>
-                                                    <input class="form-control read-only" type="text"
-                                                           readonly="readonly"
-                                                           data-toggle="modal" data-target="#occupations" value="">
-                                                </div>
-                                            </div>
-                                        </div>
-                                    {% endif %}
-                                    <div class="col-md-2 {% if  not is_mobile() %}no-padding  {% endif %}">
-                                        <button class="btn btn-list" onclick="$('button#callAvailability').click()"
-                                                type="button" id="btnSearch">RECHERCHER
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        {% endif %}
-                        {% if hasModule('voyages-package') %} <div class="tab-pane fade {% if not hasModule('sejour') and not hasModule('transfert') %}in active{% endif %}" id="tab-voyages">
-                            <input type="hidden" id="search-type" value="hotel">
-                            <div class="row">
-                         {#       <div id="input-destination" class="col-md-3 borderright">
-                                    <div class="form-group">
-                                        <div class='input-group' id='localisation'>
-                                                <span class="input-group-addon">
-                                                    <img src="{{ asset('assets-commun/images/icons/map.svg') }} "
-                                                         class="social-icon-svg " alt=" ">
-                                                </span>
-                                            <label>Destination</label>
-                                            {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
-                                                <div id="dropdown" class="jsuite-home"></div>
-                                            {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
-                                                <div class="typeahead__container destination">
-                                                    <div class="typeahead__field">
-                                                        <div class="typeahead__query input-marker input-icon">
-                                                            <input class="typeahead_destination"
-                                                                   placeholder="{{ "Ville ou hôtel"|trans }}"
-                                                                   onclick="this.value=''" autocomplete="off">
-                                                        </div>
+                                                        <label>Chambre(s)</label>
+                                                        <input class="form-control read-only" type="text"
+                                                               readonly="readonly"
+                                                               data-toggle="modal" data-target="#occupations" value="">
                                                     </div>
                                                 </div>
-                                            {% endif %}
+                                            </div>
+                                        {% endif %}
+                                        <div class="col-md-2 {% if  not is_mobile() %}no-padding  {% endif %}">
+                                            <button class="btn btn-list" onclick="$('button#callAvailability').click()"
+                                                    type="button" id="btnSearch">RECHERCHER
+                                            </button>
                                         </div>
                                     </div>
-                                </div>#}
-                                <div id="input-daterange" class="col-md-4 borderright">
-                                    <div class="form-group">
-                                        <div class='input-group' id='date'>
+                                </div>
+                            {% endif %}
+                            {% if hasModule('voyages-package') %}
+                                <div class="tab-pane fade {% if not hasModule('sejour') and not hasModule('transfert') %}in active{% endif %}"
+                                     id="tab-voyages">
+                                    <input type="hidden" id="search-type" value="hotel">
+                                    <div class="row">
+                                        {#       <div id="input-destination" class="col-md-3 borderright">
+                                                   <div class="form-group">
+                                                       <div class='input-group' id='localisation'>
+                                                               <span class="input-group-addon">
+                                                                   <img src="{{ asset('assets-commun/images/icons/map.svg') }} "
+                                                                        class="social-icon-svg " alt=" ">
+                                                               </span>
+                                                           <label>Destination</label>
+                                                           {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'jsuites' %}
+                                                               <div id="dropdown" class="jsuite-home"></div>
+                                                           {% elseif configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
+                                                               <div class="typeahead__container destination">
+                                                                   <div class="typeahead__field">
+                                                                       <div class="typeahead__query input-marker input-icon">
+                                                                           <input class="typeahead_destination"
+                                                                                  placeholder="{{ "Ville ou hôtel"|trans }}"
+                                                                                  onclick="this.value=''" autocomplete="off">
+                                                                       </div>
+                                                                   </div>
+                                                               </div>
+                                                           {% endif %}
+                                                       </div>
+                                                   </div>
+                                               </div>#}
+                                        <div id="input-daterange" class="col-md-4 borderright">
+                                            <div class="form-group">
+                                                <div class='input-group' id='date'>
                                                 <span class="input-group-addon">
                                                 <img src="{{ asset('assets-commun/images/icons/calendar.svg') }}"
                                                      class="social-icon-svg " alt=" ">
                                                 </span>
-                                            <label>Arrivée - Départ</label>
-                                            <input type='text' class="form-control read-only" name="daterange" autocomplete="off"
-                                                   readonly="readonly">
+                                                    <label>Arrivée - Départ</label>
+                                                    <input type='text' class="form-control read-only" name="daterange"
+                                                           autocomplete="off"
+                                                           readonly="readonly">
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-3 col-sm-12 col-xs-12 borderright">
-                                    <div class="form-group" id="number-night">
-                                        <div class="input-group">
-                                            <label class="label-filtre" for="nuitees">Nuit(s)</label>
-                                            <input min="1" id="nuitees" type="number" class="form-control bg-input"
-                                                   value="1"
-                                                   name="nuitees">
+                                        <div class="col-md-3 col-sm-12 col-xs-12 borderright">
+                                            <div class="form-group" id="number-night">
+                                                <div class="input-group">
+                                                    <label class="label-filtre" for="nuitees">Nuit(s)</label>
+                                                    <input min="1" id="nuitees" type="number"
+                                                           class="form-control bg-input"
+                                                           value="1"
+                                                           name="nuitees">
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                </div>
 
-                                {% if configAffichage.HOTEL.INPUT_OCCUPATIONS == 'collapsse'  and   not is_mobile() %}
-                                    <div id="input-occupation" class="col-md-4">
-                                        <div class="form-group">
-                                            <div class='input-group' id='passagers'>
+                                        {% if configAffichage.HOTEL.INPUT_OCCUPATIONS == 'collapsse'  and   not is_mobile() %}
+                                            <div id="input-occupation" class="col-md-4">
+                                                <div class="form-group">
+                                                    <div class='input-group' id='passagers'>
                                                 <span class="input-group-addon">
                                             <img src=".{{ asset('assets-commun/images/icons/person.svg') }}"
                                                  class="social-icon-svg " alt=" ">
                                                </span>
-                                                <label>Chambre(s)</label>
-                                                <input class="form-control read-only" type="text"
-                                                       readonly="readonly"
-                                                       data-toggle="collapse" href="#occupations"
-                                                       data-target="#occupations" value="">
+                                                        <label>Chambre(s)</label>
+                                                        <input class="form-control read-only" type="text"
+                                                               readonly="readonly"
+                                                               data-toggle="collapse" href="#occupations"
+                                                               data-target="#occupations" value="">
+                                                    </div>
+                                                </div>
+                                                <div id="occupations" class="collapse dropdown-select-open room-v2"
+                                                     aria-hidden="true">
+                                                    <div class="modal-header">
+                                                        <div class="title-header text-white">Chambres et occupations
+                                                        </div>
+                                                        <button type="button" class="close" data-dismiss="collapse"
+                                                                aria-label="Close" id="cls">
+                                                            <i class="fa fa-close"></i>
+                                                        </button>
+                                                    </div>
+                                                    <div class="modal-body" id="vjs-advanced-search">
+                                                        <template v-for="(room,index) in rooms">
+                                                            <h5 class="room-modal">Chambre ${index + 1}
+                                                                <i v-if="rooms.length>1" title="Supprimer chambre"
+                                                                   @click="removeRoom(index)"
+                                                                   class="fa fa-trash"></i>
+                                                            </h5>
+                                                            <div class="row">
+                                                                <div class="col-sm-6 col-xs-12">
+                                                                    <label class="label-rooms">Adultes</label>
+                                                                    <div class="form-group">
+
+                                                                        <select class="selectpicker"
+                                                                                v-model="room.Adult"
+                                                                                data-live-search="false">
+                                                                            <option v-if="index == 0"
+                                                                                    v-for="item in 10">
+                                                                                ${item}
+                                                                            </option>
+                                                                            <option v-if="index > 0" v-for="item in 11">
+                                                                                ${item-1}
+                                                                            </option>
+                                                                        </select>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-6 col-xs-12">
+                                                                    <label class="label-rooms">Enfants </label>
+                                                                    <div class="form-group">
+
+                                                                        <select class="selectpicker"
+                                                                                v-model="room.children"
+                                                                                @change="editChildren(index)"
+                                                                                data-live-search="false">
+                                                                            <option v-for="item in 5">${item-1}</option>
+                                                                        </select>
+                                                                    </div>
+                                                                </div>
+
+
+                                                            </div>
+                                                            <div class="row ">
+                                                                <div v-for="(item , index) in room.Child"
+                                                                     class=" col-sm-3">
+                                                                    <div class="form-group">
+                                                                        <label class="label-rooms">Age
+                                                                            ${index+1}</label>
+                                                                        <select class="selectpicker"
+                                                                                data-live-search="false"
+                                                                                v-model="room.Child[index]">
+                                                                            <option v-for="age in 17">${age}</option>
+                                                                        </select>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <hr>
+                                                        </template>
+                                                        <div class="row ">
+                                                            <div class="col-md-6 mb-sm-3 col-xs-12">
+                                                                <button class="btn btn-secondary btn-block bnt-joli"
+                                                                        @click="addRoom">+ Ajouter une chambre
+                                                                </button>
+                                                            </div>
+                                                            <div class="col-md-6 col-xs-12 ">
+                                                                <button id="confirm"
+                                                                        class="btn btn-pink btn-block bnt-joli"
+                                                                        @click="Recap">Demander
+                                                                </button>
+                                                            </div>
+
+                                                        </div>
+                                                        <button hidden @click="callAvailability"
+                                                                id="callAvailability"></button>
+                                                    </div>
+                                                </div>
+
                                             </div>
+                                        {% else %}
+                                            <div id="input-occupation" class="col-md-3">
+                                                <div class="form-group">
+                                                    <div class='input-group' id='passagers'>
+                                                <span class="input-group-addon">
+                                            <img src=".{{ asset('assets-commun/images/icons/person.svg') }}"
+                                                 class="social-icon-svg " alt=" ">
+                                               </span>
+                                                        <label>Chambre(s)</label>
+                                                        <input class="form-control read-only" type="text"
+                                                               readonly="readonly"
+                                                               data-toggle="modal" data-target="#occupations" value="">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        <div class="col-md-2 {% if  not is_mobile() %}no-padding  {% endif %}">
+                                            <button class="btn btn-list" onclick="$('button#callAvailability').click()"
+                                                    type="button" id="btnSearch">RECHERCHER
+                                            </button>
                                         </div>
-                                        <div id="occupations" class="collapse dropdown-select-open room-v2"
-                                             aria-hidden="true">
-                                            <div class="modal-header">
-                                                <h4 style="font-size: 15px;margin: 0">Chambres et occupations</h4>
-                                                <button type="button" class="close" data-dismiss="collapse"
-                                                        aria-label="Close" id="cls">
-                                                    <i class="fa fa-close"></i>
+                                    </div>
+                                </div> {% endif %}
+
+                            {% if hasModule('transfert') %}
+                                <div class="tab-pane fade {% if not hasModule('sejour') and not hasModule('voyages-package') %}in active{% endif %}"
+                                     id="tab-transfert">
+
+                                    <div class="contact-form-action">
+                                        <div class="row">
+
+                                            <div class="col-lg-6">
+                                                <div id="input-destination">
+                                                    <div class="input-box mb-2">
+                                                        <label class="label-text"> Lieu de prise en charge </label>
+                                                        <div class="typeahead__container destination">
+                                                            <div class="typeahead__field">
+                                                                <div class="typeahead__query input-marker">
+                                                                    <div class="form-group">
+                                                                        <span class="fas fa-map-marker-alt form-icon"></span>
+
+
+                                                                        <input class="form-control typeahead_depart"
+                                                                               placeholder="{{ "Lieu de prise en charge"|trans }}"
+                                                                               onclick="this.value=''"
+                                                                               autocomplete="off">
+
+
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+
+
+                                            <div class="col-lg-6">
+                                                <div id="input-destination">
+                                                    <div class="input-box mb-2">
+                                                        <label class="label-text"> Lieu de dépôt</label>
+                                                        <div class="typeahead__container destination">
+                                                            <div class="typeahead__field">
+                                                                <div class="typeahead__query input-marker">
+                                                                    <div class="form-group">
+                                                                        <span class="fas fa-map-marker-alt form-icon"></span>
+
+
+                                                                        <input class="form-control typeahead_arriver"
+                                                                               placeholder="{{ "Lieu de dépôt"|trans }}"
+                                                                               onclick="this.value=''"
+                                                                               autocomplete="off">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                            <div class="col-lg-4">
+                                                <div id="input-daterange">
+
+                                                    <div class="input-box mb-3">
+                                                        <label class="label-text">Date et heure de prise en
+                                                            charge</label>
+                                                        <div class="form-group">
+                                                            <span class="fas fa-calendar-alt form-icon"></span>
+                                                            <input type='text' class="form-control read-only"
+                                                                   id="pickup_datetime"
+                                                                   readonly="readonly">
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                            <div class="col-lg-4">
+                                                <div id="input-occupation">
+
+                                                    <div class="input-box mb-3" id='passagers'>
+                                                        <label class="label-text">Passagers et bagages</label>
+                                                        <div class="form-group">
+                                                            <span class="fas fa-users form-icon"></span>
+                                                            <input class="form-control read-only" type="text"
+                                                                   readonly="readonly"
+                                                                   data-toggle="modal" data-target="#passagers-bagage"
+                                                                   value="">
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                            <div class="col-lg-4">
+                                                <button class=" theme-btn margin-top-30px"
+                                                        onclick="$('button#callAvailabilityTransfert').click()"
+                                                        type="button" id="btnSearch">RECHERCHER
                                                 </button>
                                             </div>
-                                            <div class="modal-body" id="vjs-advanced-search">
-                                                <template v-for="(room,index) in rooms">
-                                                    <h5 class="room-modal">Chambre ${index + 1}
-                                                        <i v-if="rooms.length>1" title="Supprimer chambre"
-                                                           @click="removeRoom(index)"
-                                                           class="fa fa-trash"></i>
-                                                    </h5>
-                                                    <div class="row">
-                                                        <div class="col-sm-6 col-xs-12">
-                                                            <label class="label-rooms">Adultes</label>
-                                                            <div class="form-group">
 
-                                                                <select class="selectpicker" v-model="room.Adult"
-                                                                        data-live-search="false">
-                                                                    <option v-if="index == 0" v-for="item in 10">
-                                                                        ${item}
-                                                                    </option>
-                                                                    <option v-if="index > 0" v-for="item in 11">
-                                                                        ${item-1}
-                                                                    </option>
-                                                                </select>
-                                                            </div>
+
+                                        </div>
+
+                                    </div>
+                                </div>
+                            {% endif %}
+
+
+                            {% if hasModule('vol') %}
+                                <div class="tab-pane fade {% if not hasModule('sejour') and not hasModule('voyages-package') and not hasModule('transfert') %}in active{% endif %}"
+                                     id="tab-vol">
+                                    <div class="row padding-10">
+                                        <div class="col-md-12">
+                                            <!-- Nav tabs -->
+                                            <div class="card">
+
+                                                <div class="section-tab section-tab-2 pb-3">
+                                                    <ul class="nav nav-tabs" role="tablist" id="myTab3">
+                                                        <li role="presentation" class="nav-link active">
+                                                            <a href="#aller" aria-controls="home" role="tab"
+                                                               data-toggle="tab">
+
+                                                                Aller Simple </a>
+
+                                                        </li>
+                                                        <li role="presentation" class="nav-link"><a href="#aller-retour"
+                                                                                                    aria-controls="profile"
+                                                                                                    role="tab"
+                                                                                                    data-toggle="tab">Aller
+                                                                & retour</a></li>
+
+
+                                                    </ul>
+                                                </div>
+                                                <!-- Tab panes -->
+                                                <div class="tab-content">
+                                                    <div role="tabpanel" class="tab-pane active" id="aller">
+
+
+                                                        <div class="contact-form-action">
+                                                            <form action="{{ path('availibilityVol') }}"
+                                                                  class="row align-items-center">
+                                                                <div class="col-lg-4">
+                                                                    <div class="input-box mb-2">
+
+                                                                        <label class="label-text"> Départ de </label>
+
+                                                                        <div class="typeahead__container destination">
+                                                                            <div class="typeahead__field">
+                                                                                <div class="typeahead__query input-marker">
+                                                                                    <div class="form-group">
+                                                                                        <span class="fas fa-map-marker-alt form-icon"></span>
+
+
+                                                                                        <input class="form-control select2-hidden-accessible typeahead_destination"
+                                                                                               required
+                                                                                               id="depart" name="depart"
+                                                                                               placeholder="Ville or aéroport"
+                                                                                               onclick="this.value=''">
+                                                                                        <input type="hidden"
+                                                                                               name="departDe">
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <!-- end col-lg-3 -->
+                                                                <div class="col-lg-4">
+                                                                    <div class="input-box mb-2">
+                                                                        <label class="label-text"> Arrivée à </label>
+                                                                        <div class="typeahead__container destination">
+                                                                            <div class="typeahead__field">
+                                                                                <div class="typeahead__query input-marker">
+                                                                                    <div class="form-group">
+                                                                                        <span class="fas fa-map-marker-alt form-icon"></span>
+
+
+                                                                                        <input class="form-control select2-hidden-accessible typeahead_destination"
+                                                                                               required
+                                                                                               name="arrivee"
+                                                                                               onclick="this.value=''">
+                                                                                        <input type="hidden"
+                                                                                               name="arriveeA">
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+
+                                                                <!-- end col-lg-3 -->
+                                                                <div class="col-lg-4">
+
+                                                                    <div id="date_aller_simple">
+
+                                                                        <div class="input-box mb-2">
+                                                                            <label class="label-text"
+                                                                                   for="date_debut_fin">
+                                                                                Heure de départ
+                                                                            </label>
+                                                                            <div class="form-group">
+                                                                                <span class="fas fa-calendar-alt form-icon"></span>
+                                                                                <input type="text" class="form-control"
+                                                                                       name="date_debut"
+                                                                                       readonly="readonly">
+                                                                            </div>
+                                                                        </div>
+
+
+                                                                    </div>
+                                                                </div>
+                                                                <!-- end col-lg-3 -->
+                                                                <div class="col-lg-3">
+                                                                    <div class="input-box mb-3">
+                                                                        <label class="label-text">Passager(s)</label>
+
+                                                                        <div class="form-group">
+                                                                            <span class="fas fa-users form-icon"></span>
+                                                                            <input onclick="myFunction()" readonly
+                                                                                   class="dropbtn form-control"
+                                                                                   id="passager"
+                                                                                   type="text"
+                                                                                   value="Passager(s) : 1">
+
+                                                                            <div id="myDropdown"
+                                                                                 class="dropdown-content">
+                                                                                <div class="passengers">
+
+                                                                                    <div class="d-flex align-items-center justify-content-between">
+                                                                                        <label>Adulte</label>
+                                                                                        <div class="qtyBtn d-flex align-items-center">
+
+                                                                                            <button onclick="document.getElementById('adulte').stepDown();setCountPassage()"
+                                                                                                    class="qtyDec dropbtn">
+                                                                                                -
+                                                                                            </button>
+
+                                                                                            <input class="quantity form-control"
+                                                                                                   min="0"
+                                                                                                   id="adulte"
+                                                                                                   readonly
+                                                                                                   value="1"
+                                                                                                   type="number"
+                                                                                                   name="adulte">
+
+                                                                                            <button onclick="document.getElementById('adulte').stepUp();setCountPassage()"
+                                                                                                    class="qtyInc dropbtn">
+                                                                                                +
+                                                                                            </button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="passengers">
+
+                                                                                    <div class="d-flex align-items-center justify-content-between">
+                                                                                        <label>Enfant (2-11 ans)</label>
+
+                                                                                        <div class="qtyBtn d-flex align-items-center">
+                                                                                            <button onclick="document.getElementById('enfant').stepDown();setCountPassage()"
+                                                                                                    class="qtyDec dropbtn">
+                                                                                                -
+                                                                                            </button>
+
+                                                                                            <input class="quantity form-control col-md-4"
+                                                                                                   min="0"
+                                                                                                   id="enfant"
+                                                                                                   readonly
+                                                                                                   value="0"
+                                                                                                   type="number"
+                                                                                                   name="enfant">
+
+                                                                                            <button onclick="document.getElementById('enfant').stepUp();setCountPassage()"
+                                                                                                    class="qtyInc dropbtn">
+                                                                                                +
+                                                                                            </button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="passengers">
+
+                                                                                    <div class="d-flex align-items-center justify-content-between">
+                                                                                        <label>Bébé sur les genoux
+                                                                                            (-2ans)</label>
+                                                                                        <div class="qtyBtn d-flex align-items-center">
+                                                                                            <button onclick="document.getElementById('bebe').stepDown();setCountPassage()"
+                                                                                                    class="qtyDec dropbtn">
+                                                                                                -
+                                                                                            </button>
+
+                                                                                            <input class="quantity form-control col-md-4"
+                                                                                                   min="0"
+                                                                                                   id="bebe"
+                                                                                                   readonly
+                                                                                                   value="0"
+                                                                                                   type="number"
+                                                                                                   name="bebe">
+
+                                                                                            <button onclick="document.getElementById('bebe').stepUp();setCountPassage()"
+                                                                                                    class="qtyInc dropbtn">
+                                                                                                +
+                                                                                            </button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="passengers">
+
+                                                                                    <div class="d-flex align-items-center justify-content-between">
+                                                                                        <label>Bébé avec siège
+                                                                                            (-2ans)</label>
+
+                                                                                        <div class="qtyBtn d-flex align-items-center">
+                                                                                            <button onclick="document.getElementById('bebesiege').stepDown();setCountPassage()"
+                                                                                                    class="qtyDec dropbtn">
+                                                                                                -
+                                                                                            </button>
+
+                                                                                            <input class="quantity form-control"
+                                                                                                   min="0"
+                                                                                                   id="bebesiege"
+                                                                                                   readonly value="0"
+                                                                                                   type="number"
+                                                                                                   name="bebesiege">
+
+                                                                                            <button onclick="document.getElementById('bebesiege').stepUp();setCountPassage()"
+                                                                                                    class="qtyInc dropbtn">
+                                                                                                +
+                                                                                            </button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="passengers">
+                                                                                    <div class="d-flex align-items-center justify-content-between">
+                                                                                        <label>Jeune (12-24 ans)</label>
+                                                                                        <div class="qtyBtn d-flex align-items-center">
+                                                                                            <button onclick="document.getElementById('jeune').stepDown();setCountPassage()"
+                                                                                                    class="qtyDec dropbtn">
+                                                                                                -
+                                                                                            </button>
+
+                                                                                            <input class="quantity form-control"
+                                                                                                   min="0"
+                                                                                                   id="jeune"
+                                                                                                   readonly
+                                                                                                   value="0"
+                                                                                                   type="number"
+                                                                                                   name="jeune">
+
+                                                                                            <button onclick="document.getElementById('jeune').stepUp();setCountPassage()"
+                                                                                                    class="qtyInc dropbtn">
+                                                                                                +
+                                                                                            </button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="passengers">
+
+                                                                                    <div class="d-flex align-items-center justify-content-between">
+                                                                                        <label>Séniors (> 60
+                                                                                            ans)</label>
+                                                                                        <div class="qtyBtn d-flex align-items-center">
+                                                                                            <button onclick="document.getElementById('senior').stepDown();setCountPassage()"
+                                                                                                    class="qtyDec dropbtn">
+                                                                                                -
+                                                                                            </button>
+
+                                                                                            <input class="quantity form-control"
+                                                                                                   min="0"
+                                                                                                   id="senior"
+                                                                                                   readonly
+                                                                                                   value="0"
+                                                                                                   type="number"
+                                                                                                   name="senior">
+
+                                                                                            <button onclick="document.getElementById('senior').stepUp();setCountPassage()"
+                                                                                                    class="qtyInc dropbtn">
+                                                                                                +
+                                                                                            </button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <!-- end col-lg-3 -->
+
+                                                                <div class="col-lg-3">
+                                                                    <div class="input-box">
+                                                                        <label class="label-text"> Classe</label>
+                                                                        <div class="form-group select-contain">
+                                                                            <select class="select-search form-control select2-hidden-accessible "
+                                                                                    id="Class-a"
+                                                                                    required
+                                                                                    name="classe">
+                                                                                <option value="" default
+                                                                                        selected> {{ "classe"|trans }}</option>
+                                                                                {% for class in classes.Resultat %}
+                                                                                    <option {% if class.id == classe %} selected {% endif %}
+                                                                                            value="{{ class.id }}">{{ class.typeClasse }}</option>
+                                                                                {% endfor %}
+                                                                            </select>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <!-- end col-lg-3 -->
+                                                                <div class="col-lg-3">
+
+                                                                    <ul>
+                                                                        <li>
+                                                                            <input type="checkbox" id="avec_baggages"
+                                                                                   value="avec_baggages"
+                                                                                   name="avec_baggages">
+                                                                            <label for="avec_baggages"> Avec
+                                                                                baggages</label>
+
+                                                                        </li>
+                                                                        <li>
+
+                                                                            <input type="checkbox" id="remboursable"
+                                                                                   value="remboursable"
+                                                                                   name="remboursable">
+                                                                            <label for="remboursable">
+                                                                                Remboursable </label>
+
+                                                                        </li>
+
+                                                                        <li>
+
+                                                                            <input type="checkbox" id="vol_direct"
+                                                                                   name="vol_direct"
+                                                                                   value="vol_direct"/>
+                                                                            <label for="vol_direct">Vol direct</label>
+
+                                                                        </li>
+
+                                                                    </ul>
+                                                                </div>
+                                                                <div class="col-lg-3">
+                                                                    <button id="btnSearch" onclick=""
+                                                                            class="theme-btn  margin-top-30px ">
+                                                                        Recherchez
+                                                                    </button>
+                                                                </div>
+                                                            </form>
                                                         </div>
-                                                        <div class="col-md-6 col-xs-12">
-                                                            <label class="label-rooms">Enfants </label>
-                                                            <div class="form-group">
+                                                    </div>
 
-                                                                <select class="selectpicker" v-model="room.children"
-                                                                        @change="editChildren(index)"
-                                                                        data-live-search="false">
-                                                                    <option v-for="item in 5">${item-1}</option>
-                                                                </select>
-                                                            </div>
+
+                                                    <div role="tabpanel" class="tab-pane" id="aller-retour">
+                                                        <div class="contact-form-action">
+                                                            <form action="{{ path('availibilityVol') }}"
+                                                                  class="row align-items-center">
+                                                                <div class="col-lg-4">
+                                                                    <div class="input-box">
+
+                                                                        <label class="label-text"> Départ de </label>
+
+                                                                        <div class="typeahead__container destination">
+                                                                            <div class="typeahead__field">
+                                                                                <div class="typeahead__query input-marker">
+                                                                                    <div class="form-group">
+                                                                                        <span class="fas fa-map-marker-alt form-icon"></span>
+
+                                                                                        {#  <input class="form-control" type="text" placeholder="City or airport" />#}
+                                                                                        <input class="form-control select2-hidden-accessible typeahead_destination"
+                                                                                               required
+                                                                                               id="depart" name="depart"
+                                                                                               placeholder="Ville or aéroport">
+                                                                                        <input type="hidden"
+                                                                                               name="departDe">
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <!-- end col-lg-3 -->
+                                                                <div class="col-lg-4">
+                                                                    <div class="input-box">
+                                                                        <label class="label-text"> Arrivée à </label>
+                                                                        <div class="typeahead__container destination">
+                                                                            <div class="typeahead__field">
+                                                                                <div class="typeahead__query input-marker">
+                                                                                    <div class="form-group">
+                                                                                        <span class="fas fa-map-marker-alt form-icon"></span>
+
+
+                                                                                        <input class="form-control select2-hidden-accessible typeahead_destination"
+                                                                                               required
+                                                                                               name="arrivee">
+                                                                                        <input type="hidden"
+                                                                                               name="arriveeA">
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+
+                                                                <!-- end col-lg-3 -->
+                                                                <div class="col-lg-4">
+
+                                                                    <div id="date_aller_retour">
+
+
+                                                                        <div class="input-box mb-2">
+                                                                            <label class="label-text"
+                                                                                   for="date_debut_fin">
+                                                                                Heure de départ / Heure de retour
+                                                                            </label>
+                                                                            <div class="form-group">
+                                                                                <span class="fas fa-calendar-alt form-icon"></span>
+                                                                                <input type="text" class="form-control"
+                                                                                       name="date_debut_fin"
+                                                                                       readonly="readonly">
+                                                                            </div>
+                                                                        </div>
+
+
+                                                                    </div>
+                                                                </div>
+                                                                <!-- end col-lg-3 -->
+                                                                <div class="col-lg-3">
+                                                                    <div class="input-box">
+                                                                        <label class="label-text no-padding">Passengers</label>
+                                                                        <div class="form-group">
+
+                                                                            <span class="fas fa-users form-icon"></span>
+                                                                            <div class="dropdown dropdown-contain gty-container">
+
+                                                                                <a class="dropdown-toggle dropdown-btn"
+                                                                                   href="#" role="button"
+                                                                                   data-toggle="dropdown"
+                                                                                   aria-expanded="false">
+                                                                                <span class="adult" data-text="Adult"
+                                                                                      data-text-multi="Adults">0 Adult</span>
+                                                                                    -
+                                                                                    <span class="children"
+                                                                                          data-text="Child"
+                                                                                          data-text-multi="Children">0 Child</span>
+                                                                                </a>
+                                                                                <div class="dropdown-menu dropdown-menu-wrap">
+                                                                                    <div class="dropdown-item mb-2">
+                                                                                        <div class="qty-box d-flex align-items-center justify-content-between">
+                                                                                            <label>Adults</label>
+                                                                                            <div class="qtyBtn d-flex align-items-center">
+                                                                                                <div class="qtyDec">
+
+                                                                                                    <i class="fas fa-minus"></i>
+                                                                                                </div>
+                                                                                                <input type="text"
+                                                                                                       name="adult_number"
+                                                                                                       value="0"/>
+                                                                                                <div class="qtyInc">
+                                                                                                    <i class="fas fa-plus"></i>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="dropdown-item mb-2">
+                                                                                        <div class="qty-box d-flex align-items-center justify-content-between">
+                                                                                            <label>Children</label>
+                                                                                            <div class="qtyBtn d-flex align-items-center">
+                                                                                                <div class="qtyDec">
+                                                                                                    <i class="fas fa-minus"></i>
+                                                                                                </div>
+                                                                                                <input type="text"
+                                                                                                       name="child_number"
+                                                                                                       value="0"/>
+                                                                                                <div class="qtyInc">
+                                                                                                    <i class="fas fa-plus"></i>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="dropdown-item mb-2">
+                                                                                        <div class="qty-box d-flex align-items-center justify-content-between">
+                                                                                            <label>Infants</label>
+                                                                                            <div class="qtyBtn d-flex align-items-center">
+                                                                                                <div class="qtyDec">
+                                                                                                    <i class="fas fa-minus"></i>
+                                                                                                </div>
+                                                                                                <input type="text"
+                                                                                                       name="infants_number"
+                                                                                                       value="0"/>
+                                                                                                <div class="qtyInc">
+                                                                                                    <i class="fas fa-plus"></i>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <!-- end dropdown -->
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <!-- end col-lg-3 -->
+
+                                                                <div class="col-lg-3">
+                                                                    <div class="input-box">
+                                                                        <label class="label-text"> Classe</label>
+                                                                        <div class="form-group select-contain">
+                                                                            <select class="select-search form-control select2-hidden-accessible "
+                                                                                    id="Class-a"
+                                                                                    required
+                                                                                    name="classe">
+                                                                                <option value="" default
+                                                                                        selected> {{ "classe"|trans }}</option>
+                                                                                {% for class in classes.Resultat %}
+                                                                                    <option {% if class.id == classe %} selected {% endif %}
+                                                                                            value="{{ class.id }}">{{ class.typeClasse }}</option>
+                                                                                {% endfor %}
+                                                                            </select>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <!-- end col-lg-3 -->
+                                                                <div class="col-lg-3">
+
+                                                                    <ul>
+                                                                        <li>
+                                                                            <input type="checkbox" id="avec_baggages"
+                                                                                   value="avec_baggages"
+                                                                                   name="avec_baggages">
+                                                                            <label for="avec_baggages"> Avec
+                                                                                baggages</label>
+
+                                                                        </li>
+                                                                        <li>
+
+                                                                            <input type="checkbox" id="remboursable"
+                                                                                   value="remboursable"
+                                                                                   name="remboursable">
+                                                                            <label for="remboursable">
+                                                                                Remboursable </label>
+
+                                                                        </li>
+
+                                                                        <li>
+
+                                                                            <input type="checkbox" id="vol_direct"
+                                                                                   name="vol_direct"
+                                                                                   value="vol_direct"/>
+                                                                            <label for="vol_direct">Vol direct</label>
+
+                                                                        </li>
+
+                                                                    </ul>
+                                                                </div>
+                                                                <div class="col-lg-3">
+                                                                    <button id="btnSearch" onclick=""
+                                                                            class="theme-btn  margin-top-30px ">
+                                                                        Recherchez
+                                                                    </button>
+                                                                </div>
+                                                            </form>
                                                         </div>
 
 
                                                     </div>
-                                                    <div class="row ">
-                                                        <div v-for="(item , index) in room.Child" class=" col-sm-3">
-                                                            <div class="form-group">
-                                                                <label class="label-rooms">Age ${index+1}</label>
-                                                                <select class="selectpicker"
-                                                                        data-live-search="false"
-                                                                        v-model="room.Child[index]">
-                                                                    <option v-for="age in 17">${age}</option>
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                    </div>
 
-                                                    <hr style=" margin-top: 0px;margin-bottom: 15px; ">
-                                                </template>
-                                                <div class="row ">
-                                                    <div class="col-md-6 mb-sm-3 col-xs-12">
-                                                        <button class="btn btn-secondary btn-block bnt-joli"
-                                                                @click="addRoom">+ Ajouter une chambre
-                                                        </button>
-                                                    </div>
-                                                    <div class="col-md-6 col-xs-12 ">
-                                                        <button id="confirm" class="btn btn-pink btn-block bnt-joli"
-                                                                @click="Recap">Demander
-                                                        </button>
-                                                    </div>
 
                                                 </div>
-                                                <button hidden @click="callAvailability"
-                                                        id="callAvailability"></button>
                                             </div>
                                         </div>
-
-                                    </div>
-                                {% else %}
-                                    <div id="input-occupation" class="col-md-3">
-                                        <div class="form-group">
-                                            <div class='input-group' id='passagers'>
-                                                <span class="input-group-addon">
-                                            <img src=".{{ asset('assets-commun/images/icons/person.svg') }}"
-                                                 class="social-icon-svg " alt=" ">
-                                               </span>
-                                                <label>Chambre(s)</label>
-                                                <input class="form-control read-only" type="text"
-                                                       readonly="readonly"
-                                                       data-toggle="modal" data-target="#occupations" value="">
-                                            </div>
-                                        </div>
-                                    </div>
-                                {% endif %}
-                                <div class="col-md-2 {% if  not is_mobile() %}no-padding  {% endif %}">
-                                    <button class="btn btn-list" onclick="$('button#callAvailability').click()"
-                                            type="button" id="btnSearch">RECHERCHER
-                                    </button>
-                                </div>
-                            </div>
-                        </div> {% endif %}
-
-                        {% if hasModule('transfert') %}
-                            <div class="tab-pane fade {% if not hasModule('sejour') and not hasModule('voyages-package') %}in active{% endif %}"
-                                 id="tab-transfert">
-                                <div class="row">
-                                    <div id="input-destination" class="col-md-2 borderright">
-                                        <div class="form-group">
-                                            <div class='input-group' id='localisation'>
-                                                <span class="input-group-addon">
-                                                    <img src="{{ asset('assets-commun/images/icons/map.svg') }} "
-                                                         class="social-icon-svg " alt=" ">
-                                                </span>
-                                                <label>Lieu de prise en charge</label>
-                                                    <div class="typeahead__container">
-                                                        <div class="typeahead__field">
-                                                            <div class="typeahead__query input-marker input-icon">
-                                                                <input class="typeahead_depart"
-                                                                       placeholder="{{ "Lieu de prise en charge"|trans }}"
-                                                                       onclick="this.value=''" autocomplete="off">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div id="input-destination" class="col-md-2 borderright">
-                                        <div class="form-group">
-                                            <div class='input-group' id='localisation'>
-                                                <span class="input-group-addon">
-                                                    <img src="{{ asset('assets-commun/images/icons/map.svg') }} "
-                                                         class="social-icon-svg " alt=" ">
-                                                </span>
-                                                <label>Lieu de dépôt</label>
-                                                    <div class="typeahead__container">
-                                                        <div class="typeahead__field">
-                                                            <div class="typeahead__query input-marker input-icon">
-                                                                <input class="typeahead_arriver"
-                                                                       placeholder="{{ "Lieu de dépôt"|trans }}"
-                                                                       onclick="this.value=''" autocomplete="off">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div id="input-daterange" class="col-md-3 borderright">
-                                        <div class="form-group">
-                                            <div class='input-group' id='date'>
-                                                <span class="input-group-addon">
-                                                <img src="{{ asset('assets-commun/images/icons/calendar.svg') }}"
-                                                     class="social-icon-svg " alt=" ">
-                                                </span>
-                                                <label>Date et heure de prise en charge</label>
-                                                <input type='text' class="form-control read-only" id="pickup_datetime"
-                                                       readonly="readonly">
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div id="input-occupation" class="col-md-3">
-                                        <div class="form-group">
-                                            <div class='input-group' id='passagers'>
-                                                <span class="input-group-addon">
-                                            <img src=".{{ asset('assets-commun/images/icons/person.svg') }}"
-                                                 class="social-icon-svg " alt=" ">
-                                               </span>
-                                                <label>Passagers et bagages</label>
-                                                <input class="form-control read-only" type="text"
-                                                       readonly="readonly"
-                                                       data-toggle="modal" data-target="#passagers-bagage" value="">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2 {% if  not is_mobile() %}no-padding  {% endif %}">
-                                        <button class="btn btn-list"
-                                                onclick="$('button#callAvailabilityTransfert').click()"
-                                                type="button" id="btnSearch">RECHERCHER
-                                        </button>
                                     </div>
                                 </div>
-                            </div>
-                        {% endif %}
+                            {% endif %}
 
+                        </div>
                     </div>
                 </div>
             </div>
-
         </div>
     </div>
+
 </div>
-
-<div class="modal fade" id="occupations" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 style=" color: #fff; position: absolute; left: 15px; top: 13px;margin-top: 0px !important;margin-bottom: 0px !important; font-size: 20px !important;">
-                    Chambres et occupations</h3>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <i class="fa fa-close"></i>
-                </button>
-            </div>
-            <div class="modal-body" id="vjs-advanced-search">
-                <template v-for="(room,index) in rooms">
-                    <h5 style=" margin-bottom: 0px; font-weight: bold">Chambre ${index + 1}
-                        <i v-if="rooms.length>1" title="Supprimer chambre" @click="removeRoom(index)"
-                           class="fa fa-trash"></i>
-                    </h5>
-                    <div class="row">
-                        <div class="col-sm-3 col-xs-12">
-                            <div class="form-group">
-                                <label style="font-weight: bold">Adultes</label>
-                                <select class="selectpicker" v-model="room.Adult" data-live-search="false" ref="select">
-                                    <option v-if="index == 0" v-for="item in {{ configAffichage.HOTEL.MAX_ADULTE }}">
-                                        ${item}
-                                    </option>
-                                    <option v-if="index > 0" v-for="item in ({{ configAffichage.HOTEL.MAX_ADULTE }}+1)">
-                                        ${item-1}
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-3 col-xs-12">
-                            <div class="form-group">
-                                <label style="font-weight: bold">Enfants</label>
-                                <select class="selectpicker" v-model="room.children" @change="editChildren(index)" ref="select"
-                                        data-live-search="false">
-                                    <option v-for="item in ({{ configAffichage.HOTEL.MAX_ENFANT }}+1)">${item-1}
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div v-for="(item , index) in room.Child" class="col-sm-3">
+    <div class="modal fade" id="occupations" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="title-header text-white">
+                        Chambres et occupations
+                    </div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <i class="fa fa-close"></i>
+                    </button>
+                </div>
+                <div class="modal-body" id="vjs-advanced-search">
+                    <template v-for="(room,index) in rooms">
+                        <h5>Chambre ${index + 1}
+                            <i v-if="rooms.length>1" title="Supprimer chambre" @click="removeRoom(index)"
+                               class="fa fa-trash"></i>
+                        </h5>
+                        <div class="row">
+                            <div class="col-sm-3 col-xs-12">
                                 <div class="form-group">
-                                    <label style=" white-space: nowrap;font-weight: bold ">Age ${index+1}</label>
-                                    <select class="selectpicker" data-live-search="false" ref="select"
-                                            v-model="room.Child[index]">
-                                        <option v-for="age in {{ configAffichage.HOTEL.MAX_AGE_ENFANT }}"
-                                                v-if="age >= {{ configAffichage.HOTEL.MIN_AGE_ENFANT }}">${age}
+                                    <label>Adultes</label>
+                                    <select class="selectpicker" v-model="room.Adult" data-live-search="false"
+                                            ref="select">
+                                        <option v-if="index == 0"
+                                                v-for="item in {{ configAffichage.HOTEL.MAX_ADULTE }}">
+                                            ${item}
+                                        </option>
+                                        <option v-if="index > 0"
+                                                v-for="item in ({{ configAffichage.HOTEL.MAX_ADULTE }}+1)">
+                                            ${item-1}
                                         </option>
                                     </select>
                                 </div>
                             </div>
+                            <div class="col-md-3 col-xs-12">
+                                <div class="form-group">
+                                    <label>Enfants</label>
+                                    <select class="selectpicker" v-model="room.children" @change="editChildren(index)"
+                                            ref="select"
+                                            data-live-search="false">
+                                        <option v-for="item in ({{ configAffichage.HOTEL.MAX_ENFANT }}+1)">${item-1}
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div v-for="(item , index) in room.Child" class="col-sm-3">
+                                    <div class="form-group">
+                                        <label>Age ${index+1}</label>
+                                        <select class="selectpicker" data-live-search="false" ref="select"
+                                                v-model="room.Child[index]">
+                                            <option v-for="age in {{ configAffichage.HOTEL.MAX_AGE_ENFANT }}"
+                                                    v-if="age >= {{ configAffichage.HOTEL.MIN_AGE_ENFANT }}">${age}
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
 
-                    <hr style=" margin-top: 0px;margin-bottom: 15px; ">
-                </template>
+                        <hr>
+                    </template>
 
-                <div class="row ">
-                    <div class="col-md-6 mb-sm-3 col-xs-12" style="margin-bottom: 15px; ">
-                        <button class="btn btn-warning btn-block" @click="addRoom">+ Ajouter une chambre</button>
-                    </div>
-                    <div class="col-md-6 col-xs-12" style="margin-bottom: 15px;">
-                        <button class="btn btn-primary btn-block" @click="Recap">Demander</button>
-                    </div>
+                    <div class="row ">
+                        <div class="col-md-6 mb-sm-3 col-xs-12">
+                            <button class="btn btn-warning btn-block" @click="addRoom">+ Ajouter une chambre</button>
+                        </div>
+                        <div class="col-md-6 col-xs-12">
+                            <button class="btn btn-primary btn-block" @click="Recap">Demander</button>
+                        </div>
 
+                    </div>
+                    <button hidden @click="callAvailability" id="callAvailability"></button>
                 </div>
-                <button hidden @click="callAvailability" id="callAvailability"></button>
             </div>
         </div>
     </div>
-</div>
 
-<div class="modal fade" id="passagers-bagage" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <p style=" color: #fff; position: absolute; left: 15px; top: 20px; ">  {{ "Passagers et bagages"|trans }}</p>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
-                </button>
-            </div>
-            <div class="modal-body" id="vjs-transfert-search">
-                <div class="row">
-                    <div class="col-sm-3">
-                        <div class="form-group">
-                            <label> {{ "Passagers"|trans }} </label>
-                            <select class="selectpicker" v-model="passagers"
-                                    data-live-search="false">
-                                <option v-for="item in 5">
-                                    ${item}
-                                </option>
-                            </select>
+    <div class="modal fade" id="passagers-bagage" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="title-header text-white">  {{ "Passagers et bagages"|trans }}</div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i
+                                class="fa fa-close"></i>
+                    </button>
+                </div>
+                <div class="modal-body" id="vjs-transfert-search">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label> {{ "Passagers"|trans }} </label>
+                                <select class="selectpicker" v-model="passagers"
+                                        data-live-search="false">
+                                    <option v-for="item in 5">
+                                        ${item}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>  {{ "Bagage(s)"|trans }}</label>
+                                <select class="selectpicker" v-model="bagage"
+                                        data-live-search="false">
+                                    <option v-for="item in 6">${item-1}
+                                    </option>
+                                </select>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="form-group">
-                            <label>  {{ "Bagage(s)"|trans }}</label>
-                            <select class="selectpicker" v-model="bagage"
-                                    data-live-search="false">
-                                <option v-for="item in 6">${item-1}
-                                </option>
-                            </select>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <button data-dismiss="modal" class="btn btn-primary btn-block"
+                                    @click="Recap"> {{ "Demander"|trans }}</button>
                         </div>
                     </div>
+                    <button hidden @click="callAvailability" id="callAvailabilityTransfert"></button>
                 </div>
-                <hr style=" margin-top: 0px;margin-bottom: 15px; ">
-                <div class="row">
-                    <div class="col-md-6">
-                        <button data-dismiss="modal" class="btn btn-primary btn-block" @click="Recap"> {{ "Demander"|trans }}</button>
-                    </div>
-                </div>
-                <button hidden @click="callAvailability" id="callAvailabilityTransfert"></button>
             </div>
         </div>
     </div>
-</div>
 
-<script>
-    document.addEventListener("DOMContentLoaded", () => {
-        $("button#cls").click(function () {
-            $(".collapse").removeClass("in");
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            $("button#cls").click(function () {
+                $(".collapse").removeClass("in");
+            });
+            $("button#confirm").click(function () {
+                $(".collapse").removeClass("in");
+            });
         });
-        $("button#confirm").click(function () {
-            $(".collapse").removeClass("in");
-        });
-    });
-</script>
+    </script>
+
