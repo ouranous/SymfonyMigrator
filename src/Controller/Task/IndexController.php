@@ -218,7 +218,7 @@ class IndexController extends AbstractController
                 /*dd($result);*/
 
                 if ($result) {
-                    $msg = "<span style='color:green'> task ajoute avec succès !</span>";
+                    $msg = "<span style='color:green'> ticket ajoute avec succès !</span>";
                     $this->addFlash('success', $msg);
                 } else {
                     $msg = '<span style="color:red">Echèc d\'ajout</span>';
