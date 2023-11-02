@@ -36,9 +36,9 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/task/liste/{page}/{priority}/{type}/{etat}/{assignedTo}/{createdBy}/{libelle}/{dateDebut}/{dateFin}/{sort}/{direction}",options={"expose"=true}, name="task_liste",defaults={"page":1,"priority":"all","type":"all","etat":"all","assignedTo":"all","createdBy":"all","libelle":"all","dateDebut":"_","dateFin":"_","sort":"t.id","direction":"desc"})
+     * @Route("/ticket/liste/{page}/{priority}/{type}/{etat}/{assignedTo}/{createdBy}/{libelle}/{dateDebut}/{dateFin}/{sort}/{direction}",options={"expose"=true}, name="ticket_liste",defaults={"page":1,"priority":"all","type":"all","etat":"all","assignedTo":"all","createdBy":"all","libelle":"all","dateDebut":"_","dateFin":"_","sort":"t.id","direction":"desc"})
      */
-    public function listTasks($page, $priority, $type, $etat, $assignedTo, $createdBy, $libelle, $dateDebut, $dateFin, $sort, $direction, Session $session, WSTask $wstask, Request $request): Response
+    public function listeTicket($page, $priority, $type, $etat, $assignedTo, $createdBy, $libelle, $dateDebut, $dateFin, $sort, $direction, Session $session, WSTask $wstask, Request $request): Response
     {
 
         /*dd($params);*/
@@ -80,9 +80,9 @@ class IndexController extends AbstractController
 
 
     /**
-     * @Route("/task/details/{id}", name="task_details")
+     * @Route("/ticket/details-ticket/{id}", name="details_ticket")
      */
-    public function detailsTasks($id, WSTask $wstask, Session $session, Request $request): Response
+    public function detailsTicket($id, WSTask $wstask, Session $session, Request $request): Response
     {
         $detailTask = $wstask->getDetails($id);
 
@@ -93,7 +93,7 @@ class IndexController extends AbstractController
         /*dd($detailTask);*/
         if (isset($detailTask['Error'])) {
             $this->addFlash('danger', $detailTask['Error']);
-            return $this->redirectToRoute('task_liste');
+            return $this->redirectToRoute('ticket_liste');
         }
 
         $form = $this->createFormBuilder()
@@ -125,7 +125,7 @@ class IndexController extends AbstractController
                     $this->addFlash('danger', $msg);
                 }
 
-                return $this->redirectToRoute('task_details', ['id' => $id]);
+                return $this->redirectToRoute('details_ticket', ['id' => $id]);
 
 
             }
@@ -144,9 +144,9 @@ class IndexController extends AbstractController
 
 
     /**
-     * @Route("/task/addTask", name="task_add")
+     * @Route("/ticket/ajout-ticket", name="ajout_ticket")
      */
-    public function addTasks(WSTask $wstask, Session $session, Request $request, GeneraleExtension $generaleExtension): Response
+    public function ajoutTicket(WSTask $wstask, Session $session, Request $request, GeneraleExtension $generaleExtension): Response
     {
         if (!is_null($this->get('session')->get('client')['amicale']['personnelles']))
             foreach ($this->get('session')->get('client')['amicale']['personnelles'] as $usr) {
@@ -225,7 +225,7 @@ class IndexController extends AbstractController
                     $this->addFlash('danger', $msg);
                 }
 
-                return $this->redirectToRoute('task_liste');
+                return $this->redirectToRoute('ticket_liste');
 
 
           }
