@@ -37,6 +37,7 @@ class Generale
         $urlOldSHT = "$endpoint/api-sht/";
         $urlVO = "$endpoint/api-vo/";
         $urlLV = "$endpoint/api-lv/";
+        $urlTASK = "$endpoint/api-task/";
         $urlCMS = "$endpoint/api-cms/";
         $urlTransfert = "$endpoint/api-t/";
         $urlAUTH = "$endpoint/api-auth/";

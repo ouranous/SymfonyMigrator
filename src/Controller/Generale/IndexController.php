@@ -1130,7 +1130,7 @@ class IndexController extends AbstractController
                     'Economy' => 'Economy',
                     'First' => 'First',
                     'Business' => 'Business',
-                ],
+                ]
             ])
             ->add('vol', ChoiceType::class, [
                 'choices' => [

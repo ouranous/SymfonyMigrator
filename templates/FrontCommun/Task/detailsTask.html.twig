@@ -1,0 +1,277 @@
+{% set configAffichage = getConfigAffichage() %}
+{% extends 'FrontCommun/base.html.twig' %}
+ {% block title %} {{ "Details Task"|trans }} {% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/mobile-sidebar.css') }}">
+
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/choices.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/loading.css') }}"/>
+
+    <style>
+        ul.pagination li a {
+            cursor: pointer;
+        }
+
+        .info-row .tagcloud a {
+            margin-right: 5px;
+        }
+    </style>
+    <style>
+        .loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            z-index: 99999999999;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .empty-page .jumbotron {
+            right: 0;
+            max-width: 1140px;
+            height: 60vh;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            position: absolute;
+        }
+
+    </style>
+
+{% endblock %}
+{% block body %}
+    <div class="container" id="container">
+        <div class="page-title breadcrumb-top">
+            <div class="row">
+
+                <div class="col-sm-12" id="vjs-sort-voyages">
+
+
+                    {% for article in ArticlesElement().desktop %}
+                        {% if article.code=="loading" %}
+                            <div class="loader-wrapper">
+                                <img src=" {{ domaineBack() }}{{ '/file_manager/source/loader-aval.gif' }}"
+                                     class="my-loding">
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+
+
+
+                    {#  <div class="page-title-left" v-else>
+                          <h1 class="title-head">${ nbr_voyages } {{ title }} </h1>
+                      </div>#}
+
+
+                </div>
+            </div>
+        </div>
+        <div class="row">
+
+            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 mt-2">
+
+
+                {#-------------------------------------------- start details info ----------------------------------------#}
+                <aside id="sidebar" class="sidebar-white">
+                    <div class="widget widget-range">
+                        <div id="vjs-refine-result" class="widget-body">
+
+                            <div class="hidden-sm hidden-xs">
+                                <h2 id="availibility_voyage"> {{ "Tâches N° "|trans }}{{ details.id }}</h2>
+
+                            </div>
+                            <ul class="pkg-total-list">
+                                <li>
+                                    <div>
+                                        <span class="pull-left"> libelle  </span>
+                                        <span class="pull-right"><strong>{{ details.libelle }}</strong></span>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div>
+                                        <span class="pull-left"> Statut</span>
+                                        <span class="pull-right">
+                                        {% if  details.etat == 1 %}
+                                            <span class="label label-primary"> {{ details.showetat }}</span>
+                                        {% elseif details.etat == 2 %}
+                                            <span class="label label-danger"> {{ details.showetat }}</span>
+                                        {% elseif details.etat == 3 %}
+                                            <span class="label label-warning"> {{ details.showetat }}</span>
+                                        {% elseif details.etat == 4 %}
+                                            <span class="label label-warning"> {{ details.showetat }}</span>
+                                        {% elseif details.etat == 5 %}
+                                            <span class="label label-success"> {{ details.showetat }}</span>
+                                        {% endif %}
+                                            </span>
+
+                                    </div>
+                                </li>
+
+                                <li>
+                                    <div>
+                                        <span class="pull-left"> Priorité </span>
+                                        <span class="pull-right">
+                                               {% if  details.priority == 'Haute' %}
+                                                   <span class="label label-danger"> {{ details.priority }}</span>
+                                        {% elseif details.priority == 'Moyenne' %}
+                                                   <span class="label label-warning"> {{ details.priority }}</span>
+                                        {% elseif details.priority == 'Basse' %}
+                                                   <span class="label label-success"> {{ details.priority }}</span>
+                                               {% endif %}
+                                        </span>
+                                    </div>
+                                </li>
+
+                                <li>
+                                    <div>
+                                        <span class="pull-left"> Assignée à</span>
+                                        <span class="pull-right">
+                                        {% for to in  details.assignedTo %}
+                                            <span class="label label-primary m-5"> {{ to }}</span>
+                                        {% endfor %}
+                                       </span>
+                                    </div>
+                                </li>
+
+                                <li>
+                                    <div>
+                                        <span class="pull-left"> Créé par  </span>
+                                        <span class="pull-right"><strong>{{ details.createdBy }}</strong></span>
+                                    </div>
+                                </li>
+
+                                <li>
+                                    <div>
+                                        <span class="pull-left"> Créé le  </span>
+                                        <span class="pull-right"><strong>{{ details.created }}</strong></span>
+                                    </div>
+                                </li>
+
+
+                            </ul>
+
+
+                        </div>
+                    </div>
+                </aside>
+                {#---------------------------------------------- end details info ----------------------------------------#}
+
+
+            </div>
+
+            <div class="col-lg-9 col-md-9 col-sm-12 col-xs-12  mt-2">
+
+                {#--------------------------------------------------- start block  commite ----------------------------------#}
+{#{{ dump(comm) }}#}
+          {#      <div class="info-title">
+                    <h2 class="info-title-left"><i  class="fa fa-tasks"></i>   {{"Description"|trans}}</h2>
+                </div>#}
+                <div class="jumbotron jumbotron-fluid">
+
+                    <div class="container">
+                        <h4> {{ details.description  }}</h4>
+                    </div>
+                </div>
+                {% if comm | length < 1 %}
+                {#    <div class="jumbotron jumbotron-fluid" style="background-image: url('{{ domaineBack() }}{{ '/file_manager/source/soon.jpg' }}')">
+                        <div class="container">
+                            <h3 class="display-4"> {{ details.description | trans }}</h3>
+
+                        </div>
+                    </div>#}
+                {% else %}
+
+            {% endif %}
+                <div class="info-title">
+                    <h2 class="info-title-left"><i  class="fa fa-comments"></i>   {{"Commentaires"|trans}} {{ comm | length}} </h2>
+                </div>
+                <div class="property-listing list-view">
+
+                    {% for com in commits %}
+                        <div class="item-wrap">
+                            <div class="property-item table-list">
+                                <div class="voyage-header" id="voyage">
+
+
+                                    <div class="item-body">
+
+                                        <div class="col table-cell">
+                                            <div class="info-row">
+
+
+
+                                                <h3> De :  {{ com.utilisateur  }} </h3>
+                                                <h4 class="property-location"> {{ com.text|raw|trans }}  </h4>
+
+
+                                            </div>
+
+                                        </div>
+
+                                        <div class="table-cell hidden-gird-cell" id="flex-col">
+
+                                            <div class="info-row price">
+                                            </div>
+                                            <h4> {{ com.date }}  </h4>
+                                        </div>
+
+
+
+                                    </div>
+                                </div>
+
+
+                            </div>
+                        </div>
+                    {% endfor %}
+                    <hr>
+                </div>
+
+                <div  >
+                    <h5 class="info-title-left"><i  class="fa fa-edit"></i>   {{"Votre commentaire"|trans}}  </h5>
+                </div>
+            {{ form_start(form) }}
+
+            <div class="row">
+
+                <div class="col-sm-12">
+                    <div class="form-group">
+                        <label for="first_name" class="required"> {{"Description"|trans}} <span class="text-danger">*</span></label>
+                        {{ form_widget(form.description,{ 'attr': {'rows' : '5',}} ) }}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-secondary btn-long">  {{"Ajouter"|trans}}  </button>
+                </div>
+            </div>
+            {{ form_widget(form._token) }}
+            {{ form_end(form) }}
+            {#--------------------------------------------------- end block  commite ------------------------------------#}
+
+
+        </div>
+
+
+    </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('assets-commun/js/jquery.mCustomScrollbar.concat.min.js') }}"></script>
+    <script src="{{ asset('assets-commun/js/vuejs-component/vue-paginate.js') }}"></script>
+    <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
+
+{% endblock %}
+
