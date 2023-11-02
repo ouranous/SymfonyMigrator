@@ -97,7 +97,8 @@ class IndexController extends AbstractController
         }
 
         $form = $this->createFormBuilder()
-            ->add('description', TextareaType::class, array('attr' => array('rows' => '5'),))
+            /*->add('description', TextareaType::class)*/
+            ->add('description', TextareaType::class, array('attr' => array('rows' => '5')) )
             ->getForm();
 
         if ($request->isMethod('POST')) {
@@ -154,7 +155,7 @@ class IndexController extends AbstractController
 
         $form = $this->createFormBuilder()
             ->add('libelle', TextType::class)
-            ->add('description', TextareaType::class, array('attr' => array('rows' => '5'),))
+            ->add('description', TextareaType::class, array('attr' => array('rows' => '10'),))
             ->add('priority', ChoiceType::class, array(
                 'required' => true,
                 'choices' => array(
@@ -163,7 +164,17 @@ class IndexController extends AbstractController
                     "Haute" => 3
                 )
             ))
-            ->add('etat', ChoiceType::class, array(
+            ->add('type', ChoiceType::class, array(
+                    'required' => true,
+                    'choices' => array(
+                        "Erreur bloquante" => 1,
+                        "Erreur non bloquante" => 2,
+                        "Amélioration" => 3,
+                        "Commercial" => 4,
+                    )
+                ))
+
+         /*   ->add('etat', ChoiceType::class, array(
                 'required' => true,
                 'choices' => array(
                     "À faire" => 1,
@@ -172,13 +183,13 @@ class IndexController extends AbstractController
                     "Annulée" => 4,
                     "Terminée" => 5
                 ),
-            ))
-            ->add('assignedTo', ChoiceType::class, array(
+            ))*/
+       /*     ->add('assignedTo', ChoiceType::class, array(
                 'required' => false,
                 'multiple' => true,
                 'choices' => $tabUser,
                 'attr'=>['title'=>'Choice','class'=>'selectpicker']
-            ))
+            ))*/
             ->getForm();
 
 
@@ -194,9 +205,10 @@ class IndexController extends AbstractController
 
                 $params = array(
                     'libelle' => $data['libelle'],
-                    'etat' => $data['etat'],
+                    'etat' => 3,
+                    'type' => $data['type'],
                     'priority' => $data['priority'],
-                    'assignedTo' => $data['assignedTo'],
+                   /* 'assignedTo' => $data['assignedTo'],*/
                     'description' => $data['description'],
 
                 );
