@@ -30,6 +30,7 @@
                 paramsRouteDetails: this.hotel.paramsRouteDetails,
                 chambres: chambres,
                 arrangement: this.hotel.Price.BoardingByRooms[0].Rooms[0].Boarding[0].Id,
+                disabledReservation: this.hotel.Price.StopReservation,
 
                 indexOccp: 0,
                 occupations: this.hotel.Price.BoardingByRooms
@@ -44,6 +45,7 @@
                 let stopSales = []
 
                 chbr_arrg = JSON.parse(JSON.stringify(this.price.BoardingByRooms));
+                chbr_arrg.btnReserver = !this.disabledReservation
 
                 let KEY_ROOM = this.chambres[this.indexOccp]['chambre'].split('_frontapi_').slice(1).join('+')
 
@@ -101,6 +103,9 @@
                                 vue.Price = parseFloat(vue.Price)
                                 vue.BasePrice = parseFloat(vue.BasePrice)
 
+                                if (vue.StopReservation)
+                                    chbr_arrg.btnReserver = false
+
                                 chbr.Price += vue.Price
                                 chbr.BasePrice += vue.BasePrice
                                 vue.selected = true
@@ -114,12 +119,18 @@
                                 supp.Price = parseFloat(supp.Price)
                                 supp.BasePrice = parseFloat(supp.BasePrice)
 
+                                if (supp.StopReservation)
+                                    chbr_arrg.btnReserver = false
+
                                 chbr.Price += supp.Price
                                 chbr.BasePrice += supp.BasePrice
                                 supp.selected = true
                             } else
                                 supp.selected = false
                         })
+
+                    if (chbr.StopReservation)
+                        chbr_arrg.btnReserver = false
 
                     delete occp.Rooms
                     occp.Room = chbr
@@ -140,7 +151,7 @@
                 chbr_arrg.Total = total
                 chbr_arrg.chambreSurDemande = chambreSurDemande
                 chbr_arrg.allotement = allotement
-                chbr_arrg.btnReserver = (chbr_arrg.MinStay === undefined && chbr_arrg.StopSales.length == 0)
+                // chbr_arrg.btnReserver = (chbr_arrg.MinStay === undefined && chbr_arrg.StopSales.length == 0)
 
                 if (typeof vjsRefineResult !== 'undefined') {
                     vjsRefineResult.result = chbr_arrg

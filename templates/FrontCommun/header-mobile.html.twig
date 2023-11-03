@@ -146,37 +146,39 @@
 
                         {##}
                         <ul class="dropdown-menu">
-                            {% if hasModule('sejour') or hasModule('voyages-organise') or hasModule('voyages-package') %}
-                                <li class="dropdown-header text-orange">
+                            {% if not client.hideListRservation %}
+                                {% if hasModule('sejour') or hasModule('voyages-organise') or hasModule('voyages-package') %}
+                                    <li class="dropdown-header text-orange">
 
-                                </li>
-                                {% for route in routeReservation() %}
-                                    <li class="{{ route.route_liste }}">
-                                        <a href="{{ path(route.route_liste) }}">
-                                            {{ ("Réservations " ~ route.libelle)|trans }}
-                                        </a>
                                     </li>
+                                    {% for route in routeReservation() %}
+                                        <li class="{{ route.route_liste }}">
+                                            <a href="{{ path(route.route_liste) }}">
+                                                {{ ("Réservations " ~ route.libelle)|trans }}
+                                            </a>
+                                        </li>
 
-                                {% endfor %}
+                                    {% endfor %}
 
-                            {% endif %}
-                            <li><a href="{{ path('espace_affilie_reglements') }}"> Réglements </a></li>
-                            <li><a href="{{ path('espace_affilie_balance') }}"> Balance</a></li>
+                                {% endif %}
+                                <li><a href="{{ path('espace_affilie_reglements') }}"> Réglements </a></li>
+                                <li><a href="{{ path('espace_affilie_balance') }}"> Balance</a></li>
 
-                            {% if not (amicale and amicale.configs.HIDE_LIST_FACTURE is defined and amicale.configs.HIDE_LIST_FACTURE|upper == 'TRUE') %}
-                                <li><a href="{{ path('espace_affilie_factures') }}"> Factures et avoirs</a></li>
-                            {% endif %}
-
-                            {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
-                                <li><a href="{{ path('espace_agence_utilisateurs') }}"> Utilisateurs</a>
-                                </li>
-
-                                <li><a href="{{ path('espace_agence_profile') }}"> Etablissement</a></li>
-
-                                {% if is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
-                                    <li><a href="{{ path('espace_agence_marges') }}"> Marges</a></li>
+                                {% if not (amicale and amicale.configs.HIDE_LIST_FACTURE is defined and amicale.configs.HIDE_LIST_FACTURE|upper == 'TRUE') %}
+                                    <li><a href="{{ path('espace_affilie_factures') }}"> Factures et avoirs</a></li>
                                 {% endif %}
 
+                                {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
+                                    <li><a href="{{ path('espace_agence_utilisateurs') }}"> Utilisateurs</a>
+                                    </li>
+
+                                    <li><a href="{{ path('espace_agence_profile') }}"> Etablissement</a></li>
+
+                                    {% if is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
+                                        <li><a href="{{ path('espace_agence_marges') }}"> Marges</a></li>
+                                    {% endif %}
+
+                                {% endif %}
                             {% endif %}
                             <li><a href="{{ path('app_change_password') }}">Changer le mot de passe</a></li>
                             <li><a href="{{ path('app_logout') }}">Se déconnecter</a></li>

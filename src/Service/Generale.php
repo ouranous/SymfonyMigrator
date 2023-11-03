@@ -145,8 +145,8 @@ class Generale
         $curl_error = curl_error($ch);
         curl_close($ch);
 
-//        if ($service == "check-credential")
-//            dd(json_encode($param), $output, $info, $curl_error,$headers);
+//        if ($service == "HotelSearch")
+//            dd(json_encode(array_merge($connexion, $param)), $output, $info, $curl_error,$headers);
 
         try {
             if ($cache and self::isJson($output)) {

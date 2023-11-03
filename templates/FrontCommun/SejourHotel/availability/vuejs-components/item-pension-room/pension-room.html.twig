@@ -43,6 +43,7 @@
 
                 indexOccp: 0,
                 arrangements: this.hotel.Price.Boarding,
+                disabledReservation: this.hotel.Price.StopReservation,
                 chambres: chambres,
                 arrangement: 0,
                 rooms: JSON.stringify(chambres[0]['rooms'])
@@ -56,6 +57,7 @@
                 var stopSales = []
 
                 arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
+                arrg.btnReserver = !this.disabledReservation
 
                 var chambres = JSON.parse(this.rooms)
                 var KEY_ROOM = chambres[this.indexOccp]['chambre'].split('_frontapi_').slice(1).join('+')
@@ -122,6 +124,9 @@
                                 vue.Price = parseFloat(vue.Price)
                                 vue.BasePrice = parseFloat(vue.BasePrice)
 
+                                if (vue.StopReservation)
+                                    arrg.btnReserver = false
+
                                 chbr.Price += vue.Price
                                 chbr.BasePrice += vue.BasePrice
                             }
@@ -133,11 +138,16 @@
                                 supp.Price = parseFloat(supp.Price)
                                 supp.BasePrice = parseFloat(supp.BasePrice)
 
+                                if (supp.StopReservation)
+                                    arrg.btnReserver = false
+
                                 chbr.Price += supp.Price
                                 chbr.BasePrice += supp.BasePrice
                             }
                         })
 
+                    if (chbr.StopReservation)
+                        arrg.btnReserver = false
                     delete occp.Rooms
                     occp.Room = chbr
                     total += chbr.Price
@@ -160,7 +170,7 @@
                 arrg.Total = total
                 arrg.chambreSurDemande = chambreSurDemande
                 arrg.allotement = allotement
-                arrg.btnReserver = (arrg.MinStay === undefined && arrg.StopSales.length == 0)
+                // arrg.btnReserver = (arrg.MinStay === undefined && arrg.StopSales.length == 0)
                 return arrg
             }
         },

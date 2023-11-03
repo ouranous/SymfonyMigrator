@@ -189,40 +189,43 @@
                                             class="caret"></span>
                                 </button>
                                 <ul class="dropdown-menu">
-                                    {% if hasModule('sejour') or hasModule('voyages-organise') or hasModule('voyages-package') %}
-                                        <li><a href="{{ path('espace_affilie_reservations') }}"> <i
-                                                        class="fa fa-file-text-o"></i> Réservations</a>
-                                            <ul class="niveau3">
-                                                {% for route in routeReservation() %}
-                                                    <li class="{{ route.route_liste }}"><a
-                                                                href="{{ path(route.route_liste) }}">  {{ ("Réservations " ~ route.libelle)|trans }}</a>
-                                                    </li>
-                                                {% endfor %}
-                                            </ul>
-                                        </li>
-                                    {% endif %}
-
-                                    <li><a href="{{ path('espace_affilie_reglements') }}"> <i
-                                                    class="fa fa-credit-card"></i> comptabilité </a></li>
-                                    <li><a href="{{ path('espace_affilie_balance') }}"> <i
-                                                    class="fa fa-balance-scale"></i>Balance</a></li>
-
-                                    {% if not (amicale and amicale.configs.HIDE_LIST_FACTURE is defined and amicale.configs.HIDE_LIST_FACTURE|upper == 'TRUE') %}
-                                        <li><a href="{{ path('espace_affilie_factures') }}"> <i
-                                                        class="fa fa-file-archive-o"></i> Factures et avoirs</a></li>
-                                    {% endif %}
-
-                                    {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
-                                        <li><a href="{{ path('espace_agence_utilisateurs') }}"> <i
-                                                        class="fa fa-user"></i> Utilisateurs</a></li>
-                                        <li><a href="{{ path('espace_agence_profile') }}"> <i class="fa fa-cog"></i>
-                                                Etablissement</a></li>
-
-                                        {% if is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
-                                            <li><a href="{{ path('espace_agence_marges') }}"> <i
-                                                            class="fa fa-bar-chart"></i> Marges</a></li>
+                                    {% if not client.hideListRservation %}
+                                        {% if hasModule('sejour') or hasModule('voyages-organise') or hasModule('voyages-package') %}
+                                            <li><a href="{{ path('espace_affilie_reservations') }}"> <i
+                                                            class="fa fa-file-text-o"></i> Réservations</a>
+                                                <ul class="niveau3">
+                                                    {% for route in routeReservation() %}
+                                                        <li class="{{ route.route_liste }}"><a
+                                                                    href="{{ path(route.route_liste) }}">  {{ ("Réservations " ~ route.libelle)|trans }}</a>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </li>
                                         {% endif %}
 
+                                        <li><a href="{{ path('espace_affilie_reglements') }}"> <i
+                                                        class="fa fa-credit-card"></i> comptabilité </a></li>
+                                        <li><a href="{{ path('espace_affilie_balance') }}"> <i
+                                                        class="fa fa-balance-scale"></i>Balance</a></li>
+
+                                        {% if not (amicale and amicale.configs.HIDE_LIST_FACTURE is defined and amicale.configs.HIDE_LIST_FACTURE|upper == 'TRUE') %}
+                                            <li><a href="{{ path('espace_affilie_factures') }}"> <i
+                                                            class="fa fa-file-archive-o"></i> Factures et avoirs</a>
+                                            </li>
+                                        {% endif %}
+
+                                        {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
+                                            <li><a href="{{ path('espace_agence_utilisateurs') }}"> <i
+                                                            class="fa fa-user"></i> Utilisateurs</a></li>
+                                            <li><a href="{{ path('espace_agence_profile') }}"> <i class="fa fa-cog"></i>
+                                                    Etablissement</a></li>
+
+                                            {% if is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
+                                                <li><a href="{{ path('espace_agence_marges') }}"> <i
+                                                                class="fa fa-bar-chart"></i> Marges</a></li>
+                                            {% endif %}
+
+                                        {% endif %}
                                     {% endif %}
                                     <li><a href="{{ path('app_change_password') }}"> <i
                                                     class="fa fa-key"></i> Changer le mot de passe</a></li>
@@ -273,12 +276,16 @@
                             {% endif %}
                             {% if hasModule('voyages-organise') %}
 
-                                <li><a href="{{ path('front_voyageorganise_liste') }}" class="navitem-vo">VOYAGES ORGANISÉS</a></li>
-                                <li><a href="{{ path('front_voyagecarte_liste') }}" class="navitem-vc">Voyages à la carte</a></li>
+                                <li><a href="{{ path('front_voyageorganise_liste') }}" class="navitem-vo">VOYAGES
+                                        ORGANISÉS</a></li>
+                                <li><a href="{{ path('front_voyagecarte_liste') }}" class="navitem-vc">Voyages à la
+                                        carte</a></li>
 
                                 <li><a href="{{ path('front_omraorganise_liste') }}" class="navitem-omra">OMRA</a></li>
-                                <li><a href="{{ path('front_circuitorganise_liste') }}" class="navitem-circuits"> CIRCUITS </a></li>
-                                <li><a href="{{ path('front_croisieres_liste') }}" class="navitem-croisieres"> CROISIÈRES </a></li>
+                                <li><a href="{{ path('front_circuitorganise_liste') }}" class="navitem-circuits">
+                                        CIRCUITS </a></li>
+                                <li><a href="{{ path('front_croisieres_liste') }}" class="navitem-croisieres">
+                                        CROISIÈRES </a></li>
                             {% endif %}
                             {% if hasModule('vol') %}
                                 <li><a href="{{ path('vol') }} "> VOL</a></li>
