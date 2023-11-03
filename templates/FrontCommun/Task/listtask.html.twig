@@ -1,0 +1,208 @@
+{% extends 'FrontCommun/base.html.twig' %}
+{% block title %}
+    Liste Tickets
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/loading.css') }}"/>
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/simplePagination.css') }}">
+{% endblock %}
+
+{% block body %}
+    <style>
+        .ssc-line {
+            height: 30px;
+        }
+
+        .invoice-list .table-hover > thead > tr > th, .invoice-list .table-hover > tbody > tr > td, .invoice-list .widget_calendar table .table-hover > tbody > tr > th, .widget_calendar table .invoice-list .table-hover > tbody > tr > th {
+            padding: 8px 30px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 5px 15px;
+        }
+
+        .small {
+            font-size: 9px;
+        }
+
+        .small-inline {
+            font-size: 10px;
+            min-width: 80px !important;
+            display: inline-block;
+        }
+
+        .form-control {
+            height: 35px !important;
+        }
+
+        #td_cursor {
+            cursor: pointer;
+        }
+    </style>
+    <div class="container">
+        <div class="user-dashboard-full">
+
+            <div class="profile-area-content">
+                <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
+
+                    <div id="vjs-list-task">
+                        <template>
+                            <div class="invoice-list table-responsive">
+
+
+                                <div class="d-flex justify-content-between ">
+                                    <h4> {{ "Liste des tickets"|trans }} ${count}</h4>
+
+                                    <!-- Button add task -->
+                                    <a href="{{ path('ajout_ticket') }}" class="btn btn-danger" role="button" aria-pressed="true">
+                                        <i class="fa fa-plus" style="margin-right:2px"></i> Créer un nouveau ticket
+                                    </a>
+
+                                </div>
+
+
+                                <table class="table table-hover mt-2">
+                                    <thead>
+                                    <tr>
+                                        <th>{{ "N° Ticket."|trans }}</th>
+                                        <th> {{ "Sujet"|trans }}</th>
+                                        <th> {{ "Créé par"|trans }}</th>
+                                        <th> {{ "Date de création"|trans }} </th>
+                                        <th> {{ "Priority"|trans }} </th>
+                                        <th> {{ "Type"|trans }} </th>
+                                        <th></th>
+
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                      <tr v-if="load_task" v-for="item in countPerPage">
+                                           <td colspan="7">
+                                               <div class="ssc-line mb"></div>
+                                           </td>
+                                       </tr>
+                                    <tr v-for="(task , index) in tasks" id="td_cursor">
+                                        <td>
+                                            <a :href="'{{ path('details_ticket',{id: '_id_' }) }}'.replace('_id_',task.id)"  target="_blank"> ${ task.id }</a><br/>
+                                        </td>
+                                        <td>${ task.description }</td>
+
+                                        <td>${ task.createdBy}</td>
+
+                                        <td>${ task.created}</td>
+
+                                        <td>
+                                            <span v-if="task.priority == 'Haute'" class="label label-danger"> ${task.priority}</span>
+                                            <span v-if="task.priority == 'Moyenne'" class="label label-warning"> ${task.priority}</span>
+                                            <span v-if="task.priority == 'Basse'" class="label label-success"> ${task.priority}</span>
+
+                                        </td>
+
+                                        <td>
+                                          <span v-if="task.type == 'Commercial'" class="label label-primary">${task.type} </span>
+                                            <span v-if="task.type == 'Erreur bloquante'" class="label label-danger"> ${task.type}</span>
+                                            <span v-if="task.type == 'Erreur non bloquante'" class="label label-warning"> ${task.type}</span>
+                                            <span v-if="task.type == 'Amélioration'" class="label label-success"> ${task.type}</span>
+                                        </td>
+
+                                        <td class="text-center">
+                                            <a :href="'{{ path('details_ticket',{id: '_id_' }) }}'.replace('_id_',task.id)"
+                                               target="_blank"><i class="fa fa-eye" style="margin-left: 20px"></i></a>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                    </div>
+
+
+                </div>
+                <div class="simple-pagination"></div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('assets-commun/js/jquery.simplePagination.js') }}"></script>
+    <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
+
+{% endblock %}
+{% block jquery %}
+    <script>
+
+
+        var vjsListTask = new Vue({
+            el: "#vjs-list-task",
+            data: {
+                load_task: false,
+                tasks: [],
+                page: 1,
+                countPerPage: 10,
+                count : ''
+            },
+            methods: {
+                loadTask() {
+                    this.load_task = true
+                    this.tasks.length = 0
+                    this.count = ''
+                    $('.simple-pagination').toggle(false)
+                    axios
+                        .get('{{ path('ticket_liste') }}',
+                            {
+                                params: {
+                                    request: utf8_to_b64(JSON.stringify({
+
+                                            Page: this.page,
+                                            CountPerPage: this.countPerPage,
+
+                                      /*  Filters: {
+                                            Task: vjsFiltre.id,
+                                            Description: vjsFiltre.description,
+                                            Createdby: vjsFiltre.createdby,
+                                            Priority: vjsFiltre.priority,
+                                            ShowEtat: vjsFiltre.showEtat,
+                                        }*/
+                                    }))
+                                }
+                            })
+                        .then(response => {
+                                console.info("response2 ---->",response.data.Tasks);
+                                this.load_task = false
+                                if (response.data.Erreur !== undefined)
+                                    viewAlert(response.data.Erreur, 'danger')
+                                else if (response.data.Error !== undefined) {
+                                    viewAlert('Erreur', 'danger')
+                                    console.error(response.data.Error)
+                                } else  {
+                                    this.tasks = response.data.Tasks;
+                                    this.count = ` (${this.tasks.length}/${response.data.CountResults})`
+                                    console.log(this.tasks)
+                                    $('.simple-pagination').pagination({
+                                        items: response.data.CountResults,
+                                        currentPage: response.data.Page,
+                                        itemsOnPage: response.data.CountPerPage,
+                                        cssStyle: 'light-theme',
+                                        onPageClick: function (pageNumber, event) {
+                                            vjsListTask.page = pageNumber
+                                            vjsListTask.loadTask()
+                                        }
+                                    }).toggle(response.data.CountPage > 1);
+                                }
+                            }
+                        );
+                }
+            },
+            mounted() {
+                this.loadTask()
+            }
+        })
+
+
+    </script>
+{% endblock %}
+

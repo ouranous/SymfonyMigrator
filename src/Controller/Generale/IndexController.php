@@ -3,6 +3,7 @@
 namespace App\Controller\Generale;
 
 use App\Service\Generale;
+use App\Service\WSAerien;
 use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
 use App\Service\WSLocationVoiture;
@@ -33,8 +34,10 @@ class IndexController extends AbstractController
     /**
      * @Route("/", name="accueil")
      */
-    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request,WSLocationVoiture $WSLocationVoiture): Response
+    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request,WSLocationVoiture $WSLocationVoiture,WSAerien $WSAerien): Response
     {
+        $classes = $WSAerien->Classe();
+        $classe = $request->get('classe');
         if ($request->isMethod('POST')) {
             $file = $request->files->get('image');
             $path = sha1(uniqid(mt_rand(), TRUE)) . '.' . $file->guessExtension();
@@ -70,6 +73,8 @@ class IndexController extends AbstractController
             'dateDebutFin' => $request->get('date_debut_fin'),
             'dateDebut' => null,
             'dateFin' => null,
+            'classes' => $classes,
+            'classe' => $classe
         ]);
 
     }
@@ -1130,7 +1135,7 @@ class IndexController extends AbstractController
                     'Economy' => 'Economy',
                     'First' => 'First',
                     'Business' => 'Business',
-                ],
+                ]
             ])
             ->add('vol', ChoiceType::class, [
                 'choices' => [

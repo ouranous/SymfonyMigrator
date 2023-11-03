@@ -1,0 +1,151 @@
+{% extends 'FrontCommun/base.html.twig' %}
+
+{% block title %} {{"Ticket"|trans}} {% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+
+        #form_description{
+            height: unset !important;
+        }
+    </style>
+{% endblock %}
+{% block body %}
+
+
+
+    <div class="container">
+        <div class="membership-content-area" id="form-billetterie">
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 ">
+                    <div class="membership-content">
+
+                        {#<form class="form" action="{{ path('task_add') }}" method="post" name="form" >#}
+                        {{ form_start(form) }}
+                            <div class="info-title">
+                                <h2 class="info-title-left">   {{"Gérer les tickets"|trans}} </h2>
+
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 ">
+                                    <div class="form-group">
+                                        <label for="first_name" class="required"> {{"Sujet"|trans}} <span class="text-danger">*</span></label>
+                                        {{ form_widget(form.libelle) }}
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6">
+                                    <div class="form-group">
+                                        <label for="first_name" class="required"> {{"Type"|trans}} <span class="text-danger">*</span></label>
+                                        {{ form_widget(form.type) }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="form-group">
+                                        <label for="first_name" class="required"> {{"Priorité"|trans}} <span class="text-danger">*</span></label>
+                                        {{ form_widget(form.priority) }}
+                                    </div>
+                                </div>
+
+
+                            {#    <div class="col-sm-6">
+                                    <div class="form-group">
+                                        <label for="first_name" class="required"> {{"Assignée à"|trans}} <span class="text-danger">*</span></label>
+                                        {{ form_widget(form.assignedTo) }}
+                                    </div>
+                                </div>#}
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-sm-12">
+                                    <div class="form-group">
+                                        <label for="first_name" class="required"> {{"Description"|trans}} <span class="text-danger">*</span></label>
+                                       {{ form_widget(form.description) }}
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+
+                            <div class="row">
+
+                                {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                                    <div class="col-md-12">
+                                        <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}" ></div>
+                                    </div>
+
+                                {% endif %}
+                                <div class="col-md-4">
+                                    <button type="submit" class="btn btn-secondary btn-long">  {{"Ajouter"|trans}}  </button>
+                                </div>
+                                <div class="col-md-8">
+                                    <p class="status-message"></p>
+                                </div>
+                            </div>
+                            </form>
+                       {# {{ form_widget(form._token) }}
+                        {{ form_end(form) }}#}
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
+
+
+{#
+
+    <script>
+        $(function ($) {
+            $('[name="form"]').on('submit', function (e) {
+                e.preventDefault();
+                formData = $(this).serializeArray();
+                stat_contact = $(this).find('.status-message');
+                console.log("testtttttt",formData ,stat_contact);
+                $.ajax({
+                    url: $(this).attr('action'),
+                    data: {form: $.param(formData)},
+                    type: 'POST',
+                    dataType: 'html',
+                    beforeSend: function () {
+                        stat_contact.removeClass('success').removeClass('echec').addClass('processing');
+                        stat_contact.html('<span>Ajouter en cours</span>');
+                    },
+                    success: function (html) {
+                        stat_contact.removeClass('echec').removeClass('processing').addClass('success');
+                        stat_contact.html(html);
+                    },
+                    fail: function (html) {
+                        stat_contact.addClass('success').removeClass('processing').addClass('echec');
+                        stat_contact.html('<span>Echèc d\'ajout</span>');
+                    }
+                });
+            });
+        })
+    </script>
+
+
+#}
+
+    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        <script type="text/javascript">
+            window.onload = function() {
+                var $recaptcha = document.querySelector('#g-recaptcha-response');
+
+                if($recaptcha) {
+                    $recaptcha.setAttribute("required", "required");
+                }
+            };
+        </script>
+    {% endif %}
+{% endblock %}

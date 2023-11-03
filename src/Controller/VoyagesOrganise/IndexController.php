@@ -151,7 +151,7 @@ class IndexController extends AbstractController
 
 
 
-            return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/details/details.html.twig'),
+            return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/details/detailsTask.html.twig'),
                 [
                     'details' => $detailsVoyages,
                     'configAffichage' => $configAffichage,
