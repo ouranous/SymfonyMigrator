@@ -1,224 +1,75 @@
 <script src="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.js') }}"></script>
 <script>
-    $(document).ready(function () {
-        if ($('#type_vol').val() == 1) {
-            $('input[name="date_debut"]').daterangepicker({
-                singleDatePicker: true,
-                locale: {
-                    format: 'DD/MM/YYYY'
-                },
-            });
-        }
-    })
 
+    $('input[name="date_debut"]').daterangepicker({
+        singleDatePicker: true,
+        locale: {
+            format: 'DD/MM/YYYY'
+        },
+    });
+    $('[name="allerRetour"]').val(1);
 
-    $(document).on('submit', '.form-reservation', function (e) {
+    $('#aller_retour').click(function () {
+        $('#date_aller_retour').removeClass("hidden");
+        $('#date_aller_simple').addClass("hidden");
+
+        $('[name="allerRetour"]').val(2);
+
+        $('input[name="date_debut_fin"]').daterangepicker({
+            locale: {
+                format: 'DD/MM/YYYY'
+            },
+        });
+    });
+    $('#aller_simple').click(function () {
+        $('#date_aller_retour').addClass("hidden");
+        $('#date_aller_simple').removeClass("hidden");
+
+        $('[name="allerRetour"]').val(1);
+
+        $('input[name="date_debut"]').daterangepicker({
+            singleDatePicker: true,
+            locale: {
+                format: 'DD/MM/YYYY'
+            },
+        });
+    });
+
+    $(document).on('submit', '.form-vol', function (e) {
         e.preventDefault();
         var form = $(this);
         var url = form.attr('action');
 
-        btn = $(this).find('[type=submit]')
+        btn = $(this).find('button[type=submit]')
         btn.prop('disabled', true)
         btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter')
 
-        $.ajax({
-            url: url,
-            type: 'POST',
-            data: form.serialize(),
-            success: function (data) {
-                if (data.error !== undefined) {
-                    viewAlert(data.error, 'danger')
-                } else {
-                    $('#response').html(data.twig);
+        var departDe = $('[name="departDe"]').val().replace('#','-')
+        var arriveeA = $('[name="arriveeA"]').val().replace('#','-');
 
-                }
-            },
-            error: function () {
+        var classe = $('[name="classe"]').val();
 
-            },
-            complete: function () {
-                btn.prop('disabled', false)
-                btn.html('RECHERCHER')
-            }
-        })
+        var avec_baggages = !!$('#avec_baggages').is(':checked');
+        var remboursable = !!$('#remboursable').is(':checked');
+        var vol_direct = !!$('#vol_direct').is(':checked');
+
+        window.open("{{ path('availibilityVol',{departDe:'_departDe_',arriveeA:'_arriveeA_',allerRetour:'_allerRetour_',date_debut:'_date_debut_',adulte:'_adulte_',enfant:'_enfant_',bebe:'_bebe_',bebesiege:'_bebesiege_', jeune:'_jeune_', senior:'_senior_', classe:'_classe_',vol_direct:'_vol_direct_',avec_baggages:'_avec_baggages_',remboursable:'_remboursable_', date_debut_fin:'_date_debut_fin_'}) }}"
+            .replace('_departDe_', departDe)
+            .replace('_arriveeA_', arriveeA)
+            .replace('_allerRetour_', $('[name="allerRetour"]').val())
+            .replace('_date_debut_', $('[name="date_debut"]').val().replace(/\//g, '-'))
+            .replace('_adulte_', $('[name="adulte"]').val())
+            .replace('_enfant_', $('[name="enfant"]').val())
+            .replace('_bebe_', $('[name="bebe"]').val())
+            .replace('_bebesiege_', $('[name="bebesiege"]').val())
+            .replace('_jeune_', $('[name="jeune"]').val())
+            .replace('_senior_', $('[name="senior"]').val())
+            .replace('_classe_', classe)
+            .replace('_vol_direct_', vol_direct)
+            .replace('_avec_baggages_', avec_baggages)
+            .replace('_remboursable_', remboursable)
+            .replace('_date_debut_fin_', $('[name="date_debut_fin"]').val().replace(/\//g, '-')), "_self");
     });
-
-    /*$(document).on("change", '#type_vol', function () {
-        if ($('#type_vol').val() == 2) {*/
-
-         /*   $('#date_aller_retour').removeClass("hidden");
-            $('#date_aller_simple').addClass("hidden");*/
-
-            $('input[name="date_debut_fin"]').daterangepicker({
-                locale: {
-                    format: 'DD/MM/YYYY'
-                },
-            });
-        /*} */
-
-        /*else {
-            $('#date_aller_retour').addClass("hidden");
-            $('#date_aller_simple').removeClass("hidden");*/
-
-            $('input[name="date_debut"]').daterangepicker({
-                singleDatePicker: true,
-                locale: {
-                    format: 'DD/MM/YYYY'
-                },
-            });
-        /*}
-    });*/
-
-
-    $(document).on('click', '.btn-condition', function (e) {
-        var options = {
-            //size:90%
-        };
-        var i1 = $(this).data('i1');
-        var flightKeys = [];
-        var depart = $(`#recommendation-${i1} [type=radio]:checked`).data('depart');
-        var retour = $(`#recommendation-${i1} [type=radio]:checked`).data('retour');
-
-        $(`#recommendation-${i1} [type=radio]:checked`).map((i, e) => {
-            flightKeys.push(e.value)
-        });
-        viewAlert('url:{{ path('condition_vol',{sessionId : 'sessionId' , recommendationKey : 'recommendationKey',flightKeys:'flightKeys', depart:'_depart_', retour:'_retour_'}) }}'
-            .replace('sessionId', $(this).data('session-id'))
-            .replace('recommendationKey', $(this).data('recommendation-key'))
-            .replace('flightKeys', flightKeys.join('ostravel'))
-            .replace('_depart_', depart)
-            .replace('_retour_', retour), 'info', null, null, 'Conditions', options)
-    })
-
-    $(document).on('click', '.btn-reserver', function (e) {
-        var i1 = $(this).data('i1');
-
-        var btn = $(this);
-        btn.prop('disabled', true);
-        btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter');
-
-        var flightKeys = []
-        $(`#recommendation-${i1} [type=radio]:checked`).map((i, e) => {
-            flightKeys.push(e.value)
-        });
-
-        $('.btn-reserver').addClass('buttonload')
-
-        var flights = [];
-        var flightsClass = [];
-        $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
-            flights.push(JSON.parse($(this).attr('data-flight')));
-            flightsClass.push(JSON.parse($(this).attr('data-flight-class')));
-        });
-
-
-        var form = $(document.createElement('form'));
-        $(form).attr("action", "{{ path('tarif_xml') }}");
-        $(form).attr("id", "tarif_dispo_xml");
-        $(form).attr("method", "POST");
-        $(form).attr("target", "_blank");
-
-        var sessionId = $("<input>").attr("type", "text")
-            .attr("name", "sessionId")
-            .val($(this).data('session-id'));
-        $(form).append($(sessionId));
-
-        var recommendationKey = $("<input>").attr("type", "text")
-            .attr("name", "recommendationKey")
-            .val($(this).data('recommendation-key'));
-        $(form).append($(recommendationKey));
-
-        var _flightKeys = $("<input>").attr("type", "text")
-            .attr("name", "flightKeys")
-            .val(flightKeys.join('ostravel'));
-        $(form).append($(_flightKeys));
-
-        var client = $("<input>").attr("type", "text")
-            .attr("name", "client")
-            .val($('#ReservationFlightFiltreType_client').val());
-        $(form).append($(client));
-
-        var price = $("<input>").attr("type", "text")
-            .attr("name", "price")
-            .val(JSON.stringify($(this).data('price')));
-        $(form).append($(price));
-
-        var flights = $("<input>").attr("type", "text")
-            .attr("name", "flights")
-            .val(JSON.stringify(flights));
-        $(form).append($(flights));
-
-        var _flightsClass = $("<input>").attr("type", "text")
-            .attr("name", "flightsClass")
-            .val(JSON.stringify(flightsClass));
-        $(form).append($(_flightsClass));
-
-        $.get('{{ path('is_bookable',{sessionId : 'sessionId' , recommendationKey : 'recommendationKey',flightKeys:'flightKeys', price:'price', client:'client', flights:'_flights_', flightsClass:'_flightsClass_'}) }}'
-            .replace('sessionId', $(this).data('session-id'))
-            .replace('recommendationKey', $(this).data('recommendation-key'))
-            .replace('flightKeys', flightKeys.join('ostravel'))
-            .replace('price', JSON.stringify($(this).data('price')))
-            .replace('client', $('#ReservationFlightFiltreType_client').val())
-            .replace('_flights_', JSON.stringify(flights))
-            .replace('_flightsClass_', JSON.stringify(flightsClass)), function (data) {
-            if (data == 1) {
-                {#var bookedonhold = data;#}
-                {#var url = '{{ path("tarif_xml") }}';#}
-                {#url = url.replace("bookedonhold", bookedonhold);#}
-
-                {#$(form).attr("action", url);#}
-
-                $(document.body).append(form);
-                $(form).submit();
-                $('form#tarif_dispo_xml').remove()
-                btn.prop('disabled', false)
-                btn.html('Réserver')
-                location.href('{{ path('tarif_xml') }}');
-
-                {#window.open('{{ path('back_billetterie_reservation_tarif_dispo_xml') }}', '_blank');#}
-
-                {# location.href(url);#}
-            } else
-                viewAlert(data.error, 'danger')
-        })
-    })
-
-    $(document).on('change', '.vol_radio', function () {
-        var i1 = $(this).data('i1');
-
-        var flights = [];
-        $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
-            flights.push(JSON.parse($(this).attr('data-flight')));
-        });
-
-        var aller = flights[0]['departure']['locationId'].bold() + ' ' + flights[0]['departure']['time'] + ' - ' + flights[0]['arrival']['locationId'].bold() + ' ' + flights[0]['arrival']['time']
-        $(`#aller_${i1}`).html(aller);
-
-        if (typeof flights[1] != 'undefined') {
-            var retour = flights[1]['departure']['locationId'].bold() + ' ' + flights[1]['departure']['time'] + ' - ' + flights[1]['arrival']['locationId'].bold() + ' ' + flights[1]['arrival']['time']
-            $(`#retour_${i1}`).html(retour);
-        }
-
-
-        console.log(flights)
-
-    })
-
-    $(document).on('change', '.flight-recommendation [type=radio]', function () {
-        var divRecommendation = $(this).closest('.flight-recommendation')
-        $('.flight-recommendation button').prop('disabled', true)
-        divRecommendation.find('button').prop('disabled', false)
-
-        if (!divRecommendation.hasClass('active')) {
-            divRecommendation.find(`[name=${$(this).attr('name') == 'vol_aller' ? 'vol_retour' : 'vol_aller'}]:first`).prop('checked', true)
-
-        }
-
-        $('.flight-recommendation.active').removeClass('active')
-        divRecommendation.addClass('active')
-
-    })
-
 
 </script>
 <script type="text/javascript">
@@ -247,7 +98,7 @@
     window.query_cache = {};
 
     $.typeahead({
-        input: '.typeahead_destination',
+        input: '.typeahead_destination_vol',
         minLength: 1,
         maxItem: 30,
         hint: true,
@@ -297,10 +148,10 @@
             onClickAfter: function (node, a, item, event) {
                 jQuery(node).val(item.libelle);
 
-                if (item.libelle == $('input[name="depart"]').val())
+                if (item.libelle === $('input[name="depart"]').val())
                     ($('input[name="departDe"]')).val(`${item.id}#${$('input[name="depart"]').val()}`);
 
-                if (item.libelle == $('input[name="arrivee"]').val())
+                if (item.libelle === $('input[name="arrivee"]').val())
                     ($('input[name="arriveeA"]')).val(`${item.id}#${$('input[name="arrivee"]').val()}`);
             },
             onSendRequest: function (node, query) {

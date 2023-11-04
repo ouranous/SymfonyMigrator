@@ -8,6 +8,7 @@ use App\Service\Generale;
 use App\Service\WSAerien;
 use App\Service\WSCMS;
 use App\Service\WSSejourHotel;
+use Cassandra\Date;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -20,6 +21,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Validator\Constraints\DateTime;
 
 /**
  * @Route("/aerien")
@@ -34,55 +36,57 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/availibility", name="availibilityVol")
+     * @Route("/availibility/{departDe}/{arriveeA}/{allerRetour}/{date_debut}/{adulte}/{enfant}/{bebe}/{bebesiege}/{jeune}/{senior}/{classe}/{vol_direct}/{avec_baggages}/{remboursable}/{date_debut_fin}",
+     *     name="availibilityVol"
+     *     defaults={"departDe":"8#Aéroport Houari Boumediene", "arriveeA":"7#Istanbul Airport", "allerRetour":1, "date_debut":"now", "adulte":"1", "enfant":"0", "bebe":"0", "bebesiege":"0", "jeune":"0", "senior":"0", "classe":1, "vol_direct":false, "avec_baggages":false, "remboursable":false, "date_debut_fin":"all"})
      */
-    public function filtreVol(Request $request, WSAerien $WSAerien): Response
+    public function filtreVol($departDe, $arriveeA, $allerRetour, $date_debut, $adulte, $enfant, $bebe, $bebesiege, $jeune, $senior, $classe, $vol_direct, $avec_baggages, $remboursable, $date_debut_fin,  Request $request, WSAerien $WSAerien): Response
     {
         $classes = $WSAerien->Classe();
-        $classe = $request->get('classe');
-        $dateFin = null;
+        $class = $request->get('classe');
 
-        if ($request->isMethod('POST')) {
-            if ($request->get('allerRetour') == 1 )
-                $dateDebutFin = $request->get('date_debut');
-            else
-                $dateDebutFin = $request->get('date_debut_fin');
+        if ($date_debut == 'now')
+            $date_debut = (new \DateTime('now'))->format('Y-m-d');
 
-            $d = explode('-', $dateDebutFin);
+        if ($allerRetour == 1)
+            $date_debut_fin = null;
+        else {
+            $d = explode(' - ', $date_debut_fin);
 
-            if (count($d)>1) {
-                $dateDebut = trim(str_replace('/', '-', $d[0]));
-                $dateFin = trim(str_replace('/', '-', $d[1]));
-            }
-            else
-                $dateDebut = trim(str_replace('/', '-', $d[0]));
+            if (count($d) > 1) {
+                $date_debut = $d[0];
+                $date_debut_fin = $d[1];
+            } else
+                $date_debut = $d[0];
+        }
 
-            $param = [
-                'dateDebut' => date('Y-m-d',strtotime($dateDebut)),
-                'dateFin' => date('Y-m-d',strtotime($dateFin)),
-                'allerRetour' => $request->get('allerRetour'),
-                'departDe' => $request->get('departDe'),
-                'arriveeA' => $request->get('arriveeA'),
-                'classe' => $classe,
-                'adulte' => $request->get('adulte'),
-                'bebe' => $request->get('bebe'),
-                'bebesiege' => $request->get('bebesiege'),
-                'enfant' => $request->get('enfant'),
-                'jeune' => $request->get('jeune'),
-                'senior' => $request->get('senior'),
-                'directVol' => $request->get('vol_direct') == 'on' ? true : false,
-                'avecBaggage' => $request->get('avec_baggages') == 'on' ? true : false,
-                'remboursable' => $request->get('remboursable') == 'on' ? true : false,
-                'detailsCalcul' => true,
-                'detailsCalendar' => true,
-                'pax' => '1',
-                'marge-ponctuel-b' => null,
-                'pour-marge-ponctuel-b' => false,
-            ];
+        $params = [
+            'dateDebut' => (new \DateTime($date_debut))->format('Y-m-d'),
+            'dateFin' => $date_debut_fin ? (new \DateTime($date_debut_fin))->format('Y-m-d') : null,
+            'allerRetour' => intval($allerRetour),
+            'departDe' => trim(str_replace('-', '#', $departDe)),
+            'arriveeA' => trim(str_replace('-', '#', $arriveeA)),
+            'classe' => intval($classe),
+            'adulte' => $adulte,
+            'bebe' => $bebe,
+            'bebesiege' => $bebesiege,
+            'enfant' => $enfant,
+            'jeune' => $jeune,
+            'senior' => $senior,
+            'directVol' => filter_var($vol_direct, FILTER_VALIDATE_BOOLEAN),
+            'avecBaggage' => filter_var($avec_baggages, FILTER_VALIDATE_BOOLEAN),
+            'remboursable' => filter_var($remboursable, FILTER_VALIDATE_BOOLEAN),
+            'detailsCalcul' => true,
+            'detailsCalendar' => true,
+            'pax' => '1',
+            'marge-ponctuel-b' => null,
+            'pour-marge-ponctuel-b' => false,
+        ];
 
-            $availibility = $WSAerien->AvailibilityVol($param);
+        $availibility = $WSAerien->AvailibilityVol($params);
 
-            if (isset($availibility['Resultat']['errors'])){
+        if ($request->isXmlHttpRequest()) {
+            if (isset($availibility['Resultat']['errors'])) {
                 $errors = $availibility['Resultat']['errors'];
                 $result = array_map(function ($index) use ($errors) {
                     return $errors[$index]['message'];
@@ -94,11 +98,9 @@ class IndexController extends AbstractController
                 $response->headers->set('Content-Type', 'application/json');
                 return $response;
             }
-
             $twig = $this->render($this->service->checkCustomTemplate("Aerien/availibility.html.twig"), array(
                 'availibility' => $availibility,
             ))->getContent();
-
 
             $response = new Response();
             $response->setContent(json_encode([
@@ -106,12 +108,15 @@ class IndexController extends AbstractController
             ]));
 
             $response->headers->set('Content-Type', 'application/json');
+
             return $response;
         }
 
         return $this->render($this->service->checkCustomTemplate('Aerien/filtre.html.twig'), array(
             'classes' => $classes,
-            'classe' => $classe
+            'classe' => $class,
+            'availibility' => $availibility,
+            'params' => $params,
         ));
     }
 
@@ -150,10 +155,11 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/bookable_vol/{sessionId}/{recommendationKey}/{flightKeys}/{price}/{client}/{flights}/{flightsClass}", name="is_bookable")
+     * @Route("/bookable_vol/{sessionId}/{recommendationKey}/{flightKeys}/{price}/{client}/{flightsClass}", name="is_bookable")
      */
-    public function confirmBookableVol($sessionId, $recommendationKey, $flightKeys, $price, $client, $flights, $flightsClass, WSAerien $WSAerien)
+    public function confirmBookableVol($sessionId, $recommendationKey, $flightKeys, $price, $client, $flightsClass, WSAerien $WSAerien)
     {
+
         $res = [
             'sessionId' => $sessionId,
             'recommendationKey' => $recommendationKey
@@ -163,6 +169,7 @@ class IndexController extends AbstractController
             $res["flightKeys"][$key] = $item;
 
 
+        $flights = $_GET['flights'];
         $result = $WSAerien->VolBookable($res);
 
         $response = new Response();
@@ -341,6 +348,8 @@ class IndexController extends AbstractController
             }, array_keys($classes), $classes);
 
             $data['totalAvanceVol'] = $request->get('total_avance_vol');
+
+            $data['price_marge_web_B2B'] = $price['marge_web_B2B'];
 
             $result = $WSAerien->SaveReservation($data);
 
