@@ -37,7 +37,7 @@ class IndexController extends AbstractController
 
     /**
      * @Route("/availibility/{departDe}/{arriveeA}/{allerRetour}/{date_debut}/{adulte}/{enfant}/{bebe}/{bebesiege}/{jeune}/{senior}/{classe}/{vol_direct}/{avec_baggages}/{remboursable}/{date_debut_fin}",
-     *     name="availibilityVol"
+     *     name="availibilityVol",
      *     defaults={"departDe":"8#Aéroport Houari Boumediene", "arriveeA":"7#Istanbul Airport", "allerRetour":1, "date_debut":"now", "adulte":"1", "enfant":"0", "bebe":"0", "bebesiege":"0", "jeune":"0", "senior":"0", "classe":1, "vol_direct":false, "avec_baggages":false, "remboursable":false, "date_debut_fin":"all"})
      */
     public function filtreVol($departDe, $arriveeA, $allerRetour, $date_debut, $adulte, $enfant, $bebe, $bebesiege, $jeune, $senior, $classe, $vol_direct, $avec_baggages, $remboursable, $date_debut_fin,  Request $request, WSAerien $WSAerien): Response
