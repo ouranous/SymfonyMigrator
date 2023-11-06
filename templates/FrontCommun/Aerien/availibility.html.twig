@@ -49,10 +49,10 @@
 
                         {% for flight in flightIdsPerBound.billets %}
                             {% set i3 = loop.index %}
-                            {#        {{ dump(i1~'-'~i2~'-'~i3) }}#}
 
                             {% if loop.index == 2 %}
-                                <div id="collapse-{{ i1 }}-{{ i2 }}" class="panel-collapse collapse">
+                                {#<div id="collapse-{{ i1 }}-{{ i2 }}" class="panel-collapse collapse">#}
+                                <div class="pt-3 collapse" id="collapseplus-{{ i1 }}-{{ i2 }}">
                             {% endif %}
 
                             <div class="item-vol row d-lg-flex align-items-center">
@@ -128,8 +128,20 @@
 
                             {% if loop.last and flightIdsPerBound.billets|length > 1 %}
                                 </div>
-                                <div><a data-toggle="collapse" href="#collapse-{{ i1 }}-{{ i2 }}">Afficher plus de vols
-                                        <i class="fas fa-angle-down"></i></a></div>
+                               {# <div><a data-toggle="collapse" href="#collapse-{{ i1 }}-{{ i2 }}">Afficher plus de vols
+                                        <i class="fas fa-angle-down"></i></a></div>#}
+                                <div class="advanced-wrap btn collapsed center-item"
+                                     data-toggle="collapse" href="#collapseplus-{{ i1 }}-{{ i2 }}">
+                                    <a class="btn collapse-btn w-100 theme-btn-gray font-size-15"
+                                       onclick="$(this).toggle();$(this).next().toggle()"> Afficher
+                                        plus de vols <i class="fas fa-angle-down"
+                                                aria-hidden="true"></i></a>
+                                    <a class="btn collapse-btn w-100 theme-btn-gray font-size-15"
+                                       onclick="$(this).toggle();$(this).prev().toggle()"
+                                       style="display: none"> Afficher moins de vols <i
+                                                class="fas fa-angle-up"
+                                                aria-hidden="true"></i></a>
+                                </div>
                             {% endif %}
 
                             <div id="modal_segment-{{ i1 }}-{{ i2 }}-{{ i3 }}" class="modal fade"
@@ -180,6 +192,7 @@
                                                         </div>
 
                                                         <div class="col-md-3">
+                                                            <ul>
                                                             <li>
                                                                 <h5>{{ segment.arrival.locationId }}</h5>
                                                             </li>
@@ -237,14 +250,12 @@
                         {% endfor %}
                         <hr>
 
-
                     {% endfor %}
                     <div class="row">
                         <div class="col-md-12">
                             <div class="col-md-6 d-flex gap-3">
 
-                                <button type="button" class="btn btn-warning btn-condition"
-
+                                <button type="button" class="btn btn-warning btn-condition" {% if i1 != 1 %}disabled{% endif %}
                                         data-session-id="{{ vol.sessionId }}"
                                         data-recommendation-key="{{ volRecommendation.recommendationKey }}"
                                         data-i1="{{ i1 }}">
@@ -265,7 +276,7 @@
 
                             <div class="col-md-6 text-end">
 
-                                <button type="submit"
+                                <button type="submit" {% if i1 != 1 %}disabled{% endif %}
                                         data-session-id="{{ vol.sessionId }}"
                                         data-recommendation-key="{{ volRecommendation.recommendationKey }}"
                                         data-i1="{{ i1 }}"

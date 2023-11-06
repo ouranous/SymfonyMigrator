@@ -22,6 +22,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Routing\Annotation\Route;
 
+/**
+ * @Route("/ticket")
+ */
 class IndexController extends AbstractController
 {
     /**
@@ -36,7 +39,7 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/ticket/liste/{page}/{priority}/{type}/{etat}/{assignedTo}/{createdBy}/{libelle}/{dateDebut}/{dateFin}/{sort}/{direction}",options={"expose"=true}, name="ticket_liste",defaults={"page":1,"priority":"all","type":"all","etat":"all","assignedTo":"all","createdBy":"all","libelle":"all","dateDebut":"_","dateFin":"_","sort":"t.id","direction":"desc"})
+     * @Route("/liste/{page}/{priority}/{type}/{etat}/{assignedTo}/{createdBy}/{libelle}/{dateDebut}/{dateFin}/{sort}/{direction}",options={"expose"=true}, name="ticket_liste",defaults={"page":1,"priority":"all","type":"all","etat":"all","assignedTo":"all","createdBy":"all","libelle":"all","dateDebut":"_","dateFin":"_","sort":"t.id","direction":"desc"})
      */
     public function listeTicket($page, $priority, $type, $etat, $assignedTo, $createdBy, $libelle, $dateDebut, $dateFin, $sort, $direction, Session $session, WSTask $wstask, Request $request): Response
     {
@@ -80,7 +83,7 @@ class IndexController extends AbstractController
 
 
     /**
-     * @Route("/ticket/details-ticket/{id}", name="details_ticket")
+     * @Route("/details-ticket/{id}", name="details_ticket")
      */
     public function detailsTicket($id, WSTask $wstask, Session $session, Request $request): Response
     {
@@ -144,7 +147,7 @@ class IndexController extends AbstractController
 
 
     /**
-     * @Route("/ticket/ajout-ticket", name="ajout_ticket")
+     * @Route("/ajout-ticket", name="ajout_ticket")
      */
     public function ajoutTicket(WSTask $wstask, Session $session, Request $request, GeneraleExtension $generaleExtension): Response
     {
