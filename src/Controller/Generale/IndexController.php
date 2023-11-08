@@ -1073,6 +1073,9 @@ class IndexController extends AbstractController
      */
     public function vol(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
     {
+        if (isset($_SERVER['FLIGHTS_WORLDSOFT_SUB_DOMAINE']))
+            return $this->redirect($_SERVER['FLIGHTS_WORLDSOFT_SUB_DOMAINE']);
+
         $form = $this->createFormBuilder()
             ->add('email', EmailType::class, array(
                 'required' => TRUE,
