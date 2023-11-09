@@ -56,6 +56,13 @@
                         <input type="text" id="website" name="website"/>
 
                     </div>
+                    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                        <div class="form-group">
+                            <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
+
+                        </div>
+                        <br>
+                    {% endif %}
                     <button type="submit" class="btn btn-primary btn-block">S'inscrire</button>
                     <a href="{{ path('app_login') }}" class="back text-center"> Se connecter  </a>
                     {{ form_end(registrationForm) }}
@@ -87,4 +94,16 @@
         password.onchange = validatePassword;
         confirm_password.onkeyup = validatePassword;
     </script>
+    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        <script type="text/javascript">
+            window.onload = function () {
+                var $recaptcha = document.querySelector('#g-recaptcha-response');
+
+                if ($recaptcha) {
+                    $recaptcha.setAttribute("required", "required");
+                }
+            };
+        </script>
+    {% endif %}
 {% endblock %}
