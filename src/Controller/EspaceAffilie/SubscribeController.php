@@ -46,7 +46,6 @@ class SubscribeController extends AbstractController
                 'required'=>false
             ]);
 
-unset($_POST['g-recaptcha-response']);
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
