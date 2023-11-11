@@ -65,7 +65,7 @@
                         </div>
                         <h2 class="fxt-page-title"> {{ "S'inscrire"|trans}}</h2>
                         <div class=" login-block">
-                            {{ form_start(form) }}
+                            {{ form_start(form,{attr:{id:'form-subscribe'}}) }}
                             <div class="row" style="display:none">
 
                                 <div class="col-md-4 col-sm-6 col-xs-6">
@@ -231,14 +231,13 @@
                                     </div>
                                 </div>
                             </div>
-                            {{ form_widget(form.captcha) }}
-                            {#{% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                            {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
                                 <div class="form-group">
                                     <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
 
                                 </div>
                                 <br>
-                            {% endif %}#}
+                            {% endif %}
                             <div class="row">
                                 <div class="col-md-6 col-sm-6 col-xs-6">
                                     <button type="submit" class="fxt-btn-fill hideBtn"
@@ -310,7 +309,7 @@
         })
         $('#bureau').attr('required',true)
     </script>
-    {#{% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
         <script src="https://www.google.com/recaptcha/api.js" async defer></script>
         <script type="text/javascript">
             window.onload = function () {
@@ -320,6 +319,10 @@
                     $recaptcha.setAttribute("required", "required");
                 }
             };
+
+            $('#form-subscribe').submit(function () {
+                $('[name="g-recaptcha-response"]').remove()
+            })
         </script>
-    {% endif %}#}
+    {% endif %}
 {% endblock %}

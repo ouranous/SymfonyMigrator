@@ -21,10 +21,9 @@ class SubscribeFormType extends AbstractType
             ->add('file', FileType::class, array('required' => false))
             ->add('nomprenom')
             ->add('nomagence')
-            ->add('adresse',TextType::class,[
-                'required'=>false
+            ->add('adresse', TextType::class, [
+                'required' => false
             ])
-             ->add('g-recaptcha-response')
             ->add('categorie', ChoiceType::class, array(
                 'choices' => array(
                     'A' => 'A',
@@ -32,22 +31,22 @@ class SubscribeFormType extends AbstractType
                 ),
                 'required' => true
             ))
-            ->add('email',EmailType::class)
+            ->add('email', EmailType::class)
             ->add('tel')
             ->add('fax')
-            ->add('tel2',TextType::class,[
-                'required'=>false
+            ->add('tel2', TextType::class, [
+                'required' => false
             ])
-            ->add('registre',TextType::class,[
-                'required'=>false
+            ->add('registre', TextType::class, [
+                'required' => false
             ])
-            ->add('emailAgence',TextType::class,[
-                'required'=>false
+            ->add('emailAgence', TextType::class, [
+                'required' => false
             ])
             ->add('ville')
             ->add('pays', ChoiceType::class, [
                 'choices' => $options['pays'],
-                'required'=>true,
+                'required' => true,
                 'data' => $options['nationalite']
             ])
             ->add('matriculeFiscale')
@@ -88,8 +87,8 @@ class SubscribeFormType extends AbstractType
             ->add('message', TextareaType::class, array(
                 'required' => false
             ))
-            ->add('pattente',TextType::class,[
-                'required'=>false
+            ->add('pattente', TextType::class, [
+                'required' => false
             ]);
     }
 
