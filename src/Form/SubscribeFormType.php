@@ -24,6 +24,9 @@ class SubscribeFormType extends AbstractType
             ->add('adresse',TextType::class,[
                 'required'=>false
             ])
+             ->add('captcha', ReCaptchaType::class, [
+                 'type' => 'invisible' // (invisible, checkbox)
+             ])
             ->add('categorie', ChoiceType::class, array(
                 'choices' => array(
                     'A' => 'A',

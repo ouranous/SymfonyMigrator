@@ -46,6 +46,7 @@ class SubscribeController extends AbstractController
                 'required'=>false
             ]);
 
+unset($_POST['g-recaptcha-response']);
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
@@ -73,7 +74,6 @@ class SubscribeController extends AbstractController
                 elseif (isset($subscribe['succes']) && $subscribe['succes'] == 'ok')
                     return $this->redirectToRoute('sucess_subscribe');
             } else {
-                dd((string)$form->getErrors(true, false));
                 $this->addFlash('danger', (string)$form->getErrors(true, false));
                 return $this->redirect($_SERVER['HTTP_REFERER']);
             }
