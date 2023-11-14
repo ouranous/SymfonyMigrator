@@ -43,7 +43,7 @@ class SubscribeController extends AbstractController
         if (isset($_SERVER['LIST_OFFICES']))
             $form->add('bureau', ChoiceType::class, [
                 'choices' => array_flip(json_decode($_SERVER['LIST_OFFICES'], true)),
-                'required'=>false
+                'required' => false
             ]);
 
         $form->handleRequest($request);
@@ -73,7 +73,6 @@ class SubscribeController extends AbstractController
                 elseif (isset($subscribe['succes']) && $subscribe['succes'] == 'ok')
                     return $this->redirectToRoute('sucess_subscribe');
             } else {
-                dd((string)$form->getErrors(true, false));
                 $this->addFlash('danger', (string)$form->getErrors(true, false));
                 return $this->redirect($_SERVER['HTTP_REFERER']);
             }

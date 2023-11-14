@@ -149,7 +149,7 @@ class IndexController extends AbstractController
         $facebook = $WSCMS->ReseauxSociaux()['ReseauxSociaux']['facebook'];
 
         $detailsVoyages = $detailsVoyages['Resultat'];
-        return $this->render($this->service->checkCustomTemplate('Package/details/detailsTask.html.twig'),
+        return $this->render($this->service->checkCustomTemplate('Package/details/details.html.twig'),
             [
                 'details' => $detailsVoyages,
                 'configAffichage' => $configAffichage,

@@ -3,20 +3,24 @@
 {% block stylesheets %}
     {{ parent() }}
     <style>
-        span.form_errors{
+        span.form_errors {
             font-size: 12px;
             color: red;
             text-align: center;
         }
 
-        .not_confirm_password{
+        .not_confirm_password {
             border: 2px solid red !important;
         }
 
-        .confirm_password{
+        .confirm_password {
             border: 2px solid green !important;
         }
-        .form-horizontal .form-group{margin-right: 0;margin-left: 0}
+
+        .form-horizontal .form-group {
+            margin-right: 0;
+            margin-left: 0
+        }
     </style>
 {% endblock %}
 
@@ -26,9 +30,9 @@
             <div class="col-sm-12">
                 <div class="login-register-block login-block">
                     <div class="login-register-title text-center">
-                        <h2>  {{ "S'inscrire"|trans}} </h2>
+                        <h2>  {{ "S'inscrire"|trans }} </h2>
                     </div>
-                    {{ form_start(registrationForm) }}
+                    {{ form_start(registrationForm,{attr:{id:'form-register'}}) }}
                     <div class="form-group field-group">
                         <div class="input-user input-icon">
                             {{ form_widget(registrationForm.nomPrenom) }}
@@ -51,7 +55,8 @@
                             <span class="form_errors">{{ form_errors(registrationForm.plainPassword) }}</span>
                         </div>
                         <div class="input-pass input-icon">
-                            <input type="password" required id="confirm_password" placeholder="{{ "Confirm Password"|trans }}">
+                            <input type="password" required id="confirm_password"
+                                   placeholder="{{ "Confirm Password"|trans }}">
                         </div>
                         <input type="text" id="website" name="website"/>
 
@@ -64,7 +69,7 @@
                         <br>
                     {% endif %}
                     <button type="submit" class="btn btn-primary btn-block">S'inscrire</button>
-                    <a href="{{ path('app_login') }}" class="back text-center"> Se connecter  </a>
+                    <a href="{{ path('app_login') }}" class="back text-center"> Se connecter </a>
                     {{ form_end(registrationForm) }}
                 </div>
             </div>
@@ -81,13 +86,13 @@
         var password = document.getElementById("plainPassword")
             , confirm_password = document.getElementById("confirm_password");
 
-        function validatePassword(){
-            if(password.value != confirm_password.value) {
+        function validatePassword() {
+            if (password.value != confirm_password.value) {
                 confirm_password.setCustomValidity("Les mots de passe ne correspondent pas");
-                confirm_password.setAttribute('class','not_confirm_password')
+                confirm_password.setAttribute('class', 'not_confirm_password')
             } else {
                 confirm_password.setCustomValidity('');
-                confirm_password.setAttribute('class','confirm_password')
+                confirm_password.setAttribute('class', 'confirm_password')
             }
         }
 
@@ -104,6 +109,9 @@
                     $recaptcha.setAttribute("required", "required");
                 }
             };
+            $('#form-register').submit(function () {
+                $('[name="g-recaptcha-response"]').remove()
+            })
         </script>
     {% endif %}
 {% endblock %}
