@@ -36,42 +36,42 @@ class IndexController extends AbstractController
         1 => [
             'libelle' => 'Voyages Organisés',
             'route' => 'front_voyageorganise_liste',
-            'route_details'=>'front_voyageorganise_details'
+            'route_details' => 'front_voyageorganise_details'
         ],
         2 => [
             'libelle' => 'Voyages à la carte',
             'route' => 'front_voyagecarte_liste',
-            'route_details'=>'front_voyagecarte_details'
+            'route_details' => 'front_voyagecarte_details'
         ],
         3 => [
             'libelle' => 'Circuits',
             'route' => 'front_circuitorganise_liste',
-            'route_details'=>'front_circuitorganise_details'
+            'route_details' => 'front_circuitorganise_details'
         ],
         4 => [
             'libelle' => 'Circuits à la carte',
             'route' => 'front_circuitcarte_liste',
-            'route_details'=>'front_circuitcarte_details'
+            'route_details' => 'front_circuitcarte_details'
         ],
         5 => [
             'libelle' => 'Croisières',
             'route' => 'front_croisieres_liste',
-            'route_details'=>'front_croisieres_details'
+            'route_details' => 'front_croisieres_details'
         ],
         6 => [
             'libelle' => 'Omra',
             'route' => 'front_omraorganise_liste',
-            'route_details'=>'front_omraorganise_details'
+            'route_details' => 'front_omraorganise_details'
         ],
         7 => [
             'libelle' => 'Omra À La Carte',
             'route' => 'front_omracarte_liste',
-            'route_details'=>'front_omracarte_details'
+            'route_details' => 'front_omracarte_details'
         ],
         8 => [
             'libelle' => 'Evenement',
             'route' => 'front_evenement_liste',
-            'route_details'=>'front_evenement_details'
+            'route_details' => 'front_evenement_details'
         ]
     );
 
@@ -87,9 +87,8 @@ class IndexController extends AbstractController
      */
     public function listvoyages($type, $themes, $destinations, $pays, Session $session, WSVoyagesOrganise $voyagesOrganise, Request $request): Response
     {
-        if (!$this->service->hasModule('voyages-organise'))
-        {
-            $this->addFlash('danger','Produit sans licence');
+        if (!$this->service->hasModule('voyages-organise')) {
+            $this->addFlash('danger', 'Produit sans licence');
             return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
         }
 
@@ -98,7 +97,6 @@ class IndexController extends AbstractController
             $session->set($key, $_GET['title']);
             return $this->redirectToRoute($request->get('_route'), $request->get('_route_params'));
         }
-
 
 
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/listvoyages.html.twig'), [
@@ -117,8 +115,8 @@ class IndexController extends AbstractController
 
         $listeVoyages = $voyagesOrganise->getListe($_GET);
 
-        if(isset($listeVoyages['Error']))
-            return new JsonResponse(['Error'=>$listeVoyages['Error']]);
+        if (isset($listeVoyages['Error']))
+            return new JsonResponse(['Error' => $listeVoyages['Error']]);
 
         $voyages = array();
         foreach ($listeVoyages['Resultat'] as $voyage) {
@@ -150,7 +148,6 @@ class IndexController extends AbstractController
             $detailsVoyages = $detailsVoyages['Resultat'];
 
 
-
             return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/details/details.html.twig'),
                 [
                     'details' => $detailsVoyages,
@@ -168,9 +165,9 @@ class IndexController extends AbstractController
      */
     public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
     {
-      
-        $detailsVoyages=$voyagesOrganise->getDetails(['slug' => $slug])['Resultat'];
-        $type =  $detailsVoyages['type'];
+
+        $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug])['Resultat'];
+        $type = $detailsVoyages['type'];
         $libelle = $detailsVoyages['libelle'];
 
         $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
@@ -244,35 +241,30 @@ class IndexController extends AbstractController
 
         $uniqid = sha1(uniqid(mt_rand(), TRUE));
 
-        if ($request->files->get('fichier') != null) {
+        if ($request->files->get('fichier') != null)
             foreach ($request->files->get('fichier') as $i => $file)
                 $_POST['data']['file-passeport'][] = [
                     'nom' => "$i-$uniqid.{$file->guessExtension()}",
                     'ordre' => 0,
+                    'base64' => [
+                        'contents' => base64_encode(file_get_contents($file->getPathName())),
+                        'originalName' => $file->getClientOriginalName(),
+                        'size' => $file->getSize(),
+                        'mimeType' => $file->getMimeType()
+                    ],
                     'nomOrigine' => $file->getClientOriginalName(),
                     'taille' => '',
                     'width' => getimagesize($file)[0],
                     'height' => getimagesize($file)[1]
                 ];
 
-        }
-
-
         foreach ($_POST['data'] as $key => &$value)
             if (strpos($key, '_nom_') !== false && $value == "")
                 $value = "*";
 
         $res = $voyagesOrganise->saveReservation($_POST);
-
         if ($request->isXmlHttpRequest())
             return new JsonResponse($res);
-
-
-        if (isset($res['Resultat']['id']))
-            if ($request->files->get('fichier') != null)
-                foreach ($request->files->get('fichier') as $i => $file)
-                    $file->move($res['uploadRootDir'], "$i-$uniqid.{$file->guessExtension()}");
-
 
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/succes.html.twig'),
             [
