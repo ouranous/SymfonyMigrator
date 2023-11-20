@@ -61,7 +61,6 @@
 
                                 <div class="step">
 
-
                                     {% if packs.tarifs.double is defined %}
                                         <div class="row_billetterie">
                                             <div class="row_billetterie_double">
@@ -69,7 +68,7 @@
                                                     <div class="col-md-4 textright margin-mobile-vo"
                                                          style="margin-top: 10px;">
                                                         <div class="margtop15" {% if is_mobile() %} style="float: left;top: 12px;position: relative;" {% endif %}>
-                                                            <span class="dark"> {{ "Chambre double"|trans }} </span>
+                                                            <span class="dark"> {{ packs.tarifs.double.name|trans }} </span>
                                                         </div>
                                                         {% if is_mobile() %}
                                                             <div style="float: right">
@@ -122,7 +121,7 @@
                                                                 {% if type == 8 %}
                                                                     {{ "Nombre occupant"|trans }}
                                                                 {% else %}
-                                                                    {{ "Chambre single"|trans }}
+                                                                    {{ packs.tarifs.single.name|trans }}
                                                                 {% endif %}
 
                                                             </span>
@@ -181,7 +180,7 @@
                                                     <div class="col-md-4 textright margin-mobile-vo"
                                                          style="margin-top: 10px;">
                                                         <div class="margtop15" {% if is_mobile() %} style="float: left;top: 12px;position: relative;" {% endif %}>
-                                                            <span class="dark">  {{ "Chambre triple"|trans }}</span>
+                                                            <span class="dark">  {{ packs.tarifs.triple.name|trans }}</span>
                                                         </div>
                                                         {% if is_mobile() %}
                                                             <div style="float: right">
@@ -230,7 +229,7 @@
                                                     <div class="col-md-4 textright margin-mobile-vo"
                                                          style="margin-top: 10px;">
                                                         <div class="margtop15" {% if is_mobile() %} style="float: left;top: 12px;position: relative;" {% endif %}>
-                                                            <span class="dark">  {{ "Chambre quadruple"|trans }}</span>
+                                                            <span class="dark">  {{ packs.tarifs.quadruple.name|trans }}</span>
                                                         </div>
                                                         {% if is_mobile() %}
                                                             <div style="float: right">
@@ -925,7 +924,7 @@
                                         <template v-for="(chambre , index_chbr) in chambres">
                                             <li class="total-list-head" style=" padding-bottom: 0px; ">
 
-                                     <span class="pull-left">${ (index_chbr+1) }.   {% if type == 8 %} {{ "Occupations"|trans }} {% else %} {{ "Chambre"|trans }}  ${ chambre.chambre } {% endif %}
+                                     <span class="pull-left">${ (index_chbr+1) }.   {% if type == 8 %} {{ "Occupations"|trans }} {% else %} ${ chambre.chambre } {% endif %}
 
                                      </span>
                                             </li>
@@ -959,22 +958,20 @@
                                             </template>
 
 
-
-
-
-
-                                            <template v-if="margeB2B != 0..formatMoney(3, ',', ' ')" >
-                                            <div>
-                                                <a  data-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample">
-                                                    <a  data-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample">
-                                                        <strong>{% if is_granted('ROLE_CLIENT_B2B') %} Commission & Marge  {% else %} Remise & Marge {% endif %} </strong>
-                                                        <i class="fa fa-arrow-circle-down pull-right"  ></i>
+                                            <template v-if="margeB2B != 0..formatMoney(3, ',', ' ')">
+                                                <div>
+                                                    <a data-toggle="collapse" href="#collapseExample" role="button"
+                                                       aria-expanded="false" aria-controls="collapseExample">
+                                                        <a data-toggle="collapse" href="#collapseExample" role="button"
+                                                           aria-expanded="false" aria-controls="collapseExample">
+                                                            <strong>{% if is_granted('ROLE_CLIENT_B2B') %} Commission & Marge  {% else %} Remise & Marge {% endif %} </strong>
+                                                            <i class="fa fa-arrow-circle-down pull-right"></i>
+                                                        </a>
                                                     </a>
-                                                </a>
-                                            </div>
+                                                </div>
 
 
-                                              <div class="collapse" id="collapseExample">
+                                                <div class="collapse" id="collapseExample">
                                                     <span class="pull-left"> {{ "Marge:"|trans }} </span>
                                                     <span class="pull-right"><strong>${ margeB2B|devise } {{ deviseSelected().symbole }} </strong></span>
                                                     <br>
@@ -987,32 +984,9 @@
 
                                                     <br>
 
-                                              </div>
+                                                </div>
 
                                             </template>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
                                             <template v-if="commission != 0..formatMoney(3, ',', ' ')">
@@ -1072,9 +1046,8 @@
                                                                         <ul>
                                                                             <li class="total-list-head">
 
-                                                                                <h3 class="pull-left">${ (index_chbr+1)
-                                                                                    }. {{ "Chambre"|trans }} ${
-                                                                                    chambre.chambre }</h3>
+                                                                                <h3 class="pull-left">${(index_chbr+1)}.
+                                                                                    ${chambre.chambre}</h3>
                                                                             </li>
                                                                             <li class="total-list-head">
                                                                                 <div class="row">

@@ -152,7 +152,7 @@
                         {##}
                         <ul class="dropdown-menu">
                             {% if not client.hideListRservation %}
-                                {% if hasModule('sejour') or hasModule('voyages-organise') or hasModule('voyages-package') %}
+                                {% if hasModule('sejour') or hasModule('voyages-organise') or hasModule('voyages-package') or hasModule('vol-package') %}
                                     <li class="dropdown-header text-orange">
 
                                     </li>
@@ -162,9 +162,13 @@
                                                 {{ ("Réservations " ~ route.libelle)|trans }}
                                             </a>
                                         </li>
-
                                     {% endfor %}
 
+                                    {% if app.request.server.has('FLIGHTS_WORLDSOFT_SUB_DOMAINE') and hasModule('vol') %}
+                                        <li class="flight-queue"><a
+                                                    href="{{ app.request.server.get('FLIGHTS_WORLDSOFT_SUB_DOMAINE') }}/#!/flight-queue">  {{ "Réservations Vol"|trans }}</a>
+                                        </li>
+                                    {% endif %}
                                 {% endif %}
                                 <li><a href="{{ path('espace_affilie_reglements') }}"> Réglements </a></li>
                                 <li><a href="{{ path('espace_affilie_balance') }}"> Balance</a></li>

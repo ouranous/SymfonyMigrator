@@ -1068,8 +1068,33 @@
                     total += parseFloat($(this).data('tarif'));
                 });
 
-            if ($('[name="save-services-addi"]').is(':checked'))
-                total += parseFloat(parentblocc.find('.servicesTotal').val() !== undefined ? parentblocc.find('.servicesTotal').val() : 0);
+
+
+            if ($('[name="save-services-addi"]').is(':checked')){
+                let  tabservices = parentblocc.find('.tabservices').val().split(",");
+                let  idService = parentblocc.find('.idService').val().split(",");
+
+                for (let i = 0; i < idService.length; i++) {
+                    if ( $(`[name="save-services-add${idService[i]}"]`).is(':checked')){
+                        total += parseFloat(parentblocc.find('.tabservices').val() !== undefined ?tabservices[i] : 0)
+                    }
+                }
+
+                let  nbrcategorie = parentblocc.find('.nbrcategorie').val().split(",");
+                for (let j = 1; j <= nbrcategorie.length; j++) {
+
+                    if ( $(`[name="categorie${nbrcategorie[j]}"]:checked`).val() !== undefined){
+                        total += parseFloat(parentblocc.find('.servicesTotal').val() !== undefined ? parentblocc.find(`[name="categorie${nbrcategorie[j]}"]:checked`).val() : 0);
+                    }
+
+                }
+            }
+
+
+
+
+
+
 
             if ($('[name="save-frais-collectif"]').is(':checked'))
                 total += parseFloat(parentblocc.find('.fraiCollectifTotal').val() !== undefined ? parentblocc.find('.fraiCollectifTotal').val() : 0);
@@ -1085,6 +1110,14 @@
             $('p#error').toggle(total <= 0)
         }
 
+        $(document).on('change', 'input[type="checkbox"].save', function () {
+            updateTotal($(this));
+        });
+
+        $(document).on('change', 'input[type="radio"].save', function () {
+            updateTotal($(this));
+        });
+
         $(document).on('change', '.hotelresult', function () {
             updateTotal($(this));
         });
@@ -1095,6 +1128,8 @@
                 $('#popoveralerthotels').popover('show');
             }
         });
+
+
 
         $('input[type="checkbox"].save').change(function () {
             var minPrix = parseFloat($('#minPrix').attr('val'))
@@ -1125,6 +1160,10 @@
             $('#minPrix').attr('val', minPrix)
             $('#minPrix').html(minPrix.toFixed({{ deviseAgence().scale }}) + ' <sup style=" font-size: 50% !important; top: -10px; ">{{ deviseAgence().symbole }}</sup>')
             updateTotal($(this));
+
+        })
+
+        $('input[type="checkbox"].parent').change(function () {
             $(this).closest('.row').toggleClass('bloc-disabled')
         })
     </script>
