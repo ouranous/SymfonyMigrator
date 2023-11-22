@@ -289,8 +289,19 @@
                                     <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
                                     <br>
                                 {% endif %}
-                                <button type="submit"
-                                        class="btn btn-success btn-submit">  {{ "Finalisez ma réservation"|trans }}</button>
+
+
+                                {% if (package['NombreInscriptionMax'] - package['NombreInscription']) < package['nbrPersonne'] %}
+                                    <button type="submit"
+                                            class="btn btn-danger btn-submit" disabled>  {{ "Nombre de places demandées supérieur au nombre de places disponibles"|trans }}</button>
+                                {% else %}
+                                    <button type="submit"
+                                            class="btn btn-success btn-submit">  {{ "Finalisez ma réservation"|trans }}</button>
+                                {% endif %}
+
+
+
+
                                 <textarea name="data_query" hidden>{{ data_query|json_encode|raw }}</textarea>
                             {% endif %}
 
