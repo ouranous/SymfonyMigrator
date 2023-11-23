@@ -38,12 +38,35 @@ class IndexController extends AbstractController
     /**
      * @Route("/availibility/{departDe}/{arriveeA}/{allerRetour}/{date_debut}/{adulte}/{enfant}/{bebe}/{bebesiege}/{jeune}/{senior}/{classe}/{vol_direct}/{avec_baggages}/{remboursable}/{date_debut_fin}",
      *     name="availibilityVol",
-     *     defaults={"departDe":"8#Aéroport Houari Boumediene", "arriveeA":"7#Istanbul Airport", "allerRetour":1, "date_debut":"now", "adulte":"1", "enfant":"0", "bebe":"0", "bebesiege":"0", "jeune":"0", "senior":"0", "classe":1, "vol_direct":false, "avec_baggages":false, "remboursable":false, "date_debut_fin":"all"})
+     *     defaults={"departDe":"all", "arriveeA":"all", "allerRetour":1, "date_debut":"now", "adulte":"1", "enfant":"0", "bebe":"0", "bebesiege":"0", "jeune":"0", "senior":"0", "classe":1, "vol_direct":false, "avec_baggages":false, "remboursable":false, "date_debut_fin":"all"})
      */
-    public function filtreVol($departDe, $arriveeA, $allerRetour, $date_debut, $adulte, $enfant, $bebe, $bebesiege, $jeune, $senior, $classe, $vol_direct, $avec_baggages, $remboursable, $date_debut_fin,  Request $request, WSAerien $WSAerien): Response
+    public function filtreVol($departDe, $arriveeA, $allerRetour, $date_debut, $adulte, $enfant, $bebe, $bebesiege, $jeune, $senior, $classe, $vol_direct, $avec_baggages, $remboursable, $date_debut_fin,  Request $request, WSAerien $WSAerien, WSCMS $WSCMS): Response
     {
         $classes = $WSAerien->Classe();
         $class = $request->get('classe');
+
+        $aeroports = $WSAerien->Aeroports()['Resultat'];
+
+        $search_recommended_departure = explode('###', $WSCMS->ConfigFrontOffice()['ConfigFrontOffice']['VOL']['SEARCH_DEPARTURE_RECOMMENDED']);
+        $search_recommended_arrival = explode('###', $WSCMS->ConfigFrontOffice()['ConfigFrontOffice']['VOL']['SEARCH_ARRIVAL_RECOMMENDED']);
+
+        $search_recommended_departure = (count($search_recommended_departure) > 1 ? $search_recommended_departure[1] : $search_recommended_departure[0]);
+        $search_recommended_arrival = (count($search_recommended_arrival) > 1 ? $search_recommended_arrival[1] : $search_recommended_arrival[0]);
+
+
+        if ($departDe == "all") {
+            if ($key = array_search($search_recommended_departure, array_column($aeroports, 'name')))
+                $departDe = $aeroports[$key]['id'] . '#' . $search_recommended_departure;
+            else
+                $this->addFlash('danger', 'Veuillez choisir un aéroport de départ');
+        }
+
+        if ($arriveeA == "all") {
+            if ($key = array_search($search_recommended_arrival, array_column($aeroports, 'name')))
+                $arriveeA = $aeroports[$key]['id'] . '#' . $search_recommended_arrival;
+            else
+                $this->addFlash('danger', "Veuillez choisir un aéroport d'arrivée");
+        }
 
         if ($date_debut == 'now')
             $date_debut = (new \DateTime('now'))->format('Y-m-d');
@@ -86,25 +109,27 @@ class IndexController extends AbstractController
         $availibility = $WSAerien->AvailibilityVol($params);
 
         if ($request->isXmlHttpRequest()) {
+            $response = new Response();
             if (isset($availibility['Resultat']['errors'])) {
                 $errors = $availibility['Resultat']['errors'];
                 $result = array_map(function ($index) use ($errors) {
                     return $errors[$index]['message'];
                 }, array_keys($errors), $errors);
-                $response = new Response();
+
                 $response->setContent(json_encode([
                     'error' => implode("<br>", $result),
                 ]));
                 $response->headers->set('Content-Type', 'application/json');
                 return $response;
             }
-            $twig = $this->render($this->service->checkCustomTemplate("Aerien/availibility.html.twig"), array(
+           /* $twig = $this->render($this->service->checkCustomTemplate("Aerien/availibility.html.twig"), array(
                 'availibility' => $availibility,
-            ))->getContent();
+            ))->getContent();*/
 
-            $response = new Response();
+
             $response->setContent(json_encode([
-                'twig' => $twig,
+              //  'twig' => $twig,
+                'availibility' => $availibility
             ]));
 
             $response->headers->set('Content-Type', 'application/json');
@@ -273,10 +298,10 @@ class IndexController extends AbstractController
             ));*/
         $travellers = $this->createFormBuilder()->create("travellers", FormType::class, array('by_reference' => true, "label" => false));
 
-        $bebe = $price["bebePrice"]['number'] ? $price["bebePrice"]['number'] : 0;
+        $bebe = $price["bebePrice"] ? $price["bebePrice"]['number'] : 0;
 
         foreach (['adulte', 'child', 'senior', 'jeune', 'bebeavecsiege'] as $type)
-            if ($price["{$type}Price"]['number'])
+            if ($price["{$type}Price"])
                 for ($i = 1; $i <= $price["{$type}Price"]['number']; $i++) {
                     $add_infant = false;
                     if ($type == 'adulte' and $bebe > 0) {
