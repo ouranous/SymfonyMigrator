@@ -6,6 +6,7 @@
           type="text/css"/>
 
     <link rel="stylesheet" href="{{ asset('assets-commun/css/vuejs-component/vue-slider.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/loading.css') }}"/>
     {#  <link href="{{ asset('assets-commun/css/Aerien.css') }}" rel="stylesheet" type="text/css"/>#}
 
 
@@ -382,7 +383,8 @@
         <div class="container">
             <div class="row">
                 <div class="col-lg-12" id="vjs-sort-flights">
-
+                    <div class="ssc-head-line mb" v-if="vol_loading>0"></div>
+                    <template v-else>
                     <div class="filter-wrap margin-bottom-30px">
                         <!-- end filter-top -->
                         <div class="filter-bar d-flex align-items-center justify-content-between">
@@ -422,17 +424,53 @@
 
                         </div><!-- end filter-bar -->
                     </div><!-- end filter-wrap -->
+                    </template>
                 </div><!-- end col-lg-12 -->
             </div><!-- end row -->
             <aside id="sidebar" class="sidebar-white padding-top30">
                 <div class="row">
                     <div class="col-lg-3">
                         <div class="sidebar mt-0" id="vjs-refine-result">
-                            <div v-if="Object.keys(filtres).length>0" class="widget-body">
+                            <div class="hidden-sm hidden-xs">
+                                <h3 id="availibility_vol"> {{ "Affinez vos résultats"|trans }}</h3>
+                            </div>
+                            <template v-if="vol_loading>0">
+                                <div class="ssc-head-line mb w-70"></div>
+                                <div class="ssc-line mb"></div>
+                                <div class="ssc-line mb"></div>
+                                <div class="ssc-line mb"></div>
+                                <div class="ssc-line mb"></div>
+                                <br>
+                                <div class="ssc-head-line mb w-70"></div>
+                                <div class="ssc-line mb"></div>
+                                <div class="ssc-line mb"></div>
+                                <div class="ssc-line mb"></div>
+                                <br>
+                                <div class="ssc-head-line mb w-70"></div>
+                                <div class="ssc-line mb"></div>
+                                <div class="ssc-line mb"></div>
+                                <div class="ssc-line mb"></div>
+                                <br>
+                                <div class="ssc-head-line mb w-70"></div>
+                                <div class="ssc-line mb"></div>
+                                <br>
+                                <div class="ssc-head-line mb w-70"></div>
+                                <div class="ssc-line mb"></div>
+                                <div class="ssc-line mb"></div>
+                                <div class="ssc-line mb"></div>
+                                <br>
+                                <div class="ssc-head-line mb w-70"></div>
+                                <div class="ssc-line mb"></div>
+                                <div class="ssc-line mb"></div>
+                                <div class="ssc-line mb"></div>
+                            </template>
 
-                                <div class="hidden-sm hidden-xs">
-                                    <h3 id="availibility_vol"> {{ "Affinez vos résultats"|trans }}</h3>
-                                </div>
+
+                            <template v-else>
+
+                            {#<div v-if="Object.keys(filtres).length>0" class="widget-body">#}
+
+
 
                                 <div class="hidden-sm hidden-xs">
 
@@ -496,12 +534,24 @@
                                     {% endif %}
 
                                 </div>
-                            </div>
+                            {#</div>#}
+                            </template>
                         </div><!-- end sidebar -->
                     </div><!-- end col-lg-4 -->
                     <div class="col-lg-9">
                         <div id="vjs-list-flights">{#id="response"#}
-                            <div v-if="Object.keys(vols).length>0">
+                            <template v-if="vol_loading>0">
+                                <div class="ssc-card ssc-wrapper">
+                                    <div class="row">
+                                        <div class="ssc-line mb w-50"></div>
+                                        <div class="ssc-line mb"></div>
+                                        <div class="ssc-square mb" style="height: 80px"></div>
+                                    </div>
+                                </div>
+                                <br>
+                            </template>
+                            <template v-else>
+                                <div v-if="Object.keys(vols).length>0">
                                 <template v-if="vols.hasOwnProperty('errors')">
                                     <div class="row">
                                         <div class="col-lg-12 responsive-column justify-content-center">
@@ -526,6 +576,7 @@
                                     {% include checkCustomTemplate('Aerien/availibility.html.twig') with {'availibility':availibility} %}
                                 </template>
                             </div>
+                            </template>
                         </div>
 
                         {% if availibility.Resultat is not empty and availibility.Resultat.errors is not defined %}
@@ -862,6 +913,7 @@
                 min_prix: min_prix,
                 max_prix: max_prix,
                 filtre_prix: [min_prix, max_prix],
+                vol_loading: 0,
                 filtre_escales: [],
                 filtre_avions: [],
                 filtre_compagnies: [],
@@ -920,6 +972,7 @@
                 direction: {{ configAffichage.VOL.TRI_RESULTAT|split('-')[1] == 'asc' ? 1 : -1 }},//1,
                 visible: true,
                 paginate: {{ configAffichage.VOL.INTERVALLE_PAGINATION|split('default')[1] }},
+                vol_loading: 0,
             },
             methods: {
                 selectTrie(event) {
@@ -960,8 +1013,7 @@
                 CountResults: {{ availibility.CountResults }},
                 paginate: ['pagin_vols'],
                 paginate_per: {{ configAffichage.VOL.INTERVALLE_PAGINATION|split('default')[1] }},
-
-
+                vol_loading: 0,
             },
             computed: {
                 filteredVols() {
@@ -1072,6 +1124,8 @@
 
             $('[name="departDe"]').val(params.departDe);
             $('[name="arriveeA"]').val(params.arriveeA);
+           /* vjsRefineResult.vol_loading = 1;
+            vjsSortResult.vol_loading = 1;*/
         })
 
         $(document).on('submit', '.form-reservation', function (e) {
@@ -1082,6 +1136,10 @@
             btn = $(this).find('button[type=submit]')
             btn.prop('disabled', true)
             btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter')
+
+            vjsSortResult.vol_loading = 1;
+            vjsRefineResult.vol_loading = 1;
+            vjsListFilghts.vol_loading = 1;
 
             var departDe = $('[name="departDe"]').val().replace('#', '-');
             var arriveeA = $('[name="arriveeA"]').val().replace('#', '-');
@@ -1127,7 +1185,9 @@
                         vjsRefineResult.max_prix = vjsRefineResult.filtres.max_prix;
                         vjsRefineResult.filtre_prix = [vjsRefineResult.filtres.min_prix, vjsRefineResult.filtres.max_prix];
 
-
+                        vjsSortResult.vol_loading = 0;
+                        vjsRefineResult.vol_loading = 0;
+                        vjsListFilghts.vol_loading = 0;
 
                        // console.log(vjsListFilghts)
                         //$('#response').html(data.twig);
