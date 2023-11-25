@@ -321,8 +321,8 @@
 
                                         <div class="col-md-3">
                                             <div class="form-group">
-                                                <label class="mb label-p text-dark font-weight-bold label-index">
-                                                    <i class="bi bi-geo pr-2"></i> Classe
+                                                <label class="label-index">
+                                                    Classe
                                                 </label>
                                                 <select class="select-search form-control select2-hidden-accessible "
                                                         required
@@ -407,15 +407,15 @@
                                 </div>
                             </div>
 
-                            <div class="col-lg-2 col-md-3 col-sm-3 col-xs-6 no-padding list-tabs">
+                            <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6 no-padding list-tabs">
                                 <div class="sort-tab table-cell" v-show="visible">
                                     {{ "Trier par:"|trans }}
                                     <select class="selectpicker bs-select-hidden" v-model="trie" ref="select"
                                             @change="selectTrie">
                                         <option data-sort="1"
                                                 value="prix" {% if configAffichage.VOL.TRI_RESULTAT == "prix-asc" %} selected {% endif %}
-                                                data-content=" {{ "Prix ASC"|trans }} <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
-                                        <option selected data-sort="-1"
+                                                data-content="{{ "Prix ASC"|trans }} <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
+                                        <option data-sort="-1"
                                                 value="prix" {% if configAffichage.VOL.TRI_RESULTAT == "prix-desc" %} selected {% endif %}
                                                 data-content=" {{ "Prix DESC"|trans }} <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
                                     </select>
@@ -468,10 +468,7 @@
 
                             <template v-else>
 
-                            {#<div v-if="Object.keys(filtres).length>0" class="widget-body">#}
-
-
-
+                            <div v-if="Object.keys(filtres).length>0" class="widget-body">
                                 <div class="hidden-sm hidden-xs">
 
                                     {% if 'price' in configAffichage.VOL.BLOC_AFFINER %}
@@ -534,7 +531,7 @@
                                     {% endif %}
 
                                 </div>
-                            {#</div>#}
+                            </div>
                             </template>
                         </div><!-- end sidebar -->
                     </div><!-- end col-lg-4 -->
@@ -564,7 +561,7 @@
                                                     <h4 class="info__title">Oups</h4>
                                                     <div class="info__desc font-size-20">
                                                         <template v-for="(error) in vols.errors">
-                                                            ${ error.message }
+                                                            ${ error.message } <br>
                                                         </template>
                                                     </div>
                                                 </div>
@@ -581,7 +578,7 @@
 
                         {% if availibility.Resultat is not empty and availibility.Resultat.errors is not defined %}
                             <template id="item-vol">
-                                <div class="card mb-3 border padding-20  hover-bg-gray-1 flight-recommendation">
+                                <div class="card mb-3 border padding-20  hover-bg-gray-1 flight-recommendation" :id="'vol-'+index_vol">
 
                                     <div v-for="(flightIdsPerBound , index1) in response.flightIdsPerBound"
                                          :id="'recommendation-' + `${response.id}`">
@@ -598,7 +595,7 @@
 
                                         <template v-for="(response_billet, index_billet) in listBillet(flightIdsPerBound.billets)">
                                             <div v-if="index_billet == 0">
-                                                <item-billet :response_billet="response_billet" :key="'billet-' + index_billet" :index_billet=index_billet :index1="index1" :response_price="response.price" :fare_details="flightIdsPerBound.fareDetails" :id_recommendation="response.id"></item-billet>
+                                                <item-billet :response_billet="response_billet" :key="'billet-' + index_billet" :index_billet=index_billet :index1="index1" :index_vol=index_vol :response_price="response.price" :fare_details="flightIdsPerBound.fareDetails" :id_recommendation="response.id"></item-billet>
                                             </div>
                                         </template>
 
@@ -606,7 +603,7 @@
                                             <template v-for="(response_billet, index_billet) in listBillet(flightIdsPerBound.billets)">
                                                 <item-billet v-if="index_billet > 0" :response_billet="response_billet"
                                                              :key="'billet-' + index_billet" :index_billet=index_billet
-                                                             :index1="index1" :response_price="response.price"
+                                                             :index1="index1" :index_vol=index_vol :response_price="response.price"
                                                              :fare_details="flightIdsPerBound.fareDetails"></item-billet>
                                             </template>
                                         </div>
@@ -634,7 +631,7 @@
                                                 <button type="button" class="btn btn-warning btn-condition"
                                                         data-session-id="{{ availibility.Resultat.sessionId }}"
                                                         :data-recommendation-key="`${response.recommendationKey}`"
-                                                        :data-i1="`${response.id}`" :disabled="`${response.id}`!== '0'">
+                                                        :data-i1="`${response.id}`" :disabled="`${index_vol}`!== '0'">
                                                     Conditions
                                                 </button>
 
@@ -652,7 +649,7 @@
 
                                             <div class="col-md-6 text-end">
 
-                                                <button type="submit" :disabled="`${response.id}`!== '0'"
+                                                <button type="submit" :disabled="`${index_vol}`!== '0'"
                                                         data-session-id="{{ availibility.Resultat.sessionId }}"
                                                         :data-recommendation-key="`${response.recommendationKey}`"
                                                         :data-i1="`${response.id}`"
@@ -676,7 +673,7 @@
                                     <div class="item-vol row d-lg-flex align-items-center">
                                         <div class="col text-center mb-5">
                                             <input type="radio" class="vol_radio"
-                                                   :checked="`${id_recommendation}` == 0 && `${index_billet}` == 0"
+                                                   :checked="`${index_vol}` == 0 && `${index_billet}` == 0"
                                                    :name="getName(index1)"
                                                    :value="`${response_billet.flightKey}`"
                                                    :data-depart="`${response_billet.departure.locationId}`"
@@ -904,15 +901,15 @@
 
     <script>
 
-        var min_prix = {{ availibility.DataFiltre is not empty ? availibility.DataFiltre.min_prix : '0' }};
-        var max_prix = {{ availibility.DataFiltre is not empty ? availibility.DataFiltre.max_prix : '0' }};
+        {#var min_prix = {{ availibility.DataFiltre is not empty ? availibility.DataFiltre.min_prix : '0' }};#}
+        {#var max_prix = {{ availibility.DataFiltre is not empty ? availibility.DataFiltre.max_prix : '0' }};#}
         var vjsRefineResult = new Vue({
             el: "#vjs-refine-result",
             data: {
                 filtres: {{ availibility.DataFiltre is not empty ? availibility.DataFiltre|json_encode|raw  : '[]' }},
-                min_prix: min_prix,
-                max_prix: max_prix,
-                filtre_prix: [min_prix, max_prix],
+                min_prix: {{ availibility.DataFiltre is not empty ? availibility.DataFiltre.min_prix : '0' }}, //min_prix,
+                max_prix: {{ availibility.DataFiltre is not empty ? availibility.DataFiltre.max_prix : '0' }},//max_prix,
+                filtre_prix: [{{ availibility.DataFiltre is not empty ? availibility. DataFiltre.min_prix : '0' }},{{ availibility.DataFiltre is not empty ? availibility.DataFiltre.max_prix : '0' }}],//[min_prix, max_prix],
                 vol_loading: 0,
                 filtre_escales: [],
                 filtre_avions: [],
@@ -931,7 +928,7 @@
 
         let itemBillet = {
             template: "#item-billet",
-            props: ['response_billet', 'index_billet', 'index1', 'response_price', 'fare_details', 'id_recommendation'],
+            props: ['response_billet', 'index_billet', 'index1', 'index_vol', 'response_price', 'fare_details', 'id_recommendation'],
             data: function () {
                 return {}
             },
@@ -1017,26 +1014,31 @@
             },
             computed: {
                 filteredVols() {
-                    return this.vols.recommendations
-                        .filter(htl => {
-                            return (
-                                (vjsRefineResult.filtre_escales.length === 0 || ($(htl.DataFiltre.escales).filter(vjsRefineResult.filtre_escales)).length > 0) &&
-                                (vjsRefineResult.filtre_avions.length === 0 || ($(htl.DataFiltre.avion).filter(vjsRefineResult.filtre_avions)).length > 0) &&
-                                (vjsRefineResult.filtre_compagnies.length === 0 || ($(htl.DataFiltre.compagnie_aerienne).filter(vjsRefineResult.filtre_compagnies)).length > 0) &&
-                                (vjsRefineResult.filtre_classes.length === 0 || ($(htl.DataFiltre.classe).filter(vjsRefineResult.filtre_classes)).length > 0) &&
+                    if (this.vols.hasOwnProperty("errors"))
+                        return false
+                    else {
+                        return this.vols.recommendations
+                            .filter(htl => {
+                                return (
+                                    (vjsRefineResult.filtre_escales.length === 0 || ($(htl.DataFiltre.escales).filter(vjsRefineResult.filtre_escales)).length > 0) &&
+                                    (vjsRefineResult.filtre_avions.length === 0 || ($(htl.DataFiltre.avion).filter(vjsRefineResult.filtre_avions)).length > 0) &&
+                                    (vjsRefineResult.filtre_compagnies.length === 0 || ($(htl.DataFiltre.compagnie_aerienne).filter(vjsRefineResult.filtre_compagnies)).length > 0) &&
+                                    (vjsRefineResult.filtre_classes.length === 0 || ($(htl.DataFiltre.classe).filter(vjsRefineResult.filtre_classes)).length > 0) &&
 
-                                (htl.DataSort.prix >= vjsRefineResult.filtre_prix[0] && htl.DataSort.prix <= vjsRefineResult.filtre_prix[1])
-                            )
-                        })
-                        .sort((a, b) => {
-                                /*if (typeof vjsSortResult === 'undefined')
-                                    return true;*/
+                                    (htl.DataSort.prix >= vjsRefineResult.filtre_prix[0] && htl.DataSort.prix <= vjsRefineResult.filtre_prix[1])
+                                )
+                            })
+                            .sort((a, b) => {
+                                    /*if (typeof vjsSortResult === 'undefined')
+                                        return true;*/
 
-                                var a1 = a.DataSort[vjsSortResult.trie], b1 = b.DataSort[vjsSortResult.trie];
-                                if (a1 == b1) return 0;
-                                return a1 > b1 ? 1 * vjsSortResult.direction : -1 * vjsSortResult.direction;
-                            }
-                        );
+                                    var a1 = a.DataSort[vjsSortResult.trie], b1 = b.DataSort[vjsSortResult.trie];
+                                    if (a1 == b1) return 0;
+                                    return a1 > b1 ? 1 * vjsSortResult.direction : -1 * vjsSortResult.direction;
+                                }
+                            );
+                    }
+
                 },
 
             },
@@ -1124,8 +1126,7 @@
 
             $('[name="departDe"]').val(params.departDe);
             $('[name="arriveeA"]').val(params.arriveeA);
-           /* vjsRefineResult.vol_loading = 1;
-            vjsSortResult.vol_loading = 1;*/
+
         })
 
         $(document).on('submit', '.form-reservation', function (e) {

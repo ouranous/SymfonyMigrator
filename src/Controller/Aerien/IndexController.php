@@ -55,14 +55,14 @@ class IndexController extends AbstractController
 
 
         if ($departDe == "all") {
-            if ($key = array_search($search_recommended_departure, array_column($aeroports, 'name')))
+            if (($key = array_search($search_recommended_departure, array_column($aeroports, 'name'))) !== false)
                 $departDe = $aeroports[$key]['id'] . '#' . $search_recommended_departure;
             else
                 $this->addFlash('danger', 'Veuillez choisir un aéroport de départ');
         }
 
         if ($arriveeA == "all") {
-            if ($key = array_search($search_recommended_arrival, array_column($aeroports, 'name')))
+            if (($key = array_search($search_recommended_arrival, array_column($aeroports, 'name'))) !== false)
                 $arriveeA = $aeroports[$key]['id'] . '#' . $search_recommended_arrival;
             else
                 $this->addFlash('danger', "Veuillez choisir un aéroport d'arrivée");
@@ -118,6 +118,13 @@ class IndexController extends AbstractController
 
                 $response->setContent(json_encode([
                     'error' => implode("<br>", $result),
+                ]));
+                $response->headers->set('Content-Type', 'application/json');
+                return $response;
+            }
+            if (empty($availibility['Resultat'])) {
+                $response->setContent(json_encode([
+                    'error' => "Désolé, pas de résultat trouvé !",
                 ]));
                 $response->headers->set('Content-Type', 'application/json');
                 return $response;
