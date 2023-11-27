@@ -388,7 +388,7 @@ class IndexController extends AbstractController
         $search_recommended = (count($search_recommended) > 1 ? $search_recommended[1] : $search_recommended[0]);
 
         if ($ville == "all") {
-            if ($key = array_search($search_recommended, array_column($villes, 'name')))
+            if (($key = array_search($search_recommended, array_column($villes, 'name'))) !== false)
                 $destination = 'v-' . $villes[$key]['id'];
         } else {
             $villes = array_filter($villes, function ($item) use ($ville) {
@@ -411,7 +411,7 @@ class IndexController extends AbstractController
                     'onlySearchCity' => false
                 ])['ListCityHotel'];
 
-            if ($key = array_search($search_recommended, array_column($hotels, 'name')))
+            if ($key = array_search($search_recommended, array_column($hotels, 'name')) !== false)
                 $destination = 'h-' . $hotels[$key]['id'];
             else {
                 $hotels = array_filter($hotels, function ($item) use ($hotel) {
