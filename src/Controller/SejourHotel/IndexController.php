@@ -411,7 +411,7 @@ class IndexController extends AbstractController
                     'onlySearchCity' => false
                 ])['ListCityHotel'];
 
-            if ($key = array_search($search_recommended, array_column($hotels, 'name')) !== false)
+            if (($key = array_search($search_recommended, array_column($hotels, 'name'))) !== false)
                 $destination = 'h-' . $hotels[$key]['id'];
             else {
                 $hotels = array_filter($hotels, function ($item) use ($hotel) {

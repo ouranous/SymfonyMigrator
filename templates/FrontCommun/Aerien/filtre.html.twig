@@ -122,7 +122,7 @@
                                             <div class="input-icon" id='date_aller_simple'>
 
                                                 <div class="input-box">
-                                                    <label class="label-text" for="date_debut_fin">
+                                                    <label class="label-text" for="date_debut">
                                                         Heure de départ
                                                     </label>
                                                     <div class="form-group">
@@ -385,12 +385,11 @@
                 <div class="col-lg-12" id="vjs-sort-flights">
                     <div class="ssc-head-line mb" v-if="vol_loading>0"></div>
                     <template v-else>
-                    <div class="filter-wrap margin-bottom-30px">
+                        <div class="filter-wrap margin-bottom-30px">
                         <!-- end filter-top -->
                         <div class="filter-bar d-flex align-items-center justify-content-between">
                             <div>
-                                <h3 class="title font-size-24"
-                                    id="number_vols">{{ availibility.CountResults }} Vols trouvés</h3>
+                                <h3 class="title font-size-24">${nbreVols} vols trouvés</h3>
                                 <p class="font-size-14"><span class="mr-1 pt-1">Réservez en toute confiance : </span>Pas
                                     de frais de réservation de vol</p>
                             </div>
@@ -560,9 +559,10 @@
                                                 <div class="info-content">
                                                     <h4 class="info__title">Oups</h4>
                                                     <div class="info__desc font-size-20">
-                                                        <template v-for="(error) in vols.errors">
+                                                        {{ "Désolé, pas de résultat trouvé !"|trans }}
+                                                        {#<template v-for="(error) in vols.errors">
                                                             ${ error.message } <br>
-                                                        </template>
+                                                        </template>#}
                                                     </div>
                                                 </div>
                                             </div>
@@ -581,15 +581,15 @@
                                 <div class="card mb-3 border padding-20  hover-bg-gray-1 flight-recommendation" :id="'vol-'+index_vol">
 
                                     <div v-for="(flightIdsPerBound , index1) in response.flightIdsPerBound"
-                                         :id="'recommendation-' + `${response.id}`">
+                                         :id="'recommendation-'+`${response.id}`" :key="'recommendation'+index1" class="recommendation">
                                         <div class="card-title">
                                             <h5 class="font-weight-bold text-dark mb-3" v-if="index1 == 0">
                                                 <i class="fas fa-plane mr-2"></i>
-                                                Départ en date du ${ flightIdsPerBound.date }
+                                                Départ en date du ${flightIdsPerBound.date}
                                             </h5>
                                             <h5 class="font-weight-bold text-dark mb-3" v-else>
                                                 <i class="fas fa-plane mr-2"></i>
-                                                Retour en date du ${ flightIdsPerBound.date }
+                                                Retour en date du ${flightIdsPerBound.date}
                                             </h5>
                                         </div>
 
@@ -604,11 +604,11 @@
                                                 <item-billet v-if="index_billet > 0" :response_billet="response_billet"
                                                              :key="'billet-' + index_billet" :index_billet=index_billet
                                                              :index1="index1" :index_vol=index_vol :response_price="response.price"
-                                                             :fare_details="flightIdsPerBound.fareDetails"></item-billet>
+                                                             :fare_details="flightIdsPerBound.fareDetails" :id_recommendation="response.id"></item-billet>
                                             </template>
                                         </div>
 
-                                        <div v-if="{#index_billet == flightIdsPerBound.billets.length - 1 && #}flightIdsPerBound.billets.length > 1"
+                                        <div v-if="flightIdsPerBound.billets.length > 1"
                                              class="advanced-wrap btn collapsed center-item"
                                              data-toggle="collapse" :href="`#collapseplus-${response.id}-${index1}`">
                                             <a class="btn collapse-btn w-100 theme-btn-gray font-size-15"
@@ -631,7 +631,7 @@
                                                 <button type="button" class="btn btn-warning btn-condition"
                                                         data-session-id="{{ availibility.Resultat.sessionId }}"
                                                         :data-recommendation-key="`${response.recommendationKey}`"
-                                                        :data-i1="`${response.id}`" :disabled="`${index_vol}`!== '0'">
+                                                        :data-i1="`${response.id}`" :disabled="index_vol !== 0">
                                                     Conditions
                                                 </button>
 
@@ -640,8 +640,7 @@
                                                         <small class="fas fa-suitcase font-size-16"></small>
                                                     </small>
                                                     <div class="media-body font-size-1">
-                                                        Bagage: ${ response.baggage.freeAllowance } ${
-                                                        response.baggage.unitQualifier ? 'kg' : 'pièce(s)' }
+                                                        Bagage: ${response.baggage.freeAllowance} ${response.baggage.unitQualifier ? 'kg' : 'pièce(s)'}
                                                     </div>
                                                 </div>
 
@@ -649,7 +648,7 @@
 
                                             <div class="col-md-6 text-end">
 
-                                                <button type="submit" :disabled="`${index_vol}`!== '0'"
+                                                <button type="submit" :disabled="index_vol !== 0"
                                                         data-session-id="{{ availibility.Resultat.sessionId }}"
                                                         :data-recommendation-key="`${response.recommendationKey}`"
                                                         :data-i1="`${response.id}`"
@@ -673,7 +672,7 @@
                                     <div class="item-vol row d-lg-flex align-items-center">
                                         <div class="col text-center mb-5">
                                             <input type="radio" class="vol_radio"
-                                                   :checked="`${index_vol}` == 0 && `${index_billet}` == 0"
+                                                   :checked="index_vol === 0 && index_billet === 0"
                                                    :name="getName(index1)"
                                                    :value="`${response_billet.flightKey}`"
                                                    :data-depart="`${response_billet.departure.locationId}`"
@@ -695,9 +694,8 @@
                                                 </div>
                                                 <div class="text-lg-left">
                                                     <h6 class="font-weight-bold font-size-21 text-gray-5 mb-0">
-                                                        ${
-                                                        response_billet.departure.time }</h6>
-                                                    <span class="font-size-14 text-gray-1">${ response_billet.departure.locationId }</span>
+                                                        ${response_billet.departure.time}</h6>
+                                                    <span class="font-size-14 text-gray-1">${response_billet.departure.locationId}</span>
                                                 </div>
                                             </div>
 
@@ -705,10 +703,9 @@
                                         <div class="col mb-5">
                                             <div class="flex-content-center flex-column">
                                                 <h6 class="font-size-14 font-weight-bold text-gray-5 mb-0">
-                                                    ${
-                                                    response_billet.flightDuration }</h6>
+                                                    ${response_billet.flightDuration}</h6>
                                                 <div class="width-60 border-top border-primary border-width-2 my-1"></div>
-                                                <div class="font-size-14 text-gray-1">${ response_billet.nbStops }
+                                                <div class="font-size-14 text-gray-1">${response_billet.nbStops}
                                                     Arrêt
                                                 </div>
                                             </div>
@@ -721,9 +718,8 @@
                                                 </div>
                                                 <div class="text-lg-left">
                                                     <h6 class="font-weight-bold font-size-21 text-gray-5 mb-0">
-                                                        ${
-                                                        response_billet.arrival.time }</h6>
-                                                    <span class="font-size-14 text-gray-1">${ response_billet.arrival.locationId }</span>
+                                                        ${response_billet.arrival.time}</h6>
+                                                    <span class="font-size-14 text-gray-1">${response_billet.arrival.locationId}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -731,7 +727,7 @@
                                             <div class="text-center">
                                                 <div class="mb-2">
                                                     <div class="mb-2 text-lh-1dot4">
-                                                        <span class="font-weight-bold font-size-16">${ response_price.total_vente  +  (response_price.marge_web_B2B ? response_price.marge_web_B2B : 0) } ${ response_price.devise }</span>
+                                                        <span class="font-weight-bold font-size-16">${response_price.total_vente  +  (response_price.marge_web_B2B ? response_price.marge_web_B2B : 0)} ${response_price.devise}</span>
                                                     </div>
 
                                                 </div>
@@ -764,14 +760,13 @@
                                                     <template v-for="(segment, index3) in response_billet.segments">
                                                         <div class="modal-body"
                                                              style="overflow:hidden;">
-
-                                                            <div class="display_flex"
-                                                                 v-if="segment.stopDuration > 0"
-                                                                 style="text-align: center;">
-                                                                <i class="fa fa-clock-o"></i>
-                                                                <p>Temps
-                                                                    d'attente ${ segment.stopDuration }</p>
-                                                            </div>
+                                                                <div class="display_flex"
+                                                                     v-if="segment.stopDuration != 0"
+                                                                        style="text-align: center;padding-bottom: inherit;">
+                                                                    <i class="fa fa-clock-o"></i>
+                                                                    <p>Temps
+                                                                        d'attente ${segment.stopDuration}</p>
+                                                                </div>
 
                                                             <div class="row">
                                                                 <div class="col-md-1">
@@ -783,20 +778,15 @@
                                                                 <div class="col-md-3">
                                                                     <ul style="list-style-type: none;">
                                                                         <li>
-                                                                            <h5>${
-                                                                                segment.departure.locationId
-                                                                                }</h5>
+                                                                            <h5>${segment.departure.locationId }</h5>
                                                                         </li>
-                                                                        <li>${ segment.departure.date }
-                                                                            à ${ segment.departure.time }
+                                                                        <li>${segment.departure.date}
+                                                                            à ${segment.departure.time}
                                                                         </li>
-                                                                        <li>${
-                                                                            segment.departure.airoport_name
-                                                                            }
+                                                                        <li>${segment.departure.airoport_name}
                                                                         </li>
                                                                         <li>
-                                                                            Terminal ${
-                                                                            segment.departure.terminal }
+                                                                            Terminal ${segment.departure.terminal}
                                                                         </li>
                                                                     </ul>
                                                                 </div>
@@ -808,20 +798,15 @@
                                                                 <div class="col-md-3">
                                                                     <ul>
                                                                         <li>
-                                                                            <h5>${
-                                                                                segment.arrival.locationId
-                                                                                }</h5>
+                                                                            <h5>${segment.arrival.locationId}</h5>
                                                                         </li>
-                                                                        <li>${ segment.arrival.date }
-                                                                            à ${ segment.arrival.time }
+                                                                        <li>${segment.arrival.date}
+                                                                            à ${segment.arrival.time}
                                                                         </li>
-                                                                        <li>${ segment.arrival.airoport_name
-                                                                            }
+                                                                        <li>${segment.arrival.airoport_name}
                                                                         </li>
                                                                         <li>
-                                                                            Terminal ${
-                                                                            segment.arrival.terminal
-                                                                            }
+                                                                            Terminal ${segment.arrival.terminal}
                                                                         </li>
                                                                     </ul>
                                                                 </div>
@@ -829,29 +814,21 @@
                                                                 <div class="col-md-4">
                                                                     <ul style="list-style-type: none;">
                                                                         <li>Numéro de vol
-                                                                            <strong> ${ segment.numVol
-                                                                                }</strong>
+                                                                            <strong> ${segment.numVol}</strong>
                                                                         </li>
                                                                         <li>Avion
-                                                                            <strong>${ segment.equipmentType
-                                                                                }</strong>
+                                                                            <strong>${segment.equipmentType}</strong>
                                                                         </li>
 
                                                                         <li>Cabine
-                                                                            <strong>${
-                                                                                fare_details[index3].cabin
-                                                                                }</strong>
+                                                                            <strong>${fare_details[index3].cabin}</strong>
                                                                         </li>
                                                                         <li>Classe de la
                                                                             réservation
-                                                                            <strong>${
-                                                                                fare_details[index3].reservationClass
-                                                                                }</strong>
+                                                                            <strong>${fare_details[index3].reservationClass}</strong>
                                                                         </li>
                                                                         <li>Places disponibles
-                                                                            <strong>${
-                                                                                fare_details[index3].availableStatus
-                                                                                }</strong>
+                                                                            <strong>${fare_details[index3].availableStatus}</strong>
                                                                         </li>
                                                                     </ul>
                                                                 </div>
@@ -970,6 +947,7 @@
                 visible: true,
                 paginate: {{ configAffichage.VOL.INTERVALLE_PAGINATION|split('default')[1] }},
                 vol_loading: 0,
+                nbreVols: {{ availibility.CountResults }},
             },
             methods: {
                 selectTrie(event) {
@@ -1020,10 +998,10 @@
                         return this.vols.recommendations
                             .filter(htl => {
                                 return (
-                                    (vjsRefineResult.filtre_escales.length === 0 || ($(htl.DataFiltre.escales).filter(vjsRefineResult.filtre_escales)).length > 0) &&
-                                    (vjsRefineResult.filtre_avions.length === 0 || ($(htl.DataFiltre.avion).filter(vjsRefineResult.filtre_avions)).length > 0) &&
-                                    (vjsRefineResult.filtre_compagnies.length === 0 || ($(htl.DataFiltre.compagnie_aerienne).filter(vjsRefineResult.filtre_compagnies)).length > 0) &&
-                                    (vjsRefineResult.filtre_classes.length === 0 || ($(htl.DataFiltre.classe).filter(vjsRefineResult.filtre_classes)).length > 0) &&
+                                    (vjsRefineResult.filtre_escales.length == 0 || ($(htl.DataFiltre.escales).filter(vjsRefineResult.filtre_escales)).length > 0) &&
+                                    (vjsRefineResult.filtre_avions.length == 0 || ($(htl.DataFiltre.avion).filter(vjsRefineResult.filtre_avions)).length > 0) &&
+                                    (vjsRefineResult.filtre_compagnies.length == 0 || ($(htl.DataFiltre.compagnie_aerienne).filter(vjsRefineResult.filtre_compagnies)).length > 0) &&
+                                    (vjsRefineResult.filtre_classes.length == 0 || ($(htl.DataFiltre.classe).filter(vjsRefineResult.filtre_classes)).length > 0) &&
 
                                     (htl.DataSort.prix >= vjsRefineResult.filtre_prix[0] && htl.DataSort.prix <= vjsRefineResult.filtre_prix[1])
                                 )
@@ -1127,6 +1105,7 @@
             $('[name="departDe"]').val(params.departDe);
             $('[name="arriveeA"]').val(params.arriveeA);
 
+           /* $('#number_vols').html(vjsListFilghts.CountResults)*/
         })
 
         $(document).on('submit', '.form-reservation', function (e) {
@@ -1190,11 +1169,11 @@
                         vjsRefineResult.vol_loading = 0;
                         vjsListFilghts.vol_loading = 0;
 
+                        vjsSortResult.nbreVols = data.availibility.CountResults;
                        // console.log(vjsListFilghts)
                         //$('#response').html(data.twig);
 
-                        $('#number_vols').html(vjsListFilghts.CountResults + ' Vols trouvés')
-                        $('#recap_destinations').html($('[name="departDe"]').val().replace(/.*#/, '') + ' - ' + $('[name="arriveeA"]').val().replace(/.*#/, ''))
+                        $('#recap_destinations').html($('[name="departDe"]').val().replace(/.*#/, '') + ' - ' + $('[name="arriveeA"]').val().replace(/.*#/, ''));
 
                         if ($('[name="allerRetour"]').val() === '1')
                             $('#recap_date').html($('[name="date_debut"]').val());
@@ -1235,6 +1214,7 @@
                                 $('#recap_classe').html(classe.typeClasse);
                         });
 
+                        /*$('#number_vols').html(vjsListFilghts.CountResults);*/
                     }
                 },
                 error: function () {
@@ -1387,7 +1367,7 @@
             })
         })
 
-        $(document).on('change', '.vol_radio', function () {
+      /*  $(document).on('change', '.vol_radio', function () {
             var i1 = $(this).data('i1');
 
             var flights = [];
@@ -1403,7 +1383,7 @@
                 $(`#retour_${i1}`).html(retour);
             }
 
-        })
+        })*/
 
         $(document).on('change', '.flight-recommendation [type=radio]', function () {
             var divRecommendation = $(this).closest('.flight-recommendation')
@@ -1417,6 +1397,24 @@
 
             $('.flight-recommendation.active').removeClass('active')
             divRecommendation.addClass('active')
+
+            var recommendationId = $(this).closest('.recommendation').attr('id').split("-");
+            var i1 = recommendationId[1];
+
+           /* var i1 = $(this).data('i1');*/
+            var flights = [];
+            $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
+                flights.push(JSON.parse($(this).attr('data-flight')));
+            });
+
+            var aller = flights[0]['departure']['locationId'].bold() + ' ' + flights[0]['departure']['time'] + ' - ' + flights[0]['arrival']['locationId'].bold() + ' ' + flights[0]['arrival']['time']
+            $(`#aller_${i1}`).html(aller);
+
+            if (typeof flights[1] != 'undefined') {
+                var retour = flights[1]['departure']['locationId'].bold() + ' ' + flights[1]['departure']['time'] + ' - ' + flights[1]['arrival']['locationId'].bold() + ' ' + flights[1]['arrival']['time']
+                $(`#retour_${i1}`).html(retour);
+            }
+
 
         })
 

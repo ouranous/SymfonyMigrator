@@ -110,8 +110,15 @@ class IndexController extends AbstractController
 
         if ($request->isXmlHttpRequest()) {
             $response = new Response();
-            if (isset($availibility['Resultat']['errors'])) {
-                $errors = $availibility['Resultat']['errors'];
+            if (isset($availibility['Resultat']['errors']) or empty($availibility['Resultat'])) {
+                $response->setContent(json_encode([
+                    'error' => "Désolé, pas de résultat trouvé !",
+                ]));
+
+                $response->headers->set('Content-Type', 'application/json');
+                return $response;
+
+               /* $errors = $availibility['Resultat']['errors'];
                 $result = array_map(function ($index) use ($errors) {
                     return $errors[$index]['message'];
                 }, array_keys($errors), $errors);
@@ -119,16 +126,16 @@ class IndexController extends AbstractController
                 $response->setContent(json_encode([
                     'error' => implode("<br>", $result),
                 ]));
-                $response->headers->set('Content-Type', 'application/json');
-                return $response;
+               /* $response->headers->set('Content-Type', 'application/json');
+                return $response;*/   // erreurs xml
             }
-            if (empty($availibility['Resultat'])) {
+            /*if (empty($availibility['Resultat'])) {
                 $response->setContent(json_encode([
                     'error' => "Désolé, pas de résultat trouvé !",
                 ]));
                 $response->headers->set('Content-Type', 'application/json');
                 return $response;
-            }
+            }*/
            /* $twig = $this->render($this->service->checkCustomTemplate("Aerien/availibility.html.twig"), array(
                 'availibility' => $availibility,
             ))->getContent();*/
@@ -475,7 +482,7 @@ class IndexController extends AbstractController
 
         if ($add_infant) {
             $infant = $this->createFormBuilder()->create('infant', FormType::class, array('label' => false, 'by_reference' => true))
-                ->add('sex', 'choice', array(
+                ->add('sex', ChoiceType::class, array(
                     'choices' => array(
                         'F' => 'Femme',
                         'H' => 'Homme'
