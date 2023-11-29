@@ -1337,53 +1337,70 @@
                 .val(JSON.stringify(flightsClass));
             $(form).append($(_flightsClass));
 
-            $.get('{{ path('is_bookable',{sessionId : '__sessionId__' , recommendationKey : '__recommendationKey__',flightKeys:'__flightKeys__', price:'__price__', client:'__client__', flightsClass:'__flightsClass__', flights:'__flights__'}) }}'
-                .replace('__sessionId__', $(this).data('session-id'))
-                .replace('__recommendationKey__', $(this).data('recommendation-key'))
-                .replace('__flightKeys__', flightKeys.join('ostravel'))
-                .replace('__price__', JSON.stringify($(this).data('price')))
-                .replace('__client__', $('#ReservationFlightFiltreType_client').val())
-                .replace('__flightsClass__', JSON.stringify(flightsClass))
-                .replace('__flights__', JSON.stringify(flights)), function (data) {
-                if (data == 1) {
-                    {#var bookedonhold = data;#}
-                    {#var url = '{{ path("tarif_xml") }}';#}
-                    {#url = url.replace("bookedonhold", bookedonhold);#}
-
-                    {#$(form).attr("action", url);#}
-
-                    $(document.body).append(form);
-                    $(form).submit();
-                    $('form#tarif_dispo_xml').remove()
-                    btn.prop('disabled', false)
-                    btn.html('Réserver')
-                    location.href('{{ path('tarif_xml') }}');
-
-                    {#window.open('{{ path('tarif_xml') }}', '_blank');#}
-
-                    {# location.href(url);#}
-                } else
-                    viewAlert(data.error, 'danger')
-            })
-        })
-
-      /*  $(document).on('change', '.vol_radio', function () {
-            var i1 = $(this).data('i1');
-
-            var flights = [];
-            $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
-                flights.push(JSON.parse($(this).attr('data-flight')));
-            });
-
-            var aller = flights[0]['departure']['locationId'].bold() + ' ' + flights[0]['departure']['time'] + ' - ' + flights[0]['arrival']['locationId'].bold() + ' ' + flights[0]['arrival']['time']
-            $(`#aller_${i1}`).html(aller);
-
-            if (typeof flights[1] != 'undefined') {
-                var retour = flights[1]['departure']['locationId'].bold() + ' ' + flights[1]['departure']['time'] + ' - ' + flights[1]['arrival']['locationId'].bold() + ' ' + flights[1]['arrival']['time']
-                $(`#retour_${i1}`).html(retour);
+            var requestData = {
+                sessionId: $(this).data('session-id'),
+                price: JSON.stringify($(this).data('price')),
+                recommendationKey: $(this).data('recommendation-key'),
+                flightKeys: flightKeys.join('ostravel'),
+                flightsClass: JSON.stringify(flightsClass),
+                flights: JSON.stringify(flights),
+                client: $('#ReservationFlightFiltreType_client').val()
             }
 
-        })*/
+
+            $.ajax({
+                url: '{{ path('is_bookable') }}',
+                type: 'POST',
+                data: requestData,
+                success: function (data) {
+                    if (data == 1){
+
+                        $(document.body).append(form);
+                        $(form).submit();
+                        $('form#tarif_dispo_xml').remove()
+                        btn.prop('disabled', false)
+                        btn.html('Réserver')
+                        location.href('{{ path('tarif_xml') }}');/*, {canBeBookedOnhold : bookedonhold}*/
+
+                    } else
+                        viewAlert(data.error, 'danger')
+
+                },
+                error: function () {
+
+                }
+            })
+
+            {#$.get('{{ path('is_bookable',{sessionId : '__sessionId__' , recommendationKey : '__recommendationKey__',flightKeys:'__flightKeys__', price:'__price__', client:'__client__', flightsClass:'__flightsClass__', flights:'__flights__'}) }}'#}
+            {#    .replace('__sessionId__', $(this).data('session-id'))#}
+            {#    .replace('__recommendationKey__', $(this).data('recommendation-key'))#}
+            {#    .replace('__flightKeys__', flightKeys.join('ostravel'))#}
+            {#    .replace('__price__', JSON.stringify($(this).data('price')))#}
+            {#    .replace('__client__', $('#ReservationFlightFiltreType_client').val())#}
+            {#    .replace('__flightsClass__', JSON.stringify(flightsClass))#}
+            {#    .replace('__flights__', JSON.stringify(flights)), function (data) {#}
+            {#    if (data == 1) {#}
+            {#        #}{#var bookedonhold = data;#}
+            {#        #}{#var url = '{{ path("tarif_xml") }}';#}
+            {#        #}{#url = url.replace("bookedonhold", bookedonhold);#}
+
+            {#        #}{#$(form).attr("action", url);#}
+
+            {#        $(document.body).append(form);#}
+            {#        $(form).submit();#}
+            {#        $('form#tarif_dispo_xml').remove()#}
+            {#        btn.prop('disabled', false)#}
+            {#        btn.html('Réserver')#}
+            {#        location.href('{{ path('tarif_xml') }}');#}
+
+            {#        #}{#window.open('{{ path('tarif_xml') }}', '_blank');#}
+
+            {#        #}{# location.href(url);#}
+            {#    } else#}
+            {#        viewAlert(data.error, 'danger')#}
+            {#})#}
+        })
+
 
         $(document).on('change', '.flight-recommendation [type=radio]', function () {
             var divRecommendation = $(this).closest('.flight-recommendation')

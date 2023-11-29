@@ -194,21 +194,21 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/bookable_vol/{sessionId}/{recommendationKey}/{flightKeys}/{price}/{client}/{flightsClass}", name="is_bookable")
+     * @Route("/bookable_vol", name="is_bookable")
      */
-    public function confirmBookableVol($sessionId, $recommendationKey, $flightKeys, $price, $client, $flightsClass, WSAerien $WSAerien)
+    public function confirmBookableVol( WSAerien $WSAerien)
     {
 
         $res = [
-            'sessionId' => $sessionId,
-            'recommendationKey' => $recommendationKey
+            'sessionId' => $_POST['sessionId'],
+            'recommendationKey' => $_POST['recommendationKey']
         ];
 
-        foreach (explode('ostravel', $flightKeys) as $key => $item)
+        foreach (explode('ostravel', $_POST['flightKeys']) as $key => $item)
             $res["flightKeys"][$key] = $item;
 
 
-        $flights = $_GET['flights'];
+        $flights = $_POST['flights'];
         $result = $WSAerien->VolBookable($res);
 
         $response = new Response();
