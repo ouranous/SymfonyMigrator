@@ -240,7 +240,7 @@
 
                                                                     <button type="button"
                                                                             onclick="document.getElementById('bebe').stepUp();setCountPassage()"
-                                                                            class="qtyInc dropbtn">+
+                                                                            class="qtyInc dropbtn bebeInc">+
                                                                     </button>
                                                                 </div>
                                                             </div>
@@ -474,7 +474,7 @@
                                         <h3 class="widget-title mb-0">
                                             {{ "Budget"|trans }}
                                         </h3>
-                                        <vue-slider ref="slider" :data="filtre_prix" v-model="filtre_prix" :min="parseInt(min_prix)"
+                                        <vue-slider ref="slider" v-model="filtre_prix" :min="parseInt(min_prix)"
                                                     :max="parseInt(max_prix)"
                                                     :interval="1"
                                                     :tooltip-formatter="Tformatter" :tooltip="'always'"></vue-slider>
@@ -1433,6 +1433,15 @@
             }
 
 
+        })
+
+        $(document).on('click', '.passengers [type=button]', function () {
+            if ($('#bebe').val() < $('#adulte').val())
+                $('.bebeInc').prop('disabled', false)
+            else {
+                $('.bebeInc').prop('disabled', true)
+                $('#bebe').val($('#adulte').val());
+            }
         })
 
         function setCountPassage() {
