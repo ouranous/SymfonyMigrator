@@ -158,9 +158,9 @@ class AgenceController extends AbstractController
         //dd($etat);
 
         if ($etat){
-            $data="<span  class='label label-danger'>desactive</span>";
+            $data="<span  class='label label-danger'>désactivé </span>";
         }else{
-            $data="<span  class='label label-success'>active</span>";
+            $data="<span  class='label label-success'>activé </span>";
         }
         return new Response($data);
 
