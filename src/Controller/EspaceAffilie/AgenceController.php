@@ -7,7 +7,9 @@ use App\Service\WSEspaceAffilie;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\Routing\Annotation\Route;
 
@@ -138,10 +140,30 @@ class AgenceController extends AbstractController
             return $this->redirectToRoute('espace_agence_utilisateurs');
         }
         $utlisateurs = $affilie->Utilisateurs([]);
+       // dd($utlisateurs);
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Utilisateurs/utilisateurs.html.twig'), [
             'utlisateurs' => isset($utlisateurs['clients']) ? $utlisateurs['clients'] : [],
             'user' => $user ? $user : null
         ]);
+    }
+
+    /**
+     * @Route("/changeEtatUtilisateur/{id}" , name="espace_agence_change_etat_utilisateur")
+     */
+    public function changeEtatUtilisateur(Request $request, WSEspaceAffilie $affilie, $id)
+    {
+       // dd($id);
+        $params = ['ClientId' => $id];
+        $etat = $affilie->ChangeEtatUtilisateur($params);
+        //dd($etat);
+
+        if ($etat){
+            $data="<span  class='label label-danger'>desactive</span>";
+        }else{
+            $data="<span  class='label label-success'>active</span>";
+        }
+        return new Response($data);
+
     }
 
     /**

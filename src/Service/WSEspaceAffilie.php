@@ -61,6 +61,12 @@ class WSEspaceAffilie
     }
 
     public
+    function ChangeEtatUtilisateur($params)
+    {
+        return call_user_func($this->webService, 'AFFILIE', 'ChangeEtatUtilisateur', $params);
+    }
+
+    public
     function personnelle($params)
     {
         return call_user_func($this->webService, 'AFFILIE', 'personnelle', $params);
