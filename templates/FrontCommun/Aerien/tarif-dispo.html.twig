@@ -4,253 +4,304 @@
     {{ parent() }}
 {% endblock %}
 {% block body %}
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-8 col-md-8 col-sm-12">
-                <div class="form-reservation membership-content">
+    <div class="container container-setting">
+        <div class="membership-content-area">
+            <div class="row row-blog-revers">
+                <div class="col-lg-8 col-md-8 col-sm-12 container-contentbar">
+                    <div class="form-reservation membership-content">
 
-                    {{ form_start(form) }}
+                        {{ form_start(form) }}
 
-                    <input type="hidden" name="client" value='{{ client }}'>
-                    <input type="hidden" name="price" value='{{ price|json_encode|raw }}'>
-                    <input type="hidden" name="sessionId" value="{{ sessionId }}">
-                    <input type="hidden" name="recommendationKey" value="{{ recommendationKey }}">
-                    <input type="hidden" name="flightKeys" value="{{ flightKeys }}">
-                    <input type="hidden" name="flights" value="{{ flights|json_encode|raw }}">
-                    <input type="hidden" name="flightsClass" value="{{ flightsClass|json_encode|raw }}">
+                        <input type="hidden" name="client" value='{{ client }}'>
+                        <input type="hidden" name="price" value='{{ price|json_encode|raw }}'>
+                        <input type="hidden" name="sessionId" value="{{ sessionId }}">
+                        <input type="hidden" name="recommendationKey" value="{{ recommendationKey }}">
+                        <input type="hidden" name="flightKeys" value="{{ flightKeys }}">
+                        <input type="hidden" name="flights" value="{{ flights|json_encode|raw }}">
+                        <input type="hidden" name="flightsClass" value="{{ flightsClass|json_encode|raw }}">
 
-                    <div class="detail-clt">
-                        <h4>Détails du client</h4>
-                        <div class="info-detail">
-                            <div class="row"
-                                 style="background-color: #fff;margin-bottom: 10px!important;padding: 15px 20px 15px 20px;border-radius: 3px;">
+                        <div class="detail-clt">
+                            <div class="info-title">
+                                <h2 class="info-title-left">Détails du client</h2>
+                            </div>
 
-                                <div class="col-md-5">
-                                    <label class="control-label">{{ "Email"|trans }} </label>
-                                    {{ form_widget(form.customer.email,{attr:{class:'form-control'}}) }}
+                           <div class="step info-detail">
+                                <div class="row">
+                                    <div class="col-md-5">
+                                        <div class="input-email input-icon icon-v2">
+                                            <label>{{ "Email"|trans }} </label>
+                                            {{ form_widget(form.customer.email,{attr:{placeholder:'Entrez votre Email',class:'form-group'}}) }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label>{{ "Code du pays"|trans }} </label>
+                                        {{ form_widget(form.customer.phoneCountrycode,{attr:{class:'select-border'}}) }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="input-phone input-icon icon-v2">
+                                            <label>{{ "Numéro du téléphone"|trans }} </label>
+                                            {{ form_widget(form.customer.phoneNumber,{attr:{placeholder:'Entrez votre numéro',class:'form-group'}}) }}
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="control-label">{{ "Code du pays"|trans }} </label>
-                                    {{ form_widget(form.customer.phoneCountrycode,{attr:{class:'form-control'}}) }}
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="control-label">{{ "Numéro du téléphone"|trans }} </label>
-                                    {{ form_widget(form.customer.phoneNumber,{attr:{class:'form-control'}}) }}
-                                </div>
-                                <br><br>
-                                <div class="col-md-4">
-                                    <label class="control-label">{{ "Pays"|trans }} </label>
-                                    {{ form_widget(form.customer.country,{attr:{class:'form-control'}}) }}
-                                </div>
-                                <div class="col-md-8">
-                                    <label class="control-label">{{ "Adresse"|trans }} </label>
-                                    {{ form_widget(form.customer.address,{attr:{class:'form-control'}}) }}
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label>{{ "Pays"|trans }} </label>
+                                        {{ form_widget(form.customer.country,{attr:{class:'form-group select-border'}}) }}
+
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div class="input-marker input-icon icon-v2">
+                                            <label>{{ "Adresse"|trans }} </label>
+                                            {{ form_widget(form.customer.address,{attr:{placeholder:'Entrez votre adresse',class:'form-group'}}) }}
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="detail-passager">
-                        {% for frm in form.children.travellers %}
-                            <h4>
-                                Détails {{ frm.vars.name|replace({'-': ' '})|capitalize }}</h4>
-                            <div class="row"
-                                 style="background-color: #fff;margin-bottom: 10px!important;padding: 15px 20px 15px 20px;border-radius: 3px;">
-                                <div class="col-md-4">
-                                    <label class="control-label">{{ "Sexe"|trans }} </label>
-                                    {{ form_widget(frm.sex,{attr:{class:'form-control'}}) }}
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="control-label">{{ "Prénom"|trans }} </label>
-                                    {{ form_widget(frm.firstname,{attr:{class:'form-control'}}) }}
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="control-label">{{ "Nom"|trans }} </label>
-                                    {{ form_widget(frm.lastname,{attr:{class:'form-control'}}) }}
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="control-label">{{ "Date de naissance"|trans }} </label>
-                                    {{ form_widget(frm.birthDate,{attr:{class:'form-control'}}) }}
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="control-label">{{ "Nationalité"|trans }} </label>
-                                    {{ form_widget(frm.nationality,{attr:{class:'form-control'}}) }}
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="control-label">{{ "Passeport"|trans }} </label>
-                                    {{ form_widget(frm.passportNumber,{attr:{class:'form-control'}}) }}
+                        <div class="detail-passager">
+                            {% for frm in form.children.travellers %}
+                            <div class="info-title">
+                                <h2 class="info-title-left">
+                                    Détails {{ frm.vars.name|replace({'-': ' '})|capitalize }}</h2>
+                            </div>
 
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label>{{ "Sexe"|trans }} </label>
+                                    {{ form_widget(frm.sex,{attr:{class:'form-group select-border'}}) }}
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="input-user input-icon icon-v2">
+                                        <label>{{ "Prénom"|trans }} </label>
+                                        {{ form_widget(frm.firstname,{attr:{placeholder:'Entrez votre prénom', class:'form-group'}}) }}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="input-user input-icon icon-v2">
+                                        <label>{{ "Nom"|trans }} </label>
+                                        {{ form_widget(frm.lastname,{attr:{placeholder:'Entrez votre nom', class:'form-group'}}) }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="input-calendar input-icon icon-v2">
+                                        <label>{{ "Date de naissance"|trans }} </label>
+                                        {{ form_widget(frm.birthDate,{attr:{placeholder:'Entrez votre date de naissance', class:'form-group'}}) }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label>{{ "Nationalité"|trans }} </label>
+                                    {{ form_widget(frm.nationality,{attr:{class:'form-group select-border'}}) }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="input-icon icon-v2">
+                                        <label>{{ "Passeport"|trans }} </label>
+                                        {{ form_widget(frm.passportNumber,{attr:{placeholder:'Entrez votre numéro passeport', class:'form-group'}}) }}
+                                    </div>
                                 </div>
                                 <div class="col-md-6" id="input-daterange">
-                                    <label class="control-label">{{ "Date d'expiration Passeport"|trans }} </label>
-                                    {{ form_widget(frm.passportExpirationDate,{attr:{class:'form-control'}}) }}
+                                    <div class="input-calendar input-icon icon-v2">
+                                        <label>{{ "Date d'expiration Passeport"|trans }} </label>
+                                        {{ form_widget(frm.passportExpirationDate,{attr:{placeholder:'Entrez la date dexpiration passeport', class:'form-group'}}) }}
+                                    </div>
                                 </div>
 
                                 {% if frm.infant is defined %}
-                                    <h5>Bébé {{ frm.vars.name|replace({'adulte-': ''}) }}</h5>
-                                    <div class="col-md-4">
-                                        <label class="control-label">{{ "Sexe"|trans }} </label>
-                                        {{ form_widget(frm.infant.sex,{attr:{class:'form-control'}}) }}
+                                    <div class="info-title">
+                                        <h4 class="info-title-left">
+                                            Bébé {{ frm.vars.name|replace({'adulte-': ''}) }}</h4>
                                     </div>
-                                    <div class="col-md-4">
-                                        <label class="control-label">{{ "Prénom"|trans }} </label>
-                                        {{ form_widget(frm.infant.firstname,{attr:{class:'form-control'}}) }}
+
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <label>{{ "Sexe"|trans }} </label>
+                                            {{ form_widget(frm.infant.sex,{attr:{class:'form-group select-border'}}) }}
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="input-user input-icon icon-v2">
+                                                <label>{{ "Prénom"|trans }} </label>
+                                                {{ form_widget(frm.infant.firstname,{placeholder:'Entrez votre prénom', attr:{class:'form-group'}}) }}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="input-user input-icon icon-v2">
+                                                <label>{{ "Nom"|trans }} </label>
+                                                {{ form_widget(frm.infant.lastname,{placeholder:'Entrez votre nom', attr:{class:'form-group'}}) }}
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="col-md-4">
-                                        <label class="control-label">{{ "Nom"|trans }} </label>
-                                        {{ form_widget(frm.infant.lastname,{attr:{class:'form-control'}}) }}
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="input-marker input-icon icon-v2">
+                                                <label>{{ "Date de naissance"|trans }} </label>
+                                                {{ form_widget(frm.infant.birthDate,{attr:{placeholder:'Entrez votre date de naissance', class:'form-group'}}) }}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>{{ "Nationalité"|trans }} </label>
+                                            {{ form_widget(frm.infant.nationality,{attr:{class:'form-group select-border'}}) }}
+                                        </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <label class="control-label">{{ "Date de naissance"|trans }} </label>
-                                        {{ form_widget(frm.infant.birthDate,{attr:{class:'form-control'}}) }}
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="control-label">{{ "Nationalité"|trans }} </label>
-                                        {{ form_widget(frm.infant.nationality,{attr:{class:'form-control'}}) }}
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="control-label">{{ "Passeport"|trans }} </label>
-                                        {{ form_widget(frm.infant.passportNumber,{attr:{class:'form-control'}}) }}
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="control-label">{{ "Date d'expiration Passeport"|trans }} </label>
-                                        {{ form_widget(frm.infant.passportExpirationDate,{attr:{class:'form-control'}}) }}
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="input-icon icon-v2">
+                                                <label>{{ "Passeport"|trans }} </label>
+                                                {{ form_widget(frm.infant.passportNumber,{attr:{placeholder:'Entrez votre numéro passeport', class:'form-group'}}) }}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="input-calendar input-icon icon-v2">
+                                                <label>{{ "Date d'expiration Passeport"|trans }} </label>
+                                                {{ form_widget(frm.infant.passportExpirationDate,{attr:{placeholder:'Entrez la date dexpiration passeport', class:'form-group'}}) }}
+                                            </div>
+                                        </div>
                                     </div>
                                 {% endif %}
                             </div>
-                        {% endfor %}
-                    </div>
-                    {# <div class="col-md-12 input-checkbox-group-addon">
-                         {{ form_widget(form.onholdbooking) }}
-                     </div>#}
-                    <br>
-                    <div class="detail-paiement">
-                        <div class="info-title">
-                            <h2 class="info-title-left">
-                                {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
-                                    <strong>{{ step }}</strong>
-                                    {% set step=step+1 %}
-                                {% endif %}
-                                {{ "Mode de paiement"|trans }} </h2>
-                        </div>
-                        <div class="step">
-                            <ul class="nav nav-tabs">
-                                {% for method in methodPayment %}
-                                    <li {% if loop.first %}class="active"{% endif %}>
-                                        <a data-toggle="tab"
-                                           onclick="$('#method{{ loop.index }} [name=payment_type]:first').prop('checked',true) ; $('#method{{ loop.index }} [name=point_vente]:first').prop('checked',true)"
-                                           href="#method{{ loop.index }}"><b>{{ method }}</b></a>
-                                    </li>
                                 {% endfor %}
-                            </ul>
+                        </div>
+                            {# <div class="col-md-12 input-checkbox-group-addon">
+                                 {{ form_widget(form.onholdbooking) }}
+                             </div>#}
+                        <br>
+                        <div class="detail-paiement">
+                            <div class="info-title">
+                                <h2 class="info-title-left">
+                                    {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                        <strong>{{ step }}</strong>
+                                        {% set step=step+1 %}
+                                    {% endif %}
+                                    {{ "Mode de paiement"|trans }} </h2>
+                            </div>
+                            <div class="step">
+                                <ul class="nav nav-tabs">
+                                    {% for method in methodPayment %}
+                                        <li {% if loop.first %}class="active"{% endif %}>
+                                            <a data-toggle="tab"
+                                               onclick="$('#method{{ loop.index }} [name=payment_type]:first').prop('checked',true) ; $('#method{{ loop.index }} [name=point_vente]:first').prop('checked',true)"
+                                               href="#method{{ loop.index }}"><b>{{ method }}</b></a>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
 
 
-                            <div class="tab-content" style=" margin-top: 25px; ">
+                                <div class="tab-content" style=" margin-top: 25px; ">
 
-                                {% for type in typePayment %}
-                                    <div id="method{{ loop.index }}"
-                                         class="tab-pane {% if loop.first %}fade in active{% endif %}">
-                                        {% for item in type %}
-                                            <div class="custom-control custom-radio">
-                                                <label class="custom-control-label">
-                                                    <input type="radio" name="payment_type"
-                                                           {% if loop.parent.loop.first and loop.first %}checked{% endif %}
-                                                           value="{{ item.value }}" class="custom-control-input">
-                                                    {{ item.libelle|raw }}
-                                                    {% if item.avance is defined %}
-                                                        <input type="hidden" value="{{ item.avance }}" id="avancePour">
-                                                    {% endif %}
-                                                </label>
-                                            </div>
-                                        {% endfor %}
-                                        {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
-                                            <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
-                                            {% for pointvente in pointsventes %}
+                                    {% for type in typePayment %}
+                                        <div id="method{{ loop.index }}"
+                                             class="tab-pane {% if loop.first %}fade in active{% endif %}">
+                                            {% for item in type %}
                                                 <div class="custom-control custom-radio">
                                                     <label class="custom-control-label">
-                                                        <input type="radio" {% if loop.first %}checked{% endif %}
-                                                               name="point_vente" value="{{ pointvente.id }}"
+                                                        <input type="radio" name="payment_type"
+                                                               {% if loop.parent.loop.first and loop.first %}checked{% endif %}
+                                                               value="{{ item.value }}"
                                                                class="custom-control-input">
-                                                        {{ pointvente.libelle }}
-                                                        : {{ pointvente.adresse }}.
-                                                        {{ "Tél:"|trans }} {{ pointvente.tel }}</label>
+                                                        {{ item.libelle|raw }}
+                                                        {% if item.avance is defined %}
+                                                            <input type="hidden" value="{{ item.avance }}"
+                                                                   id="avancePour">
+                                                        {% endif %}
+                                                    </label>
                                                 </div>
                                             {% endfor %}
-                                        {% endif %}
-                                        {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
-                                            <h5> {{ "Coordonnées Bancaire :"|trans }}</h5>
-                                            <p>{{ rib|raw }}</p>
-                                        {% endif %}
-                                    </div>
-                                {% endfor %}
+                                            {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
+                                                <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+                                                {% for pointvente in pointsventes %}
+                                                    <div class="custom-control custom-radio">
+                                                        <label class="custom-control-label">
+                                                            <input type="radio"
+                                                                   {% if loop.first %}checked{% endif %}
+                                                                   name="point_vente" value="{{ pointvente.id }}"
+                                                                   class="custom-control-input">
+                                                            {{ pointvente.libelle }}
+                                                            : {{ pointvente.adresse }}.
+                                                            {{ "Tél:"|trans }} {{ pointvente.tel }}</label>
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+                                            {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
+                                                <h5> {{ "Coordonnées Bancaire :"|trans }}</h5>
+                                                <p>{{ rib|raw }}</p>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
 
 
+                                </div>
                             </div>
                         </div>
+                        <hr>
+                        {#<div class="col-md-12">#}
+                            <button type="submit" class="btn btn-success btn-submit btn-tarif-dispo">Finalisez ma
+                                réservation
+                            </button>
+                        {#</div>#}
+                        {{ form_widget(form._token) }}
+                        {{ form_end(form) }}
                     </div>
-
-                    <div class="col-md-12" style="text-align: center;">
-                        <button type="submit" class="btn btn-success btn-submit btn-tarif-dispo">Finalisez ma
-                            réservation
-                        </button>
-                    </div>
-                    {{ form_widget(form._token) }}
-                    {{ form_end(form) }}
                 </div>
-            </div>
-            <div class="col-lg-4 col-md-4 col-sm-12">
-                <div class="payment-side-block">
-                    <h4 style="padding-bottom: inherit;">Détails Réservation</h4>
 
-                    <span class="font-size-14">Itinéraire : </span>{{ flights.0.departure.airoport_name }} - {{ flights.0.arrival.airoport_name }}<br>
-                    <span class="font-size-14">Type vol :</span> {% if flights|length > 1 %} Aller-retour {% else %} Aller-simple {% endif %}
-                    <br>
-                    <span class="font-size-14">Départ : </span>{{ flights.0.segments.0.departure.date }} à {{ flights.0.segments.0.departure.time }}
-                    <br>
-                    {% if flights|length > 1 %}
-                        <span class="font-size-14"> Retour : </span>{{ flights.1.segments.0.departure.date }} à {{ flights.1.segments.0.departure.time }}
-                        <br>
-                    {% endif %}
+                <div class="col-lg-4 col-md-4 col-sm-12 container-sidebar">
+                    <div class="payment-side-block">
+                        <div class="info-title">
+                            <h2 class="info-title-left">Détails Réservation</h2>
+                        </div>
 
-                    <div style="padding-top: inherit;">
-                        <ul class="pkg-total-list">
-                            <li class="total-list-head" style=" padding-bottom: 0px; ">
-                                <span class="pull-left">Type</span>
-                                <span class="pull-right">Prix</span>
-                            </li>
-                            <li>
-                                {% for type in ['adulte','bebe','child','senior','jeune','bebeavecsiege'] %}
-                                    {% if price["#{type}Price"] is not null %}{#['number']#}
-                                        <div>
-                                            <span class="pull-left">{{ {adulte:'Adulte(s) :',bebe:'Bébé(s) :',child:'Enfant(s) :',senior:'Sénior(s) :',jeune:'Jeune(s) :',bebeavecsiege:'Bébé(s) avec siège :'}[type] }} </span>
-                                            <span class="pull-right">x<strong>{{ price["#{type}Price"]['number'] }}</strong></span>
-                                        </div>
-                                        <br>
-                                    {% endif %}
-                                {% endfor %}
-                            </li>
-                            <ul>
-                            </ul>
-                            {% set sous_total = price.total_vente + (price.marge_web_B2B ? price.marge_web_B2B : 0) %}
-                            {% if price.timbre != 0 %}
-                                <li>
-                                    <span class="pull-left">Sous total :</span>
-                                    <span class="pull-right">{{ sous_total }} {{ price.devise }}</span><br>
-                                    <span class="pull-left">Timbre fiscal :</span>
-                                    <span class="pull-right">{{ price.timbre }} {{ price.devise }}</span>
-                                </li>
+                        <div>
+                            <span class="font-size-15">Itinéraire : </span>{{ flights.0.departure.airoport_name }}
+                            - {{ flights.0.arrival.airoport_name }}<br>
+                            <span class="font-size-15">Type vol :</span> {% if flights|length > 1 %} Aller-retour {% else %} Aller-simple {% endif %}
+                            <br>
+                            <span class="font-size-15">Départ : </span> Le {{ flights.0.segments.0.departure.date }}
+                            à {{ flights.0.segments.0.departure.time }}
+                            <br>
+                            {% if flights|length > 1 %}
+                                <span class="font-size-15"> Retour : </span> Le {{ flights.1.segments.0.departure.date }} à {{ flights.1.segments.0.departure.time }}
+                                <br>
                             {% endif %}
-                            <li>
-                                <span class="pull-left">Total Réservation :</span>
-                                <span class="pull-right">
+                        </div>
+                        <div style="padding-top: inherit;">
+                            <ul class="pkg-total-list">
+                                <li>
+                                    {% for type in ['adulte','bebe','child','senior','jeune','bebeavecsiege'] %}
+                                        {% if price["#{type}Price"] is not null %}{#['number']#}
+                                            <div>
+                                                <span class="pull-left">{{ {adulte:'Adulte(s) :',bebe:'Bébé(s) :',child:'Enfant(s) :',senior:'Sénior(s) :',jeune:'Jeune(s) :',bebeavecsiege:'Bébé(s) avec siège :'}[type] }} </span>
+                                                <span class="pull-right">x<strong>{{ price["#{type}Price"]['number'] }}</strong></span>
+                                            </div>
+                                            <br>
+                                        {% endif %}
+                                    {% endfor %}
+                                </li>
+                                <ul>
+                                </ul>
+                                {% set sous_total = price.total_vente + (price.marge_web_B2B ? price.marge_web_B2B : 0) %}
+                                {% if price.timbre != 0 %}
+                                    <li>
+                                        <span class="pull-left">Sous total :</span>
+                                        <span class="pull-right">{{ sous_total }} {{ price.devise }}</span><br>
+                                        <span class="pull-left">Timbre fiscal :</span>
+                                        <span class="pull-right">{{ price.timbre }} {{ price.devise }}</span>
+                                    </li>
+                                {% endif %}
+                                <li>
+                                    <span class="pull-left">Total Réservation :</span>
+                                    <span class="pull-right">
                                     {% if price.timbre != 0 %}
                                         {{ sous_total + price.timbre }} {{ price.devise }}
                                     {% else %}
                                         {{ sous_total }} {{ price.devise }}
                                     {% endif %}</span>
-                            </li>
-                        </ul>
-                    </div>
+                                </li>
+                            </ul>
+                        </div>
 
+                    </div>
                 </div>
             </div>
         </div>
