@@ -80,7 +80,7 @@ class IndexController extends AbstractController
                 return $this->redirectToRoute('confirmation_package', ['id' => $reservationPackage]);
             $post = $post['data_query'];
         }
-
+//dd($post);
         $preReservationPackage = $voyagesOrganise->saveReservationPackage(['data_query' => $post, 'preReservation' => true]);
 
         if (isset($preReservationPackage['Error'])) {
