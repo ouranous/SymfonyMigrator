@@ -2,28 +2,6 @@
 
 {% extends 'FrontCommun/base.html.twig' %}
 
-{% block title %}{% if referencement.title is defined and referencement.title != null %}{{ getAgence().nom }}{% endif %}{% endblock %}
-
-{% block meta_keywords %}
-    {% if referencement.keywords is defined and referencement.keywords != null %}
-        {% if '<meta' in referencement.keywords %}
-            {{ referencement.keywords|raw }}
-        {% else %}
-            <meta name="keywords" content="{{ referencement.keywords|raw }}">
-        {% endif %}
-    {% endif %}
-{% endblock %}
-
-{% block meta_description %}
-    {% if referencement.descriptions is defined and referencement.descriptions != null %}
-        {% if '<meta' in referencement.descriptions %}
-            {{ referencement.descriptions|raw }}
-        {% else %}
-            <meta name="description" content="{{ referencement.descriptions|raw }}">
-        {% endif %}
-    {% endif %}
-{% endblock %}
-
 {% block stylesheets %}
     {{ parent() }}
     {% if configAffichage.HOTEL.MODELE_SELECT_VILLE_HOTEL == 'typeahead' %}
@@ -40,11 +18,7 @@
     {% include checkCustomTemplate('banner.html.twig') %}
 {% endblock %}
 
-{% block injection_head %}{% if referencement.SEOHomepage is defined and referencement.SEOHomepage != null %}{{ referencement.SEOHomepage|raw }}{% endif %}{% endblock %}
-
 {% block body %}
-    {% block injection_body %}{% if referencement.SEOBodyHomepage is defined and referencement.SEOBodyHomepage != null %}{{ referencement.SEOBodyHomepage|raw }}{% endif %}{% endblock %}
-
     {% for article in ArticlesElement().desktop %}
         {% if article.code=="promo-popup-home" %}
             {% for ele in article.elements %}
