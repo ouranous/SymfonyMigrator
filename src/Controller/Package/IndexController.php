@@ -75,12 +75,20 @@ class IndexController extends AbstractController
 
         $post = $_POST;
         if ($request->isMethod('POST') && isset($_POST['data_query'])) {
+           // dd($_POST['data_query']);
+            //dd($post);
             $reservationPackage = $voyagesOrganise->saveReservationPackage($post);
+
             if (is_numeric($reservationPackage))
                 return $this->redirectToRoute('confirmation_package', ['id' => $reservationPackage]);
+
+            if (isset($reservationPackage['Error'])) {
+                $this->addFlash('danger', $reservationPackage['Error']);
+                return $this->redirectToRoute("front_package_details", ['slug' => $slug]);
+            }
             $post = $post['data_query'];
         }
-
+//dd($post);
         $preReservationPackage = $voyagesOrganise->saveReservationPackage(['data_query' => $post, 'preReservation' => true]);
 
         if (isset($preReservationPackage['Error'])) {
@@ -125,6 +133,7 @@ class IndexController extends AbstractController
     public function confirmation($id, WSEspaceAffilie $espaceAffilie, Trail $trail, Session $session): Response
     {
         $reservation = $espaceAffilie->DetailsReservationsPackage($id)['Book'];
+        //dd($reservation);
         $trail->add("Liste Voyages Organisés", "front_package_liste", $session->get('last_route_params.front_package_liste', []));
         $trail->add($reservation['Slug'], "front_package_details", ['slug' => $reservation['Slug']]);
         return $this->render($this->service->checkCustomTemplate('Package/succes.html.twig'), [

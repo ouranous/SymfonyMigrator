@@ -332,6 +332,83 @@
                             <ul class="pkg-total-list">
                                 <li>
                                     {% set totalVol = package.selectedVolaller.totalVente + package.selectedVolretour.totalVente %}
+                                    {% if package.totalHotels > 0 %}
+{#{{ dump(data_query.input_supp_libelle|raw| split(',')) }}#}
+{#{{ dump(data_query) }}#}
+
+
+
+
+                                        {% for hotel in package.selectedHotels %}
+
+                                            <ul class="pkg-total-list">
+                                                {{ "Du"|trans }}  {{ hotel.CheckIn |date('d/m/Y') }}
+                                                {{ "Au"|trans }} {{ hotel.CheckOut |date('d/m/Y') }}
+                                                ,
+                                                {{ "soit"|trans }} {{ hotel.Nuitees }} {{ "nuitée(s)"|trans }}
+
+                                                {% for chambre in hotel.chambres %}
+                                                    <li class="total-list-head" style=" padding-bottom: 0px; ">
+                                                        <span class="pull-left">
+                                                            Chambre {{ chambre.type }}
+                                                        </span>
+                                                    </li>
+                                                {% endfor %}
+
+
+                                            {% for supp in data_query.input_supp_libelle|split(',') %}
+
+                                                {% if supp | split(':') | last == hotel.id %}
+
+
+                                                        <li>
+                                                            <div>
+                                                                <span class="pull-left"> {{ supp | split(':') |slice(0, 2)|first|trans }}</span>
+                                                                <span class="pull-right"><strong>{{ supp | split(':') |slice(0, 2)|last| first }} </strong></span>
+                                                            </div>
+                                                        </li>
+
+
+                                                {% endif %}
+
+                                            {% endfor %}
+
+
+                                                <li>
+                                                    <div>
+                                                        <span class="pull-left"> {{ "Adultes"|trans }}</span>
+                                                        <span class="pull-right"><strong>x{{ package.occupation|split(',')| first }} </strong></span>
+                                                    </div>
+                                                    </br>
+                                                    <div>
+                                                        <span class="pull-left"> {{ "Enfants"|trans }}</span>
+                                                        <span class="pull-right"><strong>x{{ (package.occupation|split(',')| length )-1 }} </strong></span>
+                                                    </div>
+                                                </li>
+
+
+
+
+
+
+
+
+
+
+                                                <li>
+                                                    <span class="pull-left"> {{ "Sous total Hôtels:"|trans }}</span>
+                                                    <span class="pull-right"><strong>{{ package.totalHotels|number_format(deviseSelected().scale,',',' ') }} {{ deviseSelected().symbole }} </strong></span>
+                                                </li>
+
+                                                <li class="total-list-head" style=" border-top: 1px dotted #ccc; "></li>
+                                            </ul>
+                                        {% endfor %}
+                                        </br>
+
+                                        {#  <span class="pull-left"> {{ "Hôtels:"|trans }}</span>
+                                          <span class="pull-right"><strong>{{ package.totalHotels|number_format(deviseSelected().scale,',',' ') }} {{ deviseSelected().symbole }} </strong></span>
+                                          </br>#}
+                                    {% endif %}
                                     {% if totalVol > 0 %}
                                         <span class="pull-left"> {{ "Vols:"|trans }}</span>
                                         <span class="pull-right"><strong>{{ totalVol|number_format(deviseSelected().scale,',',' ') }} {{ deviseSelected().symbole }} </strong></span>
@@ -349,11 +426,7 @@
                                     {% endif %}
 
 
-                                    {% if package.totalHotels > 0 %}
-                                        <span class="pull-left"> {{ "Hôtels:"|trans }}</span>
-                                        <span class="pull-right"><strong>{{ package.totalHotels|number_format(deviseSelected().scale,',',' ') }} {{ deviseSelected().symbole }} </strong></span>
-                                        </br>
-                                    {% endif %}
+
 
 
                                     {% if package.selectedServices.content|length>0 %}

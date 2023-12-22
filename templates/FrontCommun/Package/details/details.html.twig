@@ -1032,6 +1032,8 @@
 
         }
 
+        var val_libelle=[];
+
         function clickSuppVue($this) {
             var $option = $this.closest('.ligne-chambre').find('.select-arrangement option:selected');
             var $total = $this.closest('.ligne-chambre').find('.total.pension' + $option.val());
@@ -1040,6 +1042,18 @@
             $total.data('tarif', tarif);
             $total.html(tarif.formatMoney(3, ".", ""));
             updateTotal($this);
+            var val_hotel=$('input[type=hidden].input_hotel').val();
+            if ($this.is(':checked')){
+                if (!val_libelle.includes($this.data('libelle')+':'+$this.data('tarif')+':'+val_hotel))
+                    val_libelle.push($this.data('libelle')+':'+$this.data('tarif')+':'+val_hotel);
+
+            }else {
+                if (val_libelle.includes($this.data('libelle')+':'+$this.data('tarif')+':'+val_hotel))
+                    val_libelle=val_libelle.filter((item) => item != $this.data('libelle')+':'+$this.data('tarif')+':'+val_hotel );
+            }
+            // console.log(" val =>" ,val.join(','));
+            $('input[type=hidden].input_supp_libelle').val(val_libelle.join(','))
+
         }
 
         function updateTotal(el) {
@@ -1052,6 +1066,10 @@
                 });
 
                 parentblocc.find("input:radio.hotelresult:checked").each(function () {
+
+                    console.log("desable =====>", parentblocc.find("input:radio.hotelresult:checked").val());
+
+
                     var parentbloc = $(this).closest('.hotelresultparent');
                     parentbloc.find("input:radio.chambre:checked").each(function () {
                         var $option = $(this).closest('.ligne-chambre').find('.select-arrangement option:selected');
@@ -1119,6 +1137,8 @@
         });
 
         $(document).on('change', '.hotelresult', function () {
+            $('input[type=hidden].input_supp_libelle').val();
+            $(".supp").removeAttr('checked');
             updateTotal($(this));
         });
 
