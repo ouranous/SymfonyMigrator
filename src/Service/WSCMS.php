@@ -137,6 +137,7 @@ class WSCMS
     public
     function Referencement()
     {
+        return ['Referencement'=>[]];
         return call_user_func($this->webService, 'CMS', 'Referencement', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
