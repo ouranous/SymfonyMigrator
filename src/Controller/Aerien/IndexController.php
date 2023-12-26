@@ -484,8 +484,8 @@ class IndexController extends AbstractController
             $infant = $this->createFormBuilder()->create('infant', FormType::class, array('label' => false, 'by_reference' => true))
                 ->add('sex', ChoiceType::class, array(
                     'choices' => array(
-                        'F' => 'Femme',
-                        'H' => 'Homme'
+                        'Femme' => 'F',
+                        'Homme' => 'H'
                     )))
                 ->add('firstname', TextType::class, ['required' => true])
                 ->add('lastname', TextType::class, ['required' => true])
