@@ -38,7 +38,7 @@ class IndexController extends AbstractController
     /**
      * @Route("/availibility/{departDe}/{arriveeA}/{allerRetour}/{date_debut}/{adulte}/{enfant}/{bebe}/{bebesiege}/{jeune}/{senior}/{classe}/{vol_direct}/{avec_baggages}/{remboursable}/{date_debut_fin}",
      *     name="availibilityVol",
-     *     defaults={"departDe":"all", "arriveeA":"all", "allerRetour":1, "date_debut":"now", "adulte":"1", "enfant":"0", "bebe":"0", "bebesiege":"0", "jeune":"0", "senior":"0", "classe":1, "vol_direct":false, "avec_baggages":false, "remboursable":false, "date_debut_fin":"all"})
+     *     defaults={"departDe":"all", "arriveeA":"all", "allerRetour":2, "date_debut":"now", "adulte":"1", "enfant":"0", "bebe":"0", "bebesiege":"0", "jeune":"0", "senior":"0", "classe":1, "vol_direct":false, "avec_baggages":false, "remboursable":false, "date_debut_fin":"all"})
      */
     public function filtreVol($departDe, $arriveeA, $allerRetour, $date_debut, $adulte, $enfant, $bebe, $bebesiege, $jeune, $senior, $classe, $vol_direct, $avec_baggages, $remboursable, $date_debut_fin,  Request $request, WSAerien $WSAerien, WSCMS $WSCMS): Response
     {
@@ -70,6 +70,12 @@ class IndexController extends AbstractController
 
         if ($date_debut == 'now')
             $date_debut = (new \DateTime('now'))->format('Y-m-d');
+
+        if ($date_debut_fin == 'all') {
+            $debut = (new \DateTime('now'))->format('Y-m-d');
+            $fin = (new \DateTime('now'))->modify('+1 day')->format('Y-m-d');
+            $date_debut_fin = $debut . ' - ' . $fin;
+        }
 
         if ($allerRetour == 1)
             $date_debut_fin = null;
@@ -282,6 +288,7 @@ class IndexController extends AbstractController
             ->add('flights', HiddenType::class, ['data' => json_encode($flights)])
             ->add('flightsClass', HiddenType::class, ['data' => json_encode($flightsClass)])
             ->add($this->createFormBuilder()->create("customer", FormType::class, array('by_reference' => true, "label" => false))
+                ->add('nomPrenom', TextType::class)
                 ->add('email', EmailType::class, ['required' => true])
                 ->add('city', HiddenType::class, [
                     'required' => false,
@@ -371,9 +378,12 @@ class IndexController extends AbstractController
                 return [
                     'departure_date_time' => $flights_details[$index]['segments'][0]['departure']['date'] . ' ' . $flights_details[$index]['departure']['time'],
                     'departure_location' => $flights_details[$index]['departure']['locationId'],
+                    'departure_airoport_name' => $flights_details[$index]['departure']['airoport_name'],
                     'arrival_date_time' => $flights_details[$index]['arrival']['date'] . ' ' . $flights_details[$index]['arrival']['time'],
                     'arrival_location' => $flights_details[$index]['arrival']['locationId'],
-                    'airlines' => $flights_details[$index]['airlines']
+                    'arrival_airoport_name' => $flights_details[$index]['arrival']['airoport_name'],
+                    'airlines' => $flights_details[$index]['airlines'],
+                    'bagage' => $flights_details[$index]['bagage'],
                 ];
             }, array_keys($flights_details), $flights_details);
 

@@ -619,7 +619,8 @@
 
                                         <template v-for="(response_billet, index_billet) in listBillet(flightIdsPerBound.billets)">
                                             <div v-if="index_billet == 0">
-                                                <item-billet :response_billet="response_billet" :key="'billet-' + index_billet" :index_billet=index_billet :index1="index1" :index_vol=index_vol :response_price="response.price" :fare_details="flightIdsPerBound.fareDetails" :id_recommendation="response.id"></item-billet>
+                                                <item-billet :response_billet="response_billet" :key="'billet-' + index_billet" :index_billet=index_billet :index1="index1" :index_vol=index_vol :response_price="response.price" :fare_details="flightIdsPerBound.fareDetails" :id_recommendation="response.id"
+                                                             :bagage="response.baggage.freeAllowance + (response.baggage.unitQualifier ? ' kg' : ' pièce(s)')"></item-billet>
                                             </div>
                                         </template>
 
@@ -628,7 +629,7 @@
                                                 <item-billet v-if="index_billet > 0" :response_billet="response_billet"
                                                              :key="'billet-' + index_billet" :index_billet=index_billet
                                                              :index1="index1" :index_vol=index_vol :response_price="response.price"
-                                                             :fare_details="flightIdsPerBound.fareDetails" :id_recommendation="response.id"></item-billet>
+                                                             :fare_details="flightIdsPerBound.fareDetails" :id_recommendation="response.id" :bagage="response.baggage.freeAllowance + (response.baggage.unitQualifier ? ' kg' : ' pièce(s)')"></item-billet>
                                             </template>
                                         </div>
 
@@ -670,7 +671,11 @@
 
                                             </div>
 
-                                            <div class="col-md-6 text-end">
+                                            <div class="col-md-6 d-flex gap-3 text-end">
+
+                                                <div style="margin-top: 15px;">
+                                                    <span class="font-weight-bold font-size-16">${response.price.total_vente  +  (response.price.marge_web_B2B ? response.price.marge_web_B2B : 0)} ${response.price.devise}</span>
+                                                </div>
 
                                                 <button type="submit" :disabled="index_vol !== 0"
                                                         data-session-id="{{ availibility.Resultat.sessionId }}"
@@ -701,7 +706,7 @@
                                                    :value="`${response_billet.flightKey}`"
                                                    :data-depart="`${response_billet.departure.locationId}`"
                                                    :data-retour="`${response_billet.arrival.locationId}`"
-                                                   :data-flight="dataFlight(response_billet)"
+                                                   :data-flight="dataFlight(response_billet, bagage)"
                                                    :data-i1="`${id_recommendation}`"
                                                    :data-flight-class="dataFlightClass(fare_details)"
                                             >
@@ -750,12 +755,12 @@
                                         </div>
                                         <div class="col mb-5">
                                             <div class="text-center">
-                                                <div class="mb-2">
+                                               {# <div class="mb-2">
                                                     <div class="mb-2 text-lh-1dot4">
                                                         <span class="font-weight-bold font-size-16">${response_price.total_vente  +  (response_price.marge_web_B2B ? response_price.marge_web_B2B : 0)} ${response_price.devise}</span>
                                                     </div>
 
-                                                </div>
+                                                </div>#}
                                                 <!-- On Target Modal -->
                                                 <a class="font-size-14 text-gray-1 d-block"
                                                    data-toggle="modal"
@@ -930,7 +935,7 @@
 
         let itemBillet = {
             template: "#item-billet",
-            props: ['response_billet', 'index_billet', 'index1', 'index_vol', 'response_price', 'fare_details', 'id_recommendation'],
+            props: ['response_billet', 'index_billet', 'index1', 'index_vol', 'response_price', 'fare_details', 'id_recommendation', 'bagage'],
             data: function () {
                 return {}
             },
@@ -938,7 +943,8 @@
                 getName(i1) {
                     return {0: 'vol_aller', 1: 'vol_retour'}[i1];
                 },
-                dataFlight(flight) {
+                dataFlight(flight, bagage) {
+                    Vue.set(flight, 'bagage', bagage);
                     return JSON.stringify(flight).replace({"'": "\'",});
                 },
                 dataFlightClass(fareDetails) {
@@ -1200,7 +1206,8 @@
 
             var date_debut_fin = "all";
             if ($('[name="date_debut_fin"]').val() !== '')
-                date_debut_fin = $('[name="date_debut_fin"]').val().replace(/\//g, '-');
+                //date_debut_fin = $('[name="date_debut_fin"]').val().replace(/\//g, '-');
+                date_debut_fin = $('[name="date_debut_fin"]').val().replaceAll("/", "-");
 
             $.ajax({
                 //url: url,
@@ -1554,13 +1561,13 @@
             template: function (query, item) {
                 /*var fa = (item.type == 'a' ? 'map-marker' : 'airoport')*/
                 return '<span class="row">' +
-                    '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}}' }}<br><small style="color:#999;">{{ '{{code}}' }}</small>' +
+                    '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}} ({{code}})' }}<br><small style="color:#999;">{{ '{{destination}}' }}</small>' +
                     "</span>"
             },
             emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
             source: {
                 airoport: {
-                    display: "libelle",
+                    display: ["libelle", "code", "destination"],
 
                     ajax: function (query) {
                         if (query_cache[query])  // if in cache use cached value, if don't wanto use cache remove this if statement
