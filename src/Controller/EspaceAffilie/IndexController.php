@@ -39,11 +39,16 @@ class IndexController extends AbstractController
 
     /**
      * @Route("/reservations/sejour", name="reservations")
+     * @Route("/archive/reservations/sejour", name="reservations_archive")
      */
-    public function reservationsSH(WSEspaceAffilie $affilie): Response
+    public function reservationsSH(WSEspaceAffilie $affilie, Request $request): Response
     {
+        $endpoint = null;
+        if ($request->get('_route') == 'espace_affilie_reservations_archive')
+            $endpoint = json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'];
+
         if (isset($_GET['request']))
-            return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true)));
+            return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true), $endpoint));
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationSHT/reservations.html.twig'), [
             'hotels' => /*isset($WSCMS->Hotel()['Hotels']) ? $WSCMS->Hotel()['Hotels'] :*/ [],
@@ -178,7 +183,7 @@ class IndexController extends AbstractController
     /**
      * @Route("/annulation-reservation-sht/{id}", name="annulation_reservation_sht")
      */
-    public function annulationRreservationSHT($id,Request $request): Response
+    public function annulationRreservationSHT($id, Request $request): Response
     {
         $bookingCancellation = $this->sejourHotel->BookingCancellation(['Booking' => $id, 'OnlyCancellationFees' => isset($_GET['only-cancellation-fees'])]);
 
@@ -199,24 +204,26 @@ class IndexController extends AbstractController
         }
 
         if ($error)
-            $this->addFlash('danger',$error);
+            $this->addFlash('danger', $error);
         return $this->redirect($_SERVER['HTTP_REFERER']);
         #return $this->redirectToRoute('espace_affilie_reservation_detail', ['id' => $id]);
     }
 
     /**
      * @Route("/factures", name="factures")
+     * @Route("/archive/factures", name="factures_archive")
      */
-    public function facteurs(WSEspaceAffilie $WSEspaceAffelie): Response
+    public function facteurs(WSEspaceAffilie $WSEspaceAffelie,Request $request): Response
     {
-
         $client = $this->get('session')->get('client');
+        $endpoint = null;
+        if ($request->get('_route') == 'espace_affilie_factures_archive')
+            $endpoint = json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'];
 
         if (isset($client["amicale"]["configs"]["HIDE_LIST_FACTURE"]) && strtoupper($client["amicale"]["configs"]["HIDE_LIST_FACTURE"]) == "TRUE") {
             $this->addFlash('danger', 'accès refusé');
             return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
         }
-
 
         $params = ['Paginator' => [
             'Page' => 1,
@@ -229,7 +236,7 @@ class IndexController extends AbstractController
                 'ToDate' => '',
                 'Facture' => '',
             ]];
-        $factures = $WSEspaceAffelie->Factures($params)['Factures'];
+        $factures = $WSEspaceAffelie->Factures($params,$endpoint)['Factures'];
         //dd($factures);
         if (isset($_GET['request']))
             return new JsonResponse($WSEspaceAffelie->Factures(json_decode(base64_decode($_GET['request']), true)));
@@ -241,9 +248,14 @@ class IndexController extends AbstractController
 
     /**
      * @Route("/reglements", name="reglements")
+     * @Route("/archive/reglements", name="reglements_archive")
      */
-    public function reglements(WSEspaceAffilie $WSEspaceAffilie): Response
+    public function reglements(WSEspaceAffilie $WSEspaceAffilie,Request $request): Response
     {
+        $endpoint = null;
+        if ($request->get('_route') == 'espace_affilie_reglements_archive')
+            $endpoint = json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'];
+
         $params = ['Paginator' => [
             'Page' => 1,
             'CountPerPage' => 10
@@ -253,7 +265,7 @@ class IndexController extends AbstractController
                 'ToDate' => '',
             ]];
 
-        $reglements = $WSEspaceAffilie->Reglements($params)['Reglements'];
+        $reglements = $WSEspaceAffilie->Reglements($params,$endpoint)['Reglements'];
         //dd($reglements);
         if (isset($_GET['request']))
             return new JsonResponse($WSEspaceAffilie->Reglements(json_decode(base64_decode($_GET['request']), true)));

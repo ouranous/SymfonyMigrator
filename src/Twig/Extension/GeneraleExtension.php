@@ -44,6 +44,7 @@ class GeneraleExtension extends AbstractExtension
 
             new TwigFilter('devise', array($this, 'devise')),
             new TwigFilter('array_chunk', 'array_chunk'),
+            new TwigFilter('json_decode', 'json_decode'),
             new TwigFilter('changeDeviseInString', array($this, 'changeDeviseInString'))
         );
     }

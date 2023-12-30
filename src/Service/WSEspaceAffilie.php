@@ -29,9 +29,9 @@ class WSEspaceAffilie
     }
 
     public
-    function Factures($params)
+    function Factures($params, $endpoint = null)
     {
-        return call_user_func($this->webService, 'AFFILIE', 'Factures', $params);
+        return call_user_func($this->webService, 'AFFILIE', 'Factures', $params, false, [], $endpoint);
     }
 
 
@@ -43,15 +43,15 @@ class WSEspaceAffilie
 
 
     public
-    function Reservations($params)
+    function Reservations($params, $endpoint = null)
     {
-        return call_user_func($this->webService, 'AFFILIE', 'Reservations', $params);
+        return call_user_func($this->webService, 'AFFILIE', 'Reservations', $params, false, [], $endpoint);
     }
 
     public
-    function Reglements($params)
+    function Reglements($params, $endpoint = null)
     {
-        return call_user_func($this->webService, 'AFFILIE', 'Reglements', $params);
+        return call_user_func($this->webService, 'AFFILIE', 'Reglements', $params, false, [], $endpoint);
     }
 
     public

@@ -27,9 +27,10 @@ class Generale
         $this->requestStack = $requestStack;
     }
 
-    public function WebService($produit, $service, $param = array(), $cache = false, $headers = [])
+    public function WebService($produit, $service, $param = array(), $cache = false, $headers = [], $endpoint = null)
     {
-        $endpoint =$this->domaineBack();
+        if (!$endpoint)
+            $endpoint = $this->domaineBack();
         $login = $_SERVER['LOGIN_XML'];
         $pwd = $_SERVER['PWD_XML'];
 
