@@ -44,7 +44,7 @@
                                 {% endif %}
 
                                 {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') and details.State == 'OnRequest' and details.ValidatedAmicale is not defined %}
-                                    <a href="{{ path('validation_amicale',{id:details.Id , code:'SHT'}) }}"
+                                    <a href="{{ path("validation_amicale#{archive ? '_archive' : ''}",{id:details.Id , code:'SHT'}) }}"
                                        class="btn btn-success"
                                        onclick="javascript:return(confirm('Etes-vous certain de vouloir valider cette réservation ?'))"
                                     > {{ "Validation Responsable"|trans }} </a>
@@ -62,7 +62,7 @@
                                     <a data-toggle="modal" href="#annulation_reservation"
                                        onclick="$('#annulation_reservation button[type=submit]').hide()
                                                $('#annulation_reservation .modal-body').html('Lecture frais d\'annulation en cours ...');
-                                               $.get('{{ path('espace_affilie_annulation_reservation_sht',{id:details.Id,'only-cancellation-fees':1}) }}',function(data) {
+                                               $.get('{{ path("espace_affilie_annulation_reservation_sht#{archive ? '_archive' : ''}",{id:details.Id,'only-cancellation-fees':1}) }}',function(data) {
                                                    if(data.frais !== undefined){
                                                            $('#annulation_reservation .modal-body').html(data.frais)
                                                            $('#annulation_reservation button[type=submit]').show()
@@ -382,7 +382,7 @@
     <div id="annulation_reservation" class="modal fade">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
-                <form method="post" action="{{ path('espace_affilie_annulation_reservation_sht',{id:details.Id}) }}">
+                <form method="post" action="{{ path("espace_affilie_annulation_reservation_sht#{archive ? '_archive' : ''}",{id:details.Id}) }}">
                     <div class="modal-header">
                         <h5 class="modal-title"> {{ "Annulation réservation"|trans }}</h5>
                     </div>
@@ -423,7 +423,7 @@
                 $('.modal#demande_annulation .modal-title').html("Demande d'annulation #" + $(this).data('voucher'));
                 $('.modal#demande_annulation .modal-body').html("Téléchargement des données en cours ...");
                 $('.modal#demande_annulation .modal-footer').hide();
-                var action = '{{ path('espace_affilie_reservation_send_request_cancellation',{id:details.Id}) }}';
+                var action = '{{ path("espace_affilie_reservation_send_request_cancellation#{archive ? '_archive' : ''}",{id:details.Id}) }}';
 
                 $.ajax({
                     url: '/espace-affilie/load-demande-annulation/' + $(this).data('id'),

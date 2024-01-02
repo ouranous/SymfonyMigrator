@@ -41,7 +41,7 @@ class WSSejourHotel
     public
     function TarifsChambre($param)
     {
-        return call_user_func($this->webService, 'SHT', 'TarifsChambre', $param,date('dmY'));
+        return call_user_func($this->webService, 'SHT', 'TarifsChambre', $param, date('dmY'));
     }
 
     public
@@ -81,21 +81,21 @@ class WSSejourHotel
     }
 
     public
-    function BookingCancellation($params)
+    function BookingCancellation($params, $endpoint = null)
     {
-        return call_user_func($this->webService, 'SHT', 'BookingCancellation', $params);
+        return call_user_func($this->webService, 'SHT', 'BookingCancellation', $params, false, [], $endpoint);
     }
 
     public
-    function SendRequestCancellation($params)
+    function SendRequestCancellation($params, $endpoint = null)
     {
-        return call_user_func($this->webService, 'SHT', 'SendRequestCancellation', $params);
+        return call_user_func($this->webService, 'SHT', 'SendRequestCancellation', $params, false, [], $endpoint);
     }
 
     public
-    function BookingDetails($params)
+    function BookingDetails($params, $endpoint = null)
     {
-        return call_user_func($this->webService, 'SHT', 'BookingDetails', $params);
+        return call_user_func($this->webService, 'SHT', 'BookingDetails', $params, false, [], $endpoint);
     }
 
 

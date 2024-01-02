@@ -109,9 +109,9 @@ class WSEspaceAffilie
     }
 
     public
-    function validationAmicale($params)
+    function validationAmicale($params, $endpoint = null)
     {
-        return call_user_func($this->webService, 'AFFILIE', 'validationAmicale', $params);
+        return call_user_func($this->webService, 'AFFILIE', 'validationAmicale', $params, false, [], $endpoint);
     }
 }
 

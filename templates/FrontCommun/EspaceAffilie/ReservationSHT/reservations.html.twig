@@ -44,9 +44,6 @@
     </style>
     <div class="container">
         <div class="user-dashboard-full">
-            {#
-                        {% include checkCustomTemplate('EspaceAffilie/header-espace-affilie.html.twig') %}
-            #}
             <div class="profile-area-content">
                 <div class="profile-top" style=" padding-left: 0px; padding-right: 0px; ">
                     <div class="invoice-form" id="vjs-filtre" style=" padding-left: 30px; padding-right: 30px; ">
@@ -59,19 +56,6 @@
                                            placeholder="{{ "N° réservation"|trans }}" v-model="id">
                                 </div>
                             </div>
-                            {#<div class="col-md-3">
-                                <div class="form-group">
-                                    <label for="type">Hôtel</label>
-                                    <select class="selectpicker" id="hotel" data-live-search="true"
-                                            title="Liste hôtels"
-                                            v-model="hotel">
-                                        <option value="">Liste hôtels</option>
-                                        {% for hotel in hotels %}
-                                            <option value="{{ hotel.id }}">{{ hotel.name }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                            </div>#}
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="type">{{ "Status"|trans }} </label>
@@ -140,7 +124,7 @@
                             </div>
                         </div>
                     </div>
-                    <div  id="vjs-list-book">
+                    <div id="vjs-list-book">
                         <template>
                             <div class="invoice-list table-responsive">
                                 <h4> {{ "Liste des réservations"|trans }} ${count}</h4>
@@ -164,7 +148,7 @@
                                     </tr>
                                     <tr v-for="(book , index) in books" id="td_cursor">
                                         <td>
-                                            <a :href="'{{ path('espace_affilie_reservation_detail',{id: '_id_' }) }}'.replace('_id_',book.id)"
+                                            <a :href="'{{ path("espace_affilie_reservation_detail#{archive ? '_archive' : ''}",{id: '_id_' }) }}'.replace('_id_',book.id)"
                                                target="_blank"> ${ book.id }</a><br/>
                                             <span class="small">${ book.created }</span>
                                         </td>
@@ -172,7 +156,8 @@
                                         <td>${ book.client }</td>
                                         <td>${ book.hotel }</td>
                                         <td>
-                                            ${ book.checkIn } {{ "au"|trans }} ${ book.checkOut }<br/><span class="small">${ book.nuitees }  {{ "nuitées"|trans }} </span>
+                                            ${ book.checkIn } {{ "au"|trans }} ${ book.checkOut }<br/><span
+                                                    class="small">${ book.nuitees }  {{ "nuitées"|trans }} </span>
                                         </td>
                                         <td>
                                     <span class="label"
@@ -190,7 +175,7 @@
                                             <b>${ book.vente }<sup>{{ deviseAgence().symbole }}</sup></b>
                                         </td>
                                         <td class="text-center">
-                                            <a :href="'{{ path('espace_affilie_reservation_detail',{id: '_id_' }) }}'.replace('_id_',book.id)"
+                                            <a :href="'{{ path("espace_affilie_reservation_detail#{archive ? '_archive' : ''}",{id: '_id_' }) }}'.replace('_id_',book.id)"
                                                target="_blank"><i class="fa fa-eye" style="margin-left: 20px"></i></a>
                                         </td>
                                     </tr>
@@ -264,7 +249,7 @@
                 books: [],
                 page: 1,
                 countPerPage: 10,
-                count : ''
+                count: ''
             },
             methods: {
                 loadBook() {
@@ -297,14 +282,14 @@
                                 }
                             })
                         .then(response => {
-                            console.info("response ---->",response);
+                                console.info("response ---->", response);
                                 this.load_book = false
                                 if (response.data.Erreur !== undefined)
                                     viewAlert(response.data.Erreur, 'danger')
                                 else if (response.data.Error !== undefined) {
                                     viewAlert('Erreur', 'danger')
                                     console.error(response.data.Error)
-                                } else  {
+                                } else {
                                     this.books = response.data.Reservations;
                                     this.count = ` (${this.books.length}/${response.data.CountResults})`
                                     console.log(this.books)

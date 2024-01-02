@@ -70,14 +70,16 @@ class AgenceController extends AbstractController
     }
 
     /**
-     * @Route("/validation-amicale/{id}/{code}" , name="validation_amicale")
+     * @Route("/validation-amicale/{id}/{code}/{archive}" , name="validation_amicale" , defaults={"archive":0})
+     * @Route("/archive/validation-amicale/{id}/{code}/{archive}" , name="validation_amicale_archive" , defaults={"archive":1})
      */
-    public function validationAmicale(WSEspaceAffilie $affilie, $id, $code)
+    public function validationAmicale(WSEspaceAffilie $affilie, $id, $code, $archive)
     {
-        $affilie->validationAmicale(['id' => $id, 'code' => $code]);
+        $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
+        $affilie->validationAmicale(['id' => $id, 'code' => $code], $endpoint);
         switch ($code) {
             case 'SHT':
-                $route_detail = 'espace_affilie_reservation_detail';
+                $route_detail = 'espace_affilie_reservation_detail' . ($archive ? '_archive' : '');
                 break;
             case 'VO':
                 $route_detail = 'espace_affilie_reservation_detail_voyageorganise';
@@ -140,7 +142,7 @@ class AgenceController extends AbstractController
             return $this->redirectToRoute('espace_agence_utilisateurs');
         }
         $utlisateurs = $affilie->Utilisateurs([]);
-       // dd($utlisateurs);
+        // dd($utlisateurs);
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Utilisateurs/utilisateurs.html.twig'), [
             'utlisateurs' => isset($utlisateurs['clients']) ? $utlisateurs['clients'] : [],
             'user' => $user ? $user : null
@@ -152,15 +154,15 @@ class AgenceController extends AbstractController
      */
     public function changeEtatUtilisateur(Request $request, WSEspaceAffilie $affilie, $id)
     {
-       // dd($id);
+        // dd($id);
         $params = ['ClientId' => $id];
         $etat = $affilie->ChangeEtatUtilisateur($params);
         //dd($etat);
 
-        if ($etat){
-            $data="<span  class='label label-danger'>désactivé </span>";
-        }else{
-            $data="<span  class='label label-success'>activé </span>";
+        if ($etat) {
+            $data = "<span  class='label label-danger'>désactivé </span>";
+        } else {
+            $data = "<span  class='label label-success'>activé </span>";
         }
         return new Response($data);
 
@@ -252,7 +254,7 @@ class AgenceController extends AbstractController
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $marges=$affilie->Marges($form->getData());
+            $marges = $affilie->Marges($form->getData());
             $client['amicale']['marges'] = $marges['Marges'];
             $session->set('client', $client);
             $this->addFlash('success', 'Opération terminé avec succès');
