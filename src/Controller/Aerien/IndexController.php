@@ -77,9 +77,14 @@ class IndexController extends AbstractController
             $date_debut_fin = $debut . ' - ' . $fin;
         }
 
-        if ($allerRetour == 1)
+        $bounds = [];
+        if ($allerRetour == 1) {
+            $departDe = trim(preg_replace('/-/', '#', $departDe, 1));
+            $arriveeA = trim(preg_replace('/-/', '#', $arriveeA, 1));
             $date_debut_fin = null;
-        else {
+        }
+
+        elseif ($allerRetour == 2) {
             $d = explode(' - ', $date_debut_fin);
 
             if (count($d) > 1) {
@@ -87,14 +92,53 @@ class IndexController extends AbstractController
                 $date_debut_fin = $d[1];
             } else
                 $date_debut = $d[0];
+
+            $departDe = trim(preg_replace('/-/', '#', $departDe, 1));
+            $arriveeA = trim(preg_replace('/-/', '#', $arriveeA, 1));
+        }
+        else {
+            $date_debut_fin = null;
+            $date_debut = null;
+
+            $departDe = explode(',', trim(preg_replace('/-/', '#', $request->get('departDe'))));
+            $arriveeA = explode(',', trim(preg_replace('/-/', '#', $request->get('arriveeA'))));
+            $date = explode(',', $request->get('date_debut'));
+
+
+            for ($i = 0; $i < count($departDe); $i++) {
+                $destinations[$i] = [
+                    'departDe' => $departDe[$i],
+                    'arriveeA' => $arriveeA[$i],
+                    'date' => $date[$i],
+                ];
+            }
+
+            $bounds = array_map(function($index) use ($destinations) {
+                return [
+                    'departureDate' => (new \DateTime(trim(str_replace('/', '-', $destinations[$index]['date']))))->format('Y-m-d'),
+                    'destination' => $destinations[$index]['arriveeA'],
+                    'origin' => $destinations[$index]['departDe']
+                ];
+            }, array_keys($destinations), $destinations);
+
+          /*  $destinations = $_POST['multi']['destinations'];
+
+            $bounds = array_map(function($index) use($destinations) {
+                return [
+                    'departureDate' => (new \DateTime(trim(str_replace('/', '-', $destinations[$index]['dateDepart']))))->format('Y-m-d'),
+                    'destination' => $destinations[$index]['arriveeA'],
+                    'origin' => $destinations[$index]['departDe']
+                ];
+            }, array_keys($destinations), $destinations);*/
+           // dd($destinations, $bounds);
         }
 
         $params = [
-            'dateDebut' => (new \DateTime($date_debut))->format('Y-m-d'),
+            'dateDebut' => $date_debut ? (new \DateTime($date_debut))->format('Y-m-d') : null,
             'dateFin' => $date_debut_fin ? (new \DateTime($date_debut_fin))->format('Y-m-d') : null,
             'allerRetour' => intval($allerRetour),
-            'departDe' => trim(preg_replace('/-/', '#', $departDe, 1)),
-            'arriveeA' => trim(preg_replace('/-/', '#', $arriveeA, 1)),
+            'departDe' => $departDe,
+            'arriveeA' => $arriveeA,
             'classe' => intval($classe),
             'adulte' => $adulte,
             'bebe' => $bebe,
@@ -110,6 +154,7 @@ class IndexController extends AbstractController
             'pax' => '1',
             'marge-ponctuel-b' => null,
             'pour-marge-ponctuel-b' => false,
+            'bounds' => $bounds ? $bounds : null
         ];
 
         $availibility = $WSAerien->AvailibilityVol($params);
@@ -149,6 +194,7 @@ class IndexController extends AbstractController
 
             $response->setContent(json_encode([
               //  'twig' => $twig,
+                'params' => $params,
                 'availibility' => $availibility
             ]));
 
@@ -179,22 +225,42 @@ class IndexController extends AbstractController
 
         $result = $WSAerien->ConditionVol($res);
 
-        $html = '<html><body><div class="row" style="background-color: #f5f5f5;">
+        if (strpos($depart, ',') and strpos($retour, ',')) {
+            $depart = explode(',', $depart);
+            $retour = explode(',', $retour);
+        }
+
+        if (!is_array($depart) and !is_array($retour)) {
+            $html = '<html><body><div class="row" style="background-color: #f5f5f5;">
                                   <div class="col-md-5"><h4>' . $depart . '</h4></div>
                                   <div class="col-md-2" style="top:15px;"> <i class="fa fa-arrow-right" aria-hidden="true"></i></div>
                                   <div class="col-md-5"><h4>' . $retour . '</h4></div>
                               </div><div>' . $result['Resultat'][0] . '</div> 
                        </body></html>';
 
-        if (count($result['Resultat']) == 1) {
-            return new Response($html);
-        } else {
-            return new Response($html . '<div class="row" style="background-color: #f5f5f5;">
+            if (count($result['Resultat']) == 1) {
+                return new Response($html);
+            } else {
+                return new Response($html . '<div class="row" style="background-color: #f5f5f5;">
                                                <div class="col-md-5"><h4>' . $retour . '</h4></div>
                                                <div class="col-md-2" style="top:15px;"><i class="fa fa-arrow-right" aria-hidden="true"></i></div>
                                                <div class="col-md-5"><h4>' . $depart . '</h4></div>
                                          </div><div>' . $result['Resultat'][1] . '</div>'
-            );
+                );
+            }
+        } else {
+            $result = $result['Resultat'];
+            $html = array_map(function ($index) use ($result, $depart, $retour) {
+
+                return '<html><body><div class="row" style="background-color: #f5f5f5;">
+                                  <div class="col-md-5"><h4>' . $depart[$index] . '</h4></div>
+                                  <div class="col-md-2" style="top:15px;"> <i class="fa fa-arrow-right" aria-hidden="true"></i></div>
+                                  <div class="col-md-5"><h4>' . $retour[$index] . '</h4></div>
+                              </div><div>' . $result[$index] . '</div> 
+                       </body></html>';
+            }, array_keys($result), $result);
+
+            return new Response(implode(' ', $html));
         }
 
     }
@@ -283,6 +349,7 @@ class IndexController extends AbstractController
         $form = $this->createFormBuilder()
             ->add('client', HiddenType::class, ['data' => $_POST['client']])
             ->add('sessionId', HiddenType::class, ['data' => $_POST['sessionId']])
+            ->add('typeVol', HiddenType::class, ['data' => $_POST['typeVol']])
             ->add('recommendationKey', HiddenType::class, ['data' => $_POST['recommendationKey']])
             ->add('flightKeys', HiddenType::class, ['data' => json_encode($flightKeys)])
             ->add('flights', HiddenType::class, ['data' => json_encode($flights)])
@@ -441,7 +508,8 @@ class IndexController extends AbstractController
             'methodPayment' => $ModePayement['ModePayement']['MethodPayment'],
             'typePayment' => $ModePayement['ModePayement']['TypePayment'],
             'pointsventes' => $pointsventes,
-            'configAffichage' => $configAffichage
+            'configAffichage' => $configAffichage,
+            'typeVol' => $_POST['typeVol']
         ]);
     }
 

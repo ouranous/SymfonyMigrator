@@ -14,6 +14,7 @@
 
                         <input type="hidden" name="client" value='{{ client }}'>
                         <input type="hidden" name="price" value='{{ price|json_encode|raw }}'>
+                        <input type="hidden" name="typeVol" value='{{ typeVol }}'>
                         <input type="hidden" name="sessionId" value="{{ sessionId }}">
                         <input type="hidden" name="recommendationKey" value="{{ recommendationKey }}">
                         <input type="hidden" name="flightKeys" value="{{ flightKeys }}">
@@ -261,16 +262,30 @@
                         </div>
 
                         <div>
-                            <span class="font-size-15">Itinéraire : </span>{{ flights.0.departure.airoport_name }}
-                            - {{ flights.0.arrival.airoport_name }}<br>
-                            <span class="font-size-15">Type vol :</span> {% if flights|length > 1 %} Aller-retour {% else %} Aller-simple {% endif %}
+                            <span class="font-size-15">Itinéraire : </span>
+                            {% if typeVol == 3 %}
+                                <br>
+                                {% for flight in flights %}
+                            {{ loop.index }}. {{ flight.departure.airoport_name }} - {{ flight.arrival.airoport_name }} <br>
+                                {% endfor %}
+                            {% else %}
+                                {{ flights.0.departure.airoport_name }} - {{ flights.0.arrival.airoport_name }}<br>
+                            {% endif %}
+                            <span class="font-size-15">Type vol :</span> {% if typeVol == 1 %} Aller-simple {% elseif typeVol == 2 %} Aller-retour {% else %} Multi-destination {% endif %}
                             <br>
-                            <span class="font-size-15">Départ : </span> Le {{ flights.0.segments.0.departure.date }}
+                            <span class="font-size-15">Départ {% if typeVol == 3 %} 1 {% endif %} : </span> Le {{ flights.0.segments.0.departure.date }}
                             à {{ flights.0.segments.0.departure.time }}
                             <br>
-                            {% if flights|length > 1 %}
+                            {% if typeVol == 2 %}
                                 <span class="font-size-15"> Retour : </span> Le {{ flights.1.segments.0.departure.date }} à {{ flights.1.segments.0.departure.time }}
                                 <br>
+                            {% else %}
+                                {% for flight in flights %}
+                                    {% if loop.index > 1 %}
+                                    <span class="font-size-15">Départ {{ loop.index }} : </span> Le {{ flight.segments.0.departure.date }}
+                                    à {{ flight.segments.0.departure.time }}
+                                    {% endif %}
+                                {% endfor %}
                             {% endif %}
                         </div>
                         <div style="padding-top: inherit;">
