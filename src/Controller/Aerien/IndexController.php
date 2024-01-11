@@ -467,6 +467,25 @@ class IndexController extends AbstractController
 
             $data['price_marge_web_B2B'] = $price['marge_web_B2B'];
 
+            $uniqid = sha1(uniqid(mt_rand(), TRUE));
+            if ($request->files->get('fichier') != null)
+                foreach ($request->files->get('fichier') as $i => $file)
+                    $data['file-passeport'][] = [
+                        'nom' => "$i-$uniqid.{$file->guessExtension()}",
+                        'ordre' => 0,
+                        'base64' => [
+                            'contents' => base64_encode(file_get_contents($file->getPathName())),
+                            'originalName' => $file->getClientOriginalName(),
+                            'size' => $file->getSize(),
+                            'mimeType' => $file->getMimeType()
+                        ],
+                        'nomOrigine' => $file->getClientOriginalName(),
+                        'taille' => '',
+                        'width' => getimagesize($file)[0],
+                        'height' => getimagesize($file)[1]
+                    ];
+
+
             $result = $WSAerien->SaveReservation($data);
 
             if ($result['Resultat']['montantPayementElectronique'] > 0) {

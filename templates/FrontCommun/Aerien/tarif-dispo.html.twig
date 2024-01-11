@@ -10,7 +10,7 @@
                 <div class="col-lg-8 col-md-8 col-sm-12 container-contentbar">
                     <div class="form-reservation membership-content">
 
-                        {{ form_start(form) }}
+                        {{ form_start(form, {'attr': {'enctype': 'multipart/form-data'}}) }}
 
                         <input type="hidden" name="client" value='{{ client }}'>
                         <input type="hidden" name="price" value='{{ price|json_encode|raw }}'>
@@ -70,108 +70,130 @@
                         </div>
                         <div class="detail-passager">
                             {% for frm in form.children.travellers %}
-                            <div class="info-title">
-                                <h2 class="info-title-left">
-                                    Détails {{ frm.vars.name|replace({'-': ' '})|capitalize }}</h2>
-                            </div>
-
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <label>{{ "Sexe"|trans }} </label>
-                                    {{ form_widget(frm.sex,{attr:{class:'form-group select-border'}}) }}
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="input-user input-icon icon-v2">
-                                        <label>{{ "Prénom"|trans }} </label>
-                                        {{ form_widget(frm.firstname,{attr:{placeholder:'Entrez votre prénom', class:'form-group'}}) }}
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="input-user input-icon icon-v2">
-                                        <label>{{ "Nom"|trans }} </label>
-                                        {{ form_widget(frm.lastname,{attr:{placeholder:'Entrez votre nom', class:'form-group'}}) }}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="input-calendar input-icon icon-v2">
-                                        <label>{{ "Date de naissance"|trans }} </label>
-                                        {{ form_widget(frm.birthDate,{attr:{placeholder:'Entrez votre date de naissance', class:'form-group'}}) }}
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <label>{{ "Nationalité"|trans }} </label>
-                                    {{ form_widget(frm.nationality,{attr:{class:'form-group select-border'}}) }}
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="input-icon icon-v2">
-                                        <label>{{ "Passeport"|trans }} </label>
-                                        {{ form_widget(frm.passportNumber,{attr:{placeholder:'Entrez votre numéro passeport', class:'form-group'}}) }}
-                                    </div>
-                                </div>
-                                <div class="col-md-6" id="input-daterange">
-                                    <div class="input-calendar input-icon icon-v2">
-                                        <label>{{ "Date d'expiration Passeport"|trans }} </label>
-                                        {{ form_widget(frm.passportExpirationDate,{attr:{placeholder:'Entrez la date dexpiration passeport', class:'form-group'}}) }}
-                                    </div>
+                                <div class="info-title">
+                                    <h2 class="info-title-left">
+                                        Détails {{ frm.vars.name|replace({'-': ' '})|capitalize }}</h2>
                                 </div>
 
-                                {% if frm.infant is defined %}
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label>{{ "Sexe"|trans }} </label>
+                                        {{ form_widget(frm.sex,{attr:{class:'form-group select-border'}}) }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="input-user input-icon icon-v2">
+                                            <label>{{ "Prénom"|trans }} </label>
+                                            {{ form_widget(frm.firstname,{attr:{placeholder:'Entrez votre prénom', class:'form-group'}}) }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="input-user input-icon icon-v2">
+                                            <label>{{ "Nom"|trans }} </label>
+                                            {{ form_widget(frm.lastname,{attr:{placeholder:'Entrez votre nom', class:'form-group'}}) }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="input-calendar input-icon icon-v2">
+                                            <label>{{ "Date de naissance"|trans }} </label>
+                                            {{ form_widget(frm.birthDate,{attr:{placeholder:'Entrez votre date de naissance', class:'form-group'}}) }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label>{{ "Nationalité"|trans }} </label>
+                                        {{ form_widget(frm.nationality,{attr:{class:'form-group select-border'}}) }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="input-icon icon-v2">
+                                            <label>{{ "Passeport"|trans }} </label>
+                                            {{ form_widget(frm.passportNumber,{attr:{placeholder:'Entrez votre numéro passeport', class:'form-group'}}) }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4" id="input-daterange">
+                                        <div class="input-calendar input-icon icon-v2">
+                                            <label>{{ "Date d'expiration Passeport"|trans }} </label>
+                                            {{ form_widget(frm.passportExpirationDate,{attr:{placeholder:'Entrez la date dexpiration passeport', class:'form-group'}}) }}
+                                        </div>
+                                    </div>
+
+                                    {% if frm.infant is defined %}
+                                        <div class="info-title">
+                                            <h4 class="info-title-left">
+                                                Bébé {{ frm.vars.name|replace({'adulte-': ''}) }}</h4>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <label>{{ "Sexe"|trans }} </label>
+                                                {{ form_widget(frm.infant.sex,{attr:{class:'form-group select-border'}}) }}
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="input-user input-icon icon-v2">
+                                                    <label>{{ "Prénom"|trans }} </label>
+                                                    {{ form_widget(frm.infant.firstname,{attr:{placeholder:'Entrez votre prénom',class:'form-group'}}) }}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="input-user input-icon icon-v2">
+                                                    <label>{{ "Nom"|trans }} </label>
+                                                    {{ form_widget(frm.infant.lastname,{attr:{placeholder:'Entrez votre nom',class:'form-group'}}) }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="input-marker input-icon icon-v2">
+                                                    <label>{{ "Date de naissance"|trans }} </label>
+                                                    {{ form_widget(frm.infant.birthDate,{attr:{placeholder:'Entrez votre date de naissance', class:'form-group'}}) }}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label>{{ "Nationalité"|trans }} </label>
+                                                {{ form_widget(frm.infant.nationality,{attr:{class:'form-group select-border'}}) }}
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="input-icon icon-v2">
+                                                    <label>{{ "Passeport"|trans }} </label>
+                                                    {{ form_widget(frm.infant.passportNumber,{attr:{placeholder:'Entrez votre numéro passeport', class:'form-group'}}) }}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="input-calendar input-icon icon-v2">
+                                                    <label>{{ "Date d'expiration Passeport"|trans }} </label>
+                                                    {{ form_widget(frm.infant.passportExpirationDate,{attr:{placeholder:'Entrez la date dexpiration passeport', class:'form-group'}}) }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+
+                            <div class="row">
+                                <div class="col-md-6">
                                     <div class="info-title">
-                                        <h4 class="info-title-left">
-                                            Bébé {{ frm.vars.name|replace({'adulte-': ''}) }}</h4>
+                                        <h6 class="info-title-left title-copie-passport"> {{ "Joindre copie(s) passeport"|trans }} </h6>
+                                    </div>
+                                    <div class="passport-info d-inline">
+
+                                        <a href="javascript:void(0)" id="addVisa"> Télécharger votre
+                                            fichier <i class="fa fa-plus bg-plus" aria-hidden="true"
+                                                       class="mr-2"> </i> </a>
+
+                                        <a href="javascript:void(0)" id="removeVisa">
+                                            <i class="fa fa-trash bg-minus" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
+                                    <div class="info-detail ">
+                                        <div class="row" id="visas"></div>
                                     </div>
 
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <label>{{ "Sexe"|trans }} </label>
-                                            {{ form_widget(frm.infant.sex,{attr:{class:'form-group select-border'}}) }}
-                                        </div>
-                                        <div class="col-md-4">
-                                            <div class="input-user input-icon icon-v2">
-                                                <label>{{ "Prénom"|trans }} </label>
-                                                {{ form_widget(frm.infant.firstname,{attr:{placeholder:'Entrez votre prénom',class:'form-group'}}) }}
-                                            </div>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <div class="input-user input-icon icon-v2">
-                                                <label>{{ "Nom"|trans }} </label>
-                                                {{ form_widget(frm.infant.lastname,{attr:{placeholder:'Entrez votre nom',class:'form-group'}}) }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="input-marker input-icon icon-v2">
-                                                <label>{{ "Date de naissance"|trans }} </label>
-                                                {{ form_widget(frm.infant.birthDate,{attr:{placeholder:'Entrez votre date de naissance', class:'form-group'}}) }}
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label>{{ "Nationalité"|trans }} </label>
-                                            {{ form_widget(frm.infant.nationality,{attr:{class:'form-group select-border'}}) }}
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="input-icon icon-v2">
-                                                <label>{{ "Passeport"|trans }} </label>
-                                                {{ form_widget(frm.infant.passportNumber,{attr:{placeholder:'Entrez votre numéro passeport', class:'form-group'}}) }}
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="input-calendar input-icon icon-v2">
-                                                <label>{{ "Date d'expiration Passeport"|trans }} </label>
-                                                {{ form_widget(frm.infant.passportExpirationDate,{attr:{placeholder:'Entrez la date dexpiration passeport', class:'form-group'}}) }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                {% endif %}
+                                </div>
                             </div>
-                                {% endfor %}
                         </div>
                             {# <div class="col-md-12 input-checkbox-group-addon">
                                  {{ form_widget(form.onholdbooking) }}
@@ -335,6 +357,20 @@
 {% block jquery %}
     {{ parent() }}
     <script type="text/javascript" src="{{ asset("assets-commun/js/jasny_bootstrap.min.js") }}"></script>
+
+    <script>
+        $("#addVisa").on('click', function () {
+            var nbrLigne = $("#visas").children().length;
+            $("#visas").append("<div class='col-md-12'><input type='file' name='fichier[]' required class='form-control' style='border: 0;color: #213542;'></div>");
+        });
+
+        $("#removeVisa").on('click', function () {
+            var nbrLigne = $("#visas").children().length;
+            $("#visas").children().eq(nbrLigne - 1).remove();
+        });
+
+    </script>
+
     {#    <script>#}
 
     {#        $(document).on('submit','.form-reservation form', function (e) {#}
