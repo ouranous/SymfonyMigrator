@@ -173,18 +173,19 @@ class GeneraleExtension extends AbstractExtension
             return $montant;
     }
 
-    public function changeDeviseInString ($str){
+    public function changeDeviseInString($str)
+    {
 
-        $tabStr=explode(" ", $str);
-        $tabFinal=[];
+        $tabStr = explode(" ", $str);
+        $tabFinal = [];
 
         foreach ($tabStr as $value) {
-            if (strtoupper($value) !== "DT" && strtoupper($value) !== "TND"){
+            if (strtoupper($value) !== "DT" && strtoupper($value) !== "TND") {
 
-                if (filter_var($value, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION )){
+                if (filter_var($value, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION)) {
 
-                    array_push($tabFinal,$this->devise(filter_var($value, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION ),true) );
-                }else{
+                    array_push($tabFinal, $this->devise(filter_var($value, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION), true));
+                } else {
                     array_push($tabFinal, $value);
                 }
 
@@ -192,12 +193,10 @@ class GeneraleExtension extends AbstractExtension
 
         }
 
-        $res=implode(" ", $tabFinal);
+        $res = implode(" ", $tabFinal);
 
-       return $res;
+        return $res;
     }
-
-
 
 
     public function hasModule($module)
@@ -326,7 +325,9 @@ class GeneraleExtension extends AbstractExtension
             return "";
 
         $referencements = array_filter($referencements['ReferencementRoute'], function ($referencement) use ($route, $path) {
-            return is_null($referencement['path']) or ($referencement['avecParams'] and strpos($path, $referencement['path']) === 0) or (!$referencement['avecParams'] and $referencement['route'] == $route);
+            return is_null($referencement['path']) or
+                ($referencement['avecParams'] and strpos($path, $referencement['path']) === 0) or
+                (!$referencement['avecParams'] and $referencement['route'] == $route);
         });
         $injection = "";
         foreach ($referencements as $referencement)

@@ -248,6 +248,7 @@ class IndexController extends AbstractController
             ->add('email', EmailType::class, array('required' => TRUE))
             ->add('nom', TextType::class, array('required' => TRUE))
             ->add('website', TextType::class, array('required' => false))
+            ->add('checkRobot', TextType::class, array('required' => false))
             ->add('gsm', TextType::class, array('required' => false))
             ->add('objet', ChoiceType::class, ['choices' => ['Demande information' => 'information', 'Reclamation' => 'reclamation',],])
             ->add('piecejoint', TextareaType::class, array('required' => false))
@@ -269,6 +270,7 @@ class IndexController extends AbstractController
                         'email' => $data['email'],
                     ));
                     $params = array(
+                        'checkRobot' => $data['checkRobot'],
                         'email' => $data['email'],
                         'subject' => $data['message'],
                         'attach_base64' => json_decode($data['piecejoint'], true),
