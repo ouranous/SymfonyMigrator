@@ -488,6 +488,9 @@ class IndexController extends AbstractController
 
             $result = $WSAerien->SaveReservation($data);
 
+            if (isset($result['Resultat']['error']))
+                $this->addFlash('danger', implode("<br>", $result['Resultat']['error']));
+            
             if ($result['Resultat']['montantPayementElectronique'] > 0) {
                 $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
                 $route_confir = $this->generateUrl('confirmReservation', ['id' => $result['Resultat']['id']], 0);

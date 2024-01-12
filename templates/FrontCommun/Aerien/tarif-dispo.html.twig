@@ -291,21 +291,21 @@
                             {{ loop.index }}. {{ flight.departure.airoport_name }} - {{ flight.arrival.airoport_name }} <br>
                                 {% endfor %}
                             {% else %}
-                                {{ flights.0.departure.airoport_name }} - {{ flights.0.arrival.airoport_name }}<br>
+                                {{ flights|first.departure.airoport_name }} - {{ flights|first.arrival.airoport_name }}<br>
                             {% endif %}
                             <span class="font-size-15">Type vol :</span> {% if typeVol == 1 %} Aller-simple {% elseif typeVol == 2 %} Aller-retour {% else %} Multi-destination {% endif %}
                             <br>
-                            <span class="font-size-15">Départ {% if typeVol == 3 %} 1 {% endif %} : </span> Le {{ flights.0.segments.0.departure.date }}
-                            à {{ flights.0.segments.0.departure.time }}
+                            <span class="font-size-15">Départ {% if typeVol == 3 %} 1 {% endif %} : </span> Le {{ flights|first.segments|first.departure.date }}
+                            à {{ flights|first.segments|first.departure.time }}
                             <br>
                             {% if typeVol == 2 %}
-                                <span class="font-size-15"> Retour : </span> Le {{ flights.1.segments.0.departure.date }} à {{ flights.1.segments.0.departure.time }}
+                                <span class="font-size-15"> Retour : </span> Le {{ flights.1.segments|first.departure.date }} à {{ flights.1.segments|first.departure.time }}
                                 <br>
                             {% else %}
                                 {% for flight in flights %}
                                     {% if loop.index > 1 %}
-                                    <span class="font-size-15">Départ {{ loop.index }} : </span> Le {{ flight.segments.0.departure.date }}
-                                    à {{ flight.segments.0.departure.time }}
+                                    <span class="font-size-15">Départ {{ loop.index }} : </span> Le {{ flight.segments|first.departure.date }}
+                                    à {{ flight.segments|first.departure.time }}
                                     {% endif %}
                                 {% endfor %}
                             {% endif %}
