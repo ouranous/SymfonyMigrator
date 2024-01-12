@@ -1389,8 +1389,6 @@
 
             }
             else {
-
-                console.log(params)
                 if (params.allerRetour == 3) {
                     $("input[name^='multi[destinations]'][name$='[departDe]']").each(function (j) {
                         $(this).val(params.bounds[j].origin);
@@ -1484,18 +1482,16 @@
                             else ($('[name="allerRetour"]').val() === '2')
                                 $('#recap_date').html($('[name="date_debut_fin"]').val());
                         }
-
                         else {
+                            var recap_destinations = "";
+                            var recap_date = " "
+
                             for (var i = 0; i < data.params.bounds.length; i++) {
-                                var recap_date = data.params.bounds[i].departureDate + ' /';
-                                recap_date = recap_date.slice(0, -2);
-                                $('#recap_date').html(recap_date);
-
-                                var recap_destinations = data.params.bounds[i].origin.replace(/.*#/, '') + ' - ' + data.params.bounds[i].destination.replace(/.*#/, '') + '<br>';
-                                recap_destinations = recap_destinations.slice(0, -4);
-                                $('#recap_destinations').html(recap_destinations + ' (Multi-destination)');
-
+                                recap_date += data.params.bounds[i].departureDate + ' /';
+                                recap_destinations += data.params.bounds[i].origin.replace(/.*#/, '') + ' - ' + data.params.bounds[i].destination.replace(/.*#/, '') + '<br>';
                             }
+                            $('#recap_date').html(recap_date.slice(0, -2));
+                            $('#recap_destinations').html(recap_destinations.slice(0, -4) + ' (Multi-destination)');
                         }
 
                         var recap_passagers = '';
