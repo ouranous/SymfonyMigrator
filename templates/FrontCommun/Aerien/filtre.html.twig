@@ -1364,13 +1364,20 @@
 
         $(document).on('submit', '.form-reservation', function (e) {
             var passager = document.getElementById('passager');
+            var allInputs = true;
+
+            $("input[name^='multi'][name$='[dateDepart]']").each(function() {
+                if ($(this).val() === '') {
+                    allInputs = false;
+                }
+            });
 
             if (passager.value === "Passager(s) : 0") {
                 viewAlert("Vous devez au mininmum avoir un passager ", "danger");
                 return false;
             }
-            else if ($("input[name^='multi[destinations]'][name$='[dateDepart]']").val() == '') {
-                viewAlert("Vous devez entrez le/les heure(s) de départ", "danger");
+            else if (allInputs == false) {
+                viewAlert("Vous devez entrer le/les heure(s) de départ", "danger");
                 return false;
             }
             else {
