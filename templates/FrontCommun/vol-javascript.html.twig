@@ -41,6 +41,9 @@
         $("input[name^='multi[destinations]'][name$='[arrivee]']").each(function (j) {
             $(this).removeAttr('required');
         });
+        $("input[name^='multi[destinations]'][name$='[dateDepart]']").each(function (j) {
+            $(this).removeAttr('required');
+        });
     });
     $('#aller_simple').click(function () {
         $('#date_aller_retour').addClass("hidden");
@@ -65,6 +68,9 @@
         $("input[name^='multi[destinations]'][name$='[arrivee]']").each(function (j) {
             $(this).removeAttr('required');
         });
+        $("input[name^='multi[destinations]'][name$='[dateDepart]']").each(function (j) {
+            $(this).removeAttr('required');
+        });
     });
 
     $('#multi_destination').click(function () {
@@ -79,84 +85,94 @@
         $("input[name^='multi[destinations]'][name$='[arrivee]']").each(function (j) {
             $(this).attr('required', 'required');
         });
+        $("input[name^='multi[destinations]'][name$='[dateDepart]']").each(function (j) {
+            $(this).attr('required', 'required');
+        });
 
         $('#depart').removeAttr('required');
         $('#arrivee').removeAttr('required');
     });
 
     $(document).on('submit', '.form-vol', function (e) {
-        e.preventDefault();
-        var form = $(this);
-        var url = form.attr('action');
+        var passager = document.getElementById('passager');
 
-        btn = $(this).find('button[type=submit]')
-        btn.prop('disabled', true)
-        btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter')
+        if (passager.value === "Passager(s) : 0") {
+            viewAlert("Vous devez au mininmum avoir un passager ", "danger");
+            return false;
+        } else {
+            e.preventDefault();
+            var form = $(this);
+            var url = form.attr('action');
 
-        var departDe;
-        var arriveeA;
-        var debut;
+            btn = $(this).find('button[type=submit]')
+            btn.prop('disabled', true)
+            btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter')
 
-        if (document.getElementById('multi_destination').classList.contains('active') != true)  {
-             departDe = $('[name="departDe"]').val().replace('#', '-');
-             arriveeA = $('[name="arriveeA"]').val().replace('#', '-');
-             debut = $('[name="date_debut"]').val().replace(/\//g, '-');
-            // $('#depart').attr('required', 'required');
-            // $('#arrivee').attr('required', 'required');
+            var departDe;
+            var arriveeA;
+            var debut;
 
+            if (document.getElementById('multi_destination').classList.contains('active') != true)  {
+                departDe = $('[name="departDe"]').val().replace('#', '-');
+                arriveeA = $('[name="arriveeA"]').val().replace('#', '-');
+                debut = $('[name="date_debut"]').val().replace(/\//g, '-');
+                // $('#depart').attr('required', 'required');
+                // $('#arrivee').attr('required', 'required');
+
+            }
+            else {
+                // $('#depart').removeAttr('required');
+                // $('#arrivee').removeAttr('required');
+
+                // extract inputs from class multi-destinations to send thema in url (departDe, arriveeA, date_debut)
+                var divElement = document.querySelector('.multi-destinations');
+
+                var inputElements = divElement.querySelectorAll('input');
+
+                var depart = [];
+                var arrivee = [];
+                var date_depart = [];
+
+                inputElements.forEach(function (input) {
+                    if (input.name.indexOf('arriveeA') !== -1) {
+                        arrivee.push(input.value.replace('#','-'));
+                        arriveeA = arrivee;
+                    }
+                    if (input.name.indexOf('departDe') !== -1) {
+                        depart.push(input.value.replace('#','-'));
+                        departDe = depart;
+                    }
+                    if (input.name.indexOf('dateDepart') !== -1) {
+                        date_depart.push(input.value.replaceAll('/', '-'));
+                        debut = date_depart;
+                    }
+                });
+
+            }
+
+            var classe = $('[name="classe"]').val();
+
+            var avec_baggages = !!$('#avec_baggages').is(':checked');
+            var remboursable = !!$('#remboursable').is(':checked');
+            var vol_direct = !!$('#vol_direct').is(':checked');
+
+            window.open("{{ path('availibilityVol',{departDe:'_departDe_',arriveeA:'_arriveeA_',allerRetour:'_allerRetour_',date_debut:'_date_debut_',adulte:'_adulte_',enfant:'_enfant_',bebe:'_bebe_',bebesiege:'_bebesiege_', jeune:'_jeune_', senior:'_senior_', classe:'_classe_',vol_direct:'_vol_direct_',avec_baggages:'_avec_baggages_',remboursable:'_remboursable_', date_debut_fin:'_date_debut_fin_'}) }}"
+                .replace('_departDe_', departDe)
+                .replace('_arriveeA_', arriveeA)
+                .replace('_allerRetour_', $('[name="allerRetour"]').val())
+                .replace('_date_debut_', debut)
+                .replace('_adulte_', $('[name="adulte"]').val())
+                .replace('_enfant_', $('[name="enfant"]').val())
+                .replace('_bebe_', $('[name="bebe"]').val())
+                .replace('_bebesiege_', $('[name="bebesiege"]').val())
+                .replace('_jeune_', $('[name="jeune"]').val())
+                .replace('_senior_', $('[name="senior"]').val())
+                .replace('_classe_', classe)
+                .replace('_vol_direct_', vol_direct)
+                .replace('_avec_baggages_', avec_baggages)
+                .replace('_remboursable_', remboursable)
+                .replace('_date_debut_fin_', $('[name="date_debut_fin"]').val().replace(/\//g, '-')), "_self");
         }
-        else {
-            // $('#depart').removeAttr('required');
-            // $('#arrivee').removeAttr('required');
-
-            // extract inputs from class multi-destinations to send thema in url (departDe, arriveeA, date_debut)
-            var divElement = document.querySelector('.multi-destinations');
-
-            var inputElements = divElement.querySelectorAll('input');
-
-            var depart = [];
-            var arrivee = [];
-            var date_depart = [];
-
-            inputElements.forEach(function (input) {
-                if (input.name.indexOf('arriveeA') !== -1) {
-                    arrivee.push(input.value.replace('#','-'));
-                    arriveeA = arrivee;
-                }
-                if (input.name.indexOf('departDe') !== -1) {
-                    depart.push(input.value.replace('#','-'));
-                    departDe = depart;
-                }
-                if (input.name.indexOf('dateDepart') !== -1) {
-                    date_depart.push(input.value.replaceAll('/', '-'));
-                    debut = date_depart;
-                }
-            });
-
-        }
-
-        var classe = $('[name="classe"]').val();
-
-        var avec_baggages = !!$('#avec_baggages').is(':checked');
-        var remboursable = !!$('#remboursable').is(':checked');
-        var vol_direct = !!$('#vol_direct').is(':checked');
-
-        window.open("{{ path('availibilityVol',{departDe:'_departDe_',arriveeA:'_arriveeA_',allerRetour:'_allerRetour_',date_debut:'_date_debut_',adulte:'_adulte_',enfant:'_enfant_',bebe:'_bebe_',bebesiege:'_bebesiege_', jeune:'_jeune_', senior:'_senior_', classe:'_classe_',vol_direct:'_vol_direct_',avec_baggages:'_avec_baggages_',remboursable:'_remboursable_', date_debut_fin:'_date_debut_fin_'}) }}"
-            .replace('_departDe_', departDe)
-            .replace('_arriveeA_', arriveeA)
-            .replace('_allerRetour_', $('[name="allerRetour"]').val())
-            .replace('_date_debut_', debut)
-            .replace('_adulte_', $('[name="adulte"]').val())
-            .replace('_enfant_', $('[name="enfant"]').val())
-            .replace('_bebe_', $('[name="bebe"]').val())
-            .replace('_bebesiege_', $('[name="bebesiege"]').val())
-            .replace('_jeune_', $('[name="jeune"]').val())
-            .replace('_senior_', $('[name="senior"]').val())
-            .replace('_classe_', classe)
-            .replace('_vol_direct_', vol_direct)
-            .replace('_avec_baggages_', avec_baggages)
-            .replace('_remboursable_', remboursable)
-            .replace('_date_debut_fin_', $('[name="date_debut_fin"]').val().replace(/\//g, '-')), "_self");
     });
 
     $(document).on('click', '.passengers [type=button]', function () {
