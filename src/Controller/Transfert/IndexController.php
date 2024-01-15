@@ -57,11 +57,18 @@ class IndexController extends AbstractController
                 'adultes' => $BookingCreation['CarBooking']['Pax'],
                 'enfants' => 0
             ],
-            'PreBooking'=>true
+            'PreBooking' => true
         ];
 
         $BookingCreation['CarBooking']['params'] = $params;
-        $PreBooking = $transfert->CreateBooking($BookingCreation['CarBooking'])['Booking'];
+        $PreBooking = $transfert->CreateBooking($BookingCreation['CarBooking']);
+        if (isset($PreBooking['Error']))
+            return $this->render('bundles/TwigBundle/Exception/error.html.twig', [
+                'title' => "Une erreur est survenue lors du traitement de votre demande",
+                'message' => $PreBooking['Error']
+            ]);
+
+        $PreBooking = $PreBooking ['Booking'];
         $BookingCreation['PreBooking'] = $PreBooking;
 
         $ModePayement = $WSCMS->ModePayement([
@@ -103,7 +110,15 @@ class IndexController extends AbstractController
     {
         $BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
         unset($BookingCreation['params']['PreBooking']);
-        $Booking = $transfert->CreateBooking($BookingCreation)['Booking'];
+
+        $Booking = $transfert->CreateBooking($BookingCreation);
+        if (isset($Booking['Error']))
+            return $this->render('bundles/TwigBundle/Exception/error.html.twig', [
+                'title' => "Une erreur est survenue lors du traitement de votre demande",
+                'message' => $Booking['Error']
+            ]);
+
+        $Booking = $Booking['Booking'];
 
         $route_confir = $this->generateUrl('transfert_confirmation', ['id' => $Booking['Id']], 0);
         $url_echec = $this->generateUrl('echec_sejour', [], 0);
@@ -129,12 +144,12 @@ class IndexController extends AbstractController
 
 
     /**
-     * @Route("/{id_depart}-{depart}/{id_arriver}-{arriver}/{pickup_datetime}/{passagers}/{bagage}",
+     * @Route("/{id_depart}-{depart}/{id_arriver}-{arriver}/{pickup_datetime}/{passagers}/{partage}/{bagage}",
      *     options={"expose"=true},
      *     name="availability",
-     *     defaults={"pickup_datetime":"now","passagers":1,"bagage":0})
+     *     defaults={"pickup_datetime":"now","passagers":1,"partage":0,"bagage":0})
      */
-    public function searchCar(): Response
+    public function searchCar(Request $request): Response
     {
         return $this->render($this->service->checkCustomTemplate('Transfert/availability/availability.html.twig'), [
 
