@@ -245,7 +245,7 @@ class FrontController extends AbstractController
             $dirs = array_filter(glob('cache-webservices/*'), 'is_dir');
             $dirs = array_map(function ($d) {
                 $d = str_replace('cache-webservices/', '', $d);
-                return "Reset Cache <a target='_blank' href='/reset-cache-webservices/$d'>$d</a>";
+                return "Reset Cache <a target='_blank' href='/front/reset-cache-webservices/$d'>$d</a>";
             }, $dirs);
             return new Response('<ul><li>' . implode('</li><li>', $dirs) . '</li></ul>');
         }
