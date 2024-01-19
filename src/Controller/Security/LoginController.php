@@ -47,7 +47,7 @@ class LoginController extends AbstractController
             'csrf_protection' => true
         ]);
 
-        return $this->render($this->service->checkCustomTemplate('login/index'.($_SERVER['APP_ACCESS_CONTROL']=='ROLE_CLIENT_B2B'?'-b2b':'').'.html.twig','login/index'.($_SERVER['APP_ACCESS_CONTROL']=='ROLE_CLIENT_B2B'?'-b2b':'').'.html.twig'), [
+        return $this->render($this->service->checkCustomTemplate('login/index'.(($_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B' or $_SERVER['APP_SECOND_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B') ? '-b2b' : '').'.html.twig','login/index'.($_SERVER['APP_ACCESS_CONTROL']=='ROLE_CLIENT_B2B'?'-b2b':'').'.html.twig'), [
             'last_username' => $lastUsername,
             'form' => $form->createView()
         ]);

@@ -137,7 +137,7 @@ class Generale
         if ($produit == "AUTH" || ($produit == "AFFILIE" && $service == 'Subscribe'))
             curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
         else {
-            $param['B2B'] = ($_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B');
+            $param['B2B'] = ($_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B' or $_SERVER['APP_SECOND_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B');
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
         }
 
