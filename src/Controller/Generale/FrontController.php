@@ -276,7 +276,6 @@ class FrontController extends AbstractController
         $this->em->persist($log);
         $this->em->flush();*/
         }
-
         return new Response("Operation successfully completed : $cmd");
     }
 }
