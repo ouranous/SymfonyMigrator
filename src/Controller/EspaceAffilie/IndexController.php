@@ -172,12 +172,13 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/load-demande-annulation/{id}", name="load_demande_annulation")
+     * @Route("/load-demande-annulation/{id}/{code}", name="load_demande_annulation")
      */
-    public function loadDemandeAnnulation($id): Response
+    public function loadDemandeAnnulation($id,$code): Response
     {
+        dd("{$this->service->domaineBack()}/espace_amicale/load-demande-annulation/$id/$code");
         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, "{$this->service->domaineBack()}/espace_amicale/load-demande-annulation/$id");
+        curl_setopt($ch, CURLOPT_URL, "{$this->service->domaineBack()}/espace_amicale/load-demande-annulation/$id/$code");
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
         $output = curl_exec($ch);
         curl_close($ch);
