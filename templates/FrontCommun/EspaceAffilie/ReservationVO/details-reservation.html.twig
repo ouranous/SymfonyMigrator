@@ -44,6 +44,15 @@
                                     <a href="{{ details.Voucher.Url }}" class="btn btn-primary"
                                        target="_blank"> {{ "Imprimer  voucher"|trans }}</a>
                                 {% endif %}
+
+                                {% if details.State != 'Cancelled' and not details.CancellationRequest is defined and date(details.Depart) >= date("now"|date('Y-m-d')) %}
+                                    <a data-toggle="modal" href="#demande_annulation" class="demandeAnnulation"
+                                       data-id="{{ details.Id }}"
+                                       data-voucher="{{ details.Voucher.Num is defined ? details.Voucher.Num : details.Id }}">
+                                        <button class="btn btn-small btn-danger"> {{ " Demande d'annulation"|trans }} </button>
+                                    </a>
+                                {% endif %}
+
                                 {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') and details.State == 'OnRequest' and details.ValidatedAmicale is not defined %}
                                     <a href="{{ path('validation_amicale',{id:details.Id , code:'VO'}) }}"
                                        class="btn btn-success"
@@ -286,6 +295,9 @@
         </div>
 
     </div>
+
+
+
     <div id="demande_annulation" class="modal fade">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -340,6 +352,8 @@
                     dataType: 'html',
                     type: 'POST',
                     success: function (content) {
+                        console.log(" connnnnnn -----> " , content);
+
                         $('.modal#demande_annulation .modal-body').html(content);
                         $('.modal#demande_annulation form').attr('action', action + '?client={{ app.session.get('client')['id'] }}&redirect={{ path(app.request.get('_route'),app.request.get('_route_params')) }}');
                         $('.modal#demande_annulation .modal-footer').show();
