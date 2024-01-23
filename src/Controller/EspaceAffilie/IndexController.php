@@ -126,16 +126,16 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/reservation/voyages/send-request-cancellation/{id}/{archive}", name="reservation_send_request_cancellation_vo" , defaults={"archive":0})
-     * @Route("/archive/reservation/voyages/send-request-cancellation/{id}/{archive}", name="reservation_send_request_cancellation_archive_vo" , defaults={"archive":1})
+     * @Route("/reservation/voyages/send-request-cancellation/{id}", name="reservation_send_request_cancellation_vo")
      */
-    public function sendRequestCancellationVO($id, $archive, WSVoyagesOrganise $voyage): Response
+    public function sendRequestCancellationVO($id, WSVoyagesOrganise $voyage): Response
     {
-        $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
+
         $res = $voyage->SendRequestCancellation([
             'id' => $id,
             'description' => $_POST['description']
-        ],$endpoint)['SendRequestCancellation'];
+        ],null)['SendRequestCancellation'];
+
         $this->addFlash($res['ok'] ? 'success' : 'danger', $res['message']);
         return $this->redirect($_SERVER['HTTP_REFERER']);
         #return $this->redirectToRoute('espace_affilie_reservation_detail', ['id' => $id]);
@@ -193,9 +193,11 @@ class IndexController extends AbstractController
      */
     public function loadDemandeAnnulation($id,$code): Response
     {
+
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, "{$this->service->domaineBack()}/espace_amicale/load-demande-annulation/$id/$code");
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+       // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // local ...
         $output = curl_exec($ch);
         curl_close($ch);
         return new Response($output);
