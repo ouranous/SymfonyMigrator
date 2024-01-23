@@ -6,6 +6,7 @@ use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
 use App\Service\WSSejourHotel;
+use App\Service\WSVoyagesOrganise;
 use App\Twig\Extension\GeneraleExtension;
 use APY\BreadcrumbTrailBundle\BreadcrumbTrail\Trail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -116,6 +117,22 @@ class IndexController extends AbstractController
     {
         $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
         $res = $hotel->SendRequestCancellation([
+            'id' => $id,
+            'description' => $_POST['description']
+        ],$endpoint)['SendRequestCancellation'];
+        $this->addFlash($res['ok'] ? 'success' : 'danger', $res['message']);
+        return $this->redirect($_SERVER['HTTP_REFERER']);
+        #return $this->redirectToRoute('espace_affilie_reservation_detail', ['id' => $id]);
+    }
+
+    /**
+     * @Route("/reservation/voyages/send-request-cancellation/{id}/{archive}", name="reservation_send_request_cancellation_vo" , defaults={"archive":0})
+     * @Route("/archive/reservation/voyages/send-request-cancellation/{id}/{archive}", name="reservation_send_request_cancellation_archive_vo" , defaults={"archive":1})
+     */
+    public function sendRequestCancellationVO($id, $archive, WSVoyagesOrganise $voyage): Response
+    {
+        $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
+        $res = $voyage->SendRequestCancellation([
             'id' => $id,
             'description' => $_POST['description']
         ],$endpoint)['SendRequestCancellation'];
