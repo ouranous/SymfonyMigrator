@@ -769,6 +769,10 @@
                                     </div>
                                     <hr>
                                     <div class="row">
+                                        {% if not availibility.Resultat.departALG %}
+                                            <div color="red" class="text-center">Nécessite une attestation de cession</div>
+                                        {% endif %}
+
                                         <div class="col-md-12">
                                             <div class="col-md-6 d-flex gap-3">
 
@@ -801,6 +805,7 @@
                                                         :data-recommendation-key="`${response.recommendationKey}`"
                                                         :data-i1="`${response.id}`"
                                                         :data-price="dataPrice(response.price)"
+                                                        data-depart-alg="{% if not availibility.Resultat.departALG %}0{% else %}1{% endif %}"
                                                         class="btn btn-primary  btn-reserver"
                                                         :id="`reserver-${response.id}`">
                                                     Réserver
@@ -1779,6 +1784,11 @@
                 .val($(`#recommendation-${i1} [type=radio]:checked`).data('type-vol'));
             $(form).append($(typeVol));
 
+            var departALG = $("<input>").attr("type", "text")
+                .attr("name", "departALG")
+                .val($(this).data('depart-alg'));
+            $(form).append($(departALG));
+
             var requestData = {
                 sessionId: $(this).data('session-id'),
                 price: JSON.stringify($(this).data('price')),
@@ -1787,7 +1797,8 @@
                 flightsClass: JSON.stringify(flightsClass),
                 flights: JSON.stringify(flights),
                 client: $('#ReservationFlightFiltreType_client').val(),
-                typeVol: $(`#recommendation-${i1} [type=radio]:checked`).data('type-vol')
+                typeVol: $(`#recommendation-${i1} [type=radio]:checked`).data('type-vol'),
+                departALG: $(this).data('depart-alg')
             }
 
             $.ajax({
