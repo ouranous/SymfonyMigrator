@@ -769,9 +769,7 @@
                                     </div>
                                     <hr>
                                     <div class="row">
-                                        {% if not availibility.Resultat.departALG %}
-                                            <div color="red" class="text-center">Nécessite une attestation de cession</div>
-                                        {% endif %}
+                                        <div color="red" class="text-center" v-if="depart_alg == false">Nécessite une attestation de cession</div>
 
                                         <div class="col-md-12">
                                             <div class="col-md-6 d-flex gap-3">
@@ -805,7 +803,7 @@
                                                         :data-recommendation-key="`${response.recommendationKey}`"
                                                         :data-i1="`${response.id}`"
                                                         :data-price="dataPrice(response.price)"
-                                                        data-depart-alg="{% if not availibility.Resultat.departALG %}0{% else %}1{% endif %}"
+                                                        :data-depart-alg="departFromAlg(depart_alg)"
                                                         class="btn btn-primary  btn-reserver"
                                                         :id="`reserver-${response.id}`">
                                                     Réserver
@@ -1082,7 +1080,7 @@
         }
         let itemVol = {
             template: "#item-vol",
-            props: ['response', 'index_vol'],
+            props: ['response', 'index_vol', 'depart_alg'],
             data: function () {
                 return {}
             },
@@ -1092,6 +1090,12 @@
                 },
                 listBillet(billets) {
                     return billets
+                },
+                departFromAlg(depart) {
+                    if (depart == true)
+                        return '1';
+                    else
+                        return '0';
                 }
             },
             components: {itemBillet},
@@ -1406,7 +1410,10 @@
                 if (document.getElementById('multi_destination').classList.contains('active') != true)  {
                     departDe = $('[name="departDe"]').val().replace('#', '-');
                     arriveeA = $('[name="arriveeA"]').val().replace('#', '-');
-                    debut = $('[name="date_debut"]').val().replace(/\//g, '-');
+                    if ($('[name="date_debut"]').val() == '')
+                        debut = 'now';
+                    else
+                        debut = $('[name="date_debut"]').val().replace(/\//g, '-');
 
                     /*$('#depart').attr('required', 'required');
                     $('#arrivee').attr('required', 'required');*/
