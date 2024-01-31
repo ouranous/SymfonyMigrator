@@ -6,6 +6,7 @@ use App\Service\Generale;
 use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
 use App\Service\WSSejourHotel;
+use App\Service\WSVoyagesOrganise;
 use App\Twig\Extension\GeneraleExtension;
 use APY\BreadcrumbTrailBundle\BreadcrumbTrail\Trail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -125,6 +126,22 @@ class IndexController extends AbstractController
     }
 
     /**
+     * @Route("/reservation/voyages/send-request-cancellation/{id}", name="reservation_send_request_cancellation_vo")
+     */
+    public function sendRequestCancellationVO($id, WSVoyagesOrganise $voyage): Response
+    {
+
+        $res = $voyage->SendRequestCancellation([
+            'id' => $id,
+            'description' => $_POST['description']
+        ],null)['SendRequestCancellation'];
+
+        $this->addFlash($res['ok'] ? 'success' : 'danger', $res['message']);
+        return $this->redirect($_SERVER['HTTP_REFERER']);
+        #return $this->redirectToRoute('espace_affilie_reservation_detail', ['id' => $id]);
+    }
+
+    /**
      * @Route("/reservations/circuits/{type}/{themes}", name="reservations_circuitorganise", defaults={"type":"3,4","themes":null})
      * @Route("/reservations/croisieres/{type}/{themes}", name="reservations_croisieres", defaults={"type":5,"themes":null})
      * @Route("/reservations/voyages/{type}/{themes}", name="reservations_voyageorganise", defaults={"type":"1,2","themes":null})
@@ -177,9 +194,11 @@ class IndexController extends AbstractController
      */
     public function loadDemandeAnnulation($id, $archive): Response
     {
+
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, "{$this->service->domaineBack($archive?'DOMAINE_ARCHIVE':null)}/espace_amicale/load-demande-annulation/$id");
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+       // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // local ...
         $output = curl_exec($ch);
         curl_close($ch);
         return new Response($output);
@@ -191,6 +210,7 @@ class IndexController extends AbstractController
      */
     public function annulationRreservationSHT($id, $archive, Request $request): Response
     {
+
         $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
         $bookingCancellation = $this->sejourHotel->BookingCancellation(['Booking' => $id, 'OnlyCancellationFees' => isset($_GET['only-cancellation-fees'])], $endpoint);
 

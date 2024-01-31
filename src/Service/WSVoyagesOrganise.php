@@ -47,6 +47,11 @@ class WSVoyagesOrganise
         return call_user_func($this->webService, 'VO', 'saveReservationPackage', $params);
     }
 
+    public
+    function SendRequestCancellation($params, $endpoint = null)
+    {
+        return call_user_func($this->webService, 'VO', 'SendRequestCancellation', $params, false, [], $endpoint);
+    }
 
 }
 

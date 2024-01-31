@@ -534,7 +534,8 @@ class IndexController extends AbstractController
             'typePayment' => $ModePayement['ModePayement']['TypePayment'],
             'pointsventes' => $pointsventes,
             'configAffichage' => $configAffichage,
-            'typeVol' => $_POST['typeVol']
+            'typeVol' => $_POST['typeVol'],
+            'departALG' => $_POST['departALG']
         ]);
     }
 
