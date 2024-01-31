@@ -50,7 +50,7 @@ class WSVoyagesOrganise
     public
     function SendRequestCancellation($params, $endpoint = null)
     {
-        return call_user_func($this->webService, 'VO', 'SendRequestCancellation', $params, false, [], $endpoint);
+        return call_user_func($this->webService, 'VO', 'SendRequestCancellationVO', $params, false, [], $endpoint);
     }
 
 }

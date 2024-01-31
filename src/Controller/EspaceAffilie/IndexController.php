@@ -189,14 +189,14 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/load-demande-annulation/{id}/{archive}", name="load_demande_annulation" , defaults={"archive":0})
-     * @Route("/load-demande-annulation/{id}/{archive}", name="load_demande_annulation_archive" , defaults={"archive":1})
+     * @Route("/load-demande-annulation/{id}/{code}/{archive}", name="load_demande_annulation" , defaults={"archive":0})
+     * @Route("/load-demande-annulation/{id}/{code}/{archive}", name="load_demande_annulation_archive" , defaults={"archive":1})
      */
-    public function loadDemandeAnnulation($id, $archive): Response
+    public function loadDemandeAnnulation($id,$code, $archive): Response
     {
 
         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, "{$this->service->domaineBack($archive?'DOMAINE_ARCHIVE':null)}/espace_amicale/load-demande-annulation/$id");
+        curl_setopt($ch, CURLOPT_URL, "{$this->service->domaineBack($archive?'DOMAINE_ARCHIVE':null)}/espace_amicale/load-demande-annulation/$id/$code");
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
        // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // local ...
         $output = curl_exec($ch);
