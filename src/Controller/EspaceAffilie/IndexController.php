@@ -118,7 +118,7 @@ class IndexController extends AbstractController
         $res = $hotel->SendRequestCancellation([
             'id' => $id,
             'description' => $_POST['description']
-        ],$endpoint)['SendRequestCancellation'];
+        ], $endpoint)['SendRequestCancellation'];
         $this->addFlash($res['ok'] ? 'success' : 'danger', $res['message']);
         return $this->redirect($_SERVER['HTTP_REFERER']);
         #return $this->redirectToRoute('espace_affilie_reservation_detail', ['id' => $id]);
@@ -172,12 +172,13 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/load-demande-annulation/{id}", name="load_demande_annulation")
+     * @Route("/load-demande-annulation/{id}/{archive}", name="load_demande_annulation" , defaults={"archive":0})
+     * @Route("/load-demande-annulation/{id}/{archive}", name="load_demande_annulation_archive" , defaults={"archive":1})
      */
-    public function loadDemandeAnnulation($id): Response
+    public function loadDemandeAnnulation($id, $archive): Response
     {
         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, "{$this->service->domaineBack()}/espace_amicale/load-demande-annulation/$id");
+        curl_setopt($ch, CURLOPT_URL, "{$this->service->domaineBack($archive?'DOMAINE_ARCHIVE':null)}/espace_amicale/load-demande-annulation/$id");
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
         $output = curl_exec($ch);
         curl_close($ch);
@@ -188,10 +189,10 @@ class IndexController extends AbstractController
      * @Route("/annulation-reservation-sht/{id}/{archive}", name="annulation_reservation_sht" , defaults={"archive":0})
      * @Route("/archive/annulation-reservation-sht/{id}/{archive}", name="annulation_reservation_sht_archive" , defaults={"archive":1})
      */
-    public function annulationRreservationSHT($id,$archive, Request $request): Response
+    public function annulationRreservationSHT($id, $archive, Request $request): Response
     {
         $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
-        $bookingCancellation = $this->sejourHotel->BookingCancellation(['Booking' => $id, 'OnlyCancellationFees' => isset($_GET['only-cancellation-fees'])],$endpoint);
+        $bookingCancellation = $this->sejourHotel->BookingCancellation(['Booking' => $id, 'OnlyCancellationFees' => isset($_GET['only-cancellation-fees'])], $endpoint);
 
         $error = null;
         if (isset($bookingCancellation["ErrorMessage"]["Description"]))
@@ -219,7 +220,7 @@ class IndexController extends AbstractController
      * @Route("/factures/{archive}", name="factures" , defaults={"archive":0})
      * @Route("/archive/factures/{archive}", name="factures_archive" , defaults={"archive":1})
      */
-    public function facteurs($archive,WSEspaceAffilie $WSEspaceAffelie): Response
+    public function facteurs($archive, WSEspaceAffilie $WSEspaceAffelie): Response
     {
         $client = $this->get('session')->get('client');
         $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
@@ -255,7 +256,7 @@ class IndexController extends AbstractController
      * @Route("/reglements/{archive}", name="reglements" , defaults={"archive":0})
      * @Route("/archive/reglements/{archive}", name="reglements_archive" , defaults={"archive":1})
      */
-    public function reglements($archive,WSEspaceAffilie $WSEspaceAffilie): Response
+    public function reglements($archive, WSEspaceAffilie $WSEspaceAffilie): Response
     {
         $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
 
