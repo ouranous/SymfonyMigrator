@@ -2,6 +2,16 @@
 {% block title %}{{ "Détails Réservation"|trans }}{% endblock %}
 {% block stylesheets %}
     {{ parent() }}
+    <style>
+        .not_confirm_email {
+            border-color: red ;
+        }
+
+        .confirm_email {
+            border-color: green ;
+            height:50px
+        }
+    </style>
 {% endblock %}
 {% block body %}
     <div class="container container-setting">
@@ -33,19 +43,33 @@
 
                            <div class="step info-detail">
                                 <div class="row">
-                                    <div class="col-md-6">
+                                    <div class="col-md-5">
                                         <div class="input-user input-icon icon-v2">
                                             <label>{{ "Nom et prénom"|trans }} <span class="obligatoire">*</span></label>
                                             {{ form_widget(form.customer.nomPrenom,{attr:{placeholder:'Entrez votre nom et prénom',class:'form-group'}}) }}
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <div class="input-email input-icon icon-v2">
-                                            <label>{{ "Email"|trans }} <span class="obligatoire">*</span></label>
-                                            {{ form_widget(form.customer.email,{attr:{placeholder:'Entrez votre Email',class:'form-group'}}) }}
+                                    <div class="col-md-7">
+                                        <div class="input-marker input-icon icon-v2">
+                                            <label>{{ "Adresse"|trans }} <span class="obligatoire">*</span></label>
+                                            {{ form_widget(form.customer.address,{attr:{placeholder:'Entrez votre adresse',class:'form-group'}}) }}
                                         </div>
                                     </div>
                                 </div>
+                               <div class="row">
+                                   <div class="col-md-6">
+                                       <div class="input-email input-icon icon-v2">
+                                           <label>{{ "Email"|trans }} <span class="obligatoire">*</span></label>
+                                           {{ form_widget(form.customer.email,{attr:{placeholder:'Entrez votre Email',class:'form-group'}}) }}
+                                       </div>
+                                   </div>
+                                   <div class="col-md-6">
+                                       <div class="input-email input-icon icon-v2">
+                                           <label>{{ "Confirmation Email"|trans }} <span class="obligatoire">*</span></label>
+                                           <input id="confirm_email" type="email" placeholder="Entrez à nouveau votre Email" class="form-group form-control" required>
+                                       </div>
+                                   </div>
+                               </div>
                                <div class="row">
                                    <div class="col-md-4">
                                        <label>{{ "Code du pays"|trans }} <span class="obligatoire">*</span></label>
@@ -63,14 +87,7 @@
 
                                    </div>
                                </div>
-                               <div class="row">
-                                   <div class="col-md-12">
-                                       <div class="input-marker input-icon icon-v2">
-                                           <label>{{ "Adresse"|trans }} <span class="obligatoire">*</span></label>
-                                           {{ form_widget(form.customer.address,{attr:{placeholder:'Entrez votre adresse',class:'form-group'}}) }}
-                                       </div>
-                                   </div>
-                               </div>
+
                             </div>
                         </div>
                         <div class="detail-passager">
@@ -374,6 +391,21 @@
             $("#visas").children().eq(nbrLigne - 1).remove();
         });
 
+
+        var email = document.getElementById("form_customer_email") , confirm_email = document.getElementById("confirm_email");
+
+        function validateEmail() {
+            if (email.value != confirm_email.value) {
+                confirm_email.setCustomValidity("Les emails ne correspondent pas");
+                confirm_email.setAttribute('class', 'not_confirm_email form-group form-control');
+            } else {
+                confirm_email.setCustomValidity('');
+                confirm_email.setAttribute('class', 'confirm_email form-group form-control')
+            }
+        }
+
+        email.onchange = validateEmail;
+        confirm_email.onkeyup = validateEmail;
     </script>
 
     {#    <script>#}

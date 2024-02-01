@@ -613,7 +613,7 @@
                                         </div>
                                     {% endif %}
 
-                                    {% if 'avion' in configAffichage.VOL.BLOC_AFFINER %}
+                                    {#{% if 'avion' in configAffichage.VOL.BLOC_AFFINER %}
                                         <hr v-if="Object.keys(filtres.avion).length>0"/>
                                         <h3 class="widget-title mb-0" v-if="Object.keys(filtres.avion).length>0">
                                             Avion</h3>
@@ -624,7 +624,7 @@
                                             </label>
                                         </div>
                                     {% endif %}
-
+#}
                                     {% if 'classe' in configAffichage.VOL.BLOC_AFFINER %}
                                         <hr v-if="Object.keys(filtres.classe).length>0"/>
                                         <h3 class="widget-title mb-0" v-if="Object.keys(filtres.classe).length>0">
@@ -722,27 +722,38 @@
 
                                     <div v-for="(flightIdsPerBound , index1) in response.flightIdsPerBound"
                                          :id="'recommendation-'+`${response.id}`" :key="'recommendation'+index1" class="recommendation">
-                                        <div class="card-title">
-                                            <h5 class="font-weight-bold text-dark mb-3"
-                                                v-if="(response.type_vol == 2 && index1 != 1) || response.type_vol != 2">
-                                                <i class="fas fa-plane mr-2"></i>
-                                                Départ en date du ${flightIdsPerBound.date}
-                                            </h5>
-                                            <h5 class="font-weight-bold text-dark mb-3"
-                                                v-if="response.type_vol == 2 && index1 == 1">
-                                                <i class="fas fa-plane mr-2"></i>
-                                                Retour en date du ${flightIdsPerBound.date}
-                                            </h5>
-                                        </div>
 
-                                        <template v-for="(response_billet, index_billet) in listBillet(flightIdsPerBound.billets)">
-                                            <div v-if="index_billet == 0">
-                                                <item-billet :response_billet="response_billet" :key="'billet-' + index_billet" :index_billet=index_billet :index1="index1" :index_vol=index_vol :response_price="response.price" :fare_details="flightIdsPerBound.fareDetails" :id_recommendation="response.id"
-                                                             :bagage="response.baggage.freeAllowance + (response.baggage.unitQualifier ? ' kg' : ' pièce(s)')" :type_vol="response.type_vol"></item-billet>
+                                            <div class="card-title">
+                                                <h5 class="font-weight-bold text-dark mb-3"
+                                                    v-if="(response.type_vol == 2 && index1 != 1) || response.type_vol != 2">
+                                                    <i class="fas fa-plane mr-2"></i>
+                                                    Départ en date du ${flightIdsPerBound.date}
+                                                </h5>
+                                                <h5 class="font-weight-bold text-dark mb-3"
+                                                    v-if="response.type_vol == 2 && index1 == 1">
+                                                    <i class="fas fa-plane mr-2"></i>
+                                                    Retour en date du ${flightIdsPerBound.date}
+                                                </h5>
                                             </div>
-                                        </template>
 
-                                        <div  :id="`collapseplus-${response.id}-${index1}`" class="pt-3 collapse">
+                                            <template
+                                                    v-for="(response_billet, index_billet) in listBillet(flightIdsPerBound.billets)">
+                                                <item-billet :response_billet="response_billet"
+                                                             :key="'billet-' + index_billet" :index_billet=index_billet
+                                                             :index1="index1" :index_vol=index_vol
+                                                             :response_price="response.price"
+                                                             :fare_details="flightIdsPerBound.fareDetails"
+                                                             :id_recommendation="response.id"
+                                                             :bagage="response.baggage.freeAllowance + (response.baggage.unitQualifier ? ' kg' : ' pièce(s)')"
+                                                             :type_vol="response.type_vol"></item-billet>
+
+                                                {#<div v-if="index_billet == 0">
+                                                    <item-billet :response_billet="response_billet" :key="'billet-' + index_billet" :index_billet=index_billet :index1="index1" :index_vol=index_vol :response_price="response.price" :fare_details="flightIdsPerBound.fareDetails" :id_recommendation="response.id"
+                                                                 :bagage="response.baggage.freeAllowance + (response.baggage.unitQualifier ? ' kg' : ' pièce(s)')" :type_vol="response.type_vol"></item-billet>
+                                                </div>#}
+                                            </template>
+
+                                        {#<div  :id="`collapseplus-${response.id}-${index1}`" class="pt-3 collapse">
                                             <template v-for="(response_billet, index_billet) in listBillet(flightIdsPerBound.billets)">
                                                 <item-billet v-if="index_billet > 0" :response_billet="response_billet"
                                                              :key="'billet-' + index_billet" :index_billet=index_billet
@@ -764,10 +775,10 @@
                                                style="display: none"> Afficher moins de vols <i
                                                         class="fas fa-angle-up"
                                                         aria-hidden="true"></i></a>
-                                        </div>
-
+                                        </div>#}
+                                        <hr class="hr-separation">
                                     </div>
-                                    <hr>
+                                    {#<hr>#}
                                     <div class="row">
                                         <div color="red" class="text-center" v-if="depart_alg == false">Nécessite une attestation de cession</div>
 
@@ -795,7 +806,7 @@
                                             <div class="col-md-6 d-flex gap-3 text-end">
 
                                                 <div style="margin-top: 15px;">
-                                                    <span class="font-weight-bold font-size-16">${response.price.total_vente  +  (response.price.marge_web_B2B ? response.price.marge_web_B2B : 0)} ${response.price.devise}</span>
+                                                    <span class="font-weight-bold font-size-16">${ totalVenteMarge } ${response.price.devise}</span>   {# ${response.price.total_vente} +  (response.price.marge_web_B2B ? response.price.marge_web_B2B : 0)#}
                                                 </div>
 
                                                 <button type="submit" :disabled="index_vol !== 0"
@@ -1078,6 +1089,7 @@
                 },
             },
         }
+
         let itemVol = {
             template: "#item-vol",
             props: ['response', 'index_vol', 'depart_alg'],
@@ -1096,6 +1108,14 @@
                         return '1';
                     else
                         return '0';
+                },
+            },
+            computed: {
+                totalVenteMarge: function () {
+                    if (this.response.price.marge_web_B2B !== null )
+                        return (this.response.price.total_vente + this.response.price.marge_web_B2B);
+                    else
+                        return this.response.price.total_vente;
                 }
             },
             components: {itemBillet},

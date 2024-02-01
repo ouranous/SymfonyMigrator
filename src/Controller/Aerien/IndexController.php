@@ -343,8 +343,8 @@ class IndexController extends AbstractController
             ];
         }, $pays);
 
-        $phoneCountrycodeDefault = '+216';
-        $nationalityDefault = 'Tunisia';
+        $phoneCountrycodeDefault = '+213';
+        $nationalityDefault = 'Algeria';
 
         $form = $this->createFormBuilder()
             ->add('client', HiddenType::class, ['data' => $_POST['client']])
@@ -541,7 +541,7 @@ class IndexController extends AbstractController
 
     function formOccupations($index, $type, $nationality, $add_infant = false, $price)
     {
-        $nationalityDefault = 'TUN-TN';
+        $nationalityDefault = 'DZA-DZ';
 
         $code_type = [
             'adulte' => 'ADT',
