@@ -26,7 +26,10 @@ class WSCMS
     public
     function Ville()
     {
-        return call_user_func($this->webService, 'CMS', 'Ville', [], $this->requestStack->getCurrentRequest()->getLocale());
+        $villes = call_user_func($this->webService, 'CMS', 'Ville', [], $this->requestStack->getCurrentRequest()->getLocale());
+        if ($_SERVER['ACCEPT_SEARCH_ALL_CITIES'] == 'true')
+            $villes['Villes'] = array_merge([['id' => 'all', 'ville' => 'tous', 'name' => 'Tous les hôtels', 'destination' => 'Tunis', 'pays' => 'tn', 'type' => 'v']], $villes['Villes']);
+        return $villes;
     }
 
     public
@@ -137,7 +140,7 @@ class WSCMS
     public
     function Referencement()
     {
-        return ['Referencement'=>[]];
+        return ['Referencement' => []];
         return call_user_func($this->webService, 'CMS', 'Referencement', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
