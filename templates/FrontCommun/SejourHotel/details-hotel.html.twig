@@ -1,5 +1,5 @@
 {% set configAffichage = getConfigAffichage() %}
-{% set resultView = {1:'pension-room',2:'pension-combin-room',3:'combin-room-pension',4:'room-pension','pension-room':'pension-room','pension-combin-room':'pension-combin-room','combin-room-pension':'combin-room-pension','room-pension':'room-pension'}[app.request.get('modele',configAffichage.HOTEL.BLOC_CHAMBRE_TARIFS)] %}
+    {% set resultView = {1:'pension-room',2:'pension-combin-room',3:'combin-room-pension',4:'room-pension','pension-room':'pension-room','pension-combin-room':'pension-combin-room','combin-room-pension':'combin-room-pension','room-pension':'room-pension'}[app.request.get('modele',configAffichage.HOTEL.BLOC_CHAMBRE_TARIFS)] %}
 {% set onlyHotelPrice = true %}
 
 {% extends 'FrontCommun/base.html.twig' %}
@@ -81,9 +81,10 @@
                 "name": "{{ agence.nom }}"
             },
             {% if HotelDetail.ShortDescription is defined %}
-            "description" : "{{HotelDetail.ShortDescription}}",
+            "description" : "{{ HotelDetail.ShortDescription }}",
             {% endif %}
-            "hasMap" : "https://www.google.com/maps/dir/?api=1&origin=&destination={{ agence.latitude }},{{ agence.longitude }}",
+            "hasMap" : "https://www.google.com/maps/dir/?api=1&origin=&destination={{ agence.latitude }}
+        ,{{ agence.longitude }}",
             "address" : {
                 "addressRegion" : "{{ HotelDetail.City.Name }}",
                 "addressCountry" : "{{ HotelDetail.City.Country is defined ? HotelDetail.City.Country : '' }}",
@@ -99,6 +100,8 @@
             {% endif %}
             "url" : "{{ url(app.request.get('_route'),app.request.get('_route_params')) }}"
         }
+
+
     </script>
 
 {% endblock %}
@@ -120,16 +123,16 @@
         {{ HotelDetail.referencement.injectionHeader|raw }}
     {% endif %}
     {% block metas %}
-        <meta property="og:locale" content="fr_FR" />
-        <meta property="og:type" content="article" />
-        <meta property="og:title" content="{{ HotelDetail.Name }}" />
+        <meta property="og:locale" content="fr_FR"/>
+        <meta property="og:type" content="article"/>
+        <meta property="og:title" content="{{ HotelDetail.Name }}"/>
         {% if HotelDetail.ShortDescription is defined %}
-            <meta property="og:description" content="{{HotelDetail.ShortDescription}}" />
+            <meta property="og:description" content="{{ HotelDetail.ShortDescription }}"/>
         {% endif %}
-        <meta property="og:url" content="{{ url(app.request.get('_route'),app.request.get('_route_params')) }}" />
-        <meta property="og:site_name" content="{{ agence.nom }}" />
+        <meta property="og:url" content="{{ url(app.request.get('_route'),app.request.get('_route_params')) }}"/>
+        <meta property="og:site_name" content="{{ agence.nom }}"/>
         {% if HotelDetail.Image is defined %}
-            <meta property="og:image" content="{{ HotelDetail.Image }}" />
+            <meta property="og:image" content="{{ HotelDetail.Image }}"/>
         {% endif %}
     {% endblock %}
 {% endblock %}
@@ -167,25 +170,25 @@
             }
         })
         /**/
-
-        var vjsMinPrice = new Vue({
-            el: "#vjs-min-price1",
-            data: {
-                min_arrangement: [],
-                Recap: ''
-            },
-            computed: {
-                minPrix: function () {
-                    return parseFloat(this.min_arrangement.min_prices).formatMoney(3, ',', ' ')
+        if ($("#vjs-min-price1").length == 1)
+            var vjsMinPrice = new Vue({
+                el: "#vjs-min-price1",
+                data: {
+                    min_arrangement: [],
+                    Recap: ''
                 },
-                minPrixSingle: function () {
-                    return (parseFloat(this.min_arrangement.min_prices) / 2).formatMoney(3, ',', ' ')
-                },
-                minBasePrixSingle: function () {
-                    return (parseFloat(this.min_arrangement.price) / 2).formatMoney(3, ',', ' ')
+                computed: {
+                    minPrix: function () {
+                        return parseFloat(this.min_arrangement.min_prices).formatMoney(3, ',', ' ')
+                    },
+                    minPrixSingle: function () {
+                        return (parseFloat(this.min_arrangement.min_prices) / 2).formatMoney(3, ',', ' ')
+                    },
+                    minBasePrixSingle: function () {
+                        return (parseFloat(this.min_arrangement.price) / 2).formatMoney(3, ',', ' ')
+                    }
                 }
-            }
-        })
+            })
 
         if ($("#vjs-min-price2").length == 1)
             new Vue({
@@ -303,5 +306,23 @@
         });
 
         setRecap();
+
+        if ($("#vjs-recap-result").length == 1)
+            var vjsRecapResult = new Vue({
+                el: "#vjs-recap-result",
+                data: {
+                    checkin: vjsAdvancedSearchSHE.checkin_fr,
+                    checkout: vjsAdvancedSearchSHE.checkout_fr,
+                    destination: '',
+                    occupations: vjsAdvancedSearchSHE.recap_occupations,
+                    nuitees: vjsAdvancedSearchSHE.nuitees,
+                    result: null
+                },
+                methods: {
+                    tarifDispo: function () {
+                        $(`#tarifDispo${this.result.hotel}`).click()
+                    }
+                }
+            })
     </script>
 {% endblock %}

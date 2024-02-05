@@ -123,13 +123,15 @@
                             if ($.inArray(vue.Id, room['vues'][index_chbr]) >= 0) {
                                 vue.Price = parseFloat(vue.Price)
                                 vue.BasePrice = parseFloat(vue.BasePrice)
+                                vue.selected = true
 
                                 if (!showBtnReserver(vue.StopReservation))
                                     arrg.btnReserver = false
 
                                 chbr.Price += vue.Price
                                 chbr.BasePrice += vue.BasePrice
-                            }
+                            } else
+                                vue.selected = false
                         })
 
                     if (chbr.Supplement !== undefined)
@@ -137,13 +139,15 @@
                             if ($.inArray(supp.Id, room['supps'][index_chbr]) >= 0) {
                                 supp.Price = parseFloat(supp.Price)
                                 supp.BasePrice = parseFloat(supp.BasePrice)
+                                supp.selected = true
 
                                 if (!showBtnReserver(supp.StopReservation))
                                     arrg.btnReserver = false
 
                                 chbr.Price += supp.Price
                                 chbr.BasePrice += supp.BasePrice
-                            }
+                            } else
+                                supp.selected = false
                         })
 
                     if (!showBtnReserver(chbr.StopReservation))
@@ -171,6 +175,17 @@
                 arrg.chambreSurDemande = chambreSurDemande
                 arrg.allotement = allotement
                 // arrg.btnReserver = (arrg.MinStay === undefined && arrg.StopSales.length == 0)
+
+                if (typeof vjsRefineResult !== 'undefined') {
+                    vjsRefineResult.result = arrg
+                    vjsRefineResult.result.hotel = this.hotel.id
+                }
+
+                if (typeof vjsRecapResult !== 'undefined') {
+                    vjsRecapResult.result = arrg
+                    vjsRecapResult.result.hotel = this.hotel.id
+                }
+
                 return arrg
             }
         },
