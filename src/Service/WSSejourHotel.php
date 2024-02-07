@@ -41,7 +41,7 @@ class WSSejourHotel
     public
     function TarifsChambre($param)
     {
-        return call_user_func($this->webService, 'SHT', 'TarifsChambre', $param, date('dmY'));
+        return call_user_func($this->webService, 'SHT', 'TarifsChambre', $param,"h{$param['Hotel']}-". date('dmY'));
     }
 
     public
