@@ -24,13 +24,7 @@ class SubscribeFormType extends AbstractType
             ->add('adresse', TextType::class, [
                 'required' => false
             ])
-            ->add('categorie', ChoiceType::class, array(
-                'choices' => array(
-                    'A' => 'A',
-                    'B' => 'B'
-                ),
-                'required' => true
-            ))
+            ->add('categorie')
             ->add('email', EmailType::class)
             ->add('tel')
             ->add('fax')

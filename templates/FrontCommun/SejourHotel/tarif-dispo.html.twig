@@ -99,7 +99,6 @@
 
         Request.HotelBooking.PreBooking = false
 
-
         if (Request.HotelBooking.PointVente == null && pointsVente.length > 0)
             Request.HotelBooking.PointVente = pointsVente[0].id
 
@@ -128,7 +127,7 @@
                 conditionsAnn: conditionsAnn,
                 remarques: remarques,
                 coupon: {
-                    code: '',
+                    code: Request.HotelBooking.DiscountCoupon,
                     reduction: 0,
                     amount: 0,
                     montant: (0).formatMoney(3, ',', ' ')
@@ -201,7 +200,7 @@
                 {% endif %}
                 conditionsAnn: conditionsAnn,
                 coupon: {
-                    code: '',
+                    code: Request.HotelBooking.DiscountCoupon,
                     reduction: 0,
                     amount: 0,
                     montant: (0).formatMoney(3, ',', ' ')
@@ -266,7 +265,7 @@
                         code: encodeURIComponent(this.coupon.code)
                     }), function (data) {
                         if (data.error !== undefined)
-                            viewAlert('Code coupon invalid', "danger")
+                            viewAlert(`Code coupon <b class="text-danger">${vjsRecap.coupon.code}</b> invalid`, "danger")
                         else if (data.reduction !== undefined) {
                             vjsRecap.coupon.montant = parseFloat(data.reduction).formatMoney(3, ',', ' ')
                             vjsRecap.coupon.amount = data.reduction
@@ -291,6 +290,9 @@
                     }
                     return ville
                 }
+            },
+            mounted() {
+                this.verifCoupon()
             }
         })
 

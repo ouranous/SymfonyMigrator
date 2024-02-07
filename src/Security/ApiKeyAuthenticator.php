@@ -144,13 +144,15 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                     ->setRoles($roles);
                 $flush = true;
             } elseif (
+                !$user->getUserId() or
                 $user->getNomPrenom() != $checkCredential['nomPrenom'] or
                 $user->getEmail() != $checkCredential['email'] or
                 $user->getRoles() != $roles
             ) {
                 $user->setNomPrenom($checkCredential['nomPrenom'])
+                    ->setUserId($checkCredential['id'])
                     ->setEmail($checkCredential['email'])
-                    ->setRoles($roles);
+                    ->setRoles(array_merge($user->getRoles(), $roles));
                 $flush = true;
             }
 

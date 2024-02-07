@@ -717,7 +717,7 @@
                         </div>
                     {% endif %}
 
-                    <div class="widget widget-recommend" hidden id="vjs-recap-result">
+                    <div class="widget widget-recommend" hidden0 id="vjs-recap-result">
                         <div class="widget-top">
                             <h3 class="widget-title"> {{ "Récap Reservation"|trans }}</h3>
                         </div>
@@ -731,35 +731,59 @@
 
                                 {% if resultView == 'pension-room' %}
                                     <div v-for="(chambre,index) in result.Pax">
-                                        ${ index + 1 } - ${ chambre.Room.Name } en ${ result.Name } ${ chambre.Room.Price.formatMoney(3,
-                                        ',', ' ') } <small>   {{ deviseSelected().symbole }}</small>
+                                        ${ index + 1 } - ${ chambre.Room.Name } en ${ result.Name } ${
+                                        chambre.Room.Price.formatMoney() }
+                                        <small>   {{ deviseSelected().symbole }}</small>
                                         <span v-if="chambre.Room.OnRequest">{{ "Sur demande"|trans }}</span> <span
                                                 v-else>{{ "Disponible"|trans }}</span>
 
-                                        <div v-for="(Views,index) in chambre.Room.View" v-if="Views.selected || Views.Required">
-                                            ${Views.Name } ${parseFloat(Views.Price).formatMoney(3, ',', ' ') } <small>   {{ deviseSelected().symbole }}</small>
+                                        <p><strong>Adulte</strong> x${ chambre.Adult }</p>
+                                        <p><strong>Enfant</strong>
+                                            <template v-if="chambre.Child === undefined"> x0</template>
+                                            <template v-else> x${ chambre.Child.length } (${ chambre.Child.join(', ') }
+                                                ans)
+                                            </template>
+                                        </p>
+
+                                        <div v-for="(Views,index) in chambre.Room.View"
+                                             v-if="Views.selected || Views.Required">
+                                            ${Views.Name } ${parseFloat(Views.Price).formatMoney() }
+                                            <small>   {{ deviseSelected().symbole }}</small>
                                         </div>
 
-                                        <div v-for="(Supplements,index) in chambre.Room.Supplement" v-if="Supplements.selected || Supplements.Required">
-                                            ${Supplements.Name } ${parseFloat(Supplements.Price).formatMoney(3, ',', ' ') } <small>   {{ deviseSelected().symbole }}</small>
+                                        <div v-for="(Supplements,index) in chambre.Room.Supplement"
+                                             v-if="Supplements.selected || Supplements.Required">
+                                            ${Supplements.Name } ${parseFloat(Supplements.Price).formatMoney()
+                                            } <small>   {{ deviseSelected().symbole }}</small>
                                         </div>
-
                                     </div>
                                 {% endif %}
 
                                 {% if resultView == 'room-pension' %}
                                     <div v-for="(chambre,index) in result">
-                                        ${ index + 1 } - ${ chambre.Room.Names } en ${ chambre.Room.Name } ${ chambre.Room.Price.formatMoney(3,
-                                        ',', ' ') } <small>   {{ deviseSelected().symbole }}</small>
+                                        ${ index + 1 } - ${ chambre.Room.Names } en ${ chambre.Room.Name } ${
+                                        chambre.Room.Price.formatMoney() } <small>   {{ deviseSelected().symbole }}</small>
                                         <span v-if="chambre.Room.OnRequest">{{ "Sur demande"|trans }}</span> <span
                                                 v-else>{{ "Disponible"|trans }}</span>
 
-                                        <div v-for="(Views,index) in chambre.Room.View" v-if="Views.selected || Views.Required">
-                                            ${Views.Name } ${parseFloat(Views.Price).formatMoney(3, ',', ' ') } <small>   {{ deviseSelected().symbole }}</small>
+                                        <p><strong>Adulte</strong> x${ chambre.Pax.Adult }</p>
+                                        <p><strong>Enfant</strong>
+                                            <template v-if="chambre.Pax.Child === undefined"> x0</template>
+                                            <template v-else> x${ chambre.Pax.Child.length } (${
+                                                chambre.Pax.Child.join(', ') } ans)
+                                            </template>
+                                        </p>
+
+                                        <div v-for="(Views,index) in chambre.Room.View"
+                                             v-if="Views.selected || Views.Required">
+                                            ${Views.Name } ${parseFloat(Views.Price).formatMoney() }
+                                            <small>   {{ deviseSelected().symbole }}</small>
                                         </div>
 
-                                        <div v-for="(Supplements,index) in chambre.Room.Supplement" v-if="Supplements.selected || Supplements.Required">
-                                            ${Supplements.Name } ${parseFloat(Supplements.Price).formatMoney(3, ',', ' ') } <small>   {{ deviseSelected().symbole }}</small>
+                                        <div v-for="(Supplements,index) in chambre.Room.Supplement"
+                                             v-if="Supplements.selected || Supplements.Required">
+                                            ${Supplements.Name } ${ parseFloat(Supplements.Price).formatMoney() }
+                                            <small>   {{ deviseSelected().symbole }}</small>
                                         </div>
 
                                     </div>
@@ -769,8 +793,12 @@
                                 <span v-if="result.MinStay">{{ "Min Stay "|trans }} ${ result.MinStay }   {{ "nuitées requises"|trans }}<br></span>
                                 <span v-if="result.retrocession > 0">${result.retrocession }   {{ "jours rétrocession"|trans }}<br></span>
                                 <span v-if="result.chambreSurDemande">{{ "Chambre sur demande"|trans }}<br></span>
-                                <p><strong>Total Réservation</strong> ${result.Total.formatMoney(3, ',', ' ')}
+                                <p><strong>Total Réservation</strong> ${result.Total.formatMoney()}
                                     <small>   {{ deviseSelected().symbole }}</small></p>
+                                {% if configAffichage.GENERALE.COUPON_REDUCTION == 'oui' %}
+                                    <input onchange="window.code_coupon=$(this).val()"
+                                           placeholder="code coupon de réduction">
+                                {% endif %}
                                 <button type="button" v-if="result.btnReserver" @click="tarifDispo">Réserver</button>
                             </template>
                         </div>

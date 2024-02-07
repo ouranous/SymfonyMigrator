@@ -2,15 +2,17 @@
 
 namespace App\Controller\EspaceAffilie;
 
+use App\Entity\User;
 use App\Service\Generale;
 use App\Service\WSEspaceAffilie;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Annotation\Route;
 
 /**
@@ -90,21 +92,23 @@ class AgenceController extends AbstractController
     /**
      * @Route("/utlisateurs/{id}",defaults={"id": null} , name="espace_agence_utilisateurs")
      */
-    public function utlisateurs(Request $request, WSEspaceAffilie $affilie, $id)
+    public function utlisateurs(Request $request, WSEspaceAffilie $affilie, $id, EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher)
     {
         $user = null;
+        $_user = null;
         if (!is_null($id)) {
             $params = ['ClientId' => $id];
             $user = $affilie->Utilisateurs($params)['clients'][0];
+            $_user = $em->getRepository(User::class)->findOneBy(['userId' => $user['user']['id']]);
         }
 
         if ($request->isMethod('POST')) {
-            if (isset($_POST['responsable']))
+            if (isset($_POST['responsable']) && $_POST['responsable'])
                 $responsable = true;
             else
                 $responsable = false;
+
             if (!is_null($user)) {
-                //dd($_POST);
                 $params = [
                     'nomPrenom' => $_POST['nomPrenom'],
                     'tel1' => $_POST['tel1'],
@@ -133,19 +137,38 @@ class AgenceController extends AbstractController
                 ];
             }
 
-
             $result = $affilie->personnelle($params);
+
             if (isset($result['Error']))
                 $this->addFlash('danger', $result['Error']);
-            else
+            else {
+                if (isset($_POST['roles'])) {
+                    if (!$_user) {
+                        $_user = new User();
+                        $em->persist($_user);
+                        $_user
+                            ->setUserId($result['user']['id'])
+                            ->setNomPrenom($_POST['nomPrenom'])
+                            ->setEmail($_POST['email'])
+                            ->setUsername($_POST['username'])
+                            ->setPassword($passwordHasher->hashPassword($_user, $_POST['password']))
+                            ->setIsVerified(true)
+                            ->setDomaineBack($this->get('session')->get('DOMAINE_BACK', 'DOMAINE_BACK'));
+                    }
+                    $_user->setRoles($_POST['roles']);
+                    $em->flush();
+                }
+
                 $this->addFlash('success', 'Opération terminé avec succès');
+            }
             return $this->redirectToRoute('espace_agence_utilisateurs');
         }
         $utlisateurs = $affilie->Utilisateurs([]);
-        // dd($utlisateurs);
+
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Utilisateurs/utilisateurs.html.twig'), [
             'utlisateurs' => isset($utlisateurs['clients']) ? $utlisateurs['clients'] : [],
-            'user' => $user ? $user : null
+            'user' => $user ? $user : null,
+            'roles' => $_user ? $_user->getRoles() : []
         ]);
     }
 
