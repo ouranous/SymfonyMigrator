@@ -63,11 +63,11 @@
                                        onclick="$('#annulation_reservation button[type=submit]').hide()
                                                $('#annulation_reservation .modal-body').html('Lecture frais d\'annulation en cours ...');
                                                $.get('{{ path("espace_affilie_annulation_reservation_sht#{archive ? '_archive' : ''}",{id:details.Id,'only-cancellation-fees':1}) }}',function(data) {
-                                                   if(data.frais !== undefined){
-                                                           $('#annulation_reservation .modal-body').html(data.frais)
-                                                           $('#annulation_reservation button[type=submit]').show()
-                                                       }else
-                                                            $('#annulation_reservation .modal-body').html(data.error)
+                                               if(data.frais !== undefined){
+                                               $('#annulation_reservation .modal-body').html(data.frais)
+                                               $('#annulation_reservation button[type=submit]').show()
+                                               }else
+                                               $('#annulation_reservation .modal-body').html(data.error)
 
                                                })">
                                         <button class="btn btn-small btn-danger"> {{ "Annulation réservation"|trans }} </button>
@@ -195,7 +195,6 @@
                             </div>
 
                         </div>
-                        {#    {{ dump (details.Client) }}#}
 
                         <div class="info-title">
                             <h2 class="info-title-left">  {{ "Chambres & Occupations"|trans }}
@@ -268,8 +267,13 @@
                                 {% endif %}
                             </li>
                             <li>
-                                <span class="pull-left"> {{ "Total Réservation:"|trans }} </span>
-                                <span class="pull-right">{{ details.TotalPriceB2B }} {{ deviseAgence().symbole }}</span>
+                                <span class="pull-left"> {{ "Total Réservation:"|trans }}</span>
+                                <span class="pull-right"{% if details.State == 'Cancelled' %} style="text-decoration: line-through"{% endif %}>{{ details.TotalPriceB2B }} {{ deviseAgence().symbole }}</span>
+                                {% if details.State == 'Cancelled' %}
+                                    <br>
+                                    <span class="pull-left">{{ "Frais Annulation:"|trans }}</span>
+                                    <span class="pull-right">{{ details.Fee }} {{ deviseAgence().symbole }}</span>
+                                {% endif %}
                             </li>
                         </ul>
                         {% if details.CancellationPolicy is defined and details.CancellationPolicy|length>0 %}
@@ -382,7 +386,8 @@
     <div id="annulation_reservation" class="modal fade">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
-                <form method="post" action="{{ path("espace_affilie_annulation_reservation_sht#{archive ? '_archive' : ''}",{id:details.Id}) }}">
+                <form method="post"
+                      action="{{ path("espace_affilie_annulation_reservation_sht#{archive ? '_archive' : ''}",{id:details.Id}) }}">
                     <div class="modal-header">
                         <h5 class="modal-title"> {{ "Annulation réservation"|trans }}</h5>
                     </div>
@@ -426,7 +431,7 @@
                 var action = '{{ path("espace_affilie_reservation_send_request_cancellation#{archive ? '_archive' : ''}",{id:details.Id}) }}';
 
                 $.ajax({
-                    url: `/espace-affilie/load-demande-annulation/${$(this).data('id')}/SHT` ,
+                    url: `/espace-affilie/load-demande-annulation/${$(this).data('id')}/SHT`,
 
                     // data: {index: index},
                     dataType: 'html',

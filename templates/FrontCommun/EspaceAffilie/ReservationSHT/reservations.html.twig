@@ -83,7 +83,7 @@
                         </div>
                         <div class="row">
                             <div class="col-md-4">
-                                <label for="fromDate"> {{ "Création de-au"|trans }} </label>
+                                <label for="fromDate"> {{ "Création de-à"|trans }} </label>
                                 <div class="form-group " style="display: flex;">
                                     <input class="form-control" v-model="debut" id="debut"
                                            type="date">
@@ -172,7 +172,13 @@
                                                 <span class="small"> {{ "Achat:"|trans }}  ${ book.achat }<sup>{{ deviseAgence().symbole }}</sup><br></span>
                                                 <span class="small"> {{ "Comm.:"|trans }}  ${ book.commission }<sup>{{ deviseAgence().symbole }}</sup><br></span>
                                             </template>
-                                            <b>${ book.vente }<sup>{{ deviseAgence().symbole }}</sup></b>
+                                            <template v-if="book.etat == 9">
+                                                <b style="text-decoration: line-through">${ book.vente }<sup>{{ deviseAgence().symbole }}</sup></b><br>
+                                                <b>${ book.frais }<sup>{{ deviseAgence().symbole }}</sup></b>
+                                            </template>
+                                            <template v-else>
+                                                <b>${ book.vente }<sup>{{ deviseAgence().symbole }}</sup></b>
+                                            </template>
                                         </td>
                                         <td class="text-center">
                                             <a :href="'{{ path("espace_affilie_reservation_detail#{archive ? '_archive' : ''}",{id: '_id_' }) }}'.replace('_id_',book.id)"
