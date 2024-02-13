@@ -1805,6 +1805,10 @@
 
 
         $(document).on('click', '.btn-condition', function (e) {
+            var btn = $(this);
+            btn.prop('disabled', true);
+            btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter');
+
             var options = {
                 //size:90%
             };
@@ -1839,12 +1843,35 @@
             $(`#recommendation-${i1} [type=radio]:checked`).map((i, e) => {
                 flightKeys.push(e.value)
             });
-            viewAlert('url:{{ path('condition_vol',{sessionId : 'sessionId' , recommendationKey : 'recommendationKey',flightKeys:'flightKeys', depart:'_depart_', retour:'_retour_'}) }}'
-                .replace('sessionId', $(this).data('session-id'))
-                .replace('recommendationKey', $(this).data('recommendation-key'))
-                .replace('flightKeys', flightKeys.join('ostravel'))
-                .replace('_depart_', depart)
-                .replace('_retour_', retour), 'info', null, null, 'Conditions', options)
+
+
+            var dataConditions = {
+                sessionId: $(this).data('session-id'),
+                recommendationKey: $(this).data('recommendation-key'),
+                flightKeys: flightKeys.join('ostravel'),
+                depart: depart,
+                retour: retour
+            }
+
+            $.ajax({
+                url: '{{ path('condition_vol') }}',
+                type: 'POST',
+                data: dataConditions,
+                success: function (data) {
+                    viewAlert(data, 'info', null, null, 'Conditions', options)
+                    btn.prop('disabled', false)
+                    btn.html('Conditions')
+                },
+                error: function () {
+
+                }
+            })
+            {#viewAlert('url:{{ path('condition_vol',{sessionId : 'sessionId' , recommendationKey : 'recommendationKey',flightKeys:'flightKeys', depart:'_depart_', retour:'_retour_'}) }}'#}
+            {#    .replace('sessionId', $(this).data('session-id'))#}
+            {#    .replace('recommendationKey', $(this).data('recommendation-key'))#}
+            {#    .replace('flightKeys', flightKeys.join('ostravel'))#}
+            {#    .replace('_depart_', depart)#}
+            {#    .replace('_retour_', retour), 'info', null, null, 'Conditions', options)#}
         })
 
         $(document).on('click', '.btn-reserver', function (e) {

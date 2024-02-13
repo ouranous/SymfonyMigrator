@@ -212,10 +212,16 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/condition-vol/{sessionId}/{recommendationKey}/{flightKeys}/{depart}/{retour}", name="condition_vol")
+     * @Route("/condition-vol", name="condition_vol")
      */
-    public function conditionVol($sessionId, $recommendationKey, $flightKeys, $depart, $retour, WSAerien $WSAerien)
+    public function conditionVol(Request $request, WSAerien $WSAerien)
     {
+        $sessionId = $request->get('sessionId');
+        $recommendationKey = $request->get('recommendationKey');
+        $flightKeys = $request->get('flightKeys');
+        $depart = $request->get('depart');
+        $retour = $request->get('retour');
+
         $res = [
             'sessionId' => $sessionId,
             'recommendationKey' => $recommendationKey
@@ -364,11 +370,17 @@ class IndexController extends AbstractController
                 ->add('phoneCountrycode', ChoiceType::class, [
                     'choices' => array_column($phoneCountrycode, 'index', 'value'),
                     'required' => true,
-                    'data' => $phoneCountrycodeDefault
+                    'data' => $phoneCountrycodeDefault,
+                    'attr' => [
+                        'data-live-search' => 'true'
+                    ]
                 ])
                 ->add('country', ChoiceType::class, [
                     'choices' => array_column($pays, 'Commo_Name', 'Commo_Name'),
-                    'data' => $nationalityDefault
+                    'data' => $nationalityDefault,
+                    'attr' => [
+                        'data-live-search' => 'true'
+                    ]
                 ])
                 ->add('phoneNumber', TextType::class, ['required' => true])
                 ->add('address', TextType::class, ['required' => true]));
@@ -570,8 +582,10 @@ class IndexController extends AbstractController
             ))
             ->add('nationality', ChoiceType::class, array(
                 'choices' => array_column($nationality, 'index', 'value'),
-                'data' => $nationalityDefault
-
+                'data' => $nationalityDefault,
+                'attr' => [
+                    'data-live-search' => 'true'
+                ]
             ))
             ->add('passportNumber', TextType::class, ['required' => true])
             ->add('passportExpirationDate', TextType::class, array(
@@ -601,7 +615,10 @@ class IndexController extends AbstractController
                 ))
                 ->add('nationality', ChoiceType::class, array(
                     'choices' => array_column($nationality, 'value', 'index'),
-                    'data' => $nationalityDefault
+                    'data' => $nationalityDefault,
+                    'attr' => [
+                        'data-live-search' => 'true'
+                    ]
                 ))
                 ->add('passportNumber', TextType::class, ['required' => true])
                 ->add('passportExpirationDate', TextType::class, array(
