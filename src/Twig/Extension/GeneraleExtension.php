@@ -245,7 +245,7 @@ class GeneraleExtension extends AbstractExtension
             else
                 $search_recommended = $search_recommended[0];
             $key = array_search($search_recommended, array_column($villes_hotels, 'name'));
-            $selected_destination = $key ? $villes_hotels[$key] : null;
+            $selected_destination = $key !== false ? $villes_hotels[$key] : null;
         }
 
         if ($format == 'jsuites') {
