@@ -202,27 +202,6 @@
                     })
 
                     return url;
-                },
-                setFiltre() {
-                    var themes = '{{ app.request.get('themes') }}'
-                    var destinations = '{{ app.request.get('destinations') }}'
-                    var pays = '{{ app.request.get('pays') }}'
-
-                    if (themes != 'all') {
-                        let _themes = flip(vjsListvoyages.referentielle.themes)
-                        for (let valeur of themes.split(','))
-                            this.filtre_themes.push(_themes[valeur])
-                    }
-
-                    if (destinations != 'all') {
-                        let _destinations = flip(vjsListvoyages.referentielle.destinations)
-                        for (let valeur of destinations.split(','))
-                            this.filtre_destinations.push(_destinations[valeur])
-                    }
-
-                    if (pays != 'all')
-                        for (let valeur of pays.split(','))
-                            this.filtre_pays.push(Object.values(vjsListvoyages.referentielle.pays).filter(p => p.id == valeur)[0].libelle)
                 }
             },
             mounted() {
@@ -231,14 +210,6 @@
                 $('aside#sidebar').toggle(this.visible)
             }
         })
-
-        function flip(o) {
-            var newObj = {}
-            Object.keys(o).forEach((el, i) => {
-                newObj[o[el]] = el;
-            });
-            return newObj;
-        }
 
         $(document).on('click', '.pagination-main li', function () {
             $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 700, 'swing');
