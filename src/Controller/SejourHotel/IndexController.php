@@ -225,7 +225,6 @@ class IndexController extends AbstractController
             'city' => $BookingDetails['BookingCreation']['Hotel']['City']['Id'],
             'source' => $BookingDetails['BookingCreation']['Source'],
         ]);
-
         return $this->render($this->service->checkCustomTemplate('SejourHotel/confirmation.html.twig'), $BookingDetails);
     }
 
