@@ -2,90 +2,9 @@
 {% include checkCustomTemplate("VoyagesOrganise/item-voyages-content.html.twig") %}
 
 <script>
-    /*if ($('#vjs-refine-result').length == 1)
-        var vjsRefineResult = new Vue({
-            el: "#vjs-refine-result",
-            data: {
-                voyage_loading: 0,
-                liste_destinations: [],
-                liste_themes: [],
-                liste_pays: [],
-                filtre_destinations: [],
-                filtre_themes: [],
-                filtre_pays: [],
-                visible: true,
-            },
-            components: {
-                'vueSlider': window['vue-slider-component'],
-            },
-            methods: {
-                routeFiltre() {
-                    var themes = []
-                    var destinations = []
-                    var pays = []
-
-                    for (let valeur of this.filtre_themes)
-                        themes.push(vjsListvoyages.referentielle.themes[valeur])
-                    for (let valeur of this.filtre_destinations)
-                        destinations.push(vjsListvoyages.referentielle.destinations[valeur])
-                    for (let valeur of this.filtre_pays)
-                        pays.push(vjsListvoyages.referentielle.pays[valeur].id)
-
-                    var url = Routing.generate('{{ app.request.get('_route') }}', {
-						themes: themes.length == 0 ? 'all' : themes.join(','),
-						destinations: destinations.length == 0 ? 'all' : destinations.join(','),
-						pays: pays.length == 0 ? 'all' : pays.join(',')
-					})
-
-					return url;
-				}
-			},
-			updated() {
-				$('aside#sidebar').toggle(this.visible)
-			}
-		})*/
-
     $(document).on('click', '.pagination-main li', function () {
         $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 700, 'swing');
     })
-
-    /*if ($('#vjs-sort-voyages').length == 1)
-        var vjsSortResult = new Vue({
-            el: "#vjs-sort-voyages",
-            data: {
-                nbr_voyages: 0,
-                trie: 'prix',
-                direction: '1',
-                visible: true,
-                voyage_loading: 0
-            },
-            methods: {
-                selectTrieVO(event) {
-                    this.direction = event.target.options[event.target.selectedIndex].dataset.sort
-                }
-            },
-            computed: {
-                paginate_per: {
-                    get() {
-                        if (typeof vjsListvoyages != "undefined")
-                            return vjsListvoyages.paginate_per
-                        return 10
-                    },
-                    set(val) {
-                        vjsListvoyages.paginate_per = parseInt(val)
-                    }
-                }
-            },
-            mounted() {
-                $('#vjs-sort-voyages select').selectpicker('refresh')
-            },
-            updated() {
-                $('#vjs-sort-voyages select').selectpicker('refresh')
-            },
-            destroyed() {
-                $('#vjs-sort-voyages select').off().selectpicker('destroy')
-            }
-        })*/
 
     let itemVoyage = {
         template: "#item-voyage",
@@ -167,9 +86,7 @@
                         )
                     })
                     .sort((a, b) => {
-    /* var a1 = a[vjsSortResult.trie], b1 = b[vjsSortResult.trie];
-     if (a1 == b1) return 0;
-     return a1 > b1 ? 1 * vjsSortResult.direction : -1 * vjsSortResult.direction;*/
+
                         let trie = vjsSortResult.trie.split('-')[0];
                         let direction = (vjsSortResult.trie.split('-')[1] == 'asc' ? 1 : -1);
 
@@ -222,20 +139,21 @@
                         viewAlert('Erreur', 'danger')
                         console.error(response.data.Error)
                     } else {
+                        vjsListvoyages.referentielle = response.data.referentielle;
+
                         if (typeof vjsRefineResult !== 'undefined') {
                             vjsRefineResult.filtre_destinations.length = 0
                             vjsRefineResult.filtre_themes.length = 0
                             vjsRefineResult.filtre_pays.length = 0
                             vjsRefineResult.voyage_loading = 0
+                            vjsRefineResult.setFiltre()
                             vjsRefineResult.visible = false
                         }
-
 
                         if (typeof vjsSortResult !== 'undefined') {
                             vjsSortResult.voyage_loading = 0
                             vjsSortResult.visible = false
                         }
-
 
                         this.voyage_loading = 0
 
@@ -246,7 +164,6 @@
 
                             vjsListvoyages.voyages = voyages;
                             vjsListvoyages.voyages = voyages;
-                            vjsListvoyages.referentielle = response.data.referentielle;
 
                             if (typeof vjsSortResult !== 'undefined') {
                                 vjsSortResult.nbr_voyages = voyages.length
