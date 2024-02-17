@@ -121,7 +121,10 @@
                                     <div class="col-sm-12">
                                                     <span class="pull-left"
                                                           style="border-bottom: 1px dotted rgb(102, 92, 92);width: 100%;margin-bottom: 10px;font-size: 14px !important;">${ (index_chbr+1) }. ${ chambre.RoomName } en ${ request.HotelBooking.BoardingName }
-                                                    <span :style="etatChambres.style">${ etatChambres.text }</span>
+                                                    <span v-if="request.HotelBooking.Rooms[index_chbr].OnRequest"
+                                                          style="color:   #f56a00 ;  fontSize: 14px">{{ "Sur demande"|trans }}</span>
+                                                        <span v-else
+                                                              style="color: #6bb31d; fontSize: 14px">{{ "Disponible"|trans }}</span>
                                                     </span><br/>
                                     </div>
                                 </div>
@@ -306,120 +309,130 @@
                                          class="tab-pane fade"
                                          :class="{ 'in active': typePayment[index_mode].map(x => x['value']).includes(request.HotelBooking.MethodPayment) && mode.franchise == franchise }">
 
-                                        <div v-if="mode.franchise == franchise" class="custom-control custom-radio"  v-for="(type , index_type) in typePayment[index_mode]">
+                                        <div v-if="mode.franchise == franchise" class="custom-control custom-radio"
+                                             v-for="(type , index_type) in typePayment[index_mode]">
 
-                                            <input type="radio" :id="'radio-' + index_mode + index_type"  :value="type.value"
-                                                   name="type-payment" v-model="request.HotelBooking.MethodPayment"   class="custom-control-input typePayment">
-                                            <label class="custom-control-label"  :for="'radio-' + index_mode + index_type"   v-html="libelleTransform(type.libelle)"></label>
+                                            <input type="radio" :id="'radio-' + index_mode + index_type"
+                                                   :value="type.value"
+                                                   name="type-payment" v-model="request.HotelBooking.MethodPayment"
+                                                   class="custom-control-input typePayment">
+                                            <label class="custom-control-label"
+                                                   :for="'radio-' + index_mode + index_type"
+                                                   v-html="libelleTransform(type.libelle)"></label>
                                         </div>
 
                                     </div>
 
-                                <template v-if="pointsVente.length > 0"  >
+                                    <template v-if="pointsVente.length > 0">
 
-                                    <h5 v-show="viewPointVente">  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+                                        <h5 v-show="viewPointVente">  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
 
-                                    <div v-show="viewPointVente" class="custom-control custom-radio pt-vente-tarif"
-                                         v-for="(point_vente , index) in pointsVente.filter(p => p.details.franchise == franchise)"
-                                         id = "pointVente">
+                                        <div v-show="viewPointVente" class="custom-control custom-radio pt-vente-tarif"
+                                             v-for="(point_vente , index) in pointsVente.filter(p => p.details.franchise == franchise)"
+                                             id="pointVente">
 
-                                        <input type="radio" :id="'pointvente' + point_vente.id" :value="point_vente.id"
-                                               name="pointVente" v-model="request.HotelBooking.PointVente"
-                                               class="custom-control-input pointvente">
-                                        <label class="custom-control-label label-pt-vente-tarif"
-                                               :for="'pointvente' + point_vente.id">
-                                            <span class="font-weight-500"> ${ point_vente.details.libelle }</span>
-                                            <p class="mb-1 margin-no">
-                                                <i class="fa fa-map-marker"></i> ${ point_vente.details.adresse }
-                                                <br>
-                                                <i class="fa fa-phone"></i>
-                                                ${ point_vente.details.tel1 }
-                                            </p>
-                                        </label>
-                                    </div>
-                                </template>
+                                            <input type="radio" :id="'pointvente' + point_vente.id"
+                                                   :value="point_vente.id"
+                                                   name="pointVente" v-model="request.HotelBooking.PointVente"
+                                                   class="custom-control-input pointvente">
+                                            <label class="custom-control-label label-pt-vente-tarif"
+                                                   :for="'pointvente' + point_vente.id">
+                                                <span class="font-weight-500"> ${ point_vente.details.libelle }</span>
+                                                <p class="mb-1 margin-no">
+                                                    <i class="fa fa-map-marker"></i> ${ point_vente.details.adresse }
+                                                    <br>
+                                                    <i class="fa fa-phone"></i>
+                                                    ${ point_vente.details.tel1 }
+                                                </p>
+                                            </label>
+                                        </div>
+                                    </template>
 
 
-                                <template v-if="configurationPayement.length > 0">
-                                    <h5 v-show="viewConfigurationPayement && configurationPayement.length > 1">  {{ "Veuillez sélectionner un mode de paiement éléctronique :"|trans }}</h5>
-                                    <div v-show="viewConfigurationPayement && configurationPayement.length > 1"
-                                         class="custom-control custom-control custom-radio"
-                                         v-for="(configuration , index) in configurationPayement">
-                                        <input type="radio" :id="'configuration' + index" :value="configuration.id"
-                                               name="configuration" v-model="request.HotelBooking.ConfigurationPayement"
-                                               class="custom-control-input pointvente">
-                                        <label class="custom-control-label" :for="'configuration' + index">
-                                            <img :src="configuration.logo" width="35"
-                                                 v-if="configuration.logo && configuration.logo!=''">
-                                            ${ configuration.libelle }</label>
-                                    </div>
-                                </template>
-                                <p v-show="viewConfigurationPayement"
-                                   v-if="configurationPayement.length == 1 && configurationPayement[0].libelle">Paiement
-                                    éléctronique par <b>${ configurationPayement[0].libelle }</b> <img
-                                            :src="configurationPayement[0].logo" width="35"
-                                            v-if="configurationPayement[0].logo && configurationPayement[0].logo!=''">
-                                </p>
+                                    <template v-if="configurationPayement.length > 0">
+                                        <h5 v-show="viewConfigurationPayement && configurationPayement.length > 1">  {{ "Veuillez sélectionner un mode de paiement éléctronique :"|trans }}</h5>
+                                        <div v-show="viewConfigurationPayement && configurationPayement.length > 1"
+                                             class="custom-control custom-control custom-radio"
+                                             v-for="(configuration , index) in configurationPayement">
+                                            <input type="radio" :id="'configuration' + index" :value="configuration.id"
+                                                   name="configuration"
+                                                   v-model="request.HotelBooking.ConfigurationPayement"
+                                                   class="custom-control-input pointvente">
+                                            <label class="custom-control-label" :for="'configuration' + index">
+                                                <img :src="configuration.logo" width="35"
+                                                     v-if="configuration.logo && configuration.logo!=''">
+                                                ${ configuration.libelle }</label>
+                                        </div>
+                                    </template>
+                                    <p v-show="viewConfigurationPayement"
+                                       v-if="configurationPayement.length == 1 && configurationPayement[0].libelle">
+                                        Paiement
+                                        éléctronique par <b>${ configurationPayement[0].libelle }</b> <img
+                                                :src="configurationPayement[0].logo" width="35"
+                                                v-if="configurationPayement[0].logo && configurationPayement[0].logo!=''">
+                                    </p>
 
-                                <template v-if="corrdBancaire">
-                                    <h5 v-show="viewCorrdBancaire"> {{ "Coordonnées bancaire "|trans }}</h5>
-                                    <p v-show="viewCorrdBancaire" v-html="corrdBancaire"></p>
-                                </template>
+                                    <template v-if="corrdBancaire">
+                                        <h5 v-show="viewCorrdBancaire"> {{ "Coordonnées bancaire "|trans }}</h5>
+                                        <p v-show="viewCorrdBancaire" v-html="corrdBancaire"></p>
+                                    </template>
 
-                                <template v-if="viewAdresseLivraison">
-                                    <h5>Adresse de livraison</h5>
-                                    <div class="info-detail">
-                                        <div class="row">
-                                            <div class="col-sm-12">
-                                                <div class="form-group">
-                                                    <div class="input-marker input-icon">
-                                                        <input type="text" placeholder="Entrez votre adresse *" required
-                                                               autocomplete="off"
-                                                               v-model{#.lazy#}="request.HotelBooking.AdrsLivraison.Adresse"
-                                                               class="form-control">
+                                    <template v-if="viewAdresseLivraison">
+                                        <h5>Adresse de livraison</h5>
+                                        <div class="info-detail">
+                                            <div class="row">
+                                                <div class="col-sm-12">
+                                                    <div class="form-group">
+                                                        <div class="input-marker input-icon">
+                                                            <input type="text" placeholder="Entrez votre adresse *"
+                                                                   required
+                                                                   autocomplete="off"
+                                                                   v-model{#.lazy#}="request.HotelBooking.AdrsLivraison.Adresse"
+                                                                   class="form-control">
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="form-group">
-                                                    <div class="input-marker input-icon">
-                                                        <input type="text" placeholder="Entrez votre ville *" required
-                                                               v-model{#.lazy#}="request.HotelBooking.AdrsLivraison.Ville"
-                                                               class="form-control">
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <div class="input-marker input-icon">
+                                                            <input type="text" placeholder="Entrez votre ville *"
+                                                                   required
+                                                                   v-model{#.lazy#}="request.HotelBooking.AdrsLivraison.Ville"
+                                                                   class="form-control">
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="form-group">
-                                                    <div class="input-marker input-icon">
-                                                        <input type="text" placeholder="Entrez votre code postal *"
-                                                               required
-                                                               v-model{#.lazy#}="request.HotelBooking.AdrsLivraison.CodePostal"
-                                                               class="form-control">
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <div class="input-marker input-icon">
+                                                            <input type="text" placeholder="Entrez votre code postal *"
+                                                                   required
+                                                                   v-model{#.lazy#}="request.HotelBooking.AdrsLivraison.CodePostal"
+                                                                   class="form-control">
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            <div class="col-sm-12">
+                                                <div class="col-sm-12">
 
-                                                {% for article in ArticlesElement().desktop %}
-                                                    {% if article.code=="paiementdomicile" %}
-                                                        {% for ele in article.elements %}
-                                                            <label for="property-type">
+                                                    {% for article in ArticlesElement().desktop %}
+                                                        {% if article.code=="paiementdomicile" %}
+                                                            {% for ele in article.elements %}
+                                                                <label for="property-type">
                                                                  <span class="label label-info boutonarticle">
                                                                    <i class="fa fa-info room-info-badge"></i>Info
                                                                  </span> {{ ele.texte|raw }}
-                                                            </label>
-                                                        {% endfor %}
-                                                    {% endif %}
-                                                {% endfor %}
+                                                                </label>
+                                                            {% endfor %}
+                                                        {% endif %}
+                                                    {% endfor %}
 
 
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                </template>
+                                    </template>
 
-                            </div>
+                                </div>
                         </template>
 
                         {% if BookingCreation.InsuffisanceSolde is not defined and BookingCreation.NonAutoriser is not defined %}
@@ -492,7 +505,10 @@
                             <template v-for="(chambre , index_chbr) in chambres">
                                 <li class="total-list-head" style=" padding-bottom: 0px; ">
                                     <span class="pull-left">${ (index_chbr+1) }. ${ chambre.Name } en ${ chambre.Boarding.Name }
-                                                        <span :style="etatChambres.style">${ etatChambres.text }</span>
+                                                        <span v-if="request.HotelBooking.Rooms[index_chbr].OnRequest"
+                                                              style="color:   #f56a00 ;  fontSize: 14px">{{ "Sur demande"|trans }}</span>
+                                                        <span v-else
+                                                              style="color: #6bb31d; fontSize: 14px">{{ "Disponible"|trans }}</span>
                                     </span>
                                 </li>
                                 <li>
@@ -526,7 +542,8 @@
                                 <template v-if="remise != (0).formatMoney(3, ',', ' ')">
                                     <span class="pull-left">{{ "Remise internet:"|trans }}</span>
                                     <span class="pull-right"><strong>- ${ remise } {{ deviseSelected().symbole }} </strong></span>
-                                    <span class="pull-left" v-if="modeReglements != ''" color="red">${modeReglements}</span>
+                                    <span class="pull-left" v-if="modeReglements != ''"
+                                          color="red">${modeReglements}</span>
                                     </br>
                                 </template>
                                 <template v-if="frais != (0).formatMoney(3, ',', ' ')">
@@ -547,18 +564,24 @@
                                         <span class="pull-right" v-show=editMontantHotel
                                               color="blue" style="width: 60%">
                                             <div class="input-group">
-                                                <div class="input-group-addon" @click="editMontantHotel=false" style="cursor: pointer"><span
+                                                <div class="input-group-addon" @click="editMontantHotel=false"
+                                                     style="cursor: pointer"><span
                                                             class="fa fa-close"></span></div>
-                                                    <input class="form-control money" ref=montantHotel type="text" :value=montantHotel>
-                                                <div class="input-group-addon" @click="saveMontantHotel();editMontantHotel=false" style="cursor: pointer"><span
+                                                    <input class="form-control money" ref=montantHotel type="text"
+                                                           :value=montantHotel>
+                                                <div class="input-group-addon"
+                                                     @click="saveMontantHotel();editMontantHotel=false"
+                                                     style="cursor: pointer"><span
                                                             class="fa fa-save"></span></div>
                                                 </div>
                                         </span>
                                     {% endif %}
                                     <span class="pull-right" v-show=!editMontantHotel
                                           color="blue">
-                                        {% if configAffichage.HOTEL.EDIT_PAY_AT_HOTEL == 'oui' %}<span class="fa fa-edit"
-                                              style="cursor: pointer" @click="editMontantHotel=true"></span>{% endif %} ${ montantHotel } {{ deviseSelected().symbole }}
+                                        {% if configAffichage.HOTEL.EDIT_PAY_AT_HOTEL == 'oui' %}<span
+                                                class="fa fa-edit"
+                                                style="cursor: pointer"
+                                                @click="editMontantHotel=true"></span>{% endif %} ${ montantHotel } {{ deviseSelected().symbole }}
                                     </span>
                                 </li>
                             {% endif %}

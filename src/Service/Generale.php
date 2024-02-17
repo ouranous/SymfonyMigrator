@@ -147,7 +147,7 @@ class Generale
         $curl_error = curl_error($ch);
         curl_close($ch);
 
-        /*if ($service == "HotelSearch")
+        /*if ($service == "BookingCreation")
             dd(json_encode(array_merge($connexion, $param)), $output, $info, $curl_error,$headers);*/
 
         try {
