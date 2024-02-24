@@ -141,6 +141,8 @@ class AgenceController extends AbstractController
 
             if (isset($result['Error']))
                 $this->addFlash('danger', $result['Error']);
+            elseif (isset($result['Erreur']))
+                $this->addFlash('danger', $result['Erreur']);
             else {
                 if (isset($_POST['roles'])) {
                     if (!$_user) {
