@@ -15,6 +15,7 @@
 {% block body %}
 
     <div class="container">
+        {% if show %}
         <div class="row">
             <div class="col-lg-12">
                 <div class="filter-wrap margin-bottom-30px">
@@ -46,7 +47,8 @@
                 </div><!-- end filter-wrap -->
             </div><!-- end col-lg-12 -->
         </div>
-        <div class="pt-3 collapse" id="collapseTwo">
+        {% endif %}
+        <div class="pt-3 collapse {% if not show %}show{% endif %}" id="collapseTwo">
             <div class="filter margin-bottom-30px">
                 <div class="container">
                     <div class="filter-bar bg-color-theme p-md-3 rounded-card">
@@ -76,409 +78,8 @@
                         </div>
 
                         <div class="contact-form-action">
-                            <form method="post" action="{{ path('availibilityVol') }}" class="form-reservation">
-                                <input type="hidden" id="type_vol" name="allerRetour">
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div id="unique-destination">
-                                        <div class="col-md-4">
-                                            <div class="input-box mb-2">
-                                                <label class="label-text"> Départ de <span class="obligatoire">*</span></label>
-                                                <div class="typeahead__container destination">
-                                                    <div class="typeahead__field">
-                                                        <div class="typeahead__query">
-                                                            <div class="form-group">
-                                                                <span class="fas fa-map-marker-alt form-icon"></span>
-                                                                <input class="form-control select2-hidden-accessible typeahead_destination"
-                                                                       required
-                                                                       id="depart" name="depart"
-                                                                       placeholder="Aéroport"
-                                                                       onclick="this.value=''">
-                                                                <input type="hidden"
-                                                                       name="departDe">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <div class="input-box mb-2">
-                                                <label class="label-text"> Arrivée à <span class="obligatoire">*</span></label>
-                                                <div class="typeahead__container destination">
-                                                    <div class="typeahead__field">
-                                                        <div class="typeahead__query">
-                                                            <div class="form-group">
-                                                                <span class="fas fa-map-marker-alt form-icon"></span>
-
-
-                                                                <input class="form-control select2-hidden-accessible typeahead_destination"
-                                                                       required
-                                                                       id="arrivee"
-                                                                       name="arrivee"
-                                                                       placeholder="Aéroport"
-                                                                       onclick="this.value=''">
-                                                                <input type="hidden"
-                                                                       name="arriveeA">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {#<div class="col-md-3">
-                                            <div class="input-box mb-2">
-                                                <label class="label-text">Aller simple / Aller retour</label>
-                                                <div class="form-group">
-
-                                                    <span class="far fa-paper-plane form-icon"></span>
-                                                    <select name="allerRetour"
-                                                            class="form-control select-search form-control"
-                                                            id="type_vol">
-                                                        <option value="1">Aller-Simple</option>
-                                                        <option value="2">Aller-Retour</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-
-
-                                        </div>#}
-
-                                        <div class="col-md-4" id="input-daterange">
-
-                                            <div class="input-icon" id='date_aller_simple'>
-
-                                                <div class="input-box">
-                                                    <label class="label-text" for="date_debut">
-                                                        Heure de départ <span class="obligatoire">*</span>
-                                                    </label>
-                                                    <div class="form-group">
-                                                        <span class="fas fa-calendar-alt form-icon"></span>
-                                                        <input type="text" class="form-control" name="date_debut"
-                                                               readonly="readonly">
-                                                    </div>
-                                                </div>
-
-
-                                            </div>
-
-
-                                            <div class="hidden input-icon" id='date_aller_retour'>
-
-
-                                                <div class="input-box">
-                                                    <label class="label-text" for="date_debut_fin">
-                                                        Heure de départ / Heure de retour <span class="obligatoire">*</span>
-                                                    </label>
-                                                    <div class="form-group">
-                                                        <span class="fas fa-calendar-alt form-icon"></span>
-                                                        <input type="text" class="form-control" name="date_debut_fin"
-                                                               readonly="readonly">
-                                                    </div>
-                                                </div>
-
-
-                                            </div>
-
-                                        </div>
-                                        </div>
-                                        <div class="hidden multi-destinations" id="multi-destination">
-                                            <div v-for="(destination , index) in destinations"
-                                                 :key="index">
-                                                <div class="col-md-4">
-                                                    <div class="input-box mb-2">
-                                                        <label class="label-text"> Départ
-                                                            de <span class="obligatoire">*</span></label>
-
-                                                        <div class="typeahead__container destination">
-                                                            <div class="typeahead__field">
-                                                                <div class="typeahead__query input-marker">
-                                                                    <div class="form-group">
-                                                                        <span class="fas fa-map-marker-alt form-icon"></span>
-
-                                                                        <input class="form-control select2-hidden-accessible typeahead_destination_vol"
-                                                                               required
-                                                                               :id="'depart'+index"
-                                                                               v-model="destination.de"
-                                                                               :name="`multi[destinations][${index}][depart]`"
-                                                                               placeholder="Aéroport"
-                                                                               onclick="this.value=''">
-                                                                    </div>
-                                                                    <input type="hidden"
-                                                                           :name="`multi[destinations][${index}][departDe]`"
-                                                                           :id="'departDe'+index">
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-md-4">
-                                                    <div class="input-box mb-2">
-                                                        <label class="label-text"> Arrivée
-                                                            à <span class="obligatoire">*</span></label>
-                                                        <div class="typeahead__container destination">
-                                                            <div class="typeahead__field">
-                                                                <div class="typeahead__query input-marker">
-                                                                    <div class="form-group">
-                                                                        <span class="fas fa-map-marker-alt form-icon"></span>
-
-                                                                        <input class="form-control select2-hidden-accessible typeahead_destination_vol"
-                                                                               required
-                                                                               :id="'arrivee'+index"
-                                                                               v-model="destination.a"
-                                                                               :name="`multi[destinations][${index}][arrivee]`"
-                                                                               placeholder="Aéroport"
-                                                                               onclick="this.value=''">
-                                                                        <input type="hidden" :name="`multi[destinations][${index}][arriveeA]`">
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-md-3">
-                                                    <div :id="'date'+index">
-                                                        <div class="input-box mb-2">
-                                                            <label class="label-text">
-                                                                Heure de départ <span class="obligatoire">*</span>
-                                                            </label>
-                                                            <div class="form-group">
-                                                                <span class="fas fa-calendar-alt form-icon"></span>
-                                                                <input type="text"
-                                                                       :id="'dateDepart'+index"
-                                                                       v-model="destination.date"
-                                                                       class="form-control"
-                                                                       :name="`multi[destinations][${index}][dateDepart]`"
-                                                                       readonly="readonly">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-md-1" style="padding: 45px 10px;">
-                                                    <div class="btn deleteLigne"
-                                                         v-if="destinations.length > 1"
-                                                         @click="deleteLigne(index)"> - </div>
-                                                </div>
-                                            </div>
-                                            <div class="row col-md-12 text-right mb-15">
-                                                <div class="btn addLigne"
-                                                     @click="addLigne"> +
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div class="col-md-3 dropdown">
-
-                                            <div class="input-box mb-3">
-                                                <label class="label-text">Passager(s) <span class="obligatoire">*</span></label>
-
-                                                <div class="form-group">
-                                                    <span class="fas fa-users form-icon"></span>
-                                                    <input onclick="myFunction()" readonly class="dropbtn form-control"
-                                                           id="passager"
-                                                           type="text"
-                                                           value="Passager(s) : 1">
-
-                                                    <div id="myDropdown" class="dropdown-content">
-                                                        <div class="passengers">
-
-                                                            <div class="d-flex align-items-center justify-content-between">
-                                                                <label>Adulte</label>
-                                                                <div class="qtyBtn d-flex align-items-center">
-
-                                                                    <button type="button"
-                                                                            onclick="document.getElementById('adulte').stepDown();setCountPassage()"
-                                                                            class="qtyDec dropbtn">-
-                                                                    </button>
-
-                                                                    <input class="quantity form-control" min="0"
-                                                                           id="adulte"
-                                                                           readonly
-                                                                           value="1"
-                                                                           type="number" name="adulte">
-
-                                                                    <button type="button"
-                                                                            onclick="document.getElementById('adulte').stepUp();setCountPassage()"
-                                                                            class="qtyInc dropbtn">+
-                                                                    </button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="passengers">
-
-                                                            <div class="d-flex align-items-center justify-content-between">
-                                                                <label>Enfant (2-11 ans)</label>
-
-                                                                <div class="qtyBtn d-flex align-items-center">
-                                                                    <button type="button"
-                                                                            onclick="document.getElementById('enfant').stepDown();setCountPassage()"
-                                                                            class="qtyDec dropbtn">-
-                                                                    </button>
-
-                                                                    <input class="quantity form-control col-md-4"
-                                                                           min="0"
-                                                                           id="enfant"
-                                                                           readonly
-                                                                           value="0"
-                                                                           type="number" name="enfant">
-
-                                                                    <button type="button"
-                                                                            onclick="document.getElementById('enfant').stepUp();setCountPassage()"
-                                                                            class="qtyInc dropbtn">+
-                                                                    </button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="passengers">
-
-                                                            <div class="d-flex align-items-center justify-content-between">
-                                                                <label>Bébé sur les genoux
-                                                                    (-2ans)</label>
-                                                                <div class="qtyBtn d-flex align-items-center">
-                                                                    <button type="button"
-                                                                            onclick="document.getElementById('bebe').stepDown();setCountPassage()"
-                                                                            class="qtyDec dropbtn">-
-                                                                    </button>
-
-                                                                    <input class="quantity form-control col-md-4"
-                                                                           min="0"
-                                                                           id="bebe"
-                                                                           readonly
-                                                                           value="0"
-                                                                           type="number" name="bebe">
-
-                                                                    <button type="button"
-                                                                            onclick="document.getElementById('bebe').stepUp();setCountPassage()"
-                                                                            class="qtyInc dropbtn bebeInc">+
-                                                                    </button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="passengers">
-
-                                                            <div class="d-flex align-items-center justify-content-between">
-                                                                <label>Bébé avec siège (-2ans)</label>
-
-                                                                <div class="qtyBtn d-flex align-items-center">
-                                                                    <button type="button"
-                                                                            onclick="document.getElementById('bebesiege').stepDown();setCountPassage()"
-                                                                            class="qtyDec dropbtn">-
-                                                                    </button>
-
-                                                                    <input class="quantity form-control" min="0"
-                                                                           id="bebesiege"
-                                                                           readonly value="0"
-                                                                           type="number" name="bebesiege">
-
-                                                                    <button type="button"
-                                                                            onclick="document.getElementById('bebesiege').stepUp();setCountPassage()"
-                                                                            class="qtyInc dropbtn">+
-                                                                    </button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="passengers">
-                                                            <div class="d-flex align-items-center justify-content-between">
-                                                                <label>Jeune (12-24 ans)</label>
-                                                                <div class="qtyBtn d-flex align-items-center">
-                                                                    <button type="button"
-                                                                            onclick="document.getElementById('jeune').stepDown();setCountPassage()"
-                                                                            class="qtyDec dropbtn">-
-                                                                    </button>
-
-                                                                    <input class="quantity form-control" min="0"
-                                                                           id="jeune"
-                                                                           readonly
-                                                                           value="0"
-                                                                           type="number" name="jeune">
-
-                                                                    <button type="button"
-                                                                            onclick="document.getElementById('jeune').stepUp();setCountPassage()"
-                                                                            class="qtyInc dropbtn">+
-                                                                    </button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="passengers">
-
-                                                            <div class="d-flex align-items-center justify-content-between">
-                                                                <label>Séniors (> 60 ans)</label>
-                                                                <div class="qtyBtn d-flex align-items-center">
-                                                                    <button type="button"
-                                                                            onclick="document.getElementById('senior').stepDown();setCountPassage()"
-                                                                            class="qtyDec dropbtn">-
-                                                                    </button>
-
-                                                                    <input class="quantity form-control" min="0"
-                                                                           id="senior"
-                                                                           readonly
-                                                                           value="0"
-                                                                           type="number" name="senior">
-
-                                                                    <button type="button"
-                                                                            onclick="document.getElementById('senior').stepUp();setCountPassage()"
-                                                                            class="qtyInc dropbtn">+
-                                                                    </button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                        </div>
-
-                                        <div class="col-md-3">
-                                            <div class="form-group">
-                                                <label class="label-index">
-                                                    Classe
-                                                </label>
-                                                <select class="select-search form-control select2-hidden-accessible "
-                                                        required
-                                                        name="classe">
-                                                    {# <option value="" default
-                                                             selected> {{ "classe"|trans }}</option>#}
-                                                    {% for class in classes.Resultat %}
-                                                        <option {% if class.id == classe %} selected {% endif %}
-                                                                value="{{ class.id }}">{{ class.typeClasse }}</option>
-                                                    {% endfor %}
-                                                </select>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <ul>
-                                                <li>
-                                                    <input type="checkbox" id="avec_baggages"
-                                                           value="avec_baggages" name="avec_baggages">
-                                                    <label for="avec_baggages"> Avec baggages</label>
-
-                                                </li>
-                                                <li>
-                                                    <input type="checkbox" id="remboursable"
-                                                           value="remboursable" name="remboursable">
-                                                    <label for="remboursable"> Remboursable </label>
-
-                                                </li>
-                                                <li>
-                                                    <input type="checkbox" id="vol_direct"
-                                                           name="vol_direct" value="vol_direct"/>
-                                                    <label for="vol_direct">Vol direct</label>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <button type="submit" class="theme-btn " id="btnSearch">RECHERCHER
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
+                            <form method="post" action="{% if availibility is defined %}{{ path('availibilityVol') }}{% else %}{{ path('volSearch') }}{% endif %}" class="form-reservation">
+                                {% include checkCustomTemplate('Aerien/form-filtre.html.twig') with {'params':params, 'show':show} %}
                             </form>
 
                         </div>
@@ -492,6 +93,7 @@
 
     </div>
 
+    {% if availibility is defined %}
     <!-- ================================
         START CARD AREA
     ================================= -->
@@ -1131,6 +733,7 @@
             </aside>
         </div><!-- end container -->
     </section><!-- end card-area -->
+    {% endif %}
     <!-- ================================
         END CARD AREA
     ================================= -->
@@ -1148,6 +751,7 @@
 
         {#var min_prix = {{ availibility.DataFiltre is not empty ? availibility.DataFiltre.min_prix : '0' }};#}
         {#var max_prix = {{ availibility.DataFiltre is not empty ? availibility.DataFiltre.max_prix : '0' }};#}
+        {% if availibility is defined %}
         var vjsRefineResult = new Vue({
             el: "#vjs-refine-result",
             data: {
@@ -1329,170 +933,6 @@
             components: {itemVol},
 
 
-        })
-
-
-        $(document).on('click', '.pagination-main li', function () {
-            $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 500, 'swing');
-        })
-
-        var params = {{ params|json_encode|raw }};
-        $(document).ready(function () {
-
-            if (params.allerRetour == 2) {
-                $('#date_aller_retour').removeClass("hidden");
-                $('#date_aller_simple').addClass("hidden");
-
-                $('#type_vol').val(2)
-                $('input[name="date_debut_fin"]').daterangepicker({
-                    startDate: moment(params.dateDebut),
-                    endDate: moment(params.dateFin),
-                    locale: {
-                        format: 'DD/MM/YYYY'
-                    },
-                });
-                $('#recap_date').html(params.dateDebut + ' / ' + params.dateFin);
-                $('#recap_destinations').html(params.departDe.replace(/.*#/, '') + ' - ' + params.arriveeA.replace(/.*#/, ''))
-                $('#aller_retour').addClass('active');
-                $('#aller_simple').removeClass('active');
-
-                $("input[name^='multi[destinations]'][name$='[depart]']").each(function (j) {
-                    $(this).removeAttr('required');
-                });
-                $("input[name^='multi[destinations]'][name$='[arrivee]']").each(function (j) {
-                    $(this).removeAttr('required');
-                });
-
-            }
-
-            else if (params.allerRetour == 1) {
-                $('#type_vol').val(1)
-                $('input[name="date_debut"]').daterangepicker({
-                    singleDatePicker: true,
-                    startDate: moment(params.dateDebut),
-                    locale: {
-                        format: 'DD/MM/YYYY'
-                    },
-                });
-
-                var dateDebut = params.dateDebut;
-                /*if (dateDebut === 'now') {
-                    var currentDate = new Date()
-                    dateDebut = currentDate.getFullYear() + '-' + (currentDate.getMonth() + 1) + '-' + currentDate.getDate()
-                }*/
-                $('#recap_date').html(dateDebut);
-                $('#recap_destinations').html(params.departDe.replace(/.*#/, '') + ' - ' + params.arriveeA.replace(/.*#/, ''))
-
-                $("input[name^='multi[destinations]'][name$='[depart]']").each(function (j) {
-                    $(this).removeAttr('required');
-                });
-                $("input[name^='multi[destinations]'][name$='[arrivee]']").each(function (j) {
-                    $(this).removeAttr('required');
-                });
-
-            }
-
-            else {
-                $('#type_vol').val(3)
-                var recap_destinations = "";
-                var recap_date = " ";
-
-                Lignes.destinations.splice(0, 1); // éliminer array destination vide
-                for (var i = 0; i < params.bounds.length; i++) {
-                    recap_date += params.bounds[i].departureDate + ' /';
-
-                    recap_destinations += params.bounds[i].origin.replace(/.*#/, '') + ' - ' + params.bounds[i].destination.replace(/.*#/, '') + "<br/>";
-
-                    Lignes.destinations.push({
-                        de: params.bounds[i].origin.replace(/.*#/, ''),
-                        a: params.bounds[i].destination.replace(/.*#/, ''),
-                        date: moment(params.bounds[i].departureDate).format('DD/MM/YYYY')
-                    });
-                }
-
-
-                $('#recap_date').html(recap_date.slice(0, -2));
-                $('#recap_destinations').html(recap_destinations.slice(0, -5) + ' (Multi-destination)');
-
-                $('#aller_simple').removeClass('active');
-                $('#multi_destination').addClass("active"); // id of <li>
-                $('#multi-destination').removeClass("hidden"); // id of <div>
-                $('#unique-destination').addClass("hidden");
-
-                 $('#depart').removeAttr('required');
-                 $('#arrivee').removeAttr('required');
-
-                /*$("input[name^='multi[destinations]'][name$='[departDe]']").attr('required', 'required');
-                $("input[name^='multi[destinations]'][name$='[arriveeA]']").attr('required', 'required');*/
-
-            }
-
-            var recap_passagers = '';
-            var nbre_passager;
-            if (params.adulte !== '0' && params.adulte !== 0) {
-                recap_passagers += params.adulte + ' Adulte(s), ';
-                nbre_passager = parseInt(params.adulte);
-                $('[name="adulte"]').val(parseInt(params.adulte));
-            }
-            if (params.enfant !== '0' && params.enfant !== 0) {
-                recap_passagers += params.enfant + ' Enfant(s), ';
-                nbre_passager += parseInt(params.enfant);
-                $('[name="enfant"]').val(parseInt(params.enfant));
-            }
-            if (params.bebe !== '0' && params.bebe !== 0) {
-                recap_passagers += params.bebe + ' Bébé(s) sur les genoux, ';
-                nbre_passager += parseInt(params.bebe);
-                $('[name="bebe"]').val(parseInt(params.bebe));
-            }
-            if (params.bebesiege !== '0' && params.bebesiege !== 0) {
-                recap_passagers += params.bebesiege + ' Bébé(s) avec siège, ';
-                nbre_passager += parseInt(params.bebesiege);
-                $('[name="bebesiege"]').val(parseInt(params.bebesiege));
-            }
-            if (params.jeune !== '0' && params.jeune !== 0) {
-                recap_passagers += params.jeune + ' Jeune(s), ';
-                nbre_passager += parseInt(params.jeune);
-                $('[name="jeune"]').val(parseInt(params.jeune));
-            }
-            if (params.senior !== '0' && params.senior !== 0) {
-                recap_passagers += params.senior + ' Senior(s), ';
-                nbre_passager += parseInt(params.senior);
-                $('[name="senior"]').val(parseInt(params.senior));
-            }
-
-            if (recap_passagers !== '') {
-                recap_passagers = recap_passagers.slice(0, -2);} // Remove the last two characters (', ')
-            $('#recap_passagers').html(recap_passagers);
-            $('#passager').val('Passager(s) : ' + nbre_passager);
-
-            var recap_checkboxs = '';
-            if (params.avecBaggage === true) {
-                recap_checkboxs += '<b class="hidden-sm">| </b> Avec baggages ';
-                document.getElementById("avec_baggages").checked = true ;
-            }
-            if (params.remboursable === true) {
-                recap_checkboxs += '<b class="hidden-sm">| </b> Remboursable ';
-                document.getElementById("remboursable").checked = true ;
-            }
-            if (params.directVol === true) {
-                recap_checkboxs += '<b class="hidden-sm">| </b> Vol direct';
-                document.getElementById("vol_direct").checked = true ;
-            }
-            $('#recap_checkboxs').html(recap_checkboxs);
-
-            var classes = {{ classes.Resultat|json_encode|raw }};
-            $.each(classes, function(index, classe) {
-                if (classe.id === parseInt(params.classe))
-                    $('#recap_classe').html(classe.typeClasse);
-            });
-
-            if (Array.isArray(params.departDe) == false) {
-                $('[name="depart"]').val(params.departDe.replace(/.*#/, ''));
-                $('[name="arrivee"]').val(params.arriveeA.replace(/.*#/, ''));
-
-                $('[name="departDe"]').val(params.departDe);
-                $('[name="arriveeA"]').val(params.arriveeA);
-            }
         })
 
         $(document).on('submit', '.form-reservation', function (e) {
@@ -1696,6 +1136,15 @@
                 })
             }
         });
+
+        {% endif %}
+
+        $(document).on('click', '.pagination-main li', function () {
+            $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 500, 'swing');
+        })
+
+        var params = {{ params|json_encode|raw }};
+
 
         $('#aller_retour').click(function () {
             $('#date_aller_retour').removeClass("hidden");
@@ -2061,16 +1510,48 @@
         })
 
         $(document).on('click', '.passengers [type=button]', function () {
+            {% if show %}
             if ($('#bebe').val() < $('#adulte').val())
                 $('.bebeInc').prop('disabled', false)
             else {
                 $('.bebeInc').prop('disabled', true)
                 $('#bebe').val($('#adulte').val());
             }
+
+            {% else %}
+            if ($('#adulte').val() == 1)
+                $('.adulteDec').prop('disabled', true)
+            else
+                $('.adulteDec').prop('disabled', false)
+
+            // Define an array of objects containing input IDs and corresponding class names
+            var inputs = [
+                { id: '#adulte', class: '.adulteInc' },
+                { id: '#enfant', class: '.enfantInc' },
+                { id: '#bebe', class: '.bebeInc' }
+            ];
+
+            // Iterate over each input object
+            inputs.forEach(function(input) {
+                var value = $(input.id).val(); // Get the value of the input
+
+                // Enable or disable increment/decrement buttons based on the input value
+
+                if (value == 9) {
+                    $(input.class).prop('disabled', true);
+                } else {
+                    $(input.class).prop('disabled', false);
+                }
+            });
+            {% endif %}
         })
 
         function setCountPassage() {
+            {% if show %}
             document.getElementById('passager').value = 'Passager(s) : ' + (parseInt(document.getElementById('adulte').value) + parseInt(document.getElementById('enfant').value) + parseInt(document.getElementById('bebe').value) + parseInt(document.getElementById('bebesiege').value) + parseInt(document.getElementById('jeune').value) + parseInt(document.getElementById('senior').value))
+            {% else %}
+            document.getElementById('passager').value = 'Passager(s) : ' + (parseInt(document.getElementById('adulte').value) + parseInt(document.getElementById('enfant').value) + parseInt(document.getElementById('bebe').value))
+            {% endif %}
         }
 
         function myFunction() {
@@ -2143,11 +1624,15 @@
                 onClickAfter: function (node, a, item, event) {
                     jQuery(node).val(item.libelle);
 
-                    if (item.libelle == $('input[name="depart"]').val())
+                    if (item.libelle == $('input[name="depart"]').val()) {
                         ($('input[name="departDe"]')).val(`${item.id}#${$('input[name="depart"]').val()}`);
+                        ($('input[name="codeDepartDe"]')).val(`${item.code}`);
+                    }
 
-                    if (item.libelle == $('input[name="arrivee"]').val())
+                    if (item.libelle == $('input[name="arrivee"]').val()) {
                         ($('input[name="arriveeA"]')).val(`${item.id}#${$('input[name="arrivee"]').val()}`);
+                        ($('input[name="codeArriveeA"]')).val(`${item.code}`);
+                    }
                 },
                 onSendRequest: function (node, query) {
                     jQuery(node).parent().removeClass('input-marker').addClass('input-spinner');
@@ -2192,6 +1677,13 @@
 
                             });
 
+                            {% if not show %}
+                            var divElement = document.querySelector('.multi-destinations');
+                            var btnDelete = divElement.querySelectorAll('div.btn.deleteLigne');
+                            if (btnDelete.length == 6 )
+                                //document.getElementById( 'elemtId' ).style.display = 'none';
+                                $('.addLigne').addClass("hidden");
+                            {% endif %}
                         })
 
                         $.typeahead({
@@ -2247,11 +1739,15 @@
 
                                     if (item.libelle === $("input[name='multi[destinations][" + i + "][depart]']").val()) {
                                         ($("input[name='multi[destinations][" + i + "][departDe]']")).val(`${item.id}#${$("input[name='multi[destinations][" + i + "][depart]']").val()}`);
+
+                                        ($("input[name='multi[destinations][" + i + "][codeDepartDe]']")).val(`${item.code}`);
                                         Lignes.destinations[i].de = $("input[name='multi[destinations][" + i + "][depart]']").val()
                                     }
 
                                     if (item.libelle === $("input[name='multi[destinations][" + i + "][arrivee]']").val()) {
                                         ($("input[name='multi[destinations][" + i + "][arriveeA]']")).val(`${item.id}#${$("input[name='multi[destinations][" + i + "][arrivee]']").val()}`);
+
+                                        ($("input[name='multi[destinations][" + i + "][codeArriveeA]']")).val(`${item.code}`);
                                         Lignes.destinations[i].a = $("input[name='multi[destinations][" + i + "][arrivee]']").val()
                                     }
 
@@ -2272,6 +1768,13 @@
                 },
                 deleteLigne: function (i) {
                     this.destinations.splice(i, 1)
+
+                    {% if not show %}
+                    var divElement = document.querySelector('.multi-destinations');
+                    var btnDelete = divElement.querySelectorAll('div.btn.deleteLigne');
+                    if (btnDelete.length == 6 )
+                        $('.addLigne').removeClass("hidden");
+                    {% endif %}
                 }
             },
             mounted() {
