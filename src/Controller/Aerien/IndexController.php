@@ -36,8 +36,8 @@ class IndexController extends AbstractController
     public function sourceTypeaheadAirport(WSAerien $WSAerien, Request $request)
     {
         $listAirports = $WSAerien->ListAirportsTypeahead([
-            'query' => $_POST['query'],
-            'length' => $_POST['length']
+            'query' => $_GET['query'],
+            'length' => $_GET['length']
         ]);
         return new JsonResponse($listAirports['Resultat']);
     }
