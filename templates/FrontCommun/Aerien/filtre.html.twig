@@ -935,8 +935,9 @@
 
         })
 
+        {% endif %}
+
         $(document).on('submit', '.form-reservation', function (e) {
-            var passager = document.getElementById('passager');
             var allInputs = true;
 
             if ($('#multi_destination').hasClass('active')) {
@@ -947,16 +948,21 @@
                 });
             }
 
+            if (allInputs == false) {
+                viewAlert("Vous devez entrer le/les heure(s) de départ", "danger");
+                return false;
+            }
+
+            {% if show %}
+            var passager = document.getElementById('passager');
+
             if (passager.value === "Passager(s) : 0") {
                 viewAlert("Vous devez au mininmum avoir un passager ", "danger");
                 return false;
             }
-            else if (allInputs == false) {
-                viewAlert("Vous devez entrer le/les heure(s) de départ", "danger");
-                return false;
-            }
+
             else {
-               // return true;
+                // return true;
                 e.preventDefault();
                 var form = $(this);
                 var url = form.attr('action');
@@ -1137,10 +1143,11 @@
                     }
                 })
             }
+
+            {% endif %}
+
         });
-
-        {% endif %}
-
+        
         $(document).on('click', '.pagination-main li', function () {
             $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 500, 'swing');
         })
