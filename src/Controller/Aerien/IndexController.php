@@ -13,6 +13,7 @@ use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -27,6 +28,18 @@ class IndexController extends AbstractController
     {
         $this->service = $service;
         $this->WSAerien = $WSAerien;
+    }
+
+    /**
+     * @Route("/airport-typeahead",name="airport_typeahead")
+     */
+    public function sourceTypeaheadAirport(WSAerien $WSAerien, Request $request)
+    {
+        $listAirports = $WSAerien->ListAirportsTypeahead([
+            'query' => $_POST['query'],
+            'length' => $_POST['length']
+        ]);
+        return new JsonResponse($listAirports['Resultat']);
     }
 
     /**
