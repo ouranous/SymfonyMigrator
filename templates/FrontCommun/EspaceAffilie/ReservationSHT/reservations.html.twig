@@ -11,6 +11,10 @@
 
 {% block body %}
     <style>
+        .line-through {
+            text-decoration: line-through
+        }
+
         .ssc-line {
             height: 30px;
         }
@@ -169,16 +173,11 @@
                                         </td>
                                         <td class="text-right">
                                             <template v-if="book.commission > 0">
-                                                <span class="small"> {{ "Achat:"|trans }}  ${ book.achat }<sup>{{ deviseAgence().symbole }}</sup><br></span>
-                                                <span class="small"> {{ "Comm.:"|trans }}  ${ book.commission }<sup>{{ deviseAgence().symbole }}</sup><br></span>
+                                                <span :class="book.etat == 9 ? 'line-through' : ''" class="small"> {{ "Achat:"|trans }}  ${ book.achat }<sup>{{ deviseAgence().symbole }}</sup><br></span>
+                                                <span :class="book.etat == 9 ? 'line-through' : ''" class="small"> {{ "Comm.:"|trans }}  ${ book.commission }<sup>{{ deviseAgence().symbole }}</sup><br></span>
                                             </template>
-                                            <template v-if="book.etat == 9">
-                                                <b style="text-decoration: line-through">${ book.vente }<sup>{{ deviseAgence().symbole }}</sup></b><br>
-                                                <b>${ book.frais }<sup>{{ deviseAgence().symbole }}</sup></b>
-                                            </template>
-                                            <template v-else>
-                                                <b>${ book.vente }<sup>{{ deviseAgence().symbole }}</sup></b>
-                                            </template>
+                                            <b :class="book.etat == 9 ? 'line-through' : ''">${book.vente}<sup>{{ deviseAgence().symbole }}</sup></b><br>
+                                            <b v-if="book.etat == 9">${book.frais}<sup>{{ deviseAgence().symbole }}</sup></b>
                                         </td>
                                         <td class="text-center">
                                             <a :href="'{{ path("espace_affilie_reservation_detail#{archive ? '_archive' : ''}",{id: '_id_' }) }}'.replace('_id_',book.id)"
