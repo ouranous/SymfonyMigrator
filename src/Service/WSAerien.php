@@ -24,6 +24,12 @@ class WSAerien
     }
 
     public
+    function ListAirportsTypeahead($param)
+    {
+        return call_user_func($this->webService, 'VOL', 'ListAirportsTypeahead',$param);
+    }
+
+    public
     function Classe()
     {
         return call_user_func($this->webService, 'VOL', 'Classe',[],$this->requestStack->getCurrentRequest()->getLocale());

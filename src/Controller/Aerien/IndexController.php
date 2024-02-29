@@ -7,12 +7,8 @@ namespace App\Controller\Aerien;
 use App\Service\Generale;
 use App\Service\WSAerien;
 use App\Service\WSCMS;
-use App\Service\WSSejourHotel;
-use Cassandra\Date;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
@@ -21,7 +17,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Validator\Constraints\DateTime;
 
 /**
  * @Route("/aerien")
@@ -33,6 +28,18 @@ class IndexController extends AbstractController
     {
         $this->service = $service;
         $this->WSAerien = $WSAerien;
+    }
+
+    /**
+     * @Route("/airport-typeahead",name="airport_typeahead")
+     */
+    public function sourceTypeaheadAirport(WSAerien $WSAerien, Request $request)
+    {
+        $listAirports = $WSAerien->ListAirportsTypeahead([
+            'query' => $_GET['query'],
+            'length' => $_GET['length']
+        ]);
+        return new JsonResponse($listAirports['Resultat']);
     }
 
     /**
@@ -208,6 +215,7 @@ class IndexController extends AbstractController
             'classe' => $class,
             'availibility' => $availibility,
             'params' => $params,
+            'show' => true // afficher des elts spécifique pour Rt avec xml
         ));
     }
 
@@ -645,5 +653,142 @@ class IndexController extends AbstractController
         return $this->render($this->service->checkCustomTemplate("Aerien/success.html.twig"), [
             'success' => $reservation
             ]);
+    }
+
+
+    /**
+     * @Route("/vol-search", name="volSearch")
+     */
+    public function searchVol(Request $request, WSAerien $WSAerien)
+    {
+
+        try {
+            $classes['Resultat'] = [
+                [
+                    'id' => 'Y',
+                    'typeClasse' => 'Economy'
+                ],
+                [
+                    'id' => 'W',
+                    'typeClasse' => 'Premium Economy'
+                ],
+                [
+                    'id' => 'C',
+                    'typeClasse' => 'Business'
+                ],
+                [
+                    'id' => 'F',
+                    'typeClasse' => 'First'
+                ]
+            ];
+
+            if ($request->isMethod('POST')) {
+
+                $class = $request->get('classe');
+
+                $months = ['01' => 'Jan', '02' => 'Feb', '03' => 'Mar', '04' => 'Apr', '05' => 'May', '06' => 'Jun', '07' => 'Jul', '08' => 'Aug', '09' => 'Sep', '10' => 'Oct', '11' => 'Nov', '12' => 'Dec'];
+
+                $bagage = $request->get('avec_baggages')? 'true' : 'false';
+                $direct = $request->get('vol_direct') ? 'true' : 'false';
+                $remboursable = $request->get('remboursable') ? 'true' : 'false';
+
+                $params = [
+                    'direct' => "&direct=$direct",
+                    'ref' => "&ref=$remboursable",
+                    'langCode' => '&langCode=FR',
+                    'baggage' => "&baggage=$bagage",
+                ];
+
+                $params['passagers'] = '&adult=' . $request->get('adulte') . '&child=' . $request->get('enfant') . '&infant=' . $request->get('bebe');
+
+                if ($request->get('allerRetour') == 1) {
+                    $date_debut = explode('/', $request->get('date_debut'));
+                    $date_debut[1] = $months[$date_debut[1]];
+                    $date_debut = implode('-', $date_debut);
+
+                    $params['key'] = '&key=OW';
+                    $params['triptype'] = '&triptype=1';
+
+                    $params['destinations'] = 'dep1=' . $request->get('codeDepartDe') . '&ret1=' . $request->get('codeArriveeA') . '&dtt1=' . $date_debut . '&cl1=' . $class;
+
+                } elseif ($request->get('allerRetour') == 2) {
+                    $debut_fin = explode(' - ', $request->get('date_debut_fin'));
+
+                    $date_debut = explode('/', $debut_fin[0]);
+                    $date_debut[1] = $months[$date_debut[1]];
+                    $date_debut = implode('-', $date_debut);
+
+                    $date_fin = explode('/', $debut_fin[1]);
+                    $date_fin[1] = $months[$date_fin[1]];
+                    $date_fin = implode('-', $date_fin);
+
+
+                    $params['destinations'] = 'dep1=' . $request->get('codeDepartDe') . '&ret1=' . $request->get('codeArriveeA') . '&dtt1=' . $date_debut . '&cl1=' . $class . '&dep2=' . $request->get('codeArriveeA') . '&ret2=' . $request->get('codeDepartDe') . '&dtt2=' . $date_fin . '&cl2=' . $class;
+
+                    $params['key'] = '&key=IRT';
+                    $params['triptype'] = '&triptype=2';
+                } else/*if ($request->get('allerRetour') == 3)*/ {
+
+                    $destinations = $request->get('multi');
+                    $destinations = $destinations['destinations'];
+
+                    $params['destinations'] = array_map(function ($index) use ($destinations, $class, $months) {
+                        $date = explode('/', $destinations[$index]['dateDepart']);
+                        $date[1] = $months[$date[1]];
+                        $date = implode('-', $date);
+
+                        $i = $index + 1;
+                        $destinations_string = "dep$i=" . $destinations[$index]['codeDepartDe'] . "&ret$i=" . $destinations[$index]['codeArriveeA'] . "&dtt$i=" . $date . "&cl$i=" . $class;
+
+                        $length_destinations = count($destinations);
+                        $destinations_vides = "";
+                        if ($length_destinations <= 3) {
+                            for ($j = $length_destinations + 1; $j <= 3; $j++) {
+                                $destinations_vides .= "&dep$j=&ret$j=&dtt$j=&cl$j=";
+                            }
+                        }
+                        if ($length_destinations >= 4 and $length_destinations <= 6) {
+                            for ($j = $length_destinations + 1; $j <= 6; $j++) {
+                                $destinations_vides .= "&dep$j=&ret$j=&dtt$j=&cl$j=";
+                            }
+                        }
+
+
+                        if ($index === count($destinations) - 1) {
+                            return $destinations_string .= $destinations_vides;
+                        }
+
+                        return $destinations_string;
+
+
+                    }, array_keys($destinations), $destinations);
+
+
+                    $params['destinations'] = implode('&', $params['destinations']);
+
+                    if (count($destinations) > 3) {
+                        $params['key'] = '&key=NMC';
+                        $params['triptype'] = '&triptype=3';
+                    } else {
+                        $params['key'] = '&key=MC';
+                        $params['triptype'] = '&triptype=1';
+                    }
+                }
+
+                $path = "https://tunivision.amadeusonlinesuite.com/Flight/search?" . $params['destinations'] . $params['triptype'] . $params['passagers'] . $params['direct'] . $params['key'] . $params['langCode'] . '&airlines=' . $params['ref'] . '&curr=' . $params['baggage'];
+
+                return $this->redirect($path);
+
+            }
+        } catch (\Exception $exception) {
+            $this->addFlash('danger', $exception->getMessage() . " - File: " . $exception->getFile() . " - Line: " . $exception->getLine());
+        }
+
+        return $this->render($this->service->checkCustomTemplate('Aerien/filtre.html.twig'), array(
+            'classes' => $classes,
+            'classe' => $request->get('classe'),
+            'params' => null,
+            'show' => false
+        ));
     }
 }
