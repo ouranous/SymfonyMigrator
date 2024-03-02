@@ -31,7 +31,7 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/", name="accueil")
+     * @Route("/", name="accueil",options={"sitemap":true})
      */
     public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request,WSLocationVoiture $WSLocationVoiture,WSAerien $WSAerien): Response
     {
