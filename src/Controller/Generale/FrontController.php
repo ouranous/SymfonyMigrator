@@ -87,7 +87,7 @@ class FrontController extends AbstractController
                 $mots = array_column($data, 0);
                 foreach (explode(",", $langues) as $i => $langue)
                     file_put_contents("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.$langue.yaml", Yaml::dump(array_combine($mots, array_column($data, $i + 1))));
-                file_put_contents("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.$langue.yaml", Yaml::dump(array_combine($mots, $mots)));
+                file_put_contents("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.all.yaml", Yaml::dump(array_combine($mots, $mots)));
 
                 do {
                     $result = shell_exec("rm -rf ../var/cache/prod");
