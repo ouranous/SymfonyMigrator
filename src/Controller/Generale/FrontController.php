@@ -90,11 +90,11 @@ class FrontController extends AbstractController
                 file_put_contents("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.all.yaml", Yaml::dump(array_combine($mots, $mots)));
 
                 do {
-                    $result = shell_exec("rm -rf ../var/cache/prod");
+                    $result = shell_exec("rm -rf ../var/cache/prod/*");
                 } while ($result != "");
 
                 do {
-                    $result = shell_exec("rm -rf ../var/cache/dev");
+                    $result = shell_exec("rm -rf ../var/cache/dev/*");
                 } while ($result != "");
 
                 return new JsonResponse(['status' => 1, 'error' => '']);

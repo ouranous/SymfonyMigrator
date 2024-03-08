@@ -76,7 +76,7 @@ class IndexController extends AbstractController
     );
 
     /**
-         * @Route("/circuits-en-tunisie-organise/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_circuitorganise_liste", defaults={"type":3,"themes":"all","destinations":"all","pays":"all"})
+     * @Route("/circuits-en-tunisie-organise/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_circuitorganise_liste", defaults={"type":3,"themes":"all","destinations":"all","pays":"all"})
      * @Route("/croisieres/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_croisieres_liste", defaults={"type":5,"themes":"all","destinations":"all","pays":"all"})
      * @Route("/voyages-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_voyagecarte_liste", defaults={"type":2,"themes":"all","destinations":"all","pays":"all"})
      * @Route("/circuits-en-tunisie-a-la-carte/liste/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_circuitcarte_liste", defaults={"type":4,"themes":"all","destinations":"all","pays":"all"})
