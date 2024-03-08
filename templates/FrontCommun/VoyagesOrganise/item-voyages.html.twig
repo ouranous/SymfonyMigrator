@@ -36,6 +36,7 @@
                     description = description.slice(0, 120) + '...'
                 return {
                     details: this.response,
+                    url_details: Routing.generate('{{ route_details }}', {slug: this.response.slug}),
                     photo: photo,
                     depart_retour: depart_retour,
                     description: description,
@@ -73,7 +74,7 @@
 
                 return this.voyages
                     .filter(voyage => {
-                       /* {% if app.request.get('themes') == 'all' and app.request.get('destinations') == 'all' and app.request.get('pays') == 'all' %}
+                        /* {% if app.request.get('themes') == 'all' and app.request.get('destinations') == 'all' and app.request.get('pays') == 'all' %}
                         window.history.pushState('data', 'title', vjsRefineResult.routeFiltre());
                         {% endif %}*/
 
@@ -87,12 +88,12 @@
                     })
                     .sort((a, b) => {
 
-                        let trie = vjsSortResult.trie.split('-')[0];
-                        let direction = (vjsSortResult.trie.split('-')[1] == 'asc' ? 1 : -1);
+                            let trie = vjsSortResult.trie.split('-')[0];
+                            let direction = (vjsSortResult.trie.split('-')[1] == 'asc' ? 1 : -1);
 
-                        var a1 = a[trie], b1 = b[trie];
-                        if (a1 == b1) return 0;
-                        return a1 > b1 ? 1 * direction : -1 * direction;
+                            var a1 = a[trie], b1 = b[trie];
+                            if (a1 == b1) return 0;
+                            return a1 > b1 ? 1 * direction : -1 * direction;
                         }
                     );
             }

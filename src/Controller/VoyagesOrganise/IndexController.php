@@ -98,9 +98,18 @@ class IndexController extends AbstractController
             return $this->redirectToRoute($request->get('_route'), $request->get('_route_params'));
         }
 
+        if ($request->get('nameType')) {
+            $this->typeVoyages[$type] = $request->get('nameType');
+            $this->routeListeVoyageByType[$type]=[
+                'libelle' => $request->get('nameType'),
+                'route' => $request->get('_route'),
+                'route_details' => $request->get('routeDetails')
+            ];
+        }
 
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/listvoyages.html.twig'), [
             'title' => $session->get($key, $this->typeVoyages[$type]),
+            'route_details'=>$this->routeListeVoyageByType[$type]['route_details'],
             /*'detailsVoyages'=>$detailsVoyages,*/
             'themes' => $themes,
             'destinations' => $destinations,
@@ -130,12 +139,13 @@ class IndexController extends AbstractController
         return new JsonResponse($voyages);
     }
 
-    public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
+    public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session,Request $request): Response
     {
-
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
+        $type = $detailsVoyages['Resultat']['type'];
 
-        $type = $detailsVoyages['Resultat'] ['type'];
+        if ($request->get('nameType'))
+            $this->routeListeVoyageByType[$type]['libelle'] =$request->get('nameType');
 
         $trail->add($this->routeListeVoyageByType[$type]['libelle'], $this->routeListeVoyageByType[$type]['route']);
 

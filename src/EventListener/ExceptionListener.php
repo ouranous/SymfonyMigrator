@@ -28,10 +28,10 @@ class ExceptionListener
 
     public function onKernelException(ExceptionEvent $event)
     {
-        $exception = $event->getThrowable();
-        if ($exception instanceof NotFoundHttpException)
-            $event->setResponse(new RedirectResponse($this->container->get('router')->generate('accueil')));
-        else
-            $event->setResponse(new Response($this->container->get('twig')->render('bundles/TwigBundle/Exception/error500.html.twig', ['exception' => $exception])));
+//        $exception = $event->getThrowable();
+//        if ($exception instanceof NotFoundHttpException)
+//            $event->setResponse(new RedirectResponse($this->container->get('router')->generate('accueil')));
+//        else
+//            $event->setResponse(new Response($this->container->get('twig')->render('bundles/TwigBundle/Exception/error500.html.twig', ['exception' => $exception])));
     }
 }
