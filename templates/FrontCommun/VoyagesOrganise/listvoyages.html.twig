@@ -167,50 +167,52 @@
     <script src="{{ asset('assets-commun/js/vuejs-component/vue-paginate.js') }}"></script>
     <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
     <script>
-        if ($("#vjs-refine-result").length == 1)
-            var vjsRefineResult = new Vue({
-                el: "#vjs-refine-result",
-                data: {
-                    voyage_loading: 0,
-                    liste_destinations: [],
-                    liste_themes: [],
-                    liste_pays: [],
-                    filtre_destinations: [],
-                    filtre_themes: [],
-                    filtre_pays: [],
-                    visible: true,
-                },
-                components: {
-                    'vueSlider': window['vue-slider-component'],
-                },
-                methods: {
-                    routeFiltre() {
-                        var themes = []
-                        var destinations = []
-                        var pays = []
+        if ($("#vjs-refine-result").length == 0)
+            $('body').append('<div id="vjs-refine-result"></div>')
 
-                        for (let valeur of this.filtre_themes)
-                            themes.push(vjsListvoyages.referentielle.themes[valeur])
-                        for (let valeur of this.filtre_destinations)
-                            destinations.push(vjsListvoyages.referentielle.destinations[valeur])
-                        for (let valeur of this.filtre_pays)
-                            pays.push(vjsListvoyages.referentielle.pays[valeur].id)
+        var vjsRefineResult = new Vue({
+            el: "#vjs-refine-result",
+            data: {
+                voyage_loading: 0,
+                liste_destinations: [],
+                liste_themes: [],
+                liste_pays: [],
+                filtre_destinations: [],
+                filtre_themes: [],
+                filtre_pays: [],
+                visible: true,
+            },
+            components: {
+                'vueSlider': window['vue-slider-component'],
+            },
+            methods: {
+                routeFiltre() {
+                    var themes = []
+                    var destinations = []
+                    var pays = []
 
-                        var url = Routing.generate('{{ app.request.get('_route') }}', {
-                            themes: themes.length == 0 ? 'all' : themes.join(','),
-                            destinations: destinations.length == 0 ? 'all' : destinations.join(','),
-                            pays: pays.length == 0 ? 'all' : pays.join(',')
-                        })
+                    for (let valeur of this.filtre_themes)
+                        themes.push(vjsListvoyages.referentielle.themes[valeur])
+                    for (let valeur of this.filtre_destinations)
+                        destinations.push(vjsListvoyages.referentielle.destinations[valeur])
+                    for (let valeur of this.filtre_pays)
+                        pays.push(vjsListvoyages.referentielle.pays[valeur].id)
 
-                        return url;
-                    }
-                },
-                mounted() {
-                },
-                updated() {
-                    $('aside#sidebar').toggle(this.visible)
+                    var url = Routing.generate('{{ app.request.get('_route') }}', {
+                        themes: themes.length == 0 ? 'all' : themes.join(','),
+                        destinations: destinations.length == 0 ? 'all' : destinations.join(','),
+                        pays: pays.length == 0 ? 'all' : pays.join(',')
+                    })
+
+                    return url;
                 }
-            })
+            },
+            mounted() {
+            },
+            updated() {
+                $('aside#sidebar').toggle(this.visible)
+            }
+        })
 
         $(document).on('click', '.pagination-main li', function () {
             $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 700, 'swing');
