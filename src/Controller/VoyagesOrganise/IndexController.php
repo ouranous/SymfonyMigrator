@@ -39,7 +39,6 @@ class IndexController extends AbstractController
 
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/listvoyages.html.twig'), [
             'title' => $session->get($key, $request->get('nameType')),
-            'route_details' => $request->get('routeDetails'),
             /*'detailsVoyages'=>$detailsVoyages,*/
             'themes' => $themes,
             'destinations' => $destinations,
