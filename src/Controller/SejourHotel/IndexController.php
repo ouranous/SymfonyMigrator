@@ -92,11 +92,6 @@ class IndexController extends AbstractController
         return new JsonResponse($BookingCreation);
     }
 
-    /**
-     * @Route("/tarif-dispo",
-     *     options={"expose"=true},
-     *     name="tarif_dispo")
-     */
     public function tarifDispo(WSSejourHotel $sejourHotel, WSCMS $WSCMS, Trail $trail, Session $session, Request $request, SluggerInterface $slugger): Response
     {
         $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
@@ -197,11 +192,6 @@ class IndexController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('SejourHotel/tarif-dispo.html.twig'), $BookingCreation);
     }
 
-    /**
-     * @Route("/confirmation/{id}",
-     *     options={"expose"=true},
-     *     name="confirmation_sejour")
-     */
     public function confirmation($id, WSSejourHotel $sejourHotel, Trail $trail, Session $session, SluggerInterface $slugger): Response
     {
         $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id, "dev" => false, "DisableClientVerification" => true]);
@@ -228,12 +218,6 @@ class IndexController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('SejourHotel/confirmation.html.twig'), $BookingDetails);
     }
 
-    /**
-     * @Route("/echec/{detailsPayement}",
-     *     name="echec_sejour",
-     *     defaults={"detailsPayement"=null}
-     * )
-     */
     public function echec($detailsPayement): Response
     {
         if ($detailsPayement) {
@@ -248,12 +232,6 @@ class IndexController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/details/{slug}/{id}-{city}-{source}/{checkin}/{nuitees}/{rooms}",
-     *     options={"expose"=true},
-     *     name="details_hotel",
-     *     defaults={"checkin":"now","nuitees":1,"rooms":"2","city":"~","source":"~"})
-     */
     public function detailsHotel($id, $source, $city, WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
     {
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
@@ -362,12 +340,6 @@ class IndexController extends AbstractController
         return new JsonResponse(array('tarifjour' => $result, 'stopsales' => []));
     }
 
-    /**
-     * @Route("/{pays}-{ville}/{hotel}/{checkin}/{nuitees}/{rooms}/{hotelMonde}/{source}",
-     *     options={"expose"=true},
-     *     name="sejour_hotel_availability",
-     *     defaults={"checkin":"now","nuitees":1,"rooms":"2","pays":"all","ville":"all","hotel":"tous","source":"all","hotelMonde":0})
-     */
     public function searchHotel($ville, $hotel, $hotelMonde): Response
     {
         if (!$this->service->hasModule('sejour')) {

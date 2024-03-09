@@ -56,7 +56,7 @@ class IndexController extends AbstractController
         $voyages = array();
         foreach ($listeVoyages['Resultat'] as $voyage) {
             $_voyages = $voyage;
-            //$_voyages['route'] = $this->get('router')->generate($this->routeListeVoyageByType[$voyage['type']]['route_details'], array('slug' => $voyage['slug']));
+            $_voyages['route'] = $this->get('router')->generate($this->routeListeVoyageByType[$voyage['type']]['route_details'], array('slug' => $voyage['slug']));
             $voyages['Voyage'][] = $_voyages;
         }
         $voyages['filtre'] = $listeVoyages['filtre'];
