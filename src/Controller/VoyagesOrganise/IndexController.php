@@ -28,6 +28,9 @@ class IndexController extends AbstractController
             return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
         }
 
+        $session->set('nameType', $request->get('nameType'));
+        $session->set('routeDetails', $request->get('routeDetails'));
+
         $key = "title_{$request->get('_route')}_" . implode('-', $request->get('_route_params'));
         if (isset($_GET['title'])) {
             $session->set($key, $_GET['title']);
@@ -36,7 +39,7 @@ class IndexController extends AbstractController
 
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/listvoyages.html.twig'), [
             'title' => $session->get($key, $request->get('nameType')),
-            'route_details'=>$request->get('routeDetails'),
+            'route_details' => $request->get('routeDetails'),
             /*'detailsVoyages'=>$detailsVoyages,*/
             'themes' => $themes,
             'destinations' => $destinations,
@@ -46,7 +49,7 @@ class IndexController extends AbstractController
 
     }
 
-    public function jsonVoyages($type, WSVoyagesOrganise $voyagesOrganise)
+    public function jsonVoyages($type, WSVoyagesOrganise $voyagesOrganise, Session $session)
     {
         $listeVoyages = $voyagesOrganise->getListe($_GET);
 
@@ -56,7 +59,7 @@ class IndexController extends AbstractController
         $voyages = array();
         foreach ($listeVoyages['Resultat'] as $voyage) {
             $_voyages = $voyage;
-            $_voyages['route'] = $this->get('router')->generate($this->routeListeVoyageByType[$voyage['type']]['route_details'], array('slug' => $voyage['slug']));
+            $_voyages['route'] = $this->get('router')->generate($session->get('routeDetails'), array('slug' => $voyage['slug']));
             $voyages['Voyage'][] = $_voyages;
         }
         $voyages['filtre'] = $listeVoyages['filtre'];
@@ -64,14 +67,15 @@ class IndexController extends AbstractController
         return new JsonResponse($voyages);
     }
 
-    public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session,Request $request): Response
+    public function detailsVoyages($slug, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session, Request $request): Response
     {
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
         $type = $detailsVoyages['Resultat']['type'];
 
         $trail->add($request->get('nameType'), $request->get('routeList'));
-        $session->set('nameType',$request->get('nameType'));
-        $session->set('routeList',$request->get('routeList'));
+
+        $session->set('nameType', $request->get('nameType'));
+        $session->set('routeList', $request->get('routeList'));
 
         $configAffichage = array();
         if (!is_null($WSCMS->ConfigFrontOffice()))
@@ -104,7 +108,7 @@ class IndexController extends AbstractController
         $type = $detailsVoyages['type'];
         $libelle = $detailsVoyages['libelle'];
 
-        $trail->add($session->get('nameType'),$session->get('routeList'));
+        $trail->add($session->get('nameType'), $session->get('routeList'));
         $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
 
         $_pack = array();
@@ -170,7 +174,7 @@ class IndexController extends AbstractController
         $type = $detailsVoyages['type'];
         $libelle = $detailsVoyages['libelle'];
 
-        $trail->add($session->get('nameType'),$session->get('routeList'));
+        $trail->add($session->get('nameType'), $session->get('routeList'));
         $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
 
         $uniqid = sha1(uniqid(mt_rand(), TRUE));
