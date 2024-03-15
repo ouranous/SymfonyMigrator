@@ -59,12 +59,11 @@ class AgenceController extends AbstractController
             if (!isset($agence['Error'])) {
                 $client = $session->get('client');
                 $client['amicale']['path'] = $agence['ProfileAgence']['path'];
+                $client['amicale']['showSolde'] = !isset($_POST['masquer-credit']);
                 $session->set('client', $client);
                 $this->addFlash('success', 'Opération terminé avec succès');
             } else
                 $this->addFlash('danger', $agence['Error']);
-
-            $client['amicale']['showSolde'] = !isset($_POST['masquer-credit']);
 
             return $this->redirectToRoute('espace_agence_profile');
         }
