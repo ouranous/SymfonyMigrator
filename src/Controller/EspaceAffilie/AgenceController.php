@@ -64,6 +64,8 @@ class AgenceController extends AbstractController
             } else
                 $this->addFlash('danger', $agence['Error']);
 
+            $client['amicale']['showSolde'] = $request->get('masquer-credit',true);
+
             return $this->redirectToRoute('espace_agence_profile');
         }
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Agence/agence.html.twig'), [
