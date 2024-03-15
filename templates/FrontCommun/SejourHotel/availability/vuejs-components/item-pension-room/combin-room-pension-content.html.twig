@@ -1,17 +1,19 @@
 <template id="item-pension-room">
     <div class="row" id="tarifs2">
-        <div class="col-md-12" style="padding: 0px 7px 0px 8px;">
+
+        <div class="col-md-12" >
             <table class="table table-responsive table-general">
                 <thead class="tableFloatingHeader">
                 <tr>
                     <th class="th-room"> {{ "Type de chambre"|trans }}</th>
-                    <th class="th-regime"> {{ "Régime"|trans }}</th>
+                    <th class="th-regime"> {{ "Arrangements"|trans }}</th>
                     <th class="th-price">
-                        {{ " Détails des prix"|trans }}
+                        {{ "Prix"|trans }}
                     </th>
                 </tr>
                 </thead>
                 <tbody v-for="(room , idx_room) in rooms">
+
                 <tr class="empty">
                     <td colspan="4"></td>
                 </tr>
@@ -19,8 +21,21 @@
                 <tr class="tr-options">
                     <template>
                         <td :rowspan="room.Boarding.length" class="name-room">
-                            <p>${ room.Name }</p>
+
+                            <p>${ room.Name } </p>
+                            <template v-for="(pax, index_pax) in paxs">
+
+                               <p> <img  v-for="(adult) in parseInt(pax.Adult)" src="{{ asset('assets-commun/images/adult.svg') }}" class="icon-occupations"
+                                                       alt="">
+                                <template v-for="(child, index) in pax.Child">
+                                    {#${child.length}#} <img src="{{ asset('assets-commun/images/child.svg') }}" class="icon-occupations"
+                                                             alt="">
+                                </template></p>
+                            </template>
+
+
                         </td>
+
                         <item-combin :combinaison="room.Boarding[0]" :id-combin="room.Boarding[0].IdRoom" :paxs="paxs"
                                      :hotel="hotel" :id-arrg="room.Boarding[0].Id" :lbl-arrg="room.Boarding[0].Name" :vues_supps="vues_supps[idx_room][0]"></item-combin>
                     </template>
