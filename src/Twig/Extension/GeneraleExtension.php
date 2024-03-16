@@ -88,12 +88,13 @@ class GeneraleExtension extends AbstractExtension
         return method_exists($object, $method_name);
     }
 
-    public function configAmicale()
+    public function configAmicale($amicale)
     {
         $configAmicale = [];
         if (file_exists('cache-webservices/configAmicale.php'))
             $configAmicale = include 'cache-webservices/configAmicale.php';
-        return $configAmicale;
+
+        return isset($configAmicale[$amicale]) ? $configAmicale[$amicale] : [];
     }
 
     public function checkActionInIndexController($action)
