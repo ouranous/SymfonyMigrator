@@ -79,6 +79,7 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('domaineBack', [$this, 'domaineBack']),
             new TwigFunction('routeReservation', [$this, 'routeReservation']),
             new TwigFunction('hasModule', [$this, 'hasModule']),
+            new TwigFunction('configAmicale', [$this, 'configAmicale']),
         ];
     }
 
@@ -87,6 +88,13 @@ class GeneraleExtension extends AbstractExtension
         return method_exists($object, $method_name);
     }
 
+    public function configAmicale()
+    {
+        $configAmicale = [];
+        if (file_exists('cache-webservices/configAmicale.php'))
+            $configAmicale = include 'cache-webservices/configAmicale.php';
+        return $configAmicale;
+    }
 
     public function checkActionInIndexController($action)
     {

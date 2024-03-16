@@ -59,7 +59,13 @@ class AgenceController extends AbstractController
             if (!isset($agence['Error'])) {
                 $client = $session->get('client');
                 $client['amicale']['path'] = $agence['ProfileAgence']['path'];
-                $client['amicale']['showSolde'] = !isset($_POST['masquer-credit']);
+
+                $configAmicale = [];
+                if (file_exists('cache-webservices/configAmicale.php'))
+                    $configAmicale = include 'cache-webservices/configAmicale.php';
+                $configAmicale[$client['amicale']['id']]['showSolde'] = !isset($_POST['masquer-credit']);
+                file_put_contents('cache-webservices/configAmicale.php', '<?php return ' . var_export($configAmicale, true) . ';');
+
                 $session->set('client', $client);
                 $this->addFlash('success', 'Opération terminé avec succès');
             } else
