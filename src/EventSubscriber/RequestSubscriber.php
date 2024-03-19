@@ -93,9 +93,9 @@ class RequestSubscriber implements EventSubscriberInterface
             $devises = array_column($this->WSCMS->Devise()['Devises'], null, 'code');
 
             $client = $this->session->get('client');
-            if (isset($client['amicale']['devise']))
+            if (isset($client['amicale']['code-devise']))
                 $devise = array_filter($devises, function ($devise) use ($client) {
-                    return $devise['code'] == $client['amicale']['devise'];
+                    return $devise['code'] == $client['amicale']['code-devise'];
                 });
             else
                 $devise = array_filter($devises, function ($devise) {
