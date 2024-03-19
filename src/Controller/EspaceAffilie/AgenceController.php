@@ -40,9 +40,9 @@ class AgenceController extends AbstractController
                     'tel' => $_POST['tel'],
                     'fax' => $_POST['fax'],
                     'email' => $_POST['email'],
-                    'matriculeFiscale' => $_POST['matriculeFiscale'],
-                    'registreCommercie' => $_POST['registreCommercie'],
-                    'adresse' => $_POST['adresse'],
+                    'matriculeFiscale' =>isset( $_POST['matriculeFiscale']) ?  $_POST['matriculeFiscale'] : $etablissment['matriculeFiscale'],
+                    'registreCommercie' => isset($_POST['registreCommercie']) ? $_POST['registreCommercie'] : $etablissment['registreCommercie'],
+                    'adresse' => isset($_POST['adresse']) ? $_POST['adresse'] : $etablissment['adresse'],
                 ]
             ];
 
