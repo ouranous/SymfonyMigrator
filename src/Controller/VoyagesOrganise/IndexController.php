@@ -200,6 +200,14 @@ class IndexController extends AbstractController
                 $value = "*";
 
         $res = $voyagesOrganise->saveReservation($_POST);
+
+        if ($res["Resultat"]["err"]["message"]){
+            throw new \ErrorException($res["Resultat"]["err"]["message"]);
+            //$this->addFlash('danger', $res["Resultat"]["err"]["message"]);
+        }
+
+
+
         if ($request->isXmlHttpRequest())
             return new JsonResponse($res);
 
