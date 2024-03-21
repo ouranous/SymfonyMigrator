@@ -33,7 +33,7 @@ class IndexController extends AbstractController
     /**
      * @Route("/", name="accueil")
      */
-    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request,WSLocationVoiture $WSLocationVoiture,WSAerien $WSAerien): Response
+    public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request, WSLocationVoiture $WSLocationVoiture, WSAerien $WSAerien): Response
     {
         $classes = $WSAerien->Classe();
         $classe = $request->get('classe');
@@ -460,7 +460,7 @@ class IndexController extends AbstractController
     }
 
     /**/
-    public function showTarifsChambre($id_hotel, WSCMS $WSCMS, WSSejourHotel $hotel): Response
+    public function showTarifsChambre($id_hotel = null, ?WSCMS $WSCMS, ?WSSejourHotel $hotel): Response
     {
         $groupeCategories = $WSCMS->Element()['Elements'];
 
