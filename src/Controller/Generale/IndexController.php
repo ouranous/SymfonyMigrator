@@ -460,7 +460,7 @@ class IndexController extends AbstractController
     }
 
     /**/
-    public function showTarifsChambre($id_hotel = null, ?WSCMS $WSCMS, ?WSSejourHotel $hotel): Response
+    public function showTarifsChambre(?int $id_hotel, WSCMS $WSCMS, WSSejourHotel $hotel): Response
     {
         $groupeCategories = $WSCMS->Element()['Elements'];
 
