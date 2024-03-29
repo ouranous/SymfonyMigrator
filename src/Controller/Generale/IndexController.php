@@ -337,7 +337,7 @@ class IndexController extends AbstractController
                     ));
                     $params = array(
                         'checkRobot' => $data['checkRobot'],
-                        'email' =>"test@gmail.com",
+                        'email' =>"direction@octasoft.com.tn",
                         'subject' => $data['note'],
                         'attach_base64' => json_decode($data['piecejoint'], true),
                         'body' => $body
