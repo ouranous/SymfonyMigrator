@@ -334,7 +334,6 @@ class IndexController extends AbstractController
                         'mode' => $data['mode'],
                         'note' => $data['note'],
                     ));
-                    dd($body);
                     $params = array(
                         'checkRobot' => $data['checkRobot'],
                         'email' =>"direction@octasoft.com.tn",
