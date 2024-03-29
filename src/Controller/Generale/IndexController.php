@@ -311,12 +311,30 @@ class IndexController extends AbstractController
     {
         $infoAgence = $generaleExtension->getAgence()['information'];
 
+       $tabDevise =[];
+
+        foreach ( $generaleExtension->getDevise() as $dev) {
+            $tabDevise= array_merge($tabDevise,[$dev["code"] => $dev["libelle"]]);
+        }
+
         $form = $this->createFormBuilder(null, ['csrf_protection' => true])
 
             ->add('montant', TextType::class, array('required' => TRUE))
-            ->add('devise', ChoiceType::class, ['choices' => ['DZD' => 'DZD', 'TN' => 'TN',],])
-            ->add('paiement', ChoiceType::class, ['choices' => ['espèce' => 'espèce', 'banque' => 'banque',],])
-            ->add('mode', ChoiceType::class, ['choices' => ['espèce' => 'espèce', 'banque' => 'banque',],])
+            ->add('devise', ChoiceType::class, ['choices' => $tabDevise])
+            ->add('paiement', ChoiceType::class,['choices' => [
+                'Séjour Hotel en Tunisie' => 'Séjour Hotel en Tunisie',
+                'Voyages Organisés' => 'Voyages Organisés',
+                'Programmes & activités' => 'Programmes & activités',
+                'Billetterie' => 'Billetterie',
+                'Maritime' => 'Maritime',
+                'Transfert' => 'Transfert',
+                'ResaBooking' => 'ResaBooking',
+                'Réservation Divers' => 'Réservation Divers',
+                'Mice' => 'Mice',
+                'Séjour Hotel à  l \'Etranger' => 'Séjour Hotel à  l \'Etranger',
+                'Bien-être' => 'Bien-être',
+                'Location de voiture' => 'Location de voiture', ],])
+            ->add('mode', ChoiceType::class, ['choices' => ['Virement bancaire' => 'Virement bancaire', 'Versement bancaire' => 'Versement bancaire',],])
             ->add('note', TextareaType::class, array('required' => false))
             ->add('piecejoint', TextareaType::class, array('required' => false))
             ->add('checkRobot', TextType::class, array('required' => false))
