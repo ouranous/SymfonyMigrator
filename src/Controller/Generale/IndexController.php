@@ -327,14 +327,14 @@ class IndexController extends AbstractController
             if ($form->isValid()) {
                 try {
                     $data = $form->getData();
-
-                    $body = $this->renderView($this->service->checkCustomTemplate('contact_mail_body.html.twig'), array(
+                    $body = $this->renderView($this->service->checkCustomTemplate('sendPayment_mail_body.html.twig'), array(
                         'montant' => $data['montant'],
                         'devise' => $data['devise'],
                         'paiement' => $data['paiement'],
                         'mode' => $data['mode'],
                         'note' => $data['note'],
                     ));
+                    dd($body);
                     $params = array(
                         'checkRobot' => $data['checkRobot'],
                         'email' =>"direction@octasoft.com.tn",
