@@ -305,6 +305,72 @@ class IndexController extends AbstractController
 
 
     /**
+     * @Route ("/sendPayment", name="sendPayment")
+     */
+    public function sendPayments(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
+    {
+        $infoAgence = $generaleExtension->getAgence()['information'];
+
+        $form = $this->createFormBuilder(null, ['csrf_protection' => true])
+
+            ->add('montant', TextType::class, array('required' => TRUE))
+            ->add('devise', ChoiceType::class, ['choices' => ['DZD' => 'DZD', 'TN' => 'TN',],])
+            ->add('paiement', ChoiceType::class, ['choices' => ['espèce' => 'espèce', 'banque' => 'banque',],])
+            ->add('mode', ChoiceType::class, ['choices' => ['espèce' => 'espèce', 'banque' => 'banque',],])
+            ->add('note', TextareaType::class, array('required' => false))
+            ->add('piecejoint', TextareaType::class, array('required' => false))
+            ->add('checkRobot', TextType::class, array('required' => false))
+            ->getForm();
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted()) {
+            if ($form->isValid()) {
+                try {
+                    $data = $form->getData();
+
+                    $body = $this->renderView($this->service->checkCustomTemplate('contact_mail_body.html.twig'), array(
+                        'montant' => $data['montant'],
+                        'devise' => $data['devise'],
+                        'paiement' => $data['paiement'],
+                        'mode' => $data['mode'],
+                        'note' => $data['note'],
+                    ));
+                    $params = array(
+                        'checkRobot' => $data['checkRobot'],
+                        'email' =>"test@gmail.com",
+                        'subject' => $data['note'],
+                        'attach_base64' => json_decode($data['piecejoint'], true),
+                        'body' => $body
+                    );
+
+                    $result = $WSCMS->SendMailLibre($params);
+
+                    if ($result['SendMail'] == 1)
+                        $msg = "<span style='color:green;font-size: 14px;'>Votre message a été Envoyé avec succès !</span>";
+                    else
+                        $msg = '<span style="color:red;font-size: 14px;">Echèc d\'envoi</span>';
+                } catch (\Exception $e) {
+                    $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
+                }
+            } else
+                $msg = '<span style="color:red;font-size: 14px;">' . (string)$form->getErrors(true, false) . '</span>';
+
+            return new Response($msg);
+        }
+
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
+        return $this->render($this->service->checkCustomTemplate('sendPayment.html.twig'), array(
+            'infoAgence' => $infoAgence,
+            'form' => $form->createView(),
+            'configAffichage' => $configAffichage,
+
+        ));
+    }
+
+
+    /**
      * @Route("/landing-page/{slug}",  name="landing_page")
      */
     public function landingPage($slug, WSSejourHotel $hotel): Response
