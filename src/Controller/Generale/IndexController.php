@@ -335,7 +335,7 @@ class IndexController extends AbstractController
                 'Bien-être' => 'Bien-être',
                 'Location de voiture' => 'Location de voiture', ],])
             ->add('mode', ChoiceType::class, ['choices' => ['Virement bancaire' => 'Virement bancaire', 'Versement bancaire' => 'Versement bancaire',],])
-            ->add('note', TextareaType::class, array('required' => false))
+            ->add('note', TextareaType::class, array('required' => true))
             ->add('piecejoint', TextareaType::class, array('required' => false))
             ->add('checkRobot', TextType::class, array('required' => false))
             ->getForm();
