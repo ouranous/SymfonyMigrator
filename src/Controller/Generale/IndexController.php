@@ -338,6 +338,7 @@ class IndexController extends AbstractController
             ->add('note', TextareaType::class, array('required' => true))
             ->add('piecejoint', TextareaType::class, array('required' => false))
             ->add('checkRobot', TextType::class, array('required' => false))
+            ->add('code_formulaire', HiddenType::class, array('required' => false,'data' => 'Formulaire_Payment',))
             ->getForm();
         $form->handleRequest($request);
 
@@ -355,11 +356,15 @@ class IndexController extends AbstractController
                     $params = array(
                         'checkRobot' => $data['checkRobot'],
                         'subject' => $data['note'],
+                        'post' => $_POST,
+                        'code_formulaire' => $data['code_formulaire'],
                         'attach_base64' => json_decode($data['piecejoint'], true),
                         'body' => $body
                     );
 
                     $result = $WSCMS->SendMailLibre($params);
+
+                   /* dd($data,$params,$result);*/
 
                     if ($result['SendMail'] == 1)
                         $msg = "<span style='color:green;font-size: 14px;'>Votre message a été Envoyé avec succès !</span>";
