@@ -304,6 +304,10 @@ class IndexController extends AbstractController
     }
 
 
+
+
+
+
     /**
      * @Route ("/sendPayment", name="sendPayment")
      */
@@ -658,6 +662,33 @@ class IndexController extends AbstractController
         $blocHtml = $WSCMS->BlocHtml()['BlocsHtml']['BlocHtml3'];
         return $this->render($this->service->checkCustomTemplate('showBlocHTML3.html.twig'), ['blocsHtml' => $blocHtml]);
     }
+
+
+
+    /**
+     * @Route ("/contact_us", name="contact_us")
+     */
+    public function contactNos( WSCMS $WSCMS): Response
+    {
+        $groupeCategories = $WSCMS->Element()['Elements'];
+        $elements = array();
+        foreach ($groupeCategories as $groupeCategory) {
+            if ($groupeCategory['groupeCategorie'] == 'ContactNos')
+                foreach ($groupeCategory['categories'] as $category) {
+                    $elements['titreBloc'] = $groupeCategory['titre'];
+                    $elements['description'] = $groupeCategory['description'];
+                    $elements['image1'] = $groupeCategory['image1'];
+                    if ($category['code'] == 'ContactNos') {
+                        $elements['elements'] = $category['elements'];
+                    }
+                }
+        }
+
+        return $this->render($this->service->checkCustomTemplate('contact-nos.html.twig'), ['groupe' => $elements]);
+    }
+
+
+
 
     /**
      * @Route ("/condition-vente/{produit}",name="condition_vente")

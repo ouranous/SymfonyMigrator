@@ -98,6 +98,14 @@ class IndexController extends AbstractController
 
         if (isset($Request['Request']))
             $Request = $Request['Request'];
+
+        /*if (!$Request['HotelBooking']['PreBooking'])
+            foreach ($Request['HotelBooking']['Rooms'] as &$room)
+                foreach ($room['Pax'] as &$pax)
+                    foreach ($pax as &$p)
+                        if ($p['Name'] == '')
+                            $p['Name'] = $Request['HotelBooking']['Client']['Name'];*/
+
         $BookingCreation = $sejourHotel->BookingCreation($Request);
 
         if (isset($BookingCreation['Erreur'])) {
