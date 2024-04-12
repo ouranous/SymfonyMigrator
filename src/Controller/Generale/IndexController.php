@@ -348,6 +348,7 @@ class IndexController extends AbstractController
 
         if ($form->isSubmitted()) {
             if ($form->isValid()) {
+               /* dd($_POST);*/
                 try {
                     $data = $form->getData();
                     $body = $this->renderView($this->service->checkCustomTemplate('sendPayment_mail_body.html.twig'), array(
