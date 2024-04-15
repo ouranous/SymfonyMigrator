@@ -74,7 +74,7 @@ class IndexController extends AbstractController
      *     options={"expose"=true},
      *     name="verif_couponreduction")
      */
-    public function verifCouponReduction($hotel, $code, $achat, $vente,$checkin,$nuitees, WSCMS $WSCMS): Response
+    public function verifCouponReduction($hotel, $code, $achat, $vente, $checkin, $nuitees, WSCMS $WSCMS): Response
     {
         return new JsonResponse($WSCMS->CouponReduction(['hotel' => $hotel, 'code' => $code, 'achat' => $achat, 'vente' => $vente, 'checkin' => $checkin, 'nuitees' => $nuitees, 'produit' => 'SHT']));
     }
@@ -390,16 +390,14 @@ class IndexController extends AbstractController
                     'onlySearchCity' => false
                 ])['ListCityHotel'];
 
-            if (($key = array_search($search_recommended, array_column($hotels, 'name'))) !== false)
-                $destination = 'h-' . $hotels[$key]['id'];
-            else {
-                $hotels = array_filter($hotels, function ($item) use ($hotel) {
-                    return $item['hotel'] == $hotel;
-                });
+            $hotels = array_filter($hotels, function ($item) use ($hotel) {
+                return $item['hotel'] == $hotel;
+            });
 
-                if (!empty($hotels))
-                    $destination = 'h-' . current($hotels)['id'];
-            }
+            if (!empty($hotels))
+                $destination = 'h-' . current($hotels)['id'];
+            elseif (($key = array_search($search_recommended, array_column($hotels, 'name'))) !== false)
+                $destination = 'h-' . $hotels[$key]['id'];
         }
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/availability/availability.html.twig'), [
