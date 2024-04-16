@@ -50,7 +50,7 @@ class Generale
         //if($container->getParameter('kernel.debug'));
         $request = $this->requestStack->getCurrentRequest();
 
-        $sub_dir = array_search($endpoint, $_SERVER);
+        $sub_dir = array_search($endpoint, $_SERVER,true);
         $sub_dir = str_replace('DOMAINE_BACK', '', $sub_dir);
         if ($sub_dir == '')
             $sub_dir = "data";
