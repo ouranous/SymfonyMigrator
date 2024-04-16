@@ -43,183 +43,6 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/availibility/{departDe}/{arriveeA}/{allerRetour}/{date_debut}/{adulte}/{enfant}/{bebe}/{bebesiege}/{jeune}/{senior}/{classe}/{vol_direct}/{avec_baggages}/{remboursable}/{date_debut_fin}",
-     *     name="availibilityVol",
-     *     defaults={"departDe":"all", "arriveeA":"all", "allerRetour":2, "date_debut":"now", "adulte":"1", "enfant":"0", "bebe":"0", "bebesiege":"0", "jeune":"0", "senior":"0", "classe":1, "vol_direct":false, "avec_baggages":false, "remboursable":false, "date_debut_fin":"all"})
-     */
-    public function filtreVol($departDe, $arriveeA, $allerRetour, $date_debut, $adulte, $enfant, $bebe, $bebesiege, $jeune, $senior, $classe, $vol_direct, $avec_baggages, $remboursable, $date_debut_fin,  Request $request, WSAerien $WSAerien, WSCMS $WSCMS): Response
-    {
-        $classes = $WSAerien->Classe();
-        $class = $request->get('classe');
-
-        $aeroports = $WSAerien->Aeroports()['Resultat'];
-
-        $search_recommended_departure = explode('###', $WSCMS->ConfigFrontOffice()['ConfigFrontOffice']['VOL']['SEARCH_DEPARTURE_RECOMMENDED']);
-        $search_recommended_arrival = explode('###', $WSCMS->ConfigFrontOffice()['ConfigFrontOffice']['VOL']['SEARCH_ARRIVAL_RECOMMENDED']);
-
-        $search_recommended_departure = (count($search_recommended_departure) > 1 ? $search_recommended_departure[1] : $search_recommended_departure[0]);
-        $search_recommended_arrival = (count($search_recommended_arrival) > 1 ? $search_recommended_arrival[1] : $search_recommended_arrival[0]);
-
-
-        if ($departDe == "all") {
-            if (($key = array_search($search_recommended_departure, array_column($aeroports, 'name'))) !== false)
-                $departDe = $aeroports[$key]['id'] . '#' . $search_recommended_departure;
-            else
-                $this->addFlash('danger', 'Veuillez choisir un aéroport de départ');
-        }
-
-        if ($arriveeA == "all") {
-            if (($key = array_search($search_recommended_arrival, array_column($aeroports, 'name'))) !== false)
-                $arriveeA = $aeroports[$key]['id'] . '#' . $search_recommended_arrival;
-            else
-                $this->addFlash('danger', "Veuillez choisir un aéroport d'arrivée");
-        }
-
-        if ($date_debut == 'now')
-            $date_debut = (new \DateTime('now'))->format('Y-m-d');
-
-        if ($date_debut_fin == 'all') {
-            $debut = (new \DateTime('now'))->format('Y-m-d');
-            $fin = (new \DateTime('now'))->modify('+1 day')->format('Y-m-d');
-            $date_debut_fin = $debut . ' - ' . $fin;
-        }
-
-        $bounds = [];
-        if ($allerRetour == 1) {
-            $departDe = trim(preg_replace('/-/', '#', $departDe, 1));
-            $arriveeA = trim(preg_replace('/-/', '#', $arriveeA, 1));
-            $date_debut_fin = null;
-        }
-
-        elseif ($allerRetour == 2) {
-            $d = explode(' - ', $date_debut_fin);
-
-            if (count($d) > 1) {
-                $date_debut = $d[0];
-                $date_debut_fin = $d[1];
-            } else
-                $date_debut = $d[0];
-
-            $departDe = trim(preg_replace('/-/', '#', $departDe, 1));
-            $arriveeA = trim(preg_replace('/-/', '#', $arriveeA, 1));
-        }
-        else {
-            $date_debut_fin = null;
-            $date_debut = null;
-
-            $departDe = explode(',', trim(preg_replace('/-/', '#', $request->get('departDe'))));
-            $arriveeA = explode(',', trim(preg_replace('/-/', '#', $request->get('arriveeA'))));
-            $date = explode(',', $request->get('date_debut'));
-
-
-            for ($i = 0; $i < count($departDe); $i++) {
-                $destinations[$i] = [
-                    'departDe' => $departDe[$i],
-                    'arriveeA' => $arriveeA[$i],
-                    'date' => $date[$i],
-                ];
-            }
-
-            $bounds = array_map(function($index) use ($destinations) {
-                return [
-                    'departureDate' => (new \DateTime(trim(str_replace('/', '-', $destinations[$index]['date']))))->format('Y-m-d'),
-                    'destination' => $destinations[$index]['arriveeA'],
-                    'origin' => $destinations[$index]['departDe']
-                ];
-            }, array_keys($destinations), $destinations);
-
-          /*  $destinations = $_POST['multi']['destinations'];
-
-            $bounds = array_map(function($index) use($destinations) {
-                return [
-                    'departureDate' => (new \DateTime(trim(str_replace('/', '-', $destinations[$index]['dateDepart']))))->format('Y-m-d'),
-                    'destination' => $destinations[$index]['arriveeA'],
-                    'origin' => $destinations[$index]['departDe']
-                ];
-            }, array_keys($destinations), $destinations);*/
-           // dd($destinations, $bounds);
-        }
-
-        $params = [
-            'dateDebut' => $date_debut ? (new \DateTime($date_debut))->format('Y-m-d') : null,
-            'dateFin' => $date_debut_fin ? (new \DateTime($date_debut_fin))->format('Y-m-d') : null,
-            'allerRetour' => intval($allerRetour),
-            'departDe' => $departDe,
-            'arriveeA' => $arriveeA,
-            'classe' => intval($classe),
-            'adulte' => $adulte,
-            'bebe' => $bebe,
-            'bebesiege' => $bebesiege,
-            'enfant' => $enfant,
-            'jeune' => $jeune,
-            'senior' => $senior,
-            'directVol' => filter_var($vol_direct, FILTER_VALIDATE_BOOLEAN),
-            'avecBaggage' => filter_var($avec_baggages, FILTER_VALIDATE_BOOLEAN),
-            'remboursable' => filter_var($remboursable, FILTER_VALIDATE_BOOLEAN),
-            'detailsCalcul' => true,
-            'detailsCalendar' => true,
-            'pax' => '1',
-            'marge-ponctuel-b' => null,
-            'pour-marge-ponctuel-b' => false,
-            'bounds' => $bounds ? $bounds : null
-        ];
-
-        $availibility = $WSAerien->AvailibilityVol($params);
-
-        if ($request->isXmlHttpRequest()) {
-            $response = new Response();
-            if (isset($availibility['Resultat']['errors']) or empty($availibility['Resultat'])) {
-                $response->setContent(json_encode([
-                    'error' => "Désolé, pas de résultat trouvé !",
-                ]));
-
-                $response->headers->set('Content-Type', 'application/json');
-                return $response;
-
-               /* $errors = $availibility['Resultat']['errors'];
-                $result = array_map(function ($index) use ($errors) {
-                    return $errors[$index]['message'];
-                }, array_keys($errors), $errors);
-
-                $response->setContent(json_encode([
-                    'error' => implode("<br>", $result),
-                ]));
-               /* $response->headers->set('Content-Type', 'application/json');
-                return $response;*/   // erreurs xml
-            }
-            /*if (empty($availibility['Resultat'])) {
-                $response->setContent(json_encode([
-                    'error' => "Désolé, pas de résultat trouvé !",
-                ]));
-                $response->headers->set('Content-Type', 'application/json');
-                return $response;
-            }*/
-           /* $twig = $this->render($this->service->checkCustomTemplate("Aerien/availibility.html.twig"), array(
-                'availibility' => $availibility,
-            ))->getContent();*/
-
-
-            $response->setContent(json_encode([
-              //  'twig' => $twig,
-                'params' => $params,
-                'availibility' => $availibility
-            ]));
-
-            $response->headers->set('Content-Type', 'application/json');
-
-            return $response;
-        }
-
-        return $this->render($this->service->checkCustomTemplate('Aerien/filtre.html.twig'), array(
-            'classes' => $classes,
-            'classe' => $class,
-            'availibility' => $availibility,
-            'params' => $params,
-            'show' => true // afficher des elts spécifique pour Rt avec xml
-        ));
-    }
-
-    /**
      * @Route("/condition-vol", name="condition_vol")
      */
     public function conditionVol(Request $request, WSAerien $WSAerien)
@@ -789,6 +612,183 @@ class IndexController extends AbstractController
             'classe' => $request->get('classe'),
             'params' => null,
             'show' => false
+        ));
+    }
+
+    /**
+     * @Route("/{departDe}/{arriveeA}/{allerRetour}/{date_debut}/{adulte}/{enfant}/{bebe}/{bebesiege}/{jeune}/{senior}/{classe}/{vol_direct}/{avec_baggages}/{remboursable}/{date_debut_fin}",
+     *     name="availibilityVol",
+     *     defaults={"departDe":"all", "arriveeA":"all", "allerRetour":2, "date_debut":"now", "adulte":"1", "enfant":"0", "bebe":"0", "bebesiege":"0", "jeune":"0", "senior":"0", "classe":1, "vol_direct":false, "avec_baggages":false, "remboursable":false, "date_debut_fin":"all"})
+     */
+    public function filtreVol($departDe, $arriveeA, $allerRetour, $date_debut, $adulte, $enfant, $bebe, $bebesiege, $jeune, $senior, $classe, $vol_direct, $avec_baggages, $remboursable, $date_debut_fin,  Request $request, WSAerien $WSAerien, WSCMS $WSCMS): Response
+    {
+        $classes = $WSAerien->Classe();
+        $class = $request->get('classe');
+
+        $aeroports = $WSAerien->Aeroports()['Resultat'];
+
+        $search_recommended_departure = explode('###', $WSCMS->ConfigFrontOffice()['ConfigFrontOffice']['VOL']['SEARCH_DEPARTURE_RECOMMENDED']);
+        $search_recommended_arrival = explode('###', $WSCMS->ConfigFrontOffice()['ConfigFrontOffice']['VOL']['SEARCH_ARRIVAL_RECOMMENDED']);
+
+        $search_recommended_departure = (count($search_recommended_departure) > 1 ? $search_recommended_departure[1] : $search_recommended_departure[0]);
+        $search_recommended_arrival = (count($search_recommended_arrival) > 1 ? $search_recommended_arrival[1] : $search_recommended_arrival[0]);
+
+
+        if ($departDe == "all") {
+            if (($key = array_search($search_recommended_departure, array_column($aeroports, 'name'))) !== false)
+                $departDe = $aeroports[$key]['id'] . '#' . $search_recommended_departure;
+            else
+                $this->addFlash('danger', 'Veuillez choisir un aéroport de départ');
+        }
+
+        if ($arriveeA == "all") {
+            if (($key = array_search($search_recommended_arrival, array_column($aeroports, 'name'))) !== false)
+                $arriveeA = $aeroports[$key]['id'] . '#' . $search_recommended_arrival;
+            else
+                $this->addFlash('danger', "Veuillez choisir un aéroport d'arrivée");
+        }
+
+        if ($date_debut == 'now')
+            $date_debut = (new \DateTime('now'))->format('Y-m-d');
+
+        if ($date_debut_fin == 'all') {
+            $debut = (new \DateTime('now'))->format('Y-m-d');
+            $fin = (new \DateTime('now'))->modify('+1 day')->format('Y-m-d');
+            $date_debut_fin = $debut . ' - ' . $fin;
+        }
+
+        $bounds = [];
+        if ($allerRetour == 1) {
+            $departDe = trim(preg_replace('/-/', '#', $departDe, 1));
+            $arriveeA = trim(preg_replace('/-/', '#', $arriveeA, 1));
+            $date_debut_fin = null;
+        }
+
+        elseif ($allerRetour == 2) {
+            $d = explode(' - ', $date_debut_fin);
+
+            if (count($d) > 1) {
+                $date_debut = $d[0];
+                $date_debut_fin = $d[1];
+            } else
+                $date_debut = $d[0];
+
+            $departDe = trim(preg_replace('/-/', '#', $departDe, 1));
+            $arriveeA = trim(preg_replace('/-/', '#', $arriveeA, 1));
+        }
+        else {
+            $date_debut_fin = null;
+            $date_debut = null;
+
+            $departDe = explode(',', trim(preg_replace('/-/', '#', $request->get('departDe'))));
+            $arriveeA = explode(',', trim(preg_replace('/-/', '#', $request->get('arriveeA'))));
+            $date = explode(',', $request->get('date_debut'));
+
+
+            for ($i = 0; $i < count($departDe); $i++) {
+                $destinations[$i] = [
+                    'departDe' => $departDe[$i],
+                    'arriveeA' => $arriveeA[$i],
+                    'date' => $date[$i],
+                ];
+            }
+
+            $bounds = array_map(function($index) use ($destinations) {
+                return [
+                    'departureDate' => (new \DateTime(trim(str_replace('/', '-', $destinations[$index]['date']))))->format('Y-m-d'),
+                    'destination' => $destinations[$index]['arriveeA'],
+                    'origin' => $destinations[$index]['departDe']
+                ];
+            }, array_keys($destinations), $destinations);
+
+            /*  $destinations = $_POST['multi']['destinations'];
+
+              $bounds = array_map(function($index) use($destinations) {
+                  return [
+                      'departureDate' => (new \DateTime(trim(str_replace('/', '-', $destinations[$index]['dateDepart']))))->format('Y-m-d'),
+                      'destination' => $destinations[$index]['arriveeA'],
+                      'origin' => $destinations[$index]['departDe']
+                  ];
+              }, array_keys($destinations), $destinations);*/
+            // dd($destinations, $bounds);
+        }
+
+        $params = [
+            'dateDebut' => $date_debut ? (new \DateTime($date_debut))->format('Y-m-d') : null,
+            'dateFin' => $date_debut_fin ? (new \DateTime($date_debut_fin))->format('Y-m-d') : null,
+            'allerRetour' => intval($allerRetour),
+            'departDe' => $departDe,
+            'arriveeA' => $arriveeA,
+            'classe' => intval($classe),
+            'adulte' => $adulte,
+            'bebe' => $bebe,
+            'bebesiege' => $bebesiege,
+            'enfant' => $enfant,
+            'jeune' => $jeune,
+            'senior' => $senior,
+            'directVol' => filter_var($vol_direct, FILTER_VALIDATE_BOOLEAN),
+            'avecBaggage' => filter_var($avec_baggages, FILTER_VALIDATE_BOOLEAN),
+            'remboursable' => filter_var($remboursable, FILTER_VALIDATE_BOOLEAN),
+            'detailsCalcul' => true,
+            'detailsCalendar' => true,
+            'pax' => '1',
+            'marge-ponctuel-b' => null,
+            'pour-marge-ponctuel-b' => false,
+            'bounds' => $bounds ? $bounds : null
+        ];
+
+        $availibility = $WSAerien->AvailibilityVol($params);
+
+        if ($request->isXmlHttpRequest()) {
+            $response = new Response();
+            if (isset($availibility['Resultat']['errors']) or empty($availibility['Resultat'])) {
+                $response->setContent(json_encode([
+                    'error' => "Désolé, pas de résultat trouvé !",
+                ]));
+
+                $response->headers->set('Content-Type', 'application/json');
+                return $response;
+
+                /* $errors = $availibility['Resultat']['errors'];
+                 $result = array_map(function ($index) use ($errors) {
+                     return $errors[$index]['message'];
+                 }, array_keys($errors), $errors);
+
+                 $response->setContent(json_encode([
+                     'error' => implode("<br>", $result),
+                 ]));
+                /* $response->headers->set('Content-Type', 'application/json');
+                 return $response;*/   // erreurs xml
+            }
+            /*if (empty($availibility['Resultat'])) {
+                $response->setContent(json_encode([
+                    'error' => "Désolé, pas de résultat trouvé !",
+                ]));
+                $response->headers->set('Content-Type', 'application/json');
+                return $response;
+            }*/
+            /* $twig = $this->render($this->service->checkCustomTemplate("Aerien/availibility.html.twig"), array(
+                 'availibility' => $availibility,
+             ))->getContent();*/
+
+
+            $response->setContent(json_encode([
+                //  'twig' => $twig,
+                'params' => $params,
+                'availibility' => $availibility
+            ]));
+
+            $response->headers->set('Content-Type', 'application/json');
+
+            return $response;
+        }
+
+        return $this->render($this->service->checkCustomTemplate('Aerien/filtre.html.twig'), array(
+            'classes' => $classes,
+            'classe' => $class,
+            'availibility' => $availibility,
+            'params' => $params,
+            'show' => true // afficher des elts spécifique pour Rt avec xml
         ));
     }
 }
