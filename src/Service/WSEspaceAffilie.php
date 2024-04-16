@@ -85,6 +85,18 @@ class WSEspaceAffilie
     }
 
     public
+    function ReservationsT($params)
+    {
+        return call_user_func($this->webService, 'AFFILIE', 'ReservationsT', $params);
+    }
+
+    public
+    function DetailsReservationsTransfert($id)
+    {
+        return call_user_func($this->webService, 'AFFILIE', "DetailsReservationsTransfert/$id");
+    }
+
+    public
     function ReservationsPackage($params)
     {
         return call_user_func($this->webService, 'AFFILIE', 'ReservationsPackage', $params);

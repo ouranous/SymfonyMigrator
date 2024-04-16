@@ -794,6 +794,11 @@ class GeneraleExtension extends AbstractExtension
                 'route_liste' => 'espace_affilie_reservations_croisieres',
                 'route_details' => 'espace_affilie_reservation_detail_croisieres'
             ];
+            $routes[] = [
+                'libelle' => 'Transfert',
+                'route_liste' => 'espace_affilie_reservations_transfert',
+                'route_details' => 'espace_affilie_detail_reservation_transfert'
+            ];
         }
         if ($this->hasModule('voyages-package'))
             $routes[] = [
