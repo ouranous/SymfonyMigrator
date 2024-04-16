@@ -83,28 +83,31 @@ class IndexController extends AbstractController
     public function reservationsT(WSEspaceAffilie $affilie): Response
     {
         if (isset($_GET['request']))
-            return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true)));
+            return new JsonResponse($affilie->ReservationsT(json_decode(base64_decode($_GET['request']), true)));
 
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationSHT/reservations.html.twig'), [
-            'hotels' => /*isset($WSCMS->Hotel()['Hotels']) ? $WSCMS->Hotel()['Hotels'] :*/ [],
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationT/reservations.html.twig'), [
+            'hotels' => [],
         ]);
     }
 
     /**
-     * @Route("/reservation/transfert/detail/{id}", name="reservation_transfert_detail")
+     * @Route("/reservation/transfert/detail/{id}", name="detail_reservation_transfert")
      */
-    public function detailsReservationsT($id, WSSejourHotel $hotel, Trail $trail): Response
+    public function detailsReservationsT($id, WSEspaceAffilie $affilie, Trail $trail , Request $request): Response
     {
-        $trail->add('Liste Réservations', 'espace_affilie_reservations');
-        $detailReservation = $hotel->BookingDetails(["Booking" => $id]);
 
+        $trail->add('Liste Réservations', 'espace_affilie_reservations_transfert');
+
+        $detailReservation = $affilie->DetailsReservationsTransfert($id)['Book'];
+
+     /*   dd($id,$detailReservation);*/
         if (isset($detailReservation['Error'])) {
             $this->addFlash('danger', $detailReservation['Error']);
-            return $this->redirectToRoute('espace_affilie_reservations');
+            return $this->redirectToRoute('espace_affilie_reservations_transfert');
         }
 
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationSHT/details-reservation.html.twig'), [
-            'details' => isset($detailReservation['Booking']) ? $detailReservation['Booking'] : [],
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationT/details-reservation.html.twig'), [
+            'details' => $detailReservation,
 
         ]);
     }
