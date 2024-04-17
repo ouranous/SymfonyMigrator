@@ -328,7 +328,6 @@ class IndexController extends AbstractController
                         'height' => getimagesize($file)[1]
                     ];
 
-
             $result = $WSAerien->SaveReservation($data);
 
             if (isset($result['Resultat']['error']))
