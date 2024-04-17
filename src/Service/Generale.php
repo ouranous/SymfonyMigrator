@@ -44,6 +44,7 @@ class Generale
         $urlAUTH = "$endpoint/api-auth/";
         $urlAFFILIE = "$endpoint/api-espace-affilie/";
         $urlVOL = "$endpoint/api-vol/";
+        $urlM = "$endpoint/api-m/";
 
         if (is_null($param))
             $param = [];
