@@ -102,11 +102,9 @@ class AgenceController extends AbstractController
     public function utlisateurs(Request $request, WSEspaceAffilie $affilie, $id, EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher)
     {
         $user = null;
-        $_user = null;
         if (!is_null($id)) {
             $params = ['ClientId' => $id];
             $user = $affilie->Utilisateurs($params)['clients'][0];
-            $_user = $em->getRepository(User::class)->findOneBy(['userId' => $user['user']['id']]);
         }
 
         if ($request->isMethod('POST')) {
@@ -121,6 +119,7 @@ class AgenceController extends AbstractController
                     'tel1' => $_POST['tel1'],
                     'tel2' => $_POST['tel2'],
                     'responsable' => $responsable,
+                    'roles' => isset($_POST['roles']) ? $_POST['roles'] : [],
                     'id' => $user['id'],
                     'adresse' => $_POST['adresse'],
                     'email' => $_POST['email'],
@@ -132,6 +131,7 @@ class AgenceController extends AbstractController
                     'tel1' => $_POST['tel1'],
                     'tel2' => $_POST['tel2'],
                     'responsable' => $responsable,
+                    'roles' => isset($_POST['roles']) ? $_POST['roles'] : [],
                     'user' => [
                         'email' => $_POST['email'],
                         'username' => $_POST['username'],
@@ -150,34 +150,16 @@ class AgenceController extends AbstractController
                 $this->addFlash('danger', $result['Error']);
             elseif (isset($result['Erreur']))
                 $this->addFlash('danger', $result['Erreur']);
-            else {
-                if (isset($_POST['roles'])) {
-                    if (!$_user) {
-                        $_user = new User();
-                        $em->persist($_user);
-                        $_user
-                            ->setUserId($result['user']['id'])
-                            ->setNomPrenom($_POST['nomPrenom'])
-                            ->setEmail($_POST['email'])
-                            ->setUsername($_POST['username'])
-                            ->setPassword($passwordHasher->hashPassword($_user, $_POST['password']))
-                            ->setIsVerified(true)
-                            ->setDomaineBack($this->get('session')->get('DOMAINE_BACK', 'DOMAINE_BACK'));
-                    }
-                    $_user->setRoles($_POST['roles']);
-                    $em->flush();
-                }
-
+            else
                 $this->addFlash('success', 'Opération terminé avec succès');
-            }
+
             return $this->redirectToRoute('espace_agence_utilisateurs');
         }
         $utlisateurs = $affilie->Utilisateurs([]);
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Utilisateurs/utilisateurs.html.twig'), [
             'utlisateurs' => isset($utlisateurs['clients']) ? $utlisateurs['clients'] : [],
-            'user' => $user ? $user : null,
-            'roles' => $_user ? $_user->getRoles() : []
+            'user' => $user ? $user : null
         ]);
     }
 

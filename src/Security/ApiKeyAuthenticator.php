@@ -152,7 +152,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                 $user->setNomPrenom($checkCredential['nomPrenom'])
                     ->setUserId($checkCredential['id'])
                     ->setEmail($checkCredential['email'])
-                    ->setRoles(array_merge($user->getRoles(), $roles));
+                    ->setRoles($roles);
                 $flush = true;
             }
 
