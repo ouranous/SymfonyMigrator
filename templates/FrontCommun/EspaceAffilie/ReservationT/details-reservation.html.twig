@@ -172,11 +172,69 @@
                         </div>
 
 
-                      {#  <div class="info-title">
+                        <div class="info-title">
                             <h2 class="info-title-left">  {{ "Détails Réservation"|trans }}</h2>
-                        </div>#}
+                        </div>
 
+                        <ul class="pkg-total-list" style="margin-bottom: 20px;">
+                           {% for occupant in  details.Occupants %}
+                                <li class="total-list-head" style=" padding: 20px; ">
+                                    <div>
+                                        <span class="pull-left"> {{ occupant.Name|raw|nl2br }} </span>
+                                        <span class="pull-right"><strong>{{ occupant.Price }}</strong></span>
+                                    </div>
+                                </li>
+                            {% endfor %}
 
+                            <li>
+                                {% if details.Commission > 0 %}
+                                    <span class="pull-left"> {{ "Achat:"|trans }} </span>
+                                    <span class="pull-right"><strong>{{ details.SubTotal }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.Commission > 0 %}
+                                    <span class="pull-left"> {{ "Commission:"|trans }} </span>
+                                    <span class="pull-right"><strong> {{ details.Commission }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.Timbre > 0 or details.Charge > 0 or details.Discount > 0 %}
+                                    <span class="pull-left"> {{ "Sous Total:"|trans }} </span>
+                                    <span class="pull-right"><strong>{{ details.SubTotalB2B }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.Timbre > 0 %}
+                                    <span class="pull-left">{{ "Timbre:"|trans }} </span>
+                                    <span class="pull-right"><strong>{{ details.Timbre }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.MargeB2B > 0 %}
+                                    <span class="pull-left">{{ "Marge:"|trans }} </span>
+                                    <span class="pull-right"><strong>{{ details.MargeB2B }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.Charge > 0 %}
+                                    <span class="pull-left"> {{ "Frais du dossier:"|trans }} </span>
+                                    <span class="pull-right"><strong>{{ details.Charge }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.Discount > 0 %}
+                                    <span class="pull-left"> {{ "Remise Internet:"|trans }} </span>
+                                    <span class="pull-right"><strong>-{{ details.Discount }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.CouponDiscount is defined and details.CouponDiscount.Amount > 0 %}
+                                    <span color="red"
+                                          class="pull-left"> {{ "Coupon Réduction"|trans }} (-{{ details.CouponDiscount.Discount }}):</span>
+                                    <span color="red"
+                                          class="pull-right"><strong>-{{ details.CouponDiscount.Amount }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                            </li>
+                            <li>
+                                <span class="pull-left"> {{ "Total Réservation:"|trans }} </span>
+                                <span class="pull-right">{{ details.TotalPriceB2B }} {{ deviseAgence().symbole }}</span>
+                            </li>
+                        </ul>
 
                         {% if details.Observation %}
                             <div class="alert alert-info">

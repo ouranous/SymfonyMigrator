@@ -341,4 +341,23 @@ class IndexController extends AbstractController
             'voyages' => isset($WSEspaceAffilie->ReservationsVO($params)['Voyages']) ? $WSEspaceAffilie->ReservationsVO($params)['Voyages'] : [],
         ]);
     }
+
+
+
+    /**
+     * @Route("/reservations/liste", name="reservations_liste")
+     */
+    public function reservationsListe(WSEspaceAffilie $affilie): Response
+    {
+        if (isset($_GET['request']))
+            return new JsonResponse($affilie->ReservationsListe(json_decode(base64_decode($_GET['request']), true)));
+            /*dd($affilie->ReservationsListe(json_decode(base64_decode($_GET['request']), true)));*/
+
+
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationAll/reservations.html.twig'), [
+            'hotels' => [],
+        ]);
+    }
+
+
 }
