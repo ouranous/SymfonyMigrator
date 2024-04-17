@@ -11,7 +11,6 @@ namespace App\Twig\Extension;
 use App\Controller\Generale\IndexController;
 use App\Service\Generale;
 use App\Service\WSCMS;
-use App\Service\WSMaritime;
 use App\Service\WSSejourHotel;
 use App\Service\WSTransfert;
 use Doctrine\ORM\EntityManagerInterface;
@@ -27,9 +26,8 @@ class GeneraleExtension extends AbstractExtension
      * @param $em
      * @param $sejourHotel
      * @param $cms
-     * @param $maritime
      */
-    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, Session $session, Generale $service, WSTransfert $transfert, WSMaritime $maritime)
+    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, Session $session, Generale $service, WSTransfert $transfert)
     {
         $this->em = $em;
         $this->service = $service;
@@ -37,7 +35,6 @@ class GeneraleExtension extends AbstractExtension
         $this->cms = $cms;
         $this->transfert = $transfert;
         $this->session = $session;
-        $this->maritime = $maritime;
 
     }
 
@@ -83,12 +80,6 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('routeReservation', [$this, 'routeReservation']),
             new TwigFunction('hasModule', [$this, 'hasModule']),
             new TwigFunction('configAmicale', [$this, 'configAmicale']),
-            new TwigFunction('usortPrices', [$this, 'usortPrices']),
-            new TwigFunction('getPrix', [$this, 'getPrix']),
-            new TwigFunction('getRoute', [$this, 'getRoute']),
-            new TwigFunction('getPort', [$this, 'getPort']),
-            new TwigFunction('getPrixCabine', [$this, 'getPrixCabine']),
-
         ];
     }
 
@@ -817,77 +808,5 @@ class GeneraleExtension extends AbstractExtension
             ];
 
         return $routes;
-    }
-
-    public function usortPrices($sailings)
-    {
-        $sort_prices = $sailings['prices'];
-        usort($sort_prices, function ($a, $b) {
-            return $a['TicketTotal'] > $b['TicketTotal'];
-        });
-        return $sort_prices;
-    }
-
-    public function getPrix($sailings, $type = 'TicketTotal')
-    {
-        $prix = 0;
-        $array = array();
-        $sort_array = array();
-
-        foreach ($sailings as $k => $sailing) {
-            foreach ($sailing["prices"] as $price) {
-                $array[$k][$price["Index"]]['TicketTotal'] = $price["TicketTotal"];
-                $array[$k][$price["Index"]]['GrossTotal'] = $price["GrossTotal"];
-            }
-        }
-
-        foreach ($array as $value) {
-            usort($value, function ($a, $b) {
-                return $a['TicketTotal'] > $b['TicketTotal'];
-            });
-            $sort_array[] = $value;
-        }
-
-        foreach ($sort_array as $value) {
-            $prix += $value[0][$type];
-        }
-
-        return $prix;
-    }
-
-    public function getRoute($code, $provider = null)
-    {
-        $param = [
-            'code' => $code,
-            'provider' => $provider
-        ];
-        $route =  $this->maritime->getRoute($param);
-        return $route['Route'];
-    }
-
-    public function getPort($code, $provider = null)
-    {
-        $param = [
-            'code' => $code,
-            'provider' => $provider
-        ];
-        $port =  $this->maritime->getPort($param);
-        return $port['Port'];
-    }
-
-    public function getPrixCabine($sailings, $cabines)
-    {
-        $prix = 0;
-        $currency = null;
-        $array = array();
-        $arrayCabine = explode(',', $cabines);
-        foreach ($sailings as $k => $sailing) {
-            $prix += $sailing["prices"][$arrayCabine[$k]]["TicketTotal"];
-        }
-        foreach ($array as $value) {
-            $prix += min($value);
-        }
-
-        return $prix;
     }
 }
