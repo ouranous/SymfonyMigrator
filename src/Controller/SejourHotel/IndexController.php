@@ -79,19 +79,6 @@ class IndexController extends AbstractController
         return new JsonResponse($WSCMS->CouponReduction(['hotel' => $hotel, 'code' => $code, 'achat' => $achat, 'vente' => $vente, 'checkin' => $checkin, 'nuitees' => $nuitees, 'produit' => 'SHT']));
     }
 
-    /**
-     * @Route("/pre-booking",
-     *     options={"expose"=true},
-     *     name="pre_booking")
-     */
-    public function preBooking(WSSejourHotel $sejourHotel): Response
-    {
-        $Request = json_decode(base64_decode($_GET['BookingCreation']), true);
-        $BookingCreation = $sejourHotel->BookingCreation($Request);
-        $BookingCreation['Request'] = $Request;
-        return new JsonResponse($BookingCreation);
-    }
-
     public function tarifDispo(WSSejourHotel $sejourHotel, WSCMS $WSCMS, Trail $trail, Session $session, Request $request, SluggerInterface $slugger): Response
     {
         $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
@@ -119,13 +106,15 @@ class IndexController extends AbstractController
         if ($WSCMS->ConfigFrontOffice()['ConfigFrontOffice']['HOTEL']['EDIT_PAY_AT_HOTEL'] == 'oui')
             $Request['HotelBooking']['PayAtHotel'] = !isset($BookingCreation['Error']) ? $BookingCreation['BookingCreation']['PayAtHotel'] : 0;
 
+        $slug=$slugger->slug($BookingCreation['BookingCreation']['Hotel']['Name'])->lower();
+
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         if (isset($Request['name_hotel']))
             $trail->add($Request['name_hotel'], 'details_hotel', $Request['params_route_details_hotel']);
         elseif (!isset($BookingCreation['Error']))
             $trail->add($BookingCreation['BookingCreation']['Hotel']['Name'], 'details_hotel', [
                 'id' => $BookingCreation['BookingCreation']['Hotel']['Id'],
-                'slug' => $slugger->slug($BookingCreation['BookingCreation']['Hotel']['Name'])->lower(),
+                'slug' => $slug,
                 'checkin' => $BookingCreation['BookingCreation']['CheckIn'],
                 'nuitees' => (new \DateTime($BookingCreation['BookingCreation']['CheckIn']))->diff(new \DateTime($BookingCreation['BookingCreation']['CheckOut']))->d,
                 'city' => $BookingCreation['BookingCreation']['Hotel']['City']['Id'],
@@ -134,7 +123,7 @@ class IndexController extends AbstractController
 
         if (!$Request['HotelBooking']['PreBooking'] and !isset($BookingCreation['Error'])) {
             $idbook = $BookingCreation['BookingCreation']['Id'];
-            $route_confir = $this->generateUrl('confirmation_sejour', ['id' => $idbook], 0);
+            $route_confir = $this->generateUrl('confirmation_sejour', ['id' => $idbook,'slug' => $slug], 0);
             $url_echec = $this->generateUrl('echec_sejour', [], 0);
 
             if (isset($Request['name_hotel'])) {
@@ -164,43 +153,7 @@ class IndexController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('SejourHotel/tarif-dispo.html.twig'), $BookingCreation);
     }
 
-    /**
-     * @Route("/tarif-dispo-v2",
-     *     options={"expose"=true},
-     *     name="tarif_dispo_v2")
-     */
-    public function tarifDispoV2(WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
-    {
-        dump($_POST) . die;
-
-        $BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
-        $Request = $BookingCreation['Request'];
-        $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
-
-        if (isset($Request['name_hotel']))
-            $trail->add($Request['name_hotel'], 'details_hotel', $Request['params_route_details_hotel']);
-
-        if (!$Request['HotelBooking']['PreBooking']) {
-            $BookingCreation = $sejourHotel->BookingCreation($Request);
-            $idbook = $BookingCreation['BookingCreation']['Id'];
-            $route_confir = $this->generateUrl('confirmation_sejour', ['id' => $idbook], 0);
-            $url_echec = $this->generateUrl('echec_sejour', [], 0);
-
-            if (isset($Request['name_hotel'])) {
-                $BookingCreation['params_route_details_hotel'] = $Request['params_route_details_hotel'];
-                $BookingCreation['name_hotel'] = $Request['name_hotel'];
-            }
-
-            if ($BookingCreation['BookingCreation']['PaymentOnline'])
-                return $this->redirect("{$this->service->domaineBack()}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=$url_echec");
-
-            return $this->redirect($route_confir);
-        }
-
-        return $this->render($this->service->checkCustomTemplate('SejourHotel/tarif-dispo.html.twig'), $BookingCreation);
-    }
-
-    public function confirmation($id, WSSejourHotel $sejourHotel, Trail $trail, Session $session, SluggerInterface $slugger): Response
+    public function confirmation($slug,$id, WSSejourHotel $sejourHotel, Trail $trail, Session $session, SluggerInterface $slugger): Response
     {
         $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id, "dev" => false, "DisableClientVerification" => true]);
         $BookingDetails['BookingCreation'] = $BookingDetails['Booking'];

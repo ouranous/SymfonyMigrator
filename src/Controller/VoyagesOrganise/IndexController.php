@@ -70,6 +70,7 @@ class IndexController extends AbstractController
     {
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug]);
         $type = $detailsVoyages['Resultat']['type'];
+        $session->set('routeConfirm', $request->get('routeConfirm'));
 
         $trail->add($request->get('nameType'), $request->get('routeList'));
 
@@ -201,7 +202,7 @@ class IndexController extends AbstractController
 
         $res = $voyagesOrganise->saveReservation($_POST);
 
-        if ($res["Resultat"]["err"]["message"]){
+        if (isset($res["Resultat"]["err"]["message"]) and $res["Resultat"]["err"]["message"]){
             throw new \ErrorException($res["Resultat"]["err"]["message"]);
             //$this->addFlash('danger', $res["Resultat"]["err"]["message"]);
         }
