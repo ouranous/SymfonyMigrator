@@ -262,7 +262,7 @@ class IndexController extends AbstractController
             return $this->redirectToRoute('confirmationReservation', ['id' => $resultat['Resultat']['reservation']['id'],'slug' => $slug, 'errors' => $resultat['Resultat']['errors']]);
         }
 
-        $slug=$slugger->slug($resultat['Resultat']['reservation']['vehicule'])->lower();
+        $slug=$slugger->slug($resultat['Resultat']['vehicule'])->lower();
         if ($resultat['Resultat']['montantPayementElectronique'] > 0) {
             $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
             $route_confir = $this->generateUrl('confirmationReservation', ['id' => $resultat['Resultat']['id'],'slug' => $slug], 0);
