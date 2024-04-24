@@ -166,7 +166,7 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/confirmation/{slug}",  name="confirmation")
+     * @Route("/{slug}/confirmation",  name="confirmation")
      */
     public function saveReservation($slug, WSVoyagesOrganise $voyagesOrganise, Request $request, Trail $trail, Session $session): Response
     {
