@@ -36,7 +36,7 @@ class IndexController extends AbstractController
     public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request, WSLocationVoiture $WSLocationVoiture, WSAerien $WSAerien): Response
     {
         if(isset($_SERVER['ROUTE_ACCUEIL']))
-            $this->redirectToRoute($_SERVER['ROUTE_ACCUEIL']);
+          return  $this->redirectToRoute($_SERVER['ROUTE_ACCUEIL']);
 
         $classes = $WSAerien->Classe();
         $classe = $request->get('classe');
