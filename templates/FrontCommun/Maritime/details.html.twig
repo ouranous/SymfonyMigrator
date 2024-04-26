@@ -1,0 +1,1607 @@
+{% extends "FrontCommun/base.html.twig" %}
+{% block title %}Confirmation{% endblock %}
+{% block body %}
+    {% set image = 'file_manager/source/banniere_maritime.jpeg' %}
+    {% set wiz = ["Recherche",'',"Programme",'disabled',"Confirmation",'disabled'] %}
+    {% set subc = null %}
+
+{#    {{ tpl_subHeader(block('title'),wiz,subc,image) }}#}
+    <style>
+        .select2-container .font12 {
+            font-size: 12px !important;
+        }
+
+        .radio, .checkbox {
+            position: inherit;
+            margin-top: 30px;
+            margin-bottom: 10px;
+            margin-left: 0;
+        }
+
+        .tarif-sans-commission {
+            text-decoration: line-through;
+            margin-right: 4px;
+
+        }
+
+        .worker__name .tarif-sans-commission {
+            font-size: 17px !important;
+        }
+
+        .placeholder-select {
+            color: grey !important;
+        }
+
+        option {
+            color: black;
+        }
+
+        option[default] {
+            display: none;
+        }
+        label{font-size:13px}
+    </style>
+
+    <section id="section-body">
+        <div class="container">
+
+            <div class="page-title breadcrumb-top" style=" padding-top: 0px; ">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <ol class="breadcrumb">
+                            <li><a href="{{ path('accueil') }}"><i class="fa fa-home"></i></a></li>
+                            <li><a href="{{ path('liste') }}">Liste des traversés</a> </li>
+                            <li><a href="{{ path('cabine_details',{'id':'sailings',provider:provider}) }}">Liste Cabines</a> </li>
+                            <li><a href="#">Liste des repas</a></li>
+                            <li class="active">{{ block('title') }}</li>
+                        </ol>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="row">
+                <form method="post" action="">
+                    <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12  container-contentbar">
+                        <div id="content-area">
+
+                            <div class="membership-content">
+
+                                <div class="row">
+                                    {% for class,messages in app.session.getFlashBag %}
+                                        {% for msg in messages %}
+                                            <div class="done-block-inner">
+                                                {% if class == "success" %}
+                                                    <h3> {{ msg }} !</h3>
+                                                {% endif %}
+                                                {% if class == "info" %}
+                                                    <h3>{{ msg }} !</h3>
+                                                {% endif %}
+                                                {% if class == "warning" %}
+                                                    <h3>{{ msg }} !</h3>
+                                                {% endif %}
+                                                {% if class == "danger" %}
+                                                    <h3 style="color: red;">{{ msg }} !</h3>
+                                                {% endif %}
+                                            </div>
+                                        {% endfor %}
+                                    {% endfor %}
+                                    <div class="info-title">
+                                        <h2 class="info-title-left"> Veuillez remplir votre fomulaire</h2>
+                                    </div>
+                                    {% set totalAller=sailings.0.prices.TicketTotal+fraisService.aller %}
+
+                                    {% set totalRetour=0 %}
+                                    {% if sailings.1 is defined %}
+                                        {% set totalRetour=totalRetour+sailings.1.prices.TicketTotal+fraisService.retour %}
+
+                                    {% endif %}
+
+                                    {{ form_start(form ) }}
+                                    <input name="sender_name" id="sender_name" type="hidden" value="Event Name">
+                                    <input name="PurchaseType" type="hidden" value="T">
+                                    <div hidden>
+                                        {{ form_widget(form.nomPrenom) }}
+                                        <input name="country" id="country">
+                                        <input name="code_postal" id="codePostal">
+                                        <div class="col-md-12">
+                                            <div class="form-group">
+                                                {{ form_label(form.adresse,'Adresse  ') }}
+                                                <span style="color:red"> *</span>
+                                                {{ form_widget(form.adresse) }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="info-title">
+                                        <h2 class="info-title-left" style="margin-top: 0px"> Passagers </h2>
+                                    </div>
+                                    <div class="info-detail">
+
+                                        {% if type=='retour-differt' %}
+                                            {% if adulte_aller>0 %}
+                                                {% for adulte in 1..adulte_aller %}
+                                                    <div class="widget__header">
+
+                                                        <h5 class="widget__headline" style="front-weight:blod">
+                                                            Adulte {{ adulte }}
+                                                            {% if adulte == 1 %}
+                                                                <i style="color: #0e679c"> [ Client Principal ]</i>
+                                                            {% endif %}
+                                                        </h5>
+                                                    </div>
+                                                    <div class="hidden">
+                                                        {{ form_widget(form['passager_adulte_principale'~adulte]) }}
+                                                    </div>
+                                                    <div class="row"
+                                                         style="background: url({{ asset('front-assets/img/bg-border-dotted-horizontal.png') }}) 0 100% repeat-x;">
+                                                        <div class="col-md-2">
+                                                            <div class="form-group">
+                                                                <label>Sexe</label>
+                                                                {{ form_widget(form['passager_adulte_sex'~adulte],{'attr':{'class':'font12','required':false }}) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-5">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_nom'~adulte],'Nom  ') }}
+                                                                <span
+                                                                        style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_adulte_nom'~adulte]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-5">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_prenom'~adulte],'Prénom  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_adulte_prenom'~adulte]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_nationality'~adulte],'Pays  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_adulte_nationality'~adulte],{'attr':{'class':'form-control'}}) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_dateNaissance'~adulte],'Date Naissance  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_adulte_dateNaissance'~adulte]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_lieuNaissance'~adulte],'Lieu Naissance ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_adulte_lieuNaissance'~adulte]) }}
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_documentType'~adulte],'Type document ') }}
+                                                                {{ form_widget(form['passager_adulte_documentType'~adulte]) }}
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_documentNumber'~adulte],'Document Numéro ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_adulte_documentNumber'~adulte]) }}
+                                                            </div>
+                                                        </div>
+                                                        {{ form_widget(form['passager_adulte_type'~adulte]) }}
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_legIndicator'~adulte],'Indication ') }}
+                                                                {{ form_widget(form['passager_adulte_legIndicator'~adulte]) }}
+                                                            </div>
+                                                        </div>
+                                                        {% if adulte == 1 %}
+                                                            <div class="col-md-2">
+                                                                <div class="form-group" id="country_aller">
+                                                                    <label class="control-label">
+                                                                        {% if sailings.1 is defined %}<strong
+                                                                                class="displayStrong">Aller: </strong>{% endif %}
+                                                                        Préfixe <span
+                                                                                style="color: red">*</span> </label>
+                                                                    <input id="hp" maxlength="5" type="tel" name="prefix"
+                                                                           class="form-control hp"
+                                                                           value="{{ getAgence().prefixTel }}"
+                                                                           autofocus>
+
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col-md-5">
+                                                                <div class="form-group">
+
+                                                                    {{ form_label(form.gsm,'GSM') }} <span
+                                                                            style="color:red ;white-space: nowrap"> * <small
+                                                                                class="tel"></small></span>
+                                                                    {{ form_widget(form.gsm) }}
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col-md-5">
+                                                                <div class="form-group">
+                                                                    {{ form_label(form.tel,'Tel fixe ') }}
+                                                                    {{ form_widget(form.tel) }}
+                                                                </div>
+                                                            </div>
+
+                                                            {% if sailings.1 is defined %}
+                                                                <div class="col-md-2">
+                                                                    <div class="form-group" id="country_retour">
+                                                                        <label class="control-label">
+                                                                            <strong class="displayStrong">Retour: </strong>Préfixe
+                                                                            <span
+                                                                                    style="color: red">*</span>
+                                                                        </label>
+                                                                        <input id="hp2" maxlength="5" type="tel" name="prefix2"
+                                                                               class="form-control hp"
+                                                                               value="{{ getAgence().prefixTel }}" autofocus>
+
+                                                                    </div>
+                                                                </div>
+
+                                                                <div class="col-md-5">
+                                                                    <div class="form-group">
+                                                                        {{ form_label(form.gsm2,'GSM') }} <span
+                                                                                style="color:red ;white-space: nowrap"> * <small
+                                                                                    class="tel"></small></span>
+                                                                        {{ form_widget(form.gsm2) }}
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-5">
+                                                                    <div class="form-group">
+                                                                        {{ form_label(form.tel2,'Tel fixe ') }}
+                                                                        {{ form_widget(form.tel2) }}
+                                                                    </div>
+                                                                </div>
+                                                            {% endif %}
+
+                                                            <div class="col-md-7">
+                                                                <div class="form-group">
+                                                                    {{ form_label(form.email,'Contact Email ') }} <span
+                                                                            style="color:red"> *</span>
+                                                                    {{ form_widget(form.email) }}
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col-md-5">
+                                                                <div class="form-group">
+                                                                    <label class="control-label">
+                                                                        Ville <span style="color: red">*</span></label>
+                                                                    {{ form_widget(form.ville) }}
+
+                                                                </div>
+                                                            </div>
+                                                        {% endif %}
+                                                        {{ form_widget(form['passager_adulte_pmr'~adulte]) }}
+
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+
+                                            {% if adulte_retour >0 %}
+                                                {% for adulte in 1..adulte_retour %}
+                                                    <div class="widget__header">
+
+                                                        <h5 class="widget__headline" style="front-weight:blod">
+                                                            Adulte {{ adulte+adulte_aller }}</h5>
+                                                    </div>
+                                                    <div class="hidden">
+                                                        {{ form_widget(form['passager_adulte_differt_principale'~adulte]) }}
+                                                    </div>
+                                                    <div class="row"
+                                                         style="background: url({{ asset('front-assets/img/bg-border-dotted-horizontal.png') }}) 0 100% repeat-x;">
+                                                        <div class="col-md-2">
+                                                            <div class="form-group">
+                                                                <label>Sexe</label>
+                                                                {{ form_widget(form['passager_adulte_differt_sex'~adulte],{'attr':{'class':'font12','required':false }}) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-5">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_differt_nom'~adulte],'Nom  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_adulte_differt_nom'~adulte]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-5">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_differt_prenom'~adulte],'Prénom  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_adulte_differt_prenom'~adulte]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_differt_nationality'~adulte],'Pays  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_adulte_differt_nationality'~adulte],{'attr':{'class':'form-control'}}) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_differt_dateNaissance'~adulte],'Date Naissance  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_adulte_differt_dateNaissance'~adulte]) }}
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_differt_lieuNaissance'~adulte],'Lieu Naissance ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_adulte_differt_lieuNaissance'~adulte]) }}
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_differt_documentType'~adulte],'Type document ') }}
+                                                                {{ form_widget(form['passager_adulte_differt_documentType'~adulte]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_differt_documentNumber'~adulte],'Document Numéro ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_adulte_differt_documentNumber'~adulte]) }}
+                                                            </div>
+                                                        </div>
+                                                        {{ form_widget(form['passager_adulte_differt_type'~adulte]) }}
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_adulte_differt_legIndicator'~adulte],'Indication ') }}
+                                                                {{ form_widget(form['passager_adulte_differt_legIndicator'~adulte]) }}
+                                                            </div>
+                                                        </div>
+
+                                                        {{ form_widget(form['passager_adulte_differt_pmr'~adulte]) }}
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+
+                                            {% if enfant_aller >0 %}
+                                                {% for enfant in 1..enfant_aller %}
+                                                    <div class="row"
+                                                         style="background: url({{ asset('front-assets/img/bg-border-dotted-horizontal.png') }}) 0 100% repeat-x;">
+                                                        <div class="col-md-12" style="margin-top: 33px;">
+                                                            Enfant {{ enfant }}
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_sex'~enfant],'Sexe ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_sex'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_nom'~enfant],'Nom  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_nom'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_prenom'~enfant],'Prénom  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_prenom'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_nationality'~enfant],'Pays  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_nationality'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_dateNaissance'~enfant],'Date Naissance  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_dateNaissance'~enfant]) }}
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_lieuNaissance'~enfant],'Lieu Naissance ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_lieuNaissance'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_documentType'~enfant],'Type document ') }}
+                                                                {{ form_widget(form['passager_enfant_documentType'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_documentNumber'~enfant],'Document Numéro ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_documentNumber'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_legIndicator'~enfant],'Indication ') }}
+                                                                {{ form_widget(form['passager_enfant_legIndicator'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        {{ form_widget(form['passager_enfant_type'~enfant]) }}
+                                                        {{ form_widget(form['passager_enfant_pmr'~enfant],{'attr':{'class':'position' }}) }}
+                                                    </div>
+
+                                                {% endfor %}
+                                            {% endif %}
+
+                                            {% if enfant_retour >0 %}
+                                                {% for enfant in 1..enfant_retour %}
+                                                    <div class="row"
+                                                         style="background: url({{ asset('front-assets/img/bg-border-dotted-horizontal.png') }}) 0 100% repeat-x;">
+                                                        <div class="col-md-12" style="margin-top: 33px;">
+                                                            Enfant {{ enfant+enfant_aller }}
+                                                        </div>
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_differt_sex'~enfant],'Sexe ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_differt_sex'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_differt_nom'~enfant],'Nom  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_differt_nom'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_differt_prenom'~enfant],'Prénom  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_differt_prenom'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_differt_nationality'~enfant],'Pays  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_differt_nationality'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_differt_dateNaissance'~enfant],'Date Naissance  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_differt_dateNaissance'~enfant]) }}
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_differt_lieuNaissance'~enfant],'Lieu Naissance ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_differt_lieuNaissance'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_differt_documentType'~enfant],'Type document ') }}
+                                                                {{ form_widget(form['passager_enfant_differt_documentType'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_differt_documentNumber'~enfant],'Document Numéro ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_differt_documentNumber'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_differt_legIndicator'~enfant],'Indication ') }}
+                                                                {{ form_widget(form['passager_enfant_differt_legIndicator'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        {{ form_widget(form['passager_enfant_differt_type'~enfant]) }}
+                                                        {{ form_widget(form['passager_enfant_differt_pmr'~enfant],{'attr':{'class':'position' }}) }}
+                                                    </div>
+
+                                                {% endfor %}
+                                            {% endif %}
+
+                                            {% if bebe_aller >0 %}
+                                                {% for bebe in 1..bebe_aller %}
+                                                    <div class="row"
+                                                         style="background: url({{ asset('front-assets/img/bg-border-dotted-horizontal.png') }}) 0 100% repeat-x;">
+                                                        <div class="col-md-12" style="margin-top: 33px;">
+                                                            Bébé {{ bebe }}
+                                                        </div>
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_sex'~bebe],'Sexe ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_sex'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_nom'~bebe],'Nom  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_nom'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_prenom'~bebe],'Prénom  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_prenom'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_nationality'~bebe],'Pays  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_nationality'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_dateNaissance'~bebe],'Date Naissance  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_dateNaissance'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_lieuNaissance'~bebe],'Lieu Naissance ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_lieuNaissance'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_documentType'~bebe],'Type document ') }}
+                                                                {{ form_widget(form['passager_bebe_documentType'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_documentNumber'~bebe],'Document Numéro ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_documentNumber'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_legIndicator'~bebe],'Indication ') }}
+                                                                {{ form_widget(form['passager_bebe_legIndicator'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        {{ form_widget(form['passager_bebe_type'~bebe]) }}
+                                                        {{ form_widget(form['passager_bebe_pmr'~bebe],{'attr':{'class':'position' }}) }}
+                                                    </div>
+
+                                                {% endfor %}
+                                            {% endif %}
+
+                                            {% if bebe_retour >0 %}
+                                                {% for bebe in 1..bebe_retour %}
+                                                    <div class="row"
+                                                         style="background: url({{ asset('front-assets/img/bg-border-dotted-horizontal.png') }}) 0 100% repeat-x;">
+                                                        <div class="col-md-12" style="margin-top: 33px;">
+                                                            Bébé {{ bebe+bebe_aller }}
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_differt_sex'~bebe],'Sexe ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_differt_Sexe'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_differt_nom'~bebe],'Nom  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_differt_nom'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_differt_prenom'~bebe],'Prénom  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_differt_prenom'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_differt_nationality'~bebe],'Pays  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_differt_nationality'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_differt_dateNaissance'~bebe],'Date Naissance  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_differt_dateNaissance'~bebe]) }}
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_differt_lieuNaissance'~bebe],'Lieu Naissance ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_differt_lieuNaissance'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_differt_documentType'~bebe],'Type document ') }}
+                                                                {{ form_widget(form['passager_bebe_differt_documentType'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_differt_documentNumber'~bebe],'Document Numéro ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_differt_documentNumber'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_differt_legIndicator'~bebe],'Indication ') }}
+                                                                {{ form_widget(form['passager_bebe_differt_legIndicator'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        {{ form_widget(form['passager_bebe_differt_type'~bebe]) }}
+                                                        {{ form_widget(form['passager_bebe_differt_pmr'~bebe],{'attr':{'class':'position' }}) }}
+                                                    </div>
+
+                                                {% endfor %}
+                                            {% endif %}
+                                        {% else %}
+                                            {% for adulte in 1..adultes %}
+                                                <div class="widget__header">
+
+                                                    <h5 class="widget__headline" style="front-weight:blod">
+                                                        Adulte {{ adulte }}
+                                                        {% if adulte == 1 %}
+                                                            <i style="color: #0e679c"> [ Client Principal ]</i>
+                                                        {% endif %}
+                                                    </h5>
+                                                </div>
+                                                <div class="hidden">
+                                                    {{ form_widget(form['passager_adulte_principale'~adulte]) }}
+                                                </div>
+                                                <div class="row"
+                                                     style="background: url({{ asset('front-assets/img/bg-border-dotted-horizontal.png') }}) 0 100% repeat-x;">
+
+                                                    <div class="col-md-2">
+                                                        <div class="form-group">
+                                                            <label>Sexe</label>
+                                                            {{ form_widget(form['passager_adulte_sex'~adulte],{'attr':{'class':'font12','required':false }}) }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-5">
+                                                        <div class="form-group">
+                                                            {{ form_label(form['passager_adulte_nom'~adulte],'Nom  ') }} <span
+                                                                    style="color:red"> *</span>
+                                                            {{ form_widget(form['passager_adulte_nom'~adulte]) }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-5">
+                                                        <div class="form-group">
+                                                            {{ form_label(form['passager_adulte_prenom'~adulte],'Prénom  ') }}
+                                                            <span style="color:red"> *</span>
+                                                            {{ form_widget(form['passager_adulte_prenom'~adulte]) }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            {{ form_label(form['passager_adulte_nationality'~adulte],'Pays  ') }}
+                                                            <span style="color:red"> *</span>
+                                                            {{ form_widget(form['passager_adulte_nationality'~adulte],{'attr':{'class':'form-control'}}) }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            {{ form_label(form['passager_adulte_dateNaissance'~adulte],'Date Naissance  ') }}
+                                                            <span style="color:red"> *</span>
+                                                            {{ form_widget(form['passager_adulte_dateNaissance'~adulte]) }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            {{ form_label(form['passager_adulte_lieuNaissance'~adulte],'Lieu Naissance  ') }}
+                                                            <span style="color:red"> *</span>
+                                                            {{ form_widget(form['passager_adulte_lieuNaissance'~adulte]) }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            {{ form_label(form['passager_adulte_documentType'~adulte],'Type document  ') }}
+                                                            {{ form_widget(form['passager_adulte_documentType'~adulte]) }}
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            {{ form_label(form['passager_adulte_documentNumber'~adulte],'Document Numéro  ') }}
+                                                            <span style="color:red"> *</span>
+                                                            {{ form_widget(form['passager_adulte_documentNumber'~adulte]) }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            {{ form_label(form['passager_adulte_legIndicator'~adulte],'Indication  ') }}
+                                                            {{ form_widget(form['passager_adulte_legIndicator'~adulte]) }}
+                                                        </div>
+                                                    </div>
+
+                                                    {% if app.session.get('providerProprietaire') == 'direct_ferries' %}
+                                                        <div class="col-md-12">
+                                                            {% if form['passager_adulte_documentDateCreation'~adulte] is defined %}
+                                                                <div class="col-md-6">
+                                                                    <div class="form-group">
+                                                                        {{ form_label(form['passager_adulte_documentDateCreation'~adulte],'Date création passport  ') }}
+                                                                        <span style="color:red"> *</span>
+                                                                        {{ form_widget(form['passager_adulte_documentDateCreation'~adulte]) }}
+                                                                    </div>
+                                                                </div>
+                                                            {% endif %}
+                                                            {% if form['passager_adulte_documentDateExpiration'~adulte] is defined %}
+                                                                <div class="col-md-6">
+                                                                    <div class="form-group">
+                                                                        {{ form_label(form['passager_adulte_documentDateExpiration'~adulte],'Date expiration passport  ') }}
+                                                                        <span style="color:red"> *</span>
+                                                                        {{ form_widget(form['passager_adulte_documentDateExpiration'~adulte]) }}
+                                                                    </div>
+                                                                </div>
+                                                            {% endif %}
+                                                        </div>
+                                                    {% endif %}
+                                                    {{ form_widget(form['passager_adulte_type'~adulte]) }}
+
+                                                    {% if adulte == 1 %}
+                                                        <div class="col-md-2">
+                                                            <div class="form-group" id="country_aller">
+                                                                <label class="control-label">
+                                                                    {% if sailings.1 is defined %}<strong
+                                                                            class="displayStrong">Aller: </strong>{% endif %}
+                                                                    Préfixe <span style="color: red">*</span> </label>
+                                                                <input id="hp" maxlength="5" type="tel" name="prefix"
+                                                                       class="form-control hp"
+                                                                       value="{{ getAgence().prefixTel }}"
+                                                                       autofocus>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-5">
+                                                            <div class="form-group">
+                                                                {{ form_label(form.gsm,'GSM') }} <span
+                                                                        style="color:red ;white-space: nowrap"> * <small
+                                                                            class="tel"></small></span>
+                                                                {{ form_widget(form.gsm) }}
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-5">
+                                                            <div class="form-group">
+                                                                {{ form_label(form.tel,'Tel fixe ') }}
+                                                                {{ form_widget(form.tel) }}
+                                                            </div>
+                                                        </div>
+
+                                                        {% if sailings.1 is defined %}
+                                                            <div class="col-md-2">
+                                                                <div class="form-group" id="country_retour">
+                                                                    <label class="control-label">
+                                                                        <strong class="displayStrong">Retour: </strong>Préfixe
+                                                                        <span
+                                                                                style="color: red">*</span>
+                                                                    </label>
+                                                                    <input id="hp2" maxlength="5" type="tel" name="prefix2"
+                                                                           class="form-control hp"
+                                                                           value="{{ getAgence().prefixTel }}" autofocus>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col-md-5">
+                                                                <div class="form-group">
+                                                                    {{ form_label(form.gsm2,'GSM') }} <span
+                                                                            style="color:red ;white-space: nowrap"> * <small
+                                                                                class="tel"></small></span>
+                                                                    {{ form_widget(form.gsm2) }}
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col-md-5">
+                                                                <div class="form-group">
+                                                                    {{ form_label(form.tel2,'Tel fixe ') }}
+                                                                    {{ form_widget(form.tel2) }}
+                                                                </div>
+                                                            </div>
+                                                        {% endif %}
+
+                                                        <div class="col-md-7">
+                                                            <div class="form-group">
+                                                                {{ form_label(form.email,'Contact Email ') }} <span
+                                                                        style="color:red"> *</span>
+                                                                {{ form_widget(form.email) }}
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-5">
+                                                            <div class="form-group">
+                                                                <label class="control-label">
+                                                                    Ville <span style="color: red">*</span></label>
+                                                                {{ form_widget(form.ville) }}
+                                                            </div>
+                                                        </div>
+                                                    {% endif %}
+                                                    {{ form_widget(form['passager_adulte_pmr'~adulte]) }}
+                                                </div>
+                                            {% endfor %}
+                                            {% if enfants >0 %}
+                                                {% for enfant in 1..enfants %}
+                                                    <div class="row"
+                                                         style="background: url({{ asset('front-assets/img/bg-border-dotted-horizontal.png') }}) 0 100% repeat-x;">
+                                                        <div class="col-md-12" style="margin-top: 33px;">
+                                                            Enfant {{ enfant }}
+                                                        </div>
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_sex'~enfant],'Sexe ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_sex'~enfant]) }}
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_nom'~enfant],'Nom  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_nom'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_prenom'~enfant],'Prénom  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_prenom'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_nationality'~enfant],'Pays  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_nationality'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_dateNaissance'~enfant],'Date Naissance  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_dateNaissance'~enfant]) }}
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_lieuNaissance'~enfant],'Lieu Naissance ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_lieuNaissance'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_documentType'~enfant],'Type document ') }}
+                                                                {{ form_widget(form['passager_enfant_documentType'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_documentNumber'~enfant],'Document Numéro ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_enfant_documentNumber'~enfant]) }}
+                                                            </div>
+                                                        </div>
+
+                                                        {% if app.session.get('providerProprietaire') == 'direct_ferries' %}
+                                                            <div class="col-md-12">
+                                                                {% if form['passager_enfant_documentDateCreation'~enfant] is defined %}
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            {{ form_label(form['passager_enfant_documentDateCreation'~enfant],'Date création passport  ') }}
+                                                                            <span style="color:red"> *</span>
+                                                                            {{ form_widget(form['passager_enfant_documentDateCreation'~enfant]) }}
+                                                                        </div>
+                                                                    </div>
+                                                                {% endif %}
+                                                                {% if form['passager_enfant_documentDateExpiration'~enfant] is defined %}
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            {{ form_label(form['passager_enfant_documentDateExpiration'~enfant],'Date expiration passport  ') }}
+                                                                            <span style="color:red"> *</span>
+                                                                            {{ form_widget(form['passager_enfant_documentDateExpiration'~enfant]) }}
+                                                                        </div>
+                                                                    </div>
+                                                                {% endif %}
+                                                            </div>
+                                                        {% endif %}
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_enfant_legIndicator'~enfant],'Indication ') }}
+                                                                {{ form_widget(form['passager_enfant_legIndicator'~enfant]) }}
+                                                            </div>
+                                                        </div>
+                                                        {{ form_widget(form['passager_enfant_type'~enfant]) }}
+                                                        {{ form_widget(form['passager_enfant_pmr'~enfant],{'attr':{'class':'position' }}) }}
+                                                    </div>
+
+                                                {% endfor %}
+                                            {% endif %}
+                                            {% if bebes >0 %}
+                                                {% for bebe in 1..bebes %}
+                                                    <div class="row"
+                                                         style="background: url({{ asset('front-assets/img/bg-border-dotted-horizontal.png') }}) 0 100% repeat-x;">
+                                                        <div class="col-md-12" style="margin-top: 33px;">
+                                                            Bébé {{ bebe }}
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_sex'~bebe],'Sexe ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_sex'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_nom'~bebe],'Nom  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_nom'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_prenom'~bebe],'Prénom  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_prenom'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_nationality'~bebe],'Pays  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_nationality'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_dateNaissance'~bebe],'Date Naissance  ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_dateNaissance'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_lieuNaissance'~bebe],'Lieu Naissance ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_lieuNaissance'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_documentType'~bebe],'Type document ') }}
+                                                                {{ form_widget(form['passager_bebe_documentType'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_documentNumber'~bebe],'Document Numéro ') }}
+                                                                <span style="color:red"> *</span>
+                                                                {{ form_widget(form['passager_bebe_documentNumber'~bebe]) }}
+                                                            </div>
+                                                        </div>
+
+                                                        {% if app.session.get('providerProprietaire') == 'direct_ferries' %}
+                                                            <div class="col-md-12">
+                                                                {% if form['passager_bebe_documentDateCreation'~bebe] is defined %}
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            {{ form_label(form['passager_bebe_documentDateCreation'~bebe],'Date création passport  ') }}
+                                                                            <span style="color:red"> *</span>
+                                                                            {{ form_widget(form['passager_bebe_documentDateCreation'~bebe]) }}
+                                                                        </div>
+                                                                    </div>
+                                                                {% endif %}
+                                                                {% if form['passager_bebe_documentDateExpiration'~bebe] is defined %}
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            {{ form_label(form['passager_bebe_documentDateExpiration'~bebe],'Date expiration passport  ') }}
+                                                                            <span style="color:red"> *</span>
+                                                                            {{ form_widget(form['passager_bebe_documentDateExpiration'~bebe]) }}
+                                                                        </div>
+                                                                    </div>
+                                                                {% endif %}
+                                                            </div>
+
+                                                        {% endif %}
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                {{ form_label(form['passager_bebe_legIndicator'~bebe],'Indication ') }}
+                                                                {{ form_widget(form['passager_bebe_legIndicator'~bebe]) }}
+                                                            </div>
+                                                        </div>
+                                                        {{ form_widget(form['passager_bebe_type'~bebe]) }}
+                                                        {{ form_widget(form['passager_bebe_pmr'~bebe],{'attr':{'class':'position' }}) }}
+                                                    </div>
+
+                                                {% endfor %}
+                                            {% endif %}
+                                        {% endif %}
+                                        {% if vehicules|length >0 %}
+                                            {% for vehicule in vehicules %}
+                                                <div class="row"
+                                                     style="background: url({{ asset('front-assets/img/bg-border-dotted-horizontal.png') }}) 0 100% repeat-x;">
+                                                    <div class="col-md-3" style="margin-top: 33px;">
+                                                        <label style="font-size: 13px; ">   {{ vehicule.libelle }}</label>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            {{ form_label(form['vehicule_PlateNumber'~loop.index],'N° d’immatriculation  ') }}
+                                                            <span style="color:red"> *</span>
+                                                            {{ form_widget(form['vehicule_PlateNumber'~loop.index]) }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            {{ form_label(form['vehicule_Description'~loop.index],'Modèle et Marque  ') }}
+                                                            <span style="color:red"> *</span>
+                                                            {{ form_widget(form['vehicule_Description'~loop.index]) }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            {{ form_label(form['vehicule_nationality'~loop.index],'Nationalité  ') }}
+                                                            <span style="color:red"> *</span>
+                                                            {{ form_widget(form['vehicule_nationality'~loop.index]) }}
+                                                            {{ form_widget(form['vehicule_index'~loop.index]) }}
+                                                            {{ form_widget(form['vehicule_code'~loop.index]) }}
+                                                            {{ form_widget(form['vehicule_length'~loop.index]) }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        {% endif %}
+                                        {% if vehicules_differt|length >0 %}
+                                            {% for vehicule in vehicules_differt %}
+                                                <div class="row"
+                                                     style="background: url({{ asset('front-assets/img/bg-border-dotted-horizontal.png') }}) 0 100% repeat-x;">
+                                                    <div class="col-md-3" style="margin-top: 33px;">
+                                                        <label style="font-size: 13px; ">   {{ vehicule.libelle }}</label>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            {{ form_label(form['vehicule_differt_PlateNumber'~loop.index],'N° d’immatriculation  ') }}
+                                                            <span style="color:red"> *</span>
+                                                            {{ form_widget(form['vehicule_differt_PlateNumber'~loop.index]) }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            {{ form_label(form['vehicule_differt_Description'~loop.index],'Modèle et Marque  ') }}
+                                                            <span style="color:red"> *</span>
+                                                            {{ form_widget(form['vehicule_differt_Description'~loop.index]) }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            {{ form_label(form['vehicule_differt_nationality'~loop.index],'Nationalité  ') }}
+                                                            <span style="color:red"> *</span>
+                                                            {{ form_widget(form['vehicule_differt_nationality'~loop.index]) }}
+                                                            {{ form_widget(form['vehicule_differt_index'~loop.index]) }}
+                                                            {{ form_widget(form['vehicule_differt_code'~loop.index]) }}
+                                                            {{ form_widget(form['vehicule_differt_length'~loop.index]) }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            {% endfor %}
+                                        {% endif %}
+                                    </div>
+                                   {# <div class="detail-paiement">
+                                        <div class="info-title">
+                                            <h2 class="info-title-left">
+                                                {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                                    <strong>{{ step }}</strong>
+                                                    {% set step=step+1 %}
+                                                {% endif %}
+                                                {{ "Mode de paiement"|trans }} </h2>
+                                        </div>
+                                        <div class="step">
+                                            <ul class="nav nav-tabs">
+                                                {% for method in methodPayment %}
+                                                    <li {% if loop.first %}class="active"{% endif %}>
+                                                        <a data-toggle="tab"
+                                                           onclick="$('#method{{ loop.index }} [name=payment_type]:first').prop('checked',true) ; $('#method{{ loop.index }} [name=point_vente]:first').prop('checked',true)"
+                                                           href="#method{{ loop.index }}"><b>{{ method }}</b></a>
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+
+
+                                            <div class="tab-content" style=" margin-top: 25px; ">
+
+                                                {% for type in typePayment %}
+                                                    <div id="method{{ loop.index }}"
+                                                         class="tab-pane {% if loop.first %}fade in active{% endif %}">
+                                                        {% for item in type %}
+                                                            <div class="custom-control custom-radio">
+                                                                <label class="custom-control-label">
+                                                                    <input type="radio" name="payment_type"
+                                                                           {% if loop.parent.loop.first and loop.first %}checked{% endif %}
+                                                                           value="{{ item.value }}"
+                                                                           class="custom-control-input">
+                                                                    {{ item.libelle|raw }}
+                                                                    {% if item.avance is defined %}
+                                                                        <input type="hidden" value="{{ item.avance }}"
+                                                                               id="avancePour">
+                                                                    {% endif %}
+                                                                </label>
+                                                            </div>
+                                                        {% endfor %}
+                                                        {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
+                                                            <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+                                                            {% for pointvente in pointsventes %}
+                                                                <div class="custom-control custom-radio">
+                                                                    <label class="custom-control-label">
+                                                                        <input type="radio"
+                                                                               {% if loop.first %}checked{% endif %}
+                                                                               name="point_vente" value="{{ pointvente.id }}"
+                                                                               class="custom-control-input">
+                                                                        {{ pointvente.libelle }}
+                                                                        : {{ pointvente.adresse }}.
+                                                                        {{ "Tél:"|trans }} {{ pointvente.tel }}</label>
+                                                                </div>
+                                                            {% endfor %}
+                                                        {% endif %}
+                                                        {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
+                                                            <h5> {{ "Coordonnées Bancaire :"|trans }}</h5>
+                                                            <p>{{ rib|raw }}</p>
+                                                        {% endif %}
+                                                    </div>
+                                                {% endfor %}
+
+
+                                            </div>
+                                        </div>
+                                    </div>#}
+
+                                    {% set montantTicket = totalRetour + totalAller %}
+                                    {% set commAgence =0 %}
+                                    {% if amicale.commissionM is defined and  amicale.commissionM is not null %}
+                                        {% set commAgence = montantTicket * amicale.commissionM/100 * commission/100 %}
+                                    {% endif %}
+
+                                    {% if amicale.tarifMaritimeSansCommission is defined %}
+                                        {% set montantBillet = montantTicket - commAgence %}
+                                    {% else %}
+                                        {% set montantBillet = montantTicket %}
+                                    {% endif %}
+
+                                    {% set montantTotal = montantBillet %}
+
+                                    <div class="checkbox">
+                                        {% if app.session.get('providerProprietaire') == 'direct_ferries' %}
+                                            <label>
+                                                <input type="checkbox" name="" required value="option1">
+                                                {{ " En cliquant sur Finalisez ma réservation vous confirmez accepter nos "|trans }}
+                                                <a
+                                                        href="javascript:void(-1)" class="text-danger"
+                                                        onClick="popup()"> {{ "conditions générales de vente."|trans }}</a>
+                                            </label>
+                                        {% endif %}
+                                        <label>
+                                            <input type="checkbox" name="" required value="option1" >
+                                            {{ "Conditions de Vente : "|trans }}
+                                            {{ condition_vente|raw }}
+                                        </label>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary medium "> Finalisez ma
+                                        réservation et passez au paiement
+                                    </button>
+
+                                    {{ form_end(form, {'render_rest': false}) }}
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3 container-sidebar">
+                        <aside id="sidebar" class="sidebar-white">
+                            <div class="widget widget-recommend box-maritime">
+                                <h3 class="widget-title">Votre voyage
+                                    vers {{ getPort(sailings.0.ArrivalPort,provider).description }}</h3>
+                                {% if app.session.get('myGNV') and app.session.get('myGNV') != "" %}
+                                    <p class="afrwd_sum-info3"><span class="afrwd_deparr1">MyGNV:</span> <span
+                                                style="color: #0070a0">{{ app.session.get('myGNV') }}</span></p>
+                                    <ul>
+                                        <li>Nom: {{ mandatoryPax.Name }}</li>
+                                        <li>Prénom: {{ mandatoryPax.Surname }}</li>
+                                        <li>Sex: {{ {M:'Masculin',F:'Féminin'}[mandatoryPax.Sex] }}</li>
+                                        <li>Nationalité: {{ mandatoryPax.Nationality|upper }}</li>
+                                        <li>Date de naissance: {{ mandatoryPax.DateOfBirth|date('d/m/Y') }}</li>
+                                    </ul>
+                                {% endif %}
+
+                                <div class="box_style_4 ">
+                                    <table class="table table_summary">
+                                        <tbody>
+                                        <div class="worker__listings"><a href="#">Aller</a></div>
+                                        <!-- end of block .worker__listings-->
+                                        <div class="worker__intro-row">
+                                            <div class="worker__intro-col">
+                                                <div class="worker__contacts">
+                                                    <p class="afrwd_sum-info2">{{ getPort(sailings.0.DeparturePort,provider).description }}
+                                                        - {{ getPort(sailings.0.ArrivalPort,provider).description }}</p>
+                                                    <p class="afrwd_sum-info">Navire: {{ sailings.0.ShipName }}<br></p>
+                                                    <p class="afrwd_sum-info3"><span
+                                                                class="afrwd_deparr1">Départ:</span> {{ sailings.0.DepartureDate }}
+                                                        à {{ sailings.0.DepartureTime }}</p>
+
+                                                    {% if sailings.0.ArrivalDate is defined and sailings.0.ArrivalTime is defined %}
+                                                        <p class="afrwd_sum-info3"><span
+                                                                    class="afrwd_deparr1">Arrivée:</span> {{ sailings.0.ArrivalDate }}
+                                                            à {{ sailings.0.ArrivalTime }}</p>
+                                                    {% endif %}
+
+                                                    <p class="afrwd_sum-info">{{ app.session.get('adulte') }}
+                                                        Adulte(s), {{ app.session.get('enfant') }}
+                                                        Enfant(s), {{ app.session.get('bebe') }} Bébé(s)</p>
+
+                                                    {% if app.session.get('chat')>0 or app.session.get('chien')>0 %}
+                                                        <p class="afrwd_sum-info">{{ app.session.get('chat') }}
+                                                            Chat(s), {{ app.session.get('chien') }} Chien(s)</p>
+                                                    {% endif %}
+
+                                                    {% set motorbikes = 0 %}
+                                                    {% for vehicule in app.session.get('vehicules'~provider) %}
+                                                        {% if vehicule.motorbikes %}
+                                                            {% set motorbikes = motorbikes + vehicule.quantite %}
+                                                        {% else %}
+                                                            <p class="afrwd_sum-info">{{ vehicule.quantite }}
+                                                                Voiture {{ vehicule.longueur }}
+                                                                x {{ vehicule.hauteur }}</p>
+                                                        {% endif %}
+                                                    {% endfor %}
+
+                                                    {% if motorbikes>0 %}
+                                                        <p class="afrwd_sum-info">{{ motorbikes }}
+                                                            Motorbike(s)</p>
+                                                    {% endif %}
+
+                                                    {% for  meal in sailings.0.prices.details %}
+                                                        {% if meal.Type=='RI' %}
+                                                            <p class="afrwd_sum-info"> {{ meal.Quantity }} x {{ meal.CategoryDescription }} </p>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                    <p class="afrwd_sum-info">{{ sailings.0.prices.details.0.Quantity }} x {{ sailings.0.prices.AccommodationDescription }}
+                                                        <br></p>
+                                                    {% if sailings.0.prices.CouponDiscountApplied== "true" %}
+                                                        <p class="afrwd_sum-info3">Code Promotionnel <span
+                                                                    style="color: #0070a0">{{ app.session.get('coupon') }}</span>
+                                                            a été applique</p>
+                                                    {% endif %}
+                                                    <p class="afrwd_sum-info">Total Aller:<span class="worker__name fn"
+                                                                                                style="float: right">{{ totalAller|raw }}</span><br>
+                                                    </p>
+                                                </div>
+                                                <!-- end of block .worker__contacts-->
+                                            </div>
+                                        </div>
+
+                                        {% if sailings.1 is defined  %}
+                                            <div class="worker__listings"><a href="#">Retour</a></div>
+                                            <!-- end of block .worker__listings-->
+                                            <div class="worker__intro-row">
+                                                <div class="worker__intro-col">
+                                                    <div class="worker__contacts">
+                                                        <p class="afrwd_sum-info2">{{ getPort(sailings.1.DeparturePort,provider).description }}
+                                                            - {{ getPort(sailings.1.ArrivalPort,provider).description }}</p>
+                                                        <p class="afrwd_sum-info">Navire: {{ sailings.1.ShipName }}<br></p>
+                                                        <p class="afrwd_sum-info3"><span class="afrwd_deparr1">Départ:</span> {{sailings.1.DepartureDate }} à {{sailings.1.DepartureTime }}</p>
+
+                                                        {% if sailings.1.ArrivalDate is defined and sailings.1.ArrivalTime is defined %}
+                                                            <p class="afrwd_sum-info3"><span
+                                                                        class="afrwd_deparr1">Arrivée:</span> {{ sailings.1.ArrivalDate }}
+                                                                à {{ sailings.1.ArrivalTime }}</p>
+                                                        {% endif %}
+
+                                                        {% set differt = app.session.get('type') == 'retour-differt'? '_differt' : '' %}
+
+                                                        <p class="afrwd_sum-info">{{ app.session.get('adulte' ~ differt) }}
+                                                            Adulte(s), {{ app.session.get('enfant' ~ differt) }}
+                                                            Enfant(s), {{ app.session.get('bebe' ~ differt) }}
+                                                            Bébé(s)</p>
+
+                                                        {% if app.session.get('chat' ~ differt)>0 or app.session.get('chien' ~ differt)>0 %}
+                                                            <p class="afrwd_sum-info">{{ app.session.get('chat' ~ differt) }}
+                                                                Chat(s), {{ app.session.get('chien' ~ differt) }}
+                                                                Chien(s)</p>
+                                                        {% endif %}
+
+                                                        {% set motorbikes = 0 %}
+                                                        {% for vehicule in app.session.get('vehicules'~provider ~ differt) %}
+                                                            {% if vehicule.motorbikes %}
+                                                                {% set motorbikes = motorbikes + vehicule.quantite %}
+                                                            {% else %}
+                                                                <p class="afrwd_sum-info">{{ vehicule.quantite }}
+                                                                    Voiture {{ vehicule.longueur }}
+                                                                    x {{ vehicule.hauteur }}</p>
+                                                            {% endif %}
+                                                        {% endfor %}
+
+                                                        {% if motorbikes>0 %}
+                                                            <p class="afrwd_sum-info">{{ motorbikes }}
+                                                                Motorbike(s)</p>
+                                                        {% endif %}
+
+                                                        {% for  meal in sailings.1.prices.details %}
+                                                            {% if meal.Type=='RI' %}
+                                                                <p class="afrwd_sum-info"> {{ meal.Quantity }} x {{ meal.CategoryDescription }} </p>
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                        <p class="afrwd_sum-info">{{ sailings.1.prices.details.0.Quantity }} x {{ sailings.1.prices.AccommodationDescription }}
+                                                            <br></p>
+                                                        {% if sailings.1.prices.CouponDiscountApplied== "true" %}
+                                                            <p class="afrwd_sum-info3">Code Promotionnel <span
+                                                                        style="color: #0070a0">{{ app.session.get('coupon') }}</span>
+                                                                a été applique</p>
+                                                        {% endif %}
+                                                        <p class="afrwd_sum-info">Total Retour:<span class="worker__name fn"
+                                                                                                     style="float: right">{{ totalRetour|raw }}</span><br>
+                                                        </p>
+                                                    </div>
+                                                    <!-- end of block .worker__contacts-->
+                                                </div>
+                                            </div>
+
+                                        {% endif %}
+                                        {% set prevendita = "" %}
+                                        {% if sailings.0.prices.PrvAvailable== "true" and sailings.1 is defined and sailings.1.prices.PrvAvailable== "true" %}
+                                            {% set prevendita = "Avec cette option, il est possible de bloquer la réservation au départ en payant le "~ (sailings.0.prices.PrvTotalToBePaid+fraisService.aller)|raw ~" et dans le retour en payant le "~ (sailings.1.prices.PrvTotalToBePaid+fraisService.retour)|raw ~" et de compléter l'achat d'ici "~( sailings.0.prices.PrvExpirationDate is defined ? " avant le "~sailings.0.prices.PrvExpirationDate~" au départ" : '')~( sailings.1.prices.PrvExpirationDate is defined ? " et avant le "~sailings.1.prices.PrvExpirationDate~" dans le retour" : '')~ " ,sans coûts supplémentaires." %}
+                                        {% elseif sailings.0.prices.PrvAvailable== "true" %}
+                                            {% set prevendita = "Avec cette option, il est possible de bloquer la réservation au départ en payant le "~ (sailings.0.prices.PrvTotalToBePaid+fraisService.aller)|raw ~" et de compléter l'achat d'ici "~( sailings.0.prices.PrvExpirationDate is defined ? "avant le "~sailings.0.prices.PrvExpirationDate : 'par la suite')~ " sans coûts supplémentaires." %}
+                                        {% elseif sailings.1 is defined and sailings.1.prices.PrvAvailable== "true" %}
+                                            {% set prevendita = "Avec cette option, il est possible de bloquer la réservation au départ en payant le "~ (sailings.1.prices.PrvTotalToBePaid+fraisService.retour)|raw ~" et de compléter l'achat d'ici "~( sailings.1.prices.PrvExpirationDate is defined ? "avant le "~sailings.1.prices.PrvExpirationDate : 'par la suite')~ " sans coûts supplémentaires." %}
+                                        {% endif %}
+                                        {% if sailings.0.prices.PrvAvailable== "true" and sailings.0.prices.PrvExpirationDate is defined %}
+                                            <input type="hidden" name="dateExpirationOutward" value="{{ sailings.0.prices.PrvExpirationDate }}">
+                                        {% endif %}
+                                        {% if sailings.1 is defined and sailings.1.prices.PrvAvailable== "true" and sailings.1.prices.PrvExpirationDate is defined %}
+                                            <input type="hidden" name="dateExpirationReturn" value="{{ sailings.1.prices.PrvExpirationDate }}">
+                                        {% endif %}
+                                        {% if prevendita != "" %}
+                                            <div class="worker__intro">
+                                                <div class="worker__listings" style="border: 0;">
+                                                    <div class="worker__intro-row">
+                                                        <div class="worker__intro-col">
+                                                            <div class="worker__contacts">
+                                                                <label for="prevendita-retour" style="color: #e95b35;">
+                                                                    <input type="checkbox" name="prevendita"
+                                                                           id="prevendita-retour">
+                                                                    Procédez à la pré-vente
+                                                                </label>
+                                                                <p class="afrwd_sum-info2"
+                                                                   style="font-weight: 400;font-size: 13px;font-style: italic;">
+                                                                    {{ prevendita|raw }}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        <div id="bookPrice"><hr>
+                                            <div class="afrwd_price-cntn" style="float: right">
+                                                <form method="post" action=""><input type="hidden" name="index_aller"/><input
+                                                            type="hidden" name="index_retour"/>
+
+                                                    {% if amicale.tarifMaritimeSansCommission is defined %}
+                                                        <div class="afrwd_price-cntn" style="float: right;font-size: 10px">
+                                                            <div class="afrwd_totalprc">Total Ticket:</div>
+                                                            <div class="afrwd_price" data-decimalplaces="2" data-currencysymbol="€"
+                                                                 data-totalprice="845" id="summaryPrice">
+                                                                {{ montantTicket }} {{ deviseAgence().symbole }}
+                                                            </div>
+                                                        </div>
+                                                        {% if amicale.commissionM is defined or  commAgence !=0 %}
+                                                            <div class="afrwd_price-cntn" style="float: right;font-size: 10px">
+                                                                <div class="afrwd_totalprc">Comm.
+                                                                    ({{ amicale.commissionM|number_format(0,'.','') }}%):
+                                                                </div>
+                                                                <div class="afrwd_price" data-decimalplaces="2" data-currencysymbol="€"
+                                                                     data-totalprice="845" id="summaryPrice">
+                                                                    - {{ commAgence }} {{ deviseAgence().symbole }}
+                                                                </div>
+                                                            </div>
+                                                        {% endif %}
+                                                        <div class="afrwd_price-cntn" style="float: right;font-size: 10px">
+                                                            <div class="afrwd_totalprc">Sous Total:
+                                                            </div>
+                                                            <div class="afrwd_price" data-decimalplaces="2" data-currencysymbol="€"
+                                                                 data-totalprice="845" id="summaryPrice">
+                                                                {{ montantBillet }} {{ deviseAgence().symbole }}
+                                                            </div>
+                                                        </div>
+                                                    {% endif %}
+
+                                                    <div class="afrwd_price-cntn" style="float: right">
+                                                        <div class="afrwd_totalprc">Prix Total:</div>
+                                                        <div class="afrwd_price" data-decimalplaces="2" data-currencysymbol="€"
+                                                             data-totalprice="845" id="summaryPrice">
+                                                            {{ montantTotal }} {{ deviseAgence().symbole }}
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                        <div class="clearfix"></div>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- END CENTER SECTION-->
+{% endblock %}
+
+{% block jquery %}
+    <script>
+
+        $('select').each(function () {
+            if ($(this).attr('placeholder') !== undefined) {
+                $(this).prepend('<option value="" default selected>' + $(this).attr('placeholder') + '</option>');
+                $(this).addClass('placeholder-select');
+            }
+        });
+
+        $('.placeholder-select').change(function () {
+            $(this).removeClass('placeholder-select');
+        });
+
+
+        array = $('input[type="radio"]');
+        for (i = 0; i < array.length; i++) {
+            if (array[i].checked == true) break;
+        }
+        $(".adulte-principale:first").prop("checked", true);
+        var radioButtons = $("input[type='radio']"); // save initial ckecked states
+        var radioStates = {};
+        $.each(radioButtons, function (index, rd) {
+            radioStates[rd.value] = $(rd).is(':checked');
+        }); // handle click event
+        radioButtons.click(function () {
+            var val = $(this).val();
+            $(this).prop('checked', (radioStates[val] = !radioStates[val]));
+            $.each(radioButtons, function (index, rd) {
+                if (rd.value !== val) {
+                    radioStates[rd.value] = false;
+                }
+            });
+        });
+        radioButtons.click(function () {
+            $('input[type="radio"]').each(function () {
+                $(this).prop('checked', false);
+            });
+
+            $(this).prop('checked', true);
+        });
+    </script>
+    <link href="{{ asset('front-assets/flags/css/intlTelInput.css') }}" rel="stylesheet"/>
+    <script src="{{ asset('front-assets/flags/js/jquery.min.js') }}"></script>
+    <script src="{{ asset('front-assets/flags/js/intlTelInput.js') }}"></script>
+
+    <script type="text/javascript" src="{{ asset("assets-commun/js/jquery-ui.js") }}"></script>
+    <link rel="stylesheet" href="{{ asset("assets-commun/css/jquery-ui.css") }}">
+    <script>
+
+        $('input[name="prevendita"]').change(function () {
+            if ($(this).is(":checked"))
+                $('input[name="PurchaseType"]').val("P");
+            else
+                $('input[name="PurchaseType"]').val("T");
+        });
+
+        $(".open").on("click", function () {
+            $(".popup-overlay, .popup-content").addClass("active");
+        });
+
+        $(".close, .popup-overlay").on("click", function () {
+            $(".popup-overlay, .popup-content").removeClass("active");
+        });
+
+
+        $("#form_tel1").keyup(function () {
+            var small = $('.tel');
+            if (event.keyCode == 32) {
+                small.empty();
+                small.append("<p>Eviter les espaces</p>");
+            }
+            else
+                small.empty();
+        });
+
+        $(document).on('click', '#country_aller .country', function () {
+            if ($(this).hasClass('active')) {
+                $('#hp').val('+' + $(this).data('dial-code'));
+            }
+        });
+        $(document).on('click', '#country_retour .country', function () {
+            if ($(this).hasClass('active')) {
+                $('#hp2').val('+' + $(this).data('dial-code'));
+            }
+        });
+        $('.hp').intlTelInput({
+            initialCountry: "auto",
+            autoPlaceholder: true,
+
+            geoIpLookup: function (callback) {
+                $.get('http://ipinfo.io', function () {
+                }, "jsonp").always(function (resp) {
+                    var countryCode = (resp && resp.country) ? resp.country : "";
+                    callback(countryCode);
+                });
+            },
+            utilsScript: "{{ asset('front-assets/flags/js/utils.js') }}"
+        });
+
+        $(document).on('change', '#form_passager_adulte_nom1', function () {
+            $('#form_nomPrenom').val($('#form_passager_adulte_nom1').val() + ' ' + $('#form_passager_adulte_prenom1').val());
+        });
+
+        $(document).on('change', '#form_passager_adulte_prenom1', function () {
+            $('#form_nomPrenom').val($('#form_passager_adulte_nom1').val() + ' ' + $('#form_passager_adulte_prenom1').val());
+        });
+
+        $(document).on('change', '#form_passager_adulte_nationality1', function () {
+            $('input[name="country"]').val($('#form_passager_adulte_nationality1').val());
+        });
+
+        $(document).ready(function () {
+            $('#form_nomPrenom').val($('#form_passager_adulte_nom1').val() + ' ' + $('#form_passager_adulte_prenom1').val());
+            $('input[name="country"]').val($('#form_passager_adulte_nationality1').val());
+        });
+
+        var ville = $.parseJSON($("<div />").html("{{ villesClient|json_encode() }}").text());
+        $('#form_ville').autocomplete({
+            source: ville
+        });
+
+        function popup() {
+            var operator = {{ sailings|first.operator.id }};
+            console.log(operator)
+            window.open("{{ path('condition_vente_operator',{'provider':provider, 'operator':sailings|first.operator.id }) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,642 @@
+{% extends "FrontCommun/base.html.twig" %}
+{% block title %}Liste des Cabines{% endblock %}
+
+{% block body %}
+    {% set image = 'file_manager/source/banniere_maritime.jpeg' %}
+    {% set wiz = ["Recherche",'',"Programme",'disabled',"Confirmation",'disabled'] %}
+    {% set subc = null %}
+
+{#    {{ tpl_subHeader(block('title'),wiz,subc,image) }}#}
+    <style>
+        /*.accommodation.active {
+            background: #0e679c17;
+        }
+*/
+        .lbl-accommodation {
+            margin-bottom: 0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+    <section id="section-body">
+        <div class="container">
+
+            <div class="page-title breadcrumb-top" style=" padding-top: 0px; ">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <ol class="breadcrumb">
+                            <li><a href="{{ path('accueil') }}"><i class="fa fa-home"></i></a></li>
+                            <li class="active">{{ block('title') }}</li>
+                        </ol>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="row">
+
+                <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12  container-contentbar">
+                    <div id="content-area">
+{#                        {% include ':Back:alert.html.twig' %}#}
+                        <div class="membership-content">
+                            <div class="row">
+                                <form action="" id="recalculateprice" method="post">
+                                    <div class="info-title">
+                                        <h2 class="info-title-left"> Veuillez choisir votre installation </h2>
+                                    </div>
+                                    <div class="info-detail row_billetterie">
+                                        <h2>Aller: {{ getRoute(sailings.0.RouteCode,provider).description }}</h2>
+                                        <h5>{{ sailings.0.DepartureDate }} {{ sailings.0.DepartureTime }}</h5>
+                                        <div class="row">
+                                            {% for price in sailings.0.prices %}
+                                                {% set priceIndex = loop.index0 %}
+                                                {% for pont in price.details %}
+                                                    {% if pont.Type=='PA' %}
+                                                        <div class="accommodation{% if price.Index==prices[0] %} active {% endif %}">
+                                                            <div class="row properties__info">
+
+                                                                <div class=" col-md-7 col-xs-7 col-sm-7"
+                                                                     style="color: #2c3e50">
+                                                                    <input type="radio" {% if price.Index==prices[0] %} checked {% endif %}
+                                                                           class="aller" data-index="{{ price.Index }}"
+                                                                           data-index0="{{ priceIndex }}"
+                                                                           id="accommodation-aller-{{ price.Index }}"
+                                                                            {% if price.AccommodationCode is defined %}value="{{ price.AccommodationCode }}"{% endif %}
+                                                                           data-recalculateprice="{{ price.RecalculatePrice is defined and price.RecalculatePrice?'1':'0' }}"
+                                                                           data-qte="{{ price.details.0.Quantity }}"
+                                                                           data-logement="{{ price.AccommodationDescription }}"
+                                                                           data-mnt-pre-vente="{{ price.PrvAvailable?(price.PrvTotalToBePaid+fraisService.aller):0 }} {{ deviseAgence().symbole }}"
+                                                                           data-date-pre-vente="{{ price.PrvAvailable and price.PrvExpirationDate is defined ? price.PrvExpirationDate : '' }}"
+                                                                           data-tarif="{{ price.TicketTotal+fraisService.aller }}"
+                                                                           name="aller"/>
+                                                                    <label class="lbl-accommodation"
+                                                                           for="accommodation-aller-{{ price.Index }}">
+                                                                        {% if price.AccommodationCode is not defined or price.AccommodationCode != "Aucune" %}
+                                                                        {{ price.details.0.Quantity }}
+                                                                        x {{ price.AccommodationDescription }}</label>
+
+                                                                    {% set nbr_occp=price.details.0.Adults+price.details.0.Children %}
+                                                                    {% if price.details.0.Quantity > 0  %}
+                                                                        {% set nbr_occp_accommodation=nbr_occp//price.details.0.Quantity %}
+                                                                        {% set nbr_occp_accommodation=nbr_occp_accommodation + ( nbr_occp%price.details.0.Quantity>0?1:0 ) %}
+                                                                    {% else %}
+                                                                        {% set nbr_occp_accommodation=0 %}
+                                                                    {% endif %}
+                                                                    <div style="margin-left: 15px"><i
+                                                                                class="fa fa-user"></i>
+                                                                        x {{ nbr_occp_accommodation }}{% if price.details.0.UnitPrice is defined %}  -  P.U. {{ price.details.0.UnitPrice }} {{ deviseAgence().symbole }}{% endif %}
+                                                                        {% if price.PromoDiscountApplied == "true" %}
+                                                                            <span style="margin-left: 15px;font-size: 12px">({{ price.PromoName }}
+                                                                                )</span>
+                                                                        {% endif %}
+                                                                    </div>
+                                                                    {% else %}
+                                                                        <label>{{ price.AccommodationDescription }}</label>
+                                                                    {% endif %}
+
+                                                                    {% if price.PrvAvailable== "true" %}
+                                                                        <div style="color: red;font-size: 12px"><span>Montant pré-vente:</span> {{ (price.PrvTotalToBePaid+fraisService.aller) }} {{ deviseAgence().symbole }}
+                                                                            {% if price.PrvExpirationDate is defined %}
+                                                                                valable jusqu'a {{ price.PrvExpirationDate }}
+                                                                            {% endif %}
+                                                                        </div>
+                                                                    {% endif %}
+                                                                </div>
+                                                                <div class=" col-md-2 col-xs-2 col-sm-2">
+                                                                    {% if price.AccommodationCode is not defined or price.AccommodationCode != "Aucune" %}
+                                                                        {% if pont.OccupancyType=='C' %}
+                                                                            <span>partagé</span>
+                                                                        {% elseif pont.OccupancyType=='E' %}
+                                                                            <span>exclusif</span>
+                                                                        {% else %}
+                                                                            <span>---</span>
+                                                                        {% endif %}
+                                                                        {% if price.TicketNoRefund %}
+                                                                            <span class="label label-danger">Non remboursable</span>
+                                                                        {% else %}
+                                                                            <span class="label label-success">Remboursable</span>
+                                                                        {% endif %}
+                                                                    {% endif %}
+                                                                </div>
+                                                                <div class=" col-md-3 col-xs-12 col-sm-12">
+
+                                                                    {% if price.RecalculatePrice is not defined or price.RecalculatePrice == false %}
+                                                                        <div class="properties__offer-value"
+                                                                             style="text-align: right">
+                                                                            {% if price.PromoDiscountApplied == "true" %}
+                                                                                <div class="price-ex">{{ (price.GrossTotal+fraisService.aller) }} {{ deviseAgence().symbole }}</div>
+                                                                            {% endif %}
+                                                                            <strong>{{ (price.TicketTotal+fraisService.aller) }} {{ deviseAgence().symbole }}</strong>
+                                                                            <span class="properties__offer-period"></span>
+                                                                        </div>
+                                                                    {% else %}
+                                                                        <div class="properties__offer-value"
+                                                                             style="text-align: right">
+                                                                            <div {% if price.AccommodationCode is defined %} id="aller-GrossTotal-{{ price.AccommodationCode }}"{% endif %}
+                                                                                    class="price-ex"></div>
+                                                                            <strong {% if price.AccommodationCode is defined %} id="aller-TicketTotal-{{ price.AccommodationCode }}"{% endif %}></strong>
+                                                                            <span class="properties__offer-period"></span>
+                                                                        </div>
+                                                                    {% endif %}
+
+                                                                </div>
+
+
+                                                                <!-- BEGIN FAQ-->
+                                                                <!-- END FAQ-->
+
+                                                            </div>
+                                                            <!-- end of block .properties__info-->
+                                                        </div>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    {% if sailings.1 is defined %}
+                                        <div class="info-detail row_billetterie">
+                                            <h2>Retour: {{ getRoute(sailings.1.RouteCode,provider).description }}</h2>
+                                            <h5>{{ sailings.1.DepartureDate }} {{ sailings.1.DepartureTime }}</h5>
+                                            <div class="row">
+                                                <div class="properties properties--list">
+                                                    <!-- end of block .properties__thumb-->
+                                                    {% for price in sailings.1.prices %}
+                                                        {% set priceIndex = loop.index0 %}
+                                                        {% for pont in price.details %}
+                                                            {% if pont.Type=='PA' %}
+                                                                <div class="accommodation{% if price.Index==prices[1] %} active {% endif %}">
+                                                                    <div class="row properties__info">
+                                                                        <div class=" col-md-7 col-xs-7 col-sm-7"
+                                                                             style="color: #2c3e50">
+                                                                            <input type="radio" {% if price.Index==prices[1] %} checked {% endif %}
+                                                                                   class="retour"
+                                                                                   data-index="{{ price.Index }}"
+                                                                                   data-index0="{{ priceIndex }}"
+                                                                                   id="accommodation-retour-{{ price.Index }}"
+                                                                                    {% if price.AccommodationCode is defined %}value="{{ price.AccommodationCode }}"{% endif %}
+                                                                                   data-recalculateprice="{{ price.RecalculatePrice is defined and price.RecalculatePrice?'1':'0' }}"
+                                                                                   data-qte="{{ price.details.0.Quantity }}"
+                                                                                   data-logement="{{ price.AccommodationDescription }}"
+                                                                                   data-mnt-pre-vente="{{ price.PrvAvailable?(price.PrvTotalToBePaid+fraisService.retour):0 }} {{ deviseAgence().symbole }}"
+                                                                                   data-date-pre-vente="{{ price.PrvAvailable and price.PrvExpirationDate is defined ? price.PrvExpirationDate : '' }}"
+                                                                                   data-tarif="{{ price.TicketTotal+fraisService.retour }}"
+                                                                                   name="retour"/>
+                                                                            <label class="lbl-accommodation"
+                                                                                   for="accommodation-retour-{{ price.Index }}">
+                                                                                {% if price.AccommodationCode is not defined or price.AccommodationCode != "Aucune" %}
+                                                                                {{ price.details.0.Quantity }}
+                                                                                x {{ price.AccommodationDescription }}</label>
+
+                                                                            {% set nbr_occp=price.details.0.Adults+price.details.0.Children %}
+                                                                            {% if price.details.0.Quantity > 0  %}
+                                                                                {% set nbr_occp_accommodation=nbr_occp//price.details.0.Quantity %}
+                                                                                {% set nbr_occp_accommodation=nbr_occp_accommodation + ( nbr_occp%price.details.0.Quantity>0?1:0 ) %}
+                                                                            {% else %}
+                                                                                {% set nbr_occp_accommodation=0 %}
+                                                                            {% endif %}
+                                                                            <div style="margin-left: 15px"><i
+                                                                                        class="fa fa-user"></i>
+                                                                                x {{ nbr_occp_accommodation }}{% if price.details.0.UnitPrice is defined %}  -  P.U. {{ price.details.0.UnitPrice }} {{ deviseAgence().symbole }}{% endif %}
+                                                                                {% if price.PromoDiscountApplied == "true" %}
+                                                                                    <span style="font-size: 12px">({{ price.PromoName }}
+                                                                                        )</span>
+                                                                                {% endif %}
+                                                                            </div>
+                                                                            {% else %}
+                                                                               <label> {{ price.AccommodationDescription }}</label>
+                                                                            {% endif %}
+
+                                                                            {% if price.PrvAvailable== "true" %}
+                                                                                <div style="color: red;font-size: 12px">
+                                                                                    <span>Montant pré-vente:</span> {{ (price.PrvTotalToBePaid+fraisService.retour) }} {{ deviseAgence().symbole }}
+                                                                                    {% if price.PrvExpirationDate is defined %}
+                                                                                        valable jusqu'a {{ price.PrvExpirationDate }}
+                                                                                    {% endif %}
+                                                                                </div>
+                                                                            {% endif %}
+                                                                        </div>
+                                                                        <div class=" col-md-2 col-xs-2 col-sm-2">
+                                                                            {% if price.AccommodationCode is not defined or price.AccommodationCode != "Aucune" %}
+                                                                                {% if pont.OccupancyType=='C' %}
+                                                                                    <span>partagé</span>
+                                                                                {% elseif pont.OccupancyType=='E' %}
+                                                                                    <span>exclusif</span>
+                                                                                {% else %}
+                                                                                    <span>---</span>
+                                                                                {% endif %}
+                                                                                {% if price.TicketNoRefund %}
+                                                                                    <span class="label label-danger">Non remboursable</span>
+                                                                                {% else %}
+                                                                                    <span class="label label-success">Remboursable</span>
+                                                                                {% endif %}
+                                                                            {% endif %}
+                                                                        </div>
+                                                                        <div class=" col-md-3 col-xs-12 col-sm-12">
+                                                                            {% if price.RecalculatePrice is not defined or price.RecalculatePrice == false %}
+                                                                                <div class="properties__offer-value"
+                                                                                     style="text-align: right">
+                                                                                    {% if price.PromoDiscountApplied == "true" %}
+                                                                                        <div class="price-ex">{{ (price.GrossTotal+fraisService.retour) }} {{ deviseAgence().symbole }}</div>
+                                                                                    {% endif %}
+                                                                                    <strong {% if price.AccommodationCode is defined %} id="prix-retour-{{ price.AccommodationCode }}"{% endif %}>{{ (price.TicketTotal+fraisService.retour) }} {{ deviseAgence().symbole }}</strong>
+                                                                                    <span class="properties__offer-period"></span>
+                                                                                </div>
+                                                                            {% else %}
+                                                                                <div class="properties__offer-value"
+                                                                                     style="text-align: right">
+                                                                                    <div {% if price.AccommodationCode is defined %} id="retour-GrossTotal-{{ price.AccommodationCode }}"{% endif %}
+                                                                                            class="price-ex"></div>
+                                                                                    <strong {% if price.AccommodationCode is defined %} id="retour-TicketTotal-{{ price.AccommodationCode }}"{% endif %}></strong>
+                                                                                    <span class="properties__offer-period"></span>
+                                                                                </div>
+                                                                            {% endif %}
+                                                                        </div>
+
+
+                                                                        <!-- BEGIN FAQ-->
+                                                                        <!-- END FAQ-->
+
+                                                                    </div>
+                                                                    <!-- end of block .properties__info-->
+                                                                </div>
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                    {% endfor %}
+                                                    <!-- end of block .properties__item-->
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </form>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3 container-sidebar">
+                    <aside id="sidebar" class="sidebar-white">
+
+                        <div class="widget widget-recommend box-maritime">
+                            <h3 class="widget-title">Votre voyage
+                                vers {{ getPort(sailings.0.ArrivalPort,provider).description }}</h3>
+                            <div class="box_style_4 ">
+                                <table class="table table_summary">
+                                    <tbody>
+                                    {% if app.session.get('myGNV') and app.session.get('myGNV') != "" %}
+                                        <p class="afrwd_sum-info3"><span class="afrwd_deparr1">MyGNV:</span> <span
+                                                    style="color: #0070a0">{{ app.session.get('myGNV') }}</span></p>
+                                    {% endif %}
+                                    <div class="worker__listings"><a href="#">Aller</a></div>
+
+                                    <div class="worker__contacts">
+                                        <p class="afrwd_sum-info2">{{ getPort(sailings.0.DeparturePort,provider).description }}
+                                            - {{ getPort(sailings.0.ArrivalPort,provider).description }}</p>
+                                        <p class="afrwd_sum-info">Navire: {{ sailings.0.ShipName }}<br></p>
+                                        <p class="afrwd_sum-info3"><span
+                                                    class="afrwd_deparr1">Départ:</span> {{ sailings.0.DepartureDate }}
+                                            à {{ sailings.0.DepartureTime }}</p>
+
+                                        {% if sailings.0.ArrivalDate is defined and sailings.0.ArrivalTime is defined %}
+                                            <p class="afrwd_sum-info3"><span
+                                                        class="afrwd_deparr1">Arrivée:</span> {{ sailings.0.ArrivalDate }}
+                                                à {{ sailings.0.ArrivalTime }}</p>
+                                        {% endif %}
+
+                                        <p class="afrwd_sum-info">{{ app.session.get('adulte') }}
+                                            Adulte(s), {{ app.session.get('enfant') }}
+                                            Enfant(s), {{ app.session.get('bebe') }} Bébé(s)</p>
+
+                                        {% if app.session.get('chat')>0 or app.session.get('chien')>0 %}
+                                            <p class="afrwd_sum-info">{{ app.session.get('chat') }}
+                                                Chat(s), {{ app.session.get('chien') }} Chien(s)</p>
+                                        {% endif %}
+
+
+                                        {% set motorbikes = 0 %}
+                                        {% for vehicule in app.session.get('vehicules'~provider) %}
+                                            {% if vehicule.motorbikes %}
+                                                {% set motorbikes = motorbikes + vehicule.quantite %}
+                                            {% else %}
+                                                <p class="afrwd_sum-info">{{ vehicule.quantite }}
+                                                    Voiture {{ vehicule.longueur }}
+                                                    x {{ vehicule.hauteur }}</p>
+                                            {% endif %}
+                                        {% endfor %}
+
+                                        {% if motorbikes>0 %}
+                                            <p class="afrwd_sum-info">{{ motorbikes }}
+                                                Motorbike(s)</p>
+                                        {% endif %}
+
+                                        <p class="afrwd_sum-info"><span
+                                                    class="afrwd_logement_aller">{{ sailings.0.prices[0].AccommodationDescription }}</span><br>
+                                        </p>
+                                        {% if sailings.0.prices[0].CouponDiscountApplied== "true" %}
+                                            <p class="afrwd_sum-info3">Code Promotionnel <span
+                                                        style="color: #0070a0">{{ app.session.get('coupon') }}</span>
+                                                a été applique</p>
+                                        {% endif %}
+                                        {% if sailings.0.prices[0].PrvAvailable== "true" %}
+                                            <p class="afrwd_sum-info3" style="color: red"><span
+                                                        class="afrwd_deparr1">Montant pré-vente:</span>
+                                                <span class="mnt-pre-vente_aller">{{ (sailings.0.prices[0].PrvTotalToBePaid+fraisService.aller) }} {{ deviseAgence().symbole }}</span>
+                                                {% if sailings.0.prices[0].PrvExpirationDate is defined %}
+                                                    valable jusqu'a <span
+                                                        class="date-pre-vente_aller">{{ sailings.0.prices[0].PrvExpirationDate }}</span>
+                                                {% endif %}
+                                            </p>
+                                        {% endif %}
+                                    </div>
+                                    <!-- end of block .worker__contacts-->
+
+                                    {% if sailings.1 is defined %}
+                                        <div class="worker__listings"><a href="#">Retour</a></div>
+                                        <!-- end of block .worker__listings-->
+
+                                        <div class="worker__contacts">
+                                            <p class="afrwd_sum-info2">{{ getPort(sailings.1.DeparturePort,provider).description }}
+                                                - {{ getPort(sailings.1.ArrivalPort,provider).description }}</p>
+                                            <p class="afrwd_sum-info">Navire: {{ sailings.1.ShipName }}<br>
+                                            </p>
+                                            <p class="afrwd_sum-info3"><span
+                                                        class="afrwd_deparr1">Départ:</span> {{ sailings.1.DepartureDate }}
+                                                à {{ sailings.1.DepartureTime }}</p>
+                                            {% if sailings.1.ArrivalDate is defined and sailings.1.ArrivalTime is defined %}
+                                                <p class="afrwd_sum-info3"><span
+                                                            class="afrwd_deparr1">Arrivée:</span> {{ sailings.1.ArrivalDate }}
+                                                    à {{ sailings.1.ArrivalTime }}</p>
+                                            {% endif %}
+
+
+                                            {% set differt = app.session.get('type') == 'retour-differt'? '_differt' : '' %}
+
+                                            <p class="afrwd_sum-info">{{ app.session.get('adulte' ~ differt) }}
+                                                Adulte(s), {{ app.session.get('enfant' ~ differt) }}
+                                                Enfant(s), {{ app.session.get('bebe' ~ differt) }}
+                                                Bébé(s)</p>
+
+                                            {% if app.session.get('chat' ~ differt)>0 or app.session.get('chien' ~ differt)>0 %}
+                                                <p class="afrwd_sum-info">{{ app.session.get('chat' ~ differt) }}
+                                                    Chat(s), {{ app.session.get('chien' ~ differt) }}
+                                                    Chien(s)</p>
+                                            {% endif %}
+
+                                            {% set motorbikes = 0 %}
+                                            {% for vehicule in app.session.get('vehicules'~provider ~ differt) %}
+                                                {% if vehicule.motorbikes %}
+                                                    {% set motorbikes = motorbikes + vehicule.quantite %}
+                                                {% else %}
+                                                    <p class="afrwd_sum-info">{{ vehicule.quantite }}
+                                                        Voiture {{ vehicule.longueur }}
+                                                        x {{ vehicule.hauteur }}</p>
+                                                {% endif %}
+                                            {% endfor %}
+
+                                            {% if motorbikes>0 %}
+                                                <p class="afrwd_sum-info">{{ motorbikes }}
+                                                    Motorbike(s)</p>
+                                            {% endif %}
+
+                                            <p class="afrwd_sum-info"><span
+                                                        class="afrwd_logement_retour">{{ sailings.1.prices[0].AccommodationDescription }}</span><br>
+                                            </p>
+                                            {% if sailings.1.prices[0].CouponDiscountApplied== "true" %}
+                                                <p class="afrwd_sum-info3">Code Promotionnel <span
+                                                            style="color: #0070a0">{{ app.session.get('coupon') }}</span>
+                                                    a été applique</p>
+                                            {% endif %}
+                                            {% if sailings.1.prices[0].PrvAvailable== "true" %}
+                                                <p class="afrwd_sum-info3" style="color: red"><span
+                                                            class="afrwd_deparr1">Montant pré-vente:</span>
+                                                    <span class="mnt-pre-vente_retour">{{ (sailings.1.prices[0].PrvTotalToBePaid+fraisService.retour) }} {{ deviseAgence().symbole }}</span>
+                                                    {% if sailings.1.prices[0].PrvExpirationDate is defined %}
+                                                        valable jusqu'a <span
+                                                            class="date-pre-vente_retour">{{ sailings.1.prices[0].PrvExpirationDate }}</span>
+                                                    {% endif %}
+                                                </p>
+                                            {% endif %}
+                                        </div>
+                                        <!-- end of block .worker__contacts-->
+
+                                    {% endif %}
+                                    <div id="bookPrice">
+                                        <hr>
+                                        <div class="afrwd_price-cntn" style="float: right">
+                                            <div id="totalPrix">
+                                                <div class="afrwd_totalprc">Prix Total:</div>
+                                                <div class="afrwd_price">
+                                                    {{ (getPrix(sailings)+fraisService.total) }} {{ deviseAgence().symbole }}
+                                                </div>
+                                                <br>
+                                                <form method="post" action="">
+                                                    <input type="hidden" name="index_aller"/>
+                                                    <input type="hidden" name="index_retour"/>
+                                                    <input type="hidden" name="price_aller"/>
+                                                    <input type="hidden" name="price_retour"/>
+                                                    <input type="hidden" name="logement_aller"/>
+                                                    <input type="hidden" name="logement_retour"/>
+                                                    <button type="submit"
+                                                            class="button__default hover btn btn-primary"
+                                                            style="float: right"> Continuer
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </section>
+    <br><br>
+    <br><br>
+
+{% endblock %}
+    {% block jquery %}
+        <script type="text/javascript" src="{{ asset("assets-commun/js/loadingoverlay.min.js") }}"></script>
+        <script>
+
+            $('input[type=radio]').on('change', function () {
+                $(this).closest('.properties--list').find('.accommodation').removeClass("active");
+                if ($(this).is(":checked"))
+                    $(this).closest('.accommodation').addClass("active");
+            });
+
+            Number.prototype.formatMoney = function (c, d, t) {
+                var n = this,
+                    c = isNaN(c = Math.abs(c)) ? 2 : c,
+                    d = d == undefined ? "." : d,
+                    t = t == undefined ? "," : t,
+                    s = n < 0 ? "-" : "",
+                    i = String(parseInt(n = Math.abs(Number(n) || 0).toFixed(c))),
+                    j = (j = i.length) > 3 ? j % 3 : 0;
+                return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
+            };
+            $(document).ready(function () {
+                var Allerindex = new Array();
+                var input_index_aller = $('input[name="index_aller"]');
+                var Retourindex = new Array();
+                var input_index_retour = $('input[name="index_retour"]');
+
+                if ($('input[data-qte="0"]').is(':checked')) {   // disabled radio with 0 quantity (aucune installation)
+                    $('input[data-qte="0"]').prop('disabled', 'disabled');
+                    $('input[data-qte="0"]').closest('.accommodation').next().find('input[type="radio"]').prop('checked',true)
+                }
+
+                if ($('.aller').is(':checked')) {
+                    $('input[name="price_aller"]').val($('input[type="radio"][name="aller"]:checked').data("tarif"));
+                    $('input[name="logement_aller"]').val($('input[type="radio"][name="aller"]:checked').data("index"));
+
+                    $('.afrwd_logement_aller').html($('input[type="radio"][name="aller"]:checked').data("qte") + " x " + $('input[type="radio"][name="aller"]:checked').data("logement"));
+                    $('.mnt-pre-vente_aller').html($('input[type="radio"][name="aller"]:checked').data("mnt-pre-vente"));
+                    $('.date-pre-vente_aller').html($('input[type="radio"][name="aller"]:checked').data("date-pre-vente"));
+                    Allerindex.push($('input[type="radio"][name="aller"]:checked').data("index0"));
+                }
+
+                if ($('.retour').is(':checked')) {
+                    $('input[name="price_retour"]').val($('input[type="radio"][name="retour"]:checked').data("tarif"));
+                    $('input[name="logement_retour"]').val($('input[type="radio"][name="retour"]:checked').data("index"));
+
+                    $('.afrwd_logement_retour').html($('input[type="radio"][name="retour"]:checked').data("qte") + " x " + $('input[type="radio"][name="retour"]:checked').data("logement"));
+                    $('.mnt-pre-vente_retour').html($('input[type="radio"][name="retour"]:checked').data("mnt-pre-vente"));
+                    $('.date-pre-vente_retour').html($('input[type="radio"][name="retour"]:checked').data("date-pre-vente"));
+                    Retourindex.push($('input[type="radio"][name="retour"]:checked').data("index0"));
+                }
+                input_index_aller.val(Allerindex);
+                input_index_retour.val(Retourindex);
+            });
+
+            function recalcTarif() {
+                var $thisAller = $('input.aller:checked');
+                var $thisRetour = $('input.retour:checked');
+
+                $thisAller.closest('.accommodation ').LoadingOverlay("show", {
+                    image: "",
+                    fontawesome: "fa fa-spinner fa-spin"
+                });
+                {% if sailings.1 is defined %}
+                $thisRetour.closest('.accommodation ').LoadingOverlay("show", {
+                    image: "",
+                    fontawesome: "fa fa-spinner fa-spin"
+                });
+                {% endif %}
+                $.ajax({
+                    type: "POST",
+                    url: '{{ path('cabine_details',{id:id, provider:provider}) }}',
+                    data: {
+                        id: '{{ id }}',
+                        aller: $thisAller.val(),
+                        retour: $thisRetour.val()
+                    },
+                    dataType: 'json',
+                    complete: function () {
+                        $thisAller.closest('.accommodation ').LoadingOverlay("hide", true);
+                        {% if sailings.1 is defined %}
+                        $thisRetour.closest('.accommodation ').LoadingOverlay("hide", true);
+                        {% endif %}
+                    },
+                    success: function (json) {
+                        var sum = json.prixAller.TicketTotal + {{ fraisService.aller }};
+                        if (json.prixAller.GrossTotal > json.prixAller.TicketTotal)
+                            $('#aller-GrossTotal-' + $thisAller.val()).html((json.prixAller.GrossTotal + {{ fraisService.aller }}).toFixed({{ deviseAgence().scale }}) + ' {{ deviseAgence().symbole }}');
+                        $('#aller-TicketTotal-' + $thisAller.val()).html((json.prixAller.TicketTotal + {{ fraisService.aller }}).toFixed({{ deviseAgence().scale }}) + ' {{ deviseAgence().symbole }}');
+                        {% if sailings.1 is defined %}
+                        sum += json.prixRetour.TicketTotal + {{ fraisService.aller }};
+                        if (json.prixRetour.GrossTotal > json.prixRetour.TicketTotal)
+                            $('#retour-GrossTotal-' + $thisRetour.val()).html((json.prixRetour.GrossTotal + {{ fraisService.retour }}).toFixed({{ deviseAgence().scale }}) + ' {{ deviseAgence().symbole }}');
+                        $('#retour-TicketTotal-' + $thisRetour.val()).html((json.prixRetour.TicketTotal + {{ fraisService.retour }}).toFixed({{ deviseAgence().scale }}) + ' {{ deviseAgence().symbole }}');
+                        {% endif %}
+
+                        if ($thisAller.is(':checked'){% if sailings.1 is defined %} && $thisRetour.is(':checked'){% endif %})
+                            $('.afrwd_price').html(sum.toFixed({{ deviseAgence().scale }}) + '  {{ deviseAgence().symbole }}')
+                    },
+                    error: function (jqXHR) {
+                        alert(jqXHR.responseText)
+                        // toastr['error'](jqXHR.responseText, 'Erreur');
+                    }
+                });
+            }
+
+            $(document).on('click', '.aller', function () {
+                {% if mettreAJourPrix %}
+                recalcTarif();
+                {% endif %}
+
+                var retour_price = 0;
+                {% if sailings.1 is defined %}
+                retour_price = $('input[name="price_retour"]').val();
+                {% endif %}
+
+                var Arrayindex = new Array();
+                var input_index = $('input[name="index_aller"]');
+                var Arrayprices = new Array();
+                var input_price = $('input[name="price_aller"]');
+                if ($(this).is(':checked')) {
+                    Arrayindex.push($(this).data("index0"));
+                    Arrayprices.push($(this).data("tarif"));
+                }
+
+                else {
+                    Arrayindex.pop($(this).data("index0"));
+                    Arrayprices.pop($(this).data("tarif"));
+                }
+
+                input_index.val(Arrayindex);
+                input_price.val(Arrayprices);
+                $('input[name="logement_aller"]').val($(this).data("index"));
+                var sum = parseFloat(input_price.val(), 10) + parseFloat(retour_price, 10);
+                var x = '  {{ deviseAgence().symbole }}';
+
+                $('.afrwd_logement_aller').html($(this).data("qte") + " x " + $(this).data("logement"));
+                $('.mnt-pre-vente_aller').html($(this).data("mnt-pre-vente"));
+                $('.date-pre-vente_aller').html($(this).data("date-pre-vente"));
+
+                $('.afrwd_price').html('');
+                {% if not mettreAJourPrix %}
+                $('.afrwd_price').html(sum.toFixed({{ deviseAgence().scale }}) + x)
+                {% endif %}
+
+            });
+            $(document).on('click', '.retour', function () {
+                {% if mettreAJourPrix %}
+                recalcTarif();
+                {% endif %}
+
+                var aller_price = $('input[name="price_aller"]').val();
+                var Arrayindex = new Array();
+                var input_index = $('input[name="index_retour"]');
+                var Arrayprices = new Array();
+                var input_price = $('input[name="price_retour"]');
+                if ($(this).is(':checked')) {
+                    Arrayindex.push($(this).data("index0"));
+                    Arrayprices.push($(this).data("tarif"));
+                }
+
+                else {
+                    Arrayindex.pop($(this).data("index0"));
+                    Arrayprices.pop($(this).data("tarif"));
+                }
+
+                input_index.val(Arrayindex);
+                input_price.val(Arrayprices);
+                $('input[name="logement_retour"]').val($(this).data("index"));
+                var sum = parseFloat(input_price.val(), 10) + parseFloat(aller_price, 10);
+                var x = '  {{ deviseAgence().symbole }}';
+
+                $('.afrwd_logement_retour').html($(this).data("qte") + " x " + $(this).data("logement"));
+                $('.mnt-pre-vente_retour').html($(this).data("mnt-pre-vente"));
+                $('.date-pre-vente_retour').html($(this).data("date-pre-vente"));
+
+                $('.afrwd_price').html('');
+                {% if not mettreAJourPrix %}
+                $('.afrwd_price').html(sum.toFixed({{ deviseAgence().scale }}) + x)
+                {% endif %}
+            });
+        </script>
+    {% endblock %}

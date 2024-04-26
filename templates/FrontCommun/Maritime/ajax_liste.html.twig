@@ -1,0 +1,370 @@
+<div class="property-listing list-view membership-content-area">
+    <div class="row">
+        <div class="widget__content">
+            {% if arrayResult|length>0 %}
+                {% if arrayResult.error is defined %}
+                    <div class="danger">
+                        <i class="fa fa-times-circle"></i>
+                        <strong>{{ arrayResult.error }}</strong>
+                    </div>
+                {% else %}
+                    <div class="detail-title">
+                        <h2 class="title-left">{{ getRoute(app.request.session.get('route_aller')).departure_port_description }}
+                            - {{ getRoute(app.request.session.get('route_aller')).arrival_port_description }}</h2>
+                    </div>
+
+                    {% for key,sailings in arrayResult %}
+                        {% if sailings.0.prices is defined %}
+                            {% set provider = sailings.0.provider %}
+                            {% set minPrice=usortPrices(sailings.0).0 %}
+
+                            <div class="listing listing--list js-properties-list">
+                                {% set test_date_aller = false %}
+                                {% set test_date_retour = true %}
+                                <h5>
+                                    <span
+                                            {% if sailings.0.DepartureDate==app.request.session.get('date_aller') %}
+                                            {% set test_date_aller = true %}
+                                        style="color: #f3bc65;font-weight: bold;"
+                                            {% endif %}>{{ sailings.0.DepartureDate }} </span>
+                                    {% if sailings.1 is defined %}
+                                        {% set test_date_retour = false %}
+                                        -<span
+                                            {% if sailings.1.DepartureDate==app.request.session.get('date_retour') %}
+                                            {% set test_date_retour = true %}
+                                        style="color: #f3bc65;font-weight: bold;"{% endif %}>{{ sailings.1.DepartureDate }}</span>
+                                    {% endif %}
+                                </h5>
+
+                                <div class="nQte quote_item mpopquote _grandinaviveloci_"
+                                        {% if test_date_aller and test_date_retour %}
+                                            style="border: 3px solid #f3bc65;"
+                                        {% endif %}>
+
+                                    <div class="nQteHead">
+                                        <div class="row">
+                                            <div>
+                                                <div>
+                                                    <a name="P0"></a>
+                                                    <div class="hdIm">
+                                                        {% if sailings.0.operator is defined %}
+                                                            {% if sailings.0.operator.path is defined %}
+                                                                <img src="{{ domaineBack() ~ asset(sailings.0.operator.path) }}"
+                                                                     style="max-width: 58px;">
+                                                            {% else %}
+                                                                <span> {{ sailings.0.operator.name }} </span>
+                                                            {% endif %}
+                                                        {% else %}
+                                                            <img src="{{ domaineBack() ~ asset(provider.logo) }}"
+                                                                 style="max-width: 58px;">
+                                                        {% endif %}
+                                                    </div>
+                                                    <!--AB-508 -->
+                                                    <div class="hdOp">
+                                                                   <span>{{ getPort(sailings.0.DeparturePort,provider.id).description }}
+                                                                        / {{ getPort(sailings.0.ArrivalPort,provider.id).description }}
+                                                                        </span>
+                                                        <span style="color: #f80404;font-weight: 600;"></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div style="float:right;">
+                                                    <div class="hdOf">
+
+                                                    </div>
+                                                    {% set TicketTotal=getPrix(sailings)+fraisService[provider.id].total %}
+                                                    {% set GrossTotal=getPrix(sailings,'GrossTotal')+fraisService[provider.id].total %}
+                                                    <div class="hdPr">
+                                                        {% if TicketTotal<GrossTotal %}
+                                                            <span class="price-ex">{{ GrossTotal }} {{ deviseAgence().symbole }}</span>
+                                                        {% endif %}
+                                                        <span class="abPseudo">{{ TicketTotal }} {{ deviseAgence().symbole }}</span>
+                                                    </div>
+                                                    <div class="hdBn">
+                                                        <a href="{{ path('cabine_details',{id:key,provider:provider.id}) }}"
+                                                           class="button__default hover btn btn-primary">Continuer</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="nQteBody row">
+                                        <div class="col-md-4 col-sm-12 col-xs-12" style="">
+                                            <div class="nTkt">
+                                                <div>
+                                                    <div class="route1">{{ getPort(sailings.0.DeparturePort,provider.id).description }}</div>
+
+                                                    {% if sailings.0.Duration is defined %}
+                                                        <div class="dur2">{{ sailings.0.Duration }}</div>
+                                                    {% else %}
+                                                        <div class="dur2"></div>
+                                                    {% endif %}
+
+                                                    <div class="route3">{{ getPort(sailings.0.ArrivalPort,provider.id).description }}</div>
+                                                </div>
+                                                <div>
+                                                    <div class="time1">{{ sailings.0.DepartureTime }}</div>
+                                                    <div class="time2">
+                                                        <div></div>
+                                                    </div>
+                                                    {% if sailings.0.ArrivalTime is defined %}
+                                                        <div class="time3"> {{ sailings.0.ArrivalTime }}</div>
+                                                    {% else %}
+                                                        <div class="time3"></div>
+                                                    {% endif %}
+                                                </div>
+                                                <div>
+                                                    <div class="date1">{{ sailings.0.DepartureDate }}</div>
+                                                    <div class="ship2">
+                                                        <span>{{ sailings.0.ShipName }}</span>
+                                                        <div class="stars">
+                                                            <a href="">
+                                                                <span class="rating r35"></span>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                    {% if sailings.0.ArrivalDate is defined %}
+                                                        <div class="date3">{{ sailings.0.ArrivalDate }}</div>
+                                                    {% else %}
+                                                        <div class="date3"></div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div style="text-align: center;font-size: 12px">
+                                                {% if minPrice.PromoDiscountApplied== "true" %}
+                                                    <div class="row">{{ minPrice.PromoName }}</div>
+                                                {% endif %}
+                                                {% if minPrice.CouponDiscountApplied== "true" %}
+                                                    <div class="row" style="font-style: italic;">Code Promotionnel <span
+                                                                style="color: #1e50a3;">{{ app.session.get('coupon') }}</span>
+                                                        a été appliquer
+                                                    </div>
+                                                {% endif %}
+                                                {% if minPrice.PrvAvailable== "true" %}
+                                                    <div class="row" style="color: red;">
+                                                        Montant
+                                                        pré-vente {{ (minPrice.PrvTotalToBePaid+fraisService[provider.id].aller) }} {{ deviseAgence().symbole }}
+                                                        {% if minPrice.PrvExpirationDate is defined %}
+                                                            jusqu'à {{ minPrice.PrvExpirationDate }}
+                                                        {% endif %}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 col-sm-12 col-xs-12"
+                                             style="background: #f6f6f6;text-align: center">
+                                            <div>
+                                                <div>
+                                                    {% set ad=app.request.session.get('adulte') %}
+                                                    {% for i in 1..ad %}
+                                                        <i class="fa fa-user" aria-hidden="true"></i>
+                                                    {% endfor %}
+
+                                                    {% set enfant=app.request.session.get('enfant') %}
+                                                    {% if enfant>0 %}
+                                                        {% for i in 1..enfant %}
+                                                            <i class="fa fa-user" aria-hidden="true"
+                                                               style="font-size: 12px"></i>
+                                                        {% endfor %}
+                                                    {% endif %}
+
+                                                    {% set bebe=app.request.session.get('bebe') %}
+                                                    {% if bebe>0 %}
+                                                        {% for i in 1..bebe %}
+                                                            <i class="fa fa-child" aria-hidden="true"
+                                                               style="font-size: 12px"></i>
+                                                        {% endfor %}
+                                                    {% endif %}
+
+                                                    {% for vehicule in app.session.get('vehicules'~provider.id) %}
+                                                        {% for i in 1..vehicule.quantite %}
+                                                            <i class="fa fa-{{ vehicule.motorbikes ? 'motorcycle' : 'car' }}"
+                                                               aria-hidden="true"></i>
+                                                        {% endfor %}
+                                                    {% endfor %}
+
+                                                    {% set chien=app.request.session.get('chien') %}
+                                                    {% if chien>0 %}
+                                                        {% for i in 1..chien %}
+                                                            <img src="{{ asset('assets-commun/images/chien.png') }}"
+                                                                 style="margin-bottom: 1px">
+                                                        {% endfor %}
+                                                    {% endif %}
+                                                    {% set chat=app.request.session.get('chat') %}
+                                                    {% if chat >0 %}
+                                                        {% for i in 1..chat %}
+                                                            <img src="{{ asset('assets-commun/images/chat.png') }}"
+                                                                 style="margin-bottom: 1px">
+                                                        {% endfor %}
+                                                    {% endif %}
+                                                </div>
+                                                <div>{{ minPrice.AccommodationDescription }}</div>
+                                                <div>
+                                                    {% if minPrice.PromoDiscountApplied == "true" %}
+                                                        <div class="price-ex"
+                                                             style="font-size: 14px !important;">{{ (minPrice.GrossTotal+fraisService[provider.id].aller) }} {{ deviseAgence().symbole }}</div>
+                                                    {% endif %}
+                                                    <strong>{{ (minPrice.TicketTotal+fraisService[provider.id].aller) }} {{ deviseAgence().symbole }}</strong>
+                                                </div>
+                                                <div>
+                                                    {% if minPrice.TicketNoRefund %}
+                                                        <span class="label label-danger">Non remboursable</span>
+                                                    {% else %}
+                                                        <span class="label label-success">Remboursable</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {% if sailings.1 is defined and sailings.1.prices is defined and sailings.1.prices is not empty %}
+                                            {% set minPrice=usortPrices(sailings.1).0 %}
+                                            <div class="col-md-4 col-sm-12 col-xs-12" style="">
+                                                <div class="nTkt">
+                                                    <div>
+                                                        <div class="route1">{{ getPort(sailings.1.DeparturePort,provider.id).description }}</div>
+
+                                                        {% if sailings.1.Duration is defined %}
+                                                            <div class="dur2">{{ sailings.1.Duration }}</div>
+                                                        {% else %}
+                                                            <div class="dur2"></div>
+                                                        {% endif %}
+
+                                                        <div class="route3">{{ getPort(sailings.1.ArrivalPort,provider.id).description }}</div>
+                                                    </div>
+                                                    <div>
+                                                        <div class="time1">{{ sailings.1.DepartureTime }}</div>
+                                                        <div class="time2">
+                                                            <div></div>
+                                                        </div>
+                                                        {% if sailings.1.ArrivalTime is defined %}
+                                                            <div class="time3"> {{ sailings.1.ArrivalTime }}</div>
+                                                        {% else %}
+                                                            <div class="time3"></div>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div>
+                                                        <div class="date1">{{ sailings.1.DepartureDate }}</div>
+                                                        <div class="ship2">
+
+                                                            <span>{{ sailings.1.ShipName }}</span>
+
+                                                            <div class="stars">
+                                                                <a href="javascript:loadShipReviewPopup('Majestic','/ferry/secure/ship_reviews_popup.aspx?rvwurl=https%3a%2f%2fwww.directferries.fr%2fbesr%2fgrandi_navi_veloci_majestic.htm')">
+                                                                    <span class="rating r35"></span>
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                        {% if sailings.1.ArrivalDate is defined %}
+                                                            <div class="date3">{{ sailings.1.ArrivalDate }}</div>
+                                                        {% else %}
+                                                            <div class="date3"></div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                <div style="text-align: center;font-size: 12px">
+                                                    {% if minPrice.PromoDiscountApplied== "true" %}
+                                                        <div class="row">{{ minPrice.PromoName }}</div>
+                                                    {% endif %}
+                                                    {% if minPrice.CouponDiscountApplied== "true" %}
+                                                        <div class="row" style="font-style: italic;">Code Promotionnel
+                                                            <span style="color: #1e50a3;">{{ app.session.get('coupon') }}</span>
+                                                            a été applique
+                                                        </div>
+                                                    {% endif %}
+                                                    {% if minPrice.PrvAvailable== "true" %}
+                                                        <div class="row" style="color: red;">
+                                                            Montant
+                                                            pré-vente {{ (minPrice.PrvTotalToBePaid+fraisService[provider.id].retour) }} {{ deviseAgence().symbole }}
+                                                            {% if minPrice.PrvExpirationDate is defined %}
+                                                                jusqu'à {{ minPrice.PrvExpirationDate }}
+                                                            {% endif %}
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 col-sm-12 col-xs-12"
+                                                 style="background: #f6f6f6;text-align: center">
+                                                <div>
+                                                    {% set differt = app.session.get('type') == 'retour-differt'? '_differt' : '' %}
+                                                    <div>
+                                                        {% set ad=app.request.session.get('adulte' ~ differt) %}
+                                                        {% for i in 1..ad %}
+                                                            <i class="fa fa-user" aria-hidden="true"></i>
+                                                        {% endfor %}
+
+                                                        {% set enfant=app.request.session.get('enfant' ~ differt) %}
+                                                        {% if enfant>0 %}
+                                                            {% for i in 1..enfant %}
+                                                                <i class="fa fa-user" aria-hidden="true"
+                                                                   style="font-size: 12px"></i>
+                                                            {% endfor %}
+                                                        {% endif %}
+
+                                                        {% set bebe=app.request.session.get('bebe' ~ differt) %}
+                                                        {% if bebe>0 %}
+                                                            {% for i in 1..bebe %}
+                                                                <i class="fa fa-child" aria-hidden="true"
+                                                                   style="font-size: 12px"></i>
+                                                            {% endfor %}
+                                                        {% endif %}
+
+                                                        {% for vehicule in app.session.get('vehicules'~provider.id ~ differt) %}
+                                                            {% for i in 1..vehicule.quantite %}
+                                                                <i class="fa fa-{{ vehicule.motorbikes ? 'motorcycle' : 'car' }}"
+                                                                   aria-hidden="true"></i>
+                                                            {% endfor %}
+                                                        {% endfor %}
+
+                                                        {% set chien=app.request.session.get('chien' ~ differt) %}
+                                                        {% if chien>0 %}
+                                                            {% for i in 1..chien %}
+
+                                                                <img src="{{ asset('assets-commun/images/chien.png') }}"
+                                                                     style="margin-bottom: 1px">
+                                                            {% endfor %}
+                                                        {% endif %}
+                                                        {% set chat=app.request.session.get('chat' ~ differt) %}
+                                                        {% if chat >0 %}
+                                                            {% for i in 1..chat %}
+                                                                <img src="{{ asset('assets-commun/images/chat.png') }}"
+                                                                     style="margin-bottom: 1px">
+                                                            {% endfor %}
+                                                        {% endif %}
+                                                    </div>
+                                                    <div>{{ minPrice.AccommodationDescription }}</div>
+                                                    <div>
+                                                        {% if minPrice.PromoDiscountApplied == "true" %}
+                                                            <div class="price-ex"
+                                                                 style="font-size: 14px !important;">{{ (minPrice.GrossTotal+fraisService[provider.id].retour) }} {{ deviseAgence().symbole }}</div>
+                                                        {% endif %}
+                                                        <strong>{{ (minPrice.TicketTotal+fraisService[provider.id].retour) }} {{ deviseAgence().symbole }}</strong>
+                                                    </div>
+                                                    <div>
+                                                        {% if minPrice.TicketNoRefund %}
+                                                            <span class="label label-danger">Non remboursable</span>
+                                                        {% else %}
+                                                            <span class="label label-success">Remboursable</span>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% else %}
+                <div class="col-8 text-center">
+                    <img src="{{ asset('assets-commun/images/emotion.png') }}">
+                </div>
+                <h5 class="title-head text-center" style=" margin-bottom: 0px; color: #adada8 ">Désolé nous n'avons
+                    trouvé
+                    aucun résultat</h5>
+            {% endif %}
+        </div>
+    </div>
+</div>
