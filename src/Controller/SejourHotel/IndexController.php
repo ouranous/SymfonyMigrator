@@ -106,7 +106,7 @@ class IndexController extends AbstractController
         if ($WSCMS->ConfigFrontOffice()['ConfigFrontOffice']['HOTEL']['EDIT_PAY_AT_HOTEL'] == 'oui')
             $Request['HotelBooking']['PayAtHotel'] = !isset($BookingCreation['Error']) ? $BookingCreation['BookingCreation']['PayAtHotel'] : 0;
 
-        $slug=$slugger->slug($BookingCreation['BookingCreation']['Hotel']['Name'])->lower();
+        $slug = $slugger->slug($BookingCreation['BookingCreation']['Hotel']['Name'])->lower();
 
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         if (isset($Request['name_hotel']))
@@ -122,8 +122,9 @@ class IndexController extends AbstractController
             ]);
 
         if (!$Request['HotelBooking']['PreBooking'] and !isset($BookingCreation['Error'])) {
+            $paymentOnline = $BookingCreation['BookingCreation']['PaymentOnline'];
             $idbook = $BookingCreation['BookingCreation']['Id'];
-            $route_confir = $this->generateUrl('confirmation_sejour', ['id' => $idbook,'slug' => $slug], 0);
+            $route_confir = $this->generateUrl('confirmation_sejour', ['id' => $idbook, 'slug' => $slug, 'Paiement' => $paymentOnline ? 'EnLigne' : 'Agence'], 0);
             $url_echec = $this->generateUrl('echec_sejour', [], 0);
 
             if (isset($Request['name_hotel'])) {
@@ -132,7 +133,7 @@ class IndexController extends AbstractController
             }
 
             $session->set('BookingDetails#' . $idbook, $BookingCreation);
-            if ($BookingCreation['BookingCreation']['PaymentOnline'])
+            if ($paymentOnline)
                 return $this->redirect("{$this->service->domaineBack()}/payment-electronique/2/{$idbook}/SHT?url_succes=$route_confir&url_echec=$url_echec&configPayement={$Request['HotelBooking']['ConfigurationPayement']}");
 
             return $this->redirect($route_confir);
@@ -153,7 +154,7 @@ class IndexController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('SejourHotel/tarif-dispo.html.twig'), $BookingCreation);
     }
 
-    public function confirmation($slug,$id, WSSejourHotel $sejourHotel, Trail $trail, Session $session, SluggerInterface $slugger): Response
+    public function confirmation($slug, $id, WSSejourHotel $sejourHotel, Trail $trail, Session $session, SluggerInterface $slugger): Response
     {
         $BookingDetails = $sejourHotel->BookingDetails(["Booking" => $id, "dev" => false, "DisableClientVerification" => true]);
         $BookingDetails['BookingCreation'] = $BookingDetails['Booking'];
