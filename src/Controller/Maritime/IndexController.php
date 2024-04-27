@@ -1356,10 +1356,13 @@ class IndexController extends AbstractController
             if (isset($pre_reservation['save']['errorMessage']))
                 $this->addFlash('danger', $pre_reservation['save']['errorMessage']);
             elseif (isset($pre_reservation['Error']))
-                $this->addFlash('danger', $pre_reservation['Error']);
+                return $this->render('bundles/TwigBundle/Exception/error.html.twig', [
+                    'title' => "Une erreur est survenue lors du traitement de votre demande",
+                    'message' => $pre_reservation['Error']
+                ]);
 
             elseif (isset($pre_reservation['save']['error'])) {
-                return $this->redirectToRoute('confirmPreReservation', [
+               return $this->redirectToRoute('confirmPreReservation', [
                         'id' => $pre_reservation['save']['pre_reservation']['id'],
                         'errors' => [$pre_reservation['save']['error'], $pre_reservation['save']['paramsModif']],
                         'generateQuote' => $pre_reservation['save']['generateQuote'],
