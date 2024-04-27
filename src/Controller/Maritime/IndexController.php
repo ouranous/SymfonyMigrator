@@ -524,8 +524,6 @@ class IndexController extends AbstractController
 
         $this->session->set('sailings', $sailings);
 
-        //$timbre = $WSMaritime->getTimbre()['Timbre'];
-        //$_timbre = $timbre * ($this->session->get('type') == "aller-simple" ? 1 : 2);
         $details = $WSMaritime->Details(['provider' => $provider])['Details'];
 
         $timbre = $details['timbre'];
@@ -1285,6 +1283,7 @@ class IndexController extends AbstractController
 
         if ($request->isMethod('POST')) {
 
+            try {
             $array['SailingID_aller'] = $sailings[0]['SailingID'];
             $array['PurchaseType'] = $request->get('PurchaseType');
             $vente = $fraisService['aller'] + $fraisService['retour'] + $timbre * ($this->session->get('type') == "aller-simple" ? 1 : 2);
@@ -1374,9 +1373,11 @@ class IndexController extends AbstractController
                 $url_echec = $this->generateUrl('echec_sejour', [], 0);
                 return $this->redirect("{$this->service->domaineBack()}/payment-electronique/2/off/M/{$ref}/{$amount}?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
             }
-        }
 
-        //$details = $WSMaritime->DetailsFrsAmicaleVillesClient(['provider' => $provider])['Details'];
+            } catch (\Exception $exception) {
+                $this->addFlash('danger', $exception->getMessage() . " - File: " . $exception->getFile() . " - Line: " . $exception->getLine());
+            }
+        }
 
         if (isset($mandatoryPax['Nationality']) and $mandatoryPax['Nationality'] != "")
             $mandatoryPax['Nationality'] = $pays[$mandatoryPax['Nationality']];
