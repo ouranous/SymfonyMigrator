@@ -1283,7 +1283,6 @@ class IndexController extends AbstractController
 
         if ($request->isMethod('POST')) {
 
-            try {
             $array['SailingID_aller'] = $sailings[0]['SailingID'];
             $array['PurchaseType'] = $request->get('PurchaseType');
             $vente = $fraisService['aller'] + $fraisService['retour'] + $timbre * ($this->session->get('type') == "aller-simple" ? 1 : 2);
@@ -1352,31 +1351,28 @@ class IndexController extends AbstractController
                 'sailings' => $sailings
             ];
 
-            $pre_reservation = $WSMaritime->savePreReservation($params);
+                $pre_reservation = $WSMaritime->savePreReservation($params);
 
-            if (isset($pre_reservation['save']['errorMessage']))
-                $this->addFlash('danger', $pre_reservation['save']['errorMessage']);
-            elseif (isset($pre_reservation['save']['error'])) {
-                return $this->redirectToRoute('confirmPreReservation', [
-                        'id' => $pre_reservation['save']['pre_reservation']['id'],
-                        'errors' => [$pre_reservation['save']['error'], $pre_reservation['save']['paramsModif']],
-                        'generateQuote' => $pre_reservation['save']['generateQuote'],
-                    ]
-                );
-            } else {
-                $id = $pre_reservation['save']['pre_reservation']['id'];
-                $ref = $pre_reservation['save']['pre_reservation']['reference'];
-                $amount = $pre_reservation['save']['pre_reservation']['total'];
+                if (isset($pre_reservation['save']['errorMessage']))
+                    $this->addFlash('danger', $pre_reservation['save']['errorMessage']);
+                elseif (isset($pre_reservation['save']['error'])) {
+                    return $this->redirectToRoute('confirmPreReservation', [
+                            'id' => $pre_reservation['save']['pre_reservation']['id'],
+                            'errors' => [$pre_reservation['save']['error'], $pre_reservation['save']['paramsModif']],
+                            'generateQuote' => $pre_reservation['save']['generateQuote'],
+                        ]
+                    );
+                } else {
+                    $id = $pre_reservation['save']['pre_reservation']['id'];
+                    $ref = $pre_reservation['save']['pre_reservation']['reference'];
+                    $amount = $pre_reservation['save']['pre_reservation']['total'];
 
-                $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
-                $route_confir = $this->generateUrl('confirmPreReservation', ['id' => $id], 0);
-                $url_echec = $this->generateUrl('echec_sejour', [], 0);
-                return $this->redirect("{$this->service->domaineBack()}/payment-electronique/2/off/M/{$ref}/{$amount}?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
-            }
+                    $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
+                    $route_confir = $this->generateUrl('confirmPreReservation', ['id' => $id], 0);
+                    $url_echec = $this->generateUrl('echec_sejour', [], 0);
+                    return $this->redirect("{$this->service->domaineBack()}/payment-electronique/2/off/M/{$ref}/{$amount}?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
+                }
 
-            } catch (\Exception $exception) {
-                $this->addFlash('danger', $exception->getMessage() . " - File: " . $exception->getFile() . " - Line: " . $exception->getLine());
-            }
         }
 
         if (isset($mandatoryPax['Nationality']) and $mandatoryPax['Nationality'] != "")
@@ -1420,7 +1416,7 @@ class IndexController extends AbstractController
     /**
      * @Route("/confirmation-pre-reservation/{id}", name="confirmPreReservation")
      */
-    public function confirmationPreReservation(Request $request, WSMaritime $WSMaritime, WSCMS $WSCMS, $id): Response
+    public function confirmationPreReservation($id, Request $request, WSMaritime $WSMaritime, WSCMS $WSCMS): Response
     {
         if ($request->get('confirm')) {
 
