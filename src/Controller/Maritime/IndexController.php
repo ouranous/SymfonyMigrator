@@ -1351,27 +1351,30 @@ class IndexController extends AbstractController
                 'sailings' => $sailings
             ];
 
-                $pre_reservation = $WSMaritime->savePreReservation($params);
+            $pre_reservation = $WSMaritime->savePreReservation($params);
 
-                if (isset($pre_reservation['save']['errorMessage']))
-                    $this->addFlash('danger', $pre_reservation['save']['errorMessage']);
-                elseif (isset($pre_reservation['save']['error'])) {
-                    return $this->redirectToRoute('confirmPreReservation', [
-                            'id' => $pre_reservation['save']['pre_reservation']['id'],
-                            'errors' => [$pre_reservation['save']['error'], $pre_reservation['save']['paramsModif']],
-                            'generateQuote' => $pre_reservation['save']['generateQuote'],
-                        ]
-                    );
-                } else {
-                    $id = $pre_reservation['save']['pre_reservation']['id'];
-                    $ref = $pre_reservation['save']['pre_reservation']['reference'];
-                    $amount = $pre_reservation['save']['pre_reservation']['total'];
+            if (isset($pre_reservation['save']['errorMessage']))
+                $this->addFlash('danger', $pre_reservation['save']['errorMessage']);
+            elseif (isset($pre_reservation['Error']))
+                $this->addFlash('danger', $pre_reservation['Error']);
 
-                    $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
-                    $route_confir = $this->generateUrl('confirmPreReservation', ['id' => $id], 0);
-                    $url_echec = $this->generateUrl('echec_sejour', [], 0);
-                    return $this->redirect("{$this->service->domaineBack()}/payment-electronique/2/off/M/{$ref}/{$amount}?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
-                }
+            elseif (isset($pre_reservation['save']['error'])) {
+                return $this->redirectToRoute('confirmPreReservation', [
+                        'id' => $pre_reservation['save']['pre_reservation']['id'],
+                        'errors' => [$pre_reservation['save']['error'], $pre_reservation['save']['paramsModif']],
+                        'generateQuote' => $pre_reservation['save']['generateQuote'],
+                    ]
+                );
+            } else {
+                $id = $pre_reservation['save']['pre_reservation']['id'];
+                $ref = $pre_reservation['save']['pre_reservation']['reference'];
+                $amount = $pre_reservation['save']['pre_reservation']['total'];
+
+                $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
+                $route_confir = $this->generateUrl('confirmPreReservation', ['id' => $id], 0);
+                $url_echec = $this->generateUrl('echec_sejour', [], 0);
+                return $this->redirect("{$this->service->domaineBack()}/payment-electronique/2/off/M/{$ref}/{$amount}?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
+            }
 
         }
 
