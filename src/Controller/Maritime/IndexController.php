@@ -1281,6 +1281,7 @@ class IndexController extends AbstractController
         if (!is_null($WSCMS->ConfigFrontOffice()))
             $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];*/
 
+        $response = null;
         if ($request->isMethod('POST')) {
 
             $array['SailingID_aller'] = $sailings[0]['SailingID'];
@@ -1361,20 +1362,21 @@ class IndexController extends AbstractController
                     'message' => $pre_reservation['Error']
                 ]);
 
-            elseif (isset($pre_reservation['save']['error'])) {
-               return $this->redirectToRoute('confirmPreReservation', [
-                        'id' => $pre_reservation['save']['pre_reservation']['id'],
-                        'errors' => [$pre_reservation['save']['error'], $pre_reservation['save']['paramsModif']],
-                        'generateQuote' => $pre_reservation['save']['generateQuote'],
-                    ]
-                );
+            elseif (isset($pre_reservation['save']['msgsModif'])) {
+                $response = [
+                    'ref' => $pre_reservation['save']['pre_reservation']['reference'],
+                    'paramsModif' => $pre_reservation['save']['paramsModif'],
+                ];
+
+                $this->addFlash('warning', implode("<br>", $pre_reservation['save']['msgsModif']));
+
             } else {
-                $id = $pre_reservation['save']['pre_reservation']['id'];
-                $ref = $pre_reservation['save']['pre_reservation']['reference'];
-                $amount = $pre_reservation['save']['pre_reservation']['total'];
+                $id = $pre_reservation['save']['id'];
+                $ref = $pre_reservation['save']['reference'];
+                $amount = $pre_reservation['save']['total'];
 
                 $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
-                $route_confir = $this->generateUrl('confirmPreReservation', ['id' => $id], 0);
+                $route_confir = $this->generateUrl('confirmReservationMaritime', ['ref' => $ref], 0);
                 $url_echec = $this->generateUrl('echec_sejour', [], 0);
                 return $this->redirect("{$this->service->domaineBack()}/payment-electronique/2/off/M/{$ref}/{$amount}?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
             }
@@ -1409,6 +1411,7 @@ class IndexController extends AbstractController
             'form' => $form->createView(),
             'sailings' => $sailings,
             'condition_vente' => $details['condition_vente'],
+            'response' => $response
             /*'rib' => $ModePayement['ModePayement']['CoordonnnesBancarie'],
             'rip' => $ModePayement['ModePayement']['CoordonnnesPostales'],
             'methodPayment' => $ModePayement['ModePayement']['MethodPayment'],
@@ -1420,15 +1423,19 @@ class IndexController extends AbstractController
 
 
     /**
-     * @Route("/confirmation-pre-reservation/{id}", name="confirmPreReservation")
+     * @Route("/confirmation-reservation/{ref}", name="confirmReservationMaritime")
      */
-    public function confirmationPreReservation($id, Request $request, WSMaritime $WSMaritime, WSCMS $WSCMS): Response
+    public function confirmationReservation($ref, Request $request, WSMaritime $WSMaritime, WSCMS $WSCMS): Response
     {
         if ($request->get('confirm')) {
 
+            $pre_reservation = $WSMaritime->detailsPreReservation([
+                'ref' => $ref
+            ]);
+
             $resultModification = $WSMaritime->saveModification([
-                'id' => $id,
-                'paramsModifs' => json_decode($request->get('amp;paramsModifs'), true),
+                'id' => $pre_reservation['Resultat']['id'],
+                'paramsModifs' => $request->get('amp;paramsModifs'),
             ]);
 
             $ref = $resultModification['Resultat']['reference'];
@@ -1440,39 +1447,12 @@ class IndexController extends AbstractController
             return $this->redirect("{$this->service->domaineBack()}/payment-electronique/2/off/M/{$ref}/{$amount}?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
         }
 
-        $response = null;
-        $paramsModifs = [];
-        if ($request->get('errors')) {
-            $response = new Response(implode('<br>', $request->get('errors')[0]));
-            $response = $response->getContent();
-            $paramsModifs = $request->get('errors')[1];
-        }
-
-        $pre_reservation = $WSMaritime->detailsPreReservation([
-            'id' => $id
-        ]);
-
-        return $this->render($this->service->checkCustomTemplate('Maritime/success.html.twig'), array(
-                'success' => $pre_reservation['Resultat'],
-                'response' => $response,
-                'paramsModifs' => json_encode($paramsModifs)
-            )
-        );
-    }
-
-    /**
-     * @Route("/confirmation-reservation/{ref}", name="confirmReservationMaritime")
-     */
-    public function confirmationReservation($ref, WSMaritime $WSMaritime): Response
-    {
         $reservation = $WSMaritime->detailsReservation([
             'ref' => $ref
         ]);
 
         return $this->render($this->service->checkCustomTemplate('Maritime/success.html.twig'), array(
-                'success' => $reservation['Resultat'],
-                'response' => null,
-                'paramsModifs' => json_encode([])
+                'success' => $reservation['Resultat']
             )
         );
     }
