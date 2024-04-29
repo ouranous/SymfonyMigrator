@@ -93,8 +93,7 @@ class IndexController extends AbstractController
         if (isset($checkRate['Resultat']['error'])) {
             $this->addFlash('danger', $checkRate['Resultat']['error']);
             return $this->redirectToRoute('availibility');
-        }
-        else {
+        } else {
             $pointsventes = array_map(function ($item) {
                 $tel = [];
                 if ($item['tel1'])
@@ -215,11 +214,11 @@ class IndexController extends AbstractController
                 );
             }
 
-            $data['voitureSel']['total']['tarif_voiture'] = $request->get('total') ;
+            $data['voitureSel']['total']['tarif_voiture'] = $request->get('total');
             $data['voitureSel']['total']['supp_commun'] = $supp_commun;
 
-            $dates = array((new \DateTime($param[4]))->format('Y-m-d') );
-            for ($i=1;$i<$request->get('nbreJrsLocation');$i++) {
+            $dates = array((new \DateTime($param[4]))->format('Y-m-d'));
+            for ($i = 1; $i < $request->get('nbreJrsLocation'); $i++) {
                 $dates[] = date('Y-m-d', strtotime(end($dates) . ' +1 day'));
             }
             foreach ($dates as $date) {
@@ -228,10 +227,10 @@ class IndexController extends AbstractController
         }
 
         foreach (json_decode($request->get('tarifInclus')) as $tarif) {
-            $tarifCode []= $tarif->code;
+            $tarifCode [] = $tarif->code;
         }
         foreach (json_decode($request->get('annulation')) as $annulation) {
-            $annulationDescr []= $annulation->description;
+            $annulationDescr [] = $annulation->description;
         }
 
         $data['conducteurs'] = $request->get('conducteurs');
@@ -258,22 +257,22 @@ class IndexController extends AbstractController
         $resultat = $WSLocationVoiture->saveCars($data);
 
         if (array_key_exists('errors', $resultat['Resultat'])) {
-            $slug=$slugger->slug($resultat['Resultat']['reservation']['vehicule'])->lower();
-            return $this->redirectToRoute('confirmationReservation', ['id' => $resultat['Resultat']['reservation']['id'],'slug' => $slug, 'errors' => $resultat['Resultat']['errors']]);
+            $slug = $slugger->slug($resultat['Resultat']['reservation']['vehicule'])->lower();
+            return $this->redirectToRoute('confirmationReservation', ['id' => $resultat['Resultat']['reservation']['id'], 'slug' => $slug, 'Paiement' => 'Agence', 'errors' => $resultat['Resultat']['errors']]);
         }
 
-        $slug=$slugger->slug($resultat['Resultat']['vehicule'])->lower();
+        $slug = $slugger->slug($resultat['Resultat']['vehicule'])->lower();
         if ($resultat['Resultat']['montantPayementElectronique'] > 0) {
             $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
-            $route_confir = $this->generateUrl('confirmationReservation', ['id' => $resultat['Resultat']['id'],'slug' => $slug], 0);
+            $route_confir = $this->generateUrl('confirmationReservation', ['id' => $resultat['Resultat']['id'], 'slug' => $slug, 'Paiement' => 'EnLigne'], 0);
             $url_echec = $this->generateUrl('echec_sejour', [], 0);
             return $this->redirect("{$this->service->domaineBack()}/payment-electronique/2/{$resultat['Resultat']['id']}/LV?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
         }
 
-        return $this->redirectToRoute('confirmationReservation', ['id' =>  $resultat['Resultat']['id'],'slug' => $slug]);
+        return $this->redirectToRoute('confirmationReservation', ['id' => $resultat['Resultat']['id'], 'slug' => $slug, 'Paiement' => 'Agence']);
     }
 
-    public function confirmationReservation(Request $request, WSLocationVoiture $WSLocationVoiture, WSCMS $WSCMS, $id,$slug): Response
+    public function confirmationReservation(Request $request, WSLocationVoiture $WSLocationVoiture, WSCMS $WSCMS, $id, $slug): Response
     {
         if ($request->get('confirm')) {
             $resultReservation = $WSLocationVoiture->ConfirmBook([
@@ -284,7 +283,7 @@ class IndexController extends AbstractController
 
             if (array_key_exists('id', $resultReservation['Resultat']) and $resultReservation['Resultat']['bookingProviderDetails']['detailsVoiture']['availibility'] == 1) {
                 $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
-                $route_confir = $this->generateUrl('confirmationReservation', ['id' => $id,'slug' => $slug], 0);
+                $route_confir = $this->generateUrl('confirmationReservation', ['id' => $id, 'slug' => $slug, 'Paiement' => isset($_GET['Paiement']) ? $_GET['Paiement'] : 'Agence'], 0);
                 $url_echec = $this->generateUrl('echec_sejour', [], 0);
                 return $this->redirect("{$this->service->domaineBack()}/payment-electronique/2/{$id}/LV?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
             }
