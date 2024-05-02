@@ -18,10 +18,8 @@
                             </span>
 
                             <div class="price hide-on-list price-hide-on-list">
-                                <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media"
-                                     :class="`etiquette-${etiquette.slug}`"
-                                     style="height: 40px;width: 40px">
-                                <template v-html="hotel.tripAdvisor"></template>
+
+
                                 <p class="price-start"> {{ "à partir de"|trans }}</p>
                                 <h3 class="price-start">${ hotel.minPrix } {{ deviseSelected().symbole }} </h3>
                                 <p class="rant old-price" v-if="hotel.minPrix != hotel.minBasePrix">
@@ -39,11 +37,29 @@
 
                         <div class="col table-cell">
                             <div class="info-row">
-
-
+                                <div class="row d-flex">
+                              <div class="box-mobile-left">
                                 {{ macro('sejour-hotel.availability').itemHotelNameStarts() }}
+                              </div>
+                               <div class="box-mobile-right">
+                                   <div class="price hide-on-list price-hide-on-list">
+                                       <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media"
+                                            :class="`etiquette-${etiquette.slug}`"
+                                            style="height: 40px;width: 40px">
+                                       {% if configAffichage.HOTEL.CHECK_IMG_RECOMMANDED %}
+                                           <span class=" hotel-recommander">
+                                        <img v-if="hotel.recommander" src="{{ domaineBack() ~ '/file_manager/source/hotel_recommanded.svg' }}"
+                                             height="35px" width="35px"/>
+                                    </span>
+                                       {% endif %}
+                                       <span class="tripAdvisor text-end" v-html="hotel.tripAdvisor"></span>
+                                   </div>
 
 
+
+                               </div>
+
+                                </div>
                                 <h4 class="property-location">
                                     <i class="fa fa-map-marker fa-1" aria-hidden="true" ></i>
                                     ${ hotel.ville }</h4>
