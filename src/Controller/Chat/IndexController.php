@@ -39,120 +39,77 @@ class IndexController extends AbstractController
             return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
         }
 
+        $formDiscussion = $this->createFormBuilder()
+            ->add('titre', TextType::class)
+            ->getForm();
+
+        $formLigne = $this->createFormBuilder()
+            ->add('message', TextType::class)
+            ->getForm();
+
+
+
+
+        if ($request->isMethod('POST')) {
+
+            if ($_POST['add'] == "Discussion"){
+                $formDiscussion->handleRequest($request);
+                if ($formDiscussion->isSubmitted()) {
+                    $data = $formDiscussion->getData();
+                    /*dd($data);*/
+                    $params = array(
+                        'titre' => $data['titre'],
+                        'etat' => 1,
+
+                    );
+                    $result = $WSChat->addDiscussion($params);
+                    /*dd($result);*/
+                    if ($result) {
+                        $msg = "<span style='color:green'> discussion ajoute avec succès !</span>";
+                        $this->addFlash('success', $msg);
+                    } else {
+                        $msg = '<span style="color:red">Echèc d\'ajout</span>';
+                        $this->addFlash('danger', $msg);
+                    }
+
+                    return $this->redirectToRoute('chat');
+                }
+            }else{
+                $formLigne->handleRequest($request);
+                if ($formLigne->isSubmitted()) {
+
+                    $data = $formLigne->getData();
+
+                    /*dd($data);*/
+
+                    $params = array(
+                        'titre' => $data['message'],
+                        'entete' => $data['entete'],
+
+                    );
+                    $result = $WSChat->addLigne($params);
+                    /*dd($result);*/
+                    if ($result) {
+                        $msg = "<span style='color:green'> ligne ajoute avec succès !</span>";
+                        $this->addFlash('success', $msg);
+                    } else {
+                        $msg = '<span style="color:red">Echèc d\'ajout</span>';
+                        $this->addFlash('danger', $msg);
+                    }
+
+                    return $this->redirectToRoute('chat');
+                }
+            }
+
+        }
+
+
+
+
+
         return $this->render($this->service->checkCustomTemplate('Chat/chat.html.twig'), []);
 
     }
 
 
-    /**
-     * @Route("/ajout-discussion", name="ajout_discussion")
-     */
-    public function ajoutDiscussion(WSChat $WSChat, Session $session, Request $request, GeneraleExtension $generaleExtension): Response
-    {
-        if (!is_null($this->get('session')->get('client')['amicale']['personnelles']))
-            foreach ($this->get('session')->get('client')['amicale']['personnelles'] as $usr) {
-                $tabUser[$usr['nomPrenom']] = $usr['user']['id'];
-            }
-
-        $form = $this->createFormBuilder()
-            ->add('titre', TextType::class)
-            ->getForm();
-
-
-        if ($request->isMethod('POST')) {
-
-            $form->handleRequest($request);
-
-            if ($form->isSubmitted()) {
-
-                $data = $form->getData();
-
-                /*dd($data);*/
-
-                $params = array(
-                    'titre' => $data['titre'],
-                    'etat' => 1,
-
-                );
-
-                $result = $WSChat->addDiscussion($params);
-
-                /*dd($result);*/
-
-                if ($result) {
-                    $msg = "<span style='color:green'> discussion ajoute avec succès !</span>";
-                    $this->addFlash('success', $msg);
-                } else {
-                    $msg = '<span style="color:red">Echèc d\'ajout</span>';
-                    $this->addFlash('danger', $msg);
-                }
-
-                return $this->redirectToRoute('chat');
-
-
-            }
-
-
-        }
-
-        return $this->render($this->service->checkCustomTemplate('Chat/chat.html.twig'), array(
-            'form' => $form->createView(),
-        ));
-    }
-
-    /**
-     * @Route("/ajout-ligne", name="ajout_ligne")
-     */
-    public function ajoutLigne(WSChat $WSChat, Session $session, Request $request, GeneraleExtension $generaleExtension): Response
-    {
-        if (!is_null($this->get('session')->get('client')['amicale']['personnelles']))
-            foreach ($this->get('session')->get('client')['amicale']['personnelles'] as $usr) {
-                $tabUser[$usr['nomPrenom']] = $usr['user']['id'];
-            }
-
-        $form = $this->createFormBuilder()
-            ->add('message', TextType::class)
-            ->getForm();
-
-
-        if ($request->isMethod('POST')) {
-
-            $form->handleRequest($request);
-
-            if ($form->isSubmitted()) {
-
-                $data = $form->getData();
-
-                /*dd($data);*/
-
-                $params = array(
-                    'titre' => $data['message'],
-                    'entete' => $data['entete'],
-
-                );
-
-                $result = $WSChat->addLigne($params);
-
-                /*dd($result);*/
-
-                if ($result) {
-                    $msg = "<span style='color:green'> ligne ajoute avec succès !</span>";
-                    $this->addFlash('success', $msg);
-                } else {
-                    $msg = '<span style="color:red">Echèc d\'ajout</span>';
-                    $this->addFlash('danger', $msg);
-                }
-
-                return $this->redirectToRoute('chat');
-
-
-            }
-
-
-        }
-
-        return $this->render($this->service->checkCustomTemplate('Chat/chat.html.twig'), array(
-            'form' => $form->createView(),
-        ));
-    }
 }
