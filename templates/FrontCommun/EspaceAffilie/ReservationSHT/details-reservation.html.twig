@@ -102,7 +102,13 @@
                                             <span class="pull-left"> {{ "Etat Réservation"|trans }} </span>
                                             {% set etat = {Validated:{txt:'Validée',color:'success'},OnRequest:{txt:'Enregistrée',color:'primary'},Cancelled:{txt:'Annulée',color:'danger'}} %}
                                             <span class="pull-right label label-{{ etat[details.State].color }}">
-                                                <b style="font-size: 14px;">{{ etat[details.State].txt }}</b>
+                                                <b style="font-size: 14px;">
+                                                    {% if details.ValidatedAmicale is defined and details.State == 'OnRequest' %}
+                                                        En cours de traitement
+                                                    {% else %}
+                                                        {{ etat[details.State].txt }}
+                                                    {% endif %}
+                                                </b>
                                             </span>
                                         </div>
                                         <br>
