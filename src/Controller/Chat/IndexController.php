@@ -104,10 +104,10 @@ class IndexController extends AbstractController
         }
 
 
-
-
-
-        return $this->render($this->service->checkCustomTemplate('Chat/chat.html.twig'), []);
+        return $this->render($this->service->checkCustomTemplate('Chat/chat.html.twig'), [
+            'formDiscussion' => $formDiscussion->createView(),
+            'formLigne' => $formLigne->createView(),
+        ]);
 
     }
 
