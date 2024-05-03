@@ -324,6 +324,42 @@
                     {% endif %}
 
 
+                    {% if HotelDetail.Top10Facilitie is defined  and HotelDetail.Top10Facilitie|length>0  and HotelDetail.Facilitie is defined  and HotelDetail.Facilitie|length>0 %}
+                        <div class="property-description detail-block b " id="Equipements">
+                            <div class="detail-title">
+                                <h2 class="title-left">  {{ "Equipements"|trans }} </h2>
+                            </div>
+
+
+                            {% if HotelDetail.Facilitie is defined and HotelDetail.Facilitie is not null %}
+                            <div id="liste-hotel"
+                                 class="Facilité-description py-4 accordion-collapse collapse in">
+                                <div class="row">
+                                    <div class="col-sm-12 d-flex flex-wrap">
+                                        {% for amenagement in HotelDetail.Facilitie %}
+                                            <div class="col-sm-4">
+                                                <div class="widget">
+                                                    <h3> {% if amenagement.Icone is defined and amenagement.Icone is not null %}
+                                                            <img src="{{ amenagement.Icone }}"
+                                                                 class="icon-i"> | {% endif %} {{ amenagement.Title }}
+                                                    </h3>
+                                                    <ul>
+                                                        {% for amen in amenagement.Amenagements %}
+                                                            <li> {{ amen.Title }}</li>
+                                                        {% endfor %}
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+
 
                     {% if HotelDetail.Option is defined and HotelDetail.Option is not null and HotelDetail.Option|length>0 %}
                         <div class="property-description detail-block c " id="option-local">
@@ -461,114 +497,15 @@
 
 
                 </div>
-                {% if app.environment=='dev' %}
-                    <div style="padding-top: 20px">
-                        <div class="container ">
-                            <div class="row justify-content-center">
-                                <div id="main" class="col-md-12" style="padding:0px;margin-bottom: 20px;">
-                                    <div id="hotel-main-content">
 
-                                        <div id="calendar-tab" class="active in">
-                                            <div class="row">
-                                                <div class="col-sm-12 col-md-4 no-float no-padding">
-                                                    <label>Sélectionnez un mois</label>
-                                                    {% set month = 'now' %}
-                                                    <select class="form-control select-chambre-height"
-                                                            id="select-month">
-                                                        {% for i in 1..3 %}
-                                                            <option data-href="{{ path('calendrie_hotel',{'hotel':app.request.get('id')}) }}"
-                                                                    value="{{ month|date('Y-m-d') }}">{{ month|date('d/m/Y') }}</option>
-                                                            {% set month = month|date_modify("+1 month") %}
-                                                        {% endfor %}
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-
-                                                <div class="col-sm-12">
-                                                    <div class="calendar">
-                                                        <table>
-                                                            <thead>
-                                                            <tr>
-                                                                <td>dimanche</td>
-                                                                <td>lundi</td>
-                                                                <td>mardi</td>
-                                                                <td>mercredi</td>
-                                                                <td>jeudi</td>
-                                                                <td>vendredi</td>
-                                                                <td>samedi</td>
-                                                            </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                            <tr>
-                                                                <td class=" surdemand">
-                                                                    <a href="#">1</a>
-                                                                </td>
-                                                                <td class=" surdemand">
-                                                                    <a href="#">2</a></td>
-                                                                <td class=" surdemand"><a href="#">3</a></td>
-                                                                <td class=" surdemand"><a href="#">4</a></td>
-                                                                <td class=" surdemand"><a href="#">5</a></td>
-                                                                <td class=" surdemand"><a href="#">6</a></td>
-                                                                <td class=" surdemand"><a href="#">7</a></td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td class=" surdemand"><a href="#">8</a></td>
-                                                                <td class=" surdemand"><a href="#">9</a></td>
-                                                                <td class=" surdemand"><a href="#">10</a></td>
-                                                                <td class=" surdemand"><a href="#">11</a></td>
-                                                                <td class=" surdemand"><a href="#">12</a></td>
-                                                                <td class=" surdemand"><a href="#">13</a></td>
-                                                                <td class=" surdemand"><a href="#">14</a></td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td class=" surdemand"><a href="#">15</a></td>
-                                                                <td class=" surdemand"><a href="#">16</a></td>
-                                                                <td class=" surdemand"><a href="#">17</a></td>
-                                                                <td class=" surdemand"><a href="#">18</a></td>
-                                                                <td class=" surdemand"><a href="#">19</a></td>
-                                                                <td class=" surdemand"><a href="#">20</a></td>
-                                                                <td class=" surdemand"><a href="#">21</a></td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td class=" surdemand"><a href="#">22</a></td>
-                                                                <td class=" surdemand"><a href="#">23</a></td>
-                                                                <td class=" surdemand"><a href="#">24</a></td>
-                                                                <td class=" surdemand"><a href="#">25</a></td>
-                                                                <td class=" surdemand"><a href="#">26</a></td>
-                                                                <td class=" surdemand"><a href="#">27</a></td>
-                                                                <td class=" surdemand"><a href="#">28</a></td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td class=" surdemand"><a href="#">29</a></td>
-                                                                <td class=" surdemand"><a href="#">30</a></td>
-                                                                <td class=" surdemand"><a href="#">31</a></td>
-                                                            </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                    <div class="calendar-legend">
-                                                        <label class="available">Disponible</label>
-                                                        <label class="unavailable">Non disponible</label>
-                                                        <label class="surdemand">Sur Demande</label>
-                                                    </div>
-                                                </div>
-
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                {% endif %}
 
                 {##}
 
             </div>
             <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3 container-sidebar">
                 <aside id="sidebar" class="sidebar-white">
+
+                    {% if configAffichage is defined and configAffichage.HOTEL.DETAILS_BLOC_ALBUMS!=2 %}
                     {% if HotelDetail.Localization is defined and HotelDetail.Localization.Longitude is not null and HotelDetail.Localization.Latitude %}
                         <div class="widget localisation">
                             <div id="map"></div>
@@ -580,7 +517,7 @@
                         </div>
                     {% endif %}
 
-
+                    {% endif %}
 
                     {% if configAffichage is defined and configAffichage.HOTEL.DETAILS_BLOC_ALBUMS !=3 %}
                         {% if HotelDetail.TripAdvisor is defined and HotelDetail.TripAdvisor is not null %}
@@ -940,3 +877,106 @@
         </div>
     </div>
 </div>
+
+{% if app.environment=='dev' %}
+    <div style="padding-top: 20px">
+        <div class="container ">
+            <div class="row justify-content-center">
+                <div id="main" class="col-md-12" style="padding:0px;margin-bottom: 20px;">
+                    <div id="hotel-main-content">
+
+                        <div id="calendar-tab" class="active in">
+                            <div class="row">
+                                <div class="col-sm-12 col-md-4 no-float no-padding">
+                                    <label>Sélectionnez un mois</label>
+                                    {% set month = 'now' %}
+                                    <select class="form-control select-chambre-height"
+                                            id="select-month">
+                                        {% for i in 1..3 %}
+                                            <option data-href="{{ path('calendrie_hotel',{'hotel':app.request.get('id')}) }}"
+                                                    value="{{ month|date('Y-m-d') }}">{{ month|date('d/m/Y') }}</option>
+                                            {% set month = month|date_modify("+1 month") %}
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+
+                                <div class="col-sm-12">
+                                    <div class="calendar">
+                                        <table>
+                                            <thead>
+                                            <tr>
+                                                <td>dimanche</td>
+                                                <td>lundi</td>
+                                                <td>mardi</td>
+                                                <td>mercredi</td>
+                                                <td>jeudi</td>
+                                                <td>vendredi</td>
+                                                <td>samedi</td>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            <tr>
+                                                <td class=" surdemand">
+                                                    <a href="#">1</a>
+                                                </td>
+                                                <td class=" surdemand">
+                                                    <a href="#">2</a></td>
+                                                <td class=" surdemand"><a href="#">3</a></td>
+                                                <td class=" surdemand"><a href="#">4</a></td>
+                                                <td class=" surdemand"><a href="#">5</a></td>
+                                                <td class=" surdemand"><a href="#">6</a></td>
+                                                <td class=" surdemand"><a href="#">7</a></td>
+                                            </tr>
+                                            <tr>
+                                                <td class=" surdemand"><a href="#">8</a></td>
+                                                <td class=" surdemand"><a href="#">9</a></td>
+                                                <td class=" surdemand"><a href="#">10</a></td>
+                                                <td class=" surdemand"><a href="#">11</a></td>
+                                                <td class=" surdemand"><a href="#">12</a></td>
+                                                <td class=" surdemand"><a href="#">13</a></td>
+                                                <td class=" surdemand"><a href="#">14</a></td>
+                                            </tr>
+                                            <tr>
+                                                <td class=" surdemand"><a href="#">15</a></td>
+                                                <td class=" surdemand"><a href="#">16</a></td>
+                                                <td class=" surdemand"><a href="#">17</a></td>
+                                                <td class=" surdemand"><a href="#">18</a></td>
+                                                <td class=" surdemand"><a href="#">19</a></td>
+                                                <td class=" surdemand"><a href="#">20</a></td>
+                                                <td class=" surdemand"><a href="#">21</a></td>
+                                            </tr>
+                                            <tr>
+                                                <td class=" surdemand"><a href="#">22</a></td>
+                                                <td class=" surdemand"><a href="#">23</a></td>
+                                                <td class=" surdemand"><a href="#">24</a></td>
+                                                <td class=" surdemand"><a href="#">25</a></td>
+                                                <td class=" surdemand"><a href="#">26</a></td>
+                                                <td class=" surdemand"><a href="#">27</a></td>
+                                                <td class=" surdemand"><a href="#">28</a></td>
+                                            </tr>
+                                            <tr>
+                                                <td class=" surdemand"><a href="#">29</a></td>
+                                                <td class=" surdemand"><a href="#">30</a></td>
+                                                <td class=" surdemand"><a href="#">31</a></td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="calendar-legend">
+                                        <label class="available">Disponible</label>
+                                        <label class="unavailable">Non disponible</label>
+                                        <label class="surdemand">Sur Demande</label>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+{% endif %}
