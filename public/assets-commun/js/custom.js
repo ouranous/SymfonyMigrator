@@ -2343,3 +2343,10 @@ $(function () {
 
 
 
+$(window).scroll(function () {
+    if ($(this).scrollTop() > 100) {
+        $('.advanced-search-mobile').addClass('sticky-advanced-search')
+    } else {
+        $('.advanced-search-mobile').removeClass('sticky-advanced-search')
+    }
+});
