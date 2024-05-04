@@ -1760,7 +1760,46 @@ var nice = false;
         });
 
     }
+    var partners_carousel = $(".hotels-recommande");
+    if (partners_carousel.length > 0) {
 
+        partners_carousel.owlCarousel({
+            rtl: houzez_rtl,
+            loop: true,
+            dots: true,
+            slideBy: 2,
+            nav: false,
+            smartSpeed: 600,
+            autoplay:true,
+            autoplayTimeout:1000,
+            autoplayHoverPause:true,
+            responsive: {
+                0: {
+                    items: 1
+                },
+                320: {
+                    items: 1
+                },
+                480: {
+                    items: 2
+                },
+                768: {
+                    items: 3
+                },
+                992: {
+                    items: 4
+                }
+            }
+        });
+
+        $('.btn-prev-partners').on('click', function () {
+            partners_carousel.trigger('prev.owl.carousel', [600])
+        });
+        $('.btn-next-partners').on('click', function () {
+            partners_carousel.trigger('next.owl.carousel', [600])
+        });
+
+    }
     var agency_carousel = $("#agency-carousel");
     if (agency_carousel.length > 0) {
 
@@ -2304,3 +2343,10 @@ $(function () {
 
 
 
+$(window).scroll(function () {
+    if ($(this).scrollTop() > 100) {
+        $('.advanced-search-mobile').addClass('sticky-advanced-search')
+    } else {
+        $('.advanced-search-mobile').removeClass('sticky-advanced-search')
+    }
+});

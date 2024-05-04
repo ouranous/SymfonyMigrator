@@ -16,16 +16,10 @@
                                         <span v-if="etiquette.promotion !== undefined">-${etiquette.promotion}%</span>
                                         <span v-else>${etiquette.libelle}</span>
                             </span>
-                            <div class="price  price-hide-on-list-new etiq-mobile">
-                                <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media"
-                                     :class="`etiquette-${etiquette.slug}`"
-                                     style="max-height: 48px">
-                            </div>
+
                             <div class="price hide-on-list price-hide-on-list">
-                                <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media"
-                                     :class="`etiquette-${etiquette.slug}`"
-                                     style="max-height: 48px">
-                                <template v-html="hotel.tripAdvisor"></template>
+
+
                                 <p class="price-start"> {{ "à partir de"|trans }}</p>
                                 <h3 class="price-start">${ hotel.minPrix } {{ deviseSelected().symbole }} </h3>
                                 <p class="rant old-price" v-if="hotel.minPrix != hotel.minBasePrix">
@@ -34,23 +28,7 @@
                                 <p class="rant price-start">${ hotel.minArrangement }</p>
                             </div>
                             {{ macro('sejour-hotel.availability').itemHotelImage() }}
-                            {#<ul class="actions">
-                                <li>
-                                    <span title="" data-placement="top" data-toggle="tooltip" data-original-title="Map">
-                                        <i class="fa fa-map-o"></i>
-                                    </span>
-                                </li>
-                                <li class="share-btn">
-                                    <span title="" data-placement="top" data-toggle="tooltip" data-original-title="Détails hôtel">
-                                        <i class="fa fa-file-text-o"></i>
-                                    </span>
-                                </li>
-                                <li>
-                                    <span data-toggle="tooltip" data-placement="top" title="Photos (12)">
-                                        <i class="fa fa-camera"></i>
-                                    </span>
-                                </li>
-                            </ul>#}
+
 
                         </figure>
                     </div>
@@ -59,27 +37,38 @@
 
                         <div class="col table-cell">
                             <div class="info-row">
-
-
+                                <div class="row d-flex">
+                              <div class="box-mobile-left">
                                 {{ macro('sejour-hotel.availability').itemHotelNameStarts() }}
+                              </div>
+                               <div class="box-mobile-right">
+                                   <div class="price hide-on-list price-hide-on-list">
+                                       <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media"
+                                            :class="`etiquette-${etiquette.slug}`"
+                                            style="height: 40px;width: 40px">
+                                       {% if configAffichage.HOTEL.CHECK_IMG_RECOMMANDED %}
+                                           <span class=" hotel-recommander">
+                                        <img v-if="hotel.recommander" src="{{ domaineBack() ~ '/file_manager/source/hotel_recommanded.svg' }}"
+                                             height="35px" width="35px"/>
+                                    </span>
+                                       {% endif %}
+                                       <span class="tripAdvisor text-end" v-html="hotel.tripAdvisor"></span>
+                                   </div>
 
+
+
+                               </div>
+
+                                </div>
                                 <h4 class="property-location">
-                                    <i class="fa fa-map-marker fa-1" aria-hidden="true" style=" margin-left: 1px;"></i>
+                                    <i class="fa fa-map-marker fa-1" aria-hidden="true" ></i>
                                     ${ hotel.ville }</h4>
 
-                                {#  {% if 'description' in configAffichage.HOTEL.DESCRIPTION_BLOC_HOTEL %}
-                                      <p class="text-crope" v-html="hotel.description" id="description-hotel-list"></p>
-                                  {% endif %}#}
+
                                 {% if 'description' in configAffichage.HOTEL.DESCRIPTION_BLOC_HOTEL %}
                                     <div class="large-content">
                                         <p class="text-crope" v-html="hotel.description"></p>
-                                        {#<div class="visible-content">
-                                            <p class="text-crope" :style="txetHrefColor" v-html="hotel.description" id="description-hotel-list"></p>
-                                        </div>
-                                        <div class="invisible-content">
-                                            <p  v-html="hotel.description" id="description-hotel-list"></p>
-                                        </div>
-                                        <button class="btn more-less btn-more">Lire la suite</button>#}
+
                                     </div>
                                 {% endif %}
 
@@ -115,11 +104,21 @@
                         </div>
                         <div class="table-cell hidden-gird-cell">
                             <div class="info-row price">
-                                {% if configAffichage.HOTEL.CHECK_IMG_RECOMMANDED %}
-                                    <p class=" hotel-recommander"><img v-if="hotel.recommander"
-                                                                       src="{{ domaineBack() ~ '/file_manager/source/hotel_recommanded.svg' }}"/>
-                                    </p>
-                                {% endif %}
+                                <div class="price   etiq-mobile">
+                                    <img v-for="etiquette in hotel.etiquettesEmplacement" :src="etiquette.media"
+                                         :class="`etiquette-${etiquette.slug}`"
+                                         style="height: 40px;width: 40px">
+
+                                    {% if configAffichage.HOTEL.CHECK_IMG_RECOMMANDED %}
+                                        <span class=" hotel-recommander">
+                                            <img v-if="hotel.recommander" src="{{ domaineBack() ~ '/file_manager/source/hotel_recommanded.svg' }}"  style="height: 40px;width: 40px" />
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+
+
+
                                 <p class="tripAdvisor" v-html="hotel.tripAdvisor"></p>
                                 <p class="price-start">{{ "à partir de"|trans }}</p>
                                 {{ macro('sejour-hotel.availability').itemHotelPrice() }}
