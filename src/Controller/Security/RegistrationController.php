@@ -110,10 +110,10 @@ class RegistrationController extends AbstractController
             $b2b = '-b2b';
 
         if ($request->isXmlHttpRequest())
-            return $this->renderView($this->service->checkCustomTemplate('registration/registration_form.html.twig'), [
+            return new Response($this->renderView($this->service->checkCustomTemplate('registration/registration_form.html.twig'), [
                 'registrationForm' => $form->createView(),
                 'configAffichage' => $configAffichage
-            ]);
+            ]));
 
         return $this->render($this->service->checkCustomTemplate('registration/register.html.twig', "registration/register$b2b.html.twig"), [
             'registrationForm' => $form->createView(),
