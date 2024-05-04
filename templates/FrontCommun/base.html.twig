@@ -14,6 +14,8 @@
 {% if client and client.amicale %}
     {% set amicale = client.amicale %}
 {% endif %}
+
+{% set href_favicon = domaineBack() ~ '/' ~ agence.favicon %}
 {% set src_logo = domaineBack() ~ '/' ~ agence.logo %}
 {% set alt_logo = agence.nom %}
 {% if amicale and amicale.path and app.request.get('_route') not in ['app_login','app_register','subscribe','app_request_reset_password','sucess_subscribe'] %}
@@ -25,9 +27,10 @@
 <html lang="Fr" prefix="og: http://ogp.me/ns#">
 
 <head>
-    <link rel="icon" type="image/png"
-          href=" {{ domaineBack() }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}">
-    <link rel="mask-icon" href=" {{ domaineBack() }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}">
+
+    {% endif %}
+    <link rel="icon" type="image/png" href="{{ href_favicon }}">
+    <link rel="mask-icon" href="{{ href_favicon }}">
     {% set seo_begin_head = referencementByRoute(app.request.get('_route'),url(app.request.get('_route'),app.request.get('_route_params')),'begin_head') %}
     {{ seo_begin_head|raw }}
 
@@ -46,7 +49,7 @@
 
 
     <!--Meta tags-->
-    <meta charset="utf-8" />
+    <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     {% if 'name="title"' not in seo_begin_head %}
@@ -82,7 +85,7 @@
         {% else %}
             <link href="{{ asset('assets-commun/css/styles.css') }}" rel="stylesheet" type="text/css"/>
         {% endif %}
-        <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+        <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css"/>
 
         <link rel="stylesheet" href="{{ asset('assets-commun/css/flags.css') }}" type="text/css">
 
@@ -254,7 +257,11 @@
             src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
     <script defer type="text/javascript">
         function googleTranslateElementInit() {
-            new google.translate.TranslateElement({pageLanguage: '', includedLanguages: 'en,fr', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+            new google.translate.TranslateElement({
+                pageLanguage: '',
+                includedLanguages: 'en,fr',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
         }
     </script>
     {% endif %}
