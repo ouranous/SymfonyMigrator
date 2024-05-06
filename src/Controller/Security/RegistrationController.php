@@ -109,9 +109,15 @@ class RegistrationController extends AbstractController
         if ($_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B' or $_SERVER['APP_SECOND_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B')
             $b2b = '-b2b';
 
+        if ($request->isXmlHttpRequest())
+            return new Response($this->renderView($this->service->checkCustomTemplate('registration/registration_form.html.twig'), [
+                'registrationForm' => $form->createView(),
+                'configAffichage' => $configAffichage
+            ]));
+
         return $this->render($this->service->checkCustomTemplate('registration/register.html.twig', "registration/register$b2b.html.twig"), [
             'registrationForm' => $form->createView(),
-            'configAffichage' => $configAffichage,
+            'configAffichage' => $configAffichage
         ]);
     }
 
