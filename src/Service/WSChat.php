@@ -22,9 +22,14 @@ class WSChat
         return call_user_func($this->webService, 'CHAT', 'AddDiscussion',$params);
     }
     public
-
     function addLigne($params)
     {
         return call_user_func($this->webService, 'CHAT', 'AddLigne',$params);
+    }
+
+    public
+    function listeDiscussion($params)
+    {
+        return call_user_func($this->webService, 'CHAT', 'ListeDiscussion',$params);
     }
 }
