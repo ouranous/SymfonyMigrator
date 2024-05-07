@@ -17,6 +17,8 @@ class WSSejourHotel
     public
     function HotelSearch($params)
     {
+        if (isset($_SERVER['AVAILABLE_HOTELS']) and !isset($params['SearchDetails']['BookingDetails']['Hotel']))
+            $params['SearchDetails']['BookingDetails']['Hotel'] = explode(',', $_SERVER['AVAILABLE_HOTELS']);
         return call_user_func($this->webService, 'SHT', 'HotelSearch', $params);
     }
 
@@ -41,7 +43,7 @@ class WSSejourHotel
     public
     function TarifsChambre($param)
     {
-        return call_user_func($this->webService, 'SHT', 'TarifsChambre', $param,"h{$param['Hotel']}-". date('dmY'));
+        return call_user_func($this->webService, 'SHT', 'TarifsChambre', $param, "h{$param['Hotel']}-" . date('dmY'));
     }
 
     public
