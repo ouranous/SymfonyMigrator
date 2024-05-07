@@ -32,4 +32,10 @@ class WSChat
     {
         return call_user_func($this->webService, 'CHAT', 'ListeDiscussion',$params);
     }
+
+    public
+    function listeMessages($params)
+    {
+        return call_user_func($this->webService, 'CHAT', 'ListeMessages',$params);
+    }
 }
