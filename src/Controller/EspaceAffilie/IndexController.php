@@ -349,13 +349,16 @@ class IndexController extends AbstractController
      */
     public function reservationsListe(WSEspaceAffilie $affilie): Response
     {
+
         if (isset($_GET['request']))
             return new JsonResponse($affilie->ReservationsListe(json_decode(base64_decode($_GET['request']), true)));
-            /*dd($affilie->ReservationsListe(json_decode(base64_decode($_GET['request']), true)));*/
+
+        $utlisateurs = $affilie->Utilisateurs([]);
 
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationAll/reservations.html.twig'), [
             'hotels' => [],
+            'utlisateurs' => isset($utlisateurs['clients']) ? $utlisateurs['clients'] : [],
         ]);
     }
 
