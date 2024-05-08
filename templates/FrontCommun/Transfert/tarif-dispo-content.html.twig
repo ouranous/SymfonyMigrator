@@ -48,8 +48,9 @@
 
                                         </div>
                                     </div>
-                                    {% set matricule = (configAffichage.HOTEL.INPUT_MATRICULE_TARIFS_DISPO == 'oui' and (amicale or (client and client.amicale))) %}
+                                    {% set matricule = false %}
                                     {% set adresse = not (amicale and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO is defined and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO|upper == 'TRUE') %}
+                                    {% set matricule_required = amicale and amicale.configs.MATRICULE_REQUIRED is defined and amicale.configs.MATRICULE_REQUIRED|upper == 'TRUE' %}
                                     {% set colmd = 12 /  (1 + (matricule ? 1 : 0) + (adresse ? 1 : 0)) %}
 
                                     <div class="col-sm-{{ colmd }}">
@@ -88,6 +89,7 @@
                                                     <label for=""> {{ "Matricule"|trans }} <span
                                                                 class="obligatoire">*</span></label>
                                                     <input type="text" class="form-control"
+                                                           {% if matricule_required %}required{% endif %}
                                                            v-model="request.Client.Matricule"
                                                            placeholder="{{ "Entrez votre matricule"|trans }}">
                                                 </div>
