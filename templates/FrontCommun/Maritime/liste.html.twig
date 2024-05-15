@@ -240,12 +240,12 @@
             e.preventDefault();
 
             if ($(".route_aller option:selected").val() == '') {
-                alert("Vous devez choisir le route d'aller ");
+                alert("Vous devez choisir la route d'aller ");
                 return false;
             }
 
             if ($("input[name='type']:checked").val() != "aller-simple" && $(".route_retour option:selected").val() == "") {
-                alert("Vous devez choisir le route de retour ");
+                alert("Vous devez choisir la route de retour ");
                 return false;
             }
 
@@ -381,5 +381,68 @@
         $('#newpost_differt ul input').last().val('{{ app.session.get('lengths_differt')[loop.index0] }}');
         {% endfor %}
         {% endif %}
+    </script>
+{% endblock %}
+{% block jquery %}
+    <script>
+
+        function add(nbrAge, exist, type, Block, ages) {
+            for (var i = 1; i <= parseInt(nbrAge); i++) {
+                if (i > exist)
+                    Block.append('<div class="col-md-1"><label>Age ' + type + ' ' + i + ' <span class="color-red">(' + ages + ') </span>' +'</label><input class="form-control" name="age_' + type + '_' +  i + '" required style="padding: 0px;width: 113%;"></div>');
+
+            }
+        }
+
+        function remove(nbrAge, exist, Block) {
+            var toRemove = (exist - nbrAge);
+            var nmbr = Block.children().length;
+            for (var i = nmbr; i >= (nmbr - toRemove); i--)
+                Block.children().eq(i).remove();
+        }
+
+        $(document).on('change', '.bootstrap-select #adulte', function () {
+            nbrAge = $(this).val();
+            Block = $(this).parent().parent().parent().find('.agesAdultes');
+            var exist = Block.children().length;
+
+            if (exist < nbrAge) {
+                add(nbrAge, exist, 'adulte', Block, '+18')
+
+            } else {
+                remove(nbrAge, exist, Block)
+            }
+        });
+
+        $(document).on('change', '.bootstrap-select #enfant', function () {
+            nbrAge = $(this).val();
+            Block = $(this).parent().parent().parent().find('.agesEnfants');
+
+            var exist = Block.children().length;
+
+            if (exist < nbrAge) {
+                add(nbrAge, exist, 'enfant', Block, '3 - 17')
+
+            } else {
+                remove(nbrAge, exist, Block)
+
+            }
+        });
+
+        $(document).on('change', '.bootstrap-select #bebe', function () {
+            nbrAge = $(this).val();
+            Block = $(this).parent().parent().parent().find('.agesBebes');
+
+            var exist = Block.children().length;
+
+            if (exist < nbrAge) {
+                add(nbrAge, exist, 'bebe', Block, '0 - 2')
+
+            } else {
+                remove(nbrAge, exist, Block)
+
+            }
+        });
+
     </script>
 {% endblock %}

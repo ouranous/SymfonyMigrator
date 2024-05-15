@@ -41,6 +41,19 @@ class IndexController extends AbstractController
      */
     public function filtreMaritime(Request $request) : Response
     {
+        $ages= array();
+        if ($request->get('adulte') > 0)
+            for ($i = 1; $i <= $request->get('adulte'); $i++)
+                $ages['adulte'][] = $request->get("age_adulte_$i");
+
+        if ($request->get('enfant') > 0)
+            for ($i = 1; $i <= $request->get('enfant'); $i++)
+                $ages['enfant'][] = $request->get("age_enfant_$i");
+
+        if ($request->get('bebe') > 0)
+            for ($i = 1; $i <= $request->get('bebe'); $i++)
+                $ages['bebe'][] = $request->get("age_bebe_$i");
+
         $this->session->set('date_aller', (new \DateTime('now'))->format('d/m/Y'));
         $this->session->set('date_retour', (new \DateTime('tomorrow'))->format('d/m/Y'));
         if ($request->isMethod('POST')) {
@@ -59,6 +72,7 @@ class IndexController extends AbstractController
             $this->session->set('date_retour', $request->get('date_retour'));
             $this->session->set('myGNV', $request->get('myGNV'));
             $this->session->set('coupon', $request->get('coupon'));
+            $this->session->set('ages', $ages);
 
             if ($request->get('type') == 'retour-differt') {
                 $this->session->set('adulte_differt', $request->get('adulte_differt'));
@@ -99,6 +113,7 @@ class IndexController extends AbstractController
             'date_retour' => $this->session->get('date_retour'),
             'myGNV' => $this->session->get('myGNV'),
             'coupon' => $this->session->get('coupon'),
+            'ages' => $this->session->get('ages')
         ];
 
         if ($this->session->get('type') == 'retour-differt') {
@@ -210,6 +225,29 @@ class IndexController extends AbstractController
                 $array['time_retour_arriver'] = $sailings[1]['ArrivalTime'];
             }
             $array['time_retour'] = $sailings[1]['DepartureTime'];
+        }
+
+        $adulte = 0; $enfant = 0; $bebe = 0;
+        $provider_proprietaire = reset($sailings)['provider']['name'];
+        if ($provider_proprietaire == 'direct_ferries') {
+            array_map(function ($index, $value) use (&$adulte, &$enfant, &$bebe) {
+                switch ($value['type']) {
+                    case 'Adult':
+                    case 'Youth':
+                        $adulte += 1;
+                        break;
+                    case 'Child':
+                        $enfant += 1;
+                        break;
+                    case 'Infant':
+                        $bebe += 1;
+                        break;
+                }
+            }, array_keys(reset($sailings)['passagers']), reset($sailings)['passagers']);
+
+            $this->session->set('adulte', $adulte);
+            $this->session->set('enfant', $enfant);
+            $this->session->set('bebe', $bebe);
         }
 
         $array['adulte'] = $this->session->get('adulte');
@@ -484,14 +522,14 @@ class IndexController extends AbstractController
         ];
         $fraisService = $WSMaritime->getPriceFraisService($params_frais);
 
-        if ($this->session->get('providerProprietaire') == 'direct_ferries') {
+       /* if ($this->session->get('providerProprietaire') == 'direct_ferries') {
             $nbrPax1 = $array['adulte'] + $array['enfant'] + $array['bebe'];
             $nbrPax2 = $array['adulte'] + $array['enfant'] + $array['bebe'];
         }
-        else {
+        else {*/
             $nbrPax1 = $array['adulte'] + $array['enfant'];
             $nbrPax2 = $array['adulte_differt'] + $array['enfant_differt'];
-        }
+        //}
 
         return $this->render('FrontCommun/Maritime/meals.html.twig', array(
             'nbrPax1' => $nbrPax1,
@@ -527,6 +565,42 @@ class IndexController extends AbstractController
         $details = $WSMaritime->Details(['provider' => $provider])['Details'];
 
         $timbre = $details['timbre'];
+
+        $adulte_ageRange = array(); $enfant_ageRange = array(); $bebe_ageRange = array();
+        if (isset($sailings[0]['passagers'])) {
+
+            foreach ($sailings[0]['passagers'] as $passager) {
+                switch ($passager['type']) {
+                    case 'Adult':
+                    case 'Youth':
+                        $adulte_ageRange[] = $passager['ageRange'];
+                        break;
+                    case 'Child':
+                        $enfant_ageRange[] = $passager['ageRange'];
+                        break;
+                    case 'Infant':
+                        $bebe_ageRange[] = $passager['ageRange'];
+                        break;
+                }
+            }
+        }
+        if (!empty($adulte_ageRange)) {
+            $adulte_ageRange =  array_values($adulte_ageRange);
+            array_unshift($adulte_ageRange,"");
+            unset($adulte_ageRange[0]);
+        }
+
+        if (!empty($enfant_ageRange)) {
+            $enfant_ageRange =  array_values($enfant_ageRange);
+            array_unshift($enfant_ageRange,"");
+            unset($enfant_ageRange[0]);
+        }
+
+        if (!empty($bebe_ageRange)) {
+            $bebe_ageRange =  array_values($bebe_ageRange);
+            array_unshift($bebe_ageRange,"");
+            unset($bebe_ageRange[0]);
+        }
 
         $form = $this->createFormBuilder()
             ->add('nomPrenom', TextType::class, array('required' => false))
@@ -1112,7 +1186,11 @@ class IndexController extends AbstractController
                         ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
                 );
                 $form->add("passager_adulte_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
-                    'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']));
+                    'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth'],  'attr' => $this->session->get('providerProprietaire') == 'direct_ferries' ? [
+                        'min' => (new \DateTime())->modify('-' . $adulte_ageRange[$i]['to'] . ' years')->format('Y-01-01'),
+                        'max' => (new \DateTime())->modify('-' . $adulte_ageRange[$i]['from'] . ' years')->format('Y-12-31'),
+                    ] : []));
+
                 $form->add("passager_adulte_lieuNaissance" . $i, TextType::class, array('data' => ''));
 
                 if ($this->session->get('providerProprietaire') == 'direct_ferries') {
@@ -1159,7 +1237,10 @@ class IndexController extends AbstractController
                         ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
                 );
                 $form->add("passager_enfant_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
-                    'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']));
+                    'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth'], 'attr' => $this->session->get('providerProprietaire') == 'direct_ferries' ? [
+                        'min' => (new \DateTime())->modify('-' . $enfant_ageRange[$i]['to'] . ' years')->format('Y-01-01'),
+                        'max' => (new \DateTime())->modify('-' . $enfant_ageRange[$i]['from'] . ' years')->format('Y-12-31'),
+                    ] : []));
                 $form->add("passager_enfant_lieuNaissance" . $i, TextType::class, array('data' => ''));
 
                 if ($this->session->get('providerProprietaire') == 'direct_ferries') {
@@ -1205,7 +1286,10 @@ class IndexController extends AbstractController
                         ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
                 );
                 $form->add("passager_bebe_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
-                    'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']));
+                    'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth'], 'attr' => $this->session->get('providerProprietaire') == 'direct_ferries' ? [
+                        'min' => (new \DateTime())->modify('-' . $bebe_ageRange[$i]['to'] . ' years')->format('Y-01-01'),
+                        'max' => (new \DateTime())->modify('-' . $bebe_ageRange[$i]['from'] . ' years')->format('Y-12-31'),
+                    ] : []));
                 $form->add("passager_bebe_lieuNaissance" . $i, TextType::class, array('data' => ''));
 
                 if ($this->session->get('providerProprietaire') == 'direct_ferries') {

@@ -60,17 +60,25 @@
                                             {% for meal in meals1 %}
                                                 <div class="row properties__info">
                                                     <div class=" col-md-7">
-                                                        <label for="meal_aller{{ meal.id }}" class="checkbox">
-                                                            <input type="checkbox" name="meals_aller[]" class="meal positionBloc" id="meal_aller{{ meal.id }}"  value="{{ meal.id }}" />
+                                                        <label for="meal_aller{{ meal.id }}" class="{% if app.session.get('providerProprietaire') == 'direct_ferries' %}radio{% else %}checkbox{% endif %}">
+                                                            <input type="{% if app.session.get('providerProprietaire') == 'direct_ferries' %}radio{% else %}checkbox{% endif %}"
+                                                                   name="meals_aller[]"
+                                                                   class="meal positionBloc"
+                                                                   id="meal_aller{{ meal.id }}"
+                                                                   value="{{ meal.id }}"/>
                                                             <span class="positionBloc" style="margin-left: 5px;top: 6px">{{ meal.description }}</span>
                                                         </label>
                                                     </div>
                                                     <div class=" col-md-2">
 
                                                         <select id="in-contract-type" name="meals_aller_quantite_{{ meal.id }}" data-placeholder="---" class="selectpicker form-control ">
-                                                            {% for i in 0..nbrPax1 %}
-                                                                <option value="{{ i }}">{{ i }}</option>
-                                                            {% endfor %}
+                                                            {% if app.session.get('providerProprietaire') == 'direct_ferries' %}
+                                                                <option value="{{ nbrPax1 }}">{{ nbrPax1 }}</option>
+                                                            {% else %}
+                                                                {% for i in 0..nbrPax1 %}
+                                                                    <option value="{{ i }}">{{ i }}</option>
+                                                                {% endfor %}
+                                                            {% endif %}
                                                         </select>
                                                     </div>
 
@@ -96,16 +104,20 @@
                                                 {% for meal in meals2 %}
                                                     <div class="row properties__info">
                                                         <div class=" col-md-7 col-sm-7 col-xs-7">
-                                                            <label for="meal_retour{{ meal.id }}" class="checkbox">
-                                                                <input type="checkbox" name="meals_retour[]" class="meal positionBloc" id="meal_retour{{ meal.id }}"  value="{{ meal.id }}" />
+                                                            <label for="meal_retour{{ meal.id }}" class="{% if app.session.get('providerProprietaire') == 'direct_ferries' %}radio{% else %}checkbox{% endif %}">
+                                                                <input type="{% if app.session.get('providerProprietaire') == 'direct_ferries' %}radio{% else %}checkbox{% endif %}" name="meals_retour[]" class="meal positionBloc" id="meal_retour{{ meal.id }}"  value="{{ meal.id }}" />
                                                                 <span class="positionBloc" style="margin-left: 5px;top: 6px">{{ meal.description }}</span>
                                                             </label>
                                                         </div>
                                                         <div class=" col-md-2 col-sm-2 col-xs-2">
                                                             <select id="in-contract-type" name="meals_retour_quantite_{{ meal.id }}" data-placeholder="---" class="selectpicker form-control ">
-                                                                {% for i in 0..nbrPax2 %}
-                                                                    <option value="{{ i }}">{{ i }}</option>
-                                                                {% endfor %}
+                                                                {% if app.session.get('providerProprietaire') == 'direct_ferries' %}
+                                                                    <option value="{{ nbrPax2 }}">{{ nbrPax2 }}</option>
+                                                                {% else %}
+                                                                    {% for i in 0..nbrPax2 %}
+                                                                        <option value="{{ i }}">{{ i }}</option>
+                                                                    {% endfor %}
+                                                                {% endif %}
                                                             </select>
                                                         </div>
                                                         <div class=" col-md-3 col-sm-3 col-xs-3">
