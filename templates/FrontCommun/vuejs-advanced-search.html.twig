@@ -113,6 +113,9 @@
 
                 vjsListHotels.hotel_loading = hotel_loading
 
+                $('#faq').html("")
+                $('#description-ville').html("")
+
                 if (typeof vjsSearchNomsHotels !== 'undefined') {
                     vjsSearchNomsHotels.hotel_loading = hotel_loading
                     vjsSearchNomsHotels.visible = true
@@ -239,6 +242,15 @@
                                 var hotels = response.data.HotelSearch
                                 var filtres = response.data.DataFiltre
                                 var duration = response.data.Timing.Duration
+
+                                if (typeof response.data.AutreInfos !== 'undefined'){
+                                    debugger
+                                    if (typeof response.data.AutreInfos.FAQ !== 'undefined')
+                                        $('#faq').html(response.data.AutreInfos.FAQ.map(item => '{{ macro('sejour-hotel.availability').templateFAQ() }}'.replace('${question}',item.question).replace('${reponse}',item.reponse)))
+
+                                    if (typeof response.data.AutreInfos.Description !== 'undefined')
+                                        $('#description-ville').html(response.data.AutreInfos.Description)
+                                }
 
                                 vjsListHotels.hotels = hotels;
 
@@ -511,22 +523,6 @@
 
             vjsAdvancedSearch{{ produit }}.destination = `${item.type}-${item.id}`
             vjsAdvancedSearch{{ produit }}.lbl_destination = item.name
-
-            if ($faq_ville !== undefined) {
-                $faq_ville.html('')
-                if (item.type == 'v')
-                    $faq_ville.html(item.questionsReponses)
-            }
-            if ($description_ville !== undefined) {
-                $description_ville.html('')
-                if (item.type == 'v')
-                    $description_ville.html(item.description)
-            }
-            if ($faq_hotel !== undefined) {
-                $faq_hotel.html('')
-                if (item.type == 'h')
-                    $faq_hotel.html(item.questionsReponses)
-            }
         }
 
     });
@@ -592,22 +588,6 @@
 
                 vjsAdvancedSearch{{ produit }}.destination = `${item.type}-${item.id}`
                 vjsAdvancedSearch{{ produit }}.lbl_destination = item.name
-
-                if (typeof $faq_ville !== 'undefined') {
-                    $faq_ville.html('')
-                    if (item.type == 'v')
-                        $faq_ville.html(item.questionsReponses)
-                }
-                if (typeof $description_ville !== 'undefined') {
-                    $description_ville.html('')
-                    if (item.type == 'v')
-                        $description_ville.html(item.description)
-                }
-                if (typeof $faq_hotel !== 'undefined') {
-                    $faq_hotel.html('')
-                    if (item.type == 'h')
-                        $faq_hotel.html(item.questionsReponses)
-                }
             },
             onSendRequest: function (node, query) {
                 jQuery(node).parent().removeClass('input-marker').addClass('input-spinner');
