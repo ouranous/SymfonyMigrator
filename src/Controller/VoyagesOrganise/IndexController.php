@@ -199,14 +199,13 @@ class IndexController extends AbstractController
             ]);
     }
 
-    /**
-     * @Route("/{id}/confirmation",  name="confirmation")
-     */
     public function saveReservation($id, WSVoyagesOrganise $voyagesOrganise, Trail $trail, Session $session, Request $request): Response
     {
         if (isset($_GET['id']))
             $id = $_GET['id'];
+
         $detailsReservation = $voyagesOrganise->detailsReservation(['id' => $id]);
+
         $type = $detailsReservation['type'];
         $libelle = $detailsReservation['voyage'];
         $slug = $detailsReservation['slug'];
