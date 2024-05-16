@@ -274,6 +274,8 @@ class IndexController extends AbstractController
 
     public function confirmationReservation(Request $request, WSLocationVoiture $WSLocationVoiture, WSCMS $WSCMS, $id, $slug): Response
     {
+        if (isset($_GET['id']))
+            $id = $_GET['id'];
         if ($request->get('confirm')) {
             $resultReservation = $WSLocationVoiture->ConfirmBook([
                 'id' => $id,

@@ -42,6 +42,12 @@ class WSVoyagesOrganise
     }
 
     public
+    function detailsReservation($params)
+    {
+        return call_user_func($this->webService, 'VO', 'detailsReservation', $params);
+    }
+
+    public
     function saveReservationPackage($params)
     {
         return call_user_func($this->webService, 'VO', 'saveReservationPackage', $params);

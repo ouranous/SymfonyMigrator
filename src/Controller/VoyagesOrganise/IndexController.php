@@ -101,8 +101,42 @@ class IndexController extends AbstractController
     /**
      * @Route("/reservation/{slug}/{pack}/{periode}",  name="reservation")
      */
-    public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
+    public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session, Request $request): Response
     {
+        if ($request->isMethod('POST')) {
+            if ($request->files->get('fichier') != null) {
+                $uniqid = sha1(uniqid(mt_rand(), TRUE));
+                foreach ($request->files->get('fichier') as $i => $file)
+                    $_POST['data']['file-passeport'][] = [
+                        'nom' => "$i-$uniqid.{$file->guessExtension()}",
+                        'ordre' => 0,
+                        'base64' => [
+                            'contents' => base64_encode(file_get_contents($file->getPathName())),
+                            'originalName' => $file->getClientOriginalName(),
+                            'size' => $file->getSize(),
+                            'mimeType' => $file->getMimeType()
+                        ],
+                        'nomOrigine' => $file->getClientOriginalName(),
+                        'taille' => '',
+                        'width' => getimagesize($file)[0],
+                        'height' => getimagesize($file)[1]
+                    ];
+            }
+
+            foreach ($_POST['data'] as $key => &$value)
+                if (strpos($key, '_nom_') !== false && $value == "")
+                    $value = "*";
+
+            $res = $voyagesOrganise->saveReservation($_POST);
+
+            if ($request->isXmlHttpRequest())
+                return new JsonResponse($res);
+
+            if (isset($res["Resultat"]["err"]["message"]) and $res["Resultat"]["err"]["message"])
+                throw new \ErrorException($res["Resultat"]["err"]["message"]);
+
+            return $this->redirectToRoute($_POST['routeConfirm'], ['id' => $res["Resultat"]["id"], 'Paiement' => 'Agence']);
+        }
 
         $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug])['Resultat'];
         $type = $detailsVoyages['type'];
@@ -166,93 +200,24 @@ class IndexController extends AbstractController
     }
 
     /**
-     * @Route("/{slug}/confirmation",  name="confirmation")
+     * @Route("/{id}/confirmation",  name="confirmation")
      */
-    public function saveReservation($slug, WSVoyagesOrganise $voyagesOrganise, Request $request, Trail $trail, Session $session): Response
+    public function saveReservation($id, WSVoyagesOrganise $voyagesOrganise, Trail $trail, Session $session, Request $request): Response
     {
-        $detailsVoyages = $voyagesOrganise->getDetails(['slug' => $slug])['Resultat'];
-        $type = $detailsVoyages['type'];
-        $libelle = $detailsVoyages['libelle'];
-
+        if (isset($_GET['id']))
+            $id = $_GET['id'];
+        $detailsReservation = $voyagesOrganise->detailsReservation(['id' => $id]);
+        $type = $detailsReservation['type'];
+        $libelle = $detailsReservation['voyage'];
+        $slug = $detailsReservation['slug'];
         $trail->add($session->get('nameType'), $session->get('routeList'));
         $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
 
-        $uniqid = sha1(uniqid(mt_rand(), TRUE));
-
-        if ($request->files->get('fichier') != null)
-            foreach ($request->files->get('fichier') as $i => $file)
-                $_POST['data']['file-passeport'][] = [
-                    'nom' => "$i-$uniqid.{$file->guessExtension()}",
-                    'ordre' => 0,
-                    'base64' => [
-                        'contents' => base64_encode(file_get_contents($file->getPathName())),
-                        'originalName' => $file->getClientOriginalName(),
-                        'size' => $file->getSize(),
-                        'mimeType' => $file->getMimeType()
-                    ],
-                    'nomOrigine' => $file->getClientOriginalName(),
-                    'taille' => '',
-                    'width' => getimagesize($file)[0],
-                    'height' => getimagesize($file)[1]
-                ];
-
-        foreach ($_POST['data'] as $key => &$value)
-            if (strpos($key, '_nom_') !== false && $value == "")
-                $value = "*";
-
-        $res = $voyagesOrganise->saveReservation($_POST);
-
-        if (isset($res["Resultat"]["err"]["message"]) and $res["Resultat"]["err"]["message"]){
-            throw new \ErrorException($res["Resultat"]["err"]["message"]);
-            //$this->addFlash('danger', $res["Resultat"]["err"]["message"]);
-        }
-
-
-
-        if ($request->isXmlHttpRequest())
-            return new JsonResponse($res);
-
         return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/succes.html.twig'),
             [
-                'succes' => $res,
-                'detailreservation' => $_POST,
+                'succes' => ['Resultat' => $detailsReservation],
+                'detailreservation' => ['payment_type' => $detailsReservation['payment_type']],
                 'type' => $type
-            ]
-        );
-
-    }
-
-    /**
-     * @Route("/gettotal/{slug}",  name="gettotal")
-     */
-    public function getTotal($slug, WSVoyagesOrganise $voyagesOrganise, Request $request): Response
-    {
-        $uniqid = sha1(uniqid(mt_rand(), TRUE));
-        if ($request->files->get('fichier') != null) {
-            foreach ($request->files->get('fichier') as $i => $file)
-                $_POST['data']['file-passeport'][] = [
-                    'nom' => "$i-$uniqid.{$file->guessExtension()}",
-                    'ordre' => 0,
-                    'nomOrigine' => $file->getClientOriginalName(),
-                    'taille' => '',
-                    'width' => getimagesize($file)[0],
-                    'height' => getimagesize($file)[1]
-                ];
-
-        }
-
-        $res = $voyagesOrganise->saveReservation($_POST);
-
-
-        if (isset($res['Resultat']['id']))
-            if ($request->files->get('fichier') != null)
-                foreach ($request->files->get('fichier') as $i => $file)
-                    $file->move($res['uploadRootDir'], "$i-$uniqid.{$file->guessExtension()}");
-
-        return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/reservation-content.html.twig'),
-            [
-                'recap' => $res,
-                'detailreservation' => $_POST,
             ]
         );
 

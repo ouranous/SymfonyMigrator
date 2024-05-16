@@ -1,25 +1,26 @@
 <div class="detail-top">
     <div class="container">
 
-            <div class="membership-content-area">
-                <div class="row">
-                    <div class="col-lg-8 col-md-8 col-sm-12 container-contentbar">
-                        <div class="content">
-                            {% set step=1 %}
-                            <form method="post" id="form-reservation" enctype="multipart/form-data"
-                                  action="{{ path(app.session.get('routeConfirm')?app.session.get('routeConfirm'):'confirmation',{'slug':details.slug,Paiement:'Agence'}) }}"
-                                  onsubmit="
-                                          if($(`[name='data[chambresingle]']`).val()==0 &&
-                                          $(`[name='data[chambredouble]']`).val()==0 &&
-                                          $(`[name='data[chambretriple]']`).val()==0 &&
-                                          $(`[name='data[chambrequadruple]']`).val()==0){
-                                          viewAlert('{{ "Veuillez sélectionner au moin une chambre !."|trans }}','warning')
-                                          return false
-                                          }
-                                          return true
-                                          ">
-
-                                {% if type==2 %}
+        <div class="membership-content-area">
+            <div class="row">
+                <div class="col-lg-8 col-md-8 col-sm-12 container-contentbar">
+                    <div class="content">
+                        {% set step=1 %}
+                        <form method="post" id="form-reservation" enctype="multipart/form-data"
+                                {#                                  action="{{ path(app.session.get('routeConfirm')?app.session.get('routeConfirm'):'confirmation',{'slug':details.slug,Paiement:'Agence'}) }}"#}
+                              onsubmit="
+                                      if($(`[name='data[chambresingle]']`).val()==0 &&
+                                      $(`[name='data[chambredouble]']`).val()==0 &&
+                                      $(`[name='data[chambretriple]']`).val()==0 &&
+                                      $(`[name='data[chambrequadruple]']`).val()==0){
+                                      viewAlert('{{ "Veuillez sélectionner au moin une chambre !."|trans }}','warning')
+                                      return false
+                                      }
+                                      return true
+                                      ">
+                            <input type="hidden" name="routeConfirm"
+                                   value="{{ app.session.get('routeConfirm') ? app.session.get('routeConfirm') : 'confirmation' }}">
+                            {% if type==2 %}
                                 <div class="widget-info">
                                     <div class="info-title">
                                         <h2 class="info-title-left">
@@ -40,10 +41,10 @@
                                         </div>
                                     </div>
                                 </div>
-                                {% endif %}
+                            {% endif %}
 
 
-                                <div class="widget-info">
+                            <div class="widget-info">
                                 <div class="info-title">
                                     <h2 class="info-title-left">
                                         {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
@@ -374,8 +375,8 @@
                                         </div>
                                     </div>
                                 {% endif %}
-                                </div>
-                                {% if periode.excursions| length >0 %}
+                            </div>
+                            {% if periode.excursions| length >0 %}
 
                                 <div class="widget-info">
                                     <div class="info-title">
@@ -476,695 +477,704 @@
                                         </div>
                                     </div>
                                 </div>
-                                {% endif %}
+                            {% endif %}
 
-                                {% if periode.frais|length >0 %}
-                                <div class="widget-info">
-                                    <div class="info-title">
-                                        <h2 class="info-title-left">
-                                            {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
-                                                <strong>{{ step }}</strong>
-                                                {% set step=step+1 %}
-                                            {% endif %}
-                                            Autres frais divers </h2>
-                                    </div>
-                                    <div class="step row">
-                                        <div class="">
-                                            <table style="margin-top:0px"
-                                                   class="table table-bordered table-striped table-condensed">
-                                                <thead>
-                                                <tr>
-                                                    <th></th>
-                                                    <th style="color: black;"> {{ "Prix Adulte"|trans }}</th>
-                                                    {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.minAge1 > 0 %}
-                                                        <th style="color: black;"> {{ "Prix Enfant"|trans }}
-                                                            {{ "entre"|trans }} {{ details.agesEnfant.minAge1 }}
-                                                            {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}</th>
-                                                    {% endif %}
-                                                    {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.minAge2 > 0 %}
-                                                        <th style="color: black;"> {{ "Prix Enfant"|trans }}
-                                                            {{ "entre"|trans }} {{ details.agesEnfant.minAge2 }}
-                                                            {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}</th>
-                                                    {% endif %}
-                                                    <th style="color: black;"> {{ "Prix Bebe"|trans }}</th>
-                                                </tr>
-                                                </thead>
-                                                {% for option in periode.frais %}
-                                                    <tbody>
-                                                    <tr>
-                                                        <td>
-                                                            <div class="text-center">
-                                                                <label><input id="frais"
-                                                                              style="width: 16px; height: 16px; cursor: pointer;"
-                                                                              type="checkbox"
-                                                                              name="data[frai{{ option.id }}]"
-                                                                              {% if option.obligatoire %}disabled
-                                                                              checked {% endif %}/> {{ option.libelle }} {% if option.obligatoire %}
-                                                                        <small> {{ "Obligatoire"|trans }}</small>{% endif %}
-                                                                </label>
-                                                            </div>
-                                                        </td>
-                                                        <td>
-                                                            <div class="text-center">
-                                                                {% if option.adulte is not null %}
-                                                                    {{ option.adulte|devise }}
-                                                                    <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
-                                                                {% else %}
-                                                                    <i style="font-size: 1.7em;"
-                                                                       class="fa fa-ban"></i>
-                                                                {% endif %}
-                                                            </div>
-                                                        </td>
-                                                        {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.minAge1 > 0 %}
-                                                            <td>
-                                                                <div class="text-center">
-                                                                    {% if option.enfant1 is not null %}
-                                                                        {{ option.enfant1|devise }}
-                                                                        <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
-                                                                    {% else %}
-                                                                        <i class="fa fa-ban fa-2x"></i>
-                                                                    {% endif %}
-                                                                </div>
-                                                            </td>
-                                                        {% endif %}
-                                                        {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.minAge2 > 0 %}
-                                                            <td>
-                                                                <div class="text-center">
-                                                                    {% if option.enfant2 is not null %}
-                                                                        {{ option.enfant2|devise }}
-                                                                        <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
-                                                                    {% else %}
-                                                                        <i class="fa fa-ban fa-2x"></i>
-                                                                    {% endif %}
-                                                                </div>
-                                                            </td>
-                                                        {% endif %}
-
-                                                        <td>
-                                                            <div class="text-center">
-                                                                {% if option.bebe is not null %}
-                                                                    {{ option.bebe|devise }}
-                                                                    <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
-                                                                {% else %}
-                                                                    <i class="fa fa-ban fa-2x"></i>
-                                                                {% endif %}
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                    </tbody>
-                                                {% endfor %}
-                                            </table>
-                                        </div>
-                                    </div>
-                                    <div class="widget-info">
-                                {% endif %}
-                                        <div class="widget-info">
+                            {% if periode.frais|length >0 %}
+                            <div class="widget-info">
                                 <div class="info-title">
                                     <h2 class="info-title-left">
                                         {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
                                             <strong>{{ step }}</strong>
                                             {% set step=step+1 %}
                                         {% endif %}
-                                        {{ "Informations Client"|trans }} </h2>
+                                        Autres frais divers </h2>
                                 </div>
-                                <div class="step info-detail">
-                                    <div class="row">
-                                        <div class="col-sm-6">
-                                            <div class="form-group">
-                                                <div class="input-user input-icon icon-v2">
-                                                    <label for="">   {{ "Nom & Prénom"|trans }} <span
-                                                                class="obligatoire">*</span> </label>
-                                                    <input type="text" name="data[form][client][nomPrenom]" required
-                                                           id="nomPrenom" class="form-control "
-                                                           placeholder="Entrez votre nom & prénom *">
-                                                </div>
+                                <div class="step row">
+                                    <div class="">
+                                        <table style="margin-top:0px"
+                                               class="table table-bordered table-striped table-condensed">
+                                            <thead>
+                                            <tr>
+                                                <th></th>
+                                                <th style="color: black;"> {{ "Prix Adulte"|trans }}</th>
+                                                {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.minAge1 > 0 %}
+                                                    <th style="color: black;"> {{ "Prix Enfant"|trans }}
+                                                        {{ "entre"|trans }} {{ details.agesEnfant.minAge1 }}
+                                                        {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}</th>
+                                                {% endif %}
+                                                {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.minAge2 > 0 %}
+                                                    <th style="color: black;"> {{ "Prix Enfant"|trans }}
+                                                        {{ "entre"|trans }} {{ details.agesEnfant.minAge2 }}
+                                                        {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}</th>
+                                                {% endif %}
+                                                <th style="color: black;"> {{ "Prix Bebe"|trans }}</th>
+                                            </tr>
+                                            </thead>
+                                            {% for option in periode.frais %}
+                                                <tbody>
+                                                <tr>
+                                                    <td>
+                                                        <div class="text-center">
+                                                            <label><input id="frais"
+                                                                          style="width: 16px; height: 16px; cursor: pointer;"
+                                                                          type="checkbox"
+                                                                          name="data[frai{{ option.id }}]"
+                                                                          {% if option.obligatoire %}disabled
+                                                                          checked {% endif %}/> {{ option.libelle }} {% if option.obligatoire %}
+                                                                    <small> {{ "Obligatoire"|trans }}</small>{% endif %}
+                                                            </label>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="text-center">
+                                                            {% if option.adulte is not null %}
+                                                                {{ option.adulte|devise }}
+                                                                <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
+                                                            {% else %}
+                                                                <i style="font-size: 1.7em;"
+                                                                   class="fa fa-ban"></i>
+                                                            {% endif %}
+                                                        </div>
+                                                    </td>
+                                                    {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.minAge1 > 0 %}
+                                                        <td>
+                                                            <div class="text-center">
+                                                                {% if option.enfant1 is not null %}
+                                                                    {{ option.enfant1|devise }}
+                                                                    <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
+                                                                {% else %}
+                                                                    <i class="fa fa-ban fa-2x"></i>
+                                                                {% endif %}
+                                                            </div>
+                                                        </td>
+                                                    {% endif %}
+                                                    {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.minAge2 > 0 %}
+                                                        <td>
+                                                            <div class="text-center">
+                                                                {% if option.enfant2 is not null %}
+                                                                    {{ option.enfant2|devise }}
+                                                                    <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
+                                                                {% else %}
+                                                                    <i class="fa fa-ban fa-2x"></i>
+                                                                {% endif %}
+                                                            </div>
+                                                        </td>
+                                                    {% endif %}
 
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-6">
-                                            <div class="form-group">
-                                                <div class="input-email input-icon icon-v2">
-                                                    <label for=""> {{ "Email"|trans }} <span
-                                                                class="obligatoire">*</span> </label>
-                                                    <input type="text" name="data[form][client][email]" id="email"
-                                                           required
-                                                           class="form-control" placeholder="Entrez votre email *">
-                                                </div>
-
-                                            </div>
-                                        </div>
-
-
-                                        {% set matricule = (configAffichage.VOYAGE.INPUT_MATRICULE_TARIFS_DISPO == 'oui' and (amicale or (client and client.amicale))) %}
-                                        {% set adresse = not (amicale and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO is defined and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO|upper == 'TRUE') %}
-                                        {% set matricule_required = amicale and amicale.configs.MATRICULE_REQUIRED is defined and amicale.configs.MATRICULE_REQUIRED|upper == 'TRUE' %}
-                                        {% set colmd = 12 /  (1 + (matricule ? 1 : 0) + (adresse ? 1 : 0)) %}
-
-                                        <div class="col-sm-{{ colmd }}">
-                                            <div class="form-group">
-                                                <div class="input-phone input-icon icon-v2">
-                                                    <label for=""> {{ "GSM"|trans }} <span class="obligatoire">*</span></label>
-                                                    <input type="text" name="data[form][client][tel1]" id="tel1"
-                                                           required
-                                                           class="form-control"
-                                                           placeholder="Entrez votre GSM *">
-                                                </div>
-
-                                            </div>
-                                        </div>
-
-                                        {% if adresse %}
-                                            <div class="col-sm-{{ colmd }}">
-                                                <div class="form-group">
-                                                    <div class="input-phone input-icon icon-v2">
-                                                        <label for=""> {{ "Adresse"|trans }}</label>
-                                                        <input type="text" name="data[form][client][adresse]"
-                                                               id="adresse" class="form-control"
-                                                               placeholder="Entrez votre adresse *">
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                        {% endif %}
-
-                                        {% if matricule %}
-                                            <div class="col-sm-{{ colmd }}">
-                                                <div class="form-group">
-                                                    <div class="input-barcode input-icon icon-v2">
-                                                        <label for=""> {{ "Matricule"|trans }} <span
-                                                                    class="obligatoire">*</span></label>
-                                                        <input type="text" class="form-control"
-                                                               {% if matricule_required %}required{% endif %}
-                                                               name="data[form][client][matricule]"
-                                                               placeholder="{{ "Entrez votre matricule"|trans }}">
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                        {% endif %}
-
-                                        {% if  configAffichage.VOYAGE.JOINDER_PASSPORT == 'oui' %}
-                                            <div class="col-sm-6">
-                                                <div class="form-group">
-                                                    <div class="info-title">
-                                                        <h2 class="info-title-left title-copie-passport"> {{ "Joindre copie(s) passeport"|trans }} </h2>
-                                                    </div>
-                                                    <div class="passport-info d-inline">
-
-                                                        <a href="javascript:void(0)" id="addVisa"> Télécharger votre
-                                                            fichier <i class="fa fa-plus bg-plus" aria-hidden="true"
-                                                                       class="mr-2"> </i> </a>
-
-                                                        <a href="javascript:void(0)" id="removeVisa">
-                                                            <i class="fa fa-trash bg-minus" aria-hidden="true"></i>
-
-                                                        </a>
-                                                    </div>
-                                                    <div class="info-detail ">
-                                                        <div class="row" id="visas"></div>
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                        {% endif %}
-
-                                    </div>
-
-                                </div>
-                                        </div>
-                                {#        <div class="info-title">
-                                            <h2 class="info-title-left title-copie-passport"> Joindre copie passport </h2>
-                                            <span style="float: right">
-                                                    <a href="javascript:void(0)"
-                                                       style="font-size: 11px;font-weight: 400;text-transform: none;margin-right: 5px;"
-                                                       id="addVisa"><i class="fa fa-plus" aria-hidden="true"> </i>Passport</a>
-                                                    <a href="javascript:void(0)" style="font-size: 11px;font-weight: 400;text-transform: none"
-                                                       id="removeVisa"><i class="fa fa-trash-o" aria-hidden="true"></i> Passport</a>
-                                                </span>
-
-                                        </div>#}
-                                   <div class="widget-info">
-                                <div class="info-detail ">
-                                    <div class="row" id="visas"></div>
-                                </div>
-
-                                {% if amicale and amicale.configs.COMMENT_PAYEMENT is defined %}
-                                    {{ amicale.configs.COMMENT_PAYEMENT|raw }}
-                                {% endif %}
-
-                                {% if not (amicale and amicale.configs.HIDE_METHOD_PAYEMENT_IN_TARIF_DISPO is defined and amicale.configs.HIDE_METHOD_PAYEMENT_IN_TARIF_DISPO|upper == 'TRUE') %}
-                                    <div class="info-title">
-                                        <h2 class="info-title-left">
-                                            {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
-                                                <strong>{{ step }}</strong>
-                                                {% set step=step+1 %}
-                                            {% endif %}
-                                            {{ "Mode de paiement"|trans }} </h2>
-                                    </div>
-                                    {% set  tablePv = pointsventes | filter (p=>not p.franchise) %}
-                                    {% set  tablePvFranchise =pointsventes | filter (p=>p.franchise) %}
-                                    {% set typePaymentAgence = typePayment | filter (tp=> tp | filter (tp1=> tp1.value in [1,12,10]) | length > 0) %}
-
-                                    <div class="step">
-                                        <ul class="nav nav-tabs">
-                                            {% for method in methodPayment %}
-                                                <li {% if loop.first %}class="active"{% endif %}>
-                                                    <a data-toggle="tab"
-                                                       onclick="$('#method{{ loop.index }} [name=payment_type]:first').prop('checked',true) ; $('#method{{ loop.index }} [name=point_vente]:first').prop('checked',true)"
-                                                       href="#method{{ loop.index }}"><b>{{ method }}</b></a>
-                                                </li>
+                                                    <td>
+                                                        <div class="text-center">
+                                                            {% if option.bebe is not null %}
+                                                                {{ option.bebe|devise }}
+                                                                <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
+                                                            {% else %}
+                                                                <i class="fa fa-ban fa-2x"></i>
+                                                            {% endif %}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                </tbody>
                                             {% endfor %}
-                                            {# --------------------------------------------- Start Btn Franchise ---------------------------------- #}
-                                            {% if  tablePvFranchise | length > 0 %}
-                                                <li>
-                                                    <a data-toggle="tab"
-                                                       onclick="$('#methodfranchise [name=payment_type]:first').prop('checked',true); $('#methodfranchise [name=point_vente]:first').prop('checked',true)  "
-                                                       href="#methodfranchise"><b>Franchise</b></a>
-                                                </li>
-                                            {% endif %}
-                                            {# --------------------------------------------- Start Btn Franchise ---------------------------------- #}
-                                        </ul>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="widget-info">
+                                    {% endif %}
+                                    <div class="widget-info">
+                                        <div class="info-title">
+                                            <h2 class="info-title-left">
+                                                {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                                    <strong>{{ step }}</strong>
+                                                    {% set step=step+1 %}
+                                                {% endif %}
+                                                {{ "Informations Client"|trans }} </h2>
+                                        </div>
+                                        <div class="step info-detail">
+                                            <div class="row">
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <div class="input-user input-icon icon-v2">
+                                                            <label for="">   {{ "Nom & Prénom"|trans }} <span
+                                                                        class="obligatoire">*</span> </label>
+                                                            <input type="text" name="data[form][client][nomPrenom]"
+                                                                   required
+                                                                   id="nomPrenom" class="form-control "
+                                                                   placeholder="Entrez votre nom & prénom *">
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <div class="input-email input-icon icon-v2">
+                                                            <label for=""> {{ "Email"|trans }} <span
+                                                                        class="obligatoire">*</span> </label>
+                                                            <input type="text" name="data[form][client][email]"
+                                                                   id="email"
+                                                                   required
+                                                                   class="form-control"
+                                                                   placeholder="Entrez votre email *">
+                                                        </div>
+
+                                                    </div>
+                                                </div>
 
 
-                                        <div class="tab-content" style=" margin-top: 25px; ">
+                                                {% set matricule = (configAffichage.VOYAGE.INPUT_MATRICULE_TARIFS_DISPO == 'oui' and (amicale or (client and client.amicale))) %}
+                                                {% set adresse = not (amicale and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO is defined and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO|upper == 'TRUE') %}
+                                                {% set matricule_required = amicale and amicale.configs.MATRICULE_REQUIRED is defined and amicale.configs.MATRICULE_REQUIRED|upper == 'TRUE' %}
+                                                {% set colmd = 12 /  (1 + (matricule ? 1 : 0) + (adresse ? 1 : 0)) %}
 
-                                            {% for type in typePayment %}
-                                                <div id="method{{ loop.index }}"
-                                                     class="tab-pane {% if loop.first %}fade in active{% endif %}"
-                                                     style="min-height: auto !important;">
+                                                <div class="col-sm-{{ colmd }}">
+                                                    <div class="form-group">
+                                                        <div class="input-phone input-icon icon-v2">
+                                                            <label for=""> {{ "GSM"|trans }} <span
+                                                                        class="obligatoire">*</span></label>
+                                                            <input type="text" name="data[form][client][tel1]" id="tel1"
+                                                                   required
+                                                                   class="form-control"
+                                                                   placeholder="Entrez votre GSM *">
+                                                        </div>
 
-                                                    {% for item in type %}
-                                                        <div class="custom-control custom-radio">
-                                                            <label class="custom-control-label">
-                                                                <input type="radio" name="payment_type"
-                                                                       {% if loop.parent.loop.first and loop.first %}checked{% endif %}
-                                                                       value="{{ item.value }}"
-                                                                       class="custom-control-input">
-                                                                {{ item.libelle|raw }}</label>
+                                                    </div>
+                                                </div>
+
+                                                {% if adresse %}
+                                                    <div class="col-sm-{{ colmd }}">
+                                                        <div class="form-group">
+                                                            <div class="input-phone input-icon icon-v2">
+                                                                <label for=""> {{ "Adresse"|trans }}</label>
+                                                                <input type="text" name="data[form][client][adresse]"
+                                                                       id="adresse" class="form-control"
+                                                                       placeholder="Entrez votre adresse *">
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+                                                {% endif %}
+
+                                                {% if matricule %}
+                                                    <div class="col-sm-{{ colmd }}">
+                                                        <div class="form-group">
+                                                            <div class="input-barcode input-icon icon-v2">
+                                                                <label for=""> {{ "Matricule"|trans }} <span
+                                                                            class="obligatoire">*</span></label>
+                                                                <input type="text" class="form-control"
+                                                                       {% if matricule_required %}required{% endif %}
+                                                                       name="data[form][client][matricule]"
+                                                                       placeholder="{{ "Entrez votre matricule"|trans }}">
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+                                                {% endif %}
+
+                                                {% if  configAffichage.VOYAGE.JOINDER_PASSPORT == 'oui' %}
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group">
+                                                            <div class="info-title">
+                                                                <h2 class="info-title-left title-copie-passport"> {{ "Joindre copie(s) passeport"|trans }} </h2>
+                                                            </div>
+                                                            <div class="passport-info d-inline">
+
+                                                                <a href="javascript:void(0)" id="addVisa"> Télécharger
+                                                                    votre
+                                                                    fichier <i class="fa fa-plus bg-plus"
+                                                                               aria-hidden="true"
+                                                                               class="mr-2"> </i> </a>
+
+                                                                <a href="javascript:void(0)" id="removeVisa">
+                                                                    <i class="fa fa-trash bg-minus"
+                                                                       aria-hidden="true"></i>
+
+                                                                </a>
+                                                            </div>
+                                                            <div class="info-detail ">
+                                                                <div class="row" id="visas"></div>
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+                                                {% endif %}
+
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                    {#        <div class="info-title">
+                                                <h2 class="info-title-left title-copie-passport"> Joindre copie passport </h2>
+                                                <span style="float: right">
+                                                        <a href="javascript:void(0)"
+                                                           style="font-size: 11px;font-weight: 400;text-transform: none;margin-right: 5px;"
+                                                           id="addVisa"><i class="fa fa-plus" aria-hidden="true"> </i>Passport</a>
+                                                        <a href="javascript:void(0)" style="font-size: 11px;font-weight: 400;text-transform: none"
+                                                           id="removeVisa"><i class="fa fa-trash-o" aria-hidden="true"></i> Passport</a>
+                                                    </span>
+
+                                            </div>#}
+                                    <div class="widget-info">
+                                        <div class="info-detail ">
+                                            <div class="row" id="visas"></div>
+                                        </div>
+
+                                        {% if amicale and amicale.configs.COMMENT_PAYEMENT is defined %}
+                                            {{ amicale.configs.COMMENT_PAYEMENT|raw }}
+                                        {% endif %}
+
+                                        {% if not (amicale and amicale.configs.HIDE_METHOD_PAYEMENT_IN_TARIF_DISPO is defined and amicale.configs.HIDE_METHOD_PAYEMENT_IN_TARIF_DISPO|upper == 'TRUE') %}
+                                            <div class="info-title">
+                                                <h2 class="info-title-left">
+                                                    {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                                        <strong>{{ step }}</strong>
+                                                        {% set step=step+1 %}
+                                                    {% endif %}
+                                                    {{ "Mode de paiement"|trans }} </h2>
+                                            </div>
+                                            {% set  tablePv = pointsventes | filter (p=>not p.franchise) %}
+                                            {% set  tablePvFranchise =pointsventes | filter (p=>p.franchise) %}
+                                            {% set typePaymentAgence = typePayment | filter (tp=> tp | filter (tp1=> tp1.value in [1,12,10]) | length > 0) %}
+
+                                            <div class="step">
+                                                <ul class="nav nav-tabs">
+                                                    {% for method in methodPayment %}
+                                                        <li {% if loop.first %}class="active"{% endif %}>
+                                                            <a data-toggle="tab"
+                                                               onclick="$('#method{{ loop.index }} [name=payment_type]:first').prop('checked',true) ; $('#method{{ loop.index }} [name=point_vente]:first').prop('checked',true)"
+                                                               href="#method{{ loop.index }}"><b>{{ method }}</b></a>
+                                                        </li>
+                                                    {% endfor %}
+                                                    {# --------------------------------------------- Start Btn Franchise ---------------------------------- #}
+                                                    {% if  tablePvFranchise | length > 0 %}
+                                                        <li>
+                                                            <a data-toggle="tab"
+                                                               onclick="$('#methodfranchise [name=payment_type]:first').prop('checked',true); $('#methodfranchise [name=point_vente]:first').prop('checked',true)  "
+                                                               href="#methodfranchise"><b>Franchise</b></a>
+                                                        </li>
+                                                    {% endif %}
+                                                    {# --------------------------------------------- Start Btn Franchise ---------------------------------- #}
+                                                </ul>
+
+
+                                                <div class="tab-content" style=" margin-top: 25px; ">
+
+                                                    {% for type in typePayment %}
+                                                        <div id="method{{ loop.index }}"
+                                                             class="tab-pane {% if loop.first %}fade in active{% endif %}"
+                                                             style="min-height: auto !important;">
+
+                                                            {% for item in type %}
+                                                                <div class="custom-control custom-radio">
+                                                                    <label class="custom-control-label">
+                                                                        <input type="radio" name="payment_type"
+                                                                               {% if loop.parent.loop.first and loop.first %}checked{% endif %}
+                                                                               value="{{ item.value }}"
+                                                                               class="custom-control-input">
+                                                                        {{ item.libelle|raw }}</label>
+                                                                </div>
+                                                            {% endfor %}
+                                                            {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
+                                                                <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+                                                                {% for pointvente in tablePv %}
+                                                                    <div class="custom-control custom-radio pt-vente-tarif">
+                                                                        <label class="custom-control-label">
+                                                                            <input type="radio"
+                                                                                   {% if loop.first %}checked{% endif %}
+                                                                                   name="point_vente"
+                                                                                   value="{{ pointvente.id }}"
+                                                                                   class="custom-control-input">
+                                                                            {{ pointvente.libelle }}
+                                                                            : {{ pointvente.adresse }}.
+                                                                            {{ "Tél:"|trans }} {{ pointvente.tel }}
+                                                                        </label>
+                                                                    </div>
+                                                                {% endfor %}
+                                                            {% endif %}
+
+                                                            {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
+                                                                <h5> {{ "Coordonnées Bancaire :"|trans }}</h5>
+                                                                <p>{{ rib|raw }}</p>
+                                                            {% endif %}
+
+                                                            {% if methodPayment[loop.index0] == "Mondat Postal" and rip %}
+                                                                <h5> {{ "Coordonnées Postales :"|trans }}</h5>
+                                                                <p>{{ rip|raw }}</p>
+                                                            {% endif %}
                                                         </div>
                                                     {% endfor %}
-                                                    {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
-                                                        <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
-                                                        {% for pointvente in tablePv %}
-                                                            <div class="custom-control custom-radio pt-vente-tarif">
-                                                                <label class="custom-control-label">
-                                                                    <input type="radio"
-                                                                           {% if loop.first %}checked{% endif %}
-                                                                           name="point_vente"
-                                                                           value="{{ pointvente.id }}"
-                                                                           class="custom-control-input">
-                                                                    {{ pointvente.libelle }}
-                                                                    : {{ pointvente.adresse }}.
-                                                                    {{ "Tél:"|trans }} {{ pointvente.tel }}</label>
-                                                            </div>
-                                                        {% endfor %}
-                                                    {% endif %}
 
-                                                    {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
-                                                        <h5> {{ "Coordonnées Bancaire :"|trans }}</h5>
-                                                        <p>{{ rib|raw }}</p>
-                                                    {% endif %}
+                                                    {# --------------------------------------------- Start Container Franchise ---------------------------------- #}
 
-                                                    {% if methodPayment[loop.index0] == "Mondat Postal" and rip %}
-                                                        <h5> {{ "Coordonnées Postales :"|trans }}</h5>
-                                                        <p>{{ rip|raw }}</p>
-                                                    {% endif %}
+                                                    {% for type in typePaymentAgence %}
+                                                        <div id="methodfranchise"
+                                                             class="tab-pane {#{% if loop.first %}fade in active{% endif %}#}"
+                                                             style="min-height: auto !important;">
+                                                            {% for item in type %}
+                                                                <div class="custom-control custom-radio">
+                                                                    <label class="custom-control-label">
+                                                                        <input type="radio" name="payment_type"
+                                                                               value="{{ item.value }}"
+                                                                               class="custom-control-input">
+                                                                        {{ item.libelle|raw }} </label>
+                                                                </div>
+                                                            {% endfor %}
+
+                                                            <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+                                                            {% for pointvente in tablePvFranchise %}
+                                                                <div class="custom-control custom-radio">
+                                                                    <label class="custom-control-label">
+                                                                        <input type="radio"
+                                                                               name="point_vente"
+                                                                               value="{{ pointvente.id }}"
+                                                                               class="custom-control-input">
+                                                                        {{ pointvente.libelle }}
+                                                                        : {{ pointvente.adresse }}.
+                                                                        {{ "Tél:"|trans }} {{ pointvente.tel }}</label>
+                                                                </div>
+                                                            {% endfor %}
+                                                        </div>
+                                                    {% endfor %}
+
+                                                    {# --------------------------------------------- End Container Franchise ------------------------------------ #}
+
                                                 </div>
-                                            {% endfor %}
-
-                                            {# --------------------------------------------- Start Container Franchise ---------------------------------- #}
-
-                                            {% for type in typePaymentAgence %}
-                                            <div id="methodfranchise"
-                                                 class="tab-pane {#{% if loop.first %}fade in active{% endif %}#}"
-                                                 style="min-height: auto !important;">
-                                                {% for item in type %}
-                                                    <div class="custom-control custom-radio">
-                                                        <label class="custom-control-label">
-                                                            <input type="radio" name="payment_type"
-                                                                   value="{{ item.value }}"
-                                                                   class="custom-control-input">
-                                                            {{ item.libelle|raw }} </label>
-                                                    </div>
-                                                {% endfor %}
-
-                                                <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
-                                                {% for pointvente in tablePvFranchise %}
-                                                    <div class="custom-control custom-radio">
-                                                        <label class="custom-control-label">
-                                                            <input type="radio"
-                                                                   name="point_vente" value="{{ pointvente.id }}"
-                                                                   class="custom-control-input">
-                                                            {{ pointvente.libelle }}
-                                                            : {{ pointvente.adresse }}.
-                                                            {{ "Tél:"|trans }} {{ pointvente.tel }}</label>
-                                                    </div>
-                                                {% endfor %}
                                             </div>
-                                            {% endfor %}
-
-                                            {# --------------------------------------------- End Container Franchise ------------------------------------ #}
-
-                                        </div>
-                                    </div>
-                                {% endif %}
-
-                                <hr/>
-                                <div class="checkbox">
-                                    <label>
-                                        <input type="checkbox" name="" required value="option1">
-                                        {{ " En cliquant sur Finalisez ma réservation vous confirmez accepter nos "|trans }}
-                                        <a
-                                                href="javascript:void(-1)" onClick="popup()"
-                                                style="color: red"> {{ "conditions générales de vente."|trans }}</a>
-                                    </label>
-                                </div>
-                                {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
-                                    <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
-                                    <br>
-                                {% endif %}
-                                <button type="submit"
-                                        class="btn btn-success btn-submit">  {{ "Finalisez ma réservation"|trans }}
-                                </button>
-                                    </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-4 col-md-4 col-sm-6 col-md-offset-0 col-sm-offset-3 container-sidebar">
-                        <aside id="sidebar" class="mob-side payment-side-block">
-                            <div class="widget widget-recommend ">
-
-                                {% if details.prix>0 %}
-                                    <h3 class="widget-title price-reservation-vo">
-                                        {% if details.aPartirDe=="true" %}
-                                            <small class="font12 voyage-pack-change"> {{ "à partir de"|trans }} </small>
                                         {% endif %}
-                                        {{ details.prix|devise(false,true) }}<sup
-                                                style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup>
-                                        <small class="font12"> {{ "/personne"|trans }} </small>
-                                    </h3>
-                                {% else %}
-                                    <h3 class="widget-title">  {{ "sur demande"|trans }} </h3>
-                                {% endif %}
-                                <img src="{{ details.photoPrincipal }}" alt="{{ details.libelle }}">
-                                <table class="table table_summary">
-                                    <tbody>
-                                    <tr>
-                                        <td class="font-size-13">
-                                            {{ "Packs"|trans }}
-                                        </td>
-                                        <td class="text-right font-size-13">
-                                            {{ packs.libelle }}
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-size-13">
-                                            {{ "Période"|trans }}
-                                        </td>
-                                        <td class="text-right font-size-13">
-                                            {{ "du"|trans }}  {{ periode.du |date("d/m/Y") }}   {{ "au"|trans }} {{ periode.au |date("d/m/Y") }}
-                                        </td>
-                                    </tr>
-                                    </tbody>
-                                </table>
-                                <a href="{{ path('front_voyageorganise_details',{slug:details.slug}) }}"
-                                   class="btn btn-primary btn-lg "
-                                   style="font-size: 20px; padding-top: 5px; padding-bottom: 5px; width: 100%">
-                                    Changer
-                                </a>
-                            </div>
-                            <!-- help -->
 
-                            <!-- /help -->
+                                        <hr/>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" name="" required value="option1">
+                                                {{ " En cliquant sur Finalisez ma réservation vous confirmez accepter nos "|trans }}
+                                                <a
+                                                        href="javascript:void(-1)" onClick="popup()"
+                                                        style="color: red"> {{ "conditions générales de vente."|trans }}</a>
+                                            </label>
+                                        </div>
+                                        {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                                            <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
+                                            <br>
+                                        {% endif %}
+                                        <button type="submit"
+                                                class="btn btn-success btn-submit">  {{ "Finalisez ma réservation"|trans }}
+                                        </button>
+                                    </div>
+                        </form>
+                    </div>
+                </div>
 
-                            <!-- help2 -->
-                            <!-- /help2 -->
-                            {% if facebook and facebook!=null %}
-                                <div class="widget" style="padding:10px">
-                                    <div class="fb-page"
-                                         data-tabs="timeline,events,messages"
-                                         data-href="{{ facebook }}"
-                                         data-small-header="false"
-                                         data-adapt-container-width="true"
-                                         data-hide-cover="false"
-                                         data-show-facepile="true"
-                                         data-show-posts="false"></div>
-                                    <div class="clearfix"></div>
-                                </div>
-                            {% endif %}
-                        </aside>
+                <div class="col-lg-4 col-md-4 col-sm-6 col-md-offset-0 col-sm-offset-3 container-sidebar">
+                    <aside id="sidebar" class="mob-side payment-side-block">
+                        <div class="widget widget-recommend ">
 
-
-                        {% if not is_mobile() %}
-
-                            <aside id="vjs-recap" class="recap-voyages" >
-
-
-                                <div class="payment-side-block" v-if="parseInt(total) > 0">
-
-                                    <h3 class="widget-title no-margin title-recap"> {{ packs.libelle }} </h3>
-                                    {% if details.villes is not null %}
-                                        <small class="recap-map" style="color:#000!important">
-                                            <i class="fa fa-map-marker" style="margin-top: 0;margin-right: 5px;"></i>
-                                            {{ details.villes }}
-                                        </small>
-                                        </br>
+                            {% if details.prix>0 %}
+                                <h3 class="widget-title price-reservation-vo">
+                                    {% if details.aPartirDe=="true" %}
+                                        <small class="font12 voyage-pack-change"> {{ "à partir de"|trans }} </small>
                                     {% endif %}
-                                    <small style="margin-top:10px"> {{ "du"|trans }}  {{ periode.du |date("d/m/Y") }} {{ "au"|trans }}  {{ periode.au |date("d/m/Y") }}</small>
-                                    <ul class="pkg-total-list">
-                                        <li class="total-list-head" style=" border-top: 1px dotted #ccc; "></li>
-                                    </ul>
-                                    <ul class="pkg-total-list">
-                                        <template v-for="(chambre , index_chbr) in chambres">
-                                            <li class="total-list-head" style=" padding-bottom: 0px; ">
+                                    {{ details.prix|devise(false,true) }}<sup
+                                            style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup>
+                                    <small class="font12"> {{ "/personne"|trans }} </small>
+                                </h3>
+                            {% else %}
+                                <h3 class="widget-title">  {{ "sur demande"|trans }} </h3>
+                            {% endif %}
+                            <img src="{{ details.photoPrincipal }}" alt="{{ details.libelle }}">
+                            <table class="table table_summary">
+                                <tbody>
+                                <tr>
+                                    <td class="font-size-13">
+                                        {{ "Packs"|trans }}
+                                    </td>
+                                    <td class="text-right font-size-13">
+                                        {{ packs.libelle }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="font-size-13">
+                                        {{ "Période"|trans }}
+                                    </td>
+                                    <td class="text-right font-size-13">
+                                        {{ "du"|trans }}  {{ periode.du |date("d/m/Y") }}   {{ "au"|trans }} {{ periode.au |date("d/m/Y") }}
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            <a href="{{ path('front_voyageorganise_details',{slug:details.slug}) }}"
+                               class="btn btn-primary btn-lg "
+                               style="font-size: 20px; padding-top: 5px; padding-bottom: 5px; width: 100%">
+                                Changer
+                            </a>
+                        </div>
+                        <!-- help -->
+
+                        <!-- /help -->
+
+                        <!-- help2 -->
+                        <!-- /help2 -->
+                        {% if facebook and facebook!=null %}
+                            <div class="widget" style="padding:10px">
+                                <div class="fb-page"
+                                     data-tabs="timeline,events,messages"
+                                     data-href="{{ facebook }}"
+                                     data-small-header="false"
+                                     data-adapt-container-width="true"
+                                     data-hide-cover="false"
+                                     data-show-facepile="true"
+                                     data-show-posts="false"></div>
+                                <div class="clearfix"></div>
+                            </div>
+                        {% endif %}
+                    </aside>
+
+
+                    {% if not is_mobile() %}
+
+                        <aside id="vjs-recap" class="recap-voyages">
+
+
+                            <div class="payment-side-block" v-if="parseInt(total) > 0">
+
+                                <h3 class="widget-title no-margin title-recap"> {{ packs.libelle }} </h3>
+                                {% if details.villes is not null %}
+                                    <small class="recap-map" style="color:#000!important">
+                                        <i class="fa fa-map-marker" style="margin-top: 0;margin-right: 5px;"></i>
+                                        {{ details.villes }}
+                                    </small>
+                                    </br>
+                                {% endif %}
+                                <small style="margin-top:10px"> {{ "du"|trans }}  {{ periode.du |date("d/m/Y") }} {{ "au"|trans }}  {{ periode.au |date("d/m/Y") }}</small>
+                                <ul class="pkg-total-list">
+                                    <li class="total-list-head" style=" border-top: 1px dotted #ccc; "></li>
+                                </ul>
+                                <ul class="pkg-total-list">
+                                    <template v-for="(chambre , index_chbr) in chambres">
+                                        <li class="total-list-head" style=" padding-bottom: 0px; ">
 
                                      <span class="pull-left">${ (index_chbr+1) }.   {% if type == 8 %} {{ "Occupations"|trans }} {% else %} ${ chambre.chambre } {% endif %}
 
                                      </span>
-                                            </li>
-                                            <li>
-                                                <div>
-                                                    <span class="pull-left"> {{ "Personnes"|trans }} </span>
-                                                    <span class="pull-right"><strong>x${ chambre['nbr-occupants'] }</strong></span>
-                                                </div>
-                                            </li>
-                                        </template>
+                                        </li>
                                         <li>
-                                            <template v-if="sousTotal != total">
-                                                <span class="pull-left"> {{ "Sous Total:"|trans }} </span>
-                                                <span class="pull-right"><strong>${ sousTotal|devise } {{ deviseSelected().symbole }} </strong></span>
-                                                </br>
-                                            </template>
-                                            <template v-if="remise != 0..formatMoney(3, ',', ' ')">
-                                                <span class="pull-left"> {{ "Remise internet:"|trans }} </span>
-                                                <span class="pull-right"><strong>- ${ remise|devise } {{ deviseSelected().symbole }} </strong></span>
-                                                </br>
-                                            </template>
-                                            <template v-if="fraisDossier != 0..formatMoney(3, ',', ' ')">
-                                                <span class="pull-left"> {{ "Frais de dossier:"|trans }} </span>
-                                                <span class="pull-right"><strong>${ fraisDossier|devise } {{ deviseSelected().symbole }} </strong></span>
-                                                </br>
-                                            </template>
-                                            <template v-if="timbre != 0..formatMoney(3, ',', ' ')">
-                                                <span class="pull-left"> {{ "Timbre fiscal:"|trans }} </span>
-                                                <span class="pull-right"><strong>${ timbre|devise } {{ deviseSelected().symbole }} </strong></span>
-                                                <br>
-                                            </template>
+                                            <div>
+                                                <span class="pull-left"> {{ "Personnes"|trans }} </span>
+                                                <span class="pull-right"><strong>x${ chambre['nbr-occupants'] }</strong></span>
+                                            </div>
+                                        </li>
+                                    </template>
+                                    <li>
+                                        <template v-if="sousTotal != total">
+                                            <span class="pull-left"> {{ "Sous Total:"|trans }} </span>
+                                            <span class="pull-right"><strong>${ sousTotal|devise } {{ deviseSelected().symbole }} </strong></span>
+                                            </br>
+                                        </template>
+                                        <template v-if="remise != 0..formatMoney(3, ',', ' ')">
+                                            <span class="pull-left"> {{ "Remise internet:"|trans }} </span>
+                                            <span class="pull-right"><strong>- ${ remise|devise } {{ deviseSelected().symbole }} </strong></span>
+                                            </br>
+                                        </template>
+                                        <template v-if="fraisDossier != 0..formatMoney(3, ',', ' ')">
+                                            <span class="pull-left"> {{ "Frais de dossier:"|trans }} </span>
+                                            <span class="pull-right"><strong>${ fraisDossier|devise } {{ deviseSelected().symbole }} </strong></span>
+                                            </br>
+                                        </template>
+                                        <template v-if="timbre != 0..formatMoney(3, ',', ' ')">
+                                            <span class="pull-left"> {{ "Timbre fiscal:"|trans }} </span>
+                                            <span class="pull-right"><strong>${ timbre|devise } {{ deviseSelected().symbole }} </strong></span>
+                                            <br>
+                                        </template>
 
 
-                                            <template v-if="margeB2B != 0..formatMoney(3, ',', ' ')">
-                                                <div>
+                                        <template v-if="margeB2B != 0..formatMoney(3, ',', ' ')">
+                                            <div>
+                                                <a data-toggle="collapse" href="#collapseExample" role="button"
+                                                   aria-expanded="false" aria-controls="collapseExample">
                                                     <a data-toggle="collapse" href="#collapseExample" role="button"
                                                        aria-expanded="false" aria-controls="collapseExample">
-                                                        <a data-toggle="collapse" href="#collapseExample" role="button"
-                                                           aria-expanded="false" aria-controls="collapseExample">
-                                                            <strong>{% if is_granted('ROLE_CLIENT_B2B') %} Commission & Marge  {% else %} Remise & Marge {% endif %} </strong>
-                                                            <i class="fa fa-arrow-circle-down pull-right"></i>
-                                                        </a>
+                                                        <strong>{% if is_granted('ROLE_CLIENT_B2B') %} Commission & Marge  {% else %} Remise & Marge {% endif %} </strong>
+                                                        <i class="fa fa-arrow-circle-down pull-right"></i>
                                                     </a>
-                                                </div>
-
-
-                                                <div class="collapse" id="collapseExample">
-                                                    <span class="pull-left"> {{ "Marge:"|trans }} </span>
-                                                    <span class="pull-right"><strong>${ margeB2B|devise } {{ deviseSelected().symbole }} </strong></span>
-                                                    <br>
-                                                    {% if is_granted('ROLE_CLIENT_B2B') %}
-                                                        <span class="pull-left"> {{ "Commission:"|trans }} </span>
-                                                    {% else %}
-                                                        <span class="pull-left"> {{ "Remise:"|trans }} </span>
-                                                    {% endif %}
-                                                    <span class="pull-right"><strong>${ commission|devise } {{ deviseSelected().symbole }} </strong></span>
-
-                                                    <br>
-
-                                                </div>
-
-                                            </template>
-
-
-                                            <template v-if="commission != 0..formatMoney(3, ',', ' ')">
-                                                <span class="pull-left"> {{ "Total à payer:"|trans }} </span>
-                                                <span class="pull-right"><strong>${ totalPayer|devise } {{ deviseSelected().symbole }} </strong></span>
-                                            </template>
-                                        </li>
-                                        <li>
-                                            <span class="pull-left"> {{ "Total Réservation:"|trans }} </span>
-                                            <span class="pull-right recap-total">${ total|devise } {{ deviseSelected().symbole }} </span>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </aside>
-                        {% else %}
-                            <div class="row" id="sticky-row">
-
-                                <div class="col-md-3 " id="vjs-recap">
-                                    <div class="row align-items-center">
-                                        <div class="col-6 d-inline">
-                                            <p class="text-white text-center">
-                                                {{ "Prix Total :"|trans }}
-
-                                            </p>
-                                            <div class="font-size-24 text-center text-white font-weight-bold ml-1 price_list text-center loadedprice ">
-                                                ${ total|devise } {{ deviseSelected().symbole }}</div>
-
-                                            <p></p>
-
-                                        </div>
-
-                                        <div class="col-sm-12 bg-yellow text-center">
-                                            <a data-toggle="collapse" href="#collapseExample" role="button"
-                                               aria-expanded="false" aria-controls="collapseExample" class="collapsed">
-                                                {{ "Afficher détails"|trans }} <i class="flaticon-arrow"></i>
-                                            </a>
-                                            <div class="collapse" id="collapseExample" style="">
-
-
-                                                <div id="vjs-recap" class="bg-yellow">
-                                                    <div id="basicsAccordion">
-                                                        <div class="card rounded-0 border-top-0 border-left-0 border-right-0">
-                                                            <div id="basicsHeadingOne"
-                                                                 class="card-header card-collapse bg-transparent border-0">
-                                                                <h5 class="mb-0 text-center">
-                                                                    {{ "Récap Reservation"|trans }}
-                                                                </h5>
-                                                            </div>
-
-                                                            <div id="basicsCollapseOne"
-                                                                 aria-labelledby="basicsHeadingOne"
-                                                                 data-parent="#basicsAccordion" class="collapse show">
-                                                                <div class="card-body px-4 pt-0">
-
-                                                                    <template
-                                                                            v-for="(chambre , index_chbr) in chambres">
-                                                                        <ul>
-                                                                            <li class="total-list-head">
-
-                                                                                <h3 class="pull-left">${(index_chbr+1)}.
-                                                                                    ${chambre.chambre}</h3>
-                                                                            </li>
-                                                                            <li class="total-list-head">
-                                                                                <div class="row">
-                                                                                    <div class="col-xs-12">
-                                                                                        <div class="col-xs-6"> {{ "Personnes"|trans }}</div>
-                                                                                        <div class="col-xs-6"><strong>x${
-                                                                                                chambre['nbr-occupants']
-                                                                                                }</strong></div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </li>
-                                                                        </ul>
-                                                                    </template>
-                                                                    <li class="total-list-head">
-                                                                        <template v-if="sousTotal != total">
-                                                                            <div class="row">
-                                                                                <div class="col-xs-12">
-                                                                                    <div class="col-xs-6"> {{ "Sous Total:"|trans }}</div>
-                                                                                    <div class="col-xs-6"><strong>${
-                                                                                            sousTotal|devise
-                                                                                            } {{ deviseSelected().symbole }} </strong>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                            </br>
-                                                                        </template>
-                                                                        <template
-                                                                                v-if="remise != 0..formatMoney(3, ',', ' ')">
-                                                                            <div class="row">
-                                                                                <div class="col-xs-12">
-                                                                                    <div class="col-xs-6"> {{ "Remise internet:"|trans }}</div>
-                                                                                    <div class="col-xs-6"><strong>- ${
-                                                                                            remise|devise
-                                                                                            } {{ deviseSelected().symbole }} </strong>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                            </br>
-                                                                        </template>
-                                                                        <template
-                                                                                v-if="fraisDossier != 0..formatMoney(3, ',', ' ')">
-                                                                            <div class="row">
-                                                                                <div class="col-xs-12">
-                                                                                    <div class="col-xs-6"> {{ "Frais de dossier:"|trans }}</div>
-                                                                                    <div class="col-xs-6"><strong>${
-                                                                                            fraisDossier|devise
-                                                                                            } {{ deviseSelected().symbole }} </strong>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                            </br>
-                                                                        </template>
-                                                                        <template
-                                                                                v-if="timbre != 0..formatMoney(3, ',', ' ')">
-                                                                            <div class="row">
-                                                                                <div class="col-xs-12">
-                                                                                    <div class="col-xs-6"> {{ "Timbre fiscal:"|trans }}</div>
-                                                                                    <div class="col-xs-6"><strong>${
-                                                                                            timbre|devise
-                                                                                            } {{ deviseSelected().symbole }} </strong>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </template>
-                                                                        <template
-                                                                                v-if="commission != 0..formatMoney(3, ',', ' ')">
-                                                                            <div class="row">
-                                                                                <div class="col-xs-12">
-                                                                                    <div class="col-xs-6"> {{ "Commission:"|trans }}   </div>
-                                                                                    <div class="col-xs-6"><strong>${
-                                                                                            commission|devise
-                                                                                            } {{ deviseSelected().symbole }} </strong>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </template>
-                                                                    </li>
-                                                                </div>
-
-                                                            </div>
-                                                        </div>
-                                                        <a data-toggle="collapse" href="#collapseExample" role="button"
-                                                           aria-expanded="false" aria-controls="collapseExample"
-                                                           class="collapsed">
-                                                            {{ "Masquer détails"|trans }} <i
-                                                                    class="flaticon-down-chevron"></i></a>
-                                                    </div>
-                                                </div>
+                                                </a>
                                             </div>
 
+
+                                            <div class="collapse" id="collapseExample">
+                                                <span class="pull-left"> {{ "Marge:"|trans }} </span>
+                                                <span class="pull-right"><strong>${ margeB2B|devise } {{ deviseSelected().symbole }} </strong></span>
+                                                <br>
+                                                {% if is_granted('ROLE_CLIENT_B2B') %}
+                                                    <span class="pull-left"> {{ "Commission:"|trans }} </span>
+                                                {% else %}
+                                                    <span class="pull-left"> {{ "Remise:"|trans }} </span>
+                                                {% endif %}
+                                                <span class="pull-right"><strong>${ commission|devise } {{ deviseSelected().symbole }} </strong></span>
+
+                                                <br>
+
+                                            </div>
+
+                                        </template>
+
+
+                                        <template v-if="commission != 0..formatMoney(3, ',', ' ')">
+                                            <span class="pull-left"> {{ "Total à payer:"|trans }} </span>
+                                            <span class="pull-right"><strong>${ totalPayer|devise } {{ deviseSelected().symbole }} </strong></span>
+                                        </template>
+                                    </li>
+                                    <li>
+                                        <span class="pull-left"> {{ "Total Réservation:"|trans }} </span>
+                                        <span class="pull-right recap-total">${ total|devise } {{ deviseSelected().symbole }} </span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </aside>
+                    {% else %}
+                        <div class="row" id="sticky-row">
+
+                            <div class="col-md-3 " id="vjs-recap">
+                                <div class="row align-items-center">
+                                    <div class="col-6 d-inline">
+                                        <p class="text-white text-center">
+                                            {{ "Prix Total :"|trans }}
+
+                                        </p>
+                                        <div class="font-size-24 text-center text-white font-weight-bold ml-1 price_list text-center loadedprice ">
+                                            ${ total|devise } {{ deviseSelected().symbole }}</div>
+
+                                        <p></p>
+
+                                    </div>
+
+                                    <div class="col-sm-12 bg-yellow text-center">
+                                        <a data-toggle="collapse" href="#collapseExample" role="button"
+                                           aria-expanded="false" aria-controls="collapseExample" class="collapsed">
+                                            {{ "Afficher détails"|trans }} <i class="flaticon-arrow"></i>
+                                        </a>
+                                        <div class="collapse" id="collapseExample" style="">
+
+
+                                            <div id="vjs-recap" class="bg-yellow">
+                                                <div id="basicsAccordion">
+                                                    <div class="card rounded-0 border-top-0 border-left-0 border-right-0">
+                                                        <div id="basicsHeadingOne"
+                                                             class="card-header card-collapse bg-transparent border-0">
+                                                            <h5 class="mb-0 text-center">
+                                                                {{ "Récap Reservation"|trans }}
+                                                            </h5>
+                                                        </div>
+
+                                                        <div id="basicsCollapseOne"
+                                                             aria-labelledby="basicsHeadingOne"
+                                                             data-parent="#basicsAccordion" class="collapse show">
+                                                            <div class="card-body px-4 pt-0">
+
+                                                                <template
+                                                                        v-for="(chambre , index_chbr) in chambres">
+                                                                    <ul>
+                                                                        <li class="total-list-head">
+
+                                                                            <h3 class="pull-left">${(index_chbr+1)}.
+                                                                                ${chambre.chambre}</h3>
+                                                                        </li>
+                                                                        <li class="total-list-head">
+                                                                            <div class="row">
+                                                                                <div class="col-xs-12">
+                                                                                    <div class="col-xs-6"> {{ "Personnes"|trans }}</div>
+                                                                                    <div class="col-xs-6"><strong>x${
+                                                                                            chambre['nbr-occupants']
+                                                                                            }</strong></div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </li>
+                                                                    </ul>
+                                                                </template>
+                                                                <li class="total-list-head">
+                                                                    <template v-if="sousTotal != total">
+                                                                        <div class="row">
+                                                                            <div class="col-xs-12">
+                                                                                <div class="col-xs-6"> {{ "Sous Total:"|trans }}</div>
+                                                                                <div class="col-xs-6"><strong>${
+                                                                                        sousTotal|devise
+                                                                                        } {{ deviseSelected().symbole }} </strong>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        </br>
+                                                                    </template>
+                                                                    <template
+                                                                            v-if="remise != 0..formatMoney(3, ',', ' ')">
+                                                                        <div class="row">
+                                                                            <div class="col-xs-12">
+                                                                                <div class="col-xs-6"> {{ "Remise internet:"|trans }}</div>
+                                                                                <div class="col-xs-6"><strong>- ${
+                                                                                        remise|devise
+                                                                                        } {{ deviseSelected().symbole }} </strong>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        </br>
+                                                                    </template>
+                                                                    <template
+                                                                            v-if="fraisDossier != 0..formatMoney(3, ',', ' ')">
+                                                                        <div class="row">
+                                                                            <div class="col-xs-12">
+                                                                                <div class="col-xs-6"> {{ "Frais de dossier:"|trans }}</div>
+                                                                                <div class="col-xs-6"><strong>${
+                                                                                        fraisDossier|devise
+                                                                                        } {{ deviseSelected().symbole }} </strong>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        </br>
+                                                                    </template>
+                                                                    <template
+                                                                            v-if="timbre != 0..formatMoney(3, ',', ' ')">
+                                                                        <div class="row">
+                                                                            <div class="col-xs-12">
+                                                                                <div class="col-xs-6"> {{ "Timbre fiscal:"|trans }}</div>
+                                                                                <div class="col-xs-6"><strong>${
+                                                                                        timbre|devise
+                                                                                        } {{ deviseSelected().symbole }} </strong>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </template>
+                                                                    <template
+                                                                            v-if="commission != 0..formatMoney(3, ',', ' ')">
+                                                                        <div class="row">
+                                                                            <div class="col-xs-12">
+                                                                                <div class="col-xs-6"> {{ "Commission:"|trans }}   </div>
+                                                                                <div class="col-xs-6"><strong>${
+                                                                                        commission|devise
+                                                                                        } {{ deviseSelected().symbole }} </strong>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </template>
+                                                                </li>
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+                                                    <a data-toggle="collapse" href="#collapseExample" role="button"
+                                                       aria-expanded="false" aria-controls="collapseExample"
+                                                       class="collapsed">
+                                                        {{ "Masquer détails"|trans }} <i
+                                                                class="flaticon-down-chevron"></i></a>
+                                                </div>
+                                            </div>
                                         </div>
+
                                     </div>
                                 </div>
-
                             </div>
-                        {% endif %}
 
+                        </div>
+                    {% endif %}
 
-                    </div>
 
                 </div>
+
             </div>
+        </div>
 
 
     </div>
