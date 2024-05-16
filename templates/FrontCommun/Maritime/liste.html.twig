@@ -386,10 +386,14 @@
 {% block jquery %}
     <script>
 
-        function add(nbrAge, exist, type, Block, ages) {
+        function add(nbrAge, exist, type, Block, minAge, maxAge) {
             for (var i = 1; i <= parseInt(nbrAge); i++) {
-                if (i > exist)
-                    Block.append('<div class="col-md-1"><label>Age ' + type + ' ' + i + ' <span class="color-red">(' + ages + ') </span>' +'</label><input class="form-control" name="age_' + type + '_' +  i + '" required style="padding: 0px;width: 113%;"></div>');
+                if (i > exist) {
+                    if (maxAge != null)
+                        Block.append('<div class="col-md-1"><label>Age ' + type + ' ' + i + ' <span class="color-red">(' + minAge +' - ' + maxAge + ') </span>' +'</label><input type="number" class="form-control" min="'+ minAge +'" max="'+ maxAge +'" name="age_' + type + '_' +  i + '" required style="padding: 0px;width: 113%;"></div>');
+                    else
+                        Block.append('<div class="col-md-1"><label>Age ' + type + ' ' + i + ' <span class="color-red">(+' + minAge + ') </span>' +'</label><input type="number" class="form-control" min="'+ minAge +'" name="age_' + type + '_' +  i + '" required style="padding: 0px;width: 113%;"></div>');
+                }
 
             }
         }
@@ -407,7 +411,7 @@
             var exist = Block.children().length;
 
             if (exist < nbrAge) {
-                add(nbrAge, exist, 'adulte', Block, '+18')
+                add(nbrAge, exist, 'adulte', Block, 18, null)
 
             } else {
                 remove(nbrAge, exist, Block)
@@ -421,7 +425,7 @@
             var exist = Block.children().length;
 
             if (exist < nbrAge) {
-                add(nbrAge, exist, 'enfant', Block, '3 - 17')
+                add(nbrAge, exist, 'enfant', Block, 3, 17)
 
             } else {
                 remove(nbrAge, exist, Block)
@@ -436,7 +440,7 @@
             var exist = Block.children().length;
 
             if (exist < nbrAge) {
-                add(nbrAge, exist, 'bebe', Block, '0 - 2')
+                add(nbrAge, exist, 'bebe', Block, 0, 2)
 
             } else {
                 remove(nbrAge, exist, Block)
