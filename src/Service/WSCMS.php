@@ -39,6 +39,12 @@ class WSCMS
     }
 
     public
+    function HotelEquivalent()
+    {
+        return call_user_func($this->webService, 'CMS', 'HotelEquivalent', [], $this->requestStack->getCurrentRequest()->getLocale());
+    }
+
+    public
     function GroupeVillesHotels()
     {
         return call_user_func($this->webService, 'CMS', 'GroupeVillesHotels', [], $this->requestStack->getCurrentRequest()->getLocale());
