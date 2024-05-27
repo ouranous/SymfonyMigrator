@@ -141,13 +141,12 @@
                                         <th> {{ "Période Séjour"|trans }} </th>
                                         <th> {{ "Etat"|trans }} </th>
                                         <th> {{ "Montant"|trans }} </th>
-                                        <th> {{ "Matricule Employer"|trans }} </th>
                                         <th> {{ "Actions"|trans }} </th>
                                     </tr>
                                     </thead>
                                     <tbody>
                                     <tr v-if="load_book" v-for="item in countPerPage">
-                                        <td colspan="8">
+                                        <td colspan="7">
                                             <div class="ssc-line mb"></div>
                                         </td>
                                     </tr>
@@ -158,7 +157,7 @@
                                             <span class="small">${ book.created }</span>
                                         </td>
 
-                                        <td>${ book.client }</td>
+                                        <td>${ book.client } <br> <span v-if="book.infoClient.matricule !== undefined"> <strong>${ book.infoClient.matricule }</strong></span> </td>
                                         <td>${ book.hotel }</td>
                                         <td>
                                             ${ book.checkIn } {{ "au"|trans }} ${ book.checkOut }<br/><span
@@ -183,12 +182,6 @@
                                             <b :class="book.etat == 9 ? 'line-through' : ''">${book.vente}<sup>{{ deviseAgence().symbole }}</sup></b><br>
                                             <b v-if="book.etat == 9">${book.frais}<sup>{{ deviseAgence().symbole }}</sup></b>
                                         </td>
-
-                                        <td v-if="book.infoClient.matricule !== undefined">${ book.infoClient.matricule }</td>
-                                        <td v-if="book.infoClient.matricule === undefined"> </td>
-
-
-
                                         <td class="text-center">
                                             <a :href="'{{ path("espace_affilie_reservation_detail#{archive ? '_archive' : ''}",{id: '_id_' }) }}'.replace('_id_',book.id)"
                                                target="_blank"><i class="fa fa-eye" style="margin-left: 20px"></i></a>
