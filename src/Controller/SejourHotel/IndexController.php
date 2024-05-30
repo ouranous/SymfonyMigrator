@@ -197,6 +197,9 @@ class IndexController extends AbstractController
 
     public function detailsHotel($id, $source, $city, WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
     {
+        if (isset($_GET['id']))
+            $id = $_GET['id'];
+
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         $prm = ["Hotel" => $id, "Source" => $source == "~" ? "all" : $source];
         if ($source != '~' && $city != '~')

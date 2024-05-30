@@ -276,6 +276,10 @@ class IndexController extends AbstractController
     {
         if (isset($_GET['id']))
             $id = $_GET['id'];
+
+        if (isset($_GET['slug']))
+            $slug = $_GET['slug'];
+
         if ($request->get('confirm')) {
             $resultReservation = $WSLocationVoiture->ConfirmBook([
                 'id' => $id,
