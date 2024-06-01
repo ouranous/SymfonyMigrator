@@ -282,8 +282,12 @@ class IndexController extends AbstractController
 
                     $result = $WSCMS->SendMailLibre($params);
 
-                    if ($result['SendMail'] == 1)
+                    if ($result['SendMail'] == 1){
                         $msg = "<span style='color:green;font-size: 14px;'>Votre message a été Envoyé avec succès !</span>";
+                        $this->addFlash('success', 'Félicitation votre message a été envoyé avec succès! ');
+                        return $this->redirectToRoute('contact');
+                    }
+
                     else
                         $msg = '<span style="color:red;font-size: 14px;">Echèc d\'envoi</span>';
                 } catch (\Exception $e) {
