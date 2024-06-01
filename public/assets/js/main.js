@@ -43,11 +43,27 @@
     $('.thumbnail li').eq(event.item.index - 2).addClass('active');
   })
 
-
+  var banner_slider = $("#banner");
+  if (banner_slider.length > 0) {
+    banner_slider.owlCarousel({
+      loop: true,
+      dots: true,
+      slideBy: 1,
+      items: 1,
+      autoplay: true,
+      autoplayHoverPause: true,
+      autoplayTimeout: 3000,
+      smartSpeed: 1000,
+      nav: false,
+      navText: ["<i class='fa fa-angle-left'></i>", "<i class='fa fa-angle-right'></i>"],
+      addClassActive: true,
+      callbacks: true
+    });
+  }
   var owl = $('.promo-carousel');
   $('.promo-carousel').owlCarousel({
     loop: true,
-    margin: 10,
+    margin: 20,
     dots: false,
     nav: true,
     autoplay: true,
@@ -67,7 +83,7 @@
       1000: {
         items: 3,
         nav: true,
-        loop: false
+
       }
     }
   })
@@ -228,5 +244,5 @@ function topFunction() {
 // loader
 
 $(document).ready(function(){
-  setTimeout(function(){$('#loading').fadeOut()}, 3500);
+  setTimeout(function(){$('#loading').fadeOut()}, 100);
 });

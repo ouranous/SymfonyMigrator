@@ -6,30 +6,148 @@
 
 <header class="site-navbar site-navbar-target">
     <div class="top-header d-none d-lg-block">
-        <div class="container-fluid">
-            <div class="row contact-info d-flex justify-content-center gap-15">
+        <div class="container">
+            <div class="contact-info d-flex justify-content-between align-items-center gap-15">
+                <ul class="list-inline m-0">
+
+                                        <li class="list-inline-item " id="iconEmail">
+                                            <a href="tel:+213{{ getAgence().tel1 }}" class="text-center">
+                                                <img src="{{ asset('assets/images/tel_header.svg') }}" class="mr-2" alt="images">
+                                                {{ getAgence().prefixTel }}    {{ getAgence().tel1 }}
+
+                                            </a>
+                                        </li>
+                                        <li class="list-inline-item" id="iconEmail">
+                                            <a href="mailto:{{ getAgence().contactEmail }}">
+                                                <img src="{{ asset('assets/images/adr_header.svg') }}" class="mr-2" alt="images">
+                                                {{ getAgence().contactEmail }}
+                                            </a>
+                                        </li>
+
+
+
+                                    </ul>
+
+{#                <div>#}
+{#                    <a href="tel:+216{{ getAgence().tel1 }}" class="tel">#}
+{#                        <img src="{{ asset('assets/images/tel_header.svg') }}" class="mr-2"#}
+{#                             alt="icon-image">{{ getAgence().prefixTel }} {{ getAgence().tel1 }}  {{ getAgence().tel2 }}#}
+
+{#                    </a>#}
+
+{#                    <a href="mailto:{{ getAgence().contactEmail }}" class="mail">#}
+{#                        <img src="{{ asset('assets/images/adr_header.svg') }}" class="mr-2"#}
+{#                             alt="icon-image">{{ getAgence().contactEmail }}</a>#}
+{#                </div>#}
+
+{#                <div>#}
+{#                    <a href="mailto:{{ getAgence().contactEmail }}" class="mail">#}
+{#                        <img src="{{ asset('assets/images/adr_header.svg') }}" class="mr-2"#}
+{#                             alt="icon-image">{{ getAgence().contactEmail }}</a>#}
+{#                </div>#}
                 <div>
                     <div class="d-flex text-white address align-items-center">
-                        <img src="{{ asset('assets/images/map_header.svg') }}" class="mr-2"
-                             alt="icon-image">
-                        {{ getAgence().adresse }}
+                        {#                        <img src="{{ asset('assets/images/map_header.svg') }}" class="mr-2"#}
+                        {#                             alt="icon-image">#}
+                        {#                        {{ getAgence().adresse }}#}
+
+                        <ul class="list-inline m-0">
+                            {% if  not is_granted('IS_AUTHENTICATED_FULLY') %}
+                                <li class="dropdown dropdown-login border-0 mx-2">
+                                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button"
+                                       aria-haspopup="true" aria-expanded="false">
+                                        <img
+                                                src="{{ asset('assets/images/connect.svg') }}"
+                                                class="social-icon-svg mx-1" alt="icon-image"> <a href="{{ path('app_login') }}" >Se
+                                            connecter</a>
+                                    </a>
+                                    {#                                    <ul class="dropdown-menu dropdown-menu-right p-0">#}
+
+                                    {#                                        <li class="nav-link"><a href="{{ path('app_login') }}" class="text-dark">Se#}
+                                    {#                                                connecter</a>#}
+                                    {#                                        </li>#}
+
+
+                                    {#                                    </ul>#}
+
+                                </li>
+                            {% else %}
+
+
+                                <li class="dropdown dropdown-login mx-2">
+                                    <a href="#" class="dropdown-toggle " data-toggle="dropdown" role="button"
+                                       aria-haspopup="true" aria-expanded="false"> Bienvenue {{ client.nomPrenom }}
+                                        <img
+                                                src="{{ asset('assets/images/connect.svg') }}"
+                                                class="social-icon-svg mx-1" alt="icon-image">
+                                    </a>
+                                    <ul class="mega-dropdown dropdown-menu dropdown-menu-right p-0">
+
+                                        <div class="row">
+                                            <div class="col-md-4">
+
+                                                <li class="dropdown-header text-doree">
+                                                    <i class="fas fa-list-ol"></i> Réservation
+                                                </li>
+                                                {% for route in routeReservation() %}
+                                                    <li class="{{ route.route_liste }}">
+                                                        <a class="nav-link font-size"
+                                                           href="{{ path(route.route_liste) }}">
+                                                            {{ ("Réservations " ~ route.libelle)|trans }}
+                                                        </a>
+                                                    </li>
+
+                                                {% endfor %}
+
+
+                                            </div>
+                                            <div class="col-md-4">
+                                                <li class="dropdown-header text-doree">
+                                                    <i class="fas fa-calculator"></i> Comptabilité
+                                                </li>
+
+                                                <li><a class="nav-link font-size"
+                                                       href="{{ path('espace_affilie_reglements') }}">
+                                                        Réglements </a></li>
+                                                <li><a class="nav-link font-size"
+                                                       href="{{ path('espace_affilie_balance') }}"> Balance</a></li>
+                                                <li><a class="nav-link font-size"
+                                                       href="{{ path('espace_affilie_factures') }}"> Factures et
+                                                        avoirs</a></li>
+
+
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <li class="dropdown-header text-doree">
+                                                    <i class="fas fa-cogs"></i> Configuration
+                                                </li>
+                                                {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
+                                                    <li><a class="nav-link font-size"
+                                                           href="{{ path('espace_agence_utilisateurs') }}">
+                                                            Utilisateurs</a></li>
+                                                    <li><a class="nav-link font-size"
+                                                           href="{{ path('espace_agence_profile') }}">
+                                                            Etablissement</a></li>
+                                                    <li><a class="nav-link font-size"
+                                                           href="{{ path('espace_agence_marges') }}"> Marges</a>
+                                                    </li>
+                                                {% endif %}
+                                                <li>
+                                                    <a class="nav-link font-size" href="{{ path('app_logout') }}">
+                                                        <i class="fas fa-sign-out-alt"></i> Se déconnecter</a>
+                                                </li>
+                                            </div>
+                                        </div>
+                                    </ul>
+
+                                </li>
+
+                            {% endif %}
+
+                        </ul>
                     </div>
                 </div>
-
-                <div>
-                    <a href="tel:+216{{ getAgence().tel1 }}" class="tel">
-                        <img src="{{ asset('assets/images/tel_header.svg') }}" class="mr-2"
-                             alt="icon-image">{{ getAgence().prefixTel }} {{ getAgence().tel1 }}
-
-                    </a>
-                </div>
-
-                <div>
-                    <a href="mailto:{{ getAgence().contactEmail }}" class="mail">
-                        <img src="{{ asset('assets/images/adr_header.svg') }}" class="mr-2"
-                             alt="icon-image">{{ getAgence().contactEmail }}</a>
-                </div>
-
 
             </div>
 
@@ -143,14 +261,14 @@
                         <li class="{% if app.request.get('_route')   in ['front_omraorganise_liste','front_omraorganise_details'] %} active {% endif %}">
                             <a href="{{ path('front_omraorganise_liste') }}" class="nav-link">Omra</a></li>
                         <li class="{% if app.request.get('_route')   in ['front_circuitorganise_liste','front_circuitorganise_details'] %} active {% endif %}">
-                            <a href="{{ path('front_circuitorganise_liste') }}" class="nav-link">Circuits & Croisières </a>
+                            <a href="{{ path('front_circuitorganise_liste') }}" class="nav-link">Circuits & Excursions </a>
                         </li>
 
 
                         <li class="{% if app.request.get('_route')   in ['contact'] %} active {% endif %}"><a
                                     href="{{ path('contact') }}" class="nav-link">Contact</a>
                         </li>
-                        <li class="">
+                        <li class="d-lg-none d-md-block d-sm-block">
                             <ul class="list-inline">
                                 {% if  not is_granted('IS_AUTHENTICATED_FULLY') %}
                                     <li class="dropdown dropdown-login mx-2">

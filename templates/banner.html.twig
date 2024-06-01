@@ -1,88 +1,60 @@
 <!-- banner  -->
 <div class="banner">
+    <div class="slider">
 
-    {% if is_mobile() %}
-        {% if sliders.mobile|length>0 %}
-            <div id="carousel" class="carousel slide" data-ride="carousel">
-
-{#                <div class="d-lg-none d-md-block d-sm-block">#}
-
-{#                    <a class="carousel-control-prev" href="#carousel" role="button" data-slide="prev">#}
-{#                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>#}
-{#                        <span class="sr-only">Previous</span>#}
-{#                    </a>#}
-{#                    <a class="carousel-control-next" href="#carousel" role="button" data-slide="next">#}
-{#                        <span class="carousel-control-next-icon" aria-hidden="true"></span>#}
-{#                        <span class="sr-only">Next</span>#}
-{#                    </a>#}
-{#                </div>#}
-                <div class="carousel-inner">
-                    {% for slider in sliders.mobile %}
-                        {% if slider.dateDebutAffichage <= 'now' |date('Y-m-d') and slider.dateFinAffichage>= 'now'|date('Y-m-d') %}
+        <div class="owl-carousel owl-theme" id="banner">
 
 
+            {% if is_mobile() %}
+
+                {% if sliders.mobile|length>0 %}
+                    {% for slid in sliders.mobile %}
+                        {% if slid.dateDebutAffichage <= 'now'|date('Y-m-d') and slid.dateFinAffichage >= 'now'|date('Y-m-d') %}
 
 
-                            <div class="carousel-item  {% if loop.first %} active {% endif %}">
-                                <a href="{{ slider.url }}">
-                                    <img class="img" src="{{ domaine_back }}/{{ asset(slider.photo) }}"
-                                         alt="{{ slider.alt }}" >
-                                </a>
-                            </div>
+                            <a class="item" href="{{ slid.url }}">
+
+
+                                <img class="img img-banner" src="{{ domaine_back }}/{{ slid.photo }}"
+                                     alt="{{ slid.alt }}"/>
+
+
+                            </a>
+
 
 
 
                         {% endif %}
                     {% endfor %}
-                </div>
-            </div>
-        {% endif %}
-    {% else %}
-
-        {% if sliders.desktop|length>0 %}
-            <div id="carousel" class="carousel slide" data-ride="carousel">
-{#                <div class="container">#}
-{#                    <div class="carousel-controls">#}
-{#                        <ol class="carousel-indicators">#}
-
-{#                            {% for slider in sliders.desktop %}#}
-{#                                {% if slider.dateDebutAffichage <= 'now' |date('Y-m-d') and slider.dateFinAffichage>=#}
-{#                                    'now'|date('Y-m-d') %}#}
-{#                                    <li data-target="#carousel" data-slide-to="{{ loop.index0 }}"#}
-{#                                        class="{% if loop.first %} active {% endif %}"#}
-{#                                        style="background-image: url('{{ domaine_back }}/{{ asset(slider.photo) }}');">#}
-
-{#                                    </li>#}
-{#                                {% endif %}#}
-{#                            {% endfor %}#}
+                {% endif %}
 
 
-{#                        </ol>#}
-
-{#                    </div>#}
-{#                </div>#}
 
 
-                <div class="carousel-inner">
-                    {% for slider in sliders.desktop %}
-                        {% if slider.dateDebutAffichage <= 'now' |date('Y-m-d') and slider.dateFinAffichage>=
-                            'now'|date('Y-m-d') %}
-                            <div class="carousel-item  {% if loop.first %} active {% endif %}">
-                                <a href="{{ slider.url }}">
-                                    <img class="img" src="{{ domaine_back }}/{{ asset(slider.photo) }}"
-                                         alt="{{ slider.alt }}">
-                                </a>
-                            </div>
+
+            {% else %}
+
+                {% if sliders.desktop|length>0 %}
+                    {% for slid in sliders.desktop %}
+                        {% if slid.dateDebutAffichage <= 'now'|date('Y-m-d') and slid.dateFinAffichage >= 'now'|date('Y-m-d') %}
+
+                            <a class="item" href="{{ slid.url }}">
+
+
+                                <img class="img img-banner" src="{{ domaine_back }}/{{ slid.photo }}"
+                                     alt="{{ slid.alt }}"/>
+
+
+                            </a>
                         {% endif %}
                     {% endfor %}
-                </div>
+                {% endif %}
+            {% endif %}
 
-            </div>
 
+        </div>
 
-        {% endif %}
-    {% endif %}
-
+    </div>
 
     <div class="box-filtre">
         <div class="container">
@@ -123,12 +95,13 @@
                             <label for="arrivee">Départ</label>
                             <div class="input-caldender input-icon">
 
-                                <input type="text" name="check_out" class="form-control date-pick style-input-date-home-depart"
+                                <input type="text" name="check_out"
+                                       class="form-control date-pick style-input-date-home-depart"
                                        id="check_out" readonly="readonly"
                                        value="{{ "now"|date("d/m/Y") }}" data-rp-wrapper="#datepickerWrapperFromOne"
                                        data-rp-type="single"
                                        data-rp-date-format="d/m/Y"
-                                     >
+                                >
 
                             </div>
                         </div>
@@ -146,9 +119,9 @@
 
                     </div>
                     <div class="col-lg-2 pl-lg-0">
-<label class="hidden"></label>
+                        <label class="hidden"></label>
                         <button type="submit" onclick="$('button#callAvailability').click()"
-                                class="btn btn-filtre w-100"> <img
+                                class="btn btn-filtre w-100"><img
                                     src="{{ asset('assets/images/search-icon.svg') }}" alt="icon"> Rechercher
                         </button>
                     </div>
