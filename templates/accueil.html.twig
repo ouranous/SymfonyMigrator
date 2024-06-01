@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+{% block title %}
+
+
+    {% if referencement.title is defined and referencement.title != null %}
+        {{ referencement.title|raw }}
+    {% else %}
+        {{ getAgence().nom }}
+    {% endif %}
+
+{% endblock %}
+{% block meta %}
+    {{ parent() }}
+    {% if referencement.keywords is defined and referencement.keywords != null %}
+        {{ referencement.keywords|raw }}
+    {% endif %}
+    {% if referencement.descriptions is defined and referencement.descriptions != null %}
+        {{ referencement.descriptions|raw }}
+    {% endif %}
+{% endblock %}
+
+{% block injection_head %}
+
+    {% if referencement.SEOHomepage is defined and referencement.SEOHomepage != null %}
+        {{ referencement.SEOHomepage|raw }}{% endif %}
+{% endblock %}
+
+{% block banner %}
+    {% include checkCustomTemplate('banner.html.twig') %}
+{% endblock %}
+
+
+{% block body %}
+    {% if referencement.googleanalyticsbody is defined and referencement.googleanalyticsbody != null %}
+        {{ referencement.googleanalyticsbody|raw }}
+    {% endif %}
+    {% block injection_body %}
+        {% if referencement.SEOBodyHomepage is defined and referencement.SEOBodyHomepage != null %}
+            {{ referencement.SEOBodyHomepage|raw }}{% endif %}
+    {% endblock %}
+
+
+    {% for groupe in elements %}
+
+        {% if groupe.groupeCategorie!='indépendant' %}
+            {% if method_exists('App\\Controller\\Generale\\IndexController','show'~groupe.groupeCategorie) %}
+                {{ render(controller('App\\Controller\\Generale\\IndexController::show'~groupe.groupeCategorie)) }}
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+
+
+
+
+{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
+
+    <script src="{{ asset('bundles/fosjsrouting/js/router.js') }}"></script>
+    <script src="{{ path('fos_js_routing_js', { callback: 'fos.Router.setData' }) }}"></script>
+    <script src="{{ asset('assets-commun/js/vue.js') }}"></script>
+    {% include 'FrontCommun/vuejs-filtre-home.html.twig' %}
+
+
+{% endblock %}

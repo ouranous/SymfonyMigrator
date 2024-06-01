@@ -1,0 +1,75 @@
+{% if groupe|length>0 %}
+
+    {% if hotels|length>0 %}
+
+        <section class="super-promo" data-aos="fade-up">
+            <div class="container">
+
+                <div class="section-title border-color" >
+                    <div class="title"> {{ groupe.titreBloc|raw }}</div>
+                    <div class="description">{{ groupe.description|raw }}</div>
+
+                </div>
+                <div class="row py-4">
+                    <div class="promo-carousel owl-carousel owl-theme">
+                        {% for hotel in hotels %}
+                            <div class="item">
+                                <a href="{{ path('details_hotel',{id:hotel.hotel.id,slug:hotel.hotel.slug}) }}"
+                                   class="card no-border" >
+                                    <div class="pro-pic card-overlay">
+                                        <img src="{{ hotel.image }}" alt="{{ hotel.hotel.ville.libelle }}" class="card-img-top">
+
+                                    </div>
+
+
+
+                                    <div class="card-body">
+                                        <h5 class="card-title">    {{ hotel.hotel.libelle }}</h5>
+                                        <p class="localisation">
+
+                                            {% for star in 1..hotel.hotel.categorie.nombre_etoiles %}
+                                                <i class="fas fa-star"></i>
+
+                                            {% endfor %}
+
+
+                                            {{ hotel.hotel.ville.libelle }}
+
+                                        </p>
+
+                                        <hr class="m-0">
+                                        <div class="d-flex justify-content-between align-items-center">
+
+                                            <div class="prix">
+                                                <p>à partir de</p>
+
+                                                <h3>{{ hotel.prix|devise }}
+                                                    {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</h3>
+
+                                                <p>{{ hotel.libelle_arrg }}</p>
+
+                                            </div>
+
+                                            <div class="btn btn-card">Voir détails</div>
+                                        </div>
+
+
+                                    </div>
+                                </a>
+                            </div>
+
+
+                        {% endfor %}
+
+                    </div>
+
+
+                </div>
+            </div>
+
+        </section>
+
+
+    {% endif %}
+{% endif %}
+

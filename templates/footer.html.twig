@@ -1,0 +1,253 @@
+{% if app.request.get('_route')  not in ['accueil'] %}
+    <link href="{{ asset('assets/css/footer.css') }}" rel="stylesheet" type="text/css"/>
+
+{% endif %}
+
+
+<footer class="footer-area footer--light">
+    <div class="footer-big">
+
+        <div class="container">
+            <div class="row align-items-start border-bottom">
+
+                <div class="col-lg-5  col-md-5 col-sm-12">
+                    <div class="d-flex gap-2 flex-nowrap align-items-start mb-2">
+
+                        <img src="{{ asset('assets/images/map_header.svg') }}" class="icon-adress" alt="icon-image">
+                        <div class="box-title adress">
+                            <h5>Adresse</h5>
+
+                            <p >{{ getAgence().adresse }}</p>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-lg-3  col-md-3 col-sm-12">
+                    <a href="#" class="d-flex gap-2 flex-nowrap align-items-start mb-2">
+
+                        <img src="{{ asset('assets/images/tel_header.svg') }}" class="icon-tel" alt="icon-image">
+
+                        <div class="box-title">
+                            <h5>Téléphone</h5>
+
+
+                            <p>   {{ getAgence().prefixTel }} {{ getAgence().tel1 }}  </p>
+
+
+
+                        </div>
+
+                    </a>
+                </div>
+                <div class="col-lg-4  col-md-4 col-sm-12">
+                    <a href="#" class="d-flex gap-2 flex-nowrap align-items-start mb-2">
+
+                        <img src="{{ asset('assets/images/adr_header.svg') }}" class="icon-mail" alt="icon-image">
+
+                        <div class="box-title">
+                            <h5>Email</h5>
+                            <p class="hover_mail">
+                                {{ getAgence().contactEmail }}
+                            </p>
+
+                        </div>
+
+                    </a>
+
+                </div>
+            </div>
+
+            <div class="row py-4">
+
+                <div class="col-lg-3  col-md-6 col-sm-12 mb-3">
+                    <div class="footer-widget">
+                        <div class="footer-menu">
+                            <h4 class="footer-widget-title">À propos de l'agence</h4>
+                            <div class="footer-widget-contenu mt-4">
+
+                                <p> {% for article in ArticlesElement().desktop %}
+                                        {% if article.code=="description" %}
+                                            {% for ele in article.elements %}
+                                                {{ ele.texte|raw }}
+                                            {% endfor %}
+                                        {% endif %}
+                                    {% endfor %}
+                                </p>
+
+                                <ul class="list-inline m-0">
+                                    {% if getReseauxSociaux().facebook is defined and getReseauxSociaux().facebook is not null %}
+                                        <li class="list-inline-item">
+                                            <a href="{{ getReseauxSociaux().facebook }}" target="_blank">
+                                                <img src="{{ asset('assets/images/facebook.svg') }}" alt="icon-facebook">
+                                            </a>
+
+                                        </li>
+                                    {% endif %}
+                                    {% if getReseauxSociaux().instagram is defined and getReseauxSociaux().instagram is not null %}
+                                        <li class="list-inline-item">
+
+                                            <a href="{{ getReseauxSociaux().instagram }}" target="_blank">
+                                                <img src="{{ asset('assets/images/insta.svg') }}" alt="icon-instagram">
+
+                                            </a>
+
+                                        </li>
+                                    {% endif %}
+
+                                    {% if getReseauxSociaux().youtube  is not null %}
+                                        <li class="list-inline-item">
+                                            <a  href="{{ getReseauxSociaux().youtube }}" target="_blank">
+
+                                                <img src="{{ asset('assets/images/youtub.svg') }}" alt="icon-youtube">
+                                            </a>
+                                        </li>
+                                    {% endif %}
+
+
+                                    {% if reseauxSociaux and reseauxSociaux.twitter  is not null %}
+                                        <li class="list-inline-item">
+                                            <a href="{{ reseauxSociaux.twitter }}" target="_blank">
+                                                <img src="{{ asset('assets/images/icon-twitter.svg') }}" alt="icon-twitter">
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-lg-3  col-md-6 col-sm-12 mb-3">
+                    <div class="footer-widget">
+                        <div class="footer-menu">
+                            {% for utile in getlienUtils() %}
+                                {% if utile.titre == "Liens utiles" %}
+                                    <h4 class="footer-widget-title">{{ utile.titre }}</h4>
+
+                                    <div class="footer-widget-contenu mt-4">
+                                        <ul>
+                                            {% for ele in utile.elements %}
+                                                <li>
+                                                    <a href="{{ ele.url }}">
+                                                        <i class="fas fa-arrow-right"></i>
+                                                        {{ ele.titre }}</a>
+                                                </li>
+
+                                            {% endfor %}
+
+                                        </ul>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-lg-3  col-md-6 col-sm-12 mb-3">
+                    <div class="footer-widget">
+                        <div class="footer-menu">
+                            {% for plan in getlienUtils() %}
+                                {% if plan.titre == "Nos produits" %}
+                                    <h4 class="footer-widget-title">{{ plan.titre }}</h4>
+
+                                    <div class="footer-widget-contenu mt-4">
+
+                                        <ul>
+                                            {% for ele in plan.elements %}
+                                                <li>
+                                                    <a href="{{ ele.url }}"><i
+                                                                class="fas fa-arrow-right"></i> {{ ele.titre }}</a>
+                                                </li>
+
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-lg-3  col-md-6 col-sm-12 mb-3">
+                    <div class="footer-widget">
+                        <div class="footer-menu no-padding">
+                            <h4 class="footer-widget-title">Newsletter</h4>
+
+                            <div class="footer-widget-contenu mt-4">
+
+                                <p>Recevoir toutes nos promotions par mail</p>
+                                <form class="newsletter__form" id="newsletter">
+                                    <div class="form-group row mb-2">
+                                        <div class="col-md-12 mb-0">
+
+
+                                            <input id="e-mail" type="email" required name="email" class="form-control input-box rm-border"
+                                                   placeholder="Entrez votre adresse email ">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row justify-content-center mb-0">
+                                        <div class="col-md-12 px-3">
+                                            <button type="submit"
+                                                    class="btn btn-inscrit rm-border">    <i class="fa fa-spinner fa-spin d-none hidden" id="load-newsletter"></i> S’inscrire
+                                            </button>
+
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="mini-footer">
+        <div class="container">
+            <div class="border-top py-2"></div>
+            <div class="row align-items-center">
+                <div class="col-lg-8 col-md-8 col-sm-12">
+                    <div class="copyright-text">
+                        <p>
+                            Copyright © {{ 'now'|date('Y') }}  <span>{{ agence.nom }} </span>. Designed by <a
+                                    href="https://octasoft.com.tn/" target="_blank">
+                                Octasoft </a>All rights reserved
+                        </p>
+                    </div>
+
+                </div>
+                <div class="col-lg-4 col-md-4 col-sm-12">
+
+                    <ul class="list-inline m-0">
+                        <li class="list-inline-item">
+
+                            <img src="{{ asset('assets/images/visatwin.svg') }}" class="mr-2" alt="icon-image">
+
+                        </li>
+                        <li class="list-inline-item">
+
+                            <img src="{{ asset('assets/images/master-card-icon.svg') }}" class="mr-2" alt="icon-image">
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>

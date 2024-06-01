@@ -1,0 +1,243 @@
+<!-- banner  -->
+<div class="banner">
+
+    {% if is_mobile() %}
+        {% if sliders.mobile|length>0 %}
+            <div id="carousel" class="carousel slide" data-ride="carousel">
+
+{#                <div class="d-lg-none d-md-block d-sm-block">#}
+
+{#                    <a class="carousel-control-prev" href="#carousel" role="button" data-slide="prev">#}
+{#                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>#}
+{#                        <span class="sr-only">Previous</span>#}
+{#                    </a>#}
+{#                    <a class="carousel-control-next" href="#carousel" role="button" data-slide="next">#}
+{#                        <span class="carousel-control-next-icon" aria-hidden="true"></span>#}
+{#                        <span class="sr-only">Next</span>#}
+{#                    </a>#}
+{#                </div>#}
+                <div class="carousel-inner">
+                    {% for slider in sliders.mobile %}
+                        {% if slider.dateDebutAffichage <= 'now' |date('Y-m-d') and slider.dateFinAffichage>= 'now'|date('Y-m-d') %}
+
+
+
+
+                            <div class="carousel-item  {% if loop.first %} active {% endif %}">
+                                <a href="{{ slider.url }}">
+                                    <img class="img" src="{{ domaine_back }}/{{ asset(slider.photo) }}"
+                                         alt="{{ slider.alt }}" >
+                                </a>
+                            </div>
+
+
+
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+
+        {% if sliders.desktop|length>0 %}
+            <div id="carousel" class="carousel slide" data-ride="carousel">
+{#                <div class="container">#}
+{#                    <div class="carousel-controls">#}
+{#                        <ol class="carousel-indicators">#}
+
+{#                            {% for slider in sliders.desktop %}#}
+{#                                {% if slider.dateDebutAffichage <= 'now' |date('Y-m-d') and slider.dateFinAffichage>=#}
+{#                                    'now'|date('Y-m-d') %}#}
+{#                                    <li data-target="#carousel" data-slide-to="{{ loop.index0 }}"#}
+{#                                        class="{% if loop.first %} active {% endif %}"#}
+{#                                        style="background-image: url('{{ domaine_back }}/{{ asset(slider.photo) }}');">#}
+
+{#                                    </li>#}
+{#                                {% endif %}#}
+{#                            {% endfor %}#}
+
+
+{#                        </ol>#}
+
+{#                    </div>#}
+{#                </div>#}
+
+
+                <div class="carousel-inner">
+                    {% for slider in sliders.desktop %}
+                        {% if slider.dateDebutAffichage <= 'now' |date('Y-m-d') and slider.dateFinAffichage>=
+                            'now'|date('Y-m-d') %}
+                            <div class="carousel-item  {% if loop.first %} active {% endif %}">
+                                <a href="{{ slider.url }}">
+                                    <img class="img" src="{{ domaine_back }}/{{ asset(slider.photo) }}"
+                                         alt="{{ slider.alt }}">
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+            </div>
+
+
+        {% endif %}
+    {% endif %}
+
+
+    <div class="box-filtre">
+        <div class="container">
+
+
+            <div class="form">
+                <div class="row align-items-center">
+                    <div class="col-lg-3 col-md-12">
+                        <div class="form-group mb-0">
+                            <label for="destination">Votre Destination</label>
+
+                            <input type="text" class="form-control typeahead destination" onclick="this.value=''"
+                                   placeholder="Hôtel ou ville">
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-2 col-md-6 p-lg-0">
+                        <div class="form-group mb-0">
+                            <label for="arrivee">Arrivée</label>
+                            <div class="input-caldender input-icon date1">
+
+                                <input type="text" name="check_in" class="form-control date-pick style-input-date-home"
+                                       id="check_in" readonly="readonly"
+                                       value="{{ "now"|date("d/m/Y") }}" data-rp-wrapper="#datepickerWrapperFromOne"
+                                       data-rp-type="single"
+                                       data-rp-date-format="d/m/Y"
+                                       style="color: transparent;position: relative;width: 100%;background: none">
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-2 col-md-6 p-lg-0">
+                        <div class="form-group mb-0">
+                            <label for="arrivee">Départ</label>
+                            <div class="input-caldender input-icon">
+
+                                <input type="text" name="check_out" class="form-control date-pick style-input-date-home-depart"
+                                       id="check_out" readonly="readonly"
+                                       value="{{ "now"|date("d/m/Y") }}" data-rp-wrapper="#datepickerWrapperFromOne"
+                                       data-rp-type="single"
+                                       data-rp-date-format="d/m/Y"
+                                     >
+
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                    <div class="col-lg-3 col-md-12">
+                        <div class="form-group mb-0">
+                            <label for="">Chambre(s)</label>
+                            <input type="text" class="form-control" id="chambre" data-toggle="modal"
+                                   data-target="#occupations"
+                                   value="1 Chambre: 2 adultes et un enfant">
+                        </div>
+
+                    </div>
+                    <div class="col-lg-2 pl-lg-0">
+<label class="hidden"></label>
+                        <button type="submit" onclick="$('button#callAvailability').click()"
+                                class="btn btn-filtre w-100"> <img
+                                    src="{{ asset('assets/images/search-icon.svg') }}" alt="icon"> Rechercher
+                        </button>
+                    </div>
+                </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{# Modal Filtre  #}
+
+<div class="modal fade" id="occupations" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5>Chambres et occupations</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="vjs-advanced-search">
+                <template v-for="(room,index) in rooms">
+                    <h5>Chambre ${index + 1}
+                        <i v-if="rooms.length>1" title="Supprimer chambre" @click="removeRoom(index)"
+                           class="fa fa-trash"></i>
+                    </h5>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label>Adultes</label>
+                                <select class="selectpicker" v-model="room.Adult" ref="select"
+                                        data-live-search="false">
+                                    <option v-if="index == 0" v-for="item in 10">${item}</option>
+                                    <option v-if="index > 0" v-for="item in 11">${item-1}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Enfants</label>
+                                <select class="selectpicker" v-model="room.children" @change="editChildren(index)"
+                                        ref="select" data-live-search="false">
+                                    <option v-for="item in 5">${item-1}</option>
+                                </select>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div v-for="(item , index) in room.Child" class="col-sm-3">
+                            <div class="form-group">
+                                <label>Age ${index+1}</label>
+                                <select class="selectpicker" ref="select" data-live-search="false"
+                                        v-model="room.Child[index]">
+                                    <option v-for="age in 17">${age}</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+                </template>
+
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <button class="btn btn-secondary btn-block  mt-2" @click="addRoom">+ Ajouter une chambre
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-orange  btn-block  mt-2" @click="Recap">Demander</button>
+                    </div>
+                </div>
+                <button hidden @click="callAvailability" id="callAvailability"></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
