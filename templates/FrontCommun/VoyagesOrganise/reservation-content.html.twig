@@ -1027,6 +1027,12 @@
                                             <span class="pull-right"><strong>${ sousTotal|devise } {{ deviseSelected().symbole }} </strong></span>
                                             </br>
                                         </template>
+                                        <template v-if="coupon.montant != (0).formatMoney(3, ',', ' ')">
+                                            <span color="red" class="pull-left"> {{ "Coupon réduction"|trans }}  ${ coupon.reduction }:</span>
+                                            <span color="red"
+                                                  class="pull-right"><strong>-${ coupon.montant } {{ deviseSelected().symbole }} </strong></span>
+                                            </br>
+                                        </template>
                                         <template v-if="remise != 0..formatMoney(3, ',', ' ')">
                                             <span class="pull-left"> {{ "Remise internet:"|trans }} </span>
                                             <span class="pull-right"><strong>- ${ remise|devise } {{ deviseSelected().symbole }} </strong></span>
@@ -1082,9 +1088,22 @@
                                     </li>
                                     <li>
                                         <span class="pull-left"> {{ "Total Réservation:"|trans }} </span>
-                                        <span class="pull-right recap-total">${ total|devise } {{ deviseSelected().symbole }} </span>
+                                        <span class="pull-right recap-total">${ Total  } {{ deviseSelected().symbole }} </span>
                                     </li>
                                 </ul>
+
+                                {% if configAffichage.GENERALE.COUPON_REDUCTION == 'oui' %}
+                                    <div class="input-group" style="display: inline-flex;margin-top: 20px;width: 100%">
+                                        <input type="text" placeholder="Coupon Réduction" v-model="coupon.code"
+                                               @input="onInputCoupon" class="form-control border-right-0">
+                                        <span class="input-group-append">
+													<button class="btn btn-teal" @click="verifCoupon" type="button"><i
+                                                                id="load-coupon"
+                                                                class="fa fa-spinner fa-spin hidden"></i> OK</button>
+												</span>
+                                    </div>
+                                {% endif %}
+
                             </div>
                         </aside>
                     {% else %}
