@@ -110,7 +110,7 @@
                 return string;
             }
         }
-
+        BookingCreation ={{ details|json_encode|raw }}
         var vjsRecap = new Vue({
             el: "#vjs-recap",
             data: {
@@ -118,14 +118,64 @@
                 totalPayer: 0..formatMoney(3, ',', ' '),
                 margeB2B: 0..formatMoney(3, ',', ' '),
                 sousTotal: 0..formatMoney(3, ',', ' '),
+                TotalAchat: 0..formatMoney(3, ',', ' '),
                 remise: 0..formatMoney(3, ',', ' '),
                 fraisDossier: 0..formatMoney(3, ',', ' '),
                 commission: 0..formatMoney(3, ',', ' '),
                 timbre: 0..formatMoney(3, ',', ' '),
+                nuitees:'',
                 chambres: [],
-
-
+                coupon: {
+                    code: '',
+                    reduction: 0,
+                    amount: 0,
+                    montant: (0).formatMoney(3, ',', ' ')
+                },
             },
+            computed: {
+                Total: function () {
+                    return (parseFloat(vjsRecap.total.replace(' ','').replace(',','.')) - parseFloat(this.coupon.amount)).formatMoney(3, ',', ' ');
+                },
+            },
+            methods: {
+                onInputCoupon() {
+                    /*vjsForm.request.HotelBooking.DiscountCoupon = this.coupon.code*/
+                },
+                verifCoupon() {
+                    this.coupon.reduction = ''
+                    this.coupon.amount = 0
+                    this.coupon.montant = (0).formatMoney(3, ',', ' ')
+
+                    if (this.coupon.code == "")
+                        return;
+
+                    $("i#load-coupon").removeClass("hidden")
+
+                    $.get(Routing.generate('verif_couponreduction', {
+                        achat: vjsRecap.TotalAchat,
+                        vente: vjsRecap.sousTotal,
+                        nuitees: BookingCreation["firstPeriode"]["nbrNuit"],
+                        checkin: BookingCreation["firstPeriode"]["depart"],
+                        code: encodeURIComponent(this.coupon.code)
+                    }), function (data) {
+                        if (data.error !== undefined)
+                            viewAlert(`Code coupon <b class="text-danger">${vjsRecap.coupon.code}</b> invalid`, "danger")
+                        else if (data.reduction !== undefined) {
+                            vjsRecap.coupon.montant = parseFloat(data.reduction).formatMoney(3, ',', ' ')
+                            vjsRecap.coupon.amount = (data.reduction).formatMoney(3, ',', ' ')
+                            if (data.type == "sur-total" && data.valeurPour)
+                                vjsRecap.coupon.reduction = '(-' + (data.valeurPour ? data.valeur + '%' : (parseFloat(data.valeur).formatMoney(3, ',', ' ') + ' {{ deviseSelected().symbole }}')) + ')'
+
+                        }
+                        $("i#load-coupon").addClass("hidden")
+                    });
+
+
+                },
+            },
+            mounted() {
+                this.verifCoupon()
+            }
 
         })
 

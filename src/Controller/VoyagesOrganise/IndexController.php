@@ -221,4 +221,17 @@ class IndexController extends AbstractController
         );
 
     }
+
+    /**
+     * @Route("/verif-couponreduction/{code}/{achat}/{vente}/{checkin}/{nuitees}",
+     *     options={"expose"=true},
+     *     name="verif_couponreduction")
+     */
+    public function verifCouponReduction( $code, $achat, $vente, $checkin, $nuitees, WSCMS $WSCMS): Response
+    {
+        //dd($WSCMS->CouponReduction(['code' => $code, 'achat' => $achat, 'vente' => $vente, 'checkin' => $checkin, 'nuitees' => $nuitees, 'produit' => 'VO']));
+        return new JsonResponse($WSCMS->CouponReduction(['code' => $code, 'achat' => $achat, 'vente' => $vente, 'checkin' => $checkin, 'nuitees' => $nuitees, 'produit' => 'VO']));
+    }
+
+
 }
