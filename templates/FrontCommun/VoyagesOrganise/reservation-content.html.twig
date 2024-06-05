@@ -79,10 +79,6 @@
                                                                 <div class="font-weight-bold">
 
 
-
-
-
-
                                                                     {% if packs.tarifs.double.vente|number_format == '0' %}
                                                                         Sur demande
                                                                     {% else %}
@@ -117,8 +113,6 @@
                                                                     {{ " à partir de"|trans }} {{ packs.tarifs.double.vente|devise }}
                                                                     <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
                                                                 {% endif %}
-
-
 
 
                                                             </div>
@@ -313,7 +307,6 @@
                                                                     {{ "à partir de"|trans }} {{ packs.tarifs.quadruple.vente|devise }}
                                                                     <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
                                                                 {% endif %}
-
 
 
                                                             </div>
@@ -826,26 +819,35 @@
                                                                 </div>
                                                             {% endfor %}
                                                             {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
-                                                                <h5 class="mt-2 mb-2">  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
-                                                                {% for pointvente in tablePv %}
-                                                                    <div class="custom-control custom-radio  ">
-                                                                      {#  <label class="custom-control-label">
-                                                                            <input type="radio"
-                                                                                   {% if loop.first %}checked{% endif %}
-                                                                                   name="point_vente"
-                                                                                   value="{{ pointvente.id }}"
-                                                                                   class="custom-control-input">
 
-                                                                        </label>#}
-                                                                        <label class="custom-control-label pt-vente-tarif ">
-                                                                            <input type="radio"  id="radio-custom" class="radio-custom" name="point_vente" value="{{ pointvente.id }}" />
 
-                                                                            {{ pointvente.libelle }}
-                                                                            : {{ pointvente.adresse }}.
-                                                                            {{ "Tél:"|trans }} {{ pointvente.tel }}
-                                                                        </label>
-                                                                    </div>
-                                                                {% endfor %}
+                                                                    {{ "Veuillez sélectionner une agence :"|trans }}
+                                                                    {% for pointvente in tablePv %}
+                                                                        <h5 class="mt-2 mb-2"></h5>
+                                                                        <div class="custom-control custom-radio">
+
+                                                                            <label class="custom-control-label pt-vente-tarif ">
+                                                                                <input type="radio"
+                                                                                       class="custom-control-input pointvente"
+                                                                                       name="point_vente"
+                                                                                       value="{{ pointvente.id }}"/>
+
+                                                                                <span class="font-weight-500">   {{ pointvente.libelle }} </span>
+                                                                                <p class="mb-1">
+
+                                                                                    <i class="fa fa-map-marker"></i> {{ pointvente.adresse }}
+                                                                                    <br>
+
+                                                                                    <i class="fa fa-phone-alt"></i> {{ "Tél:"|trans }} {{ pointvente.tel }}
+
+                                                                                </p>
+                                                                            </label>
+                                                                        </div>
+
+
+                                                                    {% endfor %}
+
+
                                                             {% endif %}
 
                                                             {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
