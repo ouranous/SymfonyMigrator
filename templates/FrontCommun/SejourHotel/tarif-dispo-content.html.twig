@@ -217,16 +217,18 @@
 
                         <div class="widget-info">
                         {% if configAffichage.HOTEL.COND_ANNUL_TARIF_DISPO == 'sous-occupations-chambres' %}
-                            <template
-                                    v-if="conditionsAnn.length > 0 || remarques.length > 0">
+                            <template >
+
                                 <div class="info-title">
                                     <h2 class="info-title-left"> {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
                                             <strong>{{ step }}</strong>
                                             {% set step=step+1 %}
                                         {% endif %}
-                                       {{ "Conditions d'annulations et informations
+                                        {{ "Conditions d'annulations et informations
                                         importantes"|trans }} </h2>
                                 </div>
+                               <div  v-if="conditionsAnn.length > 0 || remarques.length > 0">
+
                                 <div class="step">
                                     <div v-if="typeof conditionsAnn == 'string'" class="alert alert-danger"
                                          v-html="conditionsAnn"></div>
@@ -241,7 +243,16 @@
                                         <p v-for="remarque in remarques" v-html="remarque"></p>
                                     </div>
                                 </div>
+                               </div>
+                                <div v-else>
 
+                                    <div class="step info-detail">
+                                        <div class="alert alert-warning" role="alert"> Cet établissement n'a pas des conditions restrictives</div>
+
+                                    </div>
+                                    </div>
+
+                                </div>
                             </template>
                         {% endif %}
                                <!---------------------------------->
@@ -325,7 +336,7 @@
                                         <a data-toggle="tab" :href="'#mode.value-' + index_mode"><b>${ mode.value } </b></a>
                                     </li>
                                 </ul>
-                                <div class="tab-content" style=" margin-top: 25px; ">
+                                <div class="tab-content">
 
                                     <div v-for="(mode , index_mode) in methodPayment" :id="'mode.value-' + index_mode"
                                          class="tab-pane fade"
@@ -347,7 +358,7 @@
 
                                     <template v-if="pointsVente.length > 0">
 
-                                        <h5 v-show="viewPointVente">  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+                                        <h5 class="mt-2 mb-2" v-show="viewPointVente">  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
 
                                         <div v-show="viewPointVente" class="custom-control custom-radio pt-vente-tarif"
                                              v-for="(point_vente , index) in pointsVente.filter(p => p.details.franchise == franchise)"
