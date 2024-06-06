@@ -195,8 +195,18 @@ class IndexController extends AbstractController
         ]);
     }
 
-    public function detailsHotel($id, $source, $city, WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
+    public function detailsHotel($id, $source, $city, WSSejourHotel $sejourHotel, Trail $trail, Session $session, Request $request): Response
     {
+        if ($request->get('_route') != "details_hotel_custom") {
+            try {
+                $hotels = $this->cms->Hotel()['Hotels'];
+                $_route_params = $request->get('_route_params');
+                $customUrl = $this->generateUrl('details_hotel_custom', array_merge($_route_params, ['nameCity' => array_column($hotels, null, 'hotel')[$_route_params['slug']]['ville']]));
+                return $this->redirect($customUrl);
+            } catch (\Exception $exception) {
+            }
+        }
+
         if (isset($_GET['id']))
             $id = $_GET['id'];
 
