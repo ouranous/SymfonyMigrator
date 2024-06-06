@@ -237,13 +237,13 @@
         template: function (query, item) {
             /*var fa = (item.type == 'a' ? 'map-marker' : 'airoport')*/
             return '<span class="row">' +
-                '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}} ({{code}})' }}<br><small style="color:#999;">{{ '{{destination}}' }}</small>' +
+                '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}} ({{iata}})' }}<br><small style="color:#999;">{{ '{{destination}}' }}</small>' +
                 "</span>"
         },
         emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
         source: {
             airoport: {
-                display: ["libelle", "code", "destination"],
+                display: ["libelle", "iata", "destination"],
 
                 ajax: function (query) {
                    // if (query_cache[query])  // if in cache use cached value, if don't wanto use cache remove this if statement
@@ -323,6 +323,12 @@
 
                     })
 
+                    var divElement = document.querySelector('.multi-destinations');
+                    var btnDelete = divElement.querySelectorAll('div.btn.deleteLigne');
+                    if (btnDelete.length == 3)
+                        //document.getElementById( 'elemtId' ).style.display = 'none';
+                        $('.addLigne').addClass("hidden");
+
                     $.typeahead({
                         input: '.typeahead_destination_vol_multi', //'#depart'+i,
                         minLength: 1,
@@ -338,13 +344,13 @@
                         template: function (query, item) {
                             /*var fa = (item.type == 'a' ? 'map-marker' : 'airoport')*/
                             return '<span class="row">' +
-                                '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}} ({{code}})' }}<br><small style="color:#999;">{{ '{{destination}}' }}</small>' +
+                                '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}} ({{iata}})' }}<br><small style="color:#999;">{{ '{{destination}}' }}</small>' +
                                 "</span>"
                         },
                         emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
                         source: {
                             airoport: {
-                                display: ["libelle", "code", "destination"],
+                                display: ["libelle", "iata", "destination"],
 
                                 ajax: function (query) {
                                     //if (query_cache[query])  // if in cache use cached value, if don't wanto use cache remove this if statement
@@ -403,6 +409,11 @@
             },
             deleteLigne: function (i) {
                 this.destinations.splice(i, 1)
+
+                var divElement = document.querySelector('.multi-destinations');
+                var btnDelete = divElement.querySelectorAll('div.btn.deleteLigne');
+                if (btnDelete.length == 3 )
+                    $('.addLigne').removeClass("hidden");
             }
         },
         mounted() {

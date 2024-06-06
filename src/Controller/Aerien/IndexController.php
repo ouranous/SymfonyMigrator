@@ -216,20 +216,20 @@ class IndexController extends AbstractController
             ->add('nom', TextType::class, ['required' => true])
             ->add('prenom', TextType::class, ['required' => true])
             ->add('email', EmailType::class, ['required' => true])
-            ->add('city', TextType::class, ['required' => $proprietaire == 'Cyberesa' ? true : false,])
+            ->add('city', TextType::class, ['required' => $proprietaire == 'CyberesaBilletterie' ? true : false,])
             ->add('phoneCountrycode', ChoiceType::class, [
                 'choices' => array_flip(array_column($phoneCountrycode, 'value', 'index')),
                 'required' => true,
                 'data' => $phoneCountrycodeDefault
             ])
             ->add('country', ChoiceType::class, [
-                'choices' => array_flip(array_column($pays, 'Commo_Name', $proprietaire == 'Cyberesa' ? 'ISO_3166_1_2_Letter_Code' : 'Commo_Name')),
-                'data' => $proprietaire == 'Cyberesa' ? $nationalityDefaultCode2 : $nationalityDefaultName
+                'choices' => array_flip(array_column($pays, 'Commo_Name', $proprietaire == 'CyberesaBilletterie' ? 'ISO_3166_1_2_Letter_Code' : 'Commo_Name')),
+                'data' => $proprietaire == 'CyberesaBilletterie' ? $nationalityDefaultCode2 : $nationalityDefaultName
             ])
             ->add('phoneNumber', TextType::class, ['required' => true])
             ->add('address', TextType::class, ['required' => true]);
 
-        if ($proprietaire == 'Cyberesa')
+        if ($proprietaire == 'CyberesaBilletterie')
             $customer->add('codePostal', TextType::class, ['required' => true]);
 
         $form->add($customer);
