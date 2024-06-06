@@ -94,7 +94,7 @@ class IndexController extends AbstractController
         $response = new Response();
         if (isset($result['Resultat']['isBookable'])){
             if ($result['Resultat']['isBookable']) {
-                if ($_POST['serviceFlightDetail'] == 'true' and $_POST['flightDetail'] == 'false') {
+                if (isset($_POST['serviceFlightDetail']) and $_POST['serviceFlightDetail'] == 'true' and $_POST['flightDetail'] == 'false') {
                     $param = [
                         'price' => $price,
                         'token' => $res['token'],
