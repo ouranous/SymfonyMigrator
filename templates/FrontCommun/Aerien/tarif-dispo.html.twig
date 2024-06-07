@@ -4,12 +4,12 @@
     {{ parent() }}
     <style>
         .not_confirm_email {
-            border-color: red ;
+            border-color: red;
         }
 
         .confirm_email {
-            border-color: green ;
-            height:50px
+            border-color: green;
+            height: 50px
         }
     </style>
 {% endblock %}
@@ -22,18 +22,18 @@
 
                         {{ form_start(form, {'attr': {'enctype': 'multipart/form-data'}}) }}
 
-                        <input type="hidden" name="client" value='{{ client }}'>
+                        {#                        <input type="hidden" name="client" value='{{ client }}'>#}
                         <input type="hidden" name="price" value='{{ price|json_encode|raw }}'>
                         <input type="hidden" name="typeVol" value='{{ typeVol }}'>
-                        <input type="hidden" name="sessionId" value="{{ sessionId }}">
-                        <input type="hidden" name="recommendationKey" value="{{ recommendationKey }}">
+                        <input type="hidden" name="token" value="{{ token }}">
+                        <input type="hidden" name="provider" value="{{ provider }}">
+                        <input type="hidden" name="proprietaire" value="{{ proprietaire }}">
                         <input type="hidden" name="flightKeys" value="{{ flightKeys }}">
                         <input type="hidden" name="flights" value="{{ flights|json_encode|raw }}">
-                        <input type="hidden" name="flightsClass" value="{{ flightsClass|json_encode|raw }}">
 
-                        {% if departALG == '0' %}
-                        <div color="red" class="font-size-16">Cette réservation nécessite une attestation de cession devise.</div>
-                        <br>
+                        {% if departALG is not null and departALG == '0' %}
+                            <div color="red" class="font-size-16">Cette réservation nécessite une attestation de cession devise.</div>
+                            <br>
                         {% endif %}
 
                         <div class="detail-clt">
@@ -41,52 +41,77 @@
                                 <h2 class="info-title-left">Détails du client</h2>
                             </div>
 
-                           <div class="step info-detail">
+                            <div class="step info-detail">
                                 <div class="row">
-                                    <div class="col-md-5">
+                                    <div class="col-md-4">
+                                        <label>{{ "Sexe"|trans }} <span class="obligatoire">*</span></label>
+                                        {{ form_widget(form.customer.sexe,{attr:{placeholder:'Entrez votre sexe',class:'form-group'}}) }}
+                                    </div>
+                                    <div class="col-md-4">
                                         <div class="input-user input-icon icon-v2">
-                                            <label>{{ "Nom et prénom"|trans }} <span class="obligatoire">*</span></label>
-                                            {{ form_widget(form.customer.nomPrenom,{attr:{placeholder:'Entrez votre nom et prénom',class:'form-group'}}) }}
+                                            <label>{{ "Prénom"|trans }} <span class="obligatoire">*</span></label>
+                                            {{ form_widget(form.customer.prenom,{attr:{placeholder:'Entrez votre prénom',class:'form-group'}}) }}
                                         </div>
                                     </div>
-                                    <div class="col-md-7">
+                                    <div class="col-md-4">
+                                        <div class="input-user input-icon icon-v2">
+                                            <label>{{ "Nom"|trans }} <span class="obligatoire">*</span></label>
+                                            {{ form_widget(form.customer.nom,{attr:{placeholder:'Entrez votre nom',class:'form-group'}}) }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="input-email input-icon icon-v2">
+                                            <label>{{ "Email"|trans }} <span class="obligatoire">*</span></label>
+                                            {{ form_widget(form.customer.email,{attr:{placeholder:'Entrez votre Email',class:'form-group'}}) }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="input-email input-icon icon-v2">
+                                            <label>{{ "Confirmation Email"|trans }} <span
+                                                        class="obligatoire">*</span></label>
+                                            <input id="confirm_email" type="email"
+                                                   placeholder="Entrez à nouveau votre Email"
+                                                   class="form-group form-control" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label>{{ "Code du pays"|trans }} <span class="obligatoire">*</span></label>
+                                        {{ form_widget(form.customer.phoneCountrycode,{attr:{class:'select-border selectpicker'}}) }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="input-phone input-icon icon-v2">
+                                            <label>{{ "Numéro du téléphone"|trans }} <span class="obligatoire">*</span></label>
+                                            {{ form_widget(form.customer.phoneNumber,{attr:{placeholder:'Entrez votre numéro',class:'form-group'}}) }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label>{{ "Pays"|trans }} <span class="obligatoire">*</span></label>
+                                        {{ form_widget(form.customer.country,{attr:{class:'form-group select-border selectpicker'}}) }}
+                                    </div>
+
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label>{{ "Ville"|trans }} {% if form.customer.city.vars.required == true %}<span class="obligatoire">*</span>{% endif %}</label>
+                                        {{ form_widget(form.customer.city,{attr:{placeholder:'Entrez votre ville',class:'form-group'}}) }}
+                                    </div>
+                                    {% if form.customer.codePostal is defined %}
+                                        <div class="col-md-4">
+                                            <label>{{ "Code postal"|trans }} <span class="obligatoire">*</span></label>
+                                            {{ form_widget(form.customer.codePostal,{attr:{placeholder:'Entrez votre code postal',class:'form-group'}}) }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="{% if form.customer.codePostal is defined %}col-md-4{% else %}col-md-8{% endif %}">
                                         <div class="input-marker input-icon icon-v2">
                                             <label>{{ "Adresse"|trans }} <span class="obligatoire">*</span></label>
                                             {{ form_widget(form.customer.address,{attr:{placeholder:'Entrez votre adresse',class:'form-group'}}) }}
                                         </div>
                                     </div>
                                 </div>
-                               <div class="row">
-                                   <div class="col-md-6">
-                                       <div class="input-email input-icon icon-v2">
-                                           <label>{{ "Email"|trans }} <span class="obligatoire">*</span></label>
-                                           {{ form_widget(form.customer.email,{attr:{placeholder:'Entrez votre Email',class:'form-group'}}) }}
-                                       </div>
-                                   </div>
-                                   <div class="col-md-6">
-                                       <div class="input-email input-icon icon-v2">
-                                           <label>{{ "Confirmation Email"|trans }} <span class="obligatoire">*</span></label>
-                                           <input id="confirm_email" type="email" placeholder="Entrez à nouveau votre Email" class="form-group form-control" required>
-                                       </div>
-                                   </div>
-                               </div>
-                               <div class="row">
-                                   <div class="col-md-4">
-                                       <label>{{ "Code du pays"|trans }} <span class="obligatoire">*</span></label>
-                                       {{ form_widget(form.customer.phoneCountrycode,{attr:{class:'select-border selectpicker'}}) }}
-                                   </div>
-                                   <div class="col-md-4">
-                                       <div class="input-phone input-icon icon-v2">
-                                           <label>{{ "Numéro du téléphone"|trans }} <span class="obligatoire">*</span></label>
-                                           {{ form_widget(form.customer.phoneNumber,{attr:{placeholder:'Entrez votre numéro',class:'form-group'}}) }}
-                                       </div>
-                                   </div>
-                                   <div class="col-md-4">
-                                       <label>{{ "Pays"|trans }} <span class="obligatoire">*</span></label>
-                                       {{ form_widget(form.customer.country,{attr:{class:'form-group select-border selectpicker'}}) }}
-
-                                   </div>
-                               </div>
 
                             </div>
                         </div>
@@ -118,7 +143,8 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="input-calendar input-icon icon-v2">
-                                            <label>{{ "Date de naissance"|trans }} <span class="obligatoire">*</span></label>
+                                            <label>{{ "Date de naissance"|trans }} <span
+                                                        class="obligatoire">*</span></label>
                                             {{ form_widget(frm.birthDate,{attr:{placeholder:'Entrez votre date de naissance', class:'form-group'}}) }}
                                         </div>
                                     </div>
@@ -129,14 +155,13 @@
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6">
-                                        <div class="input-icon icon-v2">
-                                            <label>{{ "Passeport"|trans }} <span class="obligatoire">*</span></label>
-                                            {{ form_widget(frm.passportNumber,{attr:{placeholder:'Entrez votre numéro passeport', class:'form-group'}}) }}
-                                        </div>
+                                        <label>{{ "Passeport"|trans }} {% if frm.passportNumber.vars.required == true %} <span class="obligatoire">*</span>{% endif %}</label>
+                                        {{ form_widget(frm.passportNumber,{attr:{placeholder:'Entrez votre numéro passeport', class:'form-group'}}) }}
                                     </div>
                                     <div class="col-md-6" id="input-daterange">
                                         <div class="input-calendar input-icon icon-v2">
-                                            <label>{{ "Date d'expiration Passeport"|trans }} <span class="obligatoire">*</span></label>
+                                            <label>{{ "Date d'expiration Passeport"|trans }} {% if frm.passportExpirationDate.vars.required == true %} <span
+                                                        class="obligatoire">*</span>{% endif %}</label>
                                             {{ form_widget(frm.passportExpirationDate,{attr:{placeholder:'Entrez la date dexpiration passeport', class:'form-group'}}) }}
                                         </div>
                                     </div>
@@ -154,7 +179,8 @@
                                             </div>
                                             <div class="col-md-4">
                                                 <div class="input-user input-icon icon-v2">
-                                                    <label>{{ "Prénom"|trans }} <span class="obligatoire">*</span></label>
+                                                    <label>{{ "Prénom"|trans }} <span
+                                                                class="obligatoire">*</span></label>
                                                     {{ form_widget(frm.infant.firstname,{attr:{placeholder:'Entrez votre prénom',class:'form-group'}}) }}
                                                 </div>
                                             </div>
@@ -168,28 +194,69 @@
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="input-marker input-icon icon-v2">
-                                                    <label>{{ "Date de naissance"|trans }} <span class="obligatoire">*</span></label>
+                                                    <label>{{ "Date de naissance"|trans }} <span
+                                                                class="obligatoire">*</span></label>
                                                     {{ form_widget(frm.infant.birthDate,{attr:{placeholder:'Entrez votre date de naissance', class:'form-group'}}) }}
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
-                                                <label>{{ "Nationalité"|trans }} <span class="obligatoire">*</span></label>
+                                                <label>{{ "Nationalité"|trans }} <span
+                                                            class="obligatoire">*</span></label>
                                                 {{ form_widget(frm.infant.nationality,{attr:{class:'form-group select-border selectpicker'}}) }}
                                             </div>
                                         </div>
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="input-icon icon-v2">
-                                                    <label>{{ "Passeport"|trans }} <span class="obligatoire">*</span></label>
+                                                    <label>{{ "Passeport"|trans }} <span
+                                                                class="obligatoire">*</span></label>
                                                     {{ form_widget(frm.infant.passportNumber,{attr:{placeholder:'Entrez votre numéro passeport', class:'form-group'}}) }}
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="input-calendar input-icon icon-v2">
-                                                    <label>{{ "Date d'expiration Passeport"|trans }} <span class="obligatoire">*</span></label>
+                                                    <label>{{ "Date d'expiration Passeport"|trans }} <span
+                                                                class="obligatoire">*</span></label>
                                                     {{ form_widget(frm.infant.passportExpirationDate,{attr:{placeholder:'Entrez la date dexpiration passeport', class:'form-group'}}) }}
                                                 </div>
                                             </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="row">
+                                    {% if frm.prefixTel is defined %}
+                                        <div class="col-md-4">
+                                            <label>{{ "Code du pays"|trans }} {% if frm.prefixTel.vars.required == true %} <span class="obligatoire">*</span>{% endif %}</label>
+                                            {{ form_widget(frm.prefixTel,{attr:{class:'select-border selectpicker'}}) }}
+                                        </div>
+                                    {% endif %}
+                                    {% if frm.tel is defined %}
+                                        <div class="col-md-4">
+                                            <div class="input-phone input-icon icon-v2">
+                                                <label>{{ "Numéro du téléphone"|trans }} {% if frm.tel.vars.required == true %} <span
+                                                            class="obligatoire">*</span>{% endif %}</label>
+                                                {{ form_widget(frm.tel,{attr:{placeholder:'Entrez votre numéro',class:'form-group'}}) }}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                    {% if frm.email is defined %}
+                                        <div class="col-md-4">
+                                            <div class="input-email input-icon icon-v2">
+                                                <label>{{ "Email"|trans }} {% if frm.email.vars.required == true %} <span class="obligatoire">*</span>{% endif %}</label>
+                                                {{ form_widget(frm.email,{attr:{placeholder:'Entrez votre Email',class:'form-group'}}) }}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                    {% if frm.FrequentFlyerNumber is defined %}
+                                        <div class="col-md-6">
+                                            <label>{{ "Numéro voyageur fréquent"|trans }} {% if frm.FrequentFlyerNumber.vars.required == true %} <span class="obligatoire">*</span>{% endif %}</label>
+                                            {{ form_widget(frm.FrequentFlyerNumber,{attr:{placeholder:'Entrez votre carte numéro voyageur fréquent',class:'form-group'}}) }}
+                                        </div>
+                                    {% endif %}
+                                    {% if frm.idCarteNationale is defined %}
+                                        <div class="col-md-6">
+                                            <label>{{ "Numéro carte nationale"|trans }} {% if frm.idCarteNationale.vars.required == true %} <span class="obligatoire">*</span>{% endif %}</label>
+                                            {{ form_widget(frm.idCarteNationale,{attr:{placeholder:'Entrez votre carte nationale',class:'form-group'}}) }}
                                         </div>
                                     {% endif %}
                                 </div>
@@ -217,9 +284,9 @@
                                 </div>
                             </div>
                         </div>
-                            {# <div class="col-md-12 input-checkbox-group-addon">
-                                 {{ form_widget(form.onholdbooking) }}
-                             </div>#}
+                        {# <div class="col-md-12 input-checkbox-group-addon">
+                             {{ form_widget(form.onholdbooking) }}
+                         </div>#}
                         <br>
                         <div class="detail-paiement">
                             <div class="info-title">
@@ -236,7 +303,8 @@
                                         <li {% if loop.first %}class="active"{% endif %}>
                                             <a data-toggle="tab"
                                                onclick="$('#method{{ loop.index }} [name=payment_type]:first').prop('checked',true) ; $('#method{{ loop.index }} [name=point_vente]:first').prop('checked',true)"
-                                               href="#method{{ loop.index }}" class="{% if departALG == '0' and method == "Paiement en ligne" %} hidden {% endif %}"><b>{{ method }}</b></a>
+                                               href="#method{{ loop.index }}"
+                                               class="{% if departALG is not null and departALG == '0' and method == "Paiement en ligne" %} hidden {% endif %}"><b>{{ method }}</b></a>
                                         </li>
                                     {% endfor %}
                                 </ul>
@@ -289,9 +357,9 @@
                         </div>
                         <hr>
                         {#<div class="col-md-12">#}
-                            <button type="submit" class="btn btn-success btn-submit btn-tarif-dispo">Finalisez ma
-                                réservation
-                            </button>
+                        <button type="submit" class="btn btn-success btn-submit btn-tarif-dispo">Finalisez ma
+                            réservation
+                        </button>
                         {#</div>#}
                         {{ form_widget(form._token) }}
                         {{ form_end(form) }}
@@ -309,14 +377,17 @@
                             {% if typeVol == 3 %}
                                 <br>
                                 {% for flight in flights %}
-                            {{ loop.index }}. {{ flight.departure.airoport_name }} - {{ flight.arrival.airoport_name }} <br>
+                                    {{ loop.index }}. {{ flight.departure.airoport_name }} - {{ flight.arrival.airoport_name }}
+                                    <br>
                                 {% endfor %}
                             {% else %}
-                                {{ flights|first.departure.airoport_name }} - {{ flights|first.arrival.airoport_name }}<br>
+                                {{ flights|first.departure.airoport_name }} - {{ flights|first.arrival.airoport_name }}
+                                <br>
                             {% endif %}
                             <span class="font-size-15">Type vol :</span> {% if typeVol == 1 %} Aller-simple {% elseif typeVol == 2 %} Aller-retour {% else %} Multi-destination {% endif %}
                             <br>
-                            <span class="font-size-15">Départ {% if typeVol == 3 %} 1 {% endif %} : </span> Le {{ flights|first.segments|first.departure.date }}
+                            <span class="font-size-15">Départ {% if typeVol == 3 %} 1 {% endif %} : </span>
+                            Le {{ flights|first.segments|first.departure.date }}
                             à {{ flights|first.segments|first.departure.time }}
                             <br>
                             {% if typeVol == 2 %}
@@ -325,8 +396,8 @@
                             {% else %}
                                 {% for flight in flights %}
                                     {% if loop.index > 1 %}
-                                    <span class="font-size-15">Départ {{ loop.index }} : </span> Le {{ flight.segments|first.departure.date }}
-                                    à {{ flight.segments|first.departure.time }}
+                                        <span class="font-size-15">Départ {{ loop.index }} : </span> Le {{ flight.segments|first.departure.date }}
+                                        à {{ flight.segments|first.departure.time }}
                                     {% endif %}
                                 {% endfor %}
                             {% endif %}
@@ -391,7 +462,8 @@
         });
 
 
-        var email = document.getElementById("form_customer_email") , confirm_email = document.getElementById("confirm_email");
+        var email = document.getElementById("form_customer_email"),
+            confirm_email = document.getElementById("confirm_email");
 
         function validateEmail() {
             if (email.value != confirm_email.value) {

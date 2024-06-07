@@ -2350,3 +2350,25 @@ $(window).scroll(function () {
         $('.advanced-search-mobile').removeClass('sticky-advanced-search')
     }
 });
+
+
+/*add with HtMl syntax in custom projects Please do not delete it CHD*/
+ const article = document.querySelector("#content");
+const button = document.querySelector("#read-more");
+
+button.addEventListener("click", readMore);
+
+function readMore() {
+    if (article.className == "open") {
+        // Read less
+        article.className = "";
+
+        button.innerHTML = "Afficher plus";
+    }
+    else
+    {
+        article.className = "open";
+        button.className="position-relative"
+        button.innerHTML = "Afficher moins";
+    }
+}
