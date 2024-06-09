@@ -85,7 +85,7 @@ class IndexController extends AbstractController
     /**
      * @Route("/verif-couponreduction/{produit}/{code}/{achat}/{vente}/{checkin}/{nuitees}/{hotel}",
      *     options={"expose"=true},
-     *     defaults={"produit":"SHT", "hotel":null}
+     *     defaults={"produit":"SHT", "hotel":null},
      *     name="verif_couponreduction")
      */
     public function verifCouponReduction($produit, $code, $achat, $vente, $checkin, $nuitees, $hotel,WSCMS $WSCMS): Response
