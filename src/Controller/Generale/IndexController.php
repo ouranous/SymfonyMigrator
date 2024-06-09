@@ -11,6 +11,7 @@ use App\Service\WSSejourHotel;
 use App\Twig\Extension\GeneraleExtension;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Validator\Constraints\Positive;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -79,6 +80,17 @@ class IndexController extends AbstractController
             'classe' => $classe
         ]);
 
+    }
+
+    /**
+     * @Route("/verif-couponreduction/{produit}/{code}/{achat}/{vente}/{checkin}/{nuitees}/{hotel}",
+     *     options={"expose"=true},
+     *     defaults={"produit":"SHT", "hotel":null}
+     *     name="verif_couponreduction")
+     */
+    public function verifCouponReduction($produit, $code, $achat, $vente, $checkin, $nuitees, $hotel,WSCMS $WSCMS): Response
+    {
+        return new JsonResponse($WSCMS->CouponReduction(['hotel' => $hotel, 'code' => $code, 'achat' => $achat, 'vente' => $vente, 'checkin' => $checkin, 'nuitees' => $nuitees, 'produit' => $produit]));
     }
 
     /**
