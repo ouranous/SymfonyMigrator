@@ -69,16 +69,6 @@ class IndexController extends AbstractController
         return new JsonResponse($sejourHotel->HotelSearch(json_decode(base64_decode($_GET['HotelSearch']), true)));
     }
 
-    /**
-     * @Route("/verif-couponreduction/{hotel}/{code}/{achat}/{vente}/{checkin}/{nuitees}",
-     *     options={"expose"=true},
-     *     name="verif_couponreduction")
-     */
-    public function verifCouponReduction($hotel, $code, $achat, $vente, $checkin, $nuitees, WSCMS $WSCMS): Response
-    {
-        return new JsonResponse($WSCMS->CouponReduction(['hotel' => $hotel, 'code' => $code, 'achat' => $achat, 'vente' => $vente, 'checkin' => $checkin, 'nuitees' => $nuitees, 'produit' => 'SHT']));
-    }
-
     public function tarifDispo(WSSejourHotel $sejourHotel, WSCMS $WSCMS, Trail $trail, Session $session, Request $request, SluggerInterface $slugger): Response
     {
         $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
