@@ -315,7 +315,8 @@ class IndexController extends AbstractController
 
         if (isset($_SERVER['ROUTE_ACCUEIL']) and $_SERVER['ROUTE_ACCUEIL'] == 'details_hotel')
             return $this->redirectToRoute('details_hotel', array_merge(json_decode($_SERVER['PARAMS_ROUTE_ACCUEIL'], true), [
-                'city' => $request->get('city'),
+                'source' => $request->get('source'),
+                'city' => $request->get('ville'),
                 'checkin' => $request->get('checkin'),
                 'nuitees' => $request->get('nuitees'),
                 'rooms' => $request->get('rooms')
