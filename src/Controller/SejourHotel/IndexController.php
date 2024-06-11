@@ -316,12 +316,20 @@ class IndexController extends AbstractController
         return new JsonResponse(array('tarifjour' => $result, 'stopsales' => []));
     }
 
-    public function searchHotel($ville, $hotel, $hotelMonde): Response
+    public function searchHotel($ville, $hotel, $hotelMonde, Request $request): Response
     {
         if (!$this->service->hasModule('sejour')) {
             $this->addFlash('danger', 'Produit sans licence');
             return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
         }
+
+        if (isset($_SERVER['ROUTE_ACCUEIL']) and $_SERVER['ROUTE_ACCUEIL'] == 'details_hotel')
+            return $this->redirectToRoute('details_hotel', array_merge(json_decode($_SERVER['PARAMS_ROUTE_ACCUEIL'], true), [
+                'city' => $request->get('city'),
+                'checkin' => $request->get('checkin'),
+                'nuitees' => $request->get('nuitees'),
+                'rooms' => $request->get('rooms')
+            ]));
 
         if (!$hotelMonde)
             $villes = $this->cms->Ville()['Villes'];
