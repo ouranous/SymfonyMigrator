@@ -4,6 +4,8 @@
             opacity: 0;
         }
     }
+
+
 </style>
 
 <div class="container container-setting">
@@ -338,6 +340,8 @@
                                 </ul>
                                 <div class="tab-content">
 
+
+
                                     <div v-for="(mode , index_mode) in methodPayment" :id="'mode.value-' + index_mode"
                                          class="tab-pane fade"
                                          :class="{ 'in active': typePayment[index_mode].map(x => x['value']).includes(request.HotelBooking.MethodPayment) && mode.franchise == franchise }">
@@ -360,25 +364,65 @@
 
                                         <h5 class="mt-2 mb-2" v-show="viewPointVente">  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
 
-                                        <div v-show="viewPointVente" class="custom-control custom-radio pt-vente-tarif"
-                                             v-for="(point_vente , index) in pointsVente.filter(p => p.details.franchise == franchise)"
-                                             id="pointVente">
 
-                                            <input type="radio" :id="'pointvente' + point_vente.id"
-                                                   :value="point_vente.id"
-                                                   name="pointVente" v-model="request.HotelBooking.PointVente"
-                                                   class="custom-control-input pointvente">
-                                            <label class="custom-control-label label-pt-vente-tarif"
-                                                   :for="'pointvente' + point_vente.id">
-                                                <span class="font-weight-500"> ${ point_vente.details.libelle }</span>
-                                                <p class="mb-1 margin-no">
-                                                    <i class="fa fa-map-marker"></i> ${ point_vente.details.adresse }
-                                                    <br>
-                                                    <i class="fa fa-phone"></i>
-                                                    ${ point_vente.details.tel1 }
-                                                </p>
-                                            </label>
+                                        <div class="block-item-text">
+                                            <input type="checkbox" hidden class="read-more-state" id="read-more">
+                                            <div class="read-more-wrap">
+                                                <div v-show="viewPointVente" class="custom-control custom-radio pt-vente-tarif"
+                                                     v-for="(point_vente , index) in pointsVente.filter(p => p.details.franchise == franchise).slice(0,3)"
+                                                     id="pointVente">
+                                                    <label class="custom-control-label label-pt-vente-tarif"
+                                                           :for="'pointvente' + point_vente.id">
+                                                    <input type="radio" :id="'pointvente' + point_vente.id"
+                                                           :value="point_vente.id"
+                                                           name="pointVente" v-model="request.HotelBooking.PointVente"
+                                                           class="custom-control-input pointvente">
+
+                                                        <span class="font-weight-500-libelle"> ${ point_vente.details.libelle }</span>
+                                                        <p class="mb-1 margin-no">
+                                                            <i class="fa fa-map-marker"></i> ${ point_vente.details.adresse }
+                                                            <br>
+                                                            <i class="fa fa-phone"></i>
+                                                            ${ point_vente.details.tel1 }
+                                                        </p>
+                                                    </label>
+                                                </div>
+
+
+                                                    <div class="read-more-target">
+                                                        <div v-show="viewPointVente" class="custom-control custom-radio pt-vente-tarif"
+                                                             v-for="(point_vente , index) in pointsVente.filter(p => p.details.franchise == franchise).slice(4)"
+                                                             id="pointVente">
+                                                            <label class="custom-control-label label-pt-vente-tarif"
+                                                                   :for="'pointvente' + point_vente.id">
+                                                            <input type="radio" :id="'pointvente' + point_vente.id"
+                                                                   :value="point_vente.id"
+                                                                   name="pointVente" v-model="request.HotelBooking.PointVente"
+                                                                   class="custom-control-input pointvente">
+
+                                                                <span class="font-weight-500-libelle"> ${ point_vente.details.libelle }</span>
+                                                                <p class="mb-1 margin-no">
+                                                                    <i class="fa fa-map-marker"></i> ${ point_vente.details.adresse }
+                                                                    <br>
+                                                                    <i class="fa fa-phone"></i>
+                                                                    ${ point_vente.details.tel1 }
+                                                                </p>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+
+
+                                            </div>
+
+
+                                                <label for="read-more" class="read-more-trigger_closed" v-if="pointsVente.length > 3" v-show="viewPointVente">Afficher Plus</label>
+                                                <label for="read-more" class="read-more-trigger_opened" v-if="pointsVente.length > 3" v-show="viewPointVente">Afficher moins</label>
+
                                         </div>
+
+
+
+
                                     </template>
 
 
