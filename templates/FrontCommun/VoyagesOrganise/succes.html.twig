@@ -1,6 +1,75 @@
 {% extends 'FrontCommun/base.html.twig' %}
 {% block title %}Succés{% endblock %}
 
+{% block head %}
+
+    <script>
+
+        BookingCreation ={{ succes.Resultat|json_encode|raw }}
+
+        switch (BookingCreation.type) {
+            case 1:
+                category = 'Voyage Organise';
+                break;
+            case 2:
+                category = 'Voyage A La Carte';
+                break;
+            case 3:
+                category = 'Programme Organise';
+                break;
+            case 4:
+                category = 'Programme A La Carte';
+                break;
+
+            case 5:
+                category = 'Croisiere';
+                break;
+            case 6:
+                category = 'Omra';
+                break;
+
+            case 7:
+                category = 'Omra A La Carte';
+                break;
+
+            case 8:
+                category = 'Evenement';
+                break;
+        }
+
+        dataLayer.push({ ecommerce: null });
+        dataLayer.push({
+            'event':'purchase',
+            'ecommerce': {
+                'purchase': {
+                    'actionField': {
+                        'transactionId': BookingCreation.id,
+                        'transactionAffiliation': {{ app.request.get('Paiement')|json_encode|raw }}, // variable : paiement en ligne ou Agence
+                        'transactionTotal': BookingCreation.total,
+                        'transactionTax': 0,
+                        'transactionShipping': 0,
+                        'currency': 'TND'
+                    },
+                    'products': [
+
+                        {
+
+                            'id':  BookingCreation.idVoyage,
+                            'name': BookingCreation.voyage,
+                            'quantity': 1,
+                            'price': BookingCreation.total,
+                            'category': category,
+
+                        }
+                    ]
+                }
+            }
+        });
+    </script>
+
+{% endblock %}
+
+
 {% block body %}
     <section id="section-body">
         <div class="container">
