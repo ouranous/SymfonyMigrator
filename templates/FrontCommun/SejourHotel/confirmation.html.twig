@@ -1,6 +1,43 @@
 {% extends 'FrontCommun/base.html.twig' %}
 {% block title %}Succés{% endblock %}
 
+{% block head %}
+
+    <script>
+
+        BookingCreation ={{ BookingCreation|json_encode|raw }}
+
+        dataLayer.push({ ecommerce: null });
+        dataLayer.push({
+            'event':'purchase',
+            'ecommerce': {
+                'purchase': {
+                    'actionField': {
+                        'transactionId': BookingCreation.Id,
+                        'transactionAffiliation': {{ app.request.get('Paiement')|json_encode|raw }}, // variable : paiement en ligne ou Agence
+                        'transactionTotal': BookingCreation.TotalPriceB2B,
+                        'transactionTax': 0,
+                        'transactionShipping': 0,
+                        'currency': 'TND'
+                    },
+                    'products': [
+
+                        {
+
+                            'id':  BookingCreation.Hotel.Id,
+                            'name': BookingCreation.Hotel.Name,
+                            'quantity': 1,
+                            'price': BookingCreation.TotalPriceB2B,
+                            'category': 'Hotel',
+
+                        }
+                    ]
+                }
+            }
+        });
+    </script>
+
+{% endblock %}
 {% block body %}
     {% include checkCustomTemplate("SejourHotel/confirmation-content.html.twig") %}
 {% endblock %}
@@ -45,7 +82,9 @@
         });
         // ************************* END confetti ********************************
         BookingCreation ={{ BookingCreation|json_encode|raw }}
-console.log("BookingCreation ======>",BookingCreation);
+        console.log("BookingCreation ======>",BookingCreation);
+
+
         var vjsRecap = new Vue({
             el: "#vjs-confirm",
             data: {

@@ -6,7 +6,7 @@
     {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
         <link rel="stylesheet" href="{{ asset('assets-commun/css/numerotation-form.css') }}">
     {% endif %}
-
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/readmore.css') }}">
     {% include checkCustomTemplate("SejourHotel/tarif-dispo-content.html.twig") %}
 
 {% endblock %}
@@ -258,6 +258,7 @@
                     $("i#load-coupon").removeClass("hidden")
 
                     $.get(Routing.generate('verif_couponreduction', {
+                        produit: 'SHT',
                         achat: BookingCreation.TotalPurchase,
                         vente: BookingCreation.SubTotal,
                         nuitees: this.sejour.nuitees,
@@ -266,7 +267,8 @@
                         code: encodeURIComponent(this.coupon.code)
                     }), function (data) {
                         if (data.error !== undefined)
-                            viewAlert(`Code coupon <b class="text-danger">${vjsRecap.coupon.code}</b> invalid`, "danger")
+                            viewAlert(data.error, "danger")
+                            //viewAlert(`Code coupon <b class="text-danger">${vjsRecap.coupon.code}</b> invalid`, "danger")
                         else if (data.reduction !== undefined) {
                             vjsRecap.coupon.montant = parseFloat(data.reduction).formatMoney(3, ',', ' ')
                             vjsRecap.coupon.amount = data.reduction
@@ -321,6 +323,5 @@
             $('input:not(:checked)').parent().removeClass("pt-vente-select");
             $('input:checked').parent().addClass("pt-vente-select");
         });
-
-    </script
+    </script>
 {% endblock %}

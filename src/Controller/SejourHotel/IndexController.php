@@ -69,16 +69,6 @@ class IndexController extends AbstractController
         return new JsonResponse($sejourHotel->HotelSearch(json_decode(base64_decode($_GET['HotelSearch']), true)));
     }
 
-    /**
-     * @Route("/verif-couponreduction/{hotel}/{code}/{achat}/{vente}/{checkin}/{nuitees}",
-     *     options={"expose"=true},
-     *     name="verif_couponreduction")
-     */
-    public function verifCouponReduction($hotel, $code, $achat, $vente, $checkin, $nuitees, WSCMS $WSCMS): Response
-    {
-        return new JsonResponse($WSCMS->CouponReduction(['hotel' => $hotel, 'code' => $code, 'achat' => $achat, 'vente' => $vente, 'checkin' => $checkin, 'nuitees' => $nuitees, 'produit' => 'SHT']));
-    }
-
     public function tarifDispo(WSSejourHotel $sejourHotel, WSCMS $WSCMS, Trail $trail, Session $session, Request $request, SluggerInterface $slugger): Response
     {
         $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
@@ -195,8 +185,21 @@ class IndexController extends AbstractController
         ]);
     }
 
-    public function detailsHotel($id, $source, $city, WSSejourHotel $sejourHotel, Trail $trail, Session $session): Response
+    public function detailsHotel($id, $source, $city, WSSejourHotel $sejourHotel, Trail $trail, Session $session, Request $request): Response
     {
+        if ($request->get('_route') != "details_hotel_custom") {
+            try {
+                $hotels = $this->cms->Hotel()['Hotels'];
+                $_route_params = $request->get('_route_params');
+                $customUrl = $this->generateUrl('details_hotel_custom', array_merge($_route_params, ['nameCity' => array_column($hotels, null, 'hotel')[$_route_params['slug']]['ville']]));
+                return $this->redirect($customUrl);
+            } catch (\Exception $exception) {
+            }
+        }
+
+        if (isset($_GET['id']))
+            $id = $_GET['id'];
+
         $trail->add('Liste Hôtels', 'sejour_hotel_availability', $session->get('last_route_params.sejour_hotel_availability', []));
         $prm = ["Hotel" => $id, "Source" => $source == "~" ? "all" : $source];
         if ($source != '~' && $city != '~')
@@ -303,12 +306,21 @@ class IndexController extends AbstractController
         return new JsonResponse(array('tarifjour' => $result, 'stopsales' => []));
     }
 
-    public function searchHotel($ville, $hotel, $hotelMonde): Response
+    public function searchHotel($ville, $hotel, $hotelMonde, Request $request): Response
     {
         if (!$this->service->hasModule('sejour')) {
             $this->addFlash('danger', 'Produit sans licence');
             return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
         }
+
+        if (isset($_SERVER['ROUTE_ACCUEIL']) and $_SERVER['ROUTE_ACCUEIL'] == 'details_hotel')
+            return $this->redirectToRoute('details_hotel', array_merge(json_decode($_SERVER['PARAMS_ROUTE_ACCUEIL'], true), [
+                'source' => $request->get('source'),
+                'city' => $request->get('ville'),
+                'checkin' => $request->get('checkin'),
+                'nuitees' => $request->get('nuitees'),
+                'rooms' => $request->get('rooms')
+            ]));
 
         if (!$hotelMonde)
             $villes = $this->cms->Ville()['Villes'];

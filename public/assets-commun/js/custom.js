@@ -2350,3 +2350,5 @@ $(window).scroll(function () {
         $('.advanced-search-mobile').removeClass('sticky-advanced-search')
     }
 });
+
+

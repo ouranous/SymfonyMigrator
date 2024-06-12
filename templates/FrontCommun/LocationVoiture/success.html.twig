@@ -1,6 +1,44 @@
 {% extends "FrontCommun/base.html.twig" %}
 {% block title %}Succès{% endblock %}
 
+{% block head %}
+
+    <script>
+
+        BookingCreation ={{ success.Resultat|json_encode|raw }}
+
+        dataLayer.push({ ecommerce: null });
+        dataLayer.push({
+            'event':'purchase',
+            'ecommerce': {
+                'purchase': {
+                    'actionField': {
+                        'transactionId': BookingCreation.id,
+                        'transactionAffiliation': {{ app.request.get('Paiement')|json_encode|raw }}, // variable : paiement en ligne ou Agence
+                        'transactionTotal': BookingCreation.total,
+                        'transactionTax': 0,
+                        'transactionShipping': 0,
+                        'currency': 'TND'
+                    },
+                    'products': [
+
+                        {
+
+                            'id':  BookingCreation.IdVoiture,
+                            'name': BookingCreation.vehicule,
+                            'quantity': 1,
+                            'price': BookingCreation.total,
+                            'category': 'Location Voiture',
+
+                        }
+                    ]
+                }
+            }
+        });
+    </script>
+
+{% endblock %}
+
 {% block body %}
     <section id="section-body">
         <div class="container">
