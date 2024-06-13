@@ -190,8 +190,21 @@ class IndexController extends AbstractController
         if ($request->get('_route') != "details_hotel_custom") {
             try {
                 $hotels = $this->cms->Hotel()['Hotels'];
+                $villesById = array_column($this->cms->Ville()['Villes'], null, 'id');
+                $hotelsBySlug = array_column($hotels, null, 'hotel');
+                $hotelsById = array_column($hotels, null, 'id');
                 $_route_params = $request->get('_route_params');
-                $customUrl = $this->generateUrl('details_hotel_custom', array_merge($_route_params, ['nameCity' => array_column($hotels, null, 'hotel')[$_route_params['slug']]['ville']]));
+                $nameCity="~";
+                if (isset($villesById[$_route_params['city']]))
+                    $nameCity = $villesById[$_route_params['city']]['ville'];
+
+                if (isset($hotelsById[$_route_params['id']]))
+                    $nameCity = $hotelsById[$_route_params['id']]['ville'];
+
+                if (isset($hotelsBySlug[$_route_params['slug']]))
+                    $nameCity = $hotelsBySlug[$_route_params['slug']]['ville'];
+
+                $customUrl = $this->generateUrl('details_hotel_custom', array_merge($_route_params, ['nameCity' => $nameCity]));
                 return $this->redirect($customUrl);
             } catch (\Exception $exception) {
             }
