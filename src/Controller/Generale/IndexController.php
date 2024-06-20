@@ -297,7 +297,7 @@ class IndexController extends AbstractController
                     if ($result['SendMail'] == 1) {
                         $msg = "<span style='color:green;font-size: 14px;'>Votre message a été Envoyé avec succès !</span>";
                         $this->addFlash('success', 'Félicitation votre message a été envoyé avec succès! ');
-                        return $this->redirectToRoute('contact');
+                        return $this->redirectToRoute('contact_ok');
                     } else
                         $msg = '<span style="color:red;font-size: 14px;">Echèc d\'envoi</span>';
                 } catch (\Exception $e) {
@@ -319,8 +319,13 @@ class IndexController extends AbstractController
 
         ));
     }
-
-
+    /**
+     * @Route ("/envoi=Ok", name="contact_ok")
+     */
+    public function contact_ok()
+    {
+        return $this->render($this->service->checkCustomTemplate('contact_ok.html.twig'));
+    }
     /**
      * @Route ("/sendPayment", name="sendPayment")
      */
