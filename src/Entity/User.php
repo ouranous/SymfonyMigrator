@@ -7,14 +7,14 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
-use Scheb\TwoFactorBundle\Model\Email\TwoFactorInterface;
+#use Scheb\TwoFactorBundle\Model\Email\TwoFactorInterface;
 
 /**
  * @ORM\Entity(repositoryClass=UserRepository::class)
  * @UniqueEntity(fields={"username"}, message="unique.username")
  * @UniqueEntity(fields={"email"}, message="unique.email")
  */
-class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFactorInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface//, TwoFactorInterface
 {
     /**
      * @ORM\Id
@@ -74,10 +74,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
      */
     private $isVerified = false;
 
-    /**
-     * @ORM\Column(type="string", nullable=true)
-     */
-    private $authCode;
+//    /**
+//     * @ORM\Column(type="string", nullable=true)
+//     */
+//    private $authCode;
 
     public function getId(): ?int
     {
