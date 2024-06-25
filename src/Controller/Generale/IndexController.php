@@ -1202,6 +1202,254 @@ class IndexController extends AbstractController
         ));
     }
 
+
+
+
+    /**
+     * @Route("/omra-carte", name="omra-carte-form")
+     */
+    public function formomraCarte(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
+    {
+        $infoAgence = $generaleExtension->getAgence()['information'];
+        $form = $this->createFormBuilder(null, ['csrf_protection' => true])
+            ->add('nombreadultes', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nombre adulte'
+                ]
+            ))
+            ->add('nombreenfant', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nombre d enfant'
+                ]
+            ))
+            ->add('nombrebebe', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nombre bébés'
+                ]
+            ))
+            ->add('civilite', ChoiceType::class, [
+                'choices' => [
+                    'Mr' => 'Mr',
+                    'Mme' => 'Mme',
+                    'Mlle' => 'Mlle',
+                ]
+
+            ])
+            ->add('nom', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'nom & prénom'
+                ]
+            ))
+            ->add('tel', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Entrer votre Téléphone'
+                ]
+            ))
+            ->add('email', EmailType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Entrer votre email'
+                ]
+            ))
+            ->add('depart', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'ville départ'
+                ]
+            ))
+            ->add('start', DateType::class, array(
+                'required' => TRUE,
+                'format' => 'yyyy-MM-dd',
+                'widget' => 'single_text',
+            ))
+            ->add('room_type', ChoiceType::class, [
+                'choices' => [
+                    'Single' => 'Single',
+                    'Double' => 'Double',
+                    'Triple' => 'Triple',
+                    'Quadruple' => 'Quadruple',
+                    'Junior suite' => 'Junior suite',
+                    'Deluxe suite' => 'Deluxe suite',
+                    'Royal suite' => 'Royal suite'
+                ]
+            ])
+            ->add('visa_type', ChoiceType::class, [
+                'choices' => [
+                    'Touristique' => 'Touristique',
+                    'Hajj' => 'Hajj',
+                    'Schengen' => 'Triple',
+                    'Quadruple' => 'Schengen',
+                    'Omra' => 'Omra',
+                    'Américain (USA)' => 'Américain (USA)'
+
+                ]
+            ])
+            ->add('Hotel_list_makka', ChoiceType::class, [
+                'choices' => [
+                    'Swissotel Al Maqam Makkah' => 'Swissotel Al Maqam Makkah',
+                    'Swissotel Makkah' => 'Swissotel Makkah',
+                    'Al Shohada Hotel' => 'Al Shohada Hotel',
+                    'Jabal Omar Hyatt Regency Makkah' => 'Jabal Omar Hyatt Regency Makkah',
+                    'Fairmont Makkah Clock Royal Tower' => 'Fairmont Makkah Clock Royal Tower',
+                    'Raffles Makkah Palace' => 'Raffles Makkah Palace',
+                    'Anjum Hotel Makkah' => 'Anjum Hotel Makkah',
+                    'Pullman Zamzam Makkah' => 'Pullman Zamzam Makkah',
+                    'Hilton Makkah' => 'Hilton Makkah',
+                    'Shaza Makkah' => 'Shaza Makkah',
+                    'Sheraton Makkah ' => 'Sheraton Makkah ',
+
+                ]
+            ])
+            ->add('Hotel_list_medine', ChoiceType::class, [
+                'choices' => [
+                    'Swissotel Madinah Hilton' => 'Swissotel Madinah Hilton',
+                    ' Intercontinental Madinah-Dar Al Iman' => ' Intercontinental Madinah-Dar Al Iman',
+                    'Hôtel pullman Zamzam Madinah' => 'Hôtel pullman Zamzam Madinah',
+                    'Sofitel Shahd Al Madinah' => 'Sofitel Shahd Al Madinah',
+                    'Intercontinental Dar Al Hijra' => 'Intercontinental Dar Al Hijra',
+                    'Intercontinental Madinah-Dar Al Iman' => 'Intercontinental Madinah-Dar Al Iman',
+                    'Dar Al Taqwa Hotel Madinah' => 'Dar Al Taqwa Hotel Madinah',
+                    'Pullman Zamzam Makkah' => 'Pullman Zamzam Makkah',
+                    'The Oberoi, Madina' => 'The Oberoi, Madina'
+
+                ]
+            ])
+            ->add('typetransfert', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Type de transfert'
+                ]
+            ))
+            ->add('nbrjourmakka', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nombre de jour makka'
+                ]
+            ))
+            ->add('nbrjourmedina', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nombre de jour medine'
+                ]
+            ))
+            ->add('subject', TextareaType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Commentaire'
+                ]
+            ))
+            ->add('code_formulaire', HiddenType::class, array('required' => false, 'data' => 'Formulaire_Omra_carte',));
+
+        $form = $form->getForm();
+        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+
+            try {
+                parse_str($request->request->get('form'), $form);
+                $data = $form['form'];
+                $body = $this->renderView($this->service->checkCustomTemplate('formulaire_mail_omra_carte.html.twig'), array(
+                    'nom' => $data['nom'],
+                    'start' => $data['start'],
+                    'depart' => $data['depart'],
+                    'email' => $data['email'],
+                    'nombreadultes' => $data['nombreadultes'],
+                    'nombreenfant' => $data['nombreenfant'],
+                    'nombrebebe' => $data['nombrebebe'],
+                    'civilite' => $data['civilite'],
+                    'tel' => $data['tel'],
+                    'room_type' => $data['room_type'],
+                    'visa_type' => $data['visa_type'],
+                    'Hotel_list_makka' => $data['Hotel_list_makka'],
+                    'Hotel_list_medine' => $data['Hotel_list_medine'],
+                    'typetransfert' => $data['typetransfert'],
+                    'nbrjourmakka' => $data['nbrjourmakka'],
+                    'subject' => $data['subject'],
+                ));
+                $params = array(
+                    'nom' => $data['nom'],
+                    'tel' => $data['tel'],
+                    'email' => $data['email'],
+                    'start' => $data['start'],
+                    'depart' => $data['depart'],
+                    'nombreadultes' => $data['nombreadultes'],
+                    'nombreenfant' => $data['nombreenfant'],
+                    'nombrebebe' => $data['nombrebebe'],
+                    'room_type' => $data['room_type'],
+                    'visa_type' => $data['visa_type'],
+                    'Hotel_list_makka' => $data['Hotel_list_makka'],
+                    'Hotel_list_medine' => $data['Hotel_list_medine'],
+                    'typetransfert' => $data['typetransfert'],
+                    'nbrjourmakka' => $data['nbrjourmakka'],
+                    'subject' => $data['subject'],
+                    'code_formulaire' => $data['code_formulaire'],
+                    'body' => $body,
+                );
+
+                $params['mailToClient'] = true;
+                $result = $WSCMS->SendMailLibre($params);
+
+            } catch (\Exception $e) {
+                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
+                return new Response($msg);
+            }
+
+            if ($result != 0) {
+                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+            } else {
+                $msg = '<span style="color:red">Echèc d\'envoi</span>';
+            }
+            return new Response($msg);
+        }
+
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
+        return $this->render($this->service->checkCustomTemplate('formulaire_omra_carte.html.twig'), array(
+            'infoAgence' => $infoAgence,
+            'form' => $form->createView(),
+            'configAffichage' => $configAffichage,
+        ));
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     /**
      * @Route("/vol", name="vol")
      */
