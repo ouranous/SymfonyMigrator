@@ -124,7 +124,8 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                     $roles[] = 'ROLE_CLIENT_B2C';
             }
 
-            if (isset($checkCredential['client']['amicale']['email']) and
+            if (isset($_SERVER['AUTHENTICATOR_BY_EMAIL']) and $_SERVER['AUTHENTICATOR_BY_EMAIL'] == 'true' and
+                isset($checkCredential['client']['amicale']['email']) and
                 $checkCredential['client']['amicale']['email'] != $email)
                 throw new CustomUserMessageAuthenticationException("Utilisateur introuvable");
 
