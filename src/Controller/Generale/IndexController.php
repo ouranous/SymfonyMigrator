@@ -1346,14 +1346,19 @@ class IndexController extends AbstractController
             ->add('code_formulaire', HiddenType::class, array('required' => false, 'data' => 'Formulaire_Omra_carte',));
 
         $form = $form->getForm();
+
+        $form->handleRequest($request);
+
         if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
 
             try {
-                parse_str($request->request->get('form'), $form);
-                $data = $form['form'];
+              /*  parse_str($request->request->get('form'), $form);
+                $data = $form['form'];*/
+
+                $data = $form->getData();
                 $body = $this->renderView($this->service->checkCustomTemplate('formulaire_mail_omra_carte.html.twig'), array(
                     'nom' => $data['nom'],
-                    'start' => $data['start'],
+                    'start' => $data['start']->format('Y-m-d'),
                     'depart' => $data['depart'],
                     'email' => $data['email'],
                     'nombreadultes' => $data['nombreadultes'],
@@ -1369,7 +1374,7 @@ class IndexController extends AbstractController
                     'nbrjourmakka' => $data['nbrjourmakka'],
                     'subject' => $data['subject'],
                 ));
-                $params = array(
+       /*         $params = array(
                     'nom' => $data['nom'],
                     'tel' => $data['tel'],
                     'email' => $data['email'],
@@ -1387,6 +1392,14 @@ class IndexController extends AbstractController
                     'subject' => $data['subject'],
                     'code_formulaire' => $data['code_formulaire'],
                     'body' => $body,
+                );*/
+
+                $params = array(
+                    /*'checkRobot' => $data['checkRobot'],*/
+                    'subject' => $data['subject'],
+                    'post' => $_POST,
+                    'code_formulaire' => $data['code_formulaire'],
+                    'body' => $body
                 );
 
                 $params['mailToClient'] = true;

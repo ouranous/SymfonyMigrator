@@ -229,10 +229,15 @@
                 formData = $(this).serializeArray();
                 stat_contact = $(this).find('.status-message');
                 $.ajax({
+                    type: "POST",
                     url: $(this).attr('action'),
-                    data: {form: $.param(formData)},
-                    type: 'POST',
+                    data: new FormData(this),
+                    contentType: false,
+                    cache: false,
+                    processData: false,
                     dataType: 'html',
+
+
                     beforeSend: function () {
                         stat_contact.removeClass('success').removeClass('echec').addClass('processing');
                         stat_contact.html('<span>Envoi en cours</span>');
