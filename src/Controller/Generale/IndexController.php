@@ -1206,25 +1206,25 @@ class IndexController extends AbstractController
 
 
     /**
-     * @Route("/omra-carte", name="omra-carte-form")
+     * @Route("/omra-carte", name="omra_carte_form")
      */
-    public function formomraCarte(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
+    public function formOmraCarte(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
     {
         $infoAgence = $generaleExtension->getAgence()['information'];
         $form = $this->createFormBuilder(null, ['csrf_protection' => true])
-            ->add('nombreadultes', TextType::class, array(
+            ->add('nombre_adultes', TextType::class, array(
                 'required' => TRUE,
                 'attr' => [
                     'placeholder' => 'Nombre adulte'
                 ]
             ))
-            ->add('nombreenfant', TextType::class, array(
+            ->add('nombre_enfant', TextType::class, array(
                 'required' => TRUE,
                 'attr' => [
                     'placeholder' => 'Nombre d enfant'
                 ]
             ))
-            ->add('nombrebebe', TextType::class, array(
+            ->add('nombre_bebe', TextType::class, array(
                 'required' => TRUE,
                 'attr' => [
                     'placeholder' => 'Nombre bébés'
@@ -1256,18 +1256,18 @@ class IndexController extends AbstractController
                     'placeholder' => 'Entrer votre email'
                 ]
             ))
-            ->add('depart', TextType::class, array(
+            ->add('ville_depart', TextType::class, array(
                 'required' => TRUE,
                 'attr' => [
                     'placeholder' => 'ville départ'
                 ]
             ))
-            ->add('start', DateType::class, array(
+            ->add('date_depart', DateType::class, array(
                 'required' => TRUE,
                 'format' => 'yyyy-MM-dd',
                 'widget' => 'single_text',
             ))
-            ->add('room_type', ChoiceType::class, [
+            ->add('chambre_type', ChoiceType::class, [
                 'choices' => [
                     'Single' => 'Single',
                     'Double' => 'Double',
@@ -1289,7 +1289,7 @@ class IndexController extends AbstractController
 
                 ]
             ])
-            ->add('Hotel_list_makka', ChoiceType::class, [
+            ->add('list_hotel_makka', ChoiceType::class, [
                 'choices' => [
                     'Swissotel Al Maqam Makkah' => 'Swissotel Al Maqam Makkah',
                     'Swissotel Makkah' => 'Swissotel Makkah',
@@ -1305,7 +1305,7 @@ class IndexController extends AbstractController
 
                 ]
             ])
-            ->add('Hotel_list_medine', ChoiceType::class, [
+            ->add('list_hotel_medine', ChoiceType::class, [
                 'choices' => [
                     'Swissotel Madinah Hilton' => 'Swissotel Madinah Hilton',
                     ' Intercontinental Madinah-Dar Al Iman' => ' Intercontinental Madinah-Dar Al Iman',
@@ -1319,19 +1319,19 @@ class IndexController extends AbstractController
 
                 ]
             ])
-            ->add('typetransfert', TextType::class, array(
+            ->add('type_transfert', TextType::class, array(
                 'required' => TRUE,
                 'attr' => [
                     'placeholder' => 'Type de transfert'
                 ]
             ))
-            ->add('nbrjourmakka', TextType::class, array(
+            ->add('nbr_jour_makka', TextType::class, array(
                 'required' => TRUE,
                 'attr' => [
                     'placeholder' => 'Nombre de jour makka'
                 ]
             ))
-            ->add('nbrjourmedina', TextType::class, array(
+            ->add('nbr_jour_medina', TextType::class, array(
                 'required' => TRUE,
                 'attr' => [
                     'placeholder' => 'Nombre de jour medine'
@@ -1352,50 +1352,27 @@ class IndexController extends AbstractController
         if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
 
             try {
-              /*  parse_str($request->request->get('form'), $form);
-                $data = $form['form'];*/
-
                 $data = $form->getData();
                 $body = $this->renderView($this->service->checkCustomTemplate('formulaire_mail_omra_carte.html.twig'), array(
                     'nom' => $data['nom'],
-                    'start' => $data['start']->format('Y-m-d'),
-                    'depart' => $data['depart'],
+                    'date_depart' => $data['date_depart']->format('Y-m-d'),
+                    'ville_depart' => $data['ville_depart'],
                     'email' => $data['email'],
-                    'nombreadultes' => $data['nombreadultes'],
-                    'nombreenfant' => $data['nombreenfant'],
-                    'nombrebebe' => $data['nombrebebe'],
+                    'nombre_adultes' => $data['nombre_adultes'],
+                    'nombre_enfant' => $data['nombre_enfant'],
+                    'nombre_bebe' => $data['nombre_bebe'],
                     'civilite' => $data['civilite'],
                     'tel' => $data['tel'],
-                    'room_type' => $data['room_type'],
+                    'chambre_type' => $data['chambre_type'],
                     'visa_type' => $data['visa_type'],
-                    'Hotel_list_makka' => $data['Hotel_list_makka'],
-                    'Hotel_list_medine' => $data['Hotel_list_medine'],
-                    'typetransfert' => $data['typetransfert'],
-                    'nbrjourmakka' => $data['nbrjourmakka'],
+                    'list_hotel_makka' => $data['list_hotel_makka'],
+                    'list_hotel_medine' => $data['list_hotel_medine'],
+                    'type_transfert' => $data['type_transfert'],
+                    'nbr_jour_makka' => $data['nbr_jour_makka'],
+                    'nbr_jour_medina' => $data['nbr_jour_medina'],
                     'subject' => $data['subject'],
                 ));
-       /*         $params = array(
-                    'nom' => $data['nom'],
-                    'tel' => $data['tel'],
-                    'email' => $data['email'],
-                    'start' => $data['start'],
-                    'depart' => $data['depart'],
-                    'nombreadultes' => $data['nombreadultes'],
-                    'nombreenfant' => $data['nombreenfant'],
-                    'nombrebebe' => $data['nombrebebe'],
-                    'room_type' => $data['room_type'],
-                    'visa_type' => $data['visa_type'],
-                    'Hotel_list_makka' => $data['Hotel_list_makka'],
-                    'Hotel_list_medine' => $data['Hotel_list_medine'],
-                    'typetransfert' => $data['typetransfert'],
-                    'nbrjourmakka' => $data['nbrjourmakka'],
-                    'subject' => $data['subject'],
-                    'code_formulaire' => $data['code_formulaire'],
-                    'body' => $body,
-                );*/
-
                 $params = array(
-                    /*'checkRobot' => $data['checkRobot'],*/
                     'subject' => $data['subject'],
                     'post' => $_POST,
                     'code_formulaire' => $data['code_formulaire'],
@@ -1427,40 +1404,6 @@ class IndexController extends AbstractController
             'configAffichage' => $configAffichage,
         ));
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     /**

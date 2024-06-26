@@ -16,7 +16,7 @@
                 <div class="col-lg-12 col-md-12 col-sm-12 ">
                     <div class="membership-content">
 
-                        <form class="form" action="{{ path('omra-carte-form') }}" method="post" name="form" enctype="multipart/form-data">
+                        <form class="form" action="{{ path('omra_carte_form') }}" method="post" name="form" enctype="multipart/form-data">
                             <div class="info-title">
                                 <h2 class="info-title-left">   {{ "Les voyageurs"|trans }} </h2>
 
@@ -28,19 +28,19 @@
                                         <div class="form-group">
                                             <label for="" class="required"> {{ "Nombres d'adultes"|trans }}
                                             </label>
-                                            {{ form_widget(form.nombreadultes) }}
+                                            {{ form_widget(form.nombre_adultes) }}
                                         </div>
                                     </div>
                                     <div class="col-sm-4">
                                         <div class="form-group">
                                             <label for="">  {{ "Nombre d'enfants"|trans }} </label>
-                                            {{ form_widget(form.nombreenfant) }}
+                                            {{ form_widget(form.nombre_enfant) }}
                                         </div>
                                     </div>
                                     <div class="col-sm-4">
                                         <div class="form-group">
                                             <label for="">  {{ "Nombre de bébés"|trans }}  </label>
-                                            {{ form_widget(form.nombrebebe) }}
+                                            {{ form_widget(form.nombre_bebe) }}
                                         </div>
                                     </div>
 
@@ -84,14 +84,14 @@
                                     <div class="col-sm-4">
                                         <div class="form-group">
                                             <label for="depart">  {{ "Ville de départ"|trans }}  </label>
-                                            {{ form_widget(form.depart) }}
+                                            {{ form_widget(form.ville_depart) }}
                                         </div>
                                     </div>
 
                                     <div class="col-sm-4">
                                         <div class="form-group">
                                             <label for="room">  {{ "Type de chambre"|trans }}  </label>
-                                            {{ form_widget(form.room_type) }}
+                                            {{ form_widget(form.chambre_type) }}
                                         </div>
                                     </div>
 
@@ -124,13 +124,13 @@
                                         <div class="form-group">
                                             <label for="" class="required"> {{ "Makkah"|trans }}
                                             </label>
-                                            {{ form_widget(form.Hotel_list_makka) }}
+                                            {{ form_widget(form.list_hotel_makka) }}
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
                                         <div class="form-group">
                                             <label for="">  {{ "Médine"|trans }} </label>
-                                            {{ form_widget(form.Hotel_list_medine) }}
+                                            {{ form_widget(form.list_hotel_medine) }}
 
 
                                         </div>
@@ -157,26 +157,26 @@
                                     <div class="col-sm-6">
                                         <div class="form-group">
                                             <label for="date">  {{ "Date de départ"|trans }} </label>
-                                            {{ form_widget(form.start) }}
+                                            {{ form_widget(form.date_depart) }}
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
                                         <div class="form-group">
                                             <label for="transfert">  {{ "Type de transfert"|trans }}  </label>
-                                            {{ form_widget(form.typetransfert) }}
+                                            {{ form_widget(form.type_transfert) }}
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
                                         <div class="form-group">
                                             <label for="nbr_jour_makkah">  {{ "Nombre de jours à makkah"|trans }}  </label>
-                                            {{ form_widget(form.nbrjourmakka) }}
+                                            {{ form_widget(form.nbr_jour_makka) }}
                                         </div>
                                     </div>
 
                                     <div class="col-sm-6">
                                         <div class="form-group">
                                             <label for="nbr_jour_médine">  {{ "Nombre de jours à médine"|trans }}  </label>
-                                            {{ form_widget(form.nbrjourmedina) }}
+                                            {{ form_widget(form.nbr_jour_medina) }}
                                         </div>
                                     </div>
 
@@ -236,8 +236,6 @@
                     cache: false,
                     processData: false,
                     dataType: 'html',
-
-
                     beforeSend: function () {
                         stat_contact.removeClass('success').removeClass('echec').addClass('processing');
                         stat_contact.html('<span>Envoi en cours</span>');
@@ -245,10 +243,12 @@
                     success: function (html) {
                         stat_contact.removeClass('echec').removeClass('processing').addClass('success');
                         stat_contact.html(html);
+                        $("form").trigger("reset");
                     },
                     fail: function (html) {
                         stat_contact.addClass('success').removeClass('processing').addClass('echec');
                         stat_contact.html('<span>Echèc d\'envoi</span>');
+                        $("form").trigger("reset");
                     }
                 });
             });
