@@ -67,10 +67,13 @@
                                     </div>
                                     {% set matricule = (configAffichage.HOTEL.INPUT_MATRICULE_TARIFS_DISPO == 'oui' and
                                         (amicale or (client and client.amicale))) %}
+                                    {% set matriculeReferenceInterne = (configAffichage.HOTEL.INPUT_REFERENCE_INTERNE_TARIFS_DISPO == 'oui' and
+                                        (amicale or (client and client.amicale))) %}
                                     {% set adresse = not (amicale and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO is defined
                                         and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO|upper == 'TRUE') %}
                                     {% set matricule_required = amicale and amicale.configs.MATRICULE_REQUIRED is defined
                                         and amicale.configs.MATRICULE_REQUIRED|upper == 'TRUE' %}
+
                                     {% set colmd = 12 / (1 + (matricule ? 1 : 0) + (adresse ? 1 : 0)) %}
 
                                     <div class="col-sm-{{ colmd }}">
@@ -116,6 +119,22 @@
                                             </div>
                                         </div>
                                     {% endif %}
+
+                                    {% if matriculeReferenceInterne %}
+                                        <div class="col-sm-{{ colmd }}">
+                                            <div class="form-group">
+                                                <div class="input-barcode input-icon icon-v2">
+                                                    <label for=""> {{ "Matricule Reference Interne"|trans }}  </label>
+                                                    <input type="text" maxlength="20" class="form-control"
+                                                           v-model="request.HotelBooking.Client.MatriculeReferenceInterne"
+                                                           placeholder="{{ " Entrez votre matricule reference interne"|trans }}">
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    {% endif %}
+
+
                                 </div>
                             </div>
                         {% endif %}
