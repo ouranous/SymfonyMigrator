@@ -41,7 +41,7 @@
                             </div>
                             <div class="step info-detail">
                                 <div class="row">
-                                    <div class="col-sm-6">
+                                    <div class="col-sm-4">
                                         <div class="form-group">
                                             <div class="input-user input-icon icon-v2">
                                                 <label for=""> {{ "Nom & Prénom"|trans }} <span
@@ -53,7 +53,7 @@
 
                                         </div>
                                     </div>
-                                    <div class="col-sm-6">
+                                    <div class="col-sm-4">
                                         <div class="form-group">
                                             <div class="input-email input-icon icon-v2">
                                                 <label for=""> {{ "Email"|trans }} <span
@@ -65,12 +65,30 @@
 
                                         </div>
                                     </div>
+                                    {% set ReferenceInterne = (configAffichage.HOTEL.INPUT_REFERENCE_INTERNE_TARIFS_DISPO == 'oui' and
+                                        (amicale or (client and client.amicale))) %}
+
+                                    {% if ReferenceInterne %}
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <div class="input-barcode input-icon icon-v2">
+                                                    <label for=""> {{ " Reference Interne"|trans }}  </label>
+                                                    <input type="text" maxlength="20" class="form-control"
+                                                           v-model="request.HotelBooking.Client.ReferenceInterne"
+                                                           placeholder="{{ " Entrez votre  reference interne"|trans }}">
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    {% endif %}
+
                                     {% set matricule = (configAffichage.HOTEL.INPUT_MATRICULE_TARIFS_DISPO == 'oui' and
                                         (amicale or (client and client.amicale))) %}
                                     {% set adresse = not (amicale and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO is defined
                                         and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO|upper == 'TRUE') %}
                                     {% set matricule_required = amicale and amicale.configs.MATRICULE_REQUIRED is defined
                                         and amicale.configs.MATRICULE_REQUIRED|upper == 'TRUE' %}
+
                                     {% set colmd = 12 / (1 + (matricule ? 1 : 0) + (adresse ? 1 : 0)) %}
 
                                     <div class="col-sm-{{ colmd }}">
@@ -116,6 +134,10 @@
                                             </div>
                                         </div>
                                     {% endif %}
+
+
+
+
                                 </div>
                             </div>
                         {% endif %}
