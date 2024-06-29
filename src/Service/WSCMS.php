@@ -28,7 +28,7 @@ class WSCMS
     {
         $villes = call_user_func($this->webService, 'CMS', 'Ville', [], $this->requestStack->getCurrentRequest()->getLocale());
         if ($_SERVER['ACCEPT_SEARCH_ALL_CITIES'] == 'true')
-            $villes['Villes'] = array_merge([['id' => 'all', 'ville' => 'tous', 'name' => 'Tous les hôtels', 'destination' => 'Tunis', 'pays' => 'tn', 'type' => 'v']], $villes['Villes']);
+            $villes['Villes'] = array_merge([['id' => 'all', 'ville' => 'tous', 'name' => 'Tous les hôtels', 'destination' => 'Tunis', 'pays' => 'tn', 'type' => 'v','image' => '']], $villes['Villes']);
         return $villes;
     }
 
@@ -39,7 +39,7 @@ class WSCMS
     }
 
     public
-    function HotelEquivalent()
+    function HotelsEquivalent()
     {
         return call_user_func($this->webService, 'CMS', 'HotelEquivalent', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
@@ -215,11 +215,10 @@ class WSCMS
     function Gallery()
     {
         return call_user_func($this->webService, 'CMS', 'Gallery', [], $this->requestStack->getCurrentRequest()->getLocale());
-
     }
 
+    public function TopDestinations()
+    {
+        return call_user_func($this->webService, 'CMS', 'TopDestinations', [], $this->requestStack->getCurrentRequest()->getLocale());
+    }
 }
-
-
-
-
