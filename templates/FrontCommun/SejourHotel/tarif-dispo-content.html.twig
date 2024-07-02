@@ -27,9 +27,14 @@
                 <form method="post">
 
 
-                    <div class="widget-info">
+
 
                         {% if not is_granted('ROLE_CLIENT_B2B') %}
+
+
+                            {% set ReferenceInterne = (configAffichage.HOTEL.INPUT_REFERENCE_INTERNE_TARIFS_DISPO == 'oui' and
+                                (amicale or (client and client.amicale))) %}
+                    <div class="widget-info">
                             <div class="info-title">
                                 <h2 class="info-title-left">
                                     {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
@@ -41,7 +46,7 @@
                             </div>
                             <div class="step info-detail">
                                 <div class="row">
-                                    <div class="col-sm-4">
+                                    <div class="{% if ReferenceInterne %}col-sm-4 {% else %}  col-sm-6{% endif %}">
                                         <div class="form-group">
                                             <div class="input-user input-icon icon-v2">
                                                 <label for=""> {{ "Nom & Prénom"|trans }} <span
@@ -53,7 +58,7 @@
 
                                         </div>
                                     </div>
-                                    <div class="col-sm-4">
+                                    <div class="{% if ReferenceInterne %}col-sm-4 {% else %}  col-sm-6{% endif %}">
                                         <div class="form-group">
                                             <div class="input-email input-icon icon-v2">
                                                 <label for=""> {{ "Email"|trans }} <span
@@ -65,8 +70,7 @@
 
                                         </div>
                                     </div>
-                                    {% set ReferenceInterne = (configAffichage.HOTEL.INPUT_REFERENCE_INTERNE_TARIFS_DISPO == 'oui' and
-                                        (amicale or (client and client.amicale))) %}
+
 
                                     {% if ReferenceInterne %}
                                         <div class="col-sm-4">
@@ -140,8 +144,9 @@
 
                                 </div>
                             </div>
-                        {% endif %}
                     </div>
+                        {% endif %}
+
                     <!---------------------------------->
                     <div class="widget-info">
                         <div class="info-title">
