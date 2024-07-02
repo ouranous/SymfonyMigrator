@@ -17,7 +17,8 @@
     <div class="container container-setting">
         <div class="membership-content-area">
             <div class="row row-blog-revers">
-                <div class="col-lg-8 col-md-8 col-sm-12 container-contentbar">
+                <div class="col-lg-8 col-md-8 col-sm-12 containe r-contentbar">
+                    {% set step=1 %}
                     <div class="form-reservation membership-content">
 
                         {{ form_start(form, {'attr': {'enctype': 'multipart/form-data'}}) }}
@@ -38,7 +39,13 @@
 
                         <div class="detail-clt">
                             <div class="info-title">
-                                <h2 class="info-title-left">Détails du client</h2>
+                                {#<h2 class="info-title-left">Détails du client</h2>#}
+                                <h2 class="info-title-left">
+                                    {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                        <strong>{{ step }}</strong>
+                                        {% set step=step+1 %}
+                                    {% endif %}
+                                    {{ "Détails du client"|trans }} </h2>
                             </div>
 
                             <div class="step info-detail">
@@ -118,8 +125,14 @@
                         <div class="detail-passager">
                             {% for frm in form.children.travellers %}
                                 <div class="info-title">
+                                    {#<h2 class="info-title-left">
+                                        Détails {{ frm.vars.name|replace({'-': ' '})|capitalize }}</h2>#}
                                     <h2 class="info-title-left">
-                                        Détails {{ frm.vars.name|replace({'-': ' '})|capitalize }}</h2>
+                                        {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                            <strong>{{ step }}</strong>
+                                            {% set step=step+1 %}
+                                        {% endif %}
+                                        Détails {{ frm.vars.name|replace({'-': ' '})|capitalize }} </h2>
                                 </div>
 
                                 <div class="row">
@@ -168,8 +181,14 @@
 
                                     {% if frm.infant is defined %}
                                         <div class="info-title">
+                                            {#<h4 class="info-title-left">
+                                                Bébé {{ frm.vars.name|replace({'adulte-': ''}) }}</h4>#}
                                             <h4 class="info-title-left">
-                                                Bébé {{ frm.vars.name|replace({'adulte-': ''}) }}</h4>
+                                                {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                                    <strong>{{ step }}</strong>
+                                                    {% set step=step+1 %}
+                                                {% endif %}
+                                                 Bébé {{ frm.vars.name|replace({'adulte-': ''}) }} </h4>
                                         </div>
 
                                         <div class="row">
@@ -331,7 +350,7 @@
                                             {% endfor %}
                                             {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
                                                 <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
-                                                {% for pointvente in pointsventes %}
+                                                {% for pointvente in po intsventes %}
                                                     <div class="custom-control custom-radio">
                                                         <label class="custom-control-label">
                                                             <input type="radio"
