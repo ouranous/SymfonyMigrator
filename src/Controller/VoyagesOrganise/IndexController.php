@@ -102,6 +102,7 @@ class IndexController extends AbstractController
                     }
                 }
                 $newPack = $newPack + $tabNull;
+
                 ksort($newPack);
 
                 $PERIODE['PACKS']=$newPack;
