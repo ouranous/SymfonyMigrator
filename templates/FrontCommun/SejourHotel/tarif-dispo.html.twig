@@ -40,6 +40,7 @@
         viewAlert('{{ Error }}', 'danger')
         {% else %}
         BookingCreation ={{ BookingCreation|json_encode|raw }}
+        var annulationGratuite = BookingCreation.CancellationDeadline !== undefined ? `Annulation gratuite avant ${BookingCreation.CancellationDeadline}` : ""
         if (BookingCreation.OnRequest)
             etatChambres = {
                 style: {
@@ -125,6 +126,7 @@
                 corrdBancaire: corrdBancaire,
                 chambres: chambres,
                 conditionsAnn: conditionsAnn,
+                annulationGratuite: annulationGratuite,
                 remarques: remarques,
                 coupon: {
                     code: Request.HotelBooking.DiscountCoupon,
@@ -200,6 +202,7 @@
                 montantHotel: parseFloat(vjsForm.request.HotelBooking.PayAtHotel).formatMoney(3, ',', ' '),
                 {% endif %}
                 conditionsAnn: conditionsAnn,
+                annulationGratuite: annulationGratuite,
                 coupon: {
                     code: Request.HotelBooking.DiscountCoupon,
                     reduction: 0,
@@ -268,7 +271,7 @@
                     }), function (data) {
                         if (data.error !== undefined)
                             viewAlert(data.error, "danger")
-                            //viewAlert(`Code coupon <b class="text-danger">${vjsRecap.coupon.code}</b> invalid`, "danger")
+                        //viewAlert(`Code coupon <b class="text-danger">${vjsRecap.coupon.code}</b> invalid`, "danger")
                         else if (data.reduction !== undefined) {
                             vjsRecap.coupon.montant = parseFloat(data.reduction).formatMoney(3, ',', ' ')
                             vjsRecap.coupon.amount = data.reduction

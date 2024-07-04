@@ -129,8 +129,8 @@
                                                 <div class="input-barcode input-icon icon-v2">
                                                     <label for=""> {{ "Matricule"|trans }} <span
                                                                 class="obligatoire">*</span></label>
-                                                    <input type="text" class="form-control" {% if matricule_required
-                                                    %}required{% endif %}
+                                                    <input type="text" class="form-control"
+                                                           {% if matricule_required %}required{% endif %}
                                                            v-model{#.lazy#}="request.HotelBooking.Client.Matricule"
                                                            placeholder="{{ " Entrez votre matricule"|trans }}">
                                                 </div>
@@ -138,8 +138,6 @@
                                             </div>
                                         </div>
                                     {% endif %}
-
-
 
 
                                 </div>
@@ -150,8 +148,7 @@
                     <!---------------------------------->
                     <div class="widget-info">
                         <div class="info-title">
-                            <h2 class="info-title-left"> {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui'
-                                %}
+                            <h2 class="info-title-left"> {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
                                     <strong>{{ step }}</strong>
                                     {% set step=step+1 %}
                                 {% endif %}
@@ -166,11 +163,11 @@
                                               style="border-bottom: 1px dotted rgb(102, 92, 92);width: 100%;margin-bottom: 10px;font-size: 14px !important;">${
                                             (index_chbr+1) }. ${ chambre.RoomName } en ${
                                             request.HotelBooking.BoardingName }
-                                            <span v-if="chambre.OnRequest" style="color:   #f56a00 ;  fontSize: 14px">{{
-                                                "Sur demande"|trans }}</span>
-                                            <span v-else style="color: #6bb31d; fontSize: 14px">{{ "Disponible"|trans
-                                                }}</span>
-                                        </span><br />
+                                            <span v-if="chambre.OnRequest"
+                                                  style="color:   #f56a00 ;  fontSize: 14px">{{ "Sur demande"|trans }}</span>
+                                            <span v-else
+                                                  style="color: #6bb31d; fontSize: 14px">{{ "Disponible"|trans }}</span>
+                                        </span><br/>
                                     </div>
                                 </div>
                                 <div class="row" v-for="(adult , index_pax) in chambre.Pax.Adult">
@@ -244,7 +241,7 @@
 
 
                     {% if configAffichage.HOTEL.COND_ANNUL_TARIF_DISPO == 'sous-occupations-chambres' %}
-                    <div class="widget-info">
+                        <div class="widget-info">
 
                             <template>
 
@@ -261,13 +258,20 @@
                                 <div v-if="conditionsAnn.length > 0 || remarques.length > 0">
 
                                     <div class="step">
-                                        <div v-if="typeof conditionsAnn == 'string'" class="alert alert-danger"
-                                             v-html="conditionsAnn"></div>
-                                        <div class="alert alert-danger" v-else-if="conditionsAnn.length > 0">
-                                            <p v-for="condition in conditionsAnn" v-html="condition"></p>
-                                            {#<p><strong>Chambre Double: 430,670</strong> à payer pour toute annulation
-                                                faite après le <strong>2021-09-19</strong></p>#}
-                                        </div>
+                                        {% if configAffichage.HOTEL.DISPLAY_ONLY_CANCELLATION_DEADLINE_OR_NON_REFUNDABLE == 'oui' %}
+                                            <div v-if="annulationGratuite != ''" class="alert alert-success">
+                                                ${annulationGratuite}
+                                            </div>
+                                            <div v-else class="alert alert-danger">Non Remboursable</div>
+                                        {% else %}
+                                            <div v-if="typeof conditionsAnn == 'string'" class="alert alert-danger"
+                                                 v-html="conditionsAnn"></div>
+                                            <div class="alert alert-danger" v-else-if="conditionsAnn.length > 0">
+                                                <p v-for="condition in conditionsAnn" v-html="condition"></p>
+                                                {#<p><strong>Chambre Double: 430,670</strong> à payer pour toute annulation
+                                                    faite après le <strong>2021-09-19</strong></p>#}
+                                            </div>
+                                        {% endif %}
 
                                         <div v-if="typeof remarques == 'string'" class="alert alert-info"
                                              v-html="remarques"></div>
@@ -280,18 +284,17 @@
 
                                     <div class="step info-detail">
                                         <div class="alert alert-warning" role="alert"> Cet établissement n'a pas des
-                                            conditions restrictives</div>
+                                            conditions restrictives
+                                        </div>
 
                                     </div>
                                 </div>
                             </template>
 
-                    </div>
+                        </div>
                     {% endif %}
 
                     <!---------------------------------->
-
-
 
 
                     <div class="widget-info">
@@ -378,7 +381,6 @@
                                     </li>
                                 </ul>
                                 <div class="tab-content">
-
 
 
                                     <div v-for="(mode , index_mode) in methodPayment" :id="'mode.value-' + index_mode"
@@ -476,14 +478,11 @@
                                         </div>
 
 
-
-
                                     </template>
 
 
                                     <template v-if="configurationPayement.length > 0">
-                                        <h5 v-show="viewConfigurationPayement && configurationPayement.length > 1"> {{
-                                            "Veuillez
+                                        <h5 v-show="viewConfigurationPayement && configurationPayement.length > 1"> {{ "Veuillez
                                             sélectionner un mode de paiement éléctronique :"|trans }}</h5>
                                         <div v-show="viewConfigurationPayement && configurationPayement.length > 1"
                                              class="custom-control custom-control custom-radio"
@@ -518,7 +517,8 @@
                                                 <div class="col-sm-12">
                                                     <div class="form-group">
                                                         <div class="input-marker input-icon">
-                                                            <input type="text" placeholder="{{ "Entrez votre adresse *"|trans }}"
+                                                            <input type="text"
+                                                                   placeholder="{{ "Entrez votre adresse *"|trans }}"
                                                                    required autocomplete="off"
                                                                    v-model{#.lazy#}="request.HotelBooking.AdrsLivraison.Adresse"
                                                                    class="form-control">
@@ -528,7 +528,8 @@
                                                 <div class="col-sm-6">
                                                     <div class="form-group">
                                                         <div class="input-marker input-icon">
-                                                            <input type="text" placeholder="{{ "Entrez votre ville *"|trans }}"
+                                                            <input type="text"
+                                                                   placeholder="{{ "Entrez votre ville *"|trans }}"
                                                                    required
                                                                    v-model{#.lazy#}="request.HotelBooking.AdrsLivraison.Ville"
                                                                    class="form-control">
@@ -538,7 +539,8 @@
                                                 <div class="col-sm-6">
                                                     <div class="form-group">
                                                         <div class="input-marker input-icon">
-                                                            <input type="text" placeholder="{{ "Entrez votre code postal *"|trans }}"
+                                                            <input type="text"
+                                                                   placeholder="{{ "Entrez votre code postal *"|trans }}"
                                                                    required
                                                                    v-model{#.lazy#}="request.HotelBooking.AdrsLivraison.CodePostal"
                                                                    class="form-control">
@@ -570,9 +572,8 @@
                         </template>
 
                         {% if BookingCreation.InsuffisanceSolde is not defined and BookingCreation.NonAutoriser is not
-                            defined
-                        %}
-                            <hr />
+                            defined %}
+                            <hr/>
                             <div class="checkbox">
                                 <label>
                                     <input type="checkbox" required>
@@ -589,7 +590,7 @@
                             {% endif %}
 
                             <button type="submit" class="btn btn-success btn-submit"> {{ "Finalisez ma
-                            réservation"|trans}}</button>
+                            réservation"|trans }}</button>
                         {% endif %}
 
 
@@ -620,12 +621,20 @@
 
                         {% if configAffichage.HOTEL.COND_ANNUL_TARIF_DISPO == 'dans-recap-reservation' %}
                             </br>
-                            <div class="alert alert-danger" v-if="conditionsAnn.length>0">
-                                <p><strong> {{ "Conditions d'annulation:"|trans }}</strong></p>
-                                <p v-for="condition in conditionsAnn" v-html="condition"></p>
-
-                            </div>
-
+                            {% if configAffichage.HOTEL.DISPLAY_ONLY_CANCELLATION_DEADLINE_OR_NON_REFUNDABLE == 'oui' %}
+                                <div v-if="annulationGratuite != ''" class="alert alert-success">${annulationGratuite}
+                                </div>
+                                <div v-else class="alert alert-danger">Non Remboursable</div>
+                            {% else %}
+                                <div class="alert alert-danger" v-if="typeof conditionsAnn == 'string'">
+                                    <p><strong> {{ "Conditions d'annulation:"|trans }}</strong></p>
+                                    <p v-html="conditionsAnn"></p>
+                                </div>
+                                <div class="alert alert-danger" v-else-if="conditionsAnn.length > 0">
+                                    <p><strong> {{ "Conditions d'annulation:"|trans }}</strong></p>
+                                    <p v-for="condition in conditionsAnn" v-html="condition"></p>
+                                </div>
+                            {% endif %}
                             <div v-if="typeof remarques == 'string'" class="alert alert-info">
                                 <p><strong> {{ "Notes et remarques:"|trans }}</strong></p>
                                 <p v-html="remarques"></p>
@@ -644,8 +653,8 @@
                                         chambre.Boarding.Name }
                                         <span v-if="request.HotelBooking.Rooms[index_chbr].OnRequest"
                                               style="color:   #f56a00 ;  fontSize: 14px">{{ "Sur demande"|trans }}</span>
-                                        <span v-else style="color: #6bb31d; fontSize: 14px">{{ "Disponible"|trans
-                                            }}</span>
+                                        <span v-else
+                                              style="color: #6bb31d; fontSize: 14px">{{ "Disponible"|trans }}</span>
                                     </span>
                                 </li>
                                 <li>
@@ -677,8 +686,8 @@
                                     <span color="red" class="pull-left"> {{ "Coupon réduction"|trans }} ${
                                         coupon.reduction
                                         }:</span>
-                                    <span color="red" class="pull-right"><strong>-${ coupon.montant } {{
-                                            deviseSelected().symbole }} </strong></span>
+                                    <span color="red"
+                                          class="pull-right"><strong>-${ coupon.montant } {{ deviseSelected().symbole }} </strong></span>
                                     </br>
                                 </template>
                                 <template v-if="remise != (0).formatMoney(3, ',', ' ')">
@@ -706,7 +715,8 @@
                                 <li>
                                     <span class="pull-left" color="blue"> {{ "Payer à l'hôtel:"|trans }}</span>
                                     {% if configAffichage.HOTEL.EDIT_PAY_AT_HOTEL == 'oui' %}
-                                        <span class="pull-right" v-show=editMontantHotel color="blue" style="width: 60%">
+                                        <span class="pull-right" v-show=editMontantHotel color="blue"
+                                              style="width: 60%">
                                     <div class="input-group">
                                         <div class="input-group-addon" @click="editMontantHotel=false"
                                              style="cursor: pointer"><span class="fa fa-close"></span></div>
@@ -720,7 +730,8 @@
                                     {% endif %}
                                     <span class="pull-right" v-show=!editMontantHotel color="blue">
                                     {% if configAffichage.HOTEL.EDIT_PAY_AT_HOTEL == 'oui' %}<span class="fa fa-edit"
-                                                                                                   style="cursor: pointer" @click="editMontantHotel=true"></span>{% endif %} ${
+                                                                                                   style="cursor: pointer"
+                                                                                                   @click="editMontantHotel=true"></span>{% endif %} ${
                                     montantHotel } {{ deviseSelected().symbole }}
                                 </span>
                                 </li>
