@@ -52,7 +52,7 @@ class Generale
         //if($container->getParameter('kernel.debug'));
         $request = $this->requestStack->getCurrentRequest();
 
-        $sub_dir = array_search($endpoint, $_SERVER,true);
+        $sub_dir = array_search($endpoint, $_SERVER, true);
         $sub_dir = str_replace('DOMAINE_BACK', '', $sub_dir);
         if ($sub_dir == '')
             $sub_dir = "data";
@@ -103,6 +103,11 @@ class Generale
             'login' => $login,
             'pwd' => $pwd
         ];
+        if (in_array($service,['Subscribe','check-credential']))
+            $connexion = [
+                'WSlogin' => $login,
+                'WSpwd' => $pwd
+            ];
         if ($produit == "SHT")
             $connexion = array(
                 'Credential' => [
@@ -136,12 +141,12 @@ class Generale
             $headers [] = "ClientAnonyme: True";
         }
 
-        if ($produit == "AUTH" || ($produit == "AFFILIE" && $service == 'Subscribe'))
+        /*if ($produit == "AUTH" || ($produit == "AFFILIE" && $service == 'Subscribe'))
             curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
-        else {
-            $param['B2B'] = ($_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B' or $_SERVER['APP_SECOND_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B');
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
-        }
+        else {*/
+        $param['B2B'] = ($_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B' or $_SERVER['APP_SECOND_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B');
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
+        //}
 
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         $output = curl_exec($ch);
@@ -149,8 +154,8 @@ class Generale
         $curl_error = curl_error($ch);
         curl_close($ch);
 
-        /*if ($service == "HotelSearch")
-            dd(json_encode(array_merge($connexion, $param)), $output, $info, $curl_error,$headers);*/
+        /*if ($service == "Subscribe")
+            dd(json_encode(array_merge($connexion, $param)), $output, $info, $curl_error, $headers);*/
 
         try {
             if ($cache and self::isJson($output)) {

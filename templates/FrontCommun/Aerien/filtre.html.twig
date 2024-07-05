@@ -150,7 +150,7 @@
             <aside id="sidebar" class="sidebar-white padding-top10">
                 <div class="row">
                     <div class="col-lg-3">
-                        <div class="sidebar mt-0 rounded-card" id="vjs-refine-result">
+                        <div class=" mt-0 widget widget-range" id="vjs-refine-result">
 
 
                             <div class="hidden-sm hidden-xs">
@@ -263,7 +263,7 @@
                                 <div class="visible-sm visible-xs">
                                     <div class="range-block p-0">
                                         <!-- Button trigger modal -->
-                                        <button type="button" class="btn btn-info w-100 p-0" data-toggle="modal"
+                                        <button type="button" class="btn btn-info w-100 mb-5" data-toggle="modal"
                                                 data-target="#sidebar-mobile">
 										<span>
 											<img src="{{ asset('assets-commun/images/filtrer.svg') }}" class="mr-2">
@@ -398,56 +398,57 @@
                             </template>
                             <template v-else>
                                 <div v-if="Object.keys(vols).length>0">
-                                <template v-if="vols.hasOwnProperty('errors')">
-                                    <div class="row">
-                                        <div class="col-lg-12 responsive-column justify-content-center">
-                                            <div class="icon-box icon-layout-2 d-flex">
-                                                <div class="info-icon flex-shrink-0 bg-rgb text-color-2">
-                                                    <i class="fas fa-exclamation-triangle font-size-20"></i>
-                                                </div>
-                                                <!-- end info-icon-->
-                                                <div class="info-content">
-                                                    <h4 class="info__title">Oups</h4>
-                                                    <div class="info__desc font-size-20">
-                                                        {{ "Désolé, pas de résultat trouvé !"|trans }}
-                                                        {#<template v-for="(error) in vols.errors">
-                                                            ${ error.message } <br>
-                                                        </template>#}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </template>
-                                <template v-else>
+{#                                <template v-if="vols.hasOwnProperty('errors')">#}
+{#                                    <div class="row">#}
+{#                                        <div class="col-lg-12 responsive-column justify-content-center">#}
+{#                                            <div class="icon-box icon-layout-2 d-flex">#}
+{#                                                <div class="info-icon flex-shrink-0 bg-rgb text-color-2">#}
+{#                                                    <i class="fas fa-exclamation-triangle font-size-20"></i>#}
+{#                                                </div>#}
+{#                                                <!-- end info-icon-->#}
+{#                                                <div class="info-content">#}
+{#                                                    <h4 class="info__title">Oups</h4>#}
+{#                                                    <div class="info__desc font-size-20">#}
+{#                                                        {{ "Désolé, pas de résultat trouvé !"|trans }}#}
+{#                                                        #}{#<template v-for="(error) in vols.errors">#}
+{#                                                            ${ error.message } <br>#}
+{#                                                        </template>#}
+{#                                                    </div>#}
+{#                                                </div>#}
+{#                                            </div>#}
+{#                                        </div>#}
+{#                                    </div>#}
+{#                                </template>#}
+{#                                <template v-else>#}
                                     {% include checkCustomTemplate('Aerien/availibility.html.twig') with {'availibility':availibility} %}
-                                </template>
+{#                                </template>#}
                             </div>
-                                <div v-else>
-                                    <div class="row">
-                                        <div class="col-lg-12 responsive-column justify-content-center">
-                                            <div class="icon-box icon-layout-2 d-flex">
-                                                <div class="info-icon flex-shrink-0 bg-rgb text-color-2">
-                                                    <i class="fas fa-exclamation-triangle font-size-20"></i>
-                                                </div>
-                                                <!-- end info-icon-->
-                                                <div class="info-content">
-                                                    <h4 class="info__title">Oups</h4>
-                                                    <div class="info__desc font-size-20">
-                                                        {{ "Désolé, pas de résultat trouvé !"|trans }}
-                                                        {#<template v-for="(error) in vols.errors">
-                                                            ${ error.message } <br>
-                                                        </template>#}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+{#                                <div v-else>#}
+{#                                    <div class="row">#}
+{#                                        <div class="col-lg-12 responsive-column justify-content-center">#}
+{#                                            <div class="icon-box icon-layout-2 d-flex">#}
+{#                                                <div class="info-icon flex-shrink-0 bg-rgb text-color-2">#}
+{#                                                    <i class="fas fa-exclamation-triangle font-size-20"></i>#}
+{#                                                </div>#}
+{#                                                <!-- end info-icon-->#}
+{#                                                <div class="info-content">#}
+{#                                                    <h4 class="info__title">Oups</h4>#}
+{#                                                    <div class="info__desc font-size-20">#}
+{#                                                        {{ "Désolé, pas de résultat trouvé !"|trans }}#}
+{#                                                        #}{#<template v-for="(error) in vols.errors">#}
+{#                                                            ${ error.message } <br>#}
+{#                                                        </template>#}
+{#                                                    </div>#}
+{#                                                </div>#}
+{#                                            </div>#}
+{#                                        </div>#}
+{#                                    </div>#}
+{#                                </div>#}
                             </template>
                         </div>
 
-                        {% if availibility.Resultat is not empty and availibility.Resultat.errors is not defined %}
+{#                        {% if availibility.Resultat.recommendations is not empty and availibility.Resultat.errors is not defined %}#}
+                        {% if availibility.Resultat.recommendations is not empty %}
                             <template id="item-vol">
                                 <div class="card mb-3 border padding-20  hover-bg-gray-1 flight-recommendation rounded-card"  :id="'vol-'+index_vol">
 
@@ -473,9 +474,8 @@
                                                              :key="'billet-' + index_billet" :index_billet=index_billet
                                                              :index1="index1" :index_vol=index_vol
                                                              :response_price="response.price"
-                                                             :fare_details="flightIdsPerBound.fareDetails"
                                                              :id_recommendation="response.id"
-                                                             :bagage="response.baggage.freeAllowance + (response.baggage.unitQualifier ? ' kg' : ' pièce(s)')"
+                                                             :bagage="response.baggage != null ? response.baggage.freeAllowance + (response.baggage.unitQualifier ? ' kg' : ' pièce(s)') : response.baggage"
                                                              :type_vol="response.type_vol"></item-billet>
 
                                                 {#<div v-if="index_billet == 0">
@@ -489,19 +489,20 @@
                                     </div>
                                     {#<hr>#}
                                     <div class="row">
-                                        <div color="red" class="text-center" v-if="depart_alg == false">Nécessite une attestation de cession</div>
+                                        <div color="red" class="text-center" v-if="response.departALG == false">Nécessite une attestation de cession</div>
 
                                         <div class="col-md-12">
                                             <div class="col-md-6 col-xs-6 d-flex gap-3 align-items-center">
 
                                                 <button type="button" class="btn btn-warning btn-condition"
-                                                        data-session-id="{{ availibility.Resultat.sessionId }}"
-                                                        :data-recommendation-key="`${response.recommendationKey}`"
-                                                        :data-i1="`${response.id}`" :disabled="index_vol !== 0">
+                                                        :data-token="dataToken(response.token)"
+                                                        :data-i1="`${response.id}`" :disabled="index_vol !== 0"
+                                                        :data-provider="`${response.provider.id}`"
+                                                        :data-price='dataPrice(response.price)'>
                                                     Conditions
                                                 </button>
 
-                                                <div class="mt-1 media  d-flex text-gray-1 no-wrap">
+                                                <div class="mt-1 media  d-flex text-gray-1 no-wrap" v-if="response.baggage != null">
                                                     <small class="mr-2">
                                                         <small class="fas fa-suitcase font-size-16"></small>
                                                     </small>
@@ -519,11 +520,14 @@
                                                 </div>
 
                                                 <button type="submit" :disabled="index_vol !== 0"
-                                                        data-session-id="{{ availibility.Resultat.sessionId }}"
-                                                        :data-recommendation-key="`${response.recommendationKey}`"
+                                                        :data-token="dataToken(response.token)"
+                                                        :data-provider="`${response.provider.id}`"
+                                                        :data-proprietaire="`${response.provider.name}`"
                                                         :data-i1="`${response.id}`"
                                                         :data-price="dataPrice(response.price)"
-                                                        :data-depart-alg="departFromAlg(depart_alg)"
+                                                        :data-depart-alg="response.departALG  !== undefined ? departFromAlg(response.departALG) : null"
+                                                        :data-service-flight-detail="response.serviceFlightDetail  !== undefined ? response.serviceFlightDetail : null"
+                                                        data-flight-detail="false"
                                                         class="btn btn-primary  btn-reserver"
                                                         :id="`reserver-${response.id}`">
                                                     Réserver
@@ -541,8 +545,6 @@
                                 <div :id="'billet-'+index_billet">
 
                                     <label class="item-vol row d-flex align-items-center">
-
-
                                         <div class="col text-center mb-5">
                                             <input type="radio" class="vol_radio"
                                                    :checked="index_vol === 0 && index_billet === 0"
@@ -552,14 +554,17 @@
                                                    :data-retour="`${response_billet.arrival.locationId}`"
                                                    :data-flight="dataFlight(response_billet, bagage)"
                                                    :data-i1="`${id_recommendation}`"
-                                                   :data-flight-class="dataFlightClass(fare_details)"
                                                    :data-type-vol="type_vol"
                                             >
                                             <span class="bg-secondary img-company">{#avatar padding-10 font-size-30 text-white#}
-                                                <template v-for="(airline) in response_billet.airlines">
+                                               {# <template v-for="(airline) in response_billet.airlines">
                                                     <img v-if="airline.company_img" :src="`{{ domaineBack() }}/uploads/VoyageOrganise/Company/${airline.company_img}`">
                                                     <p v-else>${airline.company_name}</p>
-                                                </template>
+                                                </template>#}
+
+                                                <img v-if="response_billet.segments[0].airlines.company_img" :src="`{{ domaineBack() }}/uploads/VoyageOrganise/Company/${response_billet.segments[0].airlines.company_img}`">
+                                                <p v-else>${response_billet.segments[0].airlines.company_name}</p>
+
                                             </span>
                                         </div>
                                         <div class="col mb-5">
@@ -640,10 +645,13 @@
 
                                                             <div class="row">
                                                                 <div class="col-md-1 img-company">
-                                                                    <template v-for="(airline) in response_billet.airlines">
+                                                                    {#<template v-for="(airline) in response_billet.airlines">
                                                                         <img v-if="airline.company_img" :src="`{{ domaineBack() }}/uploads/VoyageOrganise/Company/${airline.company_img}`">
                                                                         <p v-else>${airline.code}</p>
-                                                                    </template>
+                                                                    </template>#}
+
+                                                                    <img v-if="segment.airlines.company_img" :src="`{{ domaineBack() }}/uploads/VoyageOrganise/Company/${segment.airlines.company_img}`">
+                                                                    <p v-else>${segment.airlines.code}</p>
                                                                 </div>
                                                                 <div class="col-md-3">
                                                                     <ul style="list-style-type: none;">
@@ -691,14 +699,14 @@
                                                                         </li>
 
                                                                         <li>Cabine
-                                                                            <strong>${fare_details[index3].cabin}</strong>
+                                                                            <strong>${segment.cabin}</strong>
                                                                         </li>
                                                                         <li>Classe de la
                                                                             réservation
-                                                                            <strong>${fare_details[index3].reservationClass}</strong>
+                                                                            <strong>${segment.reservationClass}</strong>
                                                                         </li>
                                                                         <li>Places disponibles
-                                                                            <strong>${fare_details[index3].availableStatus}</strong>
+                                                                            <strong>${segment.availableStatus}</strong>
                                                                         </li>
                                                                     </ul>
                                                                 </div>
@@ -713,19 +721,33 @@
                                                             data-dismiss="modal">
                                                         Close
                                                     </button>
-                                                    {#                                            <button type="button" class="btn btn-primary">Save changes</button>#}
                                                 </div>
                                             </div>
                                         </div>
-                                        {# <div class="modal-dialog modal-md">
-                                             <div class="modal-content">
-
-
-                                             </div>
-                                         </div>#}
                                     </div>
                                 </div>
                             </template>
+
+                            {% else %}
+                                <div class="row">
+                                    <div class="col-lg-12 responsive-column justify-content-center">
+                                        <div class="icon-box icon-layout-2 d-flex">
+                                            <div class="info-icon flex-shrink-0 bg-rgb text-color-2">
+                                                <i class="fas fa-exclamation-triangle font-size-20"></i>
+                                            </div>
+                                            <!-- end info-icon-->
+                                            <div class="info-content">
+                                                <h4 class="info__title">Oups</h4>
+                                                <div class="info__desc font-size-20">
+                                                    {{ "Désolé, pas de résultat trouvé !"|trans }}
+                                                    {# <template v-for="(error) in vols.errors">
+                                                     ${ error.message } <br>
+                                                     </template>#}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                         {% endif %}
 
                     </div>
@@ -800,7 +822,7 @@
 
         let itemVol = {
             template: "#item-vol",
-            props: ['response', 'index_vol', 'depart_alg'],
+            props: ['response', 'index_vol'],/*, 'depart_alg'*/
             data: function () {
                 return {}
             },
@@ -816,6 +838,9 @@
                         return '1';
                     else
                         return '0';
+                },
+                dataToken(token){
+                    return JSON.stringify(token)
                 },
             },
             computed: {
@@ -875,7 +900,7 @@
         var vjsListFilghts = new Vue({
             el: '#vjs-list-flights',
             data: {
-                vols: {{ availibility.Resultat|json_encode|raw }},
+                vols: {{ availibility.Resultat.recommendations|json_encode|raw }},
                 CountResults: {{ availibility.CountResults }},
                 paginate: ['pagin_vols'],
                 paginate_per: {{ configAffichage.VOL.INTERVALLE_PAGINATION|split('default')[1] }},
@@ -886,7 +911,8 @@
                     if (this.vols.hasOwnProperty("errors"))
                         return false
                     else {
-                        return this.vols.recommendations
+                        //return this.vols.recommendations
+                        return this.vols
                             .filter(htl => {
                                 return (
                                     (vjsRefineResult.filtre_escales.length == 0 || ($(htl.DataFiltre.escales).filter(vjsRefineResult.filtre_escales)).length > 0) &&
@@ -898,23 +924,23 @@
                                 )
                             })
                             .sort((a, b) => {
-                                    /*if (typeof vjsSortResult === 'undefined')
-                                        return true;*/
+                                /*if (typeof vjsSortResult === 'undefined')
+                                    return true;*/
 
-                                    // var a1 = a.DataSort[vjsSortResult.trie], b1 = b.DataSort[vjsSortResult.trie];
-                                    // if (a1 == b1) return 0;
-                                    // return a1 > b1 ? 1 * vjsSortResult.direction : -1 * vjsSortResult.direction;
-                                    
-                                    let trie = vjsSortResult.trie.split('-')[0];
-                                    let direction = (vjsSortResult.trie.split('-')[1] == 'asc' ? 1 : -1);
+                                // var a1 = a.DataSort[vjsSortResult.trie], b1 = b.DataSort[vjsSortResult.trie];
+                                // if (a1 == b1) return 0;
 
-                                    var a1 = a.DataSort[trie], b1 = b.DataSort[trie];
-                                    if (a1 == b1) return 0;
-                                    return a1 > b1 ? 1 * direction : -1 * direction;
-                                }
-                            );
+                                // return a1 > b1 ? 1 * vjsSortResult.direction : -1 * vjsSortResult.direction;
+
+                                let trie = vjsSortResult.trie.split('-')[0];
+                                let direction = (vjsSortResult.trie.split('-')[1] == 'asc' ? 1 : -1);
+
+                                var a1 = a.DataSort[trie], b1 = b.DataSort[trie];
+                                if (a1 == b1) return 0;
+                                return a1 > b1 ? 1 * direction : -1 * direction;
+                            });
+
                     }
-
                 },
 
             },
@@ -929,6 +955,9 @@
                         }, 50)
                     }
                 }
+            },
+            mounted(){
+               // console.log(this.filteredVols)
             },
             components: {itemVol},
 
@@ -1061,7 +1090,8 @@
                             viewAlert(data.error, 'danger')
                         } else {
 
-                            vjsListFilghts.vols = data.availibility.Resultat;
+                            //vjsListFilghts.vols = data.availibility.Resultat;
+                            vjsListFilghts.vols = data.availibility.Resultat.recommendations;
                             vjsListFilghts.CountResults = data.availibility.CountResults;
                             vjsRefineResult.filtres = data.availibility.DataFiltre;
 
@@ -1147,7 +1177,7 @@
             {% endif %}
 
         });
-        
+
         $(document).on('click', '.pagination-main li', function () {
             $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 500, 'swing');
         })
@@ -1302,13 +1332,19 @@
                 flightKeys.push(e.value)
             });
 
+            var flights = [];
+            $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
+                flights.push(JSON.parse($(this).attr('data-flight')));
+            });
 
             var dataConditions = {
-                sessionId: $(this).data('session-id'),
-                recommendationKey: $(this).data('recommendation-key'),
                 flightKeys: flightKeys.join('ostravel'),
                 depart: depart,
-                retour: retour
+                retour: retour,
+                token: JSON.stringify($(this).data('token')),
+                flights: JSON.stringify(flights),
+                price: JSON.stringify($(this).data('price')),
+                provider: $(this).data('provider'),
             }
 
             $.ajax({
@@ -1316,7 +1352,21 @@
                 type: 'POST',
                 data: dataConditions,
                 success: function (data) {
-                    viewAlert(data, 'info', null, null, 'Conditions', options)
+                    if (data.error) {
+                        viewAlert(data.error, 'danger')
+                    }
+                    else {
+                        viewAlert(data.conditions, 'info', null, null, 'Conditions', options)
+                        if (data.price && data.token && data.flights) {
+                            $(`#reserver-${i1}`).attr('data-price', JSON.stringify(data.price));
+                            $(`#reserver-${i1}`).attr('data-token', JSON.stringify(data.token));
+                            $(`#reserver-${i1}`).attr('data-flight-detail', true);
+                            $(`#recommendation-${i1} [type=radio]:checked`).each(function (i) {
+                                $(this).attr('data-flight', JSON.stringify(data.flights[i]))
+                            });
+                        }
+                    }
+
                     btn.prop('disabled', false)
                     btn.html('Conditions')
                 },
@@ -1324,12 +1374,6 @@
 
                 }
             })
-            {#viewAlert('url:{{ path('condition_vol',{sessionId : 'sessionId' , recommendationKey : 'recommendationKey',flightKeys:'flightKeys', depart:'_depart_', retour:'_retour_'}) }}'#}
-            {#    .replace('sessionId', $(this).data('session-id'))#}
-            {#    .replace('recommendationKey', $(this).data('recommendation-key'))#}
-            {#    .replace('flightKeys', flightKeys.join('ostravel'))#}
-            {#    .replace('_depart_', depart)#}
-            {#    .replace('_retour_', retour), 'info', null, null, 'Conditions', options)#}
         })
 
         $(document).on('click', '.btn-reserver', function (e) {
@@ -1347,10 +1391,10 @@
             $('.btn-reserver').addClass('buttonload')
 
             var flights = [];
-            var flightsClass = [];
+           // var flightsClass = [];
             $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
                 flights.push(JSON.parse($(this).attr('data-flight')));
-                flightsClass.push(JSON.parse($(this).attr('data-flight-class')));
+                /*flightsClass.push(JSON.parse($(this).attr('data-flight-class')));*/
             });
 
 
@@ -1360,25 +1404,15 @@
             $(form).attr("method", "POST");
             $(form).attr("target", "_blank");
 
-            var sessionId = $("<input>").attr("type", "text")
-                .attr("name", "sessionId")
-                .val($(this).data('session-id'));
-            $(form).append($(sessionId));
-
-            var recommendationKey = $("<input>").attr("type", "text")
-                .attr("name", "recommendationKey")
-                .val($(this).data('recommendation-key'));
-            $(form).append($(recommendationKey));
+            var token = $("<input>").attr("type", "text")
+                .attr("name", "token")
+                .val(JSON.stringify($(this).data('token')));
+            $(form).append($(token));
 
             var _flightKeys = $("<input>").attr("type", "text")
                 .attr("name", "flightKeys")
                 .val(flightKeys.join('ostravel'));
             $(form).append($(_flightKeys));
-
-            var client = $("<input>").attr("type", "text")
-                .attr("name", "client")
-                .val($('#ReservationFlightFiltreType_client').val());
-            $(form).append($(client));
 
             var price = $("<input>").attr("type", "text")
                 .attr("name", "price")
@@ -1390,31 +1424,56 @@
                 .val(JSON.stringify(flights));
             $(form).append($(_flights));
 
-            var _flightsClass = $("<input>").attr("type", "text")
-                .attr("name", "flightsClass")
-                .val(JSON.stringify(flightsClass));
-            $(form).append($(_flightsClass));
-
             var typeVol = $("<input>").attr("type", "text")
                 .attr("name", "typeVol")
                 .val($(`#recommendation-${i1} [type=radio]:checked`).data('type-vol'));
             $(form).append($(typeVol));
 
-            var departALG = $("<input>").attr("type", "text")
-                .attr("name", "departALG")
-                .val($(this).data('depart-alg'));
-            $(form).append($(departALG));
+            if ($(this).data('depart-alg') != undefined) {
+                var departALG = $("<input>").attr("type", "text")
+                    .attr("name", "departALG")
+                    .val($(this).data('depart-alg'));
+                $(form).append($(departALG));
+            }
+
+            var provider = $("<input>").attr("type", "text")
+                .attr("name", "provider")
+                .val($(this).data('provider'));
+            $(form).append($(provider));
+
+            var flightDetail = $("<input>").attr("type", "text")
+                .attr("name", "flight-detail")
+                .val($(this).data('flight-detail'));
+            $(form).append($(flightDetail));
+
+            if ($(this).data('service-flight-detail') !== undefined) {
+                var serviceFlightDetail = $("<input>").attr("type", "text")
+                    .attr("name", "service-flight-detail")
+                    .val($(this).data('service-flight-detail'));
+                $(form).append($(serviceFlightDetail));
+            }
+
+            var proprietaire = $("<input>").attr("type", "text")
+                .attr("name", "proprietaire")
+                .val($(this).data('proprietaire'));
+            $(form).append($(proprietaire));
 
             var requestData = {
-                sessionId: $(this).data('session-id'),
                 price: JSON.stringify($(this).data('price')),
-                recommendationKey: $(this).data('recommendation-key'),
                 flightKeys: flightKeys.join('ostravel'),
-                flightsClass: JSON.stringify(flightsClass),
                 flights: JSON.stringify(flights),
-                client: $('#ReservationFlightFiltreType_client').val(),
                 typeVol: $(`#recommendation-${i1} [type=radio]:checked`).data('type-vol'),
-                departALG: $(this).data('depart-alg')
+                token: JSON.stringify($(this).data('token')),
+                provider: $(this).data('provider'),
+                flightDetail: $(this).data('flight-detail'),
+                proprietaire: $(this).data('proprietaire')
+            }
+
+            if ($(this).data('depart-alg') !== undefined) {
+                requestData.departALG = $(this).data('depart-alg');
+            }
+            if ($(this).data('service-flight-detail') !== undefined) {
+                requestData.serviceFlightDetail = $(this).data('service-flight-detail');
             }
 
             $.ajax({
@@ -1422,7 +1481,23 @@
                 type: 'POST',
                 data: requestData,
                 success: function (data) {
-                    if (data == 1){
+                    if (data.bookable == 1){
+                        if (data.price && data.token && data.flights) {
+                            price = $("<input>").attr("type", "text")
+                                .attr("name", "price")
+                                .val(JSON.stringify(data.price));
+                            $(form).append($(price));
+
+                            token = $("<input>").attr("type", "text")
+                                .attr("name", "token")
+                                .val(JSON.stringify(data.token));
+                            $(form).append($(token));
+
+                            _flights = $("<input>").attr("type", "text")
+                                .attr("name", "flights")
+                                .val(JSON.stringify(data.flights));
+                            $(form).append($(_flights));
+                        }
 
                         $(document.body).append(form);
                         $(form).submit();
@@ -1527,6 +1602,12 @@
                 $('#bebe').val($('#adulte').val());
             }
 
+            if ($('#passager').val() == 'Passager(s) : 9')
+                $('#myDropdown .qtyInc').prop('disabled', true);
+            else
+                $('#myDropdown .qtyInc').prop('disabled', false);
+
+
             {% else %}
             if ($('#adulte').val() == 1)
                 $('.adulteDec').prop('disabled', true)
@@ -1597,13 +1678,13 @@
             template: function (query, item) {
                 /*var fa = (item.type == 'a' ? 'map-marker' : 'airoport')*/
                 return '<span class="row">' +
-                    '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}} ({{code}})' }}<br><small style="color:#999;">{{ '{{destination}}' }}</small>' +
+                    '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}} ({{iata}})' }}<br><small style="color:#999;">{{ '{{destination}}' }}</small>' +
                     "</span>"
             },
             emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
             source: {
                 airoport: {
-                    display: ["libelle", "code", "destination"],
+                    display: ["libelle", "iata", "destination"],
 
                     ajax: function (query) {
                         //if (query_cache[query])  // if in cache use cached value, if don't wanto use cache remove this if statement
@@ -1633,12 +1714,12 @@
 
                     if (item.libelle == $('input[name="depart"]').val()) {
                         ($('input[name="departDe"]')).val(`${item.id}#${$('input[name="depart"]').val()}`);
-                        ($('input[name="codeDepartDe"]')).val(`${item.code}`);
+                        ($('input[name="codeDepartDe"]')).val(`${item.iata}`);
                     }
 
                     if (item.libelle == $('input[name="arrivee"]').val()) {
                         ($('input[name="arriveeA"]')).val(`${item.id}#${$('input[name="arrivee"]').val()}`);
-                        ($('input[name="codeArriveeA"]')).val(`${item.code}`);
+                        ($('input[name="codeArriveeA"]')).val(`${item.iata}`);
                     }
                 },
                 onSendRequest: function (node, query) {
@@ -1684,13 +1765,13 @@
 
                             });
 
-                            {% if not show %}
+{#                            {% if not show %}#}
                             var divElement = document.querySelector('.multi-destinations');
                             var btnDelete = divElement.querySelectorAll('div.btn.deleteLigne');
-                            if (btnDelete.length == 6 )
+                            if (btnDelete.length == {% if not show %}6{% else %}3{% endif %})
                                 //document.getElementById( 'elemtId' ).style.display = 'none';
                                 $('.addLigne').addClass("hidden");
-                            {% endif %}
+{#                            {% endif %}#}
                         })
 
                         $.typeahead({
@@ -1708,13 +1789,13 @@
                             template: function (query, item) {
                                 /*var fa = (item.type == 'a' ? 'map-marker' : 'airoport')*/
                                 return '<span class="row">' +
-                                    '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}} ({{code}})' }}<br><small style="color:#999;">{{ '{{destination}}' }}</small>' +
+                                    '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}} ({{iata}})' }}<br><small style="color:#999;">{{ '{{destination}}' }}</small>' +
                                     "</span>"
                             },
                             emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
                             source: {
                                 airoport: {
-                                    display: ["libelle", "code", "destination"],
+                                    display: ["libelle", "iata", "destination"],
 
                                     ajax: function (query) {
                                         //if (query_cache[query])  // if in cache use cached value, if don't wanto use cache remove this if statement
@@ -1747,14 +1828,14 @@
                                     if (item.libelle === $("input[name='multi[destinations][" + i + "][depart]']").val()) {
                                         ($("input[name='multi[destinations][" + i + "][departDe]']")).val(`${item.id}#${$("input[name='multi[destinations][" + i + "][depart]']").val()}`);
 
-                                        ($("input[name='multi[destinations][" + i + "][codeDepartDe]']")).val(`${item.code}`);
+                                        ($("input[name='multi[destinations][" + i + "][codeDepartDe]']")).val(`${item.iata}`);
                                         Lignes.destinations[i].de = $("input[name='multi[destinations][" + i + "][depart]']").val()
                                     }
 
                                     if (item.libelle === $("input[name='multi[destinations][" + i + "][arrivee]']").val()) {
                                         ($("input[name='multi[destinations][" + i + "][arriveeA]']")).val(`${item.id}#${$("input[name='multi[destinations][" + i + "][arrivee]']").val()}`);
 
-                                        ($("input[name='multi[destinations][" + i + "][codeArriveeA]']")).val(`${item.code}`);
+                                        ($("input[name='multi[destinations][" + i + "][codeArriveeA]']")).val(`${item.iata}`);
                                         Lignes.destinations[i].a = $("input[name='multi[destinations][" + i + "][arrivee]']").val()
                                     }
 
@@ -1776,12 +1857,12 @@
                 deleteLigne: function (i) {
                     this.destinations.splice(i, 1)
 
-                    {% if not show %}
+{#                    {% if not show %}#}
                     var divElement = document.querySelector('.multi-destinations');
                     var btnDelete = divElement.querySelectorAll('div.btn.deleteLigne');
-                    if (btnDelete.length == 6 )
+                    if (btnDelete.length == {% if not show %}6{% else %}3{% endif %} )
                         $('.addLigne').removeClass("hidden");
-                    {% endif %}
+{#                    {% endif %}#}
                 }
             },
             mounted() {

@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-pricing-01.css') }}">
     <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-01.css') }}">
     <link rel="stylesheet" href="{{ asset('assets-commun/css/custom-styles.css') }}">
-
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/readmore.css') }}">
     {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
         <link rel="stylesheet" href="{{ asset('assets-commun/css/numerotation-form.css') }}">
     {% endif %}
@@ -52,7 +52,7 @@
                 return string;
             }
         }
-
+        BookingCreation ={{ details|json_encode|raw }}
         var vjsRecap = new Vue({
             el: "#vjs-recap",
             data: {
@@ -60,16 +60,74 @@
                 totalPayer: 0..formatMoney(3, ',', ' '),
                 margeB2B: 0..formatMoney(3, ',', ' '),
                 sousTotal: 0..formatMoney(3, ',', ' '),
+                TotalAchat: 0..formatMoney(3, ',', ' '),
                 remise: 0..formatMoney(3, ',', ' '),
                 fraisDossier: 0..formatMoney(3, ',', ' '),
                 commission: 0..formatMoney(3, ',', ' '),
                 timbre: 0..formatMoney(3, ',', ' '),
+                nuitees:'',
                 chambres: [],
-
-
+                coupon: {
+                    code: '',
+                    reduction: 0,
+                    amount: 0,
+                    montant: (0).formatMoney(3, ',', ' ')
+                },
             },
+            computed: {
+                Total: function () {
+                    return (parseFloat(vjsRecap.total.replace(' ','').replace(',','.')) - parseFloat(this.coupon.amount)).formatMoney(3, ',', ' ');
+                },
+            },
+            methods: {
+                onInputCoupon() {
+                    /*vjsForm.request.HotelBooking.DiscountCoupon = this.coupon.code*/
+                },
+                verifCoupon() {
+                    this.coupon.reduction = ''
+                    this.coupon.amount = 0
+                    this.coupon.montant = (0).formatMoney(3, ',', ' ')
+
+                    if (this.coupon.code == "")
+                        return;
+
+                    $("i#load-coupon").removeClass("hidden")
+
+                    $.get(Routing.generate('verif_couponreduction', {
+                        produit: 'VO',
+                        achat: vjsRecap.TotalAchat,
+                        vente: vjsRecap.sousTotal,
+                        nuitees: BookingCreation["firstPeriode"]["nbrNuit"],
+                        checkin: BookingCreation["firstPeriode"]["depart"],
+                        code: encodeURIComponent(this.coupon.code)
+                    }), function (data) {
+                        if (data.error !== undefined)
+                            viewAlert(data.error, "danger")
+                            //viewAlert(`Code coupon <b class="text-danger">${vjsRecap.coupon.code}</b> invalid`, "danger")
+                        else if (data.reduction !== undefined) {
+                             $('#couponReduction').val(data.code);
+                             $('#nuitees').val(BookingCreation["firstPeriode"]["nbrNuit"]);
+                             $('#dateDebut').val(BookingCreation["firstPeriode"]["depart"]);
+                            vjsRecap.coupon.montant = parseFloat(data.reduction).formatMoney(3, ',', ' ')
+                            vjsRecap.coupon.amount = (data.reduction).formatMoney(3, ',', ' ')
+                            if (data.type == "sur-total" && data.valeurPour)
+                                vjsRecap.coupon.reduction = '(-' + (data.valeurPour ? data.valeur + '%' : (parseFloat(data.valeur).formatMoney(3, ',', ' ') + ' {{ deviseSelected().symbole }}')) + ')'
+
+                        }
+                        $("i#load-coupon").addClass("hidden")
+                    });
+
+
+                },
+            },
+            mounted() {
+                this.verifCoupon()
+            }
 
         })
+
+
+
 
         function calcTotal() {
             $('#vjs-recap').LoadingOverlay("show", {
@@ -348,6 +406,8 @@
 
             });
 
+
+
             $(document).on('click', '.delete-ligne', function () {
                 calcTotal()
                 if ($(this).parents('.ligne').siblings('.ligne').length > 0) {
@@ -465,7 +525,43 @@
             });
             pack_select.trigger('change');
         });
+
+
+
+
     </script>
+
+
+    <script>
+
+        $(document).on('click', '.pointvente', function () {
+
+            $('input:not(:checked)').parent().removeClass("pt-vente-select");
+            $('input:checked').parent().addClass("pt-vente-select");
+        });
+
+        /*add with HtMl syntax in custom projects Please do not delete it CHD*/
+        const article = document.querySelector("#content");
+        const button = document.querySelector("#read-more");
+
+        button.addEventListener("click", readMore);
+
+        function readMore() {
+            if (article.className == "open") {
+                // Read less
+                article.className = "";
+
+                button.innerHTML = "Afficher plus";
+            }
+            else
+            {
+                article.className = "open";
+                button.className="position-relative"
+                button.innerHTML = "Afficher moins";
+            }
+        }
+    </script>
+
 {% endblock %}
 
 

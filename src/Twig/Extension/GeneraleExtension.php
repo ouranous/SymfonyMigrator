@@ -58,6 +58,9 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('referencementByRoute', [$this, 'referencementByRoute']),
             new TwigFunction('rand_chaine', [$this, 'genererChaineAleatoire']),
             new TwigFunction('getVillesHotels', [$this, 'getVillesHotels']),
+            new TwigFunction('getHotelsEquivalents', [$this, 'getHotelsEquivalents']),
+            new TwigFunction('getAllHotels', [$this, 'getAllHotels']),
+            new TwigFunction('getTopDestinations', [$this, 'getTopDestinations']),
             new TwigFunction('getDestinations', [$this, 'getDestinations']),
             new TwigFunction('getReferencement', [$this, 'getReferencement']),
             new TwigFunction('roomsToArray', [$this, 'roomsToArray']),
@@ -225,6 +228,18 @@ class GeneraleExtension extends AbstractExtension
     public function getDestinations()
     {
         return $this->transfert->Destination()['Destinations'];
+    }
+    public function getHotelsEquivalents()
+    {
+        return $this->cms->HotelsEquivalent()['HotelsEquivalent'];
+    }
+    public function getAllHotels()
+    {
+        return $this->cms->Hotel()['Hotels'];
+    }
+    public function getTopDestinations()
+    {
+        return $this->cms->TopDestinations()['TopDestinations'];
     }
 
     public function getVillesHotels($produit = 'SHT', $onlySearchCity = false, $destination = '', $format = 'typeahead')

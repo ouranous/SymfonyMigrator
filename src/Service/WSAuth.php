@@ -30,7 +30,7 @@ class WSAuth
     public
     function changePassword($params,$userId,$username)
     {
-        return call_user_func($this->webService, 'AUTH', "password/{$userId}/change", json_encode($params),false,["USERNAME:{$username}","Content-Type: application/json"]);
+        return call_user_func($this->webService, 'AUTH', "password/{$userId}/change", $params,false,["USERNAME:{$username}","Content-Type: application/json"]);
     }
 
     public
@@ -42,7 +42,7 @@ class WSAuth
     public
     function confirmResetPassword($params)
     {
-        return call_user_func($this->webService, 'AUTH', "password/reset/confirm",json_encode($params),false,["Content-Type: application/json"]);
+        return call_user_func($this->webService, 'AUTH', "password/reset/confirm",$params,false,["Content-Type: application/json"]);
     }
 }
 

@@ -1760,14 +1760,14 @@ var nice = false;
         });
 
     }
-    var partners_carousel = $(".hotels-recommande");
-    if (partners_carousel.length > 0) {
+ /*   var hotels_recommande = $(".hotels-recommande");
+    if (hotels_recommande.length > 0) {
 
-        partners_carousel.owlCarousel({
-            rtl: houzez_rtl,
+        hotels_recommande.owlCarousel({
+
             loop: true,
             dots: true,
-            slideBy: 2,
+
             nav: false,
             smartSpeed: 600,
             autoplay:true,
@@ -1784,41 +1784,53 @@ var nice = false;
                     items: 2
                 },
                 768: {
-                    items: 3
+                    items: 2
                 },
                 992: {
-                    items: 4
+                    items: 3
+                },
+                1024: {
+                    items: 3
                 }
             }
         });
 
-        $('.btn-prev-partners').on('click', function () {
-            partners_carousel.trigger('prev.owl.carousel', [600])
-        });
-        $('.btn-next-partners').on('click', function () {
-            partners_carousel.trigger('next.owl.carousel', [600])
-        });
 
-    }
-    var agency_carousel = $("#agency-carousel");
+    }*/
+    var agency_carousel = $(".hotels-recommande");
     if (agency_carousel.length > 0) {
 
         agency_carousel.owlCarousel({
-            rtl: houzez_rtl,
+
             loop: true,
             dots: true,
-            items: 4,
-            slideBy: 4,
+            items: 3,
+
             nav: false,
-            smartSpeed: 600
+            smartSpeed: 600,
+            responsive: {
+                0: {
+                    items: 1
+                },
+                320: {
+                    items: 1
+                },
+                480: {
+                    items: 2
+                },
+                768: {
+                    items: 2
+                },
+                992: {
+                    items: 3
+                },
+                1024: {
+                    items: 3
+                }
+            }
         });
 
-        $('.btn-crl-agency-prev').on('click', function () {
-            agency_carousel.trigger('prev.owl.carousel', [600])
-        });
-        $('.btn-crl-agency-next').on('click', function () {
-            agency_carousel.trigger('next.owl.carousel', [600])
-        });
+
     }
 
     var widget_slider = $(".property-widget-slider");
@@ -2350,3 +2362,5 @@ $(window).scroll(function () {
         $('.advanced-search-mobile').removeClass('sticky-advanced-search')
     }
 });
+
+

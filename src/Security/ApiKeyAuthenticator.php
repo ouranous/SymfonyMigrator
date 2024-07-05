@@ -62,6 +62,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
 
     public function authenticate(Request $request): PassportInterface
     {
+        $email = $request->request->get('_email');
         $username = $request->request->get('_username');
         $password = $request->request->get('_password');
         $conn = $this->em->getConnection();
@@ -122,6 +123,11 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                 } else
                     $roles[] = 'ROLE_CLIENT_B2C';
             }
+
+            if (isset($_SERVER['AUTHENTICATOR_BY_EMAIL']) and $_SERVER['AUTHENTICATOR_BY_EMAIL'] == 'true' and
+                isset($checkCredential['client']['amicale']['email']) and
+                $checkCredential['client']['amicale']['email'] != $email)
+                throw new CustomUserMessageAuthenticationException("Utilisateur introuvable");
 
             $flush = false;
             if (!$user) {

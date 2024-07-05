@@ -48,8 +48,8 @@ class IndexController extends AbstractController
 
 
             $modelesXml = $WSLocationVoiture->AvailibiltyCars([
-                "dateDebut" => $dateDebut,
-                "dateFin" => $dateFin,
+                "dateDebut" => (new \DateTime($dateDebut))->format('Y-m-d H:i'), //$dateDebut,
+                "dateFin" => (new \DateTime($dateFin))->format('Y-m-d H:i'), //$dateFin,
                 "temps_attente" => "0",
                 "lieuDepart" => $lieuDepart,
                 "lieuArrivee" => $lieuArrivee,
@@ -276,6 +276,10 @@ class IndexController extends AbstractController
     {
         if (isset($_GET['id']))
             $id = $_GET['id'];
+
+        if (isset($_GET['slug']))
+            $slug = $_GET['slug'];
+
         if ($request->get('confirm')) {
             $resultReservation = $WSLocationVoiture->ConfirmBook([
                 'id' => $id,

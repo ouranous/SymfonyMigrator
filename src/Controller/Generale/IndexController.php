@@ -11,6 +11,7 @@ use App\Service\WSSejourHotel;
 use App\Twig\Extension\GeneraleExtension;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Validator\Constraints\Positive;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -35,8 +36,8 @@ class IndexController extends AbstractController
      */
     public function accueil(WSCMS $WSCMS, WSSejourHotel $hotel, WSEspaceAffilie $affilie, Request $request, WSLocationVoiture $WSLocationVoiture, WSAerien $WSAerien): Response
     {
-        if(isset($_SERVER['ROUTE_ACCUEIL']))
-          return  $this->redirectToRoute($_SERVER['ROUTE_ACCUEIL']);
+        if (isset($_SERVER['ROUTE_ACCUEIL']))
+            return $this->redirectToRoute($_SERVER['ROUTE_ACCUEIL'], isset($_SERVER['PARAMS_ROUTE_ACCUEIL']) ? json_decode($_SERVER['PARAMS_ROUTE_ACCUEIL'], true) : []);
 
         $classes = $WSAerien->Classe();
         $classe = $request->get('classe');
@@ -79,6 +80,17 @@ class IndexController extends AbstractController
             'classe' => $classe
         ]);
 
+    }
+
+    /**
+     * @Route("/verif-couponreduction/{produit}/{code}/{achat}/{vente}/{checkin}/{nuitees}/{hotel}",
+     *     options={"expose"=true},
+     *     defaults={"produit":"SHT", "hotel":null},
+     *     name="verif_couponreduction")
+     */
+    public function verifCouponReduction($produit, $code, $achat, $vente, $checkin, $nuitees, $hotel, WSCMS $WSCMS): Response
+    {
+        return new JsonResponse($WSCMS->CouponReduction(['hotel' => $hotel, 'code' => $code, 'achat' => $achat, 'vente' => $vente, 'checkin' => $checkin, 'nuitees' => $nuitees, 'produit' => $produit]));
     }
 
     /**
@@ -282,9 +294,11 @@ class IndexController extends AbstractController
 
                     $result = $WSCMS->SendMailLibre($params);
 
-                    if ($result['SendMail'] == 1)
+                    if ($result['SendMail'] == 1) {
                         $msg = "<span style='color:green;font-size: 14px;'>Votre message a été Envoyé avec succès !</span>";
-                    else
+                        $this->addFlash('success', 'Félicitation votre message a été envoyé avec succès! ');
+                        return $this->redirectToRoute('contact_ok');
+                    } else
                         $msg = '<span style="color:red;font-size: 14px;">Echèc d\'envoi</span>';
                 } catch (\Exception $e) {
                     $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
@@ -305,12 +319,13 @@ class IndexController extends AbstractController
 
         ));
     }
-
-
-
-
-
-
+    /**
+     * @Route ("/envoi=Ok", name="contact_ok")
+     */
+    public function contact_ok()
+    {
+        return $this->render($this->service->checkCustomTemplate('contact_ok.html.twig'));
+    }
     /**
      * @Route ("/sendPayment", name="sendPayment")
      */
@@ -318,17 +333,16 @@ class IndexController extends AbstractController
     {
         $infoAgence = $generaleExtension->getAgence()['information'];
 
-       $tabDevise =[];
+        $tabDevise = [];
 
-        foreach ( $generaleExtension->getDevise() as $dev) {
-            $tabDevise= array_merge($tabDevise,[$dev["code"] => $dev["libelle"]]);
+        foreach ($generaleExtension->getDevise() as $dev) {
+            $tabDevise = array_merge($tabDevise, [$dev["code"] => $dev["libelle"]]);
         }
 
         $form = $this->createFormBuilder(null, ['csrf_protection' => true])
-
             ->add('montant', TextType::class, array('required' => TRUE))
             ->add('devise', ChoiceType::class, ['choices' => $tabDevise])
-            ->add('paiement', ChoiceType::class,['choices' => [
+            ->add('paiement', ChoiceType::class, ['choices' => [
                 'Séjour Hotel en Tunisie' => 'Séjour Hotel en Tunisie',
                 'Voyages Organisés' => 'Voyages Organisés',
                 'Programmes & activités' => 'Programmes & activités',
@@ -340,18 +354,18 @@ class IndexController extends AbstractController
                 'Mice' => 'Mice',
                 'Séjour Hotel à  l \'Etranger' => 'Séjour Hotel à  l \'Etranger',
                 'Bien-être' => 'Bien-être',
-                'Location de voiture' => 'Location de voiture', ],])
+                'Location de voiture' => 'Location de voiture',],])
             ->add('mode', ChoiceType::class, ['choices' => ['Virement bancaire' => 'Virement bancaire', 'Versement bancaire' => 'Versement bancaire',],])
             ->add('note', TextareaType::class, array('required' => true))
             ->add('piecejoint', TextareaType::class, array('required' => false))
             ->add('checkRobot', TextType::class, array('required' => false))
-            ->add('code_formulaire', HiddenType::class, array('required' => false,'data' => 'Formulaire_Payment',))
+            ->add('code_formulaire', HiddenType::class, array('required' => false, 'data' => 'Formulaire_Payment',))
             ->getForm();
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
             if ($form->isValid()) {
-               /* dd($_POST);*/
+                /* dd($_POST);*/
                 try {
                     $data = $form->getData();
                     $body = $this->renderView($this->service->checkCustomTemplate('sendPayment_mail_body.html.twig'), array(
@@ -372,7 +386,7 @@ class IndexController extends AbstractController
 
                     $result = $WSCMS->SendMailLibre($params);
 
-                   /* dd($data,$params,$result);*/
+                    /* dd($data,$params,$result);*/
 
                     if ($result['SendMail'] == 1)
                         $msg = "<span style='color:green;font-size: 14px;'>Votre message a été Envoyé avec succès !</span>";
@@ -668,11 +682,10 @@ class IndexController extends AbstractController
     }
 
 
-
     /**
      * @Route ("/contact_us", name="contact_us")
      */
-    public function contactNos( WSCMS $WSCMS): Response
+    public function contactNos(WSCMS $WSCMS): Response
     {
         $groupeCategories = $WSCMS->Element()['Elements'];
         $elements = array();
@@ -690,8 +703,6 @@ class IndexController extends AbstractController
 
         return $this->render($this->service->checkCustomTemplate('contact-nos.html.twig'), ['groupe' => $elements]);
     }
-
-
 
 
     /**
@@ -1190,6 +1201,210 @@ class IndexController extends AbstractController
             'configAffichage' => $configAffichage,
         ));
     }
+
+
+
+
+    /**
+     * @Route("/omra-carte", name="omra_carte_form")
+     */
+    public function formOmraCarte(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
+    {
+        $infoAgence = $generaleExtension->getAgence()['information'];
+        $form = $this->createFormBuilder(null, ['csrf_protection' => true])
+            ->add('nombre_adultes', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nombre adulte'
+                ]
+            ))
+            ->add('nombre_enfant', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nombre d enfant'
+                ]
+            ))
+            ->add('nombre_bebe', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nombre bébés'
+                ]
+            ))
+            ->add('civilite', ChoiceType::class, [
+                'choices' => [
+                    'Mr' => 'Mr',
+                    'Mme' => 'Mme',
+                    'Mlle' => 'Mlle',
+                ]
+
+            ])
+            ->add('nom', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'nom & prénom'
+                ]
+            ))
+            ->add('tel', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Entrer votre Téléphone'
+                ]
+            ))
+            ->add('email', EmailType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Entrer votre email'
+                ]
+            ))
+            ->add('ville_depart', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'ville départ'
+                ]
+            ))
+            ->add('date_depart', DateType::class, array(
+                'required' => TRUE,
+                'format' => 'yyyy-MM-dd',
+                'widget' => 'single_text',
+            ))
+            ->add('chambre_type', ChoiceType::class, [
+                'choices' => [
+                    'Single' => 'Single',
+                    'Double' => 'Double',
+                    'Triple' => 'Triple',
+                    'Quadruple' => 'Quadruple',
+                    'Junior suite' => 'Junior suite',
+                    'Deluxe suite' => 'Deluxe suite',
+                    'Royal suite' => 'Royal suite'
+                ]
+            ])
+            ->add('visa_type', ChoiceType::class, [
+                'choices' => [
+                    'Touristique' => 'Touristique',
+                    'Hajj' => 'Hajj',
+                    'Schengen' => 'Triple',
+                    'Quadruple' => 'Schengen',
+                    'Omra' => 'Omra',
+                    'Américain (USA)' => 'Américain (USA)'
+
+                ]
+            ])
+            ->add('list_hotel_makka', ChoiceType::class, [
+                'choices' => [
+                    'Swissotel Al Maqam Makkah' => 'Swissotel Al Maqam Makkah',
+                    'Swissotel Makkah' => 'Swissotel Makkah',
+                    'Al Shohada Hotel' => 'Al Shohada Hotel',
+                    'Jabal Omar Hyatt Regency Makkah' => 'Jabal Omar Hyatt Regency Makkah',
+                    'Fairmont Makkah Clock Royal Tower' => 'Fairmont Makkah Clock Royal Tower',
+                    'Raffles Makkah Palace' => 'Raffles Makkah Palace',
+                    'Anjum Hotel Makkah' => 'Anjum Hotel Makkah',
+                    'Pullman Zamzam Makkah' => 'Pullman Zamzam Makkah',
+                    'Hilton Makkah' => 'Hilton Makkah',
+                    'Shaza Makkah' => 'Shaza Makkah',
+                    'Sheraton Makkah ' => 'Sheraton Makkah ',
+
+                ]
+            ])
+            ->add('list_hotel_medine', ChoiceType::class, [
+                'choices' => [
+                    'Swissotel Madinah Hilton' => 'Swissotel Madinah Hilton',
+                    ' Intercontinental Madinah-Dar Al Iman' => ' Intercontinental Madinah-Dar Al Iman',
+                    'Hôtel pullman Zamzam Madinah' => 'Hôtel pullman Zamzam Madinah',
+                    'Sofitel Shahd Al Madinah' => 'Sofitel Shahd Al Madinah',
+                    'Intercontinental Dar Al Hijra' => 'Intercontinental Dar Al Hijra',
+                    'Intercontinental Madinah-Dar Al Iman' => 'Intercontinental Madinah-Dar Al Iman',
+                    'Dar Al Taqwa Hotel Madinah' => 'Dar Al Taqwa Hotel Madinah',
+                    'Pullman Zamzam Makkah' => 'Pullman Zamzam Makkah',
+                    'The Oberoi, Madina' => 'The Oberoi, Madina'
+
+                ]
+            ])
+            ->add('type_transfert', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Type de transfert'
+                ]
+            ))
+            ->add('nbr_jour_makka', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nombre de jour makka'
+                ]
+            ))
+            ->add('nbr_jour_medina', TextType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Nombre de jour medine'
+                ]
+            ))
+            ->add('subject', TextareaType::class, array(
+                'required' => TRUE,
+                'attr' => [
+                    'placeholder' => 'Commentaire'
+                ]
+            ))
+            ->add('code_formulaire', HiddenType::class, array('required' => false, 'data' => 'Formulaire_Omra_carte',));
+
+        $form = $form->getForm();
+
+        $form->handleRequest($request);
+
+        if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
+
+            try {
+                $data = $form->getData();
+                $body = $this->renderView($this->service->checkCustomTemplate('formulaire_mail_omra_carte.html.twig'), array(
+                    'nom' => $data['nom'],
+                    'date_depart' => $data['date_depart']->format('Y-m-d'),
+                    'ville_depart' => $data['ville_depart'],
+                    'email' => $data['email'],
+                    'nombre_adultes' => $data['nombre_adultes'],
+                    'nombre_enfant' => $data['nombre_enfant'],
+                    'nombre_bebe' => $data['nombre_bebe'],
+                    'civilite' => $data['civilite'],
+                    'tel' => $data['tel'],
+                    'chambre_type' => $data['chambre_type'],
+                    'visa_type' => $data['visa_type'],
+                    'list_hotel_makka' => $data['list_hotel_makka'],
+                    'list_hotel_medine' => $data['list_hotel_medine'],
+                    'type_transfert' => $data['type_transfert'],
+                    'nbr_jour_makka' => $data['nbr_jour_makka'],
+                    'nbr_jour_medina' => $data['nbr_jour_medina'],
+                    'subject' => $data['subject'],
+                ));
+                $params = array(
+                    'subject' => $data['subject'],
+                    'post' => $_POST,
+                    'code_formulaire' => $data['code_formulaire'],
+                    'body' => $body
+                );
+
+                $params['mailToClient'] = true;
+                $result = $WSCMS->SendMailLibre($params);
+
+            } catch (\Exception $e) {
+                $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
+                return new Response($msg);
+            }
+
+            if ($result != 0) {
+                $msg = "<span style='color:green'>Votre message a été Envoyé avec succès !</span>";
+            } else {
+                $msg = '<span style="color:red">Echèc d\'envoi</span>';
+            }
+            return new Response($msg);
+        }
+
+        $configAffichage = array();
+        if (!is_null($WSCMS->ConfigFrontOffice()))
+            $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
+        return $this->render($this->service->checkCustomTemplate('formulaire_omra_carte.html.twig'), array(
+            'infoAgence' => $infoAgence,
+            'form' => $form->createView(),
+            'configAffichage' => $configAffichage,
+        ));
+    }
+
 
     /**
      * @Route("/vol", name="vol")
