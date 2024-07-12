@@ -516,7 +516,7 @@
                                             <div class="col-md-6 col-xs-6 d-flex gap-3 text-end">
 
                                                 <div style="margin-top: 15px;">
-                                                    <span class="font-weight-bold font-size-16">${ totalVenteMarge } ${response.price.devise}</span>   {# ${response.price.total_vente} +  (response.price.marge_web_B2B ? response.price.marge_web_B2B : 0)#}
+                                                    <span class="font-weight-bold font-size-16">${ totalVenteMarge } ${response.price.devise}</span>
                                                 </div>
 
                                                 <button type="submit" :disabled="index_vol !== 0"
@@ -845,8 +845,12 @@
             },
             computed: {
                 totalVenteMarge: function () {
-                    if (this.response.price.marge_web_B2B !== null)
-                        return parseFloat(this.response.price.total_vente) + parseFloat(this.response.price.marge_web_B2B);
+                    if (this.response.price.marge_web_B2B !== null) {
+                        const number_virgule = this.response.price.total_vente.split('.');
+                        const number = number_virgule[1] ? number_virgule[1].length : 3; // if not exist so 3 numbers after virgules
+
+                        return (parseFloat(this.response.price.total_vente) + parseFloat(this.response.price.marge_web_B2B)).toFixed(number);
+                    }
                     else
                         return this.response.price.total_vente;
                 }
