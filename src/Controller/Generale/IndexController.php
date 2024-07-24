@@ -1319,12 +1319,12 @@ class IndexController extends AbstractController
 
                 ]
             ])
-            ->add('type_transfert', TextType::class, array(
-                'required' => TRUE,
-                'attr' => [
-                    'placeholder' => 'Type de transfert'
+            ->add('type_transfert', ChoiceType::class, [
+                'choices' => [
+                    'TGV' => 'TGV',
+                    'VOITURE' => 'VOITURE'
                 ]
-            ))
+            ])
             ->add('nbr_jour_makka', TextType::class, array(
                 'required' => TRUE,
                 'attr' => [
