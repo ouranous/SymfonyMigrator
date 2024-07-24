@@ -2,41 +2,6 @@
 {% block title %}Succès{% endblock %}
 
 {% block head %}
-
-    <script>
-
-
-
-        dataLayer.push({ ecommerce: null });
-        dataLayer.push({
-            'event':'purchase',
-            'ecommerce': {
-                'purchase': {
-                    'actionField': {
-                        'transactionId': {{ success.Resultat.id }},
-                        'transactionAffiliation': {{ app.request.get('Paiement')|json_encode|raw }}, // variable : paiement en ligne ou Agence
-                        'transactionTotal': {{ success.Resultat.total }},
-                        'transactionTax': 0,
-                        'transactionShipping': 0,
-                        'currency': 'TND'
-                    },
-                    'products': [
-
-                        {
-
-                            'id': {{ success.Resultat.IdVoiture }},
-                            'name': {{ success.Resultat.vehicule }},
-                            'quantity': 1,
-                            'price': {{ success.Resultat.total }},
-                            'category': 'Location Voiture',
-
-                        }
-                    ]
-                }
-            }
-        });
-    </script>
-
 {% endblock %}
 
 {% block body %}
@@ -78,7 +43,34 @@
             </div>
         </div>
     </section>
-
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        dataLayer.push({
+            'ecommerce': null  // Supprime toutes les données ecommerce existantes (optionnel)
+        });
+        dataLayer.push({
+            'event': 'purchase',
+            'ecommerce': {
+                'purchase': {
+                    'actionField': {
+                        'transactionId': '{{ success.Resultat.id }}',  // Transaction ID en tant que chaîne de caractères
+                        'transactionAffiliation':  '{{ app.request.get('Paiement') }}',  // Affiliation en tant que chaîne de caractères
+                        'transactionTotal': {{ success.Resultat.total }},  // Montant total de la transaction
+                        'transactionTax': 0,  // Montant de la taxe
+                        'transactionShipping': 0,  // Frais de livraison
+                        'currency': 'TND'  // Devise utilisée
+                    },
+                    'products': [{
+                        'id': '{{ success.Resultat.IdVoiture }}',  // ID du produit en tant que chaîne de caractères
+                        'name': '{{ success.Resultat.vehicule }}',  // Nom du produit en tant que chaîne de caractères
+                        'category': 'Location Voiture',  // Catégorie du produit
+                        'quantity': 1,  // Quantité achetée
+                        'price': {{ success.Resultat.total }}  // Prix unitaire du produit
+                    }]
+                }
+            }
+        });
+    </script>
 {% endblock %}
 
 {% block javascripts %}

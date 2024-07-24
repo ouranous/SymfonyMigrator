@@ -711,8 +711,14 @@ class IndexController extends AbstractController
 
         $bounds = [];
         if ($allerRetour == 1) {
-            $departDe = trim(preg_replace('/-/', '#', $departDe, 1));
-            $arriveeA = trim(preg_replace('/-/', '#', $arriveeA, 1));
+            if (strpos($departDe, '#') === false)
+                $departDe = preg_replace('/-/', '#', $departDe, 1);
+
+            if (strpos($arriveeA, '#') === false)
+                $arriveeA = preg_replace('/-/', '#', $arriveeA, 1);
+
+           /* $departDe = trim(preg_replace('/-/', '#', $departDe, 1));
+            $arriveeA = trim(preg_replace('/-/', '#', $arriveeA, 1));*/
             $date_debut_fin = null;
         }
 
@@ -725,19 +731,34 @@ class IndexController extends AbstractController
             } else
                 $date_debut = $d[0];
 
-            $departDe = trim(preg_replace('/-/', '#', $departDe, 1));
-            $arriveeA = trim(preg_replace('/-/', '#', $arriveeA, 1));
+            if (strpos($departDe, '#') === false)
+                $departDe = preg_replace('/-/', '#', $departDe, 1);
+
+            if (strpos($arriveeA, '#') === false)
+                $arriveeA = preg_replace('/-/', '#', $arriveeA, 1);
+
+           // $departDe = trim(preg_replace('/-/', '#', $departDe, 1));
+           // $arriveeA = trim(preg_replace('/-/', '#', $arriveeA, 1));
+
         }
         else {
             $date_debut_fin = null;
             $date_debut = null;
+            $departDe = explode(',', $request->get('departDe'));
+            $arriveeA = explode(',', $request->get('arriveeA'));
 
-            $departDe = explode(',', trim(preg_replace('/-/', '#', $request->get('departDe'))));
-            $arriveeA = explode(',', trim(preg_replace('/-/', '#', $request->get('arriveeA'))));
+           /* $departDe = explode(',', trim(preg_replace('/-/', '#', $request->get('departDe'))));
+            $arriveeA = explode(',', trim(preg_replace('/-/', '#', $request->get('arriveeA'))));*/
             $date = explode(',', $request->get('date_debut'));
 
 
             for ($i = 0; $i < count($departDe); $i++) {
+                if (strpos($departDe[$i], '#') === false)
+                    $departDe[$i] = preg_replace('/-/', '#', $departDe[$i], 1);
+
+                if (strpos($arriveeA[$i], '#') === false)
+                    $arriveeA[$i] = preg_replace('/-/', '#', $arriveeA[$i], 1);
+
                 $destinations[$i] = [
                     'departDe' => $departDe[$i],
                     'arriveeA' => $arriveeA[$i],

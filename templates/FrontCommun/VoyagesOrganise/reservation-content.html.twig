@@ -427,8 +427,8 @@
                                 {% endif %}
                             </div>
                             {% if periode.excursions| length >0 %}
-
                                 <div class="widget-info">
+
                                     <div class="info-title">
                                         <h2 class="info-title-left">
                                             {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
@@ -530,6 +530,105 @@
                             {% endif %}
 
                             {% if periode.frais|length >0 %}
+                                <div class="widget-info">
+                                    <div class="info-title">
+                                        <h2 class="info-title-left">
+                                            {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                                <strong>{{ step }}</strong>
+                                                {% set step=step+1 %}
+                                            {% endif %}
+                                            Autres frais divers </h2>
+                                    </div>
+                                    <div class="step row">
+                                        <div class="">
+                                            <table style="margin-top:0px"
+                                                   class="table table-bordered table-striped table-condensed">
+                                                <thead>
+                                                <tr>
+                                                    <th></th>
+                                                    <th style="color: black;"> {{ "Prix Adulte"|trans }}</th>
+                                                    {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.minAge1 > 0 %}
+                                                        <th style="color: black;"> {{ "Prix Enfant"|trans }}
+                                                            {{ "entre"|trans }} {{ details.agesEnfant.minAge1 }}
+                                                            {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}</th>
+                                                    {% endif %}
+                                                    {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.minAge2 > 0 %}
+                                                        <th style="color: black;"> {{ "Prix Enfant"|trans }}
+                                                            {{ "entre"|trans }} {{ details.agesEnfant.minAge2 }}
+                                                            {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}</th>
+                                                    {% endif %}
+                                                    <th style="color: black;"> {{ "Prix Bebe"|trans }}</th>
+                                                </tr>
+                                                </thead>
+                                                {% for option in periode.frais %}
+                                                    <tbody>
+                                                    <tr>
+                                                        <td>
+                                                            <div class="text-center">
+                                                                <label><input id="frais"
+                                                                              style="width: 16px; height: 16px; cursor: pointer;"
+                                                                              type="checkbox"
+                                                                              name="data[frai{{ option.id }}]"
+                                                                              {% if option.obligatoire %}disabled
+                                                                              checked {% endif %}/> {{ option.libelle }} {% if option.obligatoire %}
+                                                                        <small> {{ "Obligatoire"|trans }}</small>{% endif %}
+                                                                </label>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <div class="text-center">
+                                                                {% if option.adulte is not null %}
+                                                                    {{ option.adulte|devise }}
+                                                                    <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
+                                                                {% else %}
+                                                                    <i style="font-size: 1.7em;"
+                                                                       class="fa fa-ban"></i>
+                                                                {% endif %}
+                                                            </div>
+                                                        </td>
+                                                        {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.minAge1 > 0 %}
+                                                            <td>
+                                                                <div class="text-center">
+                                                                    {% if option.enfant1 is not null %}
+                                                                        {{ option.enfant1|devise }}
+                                                                        <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
+                                                                    {% else %}
+                                                                        <i class="fa fa-ban fa-2x"></i>
+                                                                    {% endif %}
+                                                                </div>
+                                                            </td>
+                                                        {% endif %}
+                                                        {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.minAge2 > 0 %}
+                                                            <td>
+                                                                <div class="text-center">
+                                                                    {% if option.enfant2 is not null %}
+                                                                        {{ option.enfant2|devise }}
+                                                                        <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
+                                                                    {% else %}
+                                                                        <i class="fa fa-ban fa-2x"></i>
+                                                                    {% endif %}
+                                                                </div>
+                                                            </td>
+                                                        {% endif %}
+
+                                                        <td>
+                                                            <div class="text-center">
+                                                                {% if option.bebe is not null %}
+                                                                    {{ option.bebe|devise }}
+                                                                    <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
+                                                                {% else %}
+                                                                    <i class="fa fa-ban fa-2x"></i>
+                                                                {% endif %}
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                    </tbody>
+                                                {% endfor %}
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
                             <div class="widget-info">
                                 <div class="info-title">
                                     <h2 class="info-title-left">
@@ -537,405 +636,306 @@
                                             <strong>{{ step }}</strong>
                                             {% set step=step+1 %}
                                         {% endif %}
-                                        Autres frais divers </h2>
+                                        {{ "Informations Client"|trans }} </h2>
                                 </div>
-                                <div class="step row">
-                                    <div class="">
-                                        <table style="margin-top:0px"
-                                               class="table table-bordered table-striped table-condensed">
-                                            <thead>
-                                            <tr>
-                                                <th></th>
-                                                <th style="color: black;"> {{ "Prix Adulte"|trans }}</th>
-                                                {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.minAge1 > 0 %}
-                                                    <th style="color: black;"> {{ "Prix Enfant"|trans }}
-                                                        {{ "entre"|trans }} {{ details.agesEnfant.minAge1 }}
-                                                        {{ "et"|trans }} {{ details.agesEnfant.maxAge1 }}</th>
-                                                {% endif %}
-                                                {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.minAge2 > 0 %}
-                                                    <th style="color: black;"> {{ "Prix Enfant"|trans }}
-                                                        {{ "entre"|trans }} {{ details.agesEnfant.minAge2 }}
-                                                        {{ "et"|trans }} {{ details.agesEnfant.maxAge2 }}</th>
-                                                {% endif %}
-                                                <th style="color: black;"> {{ "Prix Bebe"|trans }}</th>
-                                            </tr>
-                                            </thead>
-                                            {% for option in periode.frais %}
-                                                <tbody>
-                                                <tr>
-                                                    <td>
-                                                        <div class="text-center">
-                                                            <label><input id="frais"
-                                                                          style="width: 16px; height: 16px; cursor: pointer;"
-                                                                          type="checkbox"
-                                                                          name="data[frai{{ option.id }}]"
-                                                                          {% if option.obligatoire %}disabled
-                                                                          checked {% endif %}/> {{ option.libelle }} {% if option.obligatoire %}
-                                                                    <small> {{ "Obligatoire"|trans }}</small>{% endif %}
-                                                            </label>
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                        <div class="text-center">
-                                                            {% if option.adulte is not null %}
-                                                                {{ option.adulte|devise }}
-                                                                <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
-                                                            {% else %}
-                                                                <i style="font-size: 1.7em;"
-                                                                   class="fa fa-ban"></i>
-                                                            {% endif %}
-                                                        </div>
-                                                    </td>
-                                                    {% if details.agesEnfant.minAge1 is not null and details.agesEnfant.minAge1 > 0 %}
-                                                        <td>
-                                                            <div class="text-center">
-                                                                {% if option.enfant1 is not null %}
-                                                                    {{ option.enfant1|devise }}
-                                                                    <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
-                                                                {% else %}
-                                                                    <i class="fa fa-ban fa-2x"></i>
-                                                                {% endif %}
-                                                            </div>
-                                                        </td>
-                                                    {% endif %}
-                                                    {% if details.agesEnfant.minAge2 is not null and details.agesEnfant.minAge2 > 0 %}
-                                                        <td>
-                                                            <div class="text-center">
-                                                                {% if option.enfant2 is not null %}
-                                                                    {{ option.enfant2|devise }}
-                                                                    <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
-                                                                {% else %}
-                                                                    <i class="fa fa-ban fa-2x"></i>
-                                                                {% endif %}
-                                                            </div>
-                                                        </td>
-                                                    {% endif %}
-
-                                                    <td>
-                                                        <div class="text-center">
-                                                            {% if option.bebe is not null %}
-                                                                {{ option.bebe|devise }}
-                                                                <sup>{{ app.session.get('devise').symbole|default('DT') }}</sup>
-                                                            {% else %}
-                                                                <i class="fa fa-ban fa-2x"></i>
-                                                            {% endif %}
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                </tbody>
-                                            {% endfor %}
-                                        </table>
-                                    </div>
-                                </div>
-                                <div class="widget-info">
-                                    {% endif %}
-                                    <div class="widget-info">
-                                        <div class="info-title">
-                                            <h2 class="info-title-left">
-                                                {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
-                                                    <strong>{{ step }}</strong>
-                                                    {% set step=step+1 %}
-                                                {% endif %}
-                                                {{ "Informations Client"|trans }} </h2>
-                                        </div>
-                                        <div class="step info-detail">
-                                            <div class="row">
-                                                <div class="col-sm-6">
-                                                    <div class="form-group">
-                                                        <div class="input-user input-icon icon-v2">
-                                                            <label for="">   {{ "Nom & Prénom"|trans }} <span
-                                                                        class="obligatoire">*</span> </label>
-                                                            <input type="text" name="data[form][client][nomPrenom]"
-                                                                   required
-                                                                   id="nomPrenom" class="form-control "
-                                                                   placeholder="Entrez votre nom & prénom *">
-                                                        </div>
-
-                                                    </div>
+                                <div class="step info-detail">
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="form-group">
+                                                <div class="input-user input-icon icon-v2">
+                                                    <label for="">   {{ "Nom & Prénom"|trans }} <span
+                                                                class="obligatoire">*</span> </label>
+                                                    <input type="text" name="data[form][client][nomPrenom]"
+                                                           required
+                                                           id="nomPrenom" class="form-control "
+                                                           placeholder="Entrez votre nom & prénom *">
                                                 </div>
-                                                <div class="col-sm-6">
-                                                    <div class="form-group">
-                                                        <div class="input-email input-icon icon-v2">
-                                                            <label for=""> {{ "Email"|trans }} <span
-                                                                        class="obligatoire">*</span> </label>
-                                                            <input type="text" name="data[form][client][email]"
-                                                                   id="email"
-                                                                   required
-                                                                   class="form-control"
-                                                                   placeholder="Entrez votre email *">
-                                                        </div>
-
-                                                    </div>
-                                                </div>
-
-
-                                                {% set matricule = (configAffichage.VOYAGE.INPUT_MATRICULE_TARIFS_DISPO == 'oui' and (amicale or (client and client.amicale))) %}
-                                                {% set adresse = not (amicale and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO is defined and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO|upper == 'TRUE') %}
-                                                {% set matricule_required = amicale and amicale.configs.MATRICULE_REQUIRED is defined and amicale.configs.MATRICULE_REQUIRED|upper == 'TRUE' %}
-                                                {% set colmd = 12 /  (1 + (matricule ? 1 : 0) + (adresse ? 1 : 0)) %}
-
-                                                <div class="col-sm-{{ colmd }}">
-                                                    <div class="form-group">
-                                                        <div class="input-phone input-icon icon-v2">
-                                                            <label for=""> {{ "GSM"|trans }} <span
-                                                                        class="obligatoire">*</span></label>
-                                                            <input type="text" name="data[form][client][tel1]" id="tel1"
-                                                                   required
-                                                                   class="form-control"
-                                                                   placeholder="Entrez votre GSM *">
-                                                        </div>
-
-                                                    </div>
-                                                </div>
-
-                                                {% if adresse %}
-                                                    <div class="col-sm-{{ colmd }}">
-                                                        <div class="form-group">
-                                                            <div class="input-phone input-icon icon-v2">
-                                                                <label for=""> {{ "Adresse"|trans }}</label>
-                                                                <input type="text" name="data[form][client][adresse]"
-                                                                       id="adresse" class="form-control"
-                                                                       placeholder="Entrez votre adresse *">
-                                                            </div>
-
-                                                        </div>
-                                                    </div>
-                                                {% endif %}
-
-                                                {% if matricule %}
-                                                    <div class="col-sm-{{ colmd }}">
-                                                        <div class="form-group">
-                                                            <div class="input-barcode input-icon icon-v2">
-                                                                <label for=""> {{ "Matricule"|trans }} <span
-                                                                            class="obligatoire">*</span></label>
-                                                                <input type="text" class="form-control"
-                                                                       {% if matricule_required %}required{% endif %}
-                                                                       name="data[form][client][matricule]"
-                                                                       placeholder="{{ "Entrez votre matricule"|trans }}">
-                                                            </div>
-
-                                                        </div>
-                                                    </div>
-                                                {% endif %}
-
-                                                {% if  configAffichage.VOYAGE.JOINDER_PASSPORT == 'oui' %}
-                                                    <div class="col-sm-6">
-                                                        <div class="form-group">
-                                                            <div class="info-title">
-                                                                <h2 class="info-title-left title-copie-passport"> {{ "Joindre copie(s) passeport"|trans }} </h2>
-                                                            </div>
-                                                            <div class="passport-info d-inline">
-
-                                                                <a href="javascript:void(0)" id="addVisa"> Télécharger
-                                                                    votre
-                                                                    fichier <i class="fa fa-plus bg-plus"
-                                                                               aria-hidden="true"
-                                                                               class="mr-2"> </i> </a>
-
-                                                                <a href="javascript:void(0)" id="removeVisa">
-                                                                    <i class="fa fa-trash bg-minus"
-                                                                       aria-hidden="true"></i>
-
-                                                                </a>
-                                                            </div>
-                                                            <div class="info-detail ">
-                                                                <div class="row" id="visas"></div>
-                                                            </div>
-
-                                                        </div>
-                                                    </div>
-                                                {% endif %}
 
                                             </div>
-
                                         </div>
-                                    </div>
-                                    {#        <div class="info-title">
-                                                <h2 class="info-title-left title-copie-passport"> Joindre copie passport </h2>
-                                                <span style="float: right">
-                                                        <a href="javascript:void(0)"
-                                                           style="font-size: 11px;font-weight: 400;text-transform: none;margin-right: 5px;"
-                                                           id="addVisa"><i class="fa fa-plus" aria-hidden="true"> </i>Passport</a>
-                                                        <a href="javascript:void(0)" style="font-size: 11px;font-weight: 400;text-transform: none"
-                                                           id="removeVisa"><i class="fa fa-trash-o" aria-hidden="true"></i> Passport</a>
-                                                    </span>
+                                        <div class="col-sm-6">
+                                            <div class="form-group">
+                                                <div class="input-email input-icon icon-v2">
+                                                    <label for=""> {{ "Email"|trans }} <span
+                                                                class="obligatoire">*</span> </label>
+                                                    <input type="text" name="data[form][client][email]"
+                                                           id="email"
+                                                           required
+                                                           class="form-control"
+                                                           placeholder="Entrez votre email *">
+                                                </div>
 
-                                            </div>#}
-                                    <div class="widget-info">
-                                        <div class="info-detail ">
-                                            <div class="row" id="visas"></div>
+                                            </div>
                                         </div>
 
-                                        {% if amicale and amicale.configs.COMMENT_PAYEMENT is defined %}
-                                            {{ amicale.configs.COMMENT_PAYEMENT|raw }}
+
+                                        {% set matricule = (configAffichage.VOYAGE.INPUT_MATRICULE_TARIFS_DISPO == 'oui' and (amicale or (client and client.amicale))) %}
+                                        {% set adresse = not (amicale and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO is defined and amicale.configs.HIDE_ADDRESS_IN_TARIF_DISPO|upper == 'TRUE') %}
+                                        {% set matricule_required = amicale and amicale.configs.MATRICULE_REQUIRED is defined and amicale.configs.MATRICULE_REQUIRED|upper == 'TRUE' %}
+                                        {% set colmd = 12 /  (1 + (matricule ? 1 : 0) + (adresse ? 1 : 0)) %}
+
+                                        <div class="col-sm-{{ colmd }}">
+                                            <div class="form-group">
+                                                <div class="input-phone input-icon icon-v2">
+                                                    <label for=""> {{ "GSM"|trans }} <span
+                                                                class="obligatoire">*</span></label>
+                                                    <input type="text" name="data[form][client][tel1]" id="tel1"
+                                                           required
+                                                           class="form-control"
+                                                           placeholder="Entrez votre GSM *">
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+                                        {% if adresse %}
+                                            <div class="col-sm-{{ colmd }}">
+                                                <div class="form-group">
+                                                    <div class="input-phone input-icon icon-v2">
+                                                        <label for=""> {{ "Adresse"|trans }}</label>
+                                                        <input type="text" name="data[form][client][adresse]"
+                                                               id="adresse" class="form-control"
+                                                               placeholder="Entrez votre adresse *">
+                                                    </div>
+
+                                                </div>
+                                            </div>
                                         {% endif %}
 
-                                        {% if not (amicale and amicale.configs.HIDE_METHOD_PAYEMENT_IN_TARIF_DISPO is defined and amicale.configs.HIDE_METHOD_PAYEMENT_IN_TARIF_DISPO|upper == 'TRUE') %}
-                                            <div class="info-title">
-                                                <h2 class="info-title-left">
-                                                    {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
-                                                        <strong>{{ step }}</strong>
-                                                        {% set step=step+1 %}
-                                                    {% endif %}
-                                                    {{ "Mode de paiement"|trans }} </h2>
+                                        {% if matricule %}
+                                            <div class="col-sm-{{ colmd }}">
+                                                <div class="form-group">
+                                                    <div class="input-barcode input-icon icon-v2">
+                                                        <label for=""> {{ "Matricule"|trans }} <span
+                                                                    class="obligatoire">*</span></label>
+                                                        <input type="text" class="form-control"
+                                                               {% if matricule_required %}required{% endif %}
+                                                               name="data[form][client][matricule]"
+                                                               placeholder="{{ "Entrez votre matricule"|trans }}">
+                                                    </div>
+
+                                                </div>
                                             </div>
-                                            {% set  tablePv = pointsventes | filter (p=>not p.franchise) %}
-                                            {% set  tablePvFranchise =pointsventes | filter (p=>p.franchise) %}
-                                            {% set typePaymentAgence = typePayment | filter (tp=> tp | filter (tp1=> tp1.value in [1,12,10]) | length > 0) %}
+                                        {% endif %}
 
-                                            <div class="step">
-                                                <ul class="nav nav-tabs">
-                                                    {% for method in methodPayment %}
-                                                        <li {% if loop.first %}class="active"{% endif %}>
-                                                            <a data-toggle="tab"
-                                                               onclick="$('#method{{ loop.index }} [name=payment_type]:first').prop('checked',true) ; $('#method{{ loop.index }} [name=point_vente]:first').prop('checked',true)"
-                                                               href="#method{{ loop.index }}"><b>{{ method }}</b></a>
-                                                        </li>
+                                        {% if  configAffichage.VOYAGE.JOINDER_PASSPORT == 'oui' %}
+                                            <div class="col-sm-6">
+                                                <div class="form-group">
+                                                    <div class="info-title">
+                                                        <h2 class="info-title-left title-copie-passport"> {{ "Joindre copie(s) passeport"|trans }} </h2>
+                                                    </div>
+                                                    <div class="passport-info d-inline">
+
+                                                        <a href="javascript:void(0)" id="addVisa"> Télécharger
+                                                            votre
+                                                            fichier <i class="fa fa-plus bg-plus"
+                                                                       aria-hidden="true"
+                                                                       class="mr-2"> </i> </a>
+
+                                                        <a href="javascript:void(0)" id="removeVisa">
+                                                            <i class="fa fa-trash bg-minus"
+                                                               aria-hidden="true"></i>
+
+                                                        </a>
+                                                    </div>
+                                                    <div class="info-detail ">
+                                                        <div class="row" id="visas"></div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+                            </div>
+                            {#        <div class="info-title">
+                                        <h2 class="info-title-left title-copie-passport"> Joindre copie passport </h2>
+                                        <span style="float: right">
+                                                <a href="javascript:void(0)"
+                                                   style="font-size: 11px;font-weight: 400;text-transform: none;margin-right: 5px;"
+                                                   id="addVisa"><i class="fa fa-plus" aria-hidden="true"> </i>Passport</a>
+                                                <a href="javascript:void(0)" style="font-size: 11px;font-weight: 400;text-transform: none"
+                                                   id="removeVisa"><i class="fa fa-trash-o" aria-hidden="true"></i> Passport</a>
+                                            </span>
+
+                                    </div>#}
+                            <div class="widget-info">
+                                <div class="info-detail ">
+                                    <div class="row" id="visas"></div>
+                                </div>
+
+                                {% if amicale and amicale.configs.COMMENT_PAYEMENT is defined %}
+                                    {{ amicale.configs.COMMENT_PAYEMENT|raw }}
+                                {% endif %}
+
+                                {% if not (amicale and amicale.configs.HIDE_METHOD_PAYEMENT_IN_TARIF_DISPO is defined and amicale.configs.HIDE_METHOD_PAYEMENT_IN_TARIF_DISPO|upper == 'TRUE') %}
+                                    <div class="info-title">
+                                        <h2 class="info-title-left">
+                                            {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                                <strong>{{ step }}</strong>
+                                                {% set step=step+1 %}
+                                            {% endif %}
+                                            {{ "Mode de paiement"|trans }} </h2>
+                                    </div>
+                                    {% set  tablePv = pointsventes | filter (p=>not p.franchise) %}
+                                    {% set  tablePvFranchise =pointsventes | filter (p=>p.franchise) %}
+                                    {% set typePaymentAgence = typePayment | filter (tp=> tp | filter (tp1=> tp1.value in [1,12,10]) | length > 0) %}
+
+                                    <div class="step">
+                                        <ul class="nav nav-tabs">
+                                            {% for method in methodPayment %}
+                                                <li {% if loop.first %}class="active"{% endif %}>
+                                                    <a data-toggle="tab"
+                                                       onclick="$('#method{{ loop.index }} [name=payment_type]:first').prop('checked',true) ; $('#method{{ loop.index }} [name=point_vente]:first').prop('checked',true)"
+                                                       href="#method{{ loop.index }}"><b>{{ method }}</b></a>
+                                                </li>
+                                            {% endfor %}
+                                            {# --------------------------------------------- Start Btn Franchise ---------------------------------- #}
+                                            {% if  tablePvFranchise | length > 0 %}
+                                                <li>
+                                                    <a data-toggle="tab"
+                                                       onclick="$('#methodfranchise [name=payment_type]:first').prop('checked',true); $('#methodfranchise [name=point_vente]:first').prop('checked',true)  "
+                                                       href="#methodfranchise"><b>Franchise</b></a>
+                                                </li>
+                                            {% endif %}
+                                            {# --------------------------------------------- Start Btn Franchise ---------------------------------- #}
+                                        </ul>
+
+
+                                        <div class="tab-content" style=" margin-top: 25px; ">
+
+                                            {% for type in typePayment %}
+                                                <div id="method{{ loop.index }}"
+                                                     class="tab-pane {% if loop.first %}fade in active{% endif %}"
+                                                     style="min-height: auto !important;">
+
+                                                    {% for item in type %}
+                                                        <div class="custom-control custom-radio">
+                                                            <label class="custom-control-label">
+                                                                <input type="radio" name="payment_type"
+                                                                       {% if loop.parent.loop.first and loop.first %}checked{% endif %}
+                                                                       value="{{ item.value }}"
+                                                                       class="custom-control-input">
+                                                                {{ item.libelle|raw }}</label>
+                                                        </div>
                                                     {% endfor %}
-                                                    {# --------------------------------------------- Start Btn Franchise ---------------------------------- #}
-                                                    {% if  tablePvFranchise | length > 0 %}
-                                                        <li>
-                                                            <a data-toggle="tab"
-                                                               onclick="$('#methodfranchise [name=payment_type]:first').prop('checked',true); $('#methodfranchise [name=point_vente]:first').prop('checked',true)  "
-                                                               href="#methodfranchise"><b>Franchise</b></a>
-                                                        </li>
-                                                    {% endif %}
-                                                    {# --------------------------------------------- Start Btn Franchise ---------------------------------- #}
-                                                </ul>
+                                                    {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
+
+                                                        <h5 class="mt-2 mb-2"> {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+
+                                                        <article id="content">
+                                                            {% for pointvente in tablePv %}
 
 
-                                                <div class="tab-content" style=" margin-top: 25px; ">
 
-                                                    {% for type in typePayment %}
-                                                        <div id="method{{ loop.index }}"
-                                                             class="tab-pane {% if loop.first %}fade in active{% endif %}"
-                                                             style="min-height: auto !important;">
 
-                                                            {% for item in type %}
-                                                                <div class="custom-control custom-radio">
+                                                                <div class="custom-control custom-radio pt-vente-tarif">
+
                                                                     <label class="custom-control-label">
-                                                                        <input type="radio" name="payment_type"
-                                                                               {% if loop.parent.loop.first and loop.first %}checked{% endif %}
-                                                                               value="{{ item.value }}"
-                                                                               class="custom-control-input">
-                                                                        {{ item.libelle|raw }}</label>
-                                                                </div>
-                                                            {% endfor %}
-                                                            {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
+                                                                        <input type="radio"
+                                                                               class="custom-control-input pointvente"
+                                                                               name="point_vente"
+                                                                               value="{{ pointvente.id }}"/>
 
-                                                                <h5 class="mt-2 mb-2"> {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+                                                                        <span class="font-weight-500-libelle">   {{ pointvente.libelle }} </span>
 
-                                                                <article id="content">
-                                                                    {% for pointvente in tablePv %}
+                                                                        <p class="mb-1">
 
+                                                                            <i class="fa fa-map-marker"></i> {{ pointvente.adresse }}
 
-
-
-                                                                        <div class="custom-control custom-radio pt-vente-tarif">
-
-                                                                            <label class="custom-control-label  ">
-                                                                                <input type="radio"
-                                                                                       class="custom-control-input pointvente"
-                                                                                       name="point_vente"
-                                                                                       value="{{ pointvente.id }}"/>
-
-                                                                                <span class="font-weight-500-libelle">   {{ pointvente.libelle }} </span>
-
-                                                                                <p class="mb-1">
-
-                                                                                    <i class="fa fa-map-marker"></i> {{ pointvente.adresse }}
-
-                                                                                    <br>
-
+                                                                            <br>
+                                                                            <span class="optional">
                                                                                     <i class="fa fa-phone-alt"></i> {{ "Tél:"|trans }} {{ pointvente.tel }}
+                                                                            </span>
+                                                                        </p>
 
-                                                                                </p>
-
-                                                                            </label>
-                                                                        </div>
+                                                                    </label>
+                                                                </div>
 
 
-                                                                    {% endfor %}
-                                                                </article>
-                                                            {% if  tablePv|length > 2  %}
-                                                             <div   class="position-read-more">
+                                                            {% endfor %}
+                                                        </article>
+                                                        {% if  tablePv|length > 2 %}
+                                                            <div class="position-read-more">
                                                                 <button id="read-more">
                                                                     Afficher Plus
                                                                 </button>
-                                                             </div>
-                                                                {% endif %}
-                                                            {% endif %}
+                                                            </div>
+                                                        {% endif %}
+                                                    {% endif %}
 
-                                                            {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
-                                                                <h5> {{ "Coordonnées Bancaire :"|trans }}</h5>
-                                                                <p>{{ rib|raw }}</p>
-                                                            {% endif %}
+                                                    {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
+                                                        <h5> {{ "Coordonnées Bancaire :"|trans }}</h5>
+                                                        <p>{{ rib|raw }}</p>
+                                                    {% endif %}
 
-                                                            {% if methodPayment[loop.index0] == "Mondat Postal" and rip %}
-                                                                <h5> {{ "Coordonnées Postales :"|trans }}</h5>
-                                                                <p>{{ rip|raw }}</p>
-                                                            {% endif %}
+                                                    {% if methodPayment[loop.index0] == "Mondat Postal" and rip %}
+                                                        <h5> {{ "Coordonnées Postales :"|trans }}</h5>
+                                                        <p>{{ rip|raw }}</p>
+                                                    {% endif %}
+                                                </div>
+                                            {% endfor %}
+
+                                            {# --------------------------------------------- Start Container Franchise ---------------------------------- #}
+
+                                            {% for type in typePaymentAgence %}
+                                                <div id="methodfranchise"
+                                                     class="tab-pane {#{% if loop.first %}fade in active{% endif %}#}"
+                                                     style="min-height: auto !important;">
+                                                    {% for item in type %}
+                                                        <div class="custom-control custom-radio">
+                                                            <label class="custom-control-label">
+                                                                <input type="radio" name="payment_type"
+                                                                       value="{{ item.value }}"
+                                                                       class="custom-control-input">
+                                                                {{ item.libelle|raw }} </label>
                                                         </div>
                                                     {% endfor %}
 
-                                                    {# --------------------------------------------- Start Container Franchise ---------------------------------- #}
-
-                                                    {% for type in typePaymentAgence %}
-                                                        <div id="methodfranchise"
-                                                             class="tab-pane {#{% if loop.first %}fade in active{% endif %}#}"
-                                                             style="min-height: auto !important;">
-                                                            {% for item in type %}
-                                                                <div class="custom-control custom-radio">
-                                                                    <label class="custom-control-label">
-                                                                        <input type="radio" name="payment_type"
-                                                                               value="{{ item.value }}"
-                                                                               class="custom-control-input">
-                                                                        {{ item.libelle|raw }} </label>
-                                                                </div>
-                                                            {% endfor %}
-
-                                                            <h5 class="mt-2 mb-2">  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
-                                                            {% for pointvente in tablePvFranchise %}
-                                                                <div class="custom-control custom-radio">
-                                                                    <label class="custom-control-label">
-                                                                        <input type="radio"
-                                                                               name="point_vente"
-                                                                               value="{{ pointvente.id }}"
-                                                                               class="custom-control-input">
-                                                                        {{ pointvente.libelle }}
-                                                                        : {{ pointvente.adresse }}.
-                                                                        {{ "Tél:"|trans }} {{ pointvente.tel }}</label>
-
-                                                                </div>
-                                                            {% endfor %}
+                                                    <h5 class="mt-2 mb-2">  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+                                                    {% for pointvente in tablePvFranchise %}
+                                                        <div class="custom-control custom-radio">
+                                                            <label class="custom-control-label">
+                                                                <input type="radio"
+                                                                       name="point_vente"
+                                                                       value="{{ pointvente.id }}"
+                                                                       class="custom-control-input">
+                                                                {{ pointvente.libelle }}
+                                                                : {{ pointvente.adresse }}.
+                                                                {{ "Tél:"|trans }} {{ pointvente.tel }}</label>
 
                                                         </div>
                                                     {% endfor %}
-
-                                                    {# --------------------------------------------- End Container Franchise ------------------------------------ #}
 
                                                 </div>
-                                            </div>
-                                        {% endif %}
+                                            {% endfor %}
 
-                                        <hr/>
-                                        <div class="checkbox">
-                                            <label>
-                                                <input type="checkbox" name="" required value="option1">
-                                                {{ " En cliquant sur Finalisez ma réservation vous confirmez accepter nos "|trans }}
-                                                <a
-                                                        href="javascript:void(-1)" onClick="popup()"
-                                                        style="color: red"> {{ "conditions générales de vente."|trans }}</a>
-                                            </label>
+                                            {# --------------------------------------------- End Container Franchise ------------------------------------ #}
+
                                         </div>
-                                        {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
-                                            <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
-                                            <br>
-                                        {% endif %}
-                                        <button type="submit"
-                                                class="btn btn-success btn-submit">  {{ "Finalisez ma réservation"|trans }}
-                                        </button>
                                     </div>
+                                {% endif %}
+
+                                <hr/>
+                                <div class="checkbox">
+                                    <label>
+                                        <input type="checkbox" name="" required value="option1">
+                                        {{ " En cliquant sur Finalisez ma réservation vous confirmez accepter nos "|trans }}
+                                        <a
+                                                href="javascript:void(-1)" onClick="popup()"
+                                                style="color: red"> {{ "conditions générales de vente."|trans }}</a>
+                                    </label>
+                                </div>
+                                {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                                    <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
+                                    <br>
+                                {% endif %}
+                                <button type="submit"
+                                        class="btn btn-success btn-submit">  {{ "Finalisez ma réservation"|trans }}
+                                </button>
+                            </div>
                         </form>
                     </div>
                 </div>
@@ -1112,7 +1112,8 @@
 
                                 {% if configAffichage.GENERALE.COUPON_REDUCTION == 'oui' %}
                                     <div class="input-group" style="display: inline-flex;margin-top: 20px;width: 100%">
-                                        <input type="text" placeholder="Coupon Réduction" v-model="coupon.code" name="coupon"
+                                        <input type="text" placeholder="Coupon Réduction" v-model="coupon.code"
+                                               name="coupon"
                                                @input="onInputCoupon" class="form-control border-right-0">
                                         <span class="input-group-append">
 													<button class="btn btn-teal" @click="verifCoupon" type="button"><i

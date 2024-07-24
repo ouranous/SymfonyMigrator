@@ -100,8 +100,9 @@ class WSSejourHotel
         return call_user_func($this->webService, 'SHT', 'BookingDetails', $params, false, [], $endpoint);
     }
 
-
+    public
+    function AccepterPropositionHotel($params, $endpoint = null)
+    {
+        return call_user_func($this->webService, 'SHT', 'AccepterPropositionHotel', $params, false, [], $endpoint);
+    }
 }
-
-
-

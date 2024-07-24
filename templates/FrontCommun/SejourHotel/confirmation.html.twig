@@ -3,43 +3,37 @@
 
 {% block head %}
 
+{% endblock %}
+{% block body %}
+    {% include checkCustomTemplate("SejourHotel/confirmation-content.html.twig") %}
     <script>
-
-
-
-        dataLayer.push({ ecommerce: null });
+        window.dataLayer = window.dataLayer || [];
         dataLayer.push({
-            'event':'purchase',
+            'ecommerce': null  // Supprime toutes les données ecommerce existantes (optionnel)
+        });
+        dataLayer.push({
+            'event': 'purchase',
             'ecommerce': {
                 'purchase': {
                     'actionField': {
-                        'transactionId': {{ BookingCreation.Id }},
-                        'transactionAffiliation': {{ app.request.get('Paiement')|json_encode|raw }}, // variable : paiement en ligne ou Agence
-                        'transactionTotal': {{ BookingCreation.TotalPriceB2B }},
-                        'transactionTax': 0,
-                        'transactionShipping': 0,
-                        'currency': 'TND'
+                        'transactionId': '{{ BookingCreation.Id }}',  // Transaction ID en tant que chaîne de caractères
+                        'transactionAffiliation': '{{ app.request.get('Paiement') }}',  // Affiliation en tant que chaîne de caractères
+                        'transactionTotal': {{ BookingCreation.TotalPriceB2B }},  // Montant total de la transaction
+                        'transactionTax': 0,  // Montant de la taxe
+                        'transactionShipping': 0,  // Frais de livraison
+                        'currency': 'TND'  // Devise utilisée
                     },
-                    'products': [
-
-                        {
-
-                            'id': {{ BookingCreation.Hotel.Id }},
-                            'name': {{ BookingCreation.Hotel.Name }},
-                            'quantity': 1,
-                            'price': {{ BookingCreation.TotalPriceB2B }},
-                            'category': 'Hotel',
-
-                        }
-                    ]
+                    'products': [{
+                        'id': '{{ BookingCreation.Hotel.Id }}',  // ID du produit en tant que chaîne de caractères
+                        'name': '{{ BookingCreation.Hotel.Name }}',  // Nom du produit en tant que chaîne de caractères
+                        'category': 'Hotel',  // Catégorie du produit
+                        'quantity': 1,  // Quantité achetée
+                        'price': {{ BookingCreation.TotalPriceB2B }}  // Prix unitaire du produit
+                    }]
                 }
             }
         });
     </script>
-
-{% endblock %}
-{% block body %}
-    {% include checkCustomTemplate("SejourHotel/confirmation-content.html.twig") %}
 {% endblock %}
 
 {% block javascripts %}

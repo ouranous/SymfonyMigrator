@@ -86,6 +86,33 @@ class IndexController extends AbstractController
             $detailsVoyages = $detailsVoyages['Resultat'];
 
 
+
+
+            $newPeriode=[];
+            foreach ($detailsVoyages['PERIODES'] as $PERIODE) {
+                $newPack=[];
+                $tabNull=[];
+                foreach ($PERIODE['PACKS'] as  $key => $PACK) {
+
+                    if ($PACK['ordre']== null){
+                        $PACK['ordre']=  $key+100;
+                        $tabNull[$key+100]=$PACK;
+                    }else{
+                        $newPack[$PACK['ordre']]=$PACK;
+                    }
+                }
+                $newPack = $newPack + $tabNull;
+
+                ksort($newPack);
+
+                $PERIODE['PACKS']=$newPack;
+                $newPeriode[]=$PERIODE;
+
+            }
+            $detailsVoyages['PERIODES']=$newPeriode;
+
+
+
             return $this->render($this->service->checkCustomTemplate('VoyagesOrganise/details/details.html.twig'),
                 [
                     'details' => $detailsVoyages,
