@@ -1383,10 +1383,12 @@ class IndexController extends AbstractController
                     'code_formulaire' => $data['code_formulaire'],
                     'body' => $body
                 );
-                $result = $WSCMS->SendMailLibre($params);
+
+//                dd( $params);
+//                $result = $WSCMS->SendMailLibre($params);
                 $params['mailToClient'] = true;
                 $result = $WSCMS->SendMailLibre($params);
-//                dd($params);
+
             } catch (\Exception $e) {
                 $msg = '<span style="color:red">' . $e->getMessage() . '</span>';
                 return new Response($msg);
