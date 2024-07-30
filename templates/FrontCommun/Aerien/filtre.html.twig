@@ -14,752 +14,525 @@
 
 {% block body %}
 
-    <div class="container">
+   <div class="vol">
+    {% include checkCustomTemplate('Aerien/banner-vol.html.twig') %}
+
+
+    <div class="container  margin-bottom-30px filter-bar">
+
         {% if show %}
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="filter-wrap margin-bottom-30px">
-                    <!-- end filter-top -->
-                    <div class="filter-bar d-flex align-items-center justify-content-between rounded-card">
-                        <div>
-                            <h3 class="title font-size-24" id="recap_destinations"></h3>
-                            <p class="font-size-14">
-                                Classe : <span id="recap_classe"></span> <b class="hidden-sm">| </b>
+            <div class="row">
+                <div class="badge-titre">VOTRE RECHERCHE</div>
+                <div class="col-lg-12">
 
-                                Passagers : <span id="recap_passagers"></span>
 
-                                <b class="hidden-sm">| </b>
-                                Date : <span id="recap_date"></span>
-                                <span id="recap_checkboxs"></span>
-                            </p>
+                    <div class="filter-wrap ">
+                        <!-- end filter-top -->
+                        <div class="d-flex align-items-center justify-content-between rounded-card mb-12">
+                            <div>
+                                <h3 class="title font-size-24" id="recap_destinations"></h3>
+                                <p class="font-size-14">
+                                    Classe : <span id="recap_classe"></span> <b class="hidden-sm">| </b>
+
+                                    Passagers : <span id="recap_passagers"></span>
+
+                                    <b class="hidden-sm">| </b>
+                                    Date : <span id="recap_date"></span>
+                                    <span id="recap_checkboxs"></span>
+                                </p>
+                            </div>
+
+
+                            <div class="advanced-wrap mt-sm-10">
+                                <a class="btn collapse-btn theme-btn-gray font-size-15" data-toggle="collapse"
+                                   href="#collapsefiltre" role="button" aria-expanded="false"
+                                   aria-controls="collapsefiltre">
+                                    Modifier recherche
+                                </a>
+
+                            </div>
+                            <!-- end select-contain -->
                         </div>
-
-
-                        <div class="advanced-wrap mt-sm-10">
-                            <a class="btn collapse-btn theme-btn-gray font-size-15" data-toggle="collapse"
-                               href="#collapseTwo" role="button" aria-expanded="false" aria-controls="collapseTwo">
-                                Modifier recherche <i class="fas fa-angle-down"></i>
-                            </a>
-
-                        </div>
-                        <!-- end select-contain -->
-                    </div><!-- end filter-bar -->
-                </div><!-- end filter-wrap -->
-            </div><!-- end col-lg-12 -->
-        </div>
+                    </div><!-- end filter-wrap -->
+                </div><!-- end col-lg-12 -->
+            </div>
         {% endif %}
-        <div class="pt-3 collapse {% if not show %}show{% endif %}" id="collapseTwo">
-            <div class="filter margin-bottom-30px">
-                <div class="container">
-                    <div class="filter-bar bg-color-theme p-md-3 rounded-card">
+        <div class=" pt-3 collapse {% if not show %}show{% endif %}" id="collapsefiltre">
 
-                        <div class="section-tab section-tab-2 pb-3">
-                            <ul class="nav nav-tabs" role="tablist" id="myTab3">
-                                <li role="presentation" class="nav-link active"
-                                    id="aller_simple">
-                                    <a href="#aller" aria-controls="home" role="tab"
-                                       data-toggle="tab">
 
-                                        Aller-Simple </a>
-                                </li>
+            <div class="section-tab section-tab-2 pb-3 d-flex justify-content-between align-items-center padding-10">
+                <ul class="nav nav-tabs" role="tablist" id="myTab3">
+                    <li role="presentation" class="nav-link active"
+                        id="aller_simple">
+                        <a href="#aller" aria-controls="home" role="tab"
+                           data-toggle="tab">
 
-                                <li role="presentation" class="nav-link" id="aller_retour"><a
-                                            href="#aller"
-                                            aria-controls="profile"
-                                            role="tab"
-                                            data-toggle="tab">Aller-Retour</a></li>
+                            Aller-Simple</a>
+                    </li>
 
-                                <li role="presentation" class="nav-link" id="multi_destination">
-                                    <a href="#aller"
-                                       aria-controls="profile"
-                                       role="tab"
-                                       data-toggle="tab">Multi-destination</a></li>
-                            </ul>
-                        </div>
+                    <li role="presentation" class="nav-link" id="aller_retour"><a
+                                href="#aller"
+                                aria-controls="profile"
+                                role="tab"
+                                data-toggle="tab">Aller-Retour</a></li>
 
-                        <div class="contact-form-action">
-                            <form method="post" action="{% if availibility is defined %}{{ path('availibilityVol') }}{% else %}{{ path('volSearch') }}{% endif %}" class="form-reservation">
-                                {% include checkCustomTemplate('Aerien/form-filtre.html.twig') with {'params':params, 'show':show} %}
-                            </form>
+                    <li role="presentation" class="nav-link" id="multi_destination">
+                        <a href="#aller"
+                           aria-controls="profile"
+                           role="tab"
+                           data-toggle="tab">Multi-destination</a></li>
+                </ul>
+                <ul class="list-inline">
+                    <li class="list-inline-item">
+                        <input type="checkbox" id="avec_baggages"
+                               value="avec_baggages" name="avec_baggages">
+                        <label for="avec_baggages"> Avec baggages</label>
 
-                        </div>
-                    </div>
+                    </li>
+                    <li class="list-inline-item">
+                        <input type="checkbox" id="remboursable"
+                               value="remboursable" name="remboursable">
+                        <label for="remboursable"> Remboursable </label>
 
-                </div>
+                    </li>
+                    <li class="list-inline-item">
+                        <input type="checkbox" id="vol_direct"
+                               name="vol_direct" value="vol_direct"/>
+                        <label for="vol_direct">Vol direct</label>
+                    </li>
+                </ul>
+            </div>
 
+            <div class="contact-form-action">
+                <form method="post"
+                      action="{% if availibility is defined %}{{ path('availibilityVol') }}{% else %}{{ path('volSearch') }}{% endif %}"
+                      class=" form-reservation">
+                    {% include checkCustomTemplate('Aerien/form-filtre.html.twig') with {'params':params, 'show':show} %}
+                </form>
 
             </div>
+
+
         </div>
 
     </div>
 
     {% if availibility is defined %}
-    <!-- ================================
-        START CARD AREA
-    ================================= -->
-    <section class="card-area">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12" id="vjs-sort-flights">
-                    <div class="ssc-head-line mb" v-if="vol_loading>0"></div>
-                    <template v-else>
-                        <div class="filter-wrap margin-bottom-30px">
-                        <!-- end filter-top -->
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div>
-                                <h3 class="title font-size-24">${nbreVols} vols trouvés</h3>
-                                <p class="font-size-14"><span class="mr-1 pt-1">Réservez en toute confiance : </span>Pas
-                                    de frais de réservation de vol</p>
-                            </div>
-
-                            <div class="col-lg-3 col-md-9 col-sm-9  col-xs-6 no-padding list-tabs text-end">
-                                <div class="sort-tab table-cell" v-show="visible">
-                                    {{ "Afficher par:"|trans }}
-                                    <select class="selectpicker bs-select-hidden" v-model="paginate_per">
-                                        {% for paginate in configAffichage.VOL.INTERVALLE_PAGINATION|split('default')[0]|split('-') %}
-                                            <option value="{{ paginate }}" selected
-                                                    data-content="{{ paginate }} {{ "vols"|trans }}"></option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6 no-padding list-tabs text-end">
-                                <div class="sort-tab table-cell" v-show="visible">
-                                    {{ "Trier par:"|trans }}
-                                    <select class="selectpicker bs-select-hidden" v-model="trie" ref="select">
-
-                                      {#  <option data-sort="1"
-                                                value="prix" {% if configAffichage.VOL.TRI_RESULTAT == "prix-asc" %} selected {% endif %}
-                                                data-content="{{ "Prix ASC"|trans }} <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
-                                        <option data-sort="-1"
-                                                value="prix" {% if configAffichage.VOL.TRI_RESULTAT == "prix-desc" %} selected {% endif %}
-                                                data-content=" {{ "Prix DESC"|trans }} <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>#}
-
-                                        <option value="prix-asc" data-content=" {{"Prix ASC"|trans}} <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
-                                        <option value="prix-desc" data-content=" {{"Prix DESC"|trans}} <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
-                                    </select>
-                                </div>
-                            </div>
-
-                        </div><!-- end filter-bar -->
-                    </div><!-- end filter-wrap -->
-                    </template>
-                </div><!-- end col-lg-12 -->
-            </div><!-- end row -->
-            <aside id="sidebar" class="sidebar-white padding-top10">
+        <!-- ================================
+            START CARD AREA
+        ================================= -->
+        <section class="card-area">
+            <div class="container">
                 <div class="row">
-                    <div class="col-lg-3">
-                        <div class=" mt-0 widget widget-range" id="vjs-refine-result">
 
+                    <div class="col-lg-12" id="vjs-sort-flights">
+                        <div {#class="ssc-head-line mb"#} v-if="vol_loading>0">
+                            <div class="progress-bar-container">
 
-                            <div class="hidden-sm hidden-xs">
-                                <h3 id="availibility_vol"> {{ "Affinez vos résultats"|trans }}</h3>
-                            </div>
-                            <template v-if="vol_loading>0">
-                                <div class="ssc-head-line mb w-70"></div>
-                                <div class="ssc-line mb"></div>
-                                <div class="ssc-line mb"></div>
-                                <div class="ssc-line mb"></div>
-                                <div class="ssc-line mb"></div>
-                                <br>
-                                <div class="ssc-head-line mb w-70"></div>
-                                <div class="ssc-line mb"></div>
-                                <div class="ssc-line mb"></div>
-                                <div class="ssc-line mb"></div>
-                                <br>
-                                <div class="ssc-head-line mb w-70"></div>
-                                <div class="ssc-line mb"></div>
-                                <div class="ssc-line mb"></div>
-                                <div class="ssc-line mb"></div>
-                                <br>
-                                <div class="ssc-head-line mb w-70"></div>
-                                <div class="ssc-line mb"></div>
-                                <br>
-                                <div class="ssc-head-line mb w-70"></div>
-                                <div class="ssc-line mb"></div>
-                                <div class="ssc-line mb"></div>
-                                <div class="ssc-line mb"></div>
-                                <br>
-                                <div class="ssc-head-line mb w-70"></div>
-                                <div class="ssc-line mb"></div>
-                                <div class="ssc-line mb"></div>
-                                <div class="ssc-line mb"></div>
-                            </template>
-
-
-                            <template v-else>
-
-                            <div v-if="Object.keys(filtres).length>0" class="widget-body">
-                                <div class="hidden-sm hidden-xs">
-
-                                    {% if 'price' in configAffichage.VOL.BLOC_AFFINER %}
-                                        <h3 class="widget-title mb-0">
-                                            {{ "Budget"|trans }}
-                                        </h3>
-                                        <vue-slider ref="slider" v-model="filtre_prix" :min="parseInt(min_prix)"
-                                                    :max="parseInt(max_prix)"
-                                                    :interval="1"
-                                                    :tooltip-formatter="Tformatter" :tooltip="'always'"></vue-slider>
-                                    {% endif %}
-
-                                    {% if 'escales' in configAffichage.VOL.BLOC_AFFINER %}
-                                        <hr v-if="Object.keys(filtres.escales).length>0"/>
-                                        <h3 class="widget-title mb-0" v-if="Object.keys(filtres.escales).length>0">
-                                            {{ "Escales"|trans }}
-                                        </h3>
-
-                                        <div class="checkbox" v-for="(item, index) in filtres.escales">
-                                            <label>
-                                                <input type="checkbox" v-model="filtre_escales" :value="index">${index}
-                                                <span class="float-right">(${item})</span>
-                                            </label>
-                                        </div>
-                                    {% endif %}
-
-                                    {#{% if 'avion' in configAffichage.VOL.BLOC_AFFINER %}
-                                        <hr v-if="Object.keys(filtres.avion).length>0"/>
-                                        <h3 class="widget-title mb-0" v-if="Object.keys(filtres.avion).length>0">
-                                            Avion</h3>
-                                        <div class="checkbox" v-for="(item , index) in filtres.avion">
-                                            <label>
-                                                <input type="checkbox" v-model="filtre_avions" :value="index">${index}
-                                                <span class="float-right">(${item})</span>
-                                            </label>
-                                        </div>
-                                    {% endif %}
-#}
-                                    {% if 'classe' in configAffichage.VOL.BLOC_AFFINER %}
-                                        <hr v-if="Object.keys(filtres.classe).length>0"/>
-                                        <h3 class="widget-title mb-0" v-if="Object.keys(filtres.classe).length>0">
-                                            Classe</h3>
-                                        <div class="checkbox" v-for="(item , index) in filtres.classe">
-                                            <label><input type="checkbox" v-model="filtre_classes" :value="index">${index}
-                                                <span class="float-right">(${item})</span>
-                                            </label>
-                                        </div>
-                                    {% endif %}
-
-                                    {% if 'compagnieAerienne' in configAffichage.VOL.BLOC_AFFINER %}
-                                        <hr v-if="Object.keys(filtres.compagnie_aerienne).length>0"/>
-                                        <h3 class="widget-title mb-0"
-                                            v-if="Object.keys(filtres.compagnie_aerienne).length>0">Compagnie
-                                            aérienne</h3>
-                                        <div class="checkbox" v-for="(item , index) in filtres.compagnie_aerienne">
-                                            <label><input type="checkbox" v-model="filtre_compagnies" :value="index">${index}
-                                                <span class="float-right">(${item})</span>
-                                            </label>
-                                        </div>
-                                    {% endif %}
-
+                                <div class="progress-bar">
+                                    <span class="percentage c"></span>
                                 </div>
                             </div>
+                        </div>
+                        <template v-else>
+                            <div class="filter-wrap margin-bottom-30px">
+                                <!-- end filter-top -->
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <h3 class="title font-size-24">${nbreVols} vols trouvés</h3>
+                                        <p class="font-size-14"><span
+                                                    class="mr-1 pt-1">Réservez en toute confiance : </span>Pas
+                                            de frais de réservation de vol</p>
+                                    </div>
+
+                                    <div class="col-lg-3 col-md-9 col-sm-9  col-xs-6 no-padding list-tabs text-end">
+                                        <div class="sort-tab table-cell" v-show="visible">
+                                            {{ "Afficher par:"|trans }}
+                                            <select class="selectpicker bs-select-hidden" v-model="paginate_per">
+                                                {% for paginate in configAffichage.VOL.INTERVALLE_PAGINATION|split('default')[0]|split('-') %}
+                                                    <option value="{{ paginate }}" selected
+                                                            data-content="{{ paginate }} {{ "vols"|trans }}"></option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6 no-padding list-tabs text-end">
+                                        <div class="sort-tab table-cell" v-show="visible">
+                                            {{ "Trier par:"|trans }}
+                                            <select class="selectpicker bs-select-hidden" v-model="trie" ref="select">
+
+                                                {#  <option data-sort="1"
+                                                          value="prix" {% if configAffichage.VOL.TRI_RESULTAT == "prix-asc" %} selected {% endif %}
+                                                          data-content="{{ "Prix ASC"|trans }} <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
+                                                  <option data-sort="-1"
+                                                          value="prix" {% if configAffichage.VOL.TRI_RESULTAT == "prix-desc" %} selected {% endif %}
+                                                          data-content=" {{ "Prix DESC"|trans }} <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>#}
+
+                                                <option value="prix-asc"
+                                                        data-content=" {{ "Prix ASC"|trans }} <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
+                                                <option value="prix-desc"
+                                                        data-content=" {{ "Prix DESC"|trans }} <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div><!-- end filter-wrap -->
+                        </template>
+                    </div><!-- end col-lg-12 -->
+                </div><!-- end row -->
+                <aside id="sidebar" class="sidebar-white padding-top10">
+                    <div class="row">
+                        <div class="col-lg-3">
+                            <div class=" mt-0 widget widget-range" id="vjs-refine-result">
 
 
+                                <div class="hidden-sm hidden-xs">
+                                    <h3 id="availibility_vol"> {{ "Affinez vos résultats"|trans }}</h3>
+                                </div>
+                                <template v-if="vol_loading>0">
+
+                                    <div class="ssc-head-line mb w-70"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <br>
+                                    <div class="ssc-head-line mb w-70"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <br>
+                                    <div class="ssc-head-line mb w-70"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <br>
+                                    <div class="ssc-head-line mb w-70"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <br>
+                                    <div class="ssc-head-line mb w-70"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <br>
+                                    <div class="ssc-head-line mb w-70"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+
+                                </template>
 
 
-                            </template>
-                            {% if is_mobile() %}
-                                <div class="visible-sm visible-xs">
-                                    <div class="range-block p-0">
-                                        <!-- Button trigger modal -->
-                                        <button type="button" class="btn btn-info w-100 mb-5" data-toggle="modal"
-                                                data-target="#sidebar-mobile">
+                                <template v-else>
+
+                                    <div v-if="Object.keys(filtres).length>0" class="widget-body">
+                                        <div class="hidden-sm hidden-xs">
+                                            <!--Budget-->
+                                            {% if 'price' in configAffichage.VOL.BLOC_AFFINER %}
+                                                <h3 class="widget-title mb-0">
+                                                    {{ "Budget"|trans }}
+                                                </h3>
+                                                <vue-slider ref="slider" v-model="filtre_prix" :min="parseInt(min_prix)"
+                                                            :max="parseInt(max_prix)"
+                                                            :interval="1"
+                                                            :tooltip-formatter="Tformatter"
+                                                            :tooltip="'always'"></vue-slider>
+                                            {% endif %}
+                                            <!--Escales-->
+                                            {% if 'escales' in configAffichage.VOL.BLOC_AFFINER %}
+                                                <hr v-if="Object.keys(filtres.escales).length>0"/>
+                                                <h3 class="widget-title mb-0"
+                                                    v-if="Object.keys(filtres.escales).length>0">
+                                                    {{ "Escales"|trans }}
+                                                </h3>
+
+                                                <div class="checkbox" v-for="(item, index) in filtres.escales">
+                                                    <label>
+                                                        <input type="checkbox" v-model="filtre_escales" :value="index">${index}
+                                                        <span class="float-right">(${item})</span>
+                                                    </label>
+                                                </div>
+                                            {% endif %}
+
+                                            <!--classes-->
+                                            {% if 'classe' in configAffichage.VOL.BLOC_AFFINER %}
+                                                <hr v-if="Object.keys(filtres.classe).length>0"/>
+                                                <h3 class="widget-title mb-0"
+                                                    v-if="Object.keys(filtres.classe).length>0">
+                                                    Classe</h3>
+                                                <div class="checkbox" v-for="(item , index) in filtres.classe">
+                                                    <label><input type="checkbox" v-model="filtre_classes"
+                                                                  :value="index">${index}
+                                                        <span class="float-right">(${item})</span>
+                                                    </label>
+                                                </div>
+                                            {% endif %}
+                                            <!--compagnieAerienne-->
+                                            {% if 'compagnieAerienne' in configAffichage.VOL.BLOC_AFFINER %}
+                                                <hr v-if="Object.keys(filtres.compagnie_aerienne).length>0"/>
+                                                <h3 class="widget-title mb-0"
+                                                    v-if="Object.keys(filtres.compagnie_aerienne).length>0">Compagnie
+                                                    aérienne</h3>
+                                                <div class="checkbox"
+                                                     v-for="(item , index) in filtres.compagnie_aerienne">
+                                                    <label><input type="checkbox" v-model="filtre_compagnies"
+                                                                  :value="index">${index}
+                                                        <span class="float-right">(${item})</span>
+                                                    </label>
+                                                </div>
+                                            {% endif %}
+
+                                            <!--Aéroport de départ-->
+                                            <hr>
+                                            <h3 class="widget-title mb-0"> Aéroport de départ </h3>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="TUN">TUN
+                                                    {#  <span class="float-right">(22)</span>#}
+                                                </label>
+                                            </div>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="TUN">TUN
+                                                    {# <span class="float-right">(22)</span>#}
+                                                </label>
+                                            </div>
+                                            <!--Aéroport d’arrivée-->
+                                            <hr>
+                                            <h3 class="widget-title mb-0"> Aéroport d’arrivée </h3>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="ORY">ORY
+                                                    {# <span class="float-right">(22)</span>#}
+                                                </label>
+                                            </div>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="ORY">ORY
+                                                    {# <span class="float-right">(22)</span>#}
+                                                </label>
+                                            </div>
+                                            <!--Heure de départ-->
+                                            <hr>
+                                            <h3 class="widget-title mb-0"> Heure de départ </h3>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="00:00-04:59">00:00-04:59
+                                                    <span class="float-right">(2)</span></label>
+                                            </div>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="05:00-11:59">05:00-11:59
+                                                    <span class="float-right">(4)</span>
+                                                </label>
+                                            </div>
+
+                                            <!--Heure d’arrivée-->
+                                            <hr>
+                                            <h3 class="widget-title mb-0">Heure d’arrivée </h3>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="12:00-16:59">12:00-16:59
+                                                    <span class="float-right">(25)</span>
+                                                </label>
+                                            </div>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="17:00-23:59">17:00-23:59
+                                                    <span class="float-right">(6)</span>
+                                                </label>
+                                            </div>
+
+
+                                            {% if 'avion' in configAffichage.VOL.BLOC_AFFINER %}
+                                                <hr v-if="Object.keys(filtres.avion).length>0"/>
+                                                <h3 class="widget-title mb-0"
+                                                    v-if="Object.keys(filtres.avion).length>0">
+                                                    Avion</h3>
+                                                <div class="checkbox" v-for="(item , index) in filtres.avion">
+                                                    <label>
+                                                        <input type="checkbox" v-model="filtre_avions" :value="index">${index}
+                                                        <span class="float-right">(${item})</span>
+                                                    </label>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+
+                                </template>
+                                {% if is_mobile() %}
+                                    <div class="visible-sm visible-xs">
+                                        <div class="range-block p-0">
+                                            <!-- Button trigger modal -->
+                                            <button type="button" class="btn btn-info w-100 mb-5" data-toggle="modal"
+                                                    data-target="#sidebar-mobile">
 										<span>
 											<img src="{{ asset('assets-commun/images/filtrer.svg') }}" class="mr-2">
 										  {{ "Filtrer"|trans }}
 										</span>
-                                        </button>
-                                        <!-- Modal -->
-                                        <div class="modal fade" id="sidebar-mobile" tabindex="-1" role="dialog"
-                                             aria-labelledby="exampleModalLabel" aria-hidden="true">
-                                            <div class="modal-dialog" role="document">
-                                                <div class="modal-content">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title" id="exampleModalLabel">
-                                                            <img src="{{ asset('assets-commun/images/filtrer.svg') }}"
-                                                                 class="mr-2">
-                                                            {{ "Filtrer"|trans }}
-                                                        </h5>
-                                                        <button type="button" class="close" data-dismiss="modal"
-                                                                aria-label="Close">
-														<span aria-hidden="true">
-															&times;
-														</span>
-                                                        </button>
-                                                    </div>
-                                                    <div class="modal-body">
-
-                                                        <div v-if="Object.keys(filtres).length>0" class="widget-body">
-
-
-                                                            {% if 'price' in configAffichage.VOL.BLOC_AFFINER %}
-                                                                <h3 class="widget-title mb-0">
-                                                                    {{ "Budget"|trans }}
-                                                                </h3>
-                                                                <vue-slider ref="slider" v-model="filtre_prix" :min="parseInt(min_prix)"
-                                                                            :max="parseInt(max_prix)"
-                                                                            :interval="1"
-                                                                            :tooltip-formatter="Tformatter" :tooltip="'always'"></vue-slider>
-                                                            {% endif %}
-
-                                                            {% if 'escales' in configAffichage.VOL.BLOC_AFFINER %}
-                                                                <hr v-if="Object.keys(filtres.escales).length>0"/>
-                                                                <h3 class="widget-title mb-0" v-if="Object.keys(filtres.escales).length>0">
-                                                                    {{ "Escales"|trans }}
-                                                                </h3>
-
-                                                                <div class="checkbox" v-for="(item, index) in filtres.escales">
-                                                                    <label>
-                                                                        <input type="checkbox" v-model="filtre_escales" :value="index">${index}
-                                                                        <span class="float-right">(${item})</span>
-                                                                    </label>
-                                                                </div>
-                                                            {% endif %}
-
-                                                            {#{% if 'avion' in configAffichage.VOL.BLOC_AFFINER %}
-                                                                <hr v-if="Object.keys(filtres.avion).length>0"/>
-                                                                <h3 class="widget-title mb-0" v-if="Object.keys(filtres.avion).length>0">
-                                                                    Avion</h3>
-                                                                <div class="checkbox" v-for="(item , index) in filtres.avion">
-                                                                    <label>
-                                                                        <input type="checkbox" v-model="filtre_avions" :value="index">${index}
-                                                                        <span class="float-right">(${item})</span>
-                                                                    </label>
-                                                                </div>
-                                                            {% endif %}
-                        #}
-                                                            {% if 'classe' in configAffichage.VOL.BLOC_AFFINER %}
-                                                                <hr v-if="Object.keys(filtres.classe).length>0"/>
-                                                                <h3 class="widget-title mb-0" v-if="Object.keys(filtres.classe).length>0">
-                                                                    Classe</h3>
-                                                                <div class="checkbox" v-for="(item , index) in filtres.classe">
-                                                                    <label><input type="checkbox" v-model="filtre_classes" :value="index">${index}
-                                                                        <span class="float-right">(${item})</span>
-                                                                    </label>
-                                                                </div>
-                                                            {% endif %}
-
-                                                            {% if 'compagnieAerienne' in configAffichage.VOL.BLOC_AFFINER %}
-                                                                <hr v-if="Object.keys(filtres.compagnie_aerienne).length>0"/>
-                                                                <h3 class="widget-title mb-0"
-                                                                    v-if="Object.keys(filtres.compagnie_aerienne).length>0">Compagnie
-                                                                    aérienne</h3>
-                                                                <div class="checkbox" v-for="(item , index) in filtres.compagnie_aerienne">
-                                                                    <label><input type="checkbox" v-model="filtre_compagnies" :value="index">${index}
-                                                                        <span class="float-right">(${item})</span>
-                                                                    </label>
-                                                                </div>
-                                                            {% endif %}
-
-
+                                            </button>
+                                            <!-- Modal -->
+                                            <div class="modal fade" id="sidebar-mobile" tabindex="-1" role="dialog"
+                                                 aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                                <div class="modal-dialog" role="document">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title" id="exampleModalLabel">
+                                                                <img src="{{ asset('assets-commun/images/filtrer.svg') }}"
+                                                                     class="mr-2">
+                                                                {{ "Filtrer"|trans }}
+                                                            </h5>
+                                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                                <span aria-hidden="true">&times;</span>
+                                                            </button>
                                                         </div>
+                                                        <div class="modal-body">
 
-                                                    </div>
-                                                    <div class="modal-footer">
-                                                        <button type="button" class="btn btn-secondary"
-                                                                data-dismiss="modal">
-                                                            {{ "Continuer"|trans }}
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
+                                                            <div v-if="Object.keys(filtres).length>0"
+                                                                 class="widget-body">
 
 
-                                    </div>
-                                </div>
+                                                                {% if 'price' in configAffichage.VOL.BLOC_AFFINER %}
+                                                                    <h3 class="widget-title mb-0">
+                                                                        {{ "Budget"|trans }}
+                                                                    </h3>
+                                                                    <vue-slider ref="slider" v-model="filtre_prix"
+                                                                                :min="parseInt(min_prix)"
+                                                                                :max="parseInt(max_prix)"
+                                                                                :interval="1"
+                                                                                :tooltip-formatter="Tformatter"
+                                                                                :tooltip="'always'"></vue-slider>
+                                                                {% endif %}
 
+                                                                {% if 'escales' in configAffichage.VOL.BLOC_AFFINER %}
+                                                                    <hr v-if="Object.keys(filtres.escales).length>0"/>
+                                                                    <h3 class="widget-title mb-0"
+                                                                        v-if="Object.keys(filtres.escales).length>0">
+                                                                        {{ "Escales"|trans }}
+                                                                    </h3>
 
+                                                                    <div class="checkbox"
+                                                                         v-for="(item, index) in filtres.escales">
+                                                                        <label>
+                                                                            <input type="checkbox"
+                                                                                   v-model="filtre_escales"
+                                                                                   :value="index">${index}
+                                                                            <span class="float-right">(${item})</span>
+                                                                        </label>
+                                                                    </div>
+                                                                {% endif %}
 
+                                                                {% if 'avion' in configAffichage.VOL.BLOC_AFFINER %}
+                                                                    <hr v-if="Object.keys(filtres.avion).length>0"/>
+                                                                    <h3 class="widget-title mb-0" v-if="Object.keys(filtres.avion).length>0">
+                                                                        Avion</h3>
+                                                                    <div class="checkbox" v-for="(item , index) in filtres.avion">
+                                                                        <label>
+                                                                            <input type="checkbox" v-model="filtre_avions" :value="index">${index}
+                                                                            <span class="float-right">(${item})</span>
+                                                                        </label>
+                                                                    </div>
+                                                                {% endif %}
+                                                                {% if 'classe' in configAffichage.VOL.BLOC_AFFINER %}
+                                                                    <hr v-if="Object.keys(filtres.classe).length>0"/>
+                                                                    <h3 class="widget-title mb-0"
+                                                                        v-if="Object.keys(filtres.classe).length>0">
+                                                                        Classe</h3>
+                                                                    <div class="checkbox"
+                                                                         v-for="(item , index) in filtres.classe">
+                                                                        <label><input type="checkbox"
+                                                                                      v-model="filtre_classes"
+                                                                                      :value="index">${index}
+                                                                            <span class="float-right">(${item})</span>
+                                                                        </label>
+                                                                    </div>
+                                                                {% endif %}
 
+                                                                {% if 'compagnieAerienne' in configAffichage.VOL.BLOC_AFFINER %}
+                                                                    <hr v-if="Object.keys(filtres.compagnie_aerienne).length>0"/>
+                                                                    <h3 class="widget-title mb-0"
+                                                                        v-if="Object.keys(filtres.compagnie_aerienne).length>0">
+                                                                        Compagnie
+                                                                        aérienne</h3>
+                                                                    <div class="checkbox"
+                                                                         v-for="(item , index) in filtres.compagnie_aerienne">
+                                                                        <label><input type="checkbox"
+                                                                                      v-model="filtre_compagnies"
+                                                                                      :value="index">${index}
+                                                                            <span class="float-right">(${item})</span>
+                                                                        </label>
+                                                                    </div>
+                                                                {% endif %}
 
-
-
-                            {% endif %}
-                        </div><!-- end sidebar -->
-                    </div><!-- end col-lg-4 -->
-
-
-
-
-
-                    <div class="col-lg-9">
-                        <div id="vjs-list-flights">
-                            <template v-if="vol_loading>0">
-                                <div class="ssc-card ssc-wrapper">
-                                    <div class="row">
-                                        <div class="ssc-line mb w-50"></div>
-                                        <div class="ssc-line mb"></div>
-                                        <div class="ssc-square mb" style="height: 80px"></div>
-                                    </div>
-                                </div>
-                                <br>
-                            </template>
-                            <template v-else>
-                                <div v-if="Object.keys(vols).length>0">
-{#                                <template v-if="vols.hasOwnProperty('errors')">#}
-{#                                    <div class="row">#}
-{#                                        <div class="col-lg-12 responsive-column justify-content-center">#}
-{#                                            <div class="icon-box icon-layout-2 d-flex">#}
-{#                                                <div class="info-icon flex-shrink-0 bg-rgb text-color-2">#}
-{#                                                    <i class="fas fa-exclamation-triangle font-size-20"></i>#}
-{#                                                </div>#}
-{#                                                <!-- end info-icon-->#}
-{#                                                <div class="info-content">#}
-{#                                                    <h4 class="info__title">Oups</h4>#}
-{#                                                    <div class="info__desc font-size-20">#}
-{#                                                        {{ "Désolé, pas de résultat trouvé !"|trans }}#}
-{#                                                        #}{#<template v-for="(error) in vols.errors">#}
-{#                                                            ${ error.message } <br>#}
-{#                                                        </template>#}
-{#                                                    </div>#}
-{#                                                </div>#}
-{#                                            </div>#}
-{#                                        </div>#}
-{#                                    </div>#}
-{#                                </template>#}
-{#                                <template v-else>#}
-                                    {% include checkCustomTemplate('Aerien/availibility.html.twig') with {'availibility':availibility} %}
-{#                                </template>#}
-                            </div>
-{#                                <div v-else>#}
-{#                                    <div class="row">#}
-{#                                        <div class="col-lg-12 responsive-column justify-content-center">#}
-{#                                            <div class="icon-box icon-layout-2 d-flex">#}
-{#                                                <div class="info-icon flex-shrink-0 bg-rgb text-color-2">#}
-{#                                                    <i class="fas fa-exclamation-triangle font-size-20"></i>#}
-{#                                                </div>#}
-{#                                                <!-- end info-icon-->#}
-{#                                                <div class="info-content">#}
-{#                                                    <h4 class="info__title">Oups</h4>#}
-{#                                                    <div class="info__desc font-size-20">#}
-{#                                                        {{ "Désolé, pas de résultat trouvé !"|trans }}#}
-{#                                                        #}{#<template v-for="(error) in vols.errors">#}
-{#                                                            ${ error.message } <br>#}
-{#                                                        </template>#}
-{#                                                    </div>#}
-{#                                                </div>#}
-{#                                            </div>#}
-{#                                        </div>#}
-{#                                    </div>#}
-{#                                </div>#}
-                            </template>
-                        </div>
-
-{#                        {% if availibility.Resultat.recommendations is not empty and availibility.Resultat.errors is not defined %}#}
-                        {% if availibility.Resultat.recommendations is not empty %}
-                            <template id="item-vol">
-                                <div class="card mb-3 border padding-20  hover-bg-gray-1 flight-recommendation rounded-card"  :id="'vol-'+index_vol">
-
-                                    <div v-for="(flightIdsPerBound , index1) in response.flightIdsPerBound"
-                                         :id="'recommendation-'+`${response.id}`" :key="'recommendation'+index1" class="recommendation">
-
-                                            <div class="card-title">
-                                                <h5 class="font-weight-bold text-dark mb-3"
-                                                    v-if="(response.type_vol == 2 && index1 != 1) || response.type_vol != 2">
-                                                    <i class="fas fa-plane mr-2"></i>
-                                                    Départ en date du ${flightIdsPerBound.date}
-                                                </h5>
-                                                <h5 class="font-weight-bold text-dark mb-3"
-                                                    v-if="response.type_vol == 2 && index1 == 1">
-                                                    <i class="fas fa-plane mr-2"></i>
-                                                    Retour en date du ${flightIdsPerBound.date}
-                                                </h5>
-                                            </div>
-
-                                            <template
-                                                    v-for="(response_billet, index_billet) in listBillet(flightIdsPerBound.billets)">
-                                                <item-billet :response_billet="response_billet"
-                                                             :key="'billet-' + index_billet" :index_billet=index_billet
-                                                             :index1="index1" :index_vol=index_vol
-                                                             :response_price="response.price"
-                                                             :id_recommendation="response.id"
-                                                             :bagage="response.baggage != null ? response.baggage.freeAllowance + (response.baggage.unitQualifier ? ' kg' : ' pièce(s)') : response.baggage"
-                                                             :type_vol="response.type_vol"></item-billet>
-
-                                                {#<div v-if="index_billet == 0">
-                                                    <item-billet :response_billet="response_billet" :key="'billet-' + index_billet" :index_billet=index_billet :index1="index1" :index_vol=index_vol :response_price="response.price" :fare_details="flightIdsPerBound.fareDetails" :id_recommendation="response.id"
-                                                                 :bagage="response.baggage.freeAllowance + (response.baggage.unitQualifier ? ' kg' : ' pièce(s)')" :type_vol="response.type_vol"></item-billet>
-                                                </div>#}
-                                            </template>
-
-
-                                        <hr class="hr-separation">
-                                    </div>
-                                    {#<hr>#}
-                                    <div class="row">
-                                        <div color="red" class="text-center" v-if="response.departALG == false">Nécessite une attestation de cession</div>
-
-                                        <div class="col-md-12">
-                                            <div class="col-md-6 col-xs-6 d-flex gap-3 align-items-center">
-
-                                                <button type="button" class="btn btn-warning btn-condition"
-                                                        :data-token="dataToken(response.token)"
-                                                        :data-i1="`${response.id}`" :disabled="index_vol !== 0"
-                                                        :data-provider="`${response.provider.id}`"
-                                                        :data-price='dataPrice(response.price)'>
-                                                    Conditions
-                                                </button>
-
-                                                <div class="mt-1 media  d-flex text-gray-1 no-wrap" v-if="response.baggage != null">
-                                                    <small class="mr-2">
-                                                        <small class="fas fa-suitcase font-size-16"></small>
-                                                    </small>
-                                                    <div class="media-body font-size-1">
-                                                        Bagage: ${response.baggage.freeAllowance} ${response.baggage.unitQualifier ? 'kg' : 'pièce(s)'}
-                                                    </div>
-                                                </div>
-
-                                            </div>
-
-                                            <div class="col-md-6 col-xs-6 d-flex gap-3 text-end">
-
-                                                <div style="margin-top: 15px;">
-                                                    <span class="font-weight-bold font-size-16">${ totalVenteMarge } ${response.price.devise}</span>
-                                                </div>
-
-                                                <button type="submit" :disabled="index_vol !== 0"
-                                                        :data-token="dataToken(response.token)"
-                                                        :data-provider="`${response.provider.id}`"
-                                                        :data-proprietaire="`${response.provider.name}`"
-                                                        :data-i1="`${response.id}`"
-                                                        :data-price="dataPrice(response.price)"
-                                                        :data-depart-alg="response.departALG  !== undefined ? departFromAlg(response.departALG) : null"
-                                                        :data-service-flight-detail="response.serviceFlightDetail  !== undefined ? response.serviceFlightDetail : null"
-                                                        data-flight-detail="false"
-                                                        class="btn btn-primary  btn-reserver"
-                                                        :id="`reserver-${response.id}`">
-                                                    Réserver
-
-                                                </button>
-
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </template>
-
-                            <template id="item-billet">
-                                <div :id="'billet-'+index_billet">
-
-                                    <label class="item-vol row d-flex align-items-center">
-                                        <div class="col text-center mb-5">
-                                            <input type="radio" class="vol_radio"
-                                                   :checked="index_vol === 0 && index_billet === 0"
-                                                   :name="getName(index1, type_vol)"
-                                                   :value="`${response_billet.flightKey}`"
-                                                   :data-depart="`${response_billet.departure.locationId}`"
-                                                   :data-retour="`${response_billet.arrival.locationId}`"
-                                                   :data-flight="dataFlight(response_billet, bagage)"
-                                                   :data-i1="`${id_recommendation}`"
-                                                   :data-type-vol="type_vol"
-                                            >
-                                            <span class="bg-secondary img-company">{#avatar padding-10 font-size-30 text-white#}
-                                               {# <template v-for="(airline) in response_billet.airlines">
-                                                    <img v-if="airline.company_img" :src="`{{ domaineBack() }}/uploads/VoyageOrganise/Company/${airline.company_img}`">
-                                                    <p v-else>${airline.company_name}</p>
-                                                </template>#}
-
-                                                <img v-if="response_billet.segments[0].airlines.company_img" :src="`{{ domaineBack() }}/uploads/VoyageOrganise/Company/${response_billet.segments[0].airlines.company_img}`">
-                                                <p v-else>${response_billet.segments[0].airlines.company_name}</p>
-
-                                            </span>
-                                        </div>
-                                        <div class="col mb-5">
-                                            <div class="flex-content-center d-block d-lg-flex">
-                                                <div class="mr-3 mb-1 mb-lg-0">
-                                                    <i class="fas fa-plane-departure font-size-30 text-primary"></i>
-                                                </div>
-                                                <div class="text-lg-left">
-                                                    <h6 class="font-weight-bold font-size-21 text-gray-5 mb-0">
-                                                        ${response_billet.departure.time}</h6>
-                                                    <span class="font-size-14 text-gray-1">${response_billet.departure.locationId}</span>
-                                                </div>
-                                            </div>
-
-                                        </div>
-                                        <div class="col mb-5">
-                                            <div class="flex-content-center flex-column">
-                                                <h6 class="font-size-14 font-weight-bold text-gray-5 mb-0">
-                                                    ${response_billet.flightDuration}</h6>
-                                                <div class="width-60 border-top border-primary border-width-2 my-1"></div>
-                                                <div class="font-size-14 text-gray-1">${response_billet.nbStops}
-                                                    Arrêt
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col mb-5">
-                                            <div class="flex-content-center d-block d-lg-flex">
-                                                <div class="mr-3 mb-1 mb-lg-0">
-
-                                                    <i class="d-block fas fa-plane-arrival font-size-30 text-primary"></i>
-                                                </div>
-                                                <div class="text-lg-left">
-                                                    <h6 class="font-weight-bold font-size-21 text-gray-5 mb-0">
-                                                        ${response_billet.arrival.time}</h6>
-                                                    <span class="font-size-14 text-gray-1">${response_billet.arrival.locationId}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-auto mb-5">
-                                            <div class="text-center">
-
-                                                <!-- On Target Modal -->
-                                                <a class="font-size-14 text-gray-1 text-underline d-block font-weight-bold"
-                                                   data-toggle="modal"
-                                                   :data-target="`#modal_segment-${id_recommendation}-${index1}-${index_billet}`"
-                                                   data-modal-effect="fadein">
-                                                    Flight Details
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </label>
-
-                                    <div :id="`modal_segment-${id_recommendation}-${index1}-${index_billet}`"
-                                         class="modal fade"
-                                         tabindex="-1">
-
-                                        <div class="modal-dialog" role="document">
-                                            <div class="modal-content">
-                                                <div class="modal-header">
-                                                    <h5 class="modal-title"
-                                                        id="exampleModalLabel">{{ "Détails"|trans }}</h5>
-                                                    <button type="button" class="close" data-dismiss="modal"
-                                                            aria-label="Close">
-                                                        <span aria-hidden="true">&times;</span>
-                                                    </button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <template v-for="(segment, index3) in response_billet.segments">
-                                                        <div class="modal-body"
-                                                             style="overflow:hidden;">
-                                                                <div class="display_flex"
-                                                                     v-if="segment.stopDuration != 0"
-                                                                        style="text-align: center;padding-bottom: inherit;">
-                                                                    <i class="fa fa-clock-o"></i>
-                                                                    <p>Temps
-                                                                        d'attente ${segment.stopDuration}</p>
-                                                                </div>
-
-                                                            <div class="row">
-                                                                <div class="col-md-1 img-company">
-                                                                    {#<template v-for="(airline) in response_billet.airlines">
-                                                                        <img v-if="airline.company_img" :src="`{{ domaineBack() }}/uploads/VoyageOrganise/Company/${airline.company_img}`">
-                                                                        <p v-else>${airline.code}</p>
-                                                                    </template>#}
-
-                                                                    <img v-if="segment.airlines.company_img" :src="`{{ domaineBack() }}/uploads/VoyageOrganise/Company/${segment.airlines.company_img}`">
-                                                                    <p v-else>${segment.airlines.code}</p>
-                                                                </div>
-                                                                <div class="col-md-3">
-                                                                    <ul style="list-style-type: none;">
-                                                                        <li>
-                                                                            <h5>${segment.departure.locationId }</h5>
-                                                                        </li>
-                                                                        <li>${segment.departure.date}
-                                                                            à ${segment.departure.time}
-                                                                        </li>
-                                                                        <li>${segment.departure.airoport_name}
-                                                                        </li>
-                                                                        <li>
-                                                                            Terminal ${segment.departure.terminal}
-                                                                        </li>
-                                                                    </ul>
-                                                                </div>
-                                                                <div class="col-md-1" >
-                                                                    <i class="fa fa-arrow-right"
-                                                                       aria-hidden="true"></i>
-                                                                </div>
-
-                                                                <div class="col-md-3">
-                                                                    <ul>
-                                                                        <li>
-                                                                            <h5>${segment.arrival.locationId}</h5>
-                                                                        </li>
-                                                                        <li>${segment.arrival.date}
-                                                                            à ${segment.arrival.time}
-                                                                        </li>
-                                                                        <li>${segment.arrival.airoport_name}
-                                                                        </li>
-                                                                        <li>
-                                                                            Terminal ${segment.arrival.terminal}
-                                                                        </li>
-                                                                    </ul>
-                                                                </div>
-
-                                                                <div class="col-md-4">
-                                                                    <ul style="list-style-type: none;">
-                                                                        <li>Numéro de vol
-                                                                            <strong> ${segment.numVol}</strong>
-                                                                        </li>
-                                                                        <li>Avion
-                                                                            <strong>${segment.equipmentType}</strong>
-                                                                        </li>
-
-                                                                        <li>Cabine
-                                                                            <strong>${segment.cabin}</strong>
-                                                                        </li>
-                                                                        <li>Classe de la
-                                                                            réservation
-                                                                            <strong>${segment.reservationClass}</strong>
-                                                                        </li>
-                                                                        <li>Places disponibles
-                                                                            <strong>${segment.availableStatus}</strong>
-                                                                        </li>
-                                                                    </ul>
-                                                                </div>
 
                                                             </div>
+
                                                         </div>
-                                                    </template>
-
-                                                </div>
-                                                <div class="modal-footer">
-                                                    <button type="button" class="btn btn-secondary"
-                                                            data-dismiss="modal">
-                                                        Close
-                                                    </button>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary"
+                                                                    data-dismiss="modal">
+                                                                {{ "Continuer"|trans }}
+                                                            </button>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
+
+
                                         </div>
                                     </div>
-                                </div>
-                            </template>
 
-                            {% else %}
-                                <div class="row">
-                                    <div class="col-lg-12 responsive-column justify-content-center">
-                                        <div class="icon-box icon-layout-2 d-flex">
-                                            <div class="info-icon flex-shrink-0 bg-rgb text-color-2">
-                                                <i class="fas fa-exclamation-triangle font-size-20"></i>
-                                            </div>
-                                            <!-- end info-icon-->
-                                            <div class="info-content">
-                                                <h4 class="info__title">Oups</h4>
-                                                <div class="info__desc font-size-20">
-                                                    {{ "Désolé, pas de résultat trouvé !"|trans }}
-                                                    {# <template v-for="(error) in vols.errors">
-                                                     ${ error.message } <br>
-                                                     </template>#}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                        {% endif %}
 
-                    </div>
-                </div><!-- end row -->
-            </aside>
-        </div><!-- end container -->
-    </section><!-- end card-area -->
+
+
+
+
+
+                                {% endif %}
+                            </div><!-- end sidebar -->
+                        </div><!-- end col-lg-4 -->
+
+
+                        <div class="col-lg-9">
+
+                            <ul class="nav nav-tabs vol-tabs mb-5" role="tablist">
+
+
+                                <li class="text-center active">
+                                    <a href="#" role="tab" data-toggle="tab">
+                                       <h3>Le moins cher</h3>
+                                      <h4>841.000 TND</h4>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" role="tab" data-toggle="tab" class="text-center">
+                                        <h3> Le meilleur choix </h3>
+                                         <h4> 1560.000 TND</h4>
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="#" role="tab" data-toggle="tab" class="text-center">
+                                      <h3>Le plus rapide</h3>
+                                       <h4>1530.000 TND</h4>
+                                    </a>
+                                </li>
+
+                            </ul>
+                            {% include 'FrontCommun/Aerien/availibilty-aerien.html.twig' %}
+                        </div>
+                    </div><!-- end row -->
+                </aside>
+            </div><!-- end container -->
+        </section><!-- end card-area -->
     {% endif %}
     <!-- ================================
         END CARD AREA
     ================================= -->
-
+   </div>
 {% endblock %}
 
 {% block jquery %}
@@ -808,7 +581,7 @@
                     if (type_vol == 2)
                         return {0: 'vol_aller', 1: 'vol_retour'}[i1];
                     else
-                        return 'vol_multi'+ i1;
+                        return 'vol_multi' + i1;
                 },
                 dataFlight(flight, bagage) {
                     Vue.set(flight, 'bagage', bagage);
@@ -839,7 +612,7 @@
                     else
                         return '0';
                 },
-                dataToken(token){
+                dataToken(token) {
                     return JSON.stringify(token)
                 },
             },
@@ -850,8 +623,7 @@
                         const number = number_virgule[1] ? number_virgule[1].length : 3; // if not exist so 3 numbers after virgules
 
                         return (parseFloat(this.response.price.total_vente) + parseFloat(this.response.price.marge_web_B2B)).toFixed(number);
-                    }
-                    else
+                    } else
                         return this.response.price.total_vente;
                 }
             },
@@ -871,7 +643,7 @@
             },
             methods: {
                 selectTrie(event) {
-                   // this.direction = event.target.options[event.target.selectedIndex].dataset.sort
+                    // this.direction = event.target.options[event.target.selectedIndex].dataset.sort
                 }
             },
             computed: {
@@ -960,8 +732,8 @@
                     }
                 }
             },
-            mounted(){
-               // console.log(this.filteredVols)
+            mounted() {
+                // console.log(this.filteredVols)
             },
             components: {itemVol},
 
@@ -974,7 +746,7 @@
             var allInputs = true;
 
             if ($('#multi_destination').hasClass('active')) {
-                $("input[name^='multi'][name$='[dateDepart]']").each(function() {
+                $("input[name^='multi'][name$='[dateDepart]']").each(function () {
                     if ($(this).val() === '') {
                         allInputs = false;
                     }
@@ -992,9 +764,7 @@
             if (passager.value === "Passager(s) : 0") {
                 viewAlert("Vous devez au mininmum avoir un passager ", "danger");
                 return false;
-            }
-
-            else {
+            } else {
                 // return true;
                 e.preventDefault();
                 var form = $(this);
@@ -1012,7 +782,7 @@
                 var arriveeA;
                 var debut;
 
-                if (document.getElementById('multi_destination').classList.contains('active') != true)  {
+                if (document.getElementById('multi_destination').classList.contains('active') != true) {
                     departDe = $('[name="departDe"]').val().replace('#', '-');
                     arriveeA = $('[name="arriveeA"]').val().replace('#', '-');
                     if ($('[name="date_debut"]').val() == '')
@@ -1023,8 +793,7 @@
                     /*$('#depart').attr('required', 'required');
                     $('#arrivee').attr('required', 'required');*/
 
-                }
-                else {
+                } else {
                     if (params.allerRetour == 3) {
                         $("input[name^='multi[destinations]'][name$='[departDe]']").each(function (j) {
                             $(this).val(params.bounds[j].origin);
@@ -1045,11 +814,11 @@
 
                     inputElements.forEach(function (input) {
                         if (input.name.indexOf('arriveeA') !== -1) {  // check if the name of attribute contains arriveeA
-                            arrivee.push(input.value.replace('#','-'));
+                            arrivee.push(input.value.replace('#', '-'));
                             arriveeA = arrivee;
                         }
                         if (input.name.indexOf('departDe') !== -1) {
-                            depart.push(input.value.replace('#','-'));
+                            depart.push(input.value.replace('#', '-'));
                             departDe = depart;
                         }
                         if (input.name.indexOf('dateDepart') !== -1) {
@@ -1118,8 +887,7 @@
                                     $('#recap_date').html($('[name="date_debut"]').val());
                                 else ($('[name="allerRetour"]').val() === '2')
                                 $('#recap_date').html($('[name="date_debut_fin"]').val());
-                            }
-                            else {
+                            } else {
                                 var recap_destinations = "";
                                 var recap_date = " "
 
@@ -1294,8 +1062,6 @@
         // });
 
 
-
-
         $(document).on('click', '.btn-condition', function (e) {
             var btn = $(this);
             btn.prop('disabled', true);
@@ -1318,8 +1084,7 @@
 
                 depart = depart_unique;
                 retour = retour_unique;
-            }
-            else {
+            } else {
                 var depart_multi = [];
                 var retour_multi = [];
                 $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
@@ -1358,8 +1123,7 @@
                 success: function (data) {
                     if (data.error) {
                         viewAlert(data.error, 'danger')
-                    }
-                    else {
+                    } else {
                         viewAlert(data.conditions, 'info', null, null, 'Conditions', options)
                         if (data.price && data.token && data.flights) {
                             $(`#reserver-${i1}`).attr('data-price', JSON.stringify(data.price));
@@ -1395,7 +1159,7 @@
             $('.btn-reserver').addClass('buttonload')
 
             var flights = [];
-           // var flightsClass = [];
+            // var flightsClass = [];
             $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
                 flights.push(JSON.parse($(this).attr('data-flight')));
                 /*flightsClass.push(JSON.parse($(this).attr('data-flight-class')));*/
@@ -1485,7 +1249,7 @@
                 type: 'POST',
                 data: requestData,
                 success: function (data) {
-                    if (data.bookable == 1){
+                    if (data.bookable == 1) {
                         if (data.price && data.token && data.flights) {
                             price = $("<input>").attr("type", "text")
                                 .attr("name", "price")
@@ -1556,14 +1320,14 @@
             divRecommendation.find('button').prop('disabled', false)
 
             if (!divRecommendation.hasClass('active')) {
-                if (divRecommendation.find("input[name='vol_aller']").length > 0 )
+                if (divRecommendation.find("input[name='vol_aller']").length > 0)
                     divRecommendation.find(`[name=${$(this).attr('name') == 'vol_aller' ? 'vol_retour' : 'vol_aller'}]:first`).prop('checked', true)
 
-                if (divRecommendation.find("input[name^='vol_multi']").length > 0 ) {
+                if (divRecommendation.find("input[name^='vol_multi']").length > 0) {
                     var inputs = divRecommendation.find("input[name^='vol_multi']");
 
                     var name = null;
-                    divRecommendation.find("input[name^='vol_multi']").each(function(index) {
+                    divRecommendation.find("input[name^='vol_multi']").each(function (index) {
                         var nameIndex = $(this).attr("name");
 
                         if (name !== nameIndex) {
@@ -1580,7 +1344,7 @@
             var recommendationId = $(this).closest('.recommendation').attr('id').split("-");
             var i1 = recommendationId[1];
 
-           /* var i1 = $(this).data('i1');*/
+            /* var i1 = $(this).data('i1');*/
             var flights = [];
             $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
                 flights.push(JSON.parse($(this).attr('data-flight')));
@@ -1620,13 +1384,13 @@
 
             // Define an array of objects containing input IDs and corresponding class names
             var inputs = [
-                { id: '#adulte', class: '.adulteInc' },
-                { id: '#enfant', class: '.enfantInc' },
-                { id: '#bebe', class: '.bebeInc' }
+                {id: '#adulte', class: '.adulteInc'},
+                {id: '#enfant', class: '.enfantInc'},
+                {id: '#bebe', class: '.bebeInc'}
             ];
 
             // Iterate over each input object
-            inputs.forEach(function(input) {
+            inputs.forEach(function (input) {
                 var value = $(input.id).val(); // Get the value of the input
 
                 // Enable or disable increment/decrement buttons based on the input value
@@ -1692,7 +1456,7 @@
 
                     ajax: function (query) {
                         //if (query_cache[query])  // if in cache use cached value, if don't wanto use cache remove this if statement
-                         //   return query_cache[query];
+                        //   return query_cache[query];
                         return {
                             type: "GET", //POST
                             url: '{{ path('airport_typeahead') }}',
@@ -1704,7 +1468,7 @@
                             callback: {
                                 done: function (data) {
                                     data.data = data
-                                   // query_cache[query] = data;  // save result to cache, remove next line if you don't want to use cache
+                                    // query_cache[query] = data;  // save result to cache, remove next line if you don't want to use cache
                                     return data;
                                 }
                             }
@@ -1769,13 +1533,13 @@
 
                             });
 
-{#                            {% if not show %}#}
+                            {#                            {% if not show %}#}
                             var divElement = document.querySelector('.multi-destinations');
                             var btnDelete = divElement.querySelectorAll('div.btn.deleteLigne');
                             if (btnDelete.length == {% if not show %}6{% else %}3{% endif %})
                                 //document.getElementById( 'elemtId' ).style.display = 'none';
                                 $('.addLigne').addClass("hidden");
-{#                            {% endif %}#}
+                            {#                            {% endif %}#}
                         })
 
                         $.typeahead({
@@ -1861,12 +1625,12 @@
                 deleteLigne: function (i) {
                     this.destinations.splice(i, 1)
 
-{#                    {% if not show %}#}
+                    {#                    {% if not show %}#}
                     var divElement = document.querySelector('.multi-destinations');
                     var btnDelete = divElement.querySelectorAll('div.btn.deleteLigne');
                     if (btnDelete.length == {% if not show %}6{% else %}3{% endif %} )
                         $('.addLigne').removeClass("hidden");
-{#                    {% endif %}#}
+                    {#                    {% endif %}#}
                 }
             },
             mounted() {

@@ -2119,6 +2119,27 @@ class IndexController extends AbstractController
     {
         return $this->render($this->service->checkCustomTemplate('agence/agences-liste.html.twig'));
     }
+    /**
+     * @Route ("/home_aerien", name="home_aerien")
+     */
+    public function home_aerien(WSCMS $WSCMS,  Request $request,  WSAerien $WSAerien): Response
+    {
 
+        $classes = $WSAerien->Classe();
+        $classe = $request->get('classe');
+
+        return $this->render($this->service->checkCustomTemplate('Aerien/home_aerien.html.twig'), [
+
+
+
+
+            'lieuDepart' => $request->get('lieu_depart'),
+            'dateDebutFin' => $request->get('date_debut_fin'),
+            'dateDebut' => null,
+            'dateFin' => null,
+            'classes' => $classes,
+            'classe' => $classe
+        ]);
+    }
 
 }
