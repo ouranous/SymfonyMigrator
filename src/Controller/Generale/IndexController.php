@@ -1210,6 +1210,7 @@ class IndexController extends AbstractController
      */
     public function formOmraCarte(Request $request, GeneraleExtension $generaleExtension, WSCMS $WSCMS): Response
     {
+
         $infoAgence = $generaleExtension->getAgence()['information'];
         $form = $this->createFormBuilder(null, ['csrf_protection' => true])
             ->add('nombre_adultes', TextType::class, array(
@@ -1319,12 +1320,12 @@ class IndexController extends AbstractController
 
                 ]
             ])
-            ->add('type_transfert', TextType::class, array(
-                'required' => TRUE,
-                'attr' => [
-                    'placeholder' => 'Type de transfert'
+            ->add('type_transfert', ChoiceType::class, [
+                'choices' => [
+                    'TGV' => 'TGV',
+                    'VOITURE' => 'VOITURE'
                 ]
-            ))
+            ])
             ->add('nbr_jour_makka', TextType::class, array(
                 'required' => TRUE,
                 'attr' => [
@@ -1343,10 +1344,13 @@ class IndexController extends AbstractController
                     'placeholder' => 'Commentaire'
                 ]
             ))
-            ->add('code_formulaire', HiddenType::class, array('required' => false, 'data' => 'Formulaire_Omra_carte',));
+            ->add('code_formulaire', HiddenType::class,
+                array(
+                    'required' => false,
+                    'data' => 'Formulaire_Omra_carte',
+                    ));
 
         $form = $form->getForm();
-
         $form->handleRequest($request);
 
         if ($request->isMethod('POST') && $request->isXmlHttpRequest()) {
@@ -1374,11 +1378,14 @@ class IndexController extends AbstractController
                 ));
                 $params = array(
                     'subject' => $data['subject'],
+                    'email' => $data['email'],
                     'post' => $_POST,
                     'code_formulaire' => $data['code_formulaire'],
                     'body' => $body
                 );
 
+//                dd( $params);
+//                $result = $WSCMS->SendMailLibre($params);
                 $params['mailToClient'] = true;
                 $result = $WSCMS->SendMailLibre($params);
 
