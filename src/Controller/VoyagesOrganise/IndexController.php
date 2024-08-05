@@ -51,7 +51,6 @@ class IndexController extends AbstractController
     public function jsonVoyages($type, WSVoyagesOrganise $voyagesOrganise, Session $session)
     {
         $listeVoyages = $voyagesOrganise->getListe($_GET);
-
         if (isset($listeVoyages['Error']))
             return new JsonResponse(['Error' => $listeVoyages['Error']]);
 
@@ -63,6 +62,7 @@ class IndexController extends AbstractController
         }
         $voyages['filtre'] = $listeVoyages['filtre'];
         $voyages['referentielle'] = $listeVoyages['referentielle'];
+     
         return new JsonResponse($voyages);
     }
 
