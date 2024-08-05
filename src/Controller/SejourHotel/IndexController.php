@@ -205,7 +205,7 @@ class IndexController extends AbstractController
                     $nameCity = $hotelsBySlug[$_route_params['slug']]['ville'];
 
                 $customUrl = $this->generateUrl('details_hotel_custom', array_merge($_route_params, ['nameCity' => $nameCity]));
-                return $this->redirect($customUrl);
+                return $this->redirect($customUrl,301);
             } catch (\Exception $exception) {
             }
         }
