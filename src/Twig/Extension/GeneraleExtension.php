@@ -195,7 +195,7 @@ class GeneraleExtension extends AbstractExtension
             return $montant;
     }
 
-    function array_group_by($key, $array)
+    function array_group_by($array, $key)
     {
         return $this->service->array_group_by($key, $array);
     }
@@ -235,14 +235,17 @@ class GeneraleExtension extends AbstractExtension
     {
         return $this->transfert->Destination()['Destinations'];
     }
+
     public function getHotelsEquivalents()
     {
         return $this->cms->HotelsEquivalent()['HotelsEquivalent'];
     }
+
     public function getAllHotels()
     {
         return $this->cms->Hotel()['Hotels'];
     }
+
     public function getTopDestinations()
     {
         return $this->cms->TopDestinations()['TopDestinations'];
@@ -886,7 +889,7 @@ class GeneraleExtension extends AbstractExtension
             'code' => $code,
             'provider' => $provider
         ];
-        $route =  $this->maritime->getRoute($param);
+        $route = $this->maritime->getRoute($param);
         return $route['Route'];
     }
 
@@ -896,7 +899,7 @@ class GeneraleExtension extends AbstractExtension
             'code' => $code,
             'provider' => $provider
         ];
-        $port =  $this->maritime->getPort($param);
+        $port = $this->maritime->getPort($param);
         return $port['Port'];
     }
 
