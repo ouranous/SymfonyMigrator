@@ -325,4 +325,13 @@ class Generale
             return $_SERVER[$domaine_back];
         return $_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
     }
+
+    function array_group_by($key, $array)
+    {
+        return array_reduce($array, function (array $accumulator, array $element) use ($key) {
+            $accumulator[$element[$key]][] = $element;
+
+            return $accumulator;
+        }, []);
+    }
 }

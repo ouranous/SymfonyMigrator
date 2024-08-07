@@ -46,6 +46,7 @@ class GeneraleExtension extends AbstractExtension
         return array(
 
             new TwigFilter('devise', array($this, 'devise')),
+            new TwigFilter('array_group_by', array($this, 'array_group_by')),
             new TwigFilter('array_chunk', 'array_chunk'),
             new TwigFilter('json_decode', 'json_decode'),
             new TwigFilter('changeDeviseInString', array($this, 'changeDeviseInString'))
@@ -192,6 +193,11 @@ class GeneraleExtension extends AbstractExtension
             return number_format($montant, $devise['scale'], '.', '') . $symbole;
         } else
             return $montant;
+    }
+
+    function array_group_by($key, $array)
+    {
+        return $this->service->array_group_by($key, $array);
     }
 
     public function changeDeviseInString($str)
