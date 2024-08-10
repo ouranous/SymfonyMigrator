@@ -164,6 +164,16 @@ class AgenceController extends AbstractController
     }
 
     /**
+     * @Route("/affilies", name="espace_agence_affilies")
+     */
+    public function affilies(WSEspaceAffilie $affilie)
+    {
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Affilies/affilies.html.twig'), [
+            'affilies' => $affilie->ListeAffilies()['Affilies'],
+        ]);
+    }
+
+    /**
      * @Route("/changeEtatUtilisateur/{id}" , name="espace_agence_change_etat_utilisateur")
      */
     public function changeEtatUtilisateur(Request $request, WSEspaceAffilie $affilie, $id)
