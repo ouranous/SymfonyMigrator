@@ -88,7 +88,7 @@ class IndexController extends AbstractController
      */
     public function switchConnexion($id, WSAuth $auth, WSEspaceAffilie $affilie)
     {
-        if (!(isset($client["amicale"]["configs"]["ADMINISTRATOR_AGENCY"]) && strtoupper($client["amicale"]["configs"]["ADMINISTRATOR_AGENCY"]) == "TRUE")) {
+        if (!$this->get('session')->get('ADMINISTRATOR_AGENCY')) {
             $this->addFlash('danger', 'accès refusé');
             return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
         }

@@ -115,6 +115,10 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
                     else
                         $roles[] = 'ROLE_CLIENT_AMICALE';
                     $this->session->set('solde', $this->espaceAffilie->Solde());
+
+                    if (isset($checkCredential['client']['amicale']["configs"]["ADMINISTRATOR_AGENCY"]) && strtoupper($checkCredential['client']['amicale']["configs"]["ADMINISTRATOR_AGENCY"]) == "TRUE")
+                        $this->session->set('ADMINISTRATOR_AGENCY', true);
+
                     if ($checkCredential['client']['responsable'])
                         if ($checkCredential['client']['amicale']['agenceB2B'])
                             $roles[] = 'ROLE_CLIENT_B2B_RESPONSABLE';
