@@ -89,7 +89,6 @@ class IndexController extends AbstractController
     public function switchConnexion($id, WSAuth $auth, WSEspaceAffilie $affilie)
     {
         $infosUser = $auth->infosUserAffilier(['amicale' => $id]);
-        dd($infosUser);
         if (isset($infosUser['Erreur']))
             $this->addFlash('danger', $infosUser['Erreur']);
         else {
