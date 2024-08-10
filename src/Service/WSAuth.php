@@ -28,6 +28,12 @@ class WSAuth
     }
 
     public
+    function infosUserAffilier($params)
+    {
+        return call_user_func($this->webService, 'AUTH', 'infos-user-affilier', $params);
+    }
+
+    public
     function changePassword($params,$userId,$username)
     {
         return call_user_func($this->webService, 'AUTH', "password/{$userId}/change", $params,false,["USERNAME:{$username}","Content-Type: application/json"]);

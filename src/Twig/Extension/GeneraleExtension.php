@@ -11,6 +11,7 @@ namespace App\Twig\Extension;
 use App\Controller\Generale\IndexController;
 use App\Service\Generale;
 use App\Service\WSCMS;
+use App\Service\WSEspaceAffilie;
 use App\Service\WSMaritime;
 use App\Service\WSSejourHotel;
 use App\Service\WSTransfert;
@@ -29,12 +30,13 @@ class GeneraleExtension extends AbstractExtension
      * @param $cms
      * @param $maritime
      */
-    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, Session $session, Generale $service, WSTransfert $transfert, WSMaritime $maritime)
+    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, WSEspaceAffilie $espaceAffilie, Session $session, Generale $service, WSTransfert $transfert, WSMaritime $maritime)
     {
         $this->em = $em;
         $this->service = $service;
         $this->sejourHotel = $sejourHotel;
         $this->cms = $cms;
+        $this->espaceAffilie = $espaceAffilie;
         $this->transfert = $transfert;
         $this->session = $session;
         $this->maritime = $maritime;
@@ -56,6 +58,7 @@ class GeneraleExtension extends AbstractExtension
     public function getFunctions()
     {
         return [
+            new TwigFunction('listeAffilies', [$this, 'listeAffilies']),
             new TwigFunction('referencementByRoute', [$this, 'referencementByRoute']),
             new TwigFunction('rand_chaine', [$this, 'genererChaineAleatoire']),
             new TwigFunction('getVillesHotels', [$this, 'getVillesHotels']),
@@ -99,6 +102,11 @@ class GeneraleExtension extends AbstractExtension
     public function method_exists($object, $method_name)
     {
         return method_exists($object, $method_name);
+    }
+
+    public function listeAffilies()
+    {
+        return $this->espaceAffilie->ListeAffilies();
     }
 
     public function configAmicale($amicale)

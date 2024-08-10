@@ -4,6 +4,7 @@ namespace App\Controller\Generale;
 
 use App\Service\Generale;
 use App\Service\WSAerien;
+use App\Service\WSAuth;
 use App\Service\WSCMS;
 use App\Service\WSEspaceAffilie;
 use App\Service\WSLocationVoiture;
@@ -80,6 +81,23 @@ class IndexController extends AbstractController
             'classe' => $classe
         ]);
 
+    }
+
+    /**
+     * @Route("/switch-connexion/{id}", name="switch_connexion")
+     */
+    public function switchConnexion($id, WSAuth $auth, WSEspaceAffilie $affilie)
+    {
+        $infosUser = $auth->infosUserAffilier(['amicale' => $id]);
+        dd($infosUser);
+        if (isset($infosUser['Erreur']))
+            $this->addFlash('danger', $infosUser['Erreur']);
+        else {
+            $this->get('session')->set('client', $infosUser['client']);
+            $this->get('session')->set('solde', $affilie->Solde());
+        }
+
+        return $this->redirect($_SERVER['HTTP_REFERER']);
     }
 
     /**
@@ -319,6 +337,7 @@ class IndexController extends AbstractController
 
         ));
     }
+
     /**
      * @Route ("/envoi=Ok", name="contact_ok")
      */
@@ -326,6 +345,7 @@ class IndexController extends AbstractController
     {
         return $this->render($this->service->checkCustomTemplate('contact_ok.html.twig'));
     }
+
     /**
      * @Route ("/sendPayment", name="sendPayment")
      */
@@ -1203,8 +1223,6 @@ class IndexController extends AbstractController
     }
 
 
-
-
     /**
      * @Route("/omra-carte", name="omra_carte_form")
      */
@@ -1348,7 +1366,7 @@ class IndexController extends AbstractController
                 array(
                     'required' => false,
                     'data' => 'Formulaire_Omra_carte',
-                    ));
+                ));
 
         $form = $form->getForm();
         $form->handleRequest($request);
@@ -2126,20 +2144,16 @@ class IndexController extends AbstractController
     {
         return $this->render($this->service->checkCustomTemplate('agence/agences-liste.html.twig'));
     }
+
     /**
      * @Route ("/home_aerien", name="home_aerien")
      */
-    public function home_aerien(WSCMS $WSCMS,  Request $request,  WSAerien $WSAerien): Response
+    public function home_aerien(WSCMS $WSCMS, Request $request, WSAerien $WSAerien): Response
     {
-
         $classes = $WSAerien->Classe();
         $classe = $request->get('classe');
 
         return $this->render($this->service->checkCustomTemplate('Aerien/home_aerien.html.twig'), [
-
-
-
-
             'lieuDepart' => $request->get('lieu_depart'),
             'dateDebutFin' => $request->get('date_debut_fin'),
             'dateDebut' => null,
