@@ -168,6 +168,11 @@ class AgenceController extends AbstractController
      */
     public function affilies(WSEspaceAffilie $affilie)
     {
+        if (!(isset($client["amicale"]["configs"]["ADMINISTRATOR_AGENCY"]) && strtoupper($client["amicale"]["configs"]["ADMINISTRATOR_AGENCY"]) == "TRUE")) {
+            $this->addFlash('danger', 'accès refusé');
+            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
+        }
+        
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Affilies/affilies.html.twig'), [
             'affilies' => $affilie->ListeAffilies()['Affilies'],
         ]);
