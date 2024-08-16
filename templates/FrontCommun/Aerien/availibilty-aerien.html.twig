@@ -330,7 +330,7 @@
 
 
                         <div class="row no-margin">
-                            <div class="col-md-12">
+                          {#  <div class="col-md-12">#}
 
 
                                 <template
@@ -347,7 +347,7 @@
                                 </template>
 
                                 <hr  v-if="((response.type_vol == 2 || response.type_vol == 3) && index1 != 1)" >
-                            </div>
+                            {#</div>#}
 
                         </div>
 
@@ -399,8 +399,11 @@
     </template>
     <template id="item-billet">
         <div :id="'billet-'+index_billet">
-            <label class="item-vol d-flex align-items-center">
-                <div class="col d-flex align-items-center gap-2">
+
+            <label class="item-vol   {% if is_mobile() %} d-block {% else %} d-flex align-items-center  {% endif %}">
+
+
+                <div class="col d-flex align-items-center gap-2 {% if is_mobile() %} margin-bottom-10px{% endif %}">
 
                     <input type="radio" class="vol_radio"
                            :checked="index_vol === 0 && index_billet === 0"
@@ -412,14 +415,15 @@
                            :data-i1="`${id_recommendation}`"
                            :data-type-vol="type_vol">
 
-
                     <span class=" img-company">
-                                                <img v-if="response_billet.segments[0].airlines.company_img"
-                                                     :src="`{{ domaineBack() }}/uploads/VoyageOrganise/Company/${response_billet.segments[0].airlines.company_img}`">
-                                                <p v-else>${response_billet.segments[0].airlines.company_name}</p>
+                     <img v-if="response_billet.segments[0].airlines.company_img"
+                       :src="`{{ domaineBack() }}/uploads/VoyageOrganise/Company/${response_billet.segments[0].airlines.company_img}`">
+                      <p v-else>${response_billet.segments[0].airlines.company_name}</p>
 
-                                            </span>
+                    </span>
                 </div>
+
+                {% if is_mobile() %} <div class="contenu-billet margin-bottom-10px d-flex justify-content-between">{% endif %}
                 <div class="col">
                     <div class="flex-content-center d-block d-lg-flex">
                         <div class="mr-3 mb-1 mb-lg-0">
@@ -433,7 +437,6 @@
                         </div>
                     </div>
                 </div>
-
 
                 <div class="col text-center position-relative">
 
@@ -467,6 +470,7 @@
 
                     </div>
                 </div>
+
                 <div class="col">
                     <div class="flex-content-center d-block d-lg-flex">
                         <div class="mr-3 mb-1 mb-lg-0">
@@ -479,7 +483,10 @@
                         </div>
                     </div>
                 </div>
-                <div class="col">
+
+                    {% if is_mobile() %}</div>{% endif %}
+
+                <div class="col ">
                     <div class="text-right">
                         <a  data-toggle="modal"
                             :data-target="`#modal_segment-${id_recommendation}-${index1}-${index_billet}`"
@@ -492,6 +499,8 @@
                         </a>
                     </div>
                 </div>
+
+
             </label>
 
 
