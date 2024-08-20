@@ -1805,7 +1805,7 @@ var nice = false;
             loop: true,
             dots: true,
             items: 3,
-
+            margin:10,
             nav: false,
             smartSpeed: 600,
             responsive: {
