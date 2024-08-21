@@ -306,7 +306,7 @@ class IndexController extends AbstractController
                 $response = 'Désolé, la voiture est devenu sur demande. Vous ne pouvez pas payer par carte électronique.';
         }
 
-        $reservation = $WSLocationVoiture->DetailsReservation([
+        $reservation = $WSLocationVoiture->ReservationDetails([
             'id' => $id
         ]);
 
