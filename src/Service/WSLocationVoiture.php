@@ -45,9 +45,9 @@ class WSLocationVoiture
     }
 
     public
-    function DetailsReservation($data)
+    function ReservationDetails($data)
     {
-        return call_user_func($this->webService, 'LV', 'DetailsReservation',$data);
+        return call_user_func($this->webService, 'LV', 'ReservationDetails',$data);
     }
 
 }
