@@ -90,7 +90,7 @@ class IndexController extends AbstractController
                 'tel' => implode(' / ', $tel),
                 'adresse' => $item['adresse'],
             ];
-        }, $WSCMS->PointVente()['PointsVente']);
+        }, $WSCMS->PointVente(['franchis' => true])['PointsVente']);
 
         $BookingCreation['rib'] = $ModePayement['ModePayement']['CoordonnnesBancarie'];
         $BookingCreation['rip'] = $ModePayement['ModePayement']['CoordonnnesPostales'];

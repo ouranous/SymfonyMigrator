@@ -120,9 +120,9 @@ class WSCMS
     }
 
     public
-    function PointVente()
+    function PointVente($params)
     {
-        return call_user_func($this->webService, 'CMS', 'PointVente', [], $this->requestStack->getCurrentRequest()->getLocale());
+        return call_user_func($this->webService, 'CMS', 'PointVente', $params, $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public

@@ -201,7 +201,7 @@ class IndexController extends AbstractController
                 'adresse' => $item['adresse'],
                 'franchise' => $item['franchise'],
             ];
-        }, $WSCMS->PointVente()['PointsVente']);
+        }, $WSCMS->PointVente(['franchis' => true])['PointsVente']);
         $ModePayement = $WSCMS->ModePayement([
             'produit' => 'VO',
             'montant' => $detailsVoyages['prix']

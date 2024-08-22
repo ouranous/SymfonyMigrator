@@ -208,7 +208,7 @@ class GeneraleExtension extends AbstractExtension
         return $this->service->array_group_by($key, $array);
     }
 
-    public function changeDeviseInString($str,$round = false)
+    public function changeDeviseInString($str, $round = false)
     {
 
         $tabStr = explode(" ", $str);
@@ -219,7 +219,7 @@ class GeneraleExtension extends AbstractExtension
 
                 if (filter_var($value, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION)) {
 
-                    array_push($tabFinal, $this->devise(filter_var($value, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION), true,$round));
+                    array_push($tabFinal, $this->devise(filter_var($value, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION), true, $round));
                 } else {
                     array_push($tabFinal, $value);
                 }
@@ -348,9 +348,9 @@ class GeneraleExtension extends AbstractExtension
         return $this->service->domaineBack($domaine_back);
     }
 
-    public function getPointVente()
+    public function getPointVente($franchise = true)
     {
-        $pointvente = $this->cms->PointVente()['PointsVente'];
+        $pointvente = $this->cms->PointVente(['franchis' => $franchise])['PointsVente'];
         return $pointvente;
     }
 
