@@ -1,0 +1,452 @@
+{% extends 'FrontCommun/base.html.twig' %}
+{% block title %}Liste des traversés{% endblock %}
+{% block body %}
+    <style>
+        div.fa.fa-refresh {
+            font-size: 100px;
+        }
+    </style>
+    {% set image = 'file_manager/source/banniere_maritime.jpeg' %}
+    {% set wiz = ["Recherche",'',"Programme",'disabled',"Confirmation",'disabled'] %}
+    {% set subc = null %}
+
+    {#{{ tpl_subHeader(block('title'),wiz,subc,image) }}#}
+    <section id="section-body">
+        <div class="container">
+
+            <div class="page-title breadcrumb-top" style=" padding-top: 0px; ">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <ol class="breadcrumb">
+                            <li><a href="{{ path('accueil') }}"><i class="fa fa-home"></i></a></li>
+                            <li class="active">{{ block('title') }}</li>
+                        </ol>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="row">
+                {% include 'FrontCommun/Maritime/show_filtre.html.twig' %}
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
+                    <div id="content-area">
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <br><br> <br><br>
+
+{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
+    <script type="text/javascript" src="{{ asset('assets-commun/js/loadingoverlay.min.js') }}"></script>
+    <script>
+        $(document).ready(function () {
+            $('input[name="date_aller"]').daterangepicker({
+                singleDatePicker: true,
+                locale: {
+                    format: 'DD/MM/YYYY'
+                },
+            });
+
+            $('input[name="date_retour"]').daterangepicker({
+                singleDatePicker: true,
+                startDate: moment().startOf('hour').add(24, 'hour'),
+                locale: {
+                    format: 'DD/MM/YYYY'
+                },
+            });
+
+            $('#routeAller').change(function () {
+                $('span.max-age1').hide();
+                $('span.max-age2').hide();
+
+                var $optSel = $('#routeAller option:selected');
+
+                if ($optSel.data('age-enfant') != "" && $optSel.data('age-enfant') !== undefined && $optSel.data('age-enfant') != null && $optSel.data('age-bebe') != "" && $optSel.data('age-bebe') !== undefined && $optSel.data('age-bebe') != null) {
+                    $('#age-adulte1').html("+" + $optSel.data('age-enfant') + ' ans');
+                    $('#age-adulte1').show();
+                    $('#age-enfant1').html($optSel.data('age-bebe') + ' - ' + $optSel.data('age-enfant') + ' ans');
+                    $('#age-enfant1').show();
+                    $('#age-bebe1').html("0 - " + $optSel.data('age-bebe') + ' ans');
+                    $('#age-bebe1').show();
+                }
+
+            });
+
+            $('#routeRetour').change(function () {
+                $('span.max-age2').hide();
+
+                var $optSel = $('#routeRetour option:selected');
+
+                if ($optSel.data('age-enfant') != "" && $optSel.data('age-enfant') !== undefined && $optSel.data('age-enfant') != null && $optSel.data('age-bebe') != "" && $optSel.data('age-bebe') !== undefined && $optSel.data('age-bebe') != null) {
+                    $('#age-adulte2').html("+" + $optSel.data('age-enfant') + ' ans');
+                    $('#age-adulte2').show();
+                    $('#age-enfant2').html($optSel.data('age-bebe') + ' - ' + $optSel.data('age-enfant') + ' ans');
+                    $('#age-enfant2').show();
+                    $('#age-bebe2').html("0 - " + $optSel.data('age-bebe') + ' ans');
+                    $('#age-bebe2').show();
+                }
+
+            });
+
+            $('.route_aller').on('change', function () {
+                var route_retour = $('.route_retour');
+                var selectRoute='<select class="selectpicker route_retour" data-live-search="false" title="Route retour" id="routeRetour" name="route_retour">' +
+                    '<option selected value="">Loading ...</option> '        +
+                    '</select>';
+
+                $('#select-retour').html(selectRoute);
+                $('#select-retour .selectpicker').selectpicker();
+
+
+                $.ajax({
+                     url: '{{ path('ajaxRoute') }}',
+                   {#url: '{{ "#{domaine_back}/ajax_route_front" }}',#}
+                    data: {
+                        code: $(this).val()
+                    },
+                    type: 'POST',
+                    dataType: 'json',
+                    success: function (json) {
+                        if (json.length == 0) {
+                            var selectRoute='<select class="selectpicker route_retour" data-live-search="false" id="routeRetour" name="route_retour">'+
+                                '<option selected value="">Pas de Routes</option>'+
+                                '</select>';
+                            $('#select-retour').html(selectRoute);
+                        }
+                        else {
+                            var selectRoute='<select class="selectpicker route_retour" data-live-search="false"  id="routeRetour" name="route_retour">'
+                            $.each(json, function (index, value) {
+                                selectRoute+='<option data-age-bebe="' + value[2] + '" data-age-enfant="' + value[1] + '" value="' + index + '">' + value[0] + '</option>'
+                            });
+                            selectRoute+='</select>'
+                        }
+                        $('#select-retour').html(selectRoute);
+                        $('#select-retour .selectpicker').find('option:eq(0)').prop("selected", true);
+                        $('#select-retour .selectpicker').selectpicker();
+
+                        $('#routeRetour').change();
+                    },
+                });
+
+            });
+            $('.route_retour').selectpicker();
+            $('#retour').prop("checked", true);
+
+            $("#newpost .positionButtonRight").click(function () {
+                //$("#newpost").toggle();
+
+
+                var resultHtml = [];
+
+                $("#newpost").find('.in-checkbox:checked').each(function () {
+                    var id = $(this).val();
+                    var txt = $('#newpost #quantite-vehicule' + id).val() + ' ' + $('#newpost #libelle-vehicule' + id).text();
+                    if (id != 2)
+                        txt += ' (' + $('#newpost #dimention-vehicule' + id + ' option:selected').text() + ')';
+                    resultHtml.push(txt);
+                });
+                if (resultHtml.length > 0) {
+                    $('button[name="vehicule"]').text(resultHtml.join(', '));
+                    $('button[name="vehicule"]').attr('title', resultHtml.join(', '));
+                } else {
+                    $('button[name="vehicule"]').text('Type véhicule');
+                }
+
+                $('button[name="vehicule"]').click();
+            });
+
+            $("#newpost_differt .positionButtonRight").click(function () {
+                //$("#newpost_differt").toggle();
+
+
+                var resultHtml = [];
+                $("#newpost_differt").find('.in-checkbox:checked').each(function () {
+                    var id = $(this).val();
+                    var txt = $('#newpost_differt #quantite-vehicule' + id).val() + ' ' + $('#newpost_differt #libelle-vehicule' + id).text();
+                    if (id != 2)
+                        txt += ' (' + $('#newpost_differt #dimention-vehicule' + id + ' option:selected').text() + ')';
+                    resultHtml.push(txt);
+                });
+                if (resultHtml.length > 0) {
+                    $('button[name="vehicule_differt"]').text(resultHtml.join(', '));
+                    $('button[name="vehicule_differt"]').attr('title', resultHtml.join(', '));
+                } else {
+                    $('button[name="vehicule_differt"]').text('Type véhicule');
+                }
+                $('button[name="vehicule_differt"]').click();
+            });
+
+            $("input").on("click", function () {
+                <!--  $( "#log" ).html( $( "input:checked" ).val() + " is checked!" ); -->
+                if ($("input:checked").val() == "retour") {
+
+
+                    $(".retour").removeClass("displayBloc");
+                    $(".dateRetour").removeClass("displayBloc");
+                    $("#showBlocAdlt").css({display: "none"});
+                    $("#showBlocaAnim").css({display: "none"});
+                    $("#showBlocaTransport").css({display: "none"});
+                    $(".aller-differt").css({display: "none"});
+                    $(".route_retour").removeAttr('disabled');
+                    $(".date-retour").removeAttr('disabled');
+
+                }
+                if ($("input:checked").val() == "aller-simple") {
+                    $(".retour").addClass("displayBloc");
+                    $(".dateRetour").addClass("displayBloc");
+                    $("#showBlocAdlt").css({display: "none"});
+                    $("#showBlocaAnim").css({display: "none"});
+                    $("#showBlocaTransport").css({display: "none"});
+                    $(".aller-differt").css({display: "none"});
+                    $(".route_retour").attr('disabled', 'disabled');
+                    $(".date-retour").attr('disabled', 'disabled');
+
+
+                }
+                if ($("input:checked").val() == "retour-differt") {
+                    $(".retour").removeClass("displayBloc");
+                    $(".dateRetour").removeClass("displayBloc");
+                    $("#showBlocAdlt").css({display: "block"});
+                    $("#showBlocaAnim").css({display: "block"});
+                    $("#showBlocaTransport").css({display: "block"});
+                    $(".aller-differt").css({display: "inline"});
+                    $(".route_retour").removeAttr('disabled');
+                    $(".date-retour").removeAttr('disabled');
+                }
+
+            });
+
+            {% if app.request.get('_route') != 'accueil' %}
+            $('input[type="radio"][name="type"][value="{{ app.session.get('type') }}"]').prop('checked', true).click();
+            {% endif %}
+
+            $(".select-vehicule").change(function () {
+                $('.checkbox-vehicule' + $(this).data('checkbox')).prop('checked', $(this).val() > 0);
+            })
+                .trigger("change");
+            $(".select-vehicule-differt").change(function () {
+                $('.checkbox-vehicule-differt' + $(this).data('checkbox1')).prop('checked', $(this).val() > 0);
+            })
+                .trigger("change");
+
+        });
+
+
+        $('#filter_hotels').submit(function (e) {
+            e.preventDefault();
+
+            if ($(".route_aller option:selected").val() == '') {
+                alert("Vous devez choisir la route d'aller ");
+                return false;
+            }
+
+            if ($("input[name='type']:checked").val() != "aller-simple" && $(".route_retour option:selected").val() == "") {
+                alert("Vous devez choisir la route de retour ");
+                return false;
+            }
+
+            if ($(".date_aller").val() == '') {
+                alert("Vous devez choisir une date d'aller ");
+                return false;
+            }
+
+            if ($("input[name='type']:checked").val() != "aller-simple" && $(".date_retour").val() == '') {
+                alert("Vous devez choisir une date de retour ");
+                return false;
+            }
+
+            if ($('select[name="adulte"] option:selected').val() == 0) {
+                alert("Vous devez choisir au moins un adulte ");
+                return false;
+            }
+
+            if ($("input[name='type']:checked").val() == "retour-differt" && $('select[name="adulte_differt"] option:selected').val() == 0) {
+                alert("Vous devez choisir au moins un adulte dans le retour");
+                return false;
+            }
+
+            let $this = $(this);
+            $this.LoadingOverlay("show", {
+                image: "",
+                fontawesome: "fa fa-refresh fa-spin"
+            });
+            $('#content-area').html("")
+            $.ajax({
+                type: "POST",
+                url: $this.attr('action'),
+                data: $this.serialize(),
+                dataType: 'html',
+                complete: function () {
+                    $this.LoadingOverlay("hide", true);
+                },
+                success: function (html) {
+                    $('#content-area').html(html)
+                },
+                error: function (jqXHR) {
+                    $('#content-area').html(jqXHR.responseText);
+                }
+            });
+
+        })
+
+        $newVehicule = $('#newpost ul').clone();
+        $newVehicule_differt = $('#newpost_differt ul').clone();
+        $('#add-vehicule').click(function () {
+            $('#newpost ul').append($newVehicule.html());
+            organiserVehicule('#newpost');
+        })
+
+        $("#newpost").on('click', '.del-vehicule', function () {
+            var $dropdown = $(this).closest('.dropdown--select');
+            $(this).closest('li').remove();
+            organiserVehicule('#newpost');
+            /*setTimeout(function () {
+                $dropdown.addClass('open');
+            }, 10);*/
+        })
+
+        $('#add-vehicule_differt').click(function () {
+            $('#newpost_differt ul').append($newVehicule_differt.html());
+            organiserVehicule('#newpost_differt');
+        })
+
+        $('#newpost .btn-confirm-vehicule').click(function () {
+            var txt = '';
+            $('#newpost ul select').each(function (index, value) {
+                if ($(this).find('option:selected').val() != "")
+                    txt += (index == 0 ? '' : ' ; ') + $(this).find('option:selected').text();
+            })
+            setTimeout(function () {
+                $('button[name="vehicule"]').html(txt);
+            }, 10);
+        })
+
+        $('#newpost_differt .btn-confirm-vehicule').click(function () {
+            var txt = '';
+            $('#newpost_differt ul select').each(function (index, value) {
+                if ($(this).find('option:selected').val() != "")
+                    txt += (index == 0 ? '' : ' ; ') + $(this).find('option:selected').text();
+            })
+            setTimeout(function () {
+                $('button[name="vehicule_differt"]').html(txt);
+            }, 10);
+        })
+
+        $("#newpost_differt").on('click', '.del-vehicule', function () {
+            var $dropdown = $(this).closest('.dropdown--select');
+            $(this).closest('li').remove();
+            organiserVehicule('#newpost_differt');
+            /*setTimeout(function () {
+                $dropdown.addClass('open');
+            }, 10);*/
+        })
+
+        function organiserVehicule(idDiv) {
+            $(idDiv + ' .ordre-vehicule').each(function (index, value) {
+                $(this).html(index + 1);
+            })
+            $(idDiv + ' .del-vehicule').toggle($(idDiv + ' .del-vehicule').length > 1);
+            if ($(idDiv + ' .del-vehicule').length > 1)
+                $('span.lbl-length').css('margin-right', '23px');
+            else
+                $('span.lbl-length').css('margin-right', '0px');
+        }
+
+        $(document).on('change','select.vehicules',function (e) {
+            var $opt = $(this).find('option:selected');
+            $(this).closest('li').find('.input-length').toggle($opt.data('edit-length')).number(true,2,'.','');
+            $(this).closest('li').find('.lbl-length').toggle($opt.data('edit-length'))
+        })
+
+        {% if app.session.get('vehicules') %}
+        {% for vehicule in app.session.get('vehicules') %}
+        {% if not loop.first %}
+        $('#add-vehicule').click();
+        {% endif %}
+        $('#newpost ul select').last().val('{{ vehicule }}').change();
+        $('#newpost ul input').last().val('{{ app.session.get('lengths')[loop.index0] }}');
+        {% endfor %}
+        {% endif %}
+
+        {% if app.session.get('vehicules_differt') %}
+        {% for vehicule in app.session.get('vehicules_differt') %}
+        {% if not loop.first %}
+        $('#add-vehicule_differt').click();
+        {% endif %}
+        $('#newpost_differt ul select').last().val('{{ vehicule }}').change();
+        $('#newpost_differt ul input').last().val('{{ app.session.get('lengths_differt')[loop.index0] }}');
+        {% endfor %}
+        {% endif %}
+    </script>
+{% endblock %}
+{% block jquery %}
+    <script>
+
+        function add(nbrAge, exist, type, Block, minAge, maxAge) {
+            for (var i = 1; i <= parseInt(nbrAge); i++) {
+                if (i > exist) {
+                    if (maxAge != null)
+                        Block.append('<div class="col-md-1"><label>Age ' + type + ' ' + i + ' <span class="color-red">(' + minAge +' - ' + maxAge + ') </span>' +'</label><input type="number" class="form-control" min="'+ minAge +'" max="'+ maxAge +'" name="age_' + type + '_' +  i + '" required style="padding: 0px;width: 113%;"></div>');
+                    else
+                        Block.append('<div class="col-md-1"><label>Age ' + type + ' ' + i + ' <span class="color-red">(+' + minAge + ') </span>' +'</label><input type="number" class="form-control" min="'+ minAge +'" name="age_' + type + '_' +  i + '" required style="padding: 0px;width: 113%;"></div>');
+                }
+
+            }
+        }
+
+        function remove(nbrAge, exist, Block) {
+            var toRemove = (exist - nbrAge);
+            var nmbr = Block.children().length;
+            for (var i = nmbr; i >= (nmbr - toRemove); i--)
+                Block.children().eq(i).remove();
+        }
+
+        $(document).on('change', '.bootstrap-select #adulte', function () {
+            nbrAge = $(this).val();
+            Block = $(this).parent().parent().parent().find('.agesAdultes');
+            var exist = Block.children().length;
+
+            if (exist < nbrAge) {
+                add(nbrAge, exist, 'adulte', Block, 18, null)
+
+            } else {
+                remove(nbrAge, exist, Block)
+            }
+        });
+
+        $(document).on('change', '.bootstrap-select #enfant', function () {
+            nbrAge = $(this).val();
+            Block = $(this).parent().parent().parent().find('.agesEnfants');
+
+            var exist = Block.children().length;
+
+            if (exist < nbrAge) {
+                add(nbrAge, exist, 'enfant', Block, 3, 17)
+
+            } else {
+                remove(nbrAge, exist, Block)
+
+            }
+        });
+
+        $(document).on('change', '.bootstrap-select #bebe', function () {
+            nbrAge = $(this).val();
+            Block = $(this).parent().parent().parent().find('.agesBebes');
+
+            var exist = Block.children().length;
+
+            if (exist < nbrAge) {
+                add(nbrAge, exist, 'bebe', Block, 0, 2)
+
+            } else {
+                remove(nbrAge, exist, Block)
+
+            }
+        });
+
+    </script>
+{% endblock %}

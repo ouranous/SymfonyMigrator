@@ -6,8 +6,9 @@
     {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
         <link rel="stylesheet" href="{{ asset('assets-commun/css/numerotation-form.css') }}">
     {% endif %}
-
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/readmore.css') }}">
     {% include checkCustomTemplate("SejourHotel/tarif-dispo-content.html.twig") %}
+
 {% endblock %}
 
 {% block jquery %}
@@ -24,6 +25,7 @@
         var options = []
         var corrdBancaire = ''
         var pointsVente = []
+        var pointsVenteFranchise = []
         var methodPayment = []
         var typePayment = []
         var etatChambres = {
@@ -38,6 +40,7 @@
         viewAlert('{{ Error }}', 'danger')
         {% else %}
         BookingCreation ={{ BookingCreation|json_encode|raw }}
+        var annulationGratuite = BookingCreation.CancellationDeadline !== undefined ? `Annulation gratuite avant ${BookingCreation.CancellationDeadline}` : ""
         if (BookingCreation.OnRequest)
             etatChambres = {
                 style: {
@@ -57,14 +60,32 @@
         configurationPayement = {{ ConfigurationPayement|json_encode|raw }}
         if (configurationPayement == null)
             configurationPayement = []
-        methodPayment = BookingCreation.MethodPayment
+        //methodPayment = BookingCreation.MethodPayment
         typePayment = BookingCreation.TypePayment
         corrdBancaire = BookingCreation.BankingDetails
         hotel = BookingCreation.Hotel
         options = hotel.Option
         {% endif %}
 
+
+        BookingCreation.MethodPayment.forEach((MP, index) => {
+
+            methodPayment.push({"value": MP, "franchise": false})
+        });
+
+
+        BookingCreation.TypePayment.forEach((TP, index) => {
+
+            if ([1, 12, 10, 16].includes(TP[0].value) && (pointsVente.filter(p => p.details.franchise == true)).length > 0) {
+                typePayment.push(TP);
+                methodPayment.push({"value": "Franchise", "franchise": true});
+            }
+        });
+
+
+        console.log("Request.HotelBooking => ", Request.HotelBooking)
         var Request ={{ Request|json_encode|raw }};
+        console.log("Request.HotelBooking 11 => ", Request.HotelBooking)
         var paramsRouteDetails = Request.params_route_details_hotel;
 
         var url = Routing.generate('details_hotel', {
@@ -82,8 +103,12 @@
         if (Request.HotelBooking.PointVente == null && pointsVente.length > 0)
             Request.HotelBooking.PointVente = pointsVente[0].id
 
+        if (Request.HotelBooking.PointVente == null && pointsVente.length > 0)
+            Request.HotelBooking.PointVente = pointsVente[0].id
+
         if (Request.HotelBooking.ConfigurationPayement == null && configurationPayement.length > 0)
             Request.HotelBooking.ConfigurationPayement = configurationPayement[0].id
+
 
         var vjsForm = new Vue({
             el: "#vjs-form",
@@ -93,13 +118,22 @@
                 options1: options.slice(0, Math.ceil(options.length / 2)),
                 options2: options.slice(Math.ceil(options.length / 2)),
                 pointsVente: pointsVente,
+                franchise: false,
                 configurationPayement: configurationPayement,
+                avance: BookingCreation.Advance,
                 methodPayment: methodPayment,
                 typePayment: typePayment,
                 corrdBancaire: corrdBancaire,
                 chambres: chambres,
                 conditionsAnn: conditionsAnn,
+                annulationGratuite: annulationGratuite,
                 remarques: remarques,
+                coupon: {
+                    code: Request.HotelBooking.DiscountCoupon,
+                    reduction: 0,
+                    amount: 0,
+                    montant: (0).formatMoney(3, ',', ' ')
+                },
                 //BookingCreation: ''
             },
             computed: {
@@ -108,7 +142,7 @@
                     return utf8_to_b64(JSON.stringify({Request: this.request}))
                 },
                 viewPointVente() {
-                    return [1, 12, 10].includes(this.request.HotelBooking.MethodPayment) && this.pointsVente.length > 1
+                    return [1, 12, 10, 16].includes(this.request.HotelBooking.MethodPayment) && this.pointsVente.length > 1
                 },
                 viewCorrdBancaire() {
                     return [6, 13].includes(this.request.HotelBooking.MethodPayment)
@@ -121,12 +155,30 @@
                 },
             },
             methods: {
-                selectModePayement(index) {
+                libelleTransform(libelle) {
+                    if (libelle.includes(this.avance))
+                        return (libelle.split(this.avance))[0] + (parseFloat(this.avance) - parseFloat(this.coupon.amount)).formatMoney(3, ',', ' ', false, false) + (libelle.split(this.avance))[1]
+
+                    else
+                        return libelle
+                },
+                selectModePayement(index, franchise) {
+                    this.franchise = franchise
                     this.request.HotelBooking.MethodPayment = this.typePayment[index][0].value
+                    this.request.HotelBooking.PointVente = this.pointsVente.filter(p => p.details.franchise == this.franchise)[0].id
+
+                },
+                selectAgence() {
+                    $('input:not(:checked)').parent().removeClass("pt-vente-select");
+                    $('input:checked').attr("id", this.request.HotelBooking.PointVente).parent().addClass("pt-vente-select");
+
                 }
             },
             mounted() {
-                $(this.$refs.select).selectpicker('refresh')
+                if (typeof $(this.$refs.select).selectpicker === "function") {
+                    $(this.$refs.select).selectpicker('refresh')
+                    $('.btn-group.bootstrap-select button').attr('title', '')
+                }
                 this.request.HotelBooking.MethodPayment = this.typePayment[0][0].value
             },
             updated() {
@@ -136,24 +188,32 @@
         var vjsRecap = new Vue({
             el: "#vjs-recap",
             data: {
+                request: Request,
                 photoHotel: hotel.Image,
                 chambres: chambres,
                 etatChambres: etatChambres,
-                sousTotal: parseFloat(BookingCreation.SubTotal).formatMoney(3, ',', ' '),
+                editMontantHotel: false,
+                sousTotal: parseFloat(BookingCreation.SubTotalB2B).formatMoney(3, ',', ' '),
                 remise: parseFloat(BookingCreation.Discount).formatMoney(3, ',', ' '),
+                modeReglements: BookingCreation.PaymentMethodForDiscount !== undefined ? 'En cas de paiement par: ' + BookingCreation.PaymentMethodForDiscount : '',
                 frais: parseFloat(BookingCreation.Charge).formatMoney(3, ',', ' '),
                 timbre: parseFloat(BookingCreation.Timbre).formatMoney(3, ',', ' '),
+                {% if configAffichage.HOTEL.EDIT_PAY_AT_HOTEL == 'oui' %}
+                montantHotel: parseFloat(vjsForm.request.HotelBooking.PayAtHotel).formatMoney(3, ',', ' '),
+                {% endif %}
                 conditionsAnn: conditionsAnn,
+                annulationGratuite: annulationGratuite,
                 coupon: {
-                    code: '',
+                    code: Request.HotelBooking.DiscountCoupon,
                     reduction: 0,
+                    amount: 0,
                     montant: (0).formatMoney(3, ',', ' ')
                 },
                 remarques: remarques
             },
             computed: {
                 total: function () {
-                    return (parseFloat(BookingCreation.TotalPrice) - parseFloat(this.coupon.montant)).formatMoney(3, ',', ' ');
+                    return (parseFloat(BookingCreation.TotalPriceB2B) - parseFloat(this.coupon.amount)).formatMoney(3, ',', ' ');
                 },
                 sejour: function () {
                     if (BookingCreation.length == 0)
@@ -173,28 +233,59 @@
                 }
             },
             methods: {
+                {% if configAffichage.HOTEL.EDIT_PAY_AT_HOTEL == 'oui' %}
+                saveMontantHotel() {
+                    let val = (this.$refs.montantHotel).value
+                    if (val == '')
+                        val = 0..formatMoney(3, ',', ' ')
+                    vjsForm.request.HotelBooking.PayAtHotel = val
+                    this.montantHotel = val
+                },
+                {% endif %}
                 onInputCoupon() {
                     vjsForm.request.HotelBooking.DiscountCoupon = this.coupon.code
                 },
                 verifCoupon() {
+                    this.coupon.reduction = ''
+                    this.coupon.amount = 0
+                    this.coupon.montant = (0).formatMoney(3, ',', ' ')
+
+                    vjsForm.coupon.reduction = ''
+                    vjsForm.coupon.amount = 0
+                    vjsForm.coupon.montant = (0).formatMoney(3, ',', ' ')
+
+
                     if (this.coupon.code == "")
                         return;
 
                     $("i#load-coupon").removeClass("hidden")
-                    this.coupon.montant = (0).formatMoney(3, ',', ' ')
 
                     $.get(Routing.generate('verif_couponreduction', {
-                        amount: this.total,
+                        produit: 'SHT',
+                        achat: BookingCreation.TotalPurchase,
+                        vente: BookingCreation.SubTotal,
+                        nuitees: this.sejour.nuitees,
+                        checkin: BookingCreation.CheckIn,
+                        hotel: hotel.IdLocal !== undefined ? hotel.IdLocal : hotel.Id,
                         code: encodeURIComponent(this.coupon.code)
                     }), function (data) {
                         if (data.error !== undefined)
-                            viewAlert('Code coupon invalid', "danger")
+                            viewAlert(data.error, "danger")
+                        //viewAlert(`Code coupon <b class="text-danger">${vjsRecap.coupon.code}</b> invalid`, "danger")
                         else if (data.reduction !== undefined) {
                             vjsRecap.coupon.montant = parseFloat(data.reduction).formatMoney(3, ',', ' ')
-                            vjsRecap.coupon.reduction = data.valeurPour ? data.valeur + '%' : (parseFloat(data.valeur).formatMoney(3, ',', ' ') + ' {{ deviseSelected().symbole }}')
+                            vjsRecap.coupon.amount = data.reduction
+                            if (data.type == "sur-total" && data.valeurPour)
+                                vjsRecap.coupon.reduction = '(-' + (data.valeurPour ? data.valeur + '%' : (parseFloat(data.valeur).formatMoney(3, ',', ' ') + ' {{ deviseSelected().symbole }}')) + ')'
+
+                            amountvjsForm = data.valeurPour ? (vjsForm.avance * data.valeur) / 100 : data.valeur;
+                            vjsForm.coupon.montant = parseFloat(amountvjsForm).formatMoney(3, ',', ' ')
+                            vjsForm.coupon.amount = amountvjsForm
                         }
                         $("i#load-coupon").addClass("hidden")
                     });
+
+
                 },
                 villeHotel() {
                     var ville = ''
@@ -205,6 +296,9 @@
                     }
                     return ville
                 }
+            },
+            mounted() {
+                this.verifCoupon()
             }
         })
 
@@ -225,4 +319,12 @@
 
         </script>
     {% endif %}
+    <script>
+
+        $(document).on('click', '.pointvente', function () {
+
+            $('input[type="radio"]:not(:checked)').parent().removeClass("pt-vente-select");
+            $('input[type="radio"]:checked').parent().addClass("pt-vente-select");
+        });
+    </script>
 {% endblock %}

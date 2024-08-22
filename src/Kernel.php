@@ -35,4 +35,10 @@ class Kernel extends BaseKernel
             $routes->import('../config/{routes}.php');
         }
     }
+
+    public function getEnvParameter($name,ContainerConfigurator $container)
+    {
+        $envParameters = $container->env();
+        return array_key_exists($name, $envParameters) ? $envParameters[$name] : null;
+    }
 }

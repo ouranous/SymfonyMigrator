@@ -1,0 +1,149 @@
+{% extends 'FrontCommun/base.html.twig' %}
+{% block title %}
+    Liste Réservations
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/loading.css') }}"/>
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/simplePagination.css') }}">
+{% endblock %}
+
+{% block body %}
+    {% include checkCustomTemplate("EspaceAffilie/ReservationAll/reservations-content.html.twig") %}
+
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('assets-commun/js/jquery.simplePagination.js') }}"></script>
+    <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
+
+{% endblock %}
+
+{% block jquery %}
+    <script>
+        var dataFiltre = {
+            id: '',
+            etat: '',
+            service: '',
+            hotel: '',
+            debut: '',
+            fin: '',
+            departDe: '',
+            departA: '',
+            retourDe: '',
+            retourA: '',
+            count: '',
+            keyword: ''
+        }
+        var vjsFiltre = new Vue({
+            el: "#vjs-filtre",
+            data: JSON.parse(JSON.stringify(dataFiltre)),
+            methods: {
+                loadBook() {
+                    vjsListBook.page = 1
+                    vjsListBook.loadBook()
+                },
+                resetFiltre() {
+                    for (var key in dataFiltre)
+                        this[key] = dataFiltre[key]
+                    vjsListBook.page = 1
+                    vjsListBook.loadBook()
+                }
+            },
+            mounted() {
+                $(".selectpicker").selectpicker('refresh')
+            },
+            updated() {
+                $(".selectpicker").selectpicker('refresh')
+            },
+            destroyed() {
+                $(".selectpicker").off().selectpicker('destroy')
+            }
+        })
+
+        var vjsListBook = new Vue({
+            el: "#vjs-list-book",
+            data: {
+                load_book: false,
+                books: [],
+                page: 1,
+                countPerPage: 10,
+            },
+            methods: {
+                loadBook() {
+                    this.load_book = true
+                    this.books.length = 0
+                    this.count = ''
+                    $('.simple-pagination').toggle(false)
+                    axios
+                        .get('{{ path(app.request.get('_route')) }}',
+                            {
+                                params: {
+                                    request: utf8_to_b64(JSON.stringify({
+                                        Paginator: {
+                                            Page: this.page,
+                                            CountPerPage: this.countPerPage
+                                        },
+                                        Filters: {
+                                            Booking: vjsFiltre.id,
+                                            State: vjsFiltre.etat,
+                                            Service: vjsFiltre.service,
+                                            FromDate: vjsFiltre.debut,
+                                            ToDate: vjsFiltre.fin,
+                                            FromDeparture: vjsFiltre.departDe,
+                                            ToDeparture: vjsFiltre.departA,
+                                            FromReturn: vjsFiltre.retourDe,
+                                            ToReturn: vjsFiltre.retourA,
+                                            Keyword: vjsFiltre.keyword,
+                                        }
+                                    }))
+                                }
+                            })
+                        .then(response => {
+                                this.load_book = false
+                                if (response.data.Erreur !== undefined)
+                                    viewAlert(response.data.Erreur, 'danger')
+                                else if (response.data.Error !== undefined) {
+                                    viewAlert('Erreur', 'danger')
+                                    console.error(response.data.Error)
+                                } else {
+                                    this.books = response.data.Reservations;
+                                    this.count = ` (${this.books.length}/${response.data.CountResults})`
+                                    console.log(this.books)
+
+                                    $('.simple-pagination').pagination({
+                                        items: response.data.CountResults,
+                                        currentPage: response.data.Page,
+                                        itemsOnPage: response.data.CountPerPage,
+                                        cssStyle: 'light-theme',
+                                        onPageClick: function (pageNumber, event) {
+                                            vjsListBook.page = pageNumber
+                                            vjsListBook.loadBook()
+                                        }
+                                    }).toggle(response.data.CountPage > 1);
+                                }
+                            }
+                        );
+                }
+            },
+            mounted() {
+                this.loadBook()
+            }
+        })
+
+        $(document).on('change', '#debut', function () {
+            $('#fin').attr('min', $(this).val());
+        });
+
+        $(document).on('change', '#departDe', function () {
+            $('#departA').attr('min', $(this).val());
+        });
+
+        $(document).on('change', '#retourDe', function () {
+            $('#retourA').attr('min', $(this).val());
+        });
+    </script>
+{% endblock %}
+

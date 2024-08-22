@@ -14,7 +14,7 @@
     </td>
     <td>
         {% if user.user.email is defined and user.user.email != null %}
-        {{ user.user.email }}
+        {{ user.email }}
         {% endif %}
     </td>
     <td>
@@ -26,6 +26,29 @@
         {% if user.tel2 is defined and user.tel2 != null %}
         {{ user.tel2}}
         {% endif %}
+    </td>
+    <td>
+            <a id="etat-{{ user.id }}"  style="cursor: pointer;" onclick="
+
+                    $('#etat-{{ user.id }}').html(`<i class='fa fa-spinner fa-spin'></i>`)
+                    $.get('{{ path('espace_agence_change_etat_utilisateur',{id:user.id}) }}',function(data) {
+                       // alert(data);
+                    $('#etat-{{ user.id }}').html(data);
+                    })
+                    ">
+                {% if user.desactive is defined and (user.desactive is null or user.desactive == false ) %}
+
+                <span  class="label label-success">{{ "activé "|trans }}</span>
+
+                {% else %}
+
+                 <span  class="label label-danger">{{ "désactivé "|trans }}</span>
+
+                {% endif %}
+
+
+            </a>
+
     </td>
     <td>
         {% if user.adresse is defined and user.adresse != null %}

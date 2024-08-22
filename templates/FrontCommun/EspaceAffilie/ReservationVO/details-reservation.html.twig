@@ -32,18 +32,34 @@
     </style>
     <div class="container" id="vjs-list-book-details">
         <div class="membership-content-area">
+
             <div class="row">
                 <div class="col-lg-12 col-md-12 col-sm-12">
 
                     <div class="membership-content">
                         <div class="col-sm-12 col-xs-12 text-right">
                             <div class="form-group ">
+
+                                {% if details.Voucher is defined %}
+                                    <a href="{{ details.Voucher.Url }}" class="btn btn-primary"
+                                       target="_blank"> {{ "Imprimer  voucher"|trans }}</a>
+                                {% endif %}
+
+                                {% if details.State != 'Cancelled' and not details.CancellationRequest is defined and date(details.Depart) >= date("now"|date('Y-m-d')) %}
+                                    <a data-toggle="modal" href="#demande_annulation" class="demandeAnnulation"
+                                       data-id="{{ details.Id }}"
+                                       data-voucher="{{ details.Voucher.Num is defined ? details.Voucher.Num : details.Id }}">
+                                        <button class="btn btn-small btn-danger"> {{ " Demande d'annulation"|trans }} </button>
+                                    </a>
+                                {% endif %}
+
                                 {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') and details.State == 'OnRequest' and details.ValidatedAmicale is not defined %}
-                                    <a href="{{ path('validation_amicale',{id:details.Id , code:'SHT'}) }}"
+                                    <a href="{{ path('validation_amicale',{id:details.Id , code:'VO'}) }}"
                                        class="btn btn-success"
                                        onclick="javascript:return(confirm('Etes-vous certain de vouloir valider cette réservation ?'))"
                                     > {{ "Validation Responsable"|trans }} </a>
                                 {% endif %}
+
                             </div>
                         </div>
 
@@ -138,7 +154,7 @@
                                             <span class="pull-left"> {{ "Téléphone"|trans }} </span>
                                             <span class="pull-right"><strong>{{ details.Client.Phone }}</strong></span>
                                         </div>
-                                        {% if configAffichage.HOTEL.INPUT_MATRICULE_TARIFS_DISPO == 'oui' %}
+                                        {% if details.Client.Matricule is defined %}
                                             <br>
                                             <div>
                                                 <span class="pull-left"> {{ "Matricule"|trans }} </span>
@@ -193,6 +209,11 @@
                                 {% if details.Timbre > 0 %}
                                     <span class="pull-left">{{ "Timbre:"|trans }} </span>
                                     <span class="pull-right"><strong>{{ details.Timbre }} {{ deviseAgence().symbole }}</strong></span>
+                                    <br>
+                                {% endif %}
+                                {% if details.MargeB2B > 0 %}
+                                    <span class="pull-left">{{ "Marge:"|trans }} </span>
+                                    <span class="pull-right"><strong>{{ details.MargeB2B }} {{ deviseAgence().symbole }}</strong></span>
                                     <br>
                                 {% endif %}
                                 {% if details.Charge > 0 %}
@@ -274,6 +295,9 @@
         </div>
 
     </div>
+
+
+
     <div id="demande_annulation" class="modal fade">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -319,17 +343,19 @@
                 $('.modal#demande_annulation .modal-title').html("Demande d'annulation #" + $(this).data('voucher'));
                 $('.modal#demande_annulation .modal-body').html("Téléchargement des données en cours ...");
                 $('.modal#demande_annulation .modal-footer').hide();
-                var action = ' {{ domaineBack() }}/espace_amicale/send-demande-annulation/' + $(this).data('id');
+                /*var action = '{{ domaineBack() }}/espace_amicale/send-demande-annulation_vo/' + $(this).data('id');*/
+                var action = '{{ path("espace_affilie_reservation_send_request_cancellation_vo",{id:details.Id}) }}';
 
                 $.ajax({
-                    url: '/espace-affilie/load-demande-annulation/' + $(this).data('id'),
+                    url: '/espace-affilie/load-demande-annulation/' + $(this).data('id') +'/VO',
 
                     // data: {index: index},
                     dataType: 'html',
                     type: 'POST',
                     success: function (content) {
+console.log("content",content);
                         $('.modal#demande_annulation .modal-body').html(content);
-                        $('.modal#demande_annulation form').attr('action', action + '?client={{ app.session.get('client')['id'] }}&redirect={{ path(app.request.get('_route'),app.request.get('_route_params')) }}');
+                        $('.modal#demande_annulation form').attr('action', action);
                         $('.modal#demande_annulation .modal-footer').show();
                     },
                     error: function (jqXHR) {

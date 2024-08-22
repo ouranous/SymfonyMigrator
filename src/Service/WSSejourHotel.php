@@ -17,6 +17,8 @@ class WSSejourHotel
     public
     function HotelSearch($params)
     {
+        if (isset($_SERVER['AVAILABLE_HOTELS']) and !isset($params['SearchDetails']['BookingDetails']['Hotel']))
+            $params['SearchDetails']['BookingDetails']['Hotel'] = explode(',', $_SERVER['AVAILABLE_HOTELS']);
         return call_user_func($this->webService, 'SHT', 'HotelSearch', $params);
     }
 
@@ -33,9 +35,15 @@ class WSSejourHotel
     }
 
     public
-    function TarifsChambre()
+    function PackPromo()
     {
-        return call_user_func($this->webService, 'SHT', 'TarifsChambre', [], date('dmY'));
+        return call_user_func($this->webService, 'SHT', 'PackPromo', [], $this->requestStack->getCurrentRequest()->getLocale());
+    }
+
+    public
+    function TarifsChambre($param)
+    {
+        return call_user_func($this->webService, 'SHT', 'TarifsChambre', $param, "h{$param['Hotel']}-" . date('dmY'));
     }
 
     public
@@ -75,13 +83,26 @@ class WSSejourHotel
     }
 
     public
-    function BookingDetails($params)
+    function BookingCancellation($params, $endpoint = null)
     {
-        return call_user_func($this->webService, 'SHT', 'BookingDetails', $params);
+        return call_user_func($this->webService, 'SHT', 'BookingCancellation', $params, false, [], $endpoint);
     }
 
+    public
+    function SendRequestCancellation($params, $endpoint = null)
+    {
+        return call_user_func($this->webService, 'SHT', 'SendRequestCancellation', $params, false, [], $endpoint);
+    }
 
+    public
+    function BookingDetails($params, $endpoint = null)
+    {
+        return call_user_func($this->webService, 'SHT', 'BookingDetails', $params, false, [], $endpoint);
+    }
+
+    public
+    function AccepterPropositionHotel($params, $endpoint = null)
+    {
+        return call_user_func($this->webService, 'SHT', 'AccepterPropositionHotel', $params, false, [], $endpoint);
+    }
 }
-
-
-

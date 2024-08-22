@@ -1,9 +1,15 @@
 {% extends 'FrontCommun/base.html.twig' %}
 {% block title %}{% if is_mobile() and articleMobile != null %} {{ articleMobile.titre }}{% elseif articleDesktop!=null %} {{ articleDesktop.titre }}{% endif %}{% endblock %}
-{% block meta %}
+
+{% block meta_description %}
+    {{ parent() }}
+    {% if articleDesktop != null and articleDesktop.metaDescriptions!= null %}{{ articleDesktop.metaDescriptions|raw }}
+    {% endif %}
+{% endblock %}
+
+{% block meta_title %}
     {{ parent() }}
     {% if is_mobile() and articleMobile != null and articleDesktop.metaTitle!= null %}{{ articleDesktop.metaTitle|raw }}
-    {% elseif articleDesktop != null and articleDesktop.metaDescriptions!= null %}{{ articleDesktop.metaDescriptions|raw }}
     {% endif %}
 {% endblock %}
 

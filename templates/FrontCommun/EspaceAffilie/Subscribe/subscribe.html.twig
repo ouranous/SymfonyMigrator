@@ -43,28 +43,9 @@
 
 
 {% block body %}
-    <section class="fxt-template-animation fxt-template-layout33">
+    <section class="fxt-template-animation0 fxt-template-layout33">
         <div class="fxt-content-wrap">
-          {#  <div class="fxt-heading-content">
-                <div class="fxt-inner-wrap fxt-transformX-R-50 fxt-transition-delay-3">
-                    <div class="fxt-transformX-R-50 fxt-transition-delay-10">
-                        <a href="/" class="fxt-logo"><img src="{{ src_logo }}" alt="Logo"></a>
-                    </div>
-                    <div class="fxt-transformX-R-50 fxt-transition-delay-10">
-                        {% for article in ArticlesElement().desktop %}
-                            {% if article.code=="login" %}
-                                {% for ele in article.elements %}
-                                    {{ ele.texte|raw}}
-                                {% endfor %}
-                            {% endif %}
-                        {% endfor %}
-                    </div>
-                    <div class="fxt-transformX-R-50 fxt-transition-delay-10">
-                        <div class="fxt-switcher-description">Vous avez un compte ?<a href="{{ path('app_login') }}" class="fxt-switcher-text">Se Connecter</a></div>
-                    </div>
-                </div>
-            </div>#}
-            <div class="fxt-heading-content">
+          <div class="fxt-heading-content">
 
             </div>
             <div class="fxt-form-content">
@@ -84,7 +65,7 @@
                         </div>
                         <h2 class="fxt-page-title"> {{ "S'inscrire"|trans}}</h2>
                         <div class=" login-block">
-                            {{ form_start(form) }}
+                            {{ form_start(form,{attr:{id:'form-subscribe'}}) }}
                             <div class="row" style="display:none">
 
                                 <div class="col-md-4 col-sm-6 col-xs-6">
@@ -167,19 +148,30 @@
 
                             </div>
                             <div class="row">
-                                <div class="col-md-6">
+                                {% set col_md = form.bureau is defined ? 4 : 6 %}
+                                <div class="col-md-{{ col_md }}">
 
                                     <div class="form-group">
                                         <label class="control-label">Pays (*)</label>
                                         {{ form_widget(form.pays) }}
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-{{ col_md }}">
                                     <div class="form-group">
                                         <label class="control-label">Ville (*)</label>
                                         {{ form_widget(form.ville) }}
                                     </div>
                                 </div>
+
+                                {% if form.bureau is defined %}
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="control-label">Bureau (*)</label>
+                                            {{ form_widget(form.bureau) }}
+                                        </div>
+                                    </div>
+                                {% endif %}
+
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="control-label">
@@ -239,6 +231,13 @@
                                     </div>
                                 </div>
                             </div>
+                            {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                                <div class="form-group">
+                                    <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
+
+                                </div>
+                                <br>
+                            {% endif %}
                             <div class="row">
                                 <div class="col-md-6 col-sm-6 col-xs-6">
                                     <button type="submit" class="fxt-btn-fill hideBtn"
@@ -271,22 +270,6 @@
         viewAlert("{{ flashError }}", 'danger');
         {% endfor %}
 
-        var password = document.getElementById("form_password")
-            , confirm_password = document.getElementById("form_confirmpass");
-
-        function validatePassword() {
-            if (password.value != confirm_password.value) {
-                confirm_password.setCustomValidity("Les mots de passe ne correspondent pas");
-                confirm_password.setAttribute('class', 'form-control not_confirm_password')
-            } else {
-                confirm_password.setCustomValidity('');
-                confirm_password.setAttribute('class', 'form-control confirm_password')
-            }
-        }
-
-        password.onchange = validatePassword;
-        confirm_password.onkeyup = validatePassword;
-
         function validateGSM(e) {
             e.val(e.val().replace(/[^0-9 ]/g, ''))
         }
@@ -309,6 +292,22 @@
         $('.view-password').prev().on('input',function(){
             $(this).next().toggle($(this).val() !='')
         })
-        
+        $('#bureau').attr('required',true)
     </script>
+    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        <script type="text/javascript">
+            window.onload = function () {
+                var $recaptcha = document.querySelector('#g-recaptcha-response');
+
+                if ($recaptcha) {
+                    $recaptcha.setAttribute("required", "required");
+                }
+            };
+
+            $('#form-subscribe').submit(function () {
+                $('[name="g-recaptcha-response"]').remove()
+            })
+        </script>
+    {% endif %}
 {% endblock %}

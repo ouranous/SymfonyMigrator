@@ -13,7 +13,7 @@
                             <input type="checkbox" :value="vue.Id"
                                    v-model="vues_supps['vues']"
                                    @change="updatePrice" :data-price="vue.Price"
-                                   :ref="vue.Required ? 'required' : 'nrequired'">
+                                   :class="vue.Required ? 'disabled' : ''">
                             ${vue.Name}: +${ parseFloat(vue.Price).formatMoney(3, ',', ' ') }
                         </label>
                     </div>
@@ -23,7 +23,7 @@
                             <input type="checkbox" :value="supp.Id"
                                    v-model="vues_supps['supps']"
                                    @change="updatePrice" :data-price="supp.Price"
-                                   :ref="supp.Required ? 'required' : 'nrequired'">
+                                   :class="supp.Required ? 'disabled' : ''">
                             ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
                         </label>
                     </div>
@@ -38,14 +38,17 @@
                           v-if="combinaison.CancellationDeadline"><span
                                 class="room-info"> {{ "Annulation gratuite avant"|trans }} {% if is_mobile() %} <br> {% endif %} ${ combinaison.CancellationDeadline }</span></span>
 
-                    <span class="label label-danger" v-for="(stopSale , index) in combinaison.StopSales"
-                          :key="idHotel + '-' + index"><span
-                                class="room-info"><a href="#"
-                                                     class="room-info">${ stopSale }</a></span></span>
+
+                    <span class="label label-danger animated-label" v-for="(stopSale , index) in combinaison.StopSales"
+                          :key="idHotel + '-' + index">
+                        <span class="room-info animated-span">
+                            <a href="#"  class="room-info">${ stopSale }</a>
+                        </span>
+                    </span>
 
                     <span class="label label-danger" v-if="combinaison.MinStay"><span
                                 class="room-info"><a href="#"
-                                                     class="room-info"> {{ "Min Stay de"|trans }}  ${ combinaison.MinStay }  {{ "jours requis"|trans }}</a></span></span>
+                                                     class="room-info"> {{ "Min Stay "|trans }}  ${ combinaison.MinStay }  {{ "nuitées requises"|trans }}</a></span></span>
                     <span class="label label-warning" v-if="combinaison.retrocession > 0"><span
                                 class="room-info"><a href="#"
                                                      class="room-info">${combinaison.retrocession } jours rétrocession {{ ""|trans }}</a></span></span>
@@ -80,7 +83,7 @@
                         </div>
                         <div class="media-body"></div>
                         <div class="media-right">
-                            <button rel="popover" data-trigger="hover" {#v-if="btnReserver"#}
+                            <button rel="popover" data-trigger="hover" v-if="btnReserver"
                                     data-placement="left" @click="tarifDispo" onclick0="$(this).find('i').removeClass('fa-angle-right').addClass('fa-spinner fa-spin')"
                                     data-popover-content="#mo-hotel-popover-details"
                                     class="btn btn-tertiary booking btn-booking modal_rooms_quote mb-2 btn-reservation-liste">

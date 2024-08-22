@@ -1,26 +1,8 @@
 (function($) {
     "use strict";
 
-    /*-------------------------------------
-	Background image
-	-------------------------------------*/
-    $("[data-bg-image]").each(function() {
-        var img = $(this).data("bg-image");
-        $(this).css({
-            backgroundImage: "url(" + img + ")"
-        });
-    });
 
-    /*-------------------------------------
-    After Load All Content Add a Class
-    -------------------------------------*/
-    window.onload = addNewClass();
 
-    function addNewClass() {
-        $('.fxt-template-animation').imagesLoaded().done(function(instance) {
-            $('.fxt-template-animation').addClass('loaded');
-        });
-    }
 
     /*-------------------------------------
     Toggle Class
@@ -35,23 +17,8 @@
         }
     });
 
-    /*-------------------------------------
-    Youtube Video
-    -------------------------------------*/
-    if ($.fn.YTPlayer !== undefined && $("#fxtVideo").length) {
-        $("#fxtVideo").YTPlayer({ useOnMobile: true });
-    }
 
-    /*-------------------------------------
-    Vegas Slider
-    -------------------------------------*/
-    if ($.fn.vegas !== undefined && $("#vegas-slide").length) {
-        var target_slider = $("#vegas-slide"),
-            vegas_options = target_slider.data('vegas-options');
-        if (typeof vegas_options === "object") {
-            target_slider.vegas(vegas_options);
-        }
-    }
+
 
     /*-------------------------------------
     OTP Form (Focusing on next input)
@@ -62,19 +29,6 @@
         }
     });
 
-    /*-------------------------------------
-	Social Animation
-	-------------------------------------*/
-    $('#fxt-login-option >ul >li').hover(function() {
-        $('#fxt-login-option >ul >li').removeClass('active');
-        $(this).addClass('active');
-    });
 
-    /*-------------------------------------
-    Preloader
-    -------------------------------------*/
-    $('#preloader').fadeOut('slow', function() {
-        $(this).remove();
-    });
 
 })(jQuery);

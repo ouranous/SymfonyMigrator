@@ -1,6 +1,5 @@
 {% set configAffichage = getConfigAffichage() %}
-{% set resultView = {1:'pension-room',2:'pension-combin-room',3:'combin-room-pension','pension-room':'pension-room','pension-combin-room':'pension-combin-room','combin-room-pension':'combin-room-pension'}[app.request.get('modele',configAffichage.HOTEL.BLOC_CHAMBRE_TARIFS)] %}
-
+    {% set resultView = {1:'pension-room',2:'pension-combin-room',3:'combin-room-pension',4:'room-pension','pension-room':'pension-room','pension-combin-room':'pension-combin-room','combin-room-pension':'combin-room-pension','room-pension':'room-pension'}[app.request.get('modele',configAffichage.HOTEL.BLOC_CHAMBRE_TARIFS)] %}
 {% set onlyHotelPrice = true %}
 
 {% extends 'FrontCommun/base.html.twig' %}
@@ -13,12 +12,32 @@
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/loading.css') }}"/>
-    <link href="{{ asset('assets-commun/css/style-tarifs-chbre.css') }}" rel="stylesheet" type="text/css"/>
-    <link href="{{ asset('assets-commun/css/Equipements.css') }}" rel="stylesheet" type="text/css"/>
+
+    {% if file_exists('assets/css/style-tarifs-chbre.css') %}
+        <link href="{{ asset('assets/css/style-tarifs-chbre.css') }}" rel="stylesheet" type="text/css"/>
+    {% else %}
+        <link href="{{ asset('assets-commun/css/style-tarifs-chbre.css') }}" rel="stylesheet" type="text/css"/>
+    {% endif %}
+
+    {% if file_exists('assets/css/Equipements.css') %}
+        <link href="{{ asset('assets/css/Equipements.css') }}" rel="stylesheet" type="text/css"/>
+    {% else %}
+        <link href="{{ asset('assets-commun/css/Equipements.css') }}" rel="stylesheet" type="text/css"/>
+    {% endif %}
+
+
+
     <link href="{{ asset('assets-commun/css/choices.min.css') }}" rel="stylesheet" type="text/css"/>
     <link href="{{ asset('assets-commun/css/slick.css') }}" rel="stylesheet" type="text/css"/>
     <link href="{{ asset('assets-commun/css/slick-theme.css') }}" rel="stylesheet" type="text/css"/>
     <link href="{{ asset('assets-commun/css/prettyPhoto.css') }}" rel="stylesheet" type="text/css"/>
+
+
+    {% if configAffichage is defined and configAffichage.HOTEL.DETAILS_BLOC_ALBUMS ==3 %}
+    <link rel="stylesheet" href='https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css'>
+    <link rel="stylesheet" href='https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/carousel/carousel.css'>
+    <link rel="stylesheet" href='https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/carousel/carousel.thumbs.css'>
+    {% endif %}
 
     <style>
         .example {
@@ -71,22 +90,82 @@
         }
 
         {% endif %}
-    </style>
 
+
+.card-image-overlay{
+    position:absolute;top:0;right:0;bottom:0;left:0;padding:1rem;border-radius:calc(.25rem - 1px)
+
+}
+.localisation #map{
+    width: 100%;
+    min-height:350px
+}
+
+    </style>
+    <script type="application/ld+json">
+        {
+            "telephone" : "{{ getAgence().tel1 }}",
+            "@context" : "http://schema.org",
+            "@id": "{{ url(app.request.get('_route'),app.request.get('_route_params')) }}",
+            "brand": {
+                "@type": "Brand",
+                "name": "{{ agence.nom }}"
+            },
+            {% if HotelDetail.ShortDescription is defined %}
+            "description" : "{{ HotelDetail.ShortDescription }}",
+            {% endif %}
+            "hasMap" : "https://www.google.com/maps/dir/?api=1&origin=&destination={{ agence.latitude }}
+        ,{{ agence.longitude }}",
+            "address" : {
+                "addressRegion" : "{{ HotelDetail.City.Name }}",
+                "addressCountry" : "{{ HotelDetail.City.Country is defined ? HotelDetail.City.Country : '' }}",
+                "@type" : "PostalAddress",
+                "addressLocality" : "{{ agence.adresse }}"
+
+            },
+            {#"priceRange" : "Prix disponible dès {{ HotelDetail.min_price.price }} {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}",#}
+            "@type" : "Hotel",
+            "name" : "{{ HotelDetail.Name }}",
+            {% if HotelDetail.Image is defined %}
+            "image" : "{{ HotelDetail.Image }}",
+            {% endif %}
+            "url" : "{{ url(app.request.get('_route'),app.request.get('_route_params')) }}"
+        }
+
+
+    </script>
 
 {% endblock %}
-{% block meta %}
-    {% if HotelDetail.referencement.metaDescription is defined and HotelDetail.referencement.metaDescription != null %}
-        <meta name="description" content="{{ HotelDetail.referencement.metaDescription|raw }}">
-    {% endif %}
+
+{% block meta_keywords %}
     {% if HotelDetail.referencement.metaKeywords is defined and HotelDetail.referencement.metaKeywords != null %}
         <meta name="keywords" content="{{ HotelDetail.referencement.metaKeywords|raw }}">
     {% endif %}
 {% endblock %}
+
+{% block meta_description %}
+    {% if HotelDetail.referencement.metaDescription is defined and HotelDetail.referencement.metaDescription != null %}
+        <meta name="description" content="{{ HotelDetail.referencement.metaDescription|raw }}">
+    {% endif %}
+{% endblock %}
+
 {% block injection_head %}
     {% if HotelDetail.referencement.injectionHeader is defined and HotelDetail.referencement.injectionHeader != null %}
         {{ HotelDetail.referencement.injectionHeader|raw }}
     {% endif %}
+    {% block metas %}
+        <meta property="og:locale" content="fr_FR"/>
+        <meta property="og:type" content="article"/>
+        <meta property="og:title" content="{{ HotelDetail.Name }}"/>
+        {% if HotelDetail.ShortDescription is defined %}
+            <meta property="og:description" content="{{ HotelDetail.ShortDescription }}"/>
+        {% endif %}
+        <meta property="og:url" content="{{ url(app.request.get('_route'),app.request.get('_route_params')) }}"/>
+        <meta property="og:site_name" content="{{ agence.nom }}"/>
+        {% if HotelDetail.Image is defined %}
+            <meta property="og:image" content="{{ HotelDetail.Image }}"/>
+        {% endif %}
+    {% endblock %}
 {% endblock %}
 {% block body %}
 
@@ -106,7 +185,24 @@
 
     <script src="{{ asset('assets-commun/js/vuejs-component/vue-paginate.js') }}"></script>
     <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
+    {% if configAffichage is defined and configAffichage.HOTEL.DETAILS_BLOC_ALBUMS ==3 %}
+    <script src='https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/carousel/carousel.umd.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/carousel/carousel.thumbs.umd.js'></script>
+    <script>
+        const container = document.getElementById("myCarousel");
+        const options = { Dots: false,
+            Thumbs: {
+                type: 'classic',
+            }, };
 
+        new Carousel(container, options, { Thumbs });
+
+        Fancybox.bind("[data-fancybox]", {
+            // Your custom options
+        });
+    </script>
+    {% endif %}
     {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:'SHE', onlySearchCity:'0', destination:{type:'h', id:app.request.get('id'), name:''} } %}
     {% include 'FrontCommun/SejourHotel/availability/vuejs-list-hotels.html.twig' %}
     <script>
@@ -122,27 +218,25 @@
             }
         })
         /**/
-        {% if HotelDetail.min_price is defined %}
-        var vjsMinPrice = new Vue({
-            el: "#vjs-min-price1",
-            data: {
-                {#min_arrangement: {{ HotelDetail.min_price|json_encode|raw }},#}
-                min_arrangement: [],
-                Recap: ''
-            },
-            computed: {
-                minPrix: function () {
-                    return parseFloat(this.min_arrangement.min_prices).formatMoney(3, ',', ' ')
+        if ($("#vjs-min-price1").length == 1)
+            var vjsMinPrice = new Vue({
+                el: "#vjs-min-price1",
+                data: {
+                    min_arrangement: [],
+                    Recap: ''
                 },
-                minPrixSingle: function () {
-                    return (parseFloat(this.min_arrangement.min_prices) / 2).formatMoney(3, ',', ' ')
-                },
-                minBasePrixSingle: function () {
-                    return (parseFloat(this.min_arrangement.price) / 2).formatMoney(3, ',', ' ')
+                computed: {
+                    minPrix: function () {
+                        return parseFloat(this.min_arrangement.min_prices).formatMoney(3, ',', ' ')
+                    },
+                    minPrixSingle: function () {
+                        return (parseFloat(this.min_arrangement.min_prices) / 2).formatMoney(3, ',', ' ')
+                    },
+                    minBasePrixSingle: function () {
+                        return (parseFloat(this.min_arrangement.price) / 2).formatMoney(3, ',', ' ')
+                    }
                 }
-            }
-        })
-        {% endif %}
+            })
 
         if ($("#vjs-min-price2").length == 1)
             new Vue({
@@ -260,5 +354,64 @@
         });
 
         setRecap();
+
+        if ($("#vjs-recap-result").length == 1)
+            var vjsRecapResult = new Vue({
+                el: "#vjs-recap-result",
+                data: {
+                    checkin: vjsAdvancedSearchSHE.checkin_fr,
+                    checkout: vjsAdvancedSearchSHE.checkout_fr,
+                    destination: '',
+                    occupations: vjsAdvancedSearchSHE.recap_occupations,
+                    nuitees: vjsAdvancedSearchSHE.nuitees,
+                    result: null
+                },
+                methods: {
+                    tarifDispo: function () {
+                        $(`#tarifDispo${this.result.hotel}`).click()
+                    }
+                }
+            })
     </script>
+
+
+
+  {#  <script defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAZWB8_k7_O-60IwFqsGCPELoclcweZh1Q&callback=initializeMap"></script>#}
+    {% if HotelDetail.Localization is defined and HotelDetail.Localization.Longitude is not null and HotelDetail.Localization.Latitude %}
+    <script>
+        (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({
+            key: "AIzaSyAZWB8_k7_O-60IwFqsGCPELoclcweZh1Q",
+            // Add other bootstrap parameters as needed, using camel case.
+            // Use the 'v' parameter to indicate the version to load (alpha, beta, weekly, etc.)
+        });
+    </script>
+
+
+    <script>
+        let map;
+
+
+        async function initMap() {
+            //@ts-ignore
+            const {Map} = await google.maps.importLibrary("maps");
+            const myLatLng = {
+                lat:{{ HotelDetail.Localization.Longitude }},
+                lng: {{ HotelDetail.Localization.Latitude }} };
+            map = new Map(document.getElementById("map"), {
+                center: myLatLng,
+                zoom: 8,
+            });
+            new google.maps.Marker({
+                position: myLatLng,
+                map,
+                title: "Hello World!",
+            });
+        }
+
+        initMap();
+
+
+    </script>
+
+    {% endif %}
 {% endblock %}

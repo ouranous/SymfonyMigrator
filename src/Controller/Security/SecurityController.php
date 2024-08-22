@@ -2,10 +2,13 @@
 
 namespace App\Controller\Security;
 
+use App\Repository\UserRepository;
 use App\Service\Generale;
 use App\Service\WSAuth;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Annotation\Route;
 
 class SecurityController extends AbstractController
@@ -20,14 +23,13 @@ class SecurityController extends AbstractController
      */
     public function logout(): void
     {
-        // controller can be blank: it will never be called!
         throw new \Exception('Don\'t forget to activate logout in security.yaml');
     }
 
     /**
      * @Route("/change-password", name="app_change_password")
      */
-    public function changePassword(WSAuth $auth, Request $request)
+    public function changePassword(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, UserRepository $userRepository, WSAuth $auth, Request $request)
     {
         if ($request->isMethod('POST')) {
             $changePassword = $auth->changePassword($_POST, $this->getUser()->getUserId(), $this->getUser()->getUserIdentifier());
@@ -35,6 +37,12 @@ class SecurityController extends AbstractController
                 $this->addFlash('danger', $changePassword['Error']);
             else {
                 $this->addFlash('success', $changePassword);
+                $user = $userRepository->findOneBy(['username' => $this->getUser()->getUserIdentifier()]);
+                $user->setPassword($passwordHasher->hashPassword(
+                    $user,
+                    $_POST['plainPassword']['first']
+                ));
+                $em->flush();
                 return $this->redirect('/');
             }
         }

@@ -11,7 +11,7 @@
 {% endblock %}
 
 {% block body %}
-    <section class="fxt-template-animation fxt-template-layout33">
+    <section class="fxt-template-animation0 fxt-template-layout33">
         <div class="fxt-content-wrap">
             <div class="fxt-heading-content">
 
@@ -35,6 +35,12 @@
                         </div>
                         <h2 class="fxt-page-title">{{ "Se connecter"|trans }}</h2>
                         <form action="{{ path('app_login') }}" method="post">
+                            {% if app.request.server.get('AUTHENTICATOR_BY_EMAIL') == 'true' %}
+                            <div class="form-group">
+                                <label for="email" class="fxt-label">{{ "Email"|trans }}</label>
+                                <input type="email"  class="form-control" placeholder="Email" id="username" name="_email" required="required">
+                            </div>
+                            {% endif %}
                             <div class="form-group">
                                 <label for="email" class="fxt-label">{{ "Nom d'utilisateur"|trans }}</label>
                                 <input type="text"  class="form-control" placeholder="Nom d'utilisateur" id="username" name="_username" value="{{ last_username }}" required="required">
@@ -55,17 +61,20 @@
                             <div class="fxt-transformX-R-50 fxt-transition-delay-10">
                                 <div class="fxt-switcher-description">Vous n’avez pas de compte ?
 
-                                    {% if app.request.server.get('APP_ACCESS_CONTROL') == 'ROLE_CLIENT_B2B' %}
+                                    {% if app.request.server.get('APP_ACCESS_CONTROL') == 'ROLE_CLIENT_B2B' or app.request.server.get('APP_SECOND_ACCESS_CONTROL') == 'ROLE_CLIENT_B2B' %}
                                         <a href="{{ path('subscribe') }}" class="fxt-switcher-text"> &nbsp;S'inscrire</a>
                                     {% else %}
-                                        <a href="{{ path('app_register') }}" class="fxt-switcher-text"> &nbsp;S'inscrire</a>
+                                        {% if disableRegistration == 'false' %}
+                                            <a href="{{ path('app_register') }}" class="fxt-switcher-text"> &nbsp;S'inscrire</a>
+                                        {% endif %}
                                     {% endif %}
                                 </div>
                             </div>
                         </form>
 
                         <div id="or">
-                            <p>{{ getAgence().contactEmail }}</p>
+                            <p>{{ getAgence().contactEmail }} <br>
+                            {{ getAgence().prefixTel }} {{ getAgence().tel1 }}</p>
                         </div>
 
 

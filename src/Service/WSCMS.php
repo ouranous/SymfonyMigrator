@@ -26,13 +26,22 @@ class WSCMS
     public
     function Ville()
     {
-        return call_user_func($this->webService, 'CMS', 'Ville', [], $this->requestStack->getCurrentRequest()->getLocale());
+        $villes = call_user_func($this->webService, 'CMS', 'Ville', [], $this->requestStack->getCurrentRequest()->getLocale());
+        if ($_SERVER['ACCEPT_SEARCH_ALL_CITIES'] == 'true')
+            $villes['Villes'] = array_merge([['id' => 'all', 'ville' => 'tous', 'name' => 'Tous les hôtels', 'destination' => 'Tunis', 'pays' => 'tn', 'type' => 'v','image' => '']], $villes['Villes']);
+        return $villes;
     }
 
     public
     function Hotel()
     {
-        return call_user_func($this->webService, 'CMS', 'Hotel', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], $this->requestStack->getCurrentRequest()->getLocale());
+        return call_user_func($this->webService, 'CMS', 'Hotel', [], $this->requestStack->getCurrentRequest()->getLocale());
+    }
+
+    public
+    function HotelsEquivalent()
+    {
+        return call_user_func($this->webService, 'CMS', 'HotelEquivalent', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
@@ -74,10 +83,13 @@ class WSCMS
     public
     function Slider()
     {
-        $sliders = call_user_func($this->webService, 'CMS', 'Slider', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], $this->requestStack->getCurrentRequest()->getLocale());
-        
-        $sliders['Sliders']['desktop'] = array_filter($sliders['Sliders']['desktop'], 'self::filtreSlider');
-        $sliders['Sliders']['mobile'] = array_filter($sliders['Sliders']['mobile'], 'self::filtreSlider');
+        $sliders = call_user_func($this->webService, 'CMS', 'Slider', [], $this->requestStack->getCurrentRequest()->getLocale());
+
+        foreach (['desktop', 'mobile'] as $device) {
+            $sliders['Sliders'][$device] = array_filter($sliders['Sliders'][$device], 'self::filtreSlider');
+            if (count($sliders['Sliders'][$device]) == 1)
+                $sliders['Sliders'][$device][] = current($sliders['Sliders'][$device]);
+        }
 
         return $sliders;
     }
@@ -91,7 +103,7 @@ class WSCMS
     public
     function Element()
     {
-        return call_user_func($this->webService, 'CMS', 'Element', ['B2B' => $_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B'], $this->requestStack->getCurrentRequest()->getLocale());
+        return call_user_func($this->webService, 'CMS', 'Element', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
@@ -104,13 +116,13 @@ class WSCMS
     public
     function Amicale()
     {
-        return call_user_func($this->webService, 'CMS', 'InfosAmicale');
+        return call_user_func($this->webService, 'CMS', 'InfosAmicale', [], $this->requestStack->getCurrentRequest()->getHost());
     }
 
     public
-    function PointVente()
+    function PointVente($params)
     {
-        return call_user_func($this->webService, 'CMS', 'PointVente', [], $this->requestStack->getCurrentRequest()->getLocale());
+        return call_user_func($this->webService, 'CMS', 'PointVente', $params, $this->requestStack->getCurrentRequest()->getLocale());
     }
 
     public
@@ -134,6 +146,7 @@ class WSCMS
     public
     function Referencement()
     {
+        return ['Referencement' => []];
         return call_user_func($this->webService, 'CMS', 'Referencement', [], $this->requestStack->getCurrentRequest()->getLocale());
     }
 
@@ -154,7 +167,7 @@ class WSCMS
     function ConfigFrontOffice()
     {
         //https://domaine-back/admin/config/frontoffice/configuration-front-office/config?default-config
-        $defaultConfig = '{"VOYAGE":{"BLOCS_DETAILS":1,"BLOC_CARNET":1,"TEXT_SELECT_PERIODES":"libelle","ADD_SELECT_PACK":"non","TYPE_CHAMP_PERIODE":"select","BLOC_THEMES_VO":"afficher-theme","INTERVALLE_PAGINATION":"10-30-50-100default100"},"HOTEL":{"DETAILS_VERSION_FILTRE":1,"DETAILS_BLOC_ALBUMS":1,"LOADING_LIST":"classique","BLOC_CHAMBRE_TARIFS":"pension-room","TYPE_INPUT_CHAMBRE":"select","MODELE_SELECT_VILLE_HOTEL":"typeahead","SEARCH_RECOMMENDED":"Hammamet","INFO_SELECT_CHAMBRE":"sur-select-chambre","COND_ANNUL_TARIF_DISPO":"sous-occupations-chambres","DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS":"close","DESCRIPTION_BLOC_HOTEL":"icons","TRI_RESULTAT":"prix-asc","BLOC_FILTRE":1,"INPUT_OCCUPATIONS":"popup","INTERVALLE_PAGINATION":"10-30-50-100default10","MAX_ADULTE":"10","MAX_ENFANT":"4","MIN_AGE_ENFANT":"1","MAX_AGE_ENFANT":"17","DETAILS_BEFORE_TARIFS_DISPO":"non","INPUT_MATRICULE_TARIFS_DISPO":"non","CHECK_IMG_RECOMMANDED":false},"GENERALE":{"RECAPTCHA_FORM":"non","NUMEROTATION_TITLE_FORM":"non","STYLESHEETS":"","COUPON_REDUCTION":"non","CONFIG_MAQUETTE":0}}';
+        $defaultConfig = '{"VOYAGE":{"BLOCS_DETAILS":1,"BLOC_CARNET":1,"TEXT_SELECT_PERIODES":"libelle","ADD_SELECT_PACK":"non","TYPE_CHAMP_PERIODE":"select","JOINDER_PASSPORT":"non","TRI_RESULTAT":"prix-asc","BLOC_THEMES_VO":"afficher-theme","INTERVALLE_PAGINATION":"10-30-50-100default30","INPUT_MATRICULE_TARIFS_DISPO":"non","INPUT_REFERENCE_INTERNE_TARIFS_DISPO":"non"},"HOTEL":{"DETAILS_BLOC_ALBUMS":1,"DETAILS_VERSION_FILTRE":1,"LOADING_LIST":"classique","BLOC_CHAMBRE_TARIFS":"pension-room","TYPE_INPUT_CHAMBRE":"select","TYPE_INPUT_ARRANGEMENT":"select","MODELE_SELECT_VILLE_HOTEL":"typeahead","SEARCH_RECOMMENDED":"Hotel le cheval blanc","INFO_SELECT_CHAMBRE":"sur-select-chambre","COND_ANNUL_TARIF_DISPO":"sous-occupations-chambres","DEFAULT_OPEN_BLOC_CHAMBRE_TARIFS":"close","DESCRIPTION_BLOC_HOTEL":"icons","TRI_RESULTAT":"prix-asc","BLOC_FILTRE":1,"BLOC_AFFINER":["arrangements","etoiles","price","chambres","tags","zone","disponible","enfantGratuit","promo","rembourssable"],"INPUT_OCCUPATIONS":"popup","INTERVALLE_PAGINATION":"10-30-50-100default10","MAX_ADULTE":"10","MAX_ENFANT":"4","MIN_AGE_ENFANT":"1","MAX_AGE_ENFANT":"17","VIEW_PAY_AT_HOTEL":"non","EDIT_PAY_AT_HOTEL":"non","DETAILS_BEFORE_TARIFS_DISPO":"non","INPUT_MATRICULE_TARIFS_DISPO":"non","INPUT_REFERENCE_INTERNE_TARIFS_DISPO":"non","DISPLAY_ONLY_CANCELLATION_DEADLINE_OR_NON_REFUNDABLE":"non","CHECK_IMG_RECOMMANDED":false},"VOL":{"SEARCH_DEPARTURE_RECOMMENDED":"A\u00e9roport Houari Boumediene","SEARCH_ARRIVAL_RECOMMENDED":"A\u00e9roport d\u0027Istanbul","INTERVALLE_PAGINATION":"10-25-50-100default10","TRI_RESULTAT":"prix-asc","BLOC_AFFINER":["escales","avion","price","classe","compagnieAerienne"]},"GENERALE":{"RECAPTCHA_FORM":"non","NUMEROTATION_TITLE_FORM":"non","STYLESHEETS":"","COUPON_REDUCTION":"non","CONFIG_MAQUETTE":0}}';
         $configs = call_user_func($this->webService, 'CMS', 'ConfigFrontOffice', [], $this->requestStack->getCurrentRequest()->getLocale());
 
         /*if (!is_array($configs))
@@ -202,11 +215,10 @@ class WSCMS
     function Gallery()
     {
         return call_user_func($this->webService, 'CMS', 'Gallery', [], $this->requestStack->getCurrentRequest()->getLocale());
-
     }
 
+    public function TopDestinations()
+    {
+        return call_user_func($this->webService, 'CMS', 'TopDestinations', [], $this->requestStack->getCurrentRequest()->getLocale());
+    }
 }
-
-
-
-

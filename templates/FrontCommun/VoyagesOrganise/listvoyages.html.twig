@@ -1,19 +1,8 @@
+{% set configAffichage = getConfigAffichage() %}
 {% extends 'FrontCommun/base.html.twig' %}
-{% block title %}
-    {% if type == 1 %}
-        {% if referencement.titleVO is defined and referencement.titleVO != null %}{{ referencement.titleVO|raw }}{% else %}Liste {{ title }}{% endif %}
-    {% elseif type == 2 %}
-        {% if referencement.titleVC is defined and referencement.titleVC != null %}{{ referencement.titleVC|raw }}{% else %}Liste {{ title }}{% endif %}
-    {% elseif type ==3 or type ==4 %}
-        {% if referencement.titleCE is defined and referencement.titleCE != null %}{{ referencement.titleCE|raw }}{% else %}Liste {{ title }}{% endif %}
-    {% elseif type == 5 %}
-        {% if referencement.titleCroisiere is defined and referencement.titleCroisiere != null %}{{ referencement.titleCroisiere|raw }}{% else %}Liste {{ title }}{% endif %}
 
-    {% elseif type==6 %}
-        {% if referencement.titleOmra is defined and referencement.titleOmra != null %}{{ referencement.titleOmra|raw }}{% else %}Liste {{ title }}{% endif %}
-    {% else %}
-        {% if referencement.titleOmra is defined and referencement.titleOmra != null %}{{ referencement.titleOmra|raw }}{% else %}Liste {{ title }}{% endif %}
-    {% endif %}
+{% block title %}
+    Liste {{ title }}
 {% endblock %}
 
 {% block stylesheets %}
@@ -46,29 +35,20 @@
             justify-content: center;
             overflow: hidden;
         }
+
+        .empty-page .jumbotron {
+            right: 0;
+            max-width: 1140px;
+            height: 60vh;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            position: absolute;
+        }
+
     </style>
+
 {% endblock %}
-
-{% block meta %}
-    {% if type == 1 %}
-        {% if referencement.descriptionsVE is defined and referencement.descriptionsVE != null %}
-            <meta name="description" content="{{ referencement.descriptionsVE|raw }}">{% endif %}
-    {% elseif type == 2 %}
-        {% if referencement.descriptionsVC is defined and referencement.descriptionsVC != null %}
-            <meta name="description" content="{{ referencement.descriptionsVC|raw }}">{% endif %}
-    {% elseif type ==3 or type==4 %}
-        {% if referencement.descriptionsCE is defined and referencement.descriptionsCE != null %}
-            <meta name="description" content="{{ referencement.descriptionsCE|raw }}">{% endif %}
-    {% elseif type == 5 %}
-        {% if referencement.descriptionsCroisiere is defined and referencement.descriptionsCroisiere != null %}
-            <meta name="description" content="{{ referencement.descriptionsCroisiere|raw }}">{% endif %}
-    {% elseif type == 6 or type ==7 %}
-        {% if referencement.descriptionsOmra is defined and referencement.descriptionsOmra != null %}
-            <meta name="description" content="{{ referencement.descriptionsOmra|raw }}">{% endif %}
-    {% endif %}
-{% endblock %}
-
-
 
 {% block body %}
     <div class="container" id="container">
@@ -76,6 +56,7 @@
             <div class="row">
 
                 <div class="col-sm-12" id="vjs-sort-voyages">
+
 
                     {#                    <ol class="breadcrumb"><li><a href="{{ path('accueil') }}"><i class="fa fa-home"></i></a></li><li class="active">{{ block('title') }}</li></ol>#}
 
@@ -90,37 +71,66 @@
 
 
                     <div class="ssc-head-line mb" v-if="voyage_loading>0"></div>
-                    {#<div class="page-title-left" v-else>
-                        <h1 class="title-head">${ nbr_voyages } {{ title }} </h1>
-                    </div>#}
+                    {#  <div class="page-title-left" v-else>
+                          <h1 class="title-head">${ nbr_voyages } {{ title }} </h1>
+                      </div>#}
                     <template v-else>
-                        <div class=" col-lg-7 col-md-6 col-xs-12 no-padding  page-title-left">
-                            <h1 class="title-head">${nbr_voyages} {{ title }}</h1>
-                        </div>
-                        <div class=" col-lg-2 col-md-3 col-xs-6 no-padding list-tabs" v-show="visible">
-                            <div class="sort-tab table-cell">
-                                 {{"Trier par:"|trans}}
-                                <select v-model="trie" ref="select"
-                                        @change="selectTrieVO">
-                                    <option data-sort="1" value="prix"
-                                            data-content="Prix ASC <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
-                                    <option data-sort="-1" value="prix"
-                                            data-content="Prix DESC <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
+                        <div class="col-lg-6 col-md-6 col-xs-12 no-padding  page-title-left">
 
+                            <h1 class="title-head" v-if="nbr_voyages != 0">
+
+                                ${nbr_voyages} {{ title }}
+
+                            </h1>
+
+
+                        </div>
+                        <div class="col-lg-3 col-md-3 col-xs-6 no-padding list-tabs">
+
+
+                            <div class="sort-tab table-cell" v-show="visible">
+                                {{ "Trier par:"|trans }}
+                                <select class="selectpicker bs-select-hidden" v-model="trie"
+                                        ref="select" {#@change="selectTrieVO"#}>
+                                    {#<option data-sort="1"
+                                            value="prix"{% if configAffichage.VOYAGE.TRI_RESULTAT == 'prix-asc' %} selected{% endif %}
+                                            data-content=" {{"Prix ASC"|trans}} <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
+                                    <option data-sort="-1"
+                                            value="prix"{% if configAffichage.VOYAGE.TRI_RESULTAT == 'prix-desc' %} selected{% endif %}
+                                            data-content=" {{"Prix DESC"|trans}} <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
+
+                                    <option data-sort="-1"
+                                            value="recommander"{% if configAffichage.VOYAGE.TRI_RESULTAT == 'recommander-desc' %} selected{% endif %}
+                                            data-content=" {{"Recommandé"|trans}}"></option>#}
+
+                                    <option value="prix-asc"
+                                            data-content=" {{ "Prix ASC"|trans }} <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
+                                    <option value="prix-desc"
+                                            data-content=" {{ "Prix DESC"|trans }} <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
+                                    <option value="recommander-desc" data-content=" {{ "Recommandé"|trans }}"></option>
                                 </select>
                             </div>
+
                         </div>
                         <div class=" col-lg-3 col-md-3  col-xs-6 no-padding list-tabs text-end">
                             <div class="sort-tab table-cell" v-show="visible">
-                                 {{"Afficher par:"|trans}}
-                                <select style="display: block !important;" class="selectpicker bs-select-hidden" v-model="paginate_per">
-                                    <option value="10" selected data-content="10 éléments"></option>
-                                    <option value="30" data-content="30 éléments"></option>
-                                    <option value="50" data-content="50 éléments"></option>
-                                    <option value="100" data-content="100 éléments"></option>
-
-
+                                {{ "Afficher par:"|trans }}
+                                <select class="selectpicker bs-select-hidden" v-model="paginate_per">
+                                    {% for paginate in configAffichage.VOYAGE.INTERVALLE_PAGINATION|split('default')[0]|split('-') %}
+                                        <option value="{{ paginate }}" selected
+                                                data-content="{{ paginate }} {{ "éléments"|trans }}"></option>
+                                    {% endfor %}
                                 </select>
+                                {# <select style="display: block !important;" class="selectpicker bs-select-hidden"
+                                         v-model="paginate_per">
+                                     <option value="10" selected data-content="10 éléments"></option>
+                                     <option value="30" data-content="30 éléments"></option>
+                                     <option value="50" data-content="50 éléments"></option>
+                                     <option value="100" data-content="100 éléments"></option>
+
+
+                                 </select>#}
+
                             </div>
 
 
@@ -132,12 +142,14 @@
         </div>
         <div class="row">
 
-            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 mt-2">
+            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 mt-2" id="sidebar-filtre">
+
                 {% include checkCustomTemplate('VoyagesOrganise/filtre.html.twig') %}
+
 
             </div>
 
-            <div class="col-lg-9 col-md-9 col-sm-12 col-xs-12  mt-2">
+            <div class="col-lg-9 col-md-9 col-sm-12 col-xs-12  mt-2" id="contenu-liste">
 
                 {% include checkCustomTemplate('VoyagesOrganise/list-voyages-organise.html.twig') %}
 
@@ -155,15 +167,20 @@
     <script src="{{ asset('assets-commun/js/vuejs-component/vue-paginate.js') }}"></script>
     <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
     <script>
+        if ($("#vjs-refine-result").length == 0)
+            $('body').append('<div id="vjs-refine-result"></div>')
+
         var vjsRefineResult = new Vue({
             el: "#vjs-refine-result",
             data: {
                 voyage_loading: 0,
                 liste_destinations: [],
                 liste_themes: [],
+                liste_themesCategorie: [],
                 liste_pays: [],
                 filtre_destinations: [],
                 filtre_themes: [],
+                filtre_themesCategorie: [],
                 filtre_pays: [],
                 visible: true,
             },
@@ -181,7 +198,7 @@
                     for (let valeur of this.filtre_destinations)
                         destinations.push(vjsListvoyages.referentielle.destinations[valeur])
                     for (let valeur of this.filtre_pays)
-                        pays.push(vjsListvoyages.referentielle.pays[valeur])
+                        pays.push(vjsListvoyages.referentielle.pays[valeur].id)
 
                     var url = Routing.generate('{{ app.request.get('_route') }}', {
                         themes: themes.length == 0 ? 'all' : themes.join(','),
@@ -192,10 +209,13 @@
                     return url;
                 }
             },
+            mounted() {
+            },
             updated() {
                 $('aside#sidebar').toggle(this.visible)
             }
         })
+
         $(document).on('click', '.pagination-main li', function () {
             $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 700, 'swing');
         })
@@ -204,24 +224,27 @@
             el: "#vjs-sort-voyages",
             data: {
                 nbr_voyages: 0,
-                trie: 'prix',
-                direction: '1',
+                {#trie: '{{ configAffichage.VOYAGE.TRI_RESULTAT|split('-')[0] }}',#}
+                {#direction: {{ configAffichage.VOYAGE.TRI_RESULTAT|split('-')[1] == 'asc' ? 1 : -1 }},#}
+                trie: '{{ configAffichage.VOYAGE.TRI_RESULTAT }}',
                 visible: true,
-                voyage_loading: 0
+                voyage_loading: 0,
+                paginate: {{ configAffichage.VOYAGE.INTERVALLE_PAGINATION|split('default')[1] }},
             },
             methods: {
                 selectTrieVO(event) {
-                    this.direction = event.target.options[event.target.selectedIndex].dataset.sort
+                    // this.direction = event.target.options[event.target.selectedIndex].dataset.sort
                 }
             },
             computed: {
                 paginate_per: {
-                    get () {
+                    get() {
                         if (typeof vjsListvoyages != "undefined")
                             return vjsListvoyages.paginate_per
-                        return 10
+                        /*return 10*/
+                        return this.paginate
                     },
-                    set (val) {
+                    set(val) {
                         vjsListvoyages.paginate_per = parseInt(val)
                     }
                 }

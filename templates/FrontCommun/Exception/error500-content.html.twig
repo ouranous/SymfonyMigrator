@@ -4,10 +4,22 @@
             <div class="row">
                 <div class="col-lg-12">
                     <div class="inner">
-                        <img src="{{ asset('assets-commun/images/404.png') }}" alt="Error Images">
-                        <h1 class="title">  {{ "Page non trouvés"|trans }} </h1>
-                        <p>  {{ "Désolé, mais la page que vous recherchez est introuvable.s"|trans }} </p>
-                        <div class="back-totop-button cerchio d-inline-block" style="transform: matrix(1, 0, 0, 1, 0, 0);">
+                        <img src="{{ asset('assets-commun/images/500.png') }}" alt="Error Images">
+                        <h1 class="title">  {{ "Erreur de serveur interne"|trans }} </h1>
+
+                        {% if exception is defined %}
+                            <details>
+                                <summary>
+                                    <p>{{ "Le serveur a rencontré une erreur interne ou une mauvaise configuration et n'a pas pu traiter votre demande. :("|trans }}</p>
+                                </summary>
+                                <p style="color: red">{{ exception.message|raw }} - {{ exception.file }}:{{ exception.line }}</p>
+                            </details>
+                        {% else %}
+                            <p>{{ "Le serveur a rencontré une erreur interne ou une mauvaise configuration et n'a pas pu traiter votre demande. :("|trans }}</p>
+                        {% endif %}
+
+                        <div class="back-totop-button cerchio d-inline-block"
+                             style="transform: matrix(1, 0, 0, 1, 0, 0);">
                             <a class="axil-button button-rounded hover-flip-item-wrapper" href="{{ path('accueil') }}">
                                     <span class="hover-flip-item btn btn-primary">
                                         <span data-text="Back to Homepage">  {{ "Revenir à la page accueil"|trans }} </span>

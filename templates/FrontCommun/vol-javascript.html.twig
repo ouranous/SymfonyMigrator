@@ -1,0 +1,424 @@
+<script src="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.js') }}"></script>
+<script src="{{ asset('assets-commun/js/vue.js') }}"></script>
+<script>
+
+    $(document).ready(function () {
+        $('#depart0').removeAttr('required');
+        $('#arrivee0').removeAttr('required');
+
+        $('input[name="date_debut"]').daterangepicker({
+            singleDatePicker: true,
+            locale: {
+                format: 'DD/MM/YYYY'
+            },
+        });
+
+        $('[name="allerRetour"]').val(1);
+    });
+
+    $('#aller_retour').click(function () {
+        $('#date_aller_retour').removeClass("hidden");
+        $('#date_aller_simple').addClass("hidden");
+        $('#multi-destination').addClass("hidden");
+        $('#unique-destination').removeClass("hidden");
+
+        $('[name="allerRetour"]').val(2);
+
+        $('input[name="date_debut_fin"]').daterangepicker({
+            startDate: moment().startOf('hour'),
+            endDate: moment().startOf('hour').add(24, 'hour'),
+            locale: {
+                format: 'DD/MM/YYYY'
+            },
+        });
+
+        $('#depart').attr('required', 'required');
+        $('#arrivee').attr('required', 'required');
+
+        $("input[name^='multi[destinations]'][name$='[depart]']").each(function (j) {
+            $(this).removeAttr('required');
+        });
+        $("input[name^='multi[destinations]'][name$='[arrivee]']").each(function (j) {
+            $(this).removeAttr('required');
+        });
+    });
+    $('#aller_simple').click(function () {
+        $('#date_aller_retour').addClass("hidden");
+        $('#date_aller_simple').removeClass("hidden");
+        $('#multi-destination').addClass("hidden");
+        $('#unique-destination').removeClass("hidden");
+
+        $('[name="allerRetour"]').val(1);
+
+        $('input[name="date_debut"]').daterangepicker({
+            singleDatePicker: true,
+            locale: {
+                format: 'DD/MM/YYYY'
+            },
+        });
+        $('#depart').attr('required', 'required');
+        $('#arrivee').attr('required', 'required');
+
+        $("input[name^='multi[destinations]'][name$='[depart]']").each(function (j) {
+            $(this).removeAttr('required');
+        });
+        $("input[name^='multi[destinations]'][name$='[arrivee]']").each(function (j) {
+            $(this).removeAttr('required');
+        });
+    });
+
+    $('#multi_destination').click(function () {
+        $('#multi-destination').removeClass("hidden");
+        $('#unique-destination').addClass("hidden");
+
+        $('[name="allerRetour"]').val(3);
+
+        $("input[name^='multi[destinations]'][name$='[depart]']").each(function (j) {
+            $(this).attr('required', 'required');
+        });
+        $("input[name^='multi[destinations]'][name$='[arrivee]']").each(function (j) {
+            $(this).attr('required', 'required');
+        });
+
+        $('#depart').removeAttr('required');
+        $('#arrivee').removeAttr('required');
+    });
+
+    $(document).on('submit', '.form-vol', function (e) {
+        var passager = document.getElementById('passager');
+        var allInputs = true;
+
+        $("input[name^='multi'][name$='[dateDepart]']").each(function() {
+            if ($(this).val() === '') {
+                allInputs = false;
+            }
+        });
+
+        if (passager.value === "Passager(s) : 0") {
+            viewAlert("Vous devez au mininmum avoir un passager ", "danger");
+            return false;
+        }
+        else if (allInputs == false) {
+            viewAlert("Vous devez entrer le/les heure(s) de départ", "danger");
+            return false;
+        }
+        else {
+            e.preventDefault();
+            var form = $(this);
+            var url = form.attr('action');
+
+            btn = $(this).find('button[type=submit]')
+            btn.prop('disabled', true)
+            btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter')
+
+            var departDe;
+            var arriveeA;
+            var debut;
+
+            if (document.getElementById('multi_destination').classList.contains('active') != true)  {
+                departDe = $('[name="departDe"]').val().replace('#', '-');
+                arriveeA = $('[name="arriveeA"]').val().replace('#', '-');
+                debut = $('[name="date_debut"]').val().replace(/\//g, '-');
+                // $('#depart').attr('required', 'required');
+                // $('#arrivee').attr('required', 'required');
+
+            }
+            else {
+                // $('#depart').removeAttr('required');
+                // $('#arrivee').removeAttr('required');
+
+                // extract inputs from class multi-destinations to send thema in url (departDe, arriveeA, date_debut)
+                var divElement = document.querySelector('.multi-destinations');
+
+                var inputElements = divElement.querySelectorAll('input');
+
+                var depart = [];
+                var arrivee = [];
+                var date_depart = [];
+
+                inputElements.forEach(function (input) {
+                    if (input.name.indexOf('arriveeA') !== -1) {
+                        arrivee.push(input.value.replace('#','-'));
+                        arriveeA = arrivee;
+                    }
+                    if (input.name.indexOf('departDe') !== -1) {
+                        depart.push(input.value.replace('#','-'));
+                        departDe = depart;
+                    }
+                    if (input.name.indexOf('dateDepart') !== -1) {
+                        date_depart.push(input.value.replaceAll('/', '-'));
+                        debut = date_depart;
+                    }
+                });
+
+            }
+
+            var classe = $('[name="classe"]').val();
+
+            var avec_baggages = !!$('#avec_baggages').is(':checked');
+            var remboursable = !!$('#remboursable').is(':checked');
+            var vol_direct = !!$('#vol_direct').is(':checked');
+
+            window.open("{{ path('availibilityVol',{departDe:'_departDe_',arriveeA:'_arriveeA_',allerRetour:'_allerRetour_',date_debut:'_date_debut_',adulte:'_adulte_',enfant:'_enfant_',bebe:'_bebe_',bebesiege:'_bebesiege_', jeune:'_jeune_', senior:'_senior_', classe:'_classe_',vol_direct:'_vol_direct_',avec_baggages:'_avec_baggages_',remboursable:'_remboursable_', date_debut_fin:'_date_debut_fin_'}) }}"
+                .replace('_departDe_', departDe)
+                .replace('_arriveeA_', arriveeA)
+                .replace('_allerRetour_', $('[name="allerRetour"]').val())
+                .replace('_date_debut_', debut)
+                .replace('_adulte_', $('[name="adulte"]').val())
+                .replace('_enfant_', $('[name="enfant"]').val())
+                .replace('_bebe_', $('[name="bebe"]').val())
+                .replace('_bebesiege_', $('[name="bebesiege"]').val())
+                .replace('_jeune_', $('[name="jeune"]').val())
+                .replace('_senior_', $('[name="senior"]').val())
+                .replace('_classe_', classe)
+                .replace('_vol_direct_', vol_direct)
+                .replace('_avec_baggages_', avec_baggages)
+                .replace('_remboursable_', remboursable)
+                .replace('_date_debut_fin_', $('[name="date_debut_fin"]').val().replace(/\//g, '-')), "_self");
+        }
+    });
+
+    $(document).on('click', '.passengers [type=button]', function () {
+        if ($('#bebe').val() < $('#adulte').val())
+            $('.bebeInc').prop('disabled', false)
+        else {
+            $('.bebeInc').prop('disabled', true)
+            $('#bebe').val($('#adulte').val());
+        }
+
+        if ($('#passager').val() == 'Passager(s) : 9')
+            $('#myDropdown .qtyInc').prop('disabled', true);
+        else
+            $('#myDropdown .qtyInc').prop('disabled', false);
+    })
+
+    function setCountPassage() {
+        document.getElementById('passager').value = 'Passager(s) : '
+            + (
+                parseInt(document.getElementById('adulte').value)
+                + parseInt(document.getElementById('enfant').value)
+                + parseInt(document.getElementById('bebe').value)
+                + parseInt(document.getElementById('bebesiege').value)
+                + parseInt(document.getElementById('jeune').value)
+                + parseInt(document.getElementById('senior').value))
+    }
+
+    function myFunction() {
+        document.getElementById("myDropdown").classList.toggle("show");
+    }
+
+    window.onclick = function (event) {
+        if (!event.target.matches('.dropbtn')) {
+            var dropdowns = document.getElementsByClassName("dropdown-content");
+            var i;
+            for (i = 0; i < dropdowns.length; i++) {
+                var openDropdown = dropdowns[i];
+                if (openDropdown.classList.contains('show')) {
+                    openDropdown.classList.remove('show');
+                }
+            }
+        }
+    }
+
+    window.query_cache = {};
+
+    $.typeahead({
+        input: '.typeahead_destination_vol',
+        minLength: 1,
+        maxItem: 30,
+        hint: true,
+        accent: true,
+        dynamic: true,
+        loadingAnimation: false,
+        cancelButton: false,
+        delay: 500,
+
+        // backdrop: {"background-color": "#fff"},
+        template: function (query, item) {
+            /*var fa = (item.type == 'a' ? 'map-marker' : 'airoport')*/
+            return '<span class="row">' +
+                '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}} ({{iata}})' }}<br><small style="color:#999;">{{ '{{destination}}' }}</small>' +
+                "</span>"
+        },
+        emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
+        source: {
+            airoport: {
+                display: ["libelle", "iata", "destination"],
+
+                ajax: function (query) {
+                   // if (query_cache[query])  // if in cache use cached value, if don't wanto use cache remove this if statement
+                   //     return query_cache[query];
+                    return {
+                        type: "GET",
+                        url: '{{ path('airport_typeahead') }}',
+                        path: "data",
+                        data: {
+                            query: "{{ '{{query}}' }}",
+                            length: 30
+                        },
+                        callback: {
+                            done: function (data) {
+                                data.data = data
+                              //  query_cache[query] = data;  // save result to cache, remove next line if you don't want to use cache
+                                return data;
+                            }
+                        }
+                    }
+                }
+            }
+
+
+        },
+        callback: {
+            onClickAfter: function (node, a, item, event) {
+                jQuery(node).val(item.libelle);
+
+                if (item.libelle == $('input[name="depart"]').val())
+                    ($('input[name="departDe"]')).val(`${item.id}#${$('input[name="depart"]').val()}`);
+
+                if (item.libelle == $('input[name="arrivee"]').val())
+                    ($('input[name="arriveeA"]')).val(`${item.id}#${$('input[name="arrivee"]').val()}`);
+            },
+            onSendRequest: function (node, query) {
+                jQuery(node).parent().removeClass('input-marker').addClass('input-spinner');
+            },
+            onReceiveRequest: function (node, query) {
+                jQuery(node).parent().addClass('input-marker').removeClass('input-spinner');
+            }
+        },
+        debug: true
+    });
+
+    let Lignes = new Vue({
+        el: "#multi-destination",
+        data: {
+            destinations: []
+        },
+        methods: {
+            addLigne() {
+                this.destinations.push({
+                    de: '',
+                    a: '',
+                    date: ''
+                })
+                setTimeout(function () {
+                    var i = Lignes.destinations.length - 1
+                    let depart = document.getElementById('depart' + i);
+                    let arrive = document.getElementById('arrive' + i);
+                    let departDe = document.getElementById('departDe' + i);
+
+
+                    $(function () {
+                        $('#dateDepart' + i).daterangepicker({
+                            singleDatePicker: true,
+                            locale: {
+                                format: 'DD/MM/YYYY'
+                            },
+
+                        });
+                        $('#dateDepart' + i).on("change", function (ct) {
+                            Lignes.destinations[i].date = $('#dateDepart' + i).val()
+
+                        });
+
+                    })
+
+                    var divElement = document.querySelector('.multi-destinations');
+                    var btnDelete = divElement.querySelectorAll('div.btn.deleteLigne');
+                    if (btnDelete.length == 3)
+                        //document.getElementById( 'elemtId' ).style.display = 'none';
+                        $('.addLigne').addClass("hidden");
+
+                    $.typeahead({
+                        input: '.typeahead_destination_vol_multi', //'#depart'+i,
+                        minLength: 1,
+                        maxItem: 30,
+                        hint: true,
+                        accent: true,
+                        dynamic: true,
+                        loadingAnimation: false,
+                        cancelButton: false,
+                        delay: 500,
+
+                        // backdrop: {"background-color": "#fff"},
+                        template: function (query, item) {
+                            /*var fa = (item.type == 'a' ? 'map-marker' : 'airoport')*/
+                            return '<span class="row">' +
+                                '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}} ({{iata}})' }}<br><small style="color:#999;">{{ '{{destination}}' }}</small>' +
+                                "</span>"
+                        },
+                        emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
+                        source: {
+                            airoport: {
+                                display: ["libelle", "iata", "destination"],
+
+                                ajax: function (query) {
+                                    //if (query_cache[query])  // if in cache use cached value, if don't wanto use cache remove this if statement
+                                     //   return query_cache[query];
+                                    return {
+                                        type: "GET",
+                                        url: '{{ path('airport_typeahead') }}',
+                                        path: "data",
+                                        data: {
+                                            query: "{{ '{{query}}' }}",
+                                            length: 30
+                                        },
+                                        callback: {
+                                            done: function (data) {
+                                                data.data = data
+                                             //   query_cache[query] = data;  // save result to cache, remove next line if you don't want to use cache
+                                                return data;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+
+                        },
+                        callback: {
+                            onClickAfter: function (node, a, item, event) {
+                                jQuery(node).val(item.libelle);
+
+                                if (item.libelle === $("input[name='multi[destinations][" + i + "][depart]']").val()) {
+                                    ($("input[name='multi[destinations][" + i + "][departDe]']")).val(`${item.id}#${$("input[name='multi[destinations][" + i + "][depart]']").val()}`);
+                                    Lignes.destinations[i].de = $("input[name='multi[destinations][" + i + "][depart]']").val()
+                                }
+
+
+
+                                if (item.libelle === $("input[name='multi[destinations][" + i + "][arrivee]']").val()) {
+                                    ($("input[name='multi[destinations][" + i + "][arriveeA]']")).val(`${item.id}#${$("input[name='multi[destinations][" + i + "][arrivee]']").val()}`);
+                                    Lignes.destinations[i].a = $("input[name='multi[destinations][" + i + "][arrivee]']").val()
+                                }
+
+                            },
+                            onSendRequest: function (node, query) {
+                                jQuery(node).parent().removeClass('input-marker').addClass('input-spinner');
+                            },
+                            onReceiveRequest: function (node, query) {
+                                jQuery(node).parent().addClass('input-marker').removeClass('input-spinner');
+                            }
+                        },
+                        debug: true
+                    });
+
+                }, 100)
+
+
+            },
+            deleteLigne: function (i) {
+                this.destinations.splice(i, 1)
+
+                var divElement = document.querySelector('.multi-destinations');
+                var btnDelete = divElement.querySelectorAll('div.btn.deleteLigne');
+                if (btnDelete.length == 3 )
+                    $('.addLigne').removeClass("hidden");
+            }
+        },
+        mounted() {
+            this.addLigne()
+        }
+    })
+
+</script>

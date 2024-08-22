@@ -1,0 +1,635 @@
+
+
+
+
+<div id="vjs-list-flights">
+    <template v-if="vol_loading>0">
+        <div class="ssc-card ssc-wrapper" >
+            <div class="row">
+                <div class="ssc-line mb w-50"></div>
+                <div class="ssc-line mb"></div>
+                <div class="ssc-square mb" style="height: 80px"></div>
+            </div>
+        </div>
+        <br>
+    </template>
+    <template v-else>
+        <div v-if="Object.keys(vols).length>0">
+
+            {% include checkCustomTemplate('Aerien/availibility.html.twig') with {'availibility':availibility} %}
+
+        </div>
+
+    </template>
+</div>
+
+{% if availibility.Resultat.recommendations is not empty %}
+
+      <!--model-1-->
+{% if configAffichage is defined and configAffichage.VOL.MODELE_ELEMENT_BILLET=='modele1' %}
+
+    <template id="item-vol">
+        <div class="card mb-3 border padding-20  hover-bg-gray-1 flight-recommendation rounded-card"
+             :id="'vol-'+index_vol">
+
+            <div v-for="(flightIdsPerBound , index1) in response.flightIdsPerBound"
+                 :id="'recommendation-'+`${response.id}`" :key="'recommendation'+index1" class="recommendation">
+
+                <div class="card-title">
+                    <h5 class="font-weight-bold text-dark mb-3"
+                        v-if="(response.type_vol == 2 && index1 != 1) || response.type_vol != 2">
+                        <i class="fas fa-plane mr-2"></i>
+                        Départ en date du ${flightIdsPerBound.date}
+                    </h5>
+                    <h5 class="font-weight-bold text-dark mb-3"
+                        v-if="response.type_vol == 2 && index1 == 1">
+                        <i class="fas fa-plane mr-2"></i>
+                        Retour en date du ${flightIdsPerBound.date}
+                    </h5>
+                </div>
+
+                <template
+                        v-for="(response_billet, index_billet) in listBillet(flightIdsPerBound.billets)">
+                    <item-billet :response_billet="response_billet"
+                                 :key="'billet-' + index_billet" :index_billet=index_billet
+                                 :index1="index1" :index_vol=index_vol
+                                 :response_price="response.price"
+                                 :id_recommendation="response.id"
+                                 :bagage="response.baggage != null ? response.baggage.freeAllowance + (response.baggage.unitQualifier ? ' kg' : ' pièce(s)') : response.baggage"
+                                 :type_vol="response.type_vol"></item-billet>
+
+
+                </template>
+
+
+                <hr class="hr-separation">
+            </div>
+            <hr>
+            <div class="row">
+                <div color="red" class="text-center" v-if="response.departALG == false">Nécessite une attestation de
+                    cession
+                </div>
+
+                <div class="col-md-12">
+                    <div class="col-md-6 col-xs-6 d-flex gap-3 align-items-center">
+
+                        <button type="button" class="btn btn-warning btn-condition"
+                                :data-token="dataToken(response.token)"
+                                :data-i1="`${response.id}`" :disabled="index_vol !== 0"
+                                :data-provider="`${response.provider.id}`"
+                                :data-price='dataPrice(response.price)'>
+                            Conditions
+                        </button>
+
+                        <div class="mt-1 media  d-flex text-gray-1 no-wrap" v-if="response.baggage != null">
+                            <small class="mr-2">
+                                <small class="fas fa-suitcase font-size-16"></small>
+                            </small>
+                            <div class="media-body font-size-1">
+                                Bagage: ${response.baggage.freeAllowance} ${response.baggage.unitQualifier ? 'kg' :
+                                'pièce(s)'}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6 col-xs-6 d-flex gap-3 text-end">
+
+                        <div style="margin-top: 15px;">
+                            <span class="font-weight-bold font-size-16">${ totalVenteMarge } ${response.price.devise}</span>
+                        </div>
+
+                        <button type="submit" :disabled="index_vol !== 0"
+                                :data-token="dataToken(response.token)"
+                                :data-provider="`${response.provider.id}`"
+                                :data-proprietaire="`${response.provider.name}`"
+                                :data-i1="`${response.id}`"
+                                :data-price="dataPrice(response.price)"
+                                :data-depart-alg="response.departALG  !== undefined ? departFromAlg(response.departALG) : null"
+                                :data-service-flight-detail="response.serviceFlightDetail  !== undefined ? response.serviceFlightDetail : null"
+                                data-flight-detail="false"
+                                class="btn btn-primary  btn-reserver"
+                                :id="`reserver-${response.id}`">
+                            Réserver
+
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </template>
+    <template id="item-billet">
+        <div :id="'billet-'+index_billet">
+
+            <label class="item-vol row d-flex align-items-center">
+                <div class="col text-center mb-5">
+                    <input type="radio" class="vol_radio"
+                           :checked="index_vol === 0 && index_billet === 0"
+                           :name="getName(index1, type_vol)"
+                           :value="`${response_billet.flightKey}`"
+                           :data-depart="`${response_billet.departure.locationId}`"
+                           :data-retour="`${response_billet.arrival.locationId}`"
+                           :data-flight="dataFlight(response_billet, bagage)"
+                           :data-i1="`${id_recommendation}`"
+                           :data-type-vol="type_vol">
+                    <span class=" img-company">
+
+
+                                                <img v-if="response_billet.segments[0].airlines.company_img"
+                                                     :src="`{{ domaineBack() }}/uploads/VoyageOrganise/Company/${response_billet.segments[0].airlines.company_img}`">
+                                                <p v-else>${response_billet.segments[0].airlines.company_name}</p>
+
+                                            </span>
+                </div>
+                <div class="col mb-5">
+                    <div class="flex-content-center d-block d-lg-flex">
+                        <div class="mr-3 mb-1 mb-lg-0">
+                            <i class="fas fa-plane-departure font-size-30 text-primary"></i>
+                        </div>
+                        <div class="text-lg-left">
+                            <h6 class="font-weight-bold font-size-21 text-gray-5 mb-0">
+                                ${response_billet.departure.time}</h6>
+                            <span class="font-size-14 text-gray-1">${response_billet.departure.locationId}</span>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="col mb-5">
+                    <div class="flex-content-center flex-card-column">
+                        <h6 class="font-size-14 font-weight-bold text-gray-5 mb-0">
+                            ${response_billet.flightDuration}</h6>
+                        <div class="width-60 border-top border-primary border-width-2 my-1"></div>
+                        <div class="font-size-14 text-gray-1">${response_billet.nbStops}
+                            Arrêt
+                        </div>
+                    </div>
+                </div>
+                <div class="col mb-5">
+                    <div class="flex-content-center d-block d-lg-flex">
+                        <div class="mr-3 mb-1 mb-lg-0">
+
+                            <i class="d-block fas fa-plane-arrival font-size-30 text-primary"></i>
+                        </div>
+                        <div class="text-lg-left">
+                            <h6 class="font-weight-bold font-size-21 text-gray-5 mb-0">
+                                ${response_billet.arrival.time}</h6>
+                            <span class="font-size-14 text-gray-1">${response_billet.arrival.locationId}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-auto mb-5">
+                    <div class="text-center">
+
+                        <!-- On Target Modal -->
+                        <a class="font-size-14 text-gray-1 text-underline d-block font-weight-bold"
+                           data-toggle="modal"
+                           :data-target="`#modal_segment-${id_recommendation}-${index1}-${index_billet}`"
+                           data-modal-effect="fadein">
+                            Flight Details
+                        </a>
+                    </div>
+                </div>
+            </label>
+
+            <div :id="`modal_segment-${id_recommendation}-${index1}-${index_billet}`"
+                 class="modal fade"
+                 tabindex="-1">
+
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title"
+                                id="exampleModalLabel">{{ "Détails"|trans }}</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <template v-for="(segment, index3) in response_billet.segments">
+                                <div class="modal-body"
+                                     style="overflow:hidden;">
+                                    <div class="display_flex"
+                                         v-if="segment.stopDuration != 0"
+                                         style="text-align: center;padding-bottom: inherit;">
+                                        <i class="fa fa-clock-o"></i>
+                                        <p>Temps
+                                            d'attente ${segment.stopDuration}</p>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-1 img-company">
+
+
+                                            <img v-if="segment.airlines.company_img"
+                                                 :src="`{{ domaineBack() }}/uploads/VoyageOrganise/Company/${segment.airlines.company_img}`">
+                                            <p v-else>${segment.airlines.code}</p>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <ul style="list-style-type: none;">
+                                                <li>
+                                                    <h5>${segment.departure.locationId }</h5>
+                                                </li>
+                                                <li>${segment.departure.date}
+                                                    à ${segment.departure.time}
+                                                </li>
+                                                <li>${segment.departure.airoport_name}
+                                                </li>
+                                                <li>
+                                                    Terminal ${segment.departure.terminal}
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-1">
+                                            <i class="fa fa-arrow-right"
+                                               aria-hidden="true"></i>
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <ul>
+                                                <li>
+                                                    <h5>${segment.arrival.locationId}</h5>
+                                                </li>
+                                                <li>${segment.arrival.date}
+                                                    à ${segment.arrival.time}
+                                                </li>
+                                                <li>${segment.arrival.airoport_name}
+                                                </li>
+                                                <li>
+                                                    Terminal ${segment.arrival.terminal}
+                                                </li>
+                                            </ul>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <ul style="list-style-type: none;">
+                                                <li>Numéro de vol
+                                                    <strong> ${segment.numVol}</strong>
+                                                </li>
+                                                <li>Avion
+                                                    <strong>${segment.equipmentType}</strong>
+                                                </li>
+
+                                                <li>Cabine
+                                                    <strong>${segment.cabin}</strong>
+                                                </li>
+                                                <li>Classe de la
+                                                    réservation
+                                                    <strong>${segment.reservationClass}</strong>
+                                                </li>
+                                                <li>Places disponibles
+                                                    <strong>${segment.availableStatus}</strong>
+                                                </li>
+                                            </ul>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </template>
+
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"
+                                    data-dismiss="modal">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+{% else %}
+    <!--model-2-->
+
+
+
+    <template id="item-vol">
+        <div class="card mb-5 modele2 flight-recommendation" :id="'vol-'+index_vol">
+            <div class="row no-margin card-lg-flex">
+
+                <div class="col-lg-9 col-sm-12 p-10 d-flex flex-card-column justify-content-center">
+                    <div v-for="(flightIdsPerBound , index1) in response.flightIdsPerBound"
+                         :id="'recommendation-'+`${response.id}`" :key="'recommendation'+index1" class="recommendation">
+
+                        <div class="row no-margin">
+                    <span class="datecard" v-if="(response.type_vol == 2 && index1 != 1) || response.type_vol != 2">
+                        <i class="fa fa-calendar mr-2 text-color"></i>
+                         Départ en date du ${flightIdsPerBound.date}
+                    </span>
+
+                            <span class="datecard" v-if="response.type_vol == 2 && index1 == 1">
+                        <i class="fa fa-calendar mr-2 text-color"></i>
+                         Retour en date du ${flightIdsPerBound.date}
+                    </span>
+
+
+                        </div>
+
+
+                        <div class="row no-margin">
+
+
+                                <template
+                                        v-for="(response_billet, index_billet) in listBillet(flightIdsPerBound.billets)">
+                                    <item-billet :response_billet="response_billet"
+                                                 :key="'billet-' + index_billet" :index_billet=index_billet
+                                                 :index1="index1" :index_vol=index_vol
+                                                 :response_price="response.price"
+                                                 :id_recommendation="response.id"
+                                                 :bagage="response.baggage != null ? response.baggage.freeAllowance + (response.baggage.unitQualifier ? ' kg' : ' pièce(s)') : response.baggage"
+                                                 :type_vol="response.type_vol"></item-billet>
+
+
+                                </template>
+
+                                <hr  v-if="((response.type_vol == 2 || response.type_vol == 3) && index1 != 1)" >
+
+
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="col-lg-3 col-sm-12 bg-color h-100 p-10">
+                    <div class="text-right">
+                       {# <i class="fas fa-share-alt font-size-16 icon-color"></i>#}
+                    </div>
+                    <div color="red" class="text-center" v-if="response.departALG == false">Nécessite une attestation de
+                        cession
+                    </div>
+                    <div class="price-bg text-center">
+                        <h5 class="price-color">${ totalVenteMarge } ${response.price.devise}</h5>
+
+
+                        <button type="button" class="btn btn-link btn-condition mb-2"
+                                :data-token="dataToken(response.token)"
+                                :data-i1="`${response.id}`" :disabled="index_vol !== 0"
+                                :data-provider="`${response.provider.id}`"
+                                :data-price='dataPrice(response.price)'>
+                            <i class="fas fa-info-circle mr-2"></i> Conditions
+                        </button>
+
+                        <button type="submit" :disabled="index_vol !== 0"
+                                :data-token="dataToken(response.token)"
+                                :data-provider="`${response.provider.id}`"
+                                :data-proprietaire="`${response.provider.name}`"
+                                :data-i1="`${response.id}`"
+                                :data-price="dataPrice(response.price)"
+                                :data-depart-alg="response.departALG  !== undefined ? departFromAlg(response.departALG) : null"
+                                :data-service-flight-detail="response.serviceFlightDetail  !== undefined ? response.serviceFlightDetail : null"
+                                data-flight-detail="false"
+                                class="btn color-btn  btn-reserver"
+                                :id="`reserver-${response.id}`">
+                            Réserver
+
+                        </button>
+
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </template>
+    <template id="item-billet">
+        <div :id="'billet-'+index_billet">
+
+            <label class="item-vol   {% if is_mobile() %} d-block {% else %} d-flex align-items-center  {% endif %}">
+
+
+                <div class="col d-flex align-items-center gap-2 {% if is_mobile() %} margin-bottom-10px{% endif %}">
+
+                    <input type="radio" class="vol_radio"
+                           :checked="index_vol === 0 && index_billet === 0"
+                           :name="getName(index1, type_vol)"
+                           :value="`${response_billet.flightKey}`"
+                           :data-depart="`${response_billet.departure.locationId}`"
+                           :data-retour="`${response_billet.arrival.locationId}`"
+                           :data-flight="dataFlight(response_billet, bagage)"
+                           :data-i1="`${id_recommendation}`"
+                           :data-type-vol="type_vol">
+
+                    <span class=" img-company">
+                     <img v-if="response_billet.segments[0].airlines.company_img"
+                       :src="`{{ domaineBack() }}/uploads/VoyageOrganise/Company/${response_billet.segments[0].airlines.company_img}`">
+                      <p v-else>${response_billet.segments[0].airlines.company_name}</p>
+
+                    </span>
+                </div>
+
+                {% if is_mobile() %} <div class="contenu-billet margin-bottom-10px d-flex justify-content-between">{% endif %}
+                <div class="col">
+                    <div class="flex-content-center d-block d-lg-flex">
+                        <div class="mr-3 mb-1 mb-lg-0">
+                            <i class="fas fa-plane fa-rotate-45 font-size-16 text-color"></i>
+                        </div>
+                        <div class="text-lg-left">
+                            <h6 class="font-weight-bold font-size-16 text-gray-5 mb-0">
+                                ${response_billet.departure.time}
+                            </h6>
+                            <span class="font-size-14 text-gray-1">${response_billet.departure.locationId}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col text-center position-relative">
+
+                    <div class="font-12">
+
+                        ${response_billet.nbStops}
+                        Arrêt
+
+                    </div>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16"
+                         height="16"
+                         fill="currentColor"
+                         class="bi bi-dot sc-kEmuub dxOCGp sc-hMqMXs bfqhPl"
+                         viewBox="0 0 16 16">
+                        <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"></path>
+                    </svg>
+                    <div class="sc-bbkauy kWHvBL"></div>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                         height="24"
+                         fill="currentColor"
+                         class="bi bi-dot sc-kEmuub dxOCGpdots sc-hMqMXs bfqhPl"
+                         viewBox="0 0 16 16">
+                        <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"></path>
+                    </svg>
+                    <div class="mt-2 font-12">
+                        <i class="fa fa-clock-o" aria-hidden="true"></i>
+                        ${response_billet.flightDuration}
+
+
+                        </span>
+
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="flex-content-center d-block d-lg-flex">
+                        <div class="mr-3 mb-1 mb-lg-0">
+                            <i class="d-block fas fa-plane fa-rotate45 font-size-16 text-color"></i>
+                        </div>
+                        <div class="text-lg-left"><h6
+                                    class="font-weight-bold font-size-16 text-gray-5 mb-0">
+                                ${response_billet.arrival.time}</h6> <span
+                                    class="font-size-14 text-gray-1">${response_billet.arrival.locationId}</span>
+                        </div>
+                    </div>
+                </div>
+
+                    {% if is_mobile() %}</div>{% endif %}
+
+                <div class="col ">
+                    <div class="text-right">
+                        <a  data-toggle="modal"
+                            :data-target="`#modal_segment-${id_recommendation}-${index1}-${index_billet}`"
+                            data-modal-effect="fadein"
+                            class="font-size-14 text-gray-1 text-underline d-block font-weight-bold">
+                            Détails du vol
+                            <i class="fa fa-angle-down"
+                               aria-hidden="true"></i>
+
+                        </a>
+                    </div>
+                </div>
+
+
+            </label>
+
+
+            <div :id="`modal_segment-${id_recommendation}-${index1}-${index_billet}`"
+                 class="modal fade"
+                 tabindex="-1">
+
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title"
+                                id="exampleModalLabel">{{ "Détails"|trans }}</h5>
+                            <button type="button" class="close" data-dismiss="modal"
+                                    aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <template v-for="(segment, index3) in response_billet.segments">
+                                <div class="modal-body"
+                                     style="overflow:hidden;">
+                                    <div class="display_flex"
+                                         v-if="segment.stopDuration != 0"
+                                         style="text-align: center;padding-bottom: inherit;">
+                                        <i class="fa fa-clock-o"></i>
+                                        <p>Temps
+                                            d'attente ${segment.stopDuration}</p>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-1 img-company">
+
+
+                                            <img v-if="segment.airlines.company_img"
+                                                 :src="`{{ domaineBack() }}/uploads/VoyageOrganise/Company/${segment.airlines.company_img}`">
+                                            <p v-else>${segment.airlines.code}</p>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <ul style="list-style-type: none;">
+                                                <li>
+                                                    <h5>${segment.departure.locationId }</h5>
+                                                </li>
+                                                <li>${segment.departure.date}
+                                                    à ${segment.departure.time}
+                                                </li>
+                                                <li>${segment.departure.airoport_name}
+                                                </li>
+                                                <li>
+                                                    Terminal ${segment.departure.terminal}
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-1">
+                                            <i class="fa fa-arrow-right"
+                                               aria-hidden="true"></i>
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <ul>
+                                                <li>
+                                                    <h5>${segment.arrival.locationId}</h5>
+                                                </li>
+                                                <li>${segment.arrival.date}
+                                                    à ${segment.arrival.time}
+                                                </li>
+                                                <li>${segment.arrival.airoport_name}
+                                                </li>
+                                                <li>
+                                                    Terminal ${segment.arrival.terminal}
+                                                </li>
+                                            </ul>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <ul style="list-style-type: none;">
+                                                <li>Numéro de vol
+                                                    <strong> ${segment.numVol}</strong>
+                                                </li>
+                                                <li>Avion
+                                                    <strong>${segment.equipmentType}</strong>
+                                                </li>
+
+                                                <li>Cabine
+                                                    <strong>${segment.cabin}</strong>
+                                                </li>
+                                                <li>Classe de la
+                                                    réservation
+                                                    <strong>${segment.reservationClass}</strong>
+                                                </li>
+                                                <li>Places disponibles
+                                                    <strong>${segment.availableStatus}</strong>
+                                                </li>
+                                            </ul>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </template>
+
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"
+                                    data-dismiss="modal">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    {% endif %}
+{% else %}
+    <div class="row">
+        <div class="col-lg-12 responsive-column justify-content-center">
+            <div class="icon-box icon-layout-2 d-flex">
+                <div class="info-icon flex-shrink-0 bg-rgb text-color-2">
+                    <i class="fas fa-exclamation-triangle font-size-20"></i>
+                </div>
+                <!-- end info-icon-->
+                <div class="info-content">
+                    <h4 class="info__title">Oups</h4>
+                    <div class="info__desc font-size-20">
+                        {{ "Désolé, pas de résultat trouvé !"|trans }}
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+

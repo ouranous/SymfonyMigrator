@@ -2,15 +2,17 @@
 
 namespace App\Controller\EspaceAffilie;
 
+use App\Entity\User;
 use App\Service\Generale;
 use App\Service\WSEspaceAffilie;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
-use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Annotation\Route;
 
 /**
@@ -29,51 +31,67 @@ class AgenceController extends AbstractController
     public function profile(Request $request, WSEspaceAffilie $affilie)
     {
         $etablissment = $affilie->ProfileAgence()['ProfileAgence'];
-
+        $session = $this->get('session');
         if ($request->isMethod('POST')) {
             $file = $request->files->get('image');
-            $path = str_replace('uploads/B2B/', '', $etablissment['logo']);
-            if (isset($file))
-                $path = sha1(uniqid(mt_rand(), TRUE)) . '.' . $file->guessExtension();
-            $agence = $affilie->ProfileAgence()['ProfileAgence'];
-            $uploadRootDir = $agence['uploadRootDir'];
             $amicale = [
                 'amicale' => [
-                    'libelle' => $_POST['libelle'],
+                    'libelle' => isset($_POST['libelle']) ? $_POST['libelle'] : $etablissment['libelle'],
                     'tel' => $_POST['tel'],
                     'fax' => $_POST['fax'],
                     'email' => $_POST['email'],
-                    'matriculeFiscale' => $_POST['matriculeFiscale'],
-                    'registreCommercie' => $_POST['registreCommercie'],
-                    'adresse' => $_POST['adresse'],
-                    'path' => $path
+                    'matriculeFiscale' =>isset( $_POST['matriculeFiscale']) ?  $_POST['matriculeFiscale'] : $etablissment['matriculeFiscale'],
+                    'registreCommercie' => isset($_POST['registreCommercie']) ? $_POST['registreCommercie'] : $etablissment['registreCommercie'],
+                    'adresse' => isset($_POST['adresse']) ? $_POST['adresse'] : $etablissment['adresse'],
                 ]
             ];
+
+            $amicale['amicale']['file'] = null;
+            if (isset($file))
+                $amicale['amicale']['file'] = json_encode([
+                    'base64' => base64_encode(file_get_contents($file->getPathName())),
+                    'originalName' => $file->getClientOriginalName(),
+                    'size' => $file->getSize(),
+                    'mimeType' => $file->getMimeType()
+                ]);
+
             $agence = $affilie->ProfileAgence($amicale);
             if (!isset($agence['Error'])) {
-                if (isset($file))
-                    $file->move($uploadRootDir, $path);
+                $client = $session->get('client');
+                $client['amicale']['path'] = $agence['ProfileAgence']['path'];
+
+                $configAmicale = [];
+                if (file_exists('cache-webservices/configAmicale.php'))
+                    $configAmicale = include 'cache-webservices/configAmicale.php';
+                $configAmicale[$client['amicale']['id']]['showSolde'] = !isset($_POST['masquer-credit']);
+                file_put_contents('cache-webservices/configAmicale.php', '<?php return ' . var_export($configAmicale, true) . ';');
+
+                $session->set('client', $client);
                 $this->addFlash('success', 'Opération terminé avec succès');
             } else
                 $this->addFlash('danger', $agence['Error']);
 
             return $this->redirectToRoute('espace_agence_profile');
         }
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/AgenceSHT/agence.html.twig'), [
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Agence/agence.html.twig'), [
             'etablissment' => $etablissment
         ]);
     }
 
     /**
-     * @Route("/validation-amicale/{id}/{code}" , name="validation_amicale")
+     * @Route("/validation-amicale/{id}/{code}/{archive}" , name="validation_amicale" , defaults={"archive":0})
+     * @Route("/archive/validation-amicale/{id}/{code}/{archive}" , name="validation_amicale_archive" , defaults={"archive":1})
      */
-    public function validationAmicale(WSEspaceAffilie $affilie, $id, $code)
+    public function validationAmicale(WSEspaceAffilie $affilie, $id, $code, $archive)
     {
-        $affilie->validationAmicale(['id' => $id, 'code' => $code]);
+        $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
+        $affilie->validationAmicale(['id' => $id, 'code' => $code], $endpoint);
         switch ($code) {
             case 'SHT':
-                $route_detail = 'espace_affilie_reservations_detail';
+                $route_detail = 'espace_affilie_reservation_detail' . ($archive ? '_archive' : '');
                 break;
+            case 'VO':
+                $route_detail = 'espace_affilie_reservation_detail_voyageorganise';
         }
         return $this->redirectToRoute($route_detail, ['id' => $id]);
     }
@@ -81,7 +99,7 @@ class AgenceController extends AbstractController
     /**
      * @Route("/utlisateurs/{id}",defaults={"id": null} , name="espace_agence_utilisateurs")
      */
-    public function utlisateurs(Request $request, WSEspaceAffilie $affilie, $id)
+    public function utlisateurs(Request $request, WSEspaceAffilie $affilie, $id, EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher)
     {
         $user = null;
         if (!is_null($id)) {
@@ -90,29 +108,30 @@ class AgenceController extends AbstractController
         }
 
         if ($request->isMethod('POST')) {
-            if (isset($_POST['responsable']))
+            if (isset($_POST['responsable']) && $_POST['responsable'])
                 $responsable = true;
             else
                 $responsable = false;
+
             if (!is_null($user)) {
-                //dd($_POST);
                 $params = [
                     'nomPrenom' => $_POST['nomPrenom'],
                     'tel1' => $_POST['tel1'],
                     'tel2' => $_POST['tel2'],
                     'responsable' => $responsable,
+                    'roles' => isset($_POST['roles']) ? $_POST['roles'] : [],
                     'id' => $user['id'],
                     'adresse' => $_POST['adresse'],
-
-
+                    'email' => $_POST['email'],
                 ];
             } else {
                 $params = [
                     'nomPrenom' => $_POST['nomPrenom'],
-
+                    'email' => $_POST['email'],
                     'tel1' => $_POST['tel1'],
                     'tel2' => $_POST['tel2'],
                     'responsable' => $responsable,
+                    'roles' => isset($_POST['roles']) ? $_POST['roles'] : [],
                     'user' => [
                         'email' => $_POST['email'],
                         'username' => $_POST['username'],
@@ -125,19 +144,57 @@ class AgenceController extends AbstractController
                 ];
             }
 
-
             $result = $affilie->personnelle($params);
+
             if (isset($result['Error']))
                 $this->addFlash('danger', $result['Error']);
+            elseif (isset($result['Erreur']))
+                $this->addFlash('danger', $result['Erreur']);
             else
                 $this->addFlash('success', 'Opération terminé avec succès');
+
             return $this->redirectToRoute('espace_agence_utilisateurs');
         }
         $utlisateurs = $affilie->Utilisateurs([]);
+
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Utilisateurs/utilisateurs.html.twig'), [
             'utlisateurs' => isset($utlisateurs['clients']) ? $utlisateurs['clients'] : [],
             'user' => $user ? $user : null
         ]);
+    }
+
+    /**
+     * @Route("/affilies", name="espace_agence_affilies")
+     */
+    public function affilies(WSEspaceAffilie $affilie)
+    {
+        if (!$this->get('session')->get('ADMINISTRATOR_AGENCY')) {
+            $this->addFlash('danger', 'accès refusé');
+            return $this->render('bundles/TwigBundle/Exception/error404.html.twig');
+        }
+
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Affilies/affilies.html.twig'), [
+            'affilies' => $affilie->ListeAffilies()['Affilies'],
+        ]);
+    }
+
+    /**
+     * @Route("/changeEtatUtilisateur/{id}" , name="espace_agence_change_etat_utilisateur")
+     */
+    public function changeEtatUtilisateur(Request $request, WSEspaceAffilie $affilie, $id)
+    {
+        // dd($id);
+        $params = ['ClientId' => $id];
+        $etat = $affilie->ChangeEtatUtilisateur($params);
+        //dd($etat);
+
+        if ($etat) {
+            $data = "<span  class='label label-danger'>désactivé </span>";
+        } else {
+            $data = "<span  class='label label-success'>activé </span>";
+        }
+        return new Response($data);
+
     }
 
     /**
@@ -147,73 +204,78 @@ class AgenceController extends AbstractController
     {
         $client = $session->get('client');
         $form = $this->createFormBuilder($client['amicale']['marges'])
-            ->add('margeSHT',IntegerType::class,['required'=>false])
+            ->add('margeSHT', IntegerType::class, ['required' => false])
             ->add('margePourSHT', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeB',IntegerType::class,['required'=>false])
+            ->add('margeB', IntegerType::class, ['required' => false])
             ->add('margePourB', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeBE',IntegerType::class,['required'=>false])
+            ->add('margeBE', IntegerType::class, ['required' => false])
             ->add('margePourBE', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeM',IntegerType::class,['required'=>false])
+            ->add('margeM', IntegerType::class, ['required' => false])
             ->add('margePourM', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margePR',IntegerType::class,['required'=>false])
+            ->add('margePR', IntegerType::class, ['required' => false])
             ->add('margePourPR', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeRB',IntegerType::class,['required'=>false])
+            ->add('margeRB', IntegerType::class, ['required' => false])
             ->add('margePourRB', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeT',IntegerType::class,['required'=>false])
+            ->add('margeT', IntegerType::class, ['required' => false])
             ->add('margePourT', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeVO',IntegerType::class,['required'=>false])
+            ->add('margeVO', IntegerType::class, ['required' => false])
             ->add('margePourVO', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeDIV',IntegerType::class,['required'=>false])
+            ->add('margeDIV', IntegerType::class, ['required' => false])
             ->add('margePourDIV', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeSHE',IntegerType::class,['required'=>false])
+            ->add('margeSHE', IntegerType::class, ['required' => false])
             ->add('margePourSHE', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeMICE',IntegerType::class,['required'=>false])
+            ->add('margeMICE', IntegerType::class, ['required' => false])
             ->add('margePourMICE', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeBVol',IntegerType::class,['required'=>false])
+            ->add('margeBVol', IntegerType::class, ['required' => false])
             ->add('margePourBVol', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeBTrain',IntegerType::class,['required'=>false])
+            ->add('margeBTrain', IntegerType::class, ['required' => false])
             ->add('margePourBTrain', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
-            ->add('margeBBus',IntegerType::class,['required'=>false])
+            ->add('margeBBus', IntegerType::class, ['required' => false])
             ->add('margePourBBus', CheckboxType::class, array(
+                'label' => "En %",
+                'required' => false
+            ))
+            ->add('margeLV', IntegerType::class, ['required' => false])
+            ->add('margePourLV', CheckboxType::class, array(
                 'label' => "En %",
                 'required' => false
             ))
@@ -221,14 +283,14 @@ class AgenceController extends AbstractController
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $affilie->MargesAgence($form->getData());
-            $client['amicale']['marges']=$form->getData();
+            $marges = $affilie->Marges($form->getData());
+            $client['amicale']['marges'] = $marges['Marges'];
             $session->set('client', $client);
             $this->addFlash('success', 'Opération terminé avec succès');
 
             return $this->redirectToRoute('espace_agence_marges');
         }
-        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/AgenceSHT/marges.html.twig'), [
+        return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Agence/marges.html.twig'), [
             'form' => $form->createView()
         ]);
     }

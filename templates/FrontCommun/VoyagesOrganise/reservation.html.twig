@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-pricing-01.css') }}">
     <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-01.css') }}">
     <link rel="stylesheet" href="{{ asset('assets-commun/css/custom-styles.css') }}">
-
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/readmore.css') }}">
     {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
         <link rel="stylesheet" href="{{ asset('assets-commun/css/numerotation-form.css') }}">
     {% endif %}
@@ -52,21 +52,83 @@
                 return string;
             }
         }
-
+        BookingCreation ={{ details|json_encode|raw }}
         var vjsRecap = new Vue({
             el: "#vjs-recap",
             data: {
-                total: "0.000",
-                sousTotal: "0.000",
-                remise: "0.000",
-                fraisDossier: "0.000",
-                timbre: "0.000",
+                total: 0..formatMoney(3, ',', ' '),
+                totalPayer: 0..formatMoney(3, ',', ' '),
+                margeB2B: 0..formatMoney(3, ',', ' '),
+                sousTotal: 0..formatMoney(3, ',', ' '),
+                TotalAchat: 0..formatMoney(3, ',', ' '),
+                remise: 0..formatMoney(3, ',', ' '),
+                remiseInternet: 0..formatMoney(3, ',', ' '),
+                fraisDossier: 0..formatMoney(3, ',', ' '),
+                commission: 0..formatMoney(3, ',', ' '),
+                timbre: 0..formatMoney(3, ',', ' '),
+                nuitees:'',
                 chambres: [],
-
-
+                coupon: {
+                    code: '',
+                    reduction: 0,
+                    amount: 0,
+                    montant: (0).formatMoney(3, ',', ' ')
+                },
             },
+            computed: {
+                Total: function () {
+                    return (parseFloat(vjsRecap.total.replace(' ','').replace(',','.')) - parseFloat(this.coupon.amount)).formatMoney(3, ',', ' ');
+                },
+            },
+            methods: {
+                onInputCoupon() {
+                    /*vjsForm.request.HotelBooking.DiscountCoupon = this.coupon.code*/
+                },
+                verifCoupon() {
+                    this.coupon.reduction = ''
+                    this.coupon.amount = 0
+                    this.coupon.montant = (0).formatMoney(3, ',', ' ')
+
+                    if (this.coupon.code == "")
+                        return;
+
+                    $("i#load-coupon").removeClass("hidden")
+
+                    $.get(Routing.generate('verif_couponreduction', {
+                        produit: 'VO',
+                        achat: vjsRecap.TotalAchat,
+                        vente: vjsRecap.sousTotal,
+                        nuitees: BookingCreation["firstPeriode"]["nbrNuit"],
+                        checkin: BookingCreation["firstPeriode"]["depart"],
+                        code: encodeURIComponent(this.coupon.code)
+                    }), function (data) {
+                        if (data.error !== undefined)
+                            viewAlert(data.error, "danger")
+                            //viewAlert(`Code coupon <b class="text-danger">${vjsRecap.coupon.code}</b> invalid`, "danger")
+                        else if (data.reduction !== undefined) {
+                             $('#couponReduction').val(data.code);
+                             $('#nuitees').val(BookingCreation["firstPeriode"]["nbrNuit"]);
+                             $('#dateDebut').val(BookingCreation["firstPeriode"]["depart"]);
+                            vjsRecap.coupon.montant = parseFloat(data.reduction).formatMoney(3, ',', ' ')
+                            vjsRecap.coupon.amount = (data.reduction).formatMoney(3, ',', ' ')
+                            if (data.type == "sur-total" && data.valeurPour)
+                                vjsRecap.coupon.reduction = '(-' + (data.valeurPour ? data.valeur + '%' : (parseFloat(data.valeur).formatMoney(3, ',', ' ') + ' {{ deviseSelected().symbole }}')) + ')'
+
+                        }
+                        $("i#load-coupon").addClass("hidden")
+                    });
+
+
+                },
+            },
+            mounted() {
+                this.verifCoupon()
+            }
 
         })
+
+
+
 
         function calcTotal() {
             $('#vjs-recap').LoadingOverlay("show", {
@@ -87,11 +149,15 @@
                         $("#vjs-recap").LoadingOverlay("hide", true);
                     },
                     success: function (data, status) {
-                        console.log(data.Resultat)
+                        console.log("vall",data.Resultat)
                         vjsRecap.total = parseFloat(data.Resultat.total).formatMoney(3, ',', ' ')
+                        vjsRecap.totalPayer = parseFloat(data.Resultat.totalPayer).formatMoney(3, ',', ' ')
+                        vjsRecap.margeB2B = parseFloat(data.Resultat.margeB2B).formatMoney(3, ',', ' ')
                         vjsRecap.sousTotal = parseFloat(data.Resultat.sousTotal).formatMoney(3, ',', ' ')
                         vjsRecap.remise = parseFloat(data.Resultat.remise).formatMoney(3, ',', ' ')
+                        vjsRecap.remiseInternet = parseFloat(data.Resultat.remiseInternet).formatMoney(3, ',', ' ')
                         vjsRecap.fraisDossier = parseFloat(data.Resultat.fraisDossier).formatMoney(3, ',', ' ')
+                        vjsRecap.commission = parseFloat(data.Resultat.commission).formatMoney(3, ',', ' ')
                         vjsRecap.timbre = parseFloat(data.Resultat.timbre).formatMoney(3, ',', ' ')
                         vjsRecap.chambres = data.Resultat.chambres
                     },
@@ -195,12 +261,6 @@
 
                 '<div class="col-md-3">' +
                 '<div class="form-group" style="margin-bottom:0;">' +
-                '<input type="hidden" name="data[' + '_TYPE_' + '_passport_' + '_IDX_CH_' + '_IDX_OCC_' + ']" class="form-control" />' +
-                '</div>' +
-                '</div>' +
-
-                '<div class="col-md-2">' +
-                '<div class="form-group" style="margin-bottom:0;">' +
                 '<label>Age</label>' +
                 '<select id="mySelect" name="data[' + '_TYPE_' + '_age_' + '_IDX_CH_' + '_IDX_OCC_' + ']" required class="form-control age">' +
                     {% for i in 0..12 %}
@@ -217,6 +277,13 @@
                 '</a>' +
                 '</div>' +
                 '</div>' +
+
+                '<div class="col-md-1">' +
+                '<div class="form-group" style="margin-bottom:0;">' +
+                '<input type="hidden" name="data[' + '_TYPE_' + '_passport_' + '_IDX_CH_' + '_IDX_OCC_' + ']" class="form-control" />' +
+                '</div>' +
+                '</div>' +
+
                 '<div class="col-md-offset-2 col-md-10">' +
                 '<div class="checkbox">' +
 
@@ -224,7 +291,6 @@
                 '</div>' +
 
                 '</div>';
-
 
             $("#single,#double,#triple,#quadruple").on('change', function () {
                 var occupants = '';
@@ -242,7 +308,7 @@
                         var nombre_occupants = 1;
                         var definition_chambre = [];
                         if (rooms[name].length > 0) {
-                            console.log(rooms[name][i - 1]);
+                            console.log("rooms",rooms[name][i - 1]);
                             definition_chambre = rooms[name][0].split('!');
                             nombre_occupants = parseInt(definition_chambre[1], 10) + parseInt(definition_chambre[2], 10) + parseInt(definition_chambre[3], 10);
                         }
@@ -268,7 +334,12 @@
                                 max_occupant = 4;
                             }
                             occupants = '<div class="occ" data-name="' + name + '" data-index="' + block.find('.occ').length + '">';
+                            {% if type == 8 %}
+                            occupants += '<div class="col-md-12" style="margin-bottom: 5px;font-weight: 700;">' + (i == 1 ? i + '<sup>ère</sup>' : i + '<sup>ème</sup>') + ' occupant ' +'</div>';
+
+                            {% else %}
                             occupants += '<div class="col-md-12" style="margin-bottom: 5px;font-weight: 700;">' + (i == 1 ? i + '<sup>ère</sup>' : i + '<sup>ème</sup>') + ' Chambre ' + name + '</div>';
+                            {% endif %}
                             for (j = 1; j <= occ; j++) {
                                 ligne = strReplaceAll(occupants_data, "_IDX_OCC_", "_" + j);
                                 ligne = strReplaceAll(ligne, "_IDX_CH_", i);
@@ -279,7 +350,7 @@
                             block.append(occupants);
 
 //                            for(x=0 ; x < block.children().length ; x++){
-                            console.log(definition_chambre);
+                            console.log("definition_chambre",definition_chambre);
                             if (definition_chambre.length > 1) {
                                 if (definition_chambre[1] <= nombre_occupants && definition_chambre[1] > 0) {
 
@@ -336,6 +407,8 @@
 
 
             });
+
+
 
             $(document).on('click', '.delete-ligne', function () {
                 calcTotal()
@@ -409,15 +482,17 @@
 
         function popup() {
             {% if details.type==3 or details.type==4 %}
-                window.open("{{ path('condition_vente',{produit:'circuit'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+            window.open("{{ path('condition_vente',{produit:'circuit'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
             {% elseif details.type==6 or details.type==7 %}
-                window.open("{{ path('condition_vente',{produit:'omra'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+            window.open("{{ path('condition_vente',{produit:'omra'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
             {% else %}
-                window.open("{{ path('condition_vente',{produit:'vo'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+            window.open("{{ path('condition_vente',{produit:'vo'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
             {% endif %}
         }
 
         $("#addVisa").on('click', function () {
+            //var name =  $(this).attr('name')
+            console.log("name"  , name)
             var nbrLigne = $("#visas").children().length;
             $("#visas").append("<div class='col-md-12'><input type='file' name='fichier[]' required class='form-control' style='border: 0;color: #213542;'></div>");
             /*if ($("#visas").children().length > 0) {
@@ -452,7 +527,43 @@
             });
             pack_select.trigger('change');
         });
+
+
+
+
     </script>
+
+
+    <script>
+
+        $(document).on('click', '.pointvente', function () {
+
+            $('input:not(:checked)').parent().removeClass("pt-vente-select");
+            $('input:checked').parent().addClass("pt-vente-select");
+        });
+
+        /*add with HtMl syntax in custom projects Please do not delete it CHD*/
+        const article = document.querySelector("#content");
+        const button = document.querySelector("#read-more");
+
+        button.addEventListener("click", readMore);
+
+        function readMore() {
+            if (article.className == "open") {
+                // Read less
+                article.className = "";
+
+                button.innerHTML = "Afficher plus";
+            }
+            else
+            {
+                article.className = "open";
+                button.className="position-relative"
+                button.innerHTML = "Afficher moins";
+            }
+        }
+    </script>
+
 {% endblock %}
 
 

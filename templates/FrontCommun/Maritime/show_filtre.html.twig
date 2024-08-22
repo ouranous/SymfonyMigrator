@@ -1,0 +1,305 @@
+<style>
+    form[name="myForm"] label,form[name="myForm"] .control-label{
+        font-size: 12px;
+        margin-top: 5px !important;
+        margin-bottom: 2px !important;
+    }
+    .widget--main{
+        margin-top: 0px;
+    }
+    form[name="myForm"] .dropdown-menu .col-md-8,form[name="myForm"] .dropdown-menu .col-md-4{
+        padding-left: 3px;
+        padding-right: 3px;
+    }
+
+    .button__default--normal{
+        padding: 1px 10px;
+        font-size: 12px;
+    }
+
+    .form__submit{
+        padding: 1px 30px;
+        font-size: 12px;
+    }
+
+    .dropdown--select .dropdown-toggle:focus {
+        border-color: #0e679c;
+        outline: 0;
+        -webkit-box-shadow: inset 0 1px 1px #0e679c, 0 0 8px #0e679c;
+        box-shadow: inset 0 1px 1px rgba(0,0,0,.075), 0 0 8px rgba(0,187,170,.6);
+    }
+    .dropdown--select .dropdown-toggle {
+        font-size: 12px;
+        padding: 5px 10px;
+        height: 42px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        line-height: 30px;
+    }
+    .dropdown--select .dropdown-toggle:after {
+        position: absolute;
+        bottom: 0;
+        right: 10px;
+        top: 0;
+        padding: 5px 0 0 10px;
+        color: #595959;
+        font-size: 15px;
+        display: inline-block;
+        font-family: FontAwesome;
+        content: "";
+        border-left: 1px solid #d6d6d6;
+    }
+
+    input[type="radio"].in-radio:checked + label::before{
+        font-size: 7px;
+    }
+    .js-dropdown-menu{
+        width: 100%;
+    }
+</style>
+
+{% set moyenTransport = app.session.get('moyenTransport') %}
+<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " >
+    <aside id="sidebar" class="sidebar-white">
+        <div class="widget widget-range">
+            <div class="widget-body">
+                <form name="myForm"  id="filter_hotels" class="form location-search" method="post" action="{{ path('filtre') }}" autocomplete="off">
+                    <div class="range-block rang-form-block">
+                        <div class="row">
+                            <div class="col-sm-12 col-xs-12">
+                                <input id="retour" type="radio" name="type" class="in-radio" value="retour">
+                                <label for="retour" class="in-label" style="    padding-right: 24px;"> Aller-Retour  </label>
+
+                                <input id="aller-simple" value="aller-simple" type="radio" name="type" class="in-radio">
+                                <label for="aller-simple" class="in-label" style="    padding-right: 24px;"> Aller-Simple  </label>
+
+                                <input id="retour-differt" value="retour-differt" type="radio" name="type" class="in-radio">
+                                <label for="retour-differt" class="in-label" style="    padding-right: 24px;"> Retour-Différent  </label>
+
+                                <div id="log"></div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2 col-sm-6 col-xs-12">
+                                <div class="form-group">
+                                    <label>Route Aller</label>
+                                    <select class="selectpicker route_aller" data-live-search="false" title="Route aller" id="routeAller" name="route_aller">
+                                        <option value="">Liste des routes</option>
+                                        {% for route in routes %}
+                                            <option data-age-bebe="{{ route.max_age_bebe }}" data-age-enfant="{{ route.max_age_enfant }}" {% if app.session.get('route_aller') == route.id %}selected{% endif %} value="{{ route.id }}">{{ route.description }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-6 col-xs-12">
+                                <div class="retour form-group ">
+                                    <label>Route Retour</label>
+                                    <div id="select-retour">
+                                        <select class="selectpicker route_retour" data-live-search="false" title="Route retour" id="routeRetour" name="route_retour">
+                                            <option value="">Liste des routes</option>
+                                            {% for route in routes %}
+                                                <option data-age-bebe="{{ route.max_age_bebe }}" data-age-enfant="{{ route.max_age_enfant }}" {% if app.session.get('route_retour') == route.id %}selected{% endif %} value="{{ route.id }}">{{ route.description }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-6 col-xs-12">
+                                <div class="form-group">
+                                    <label>Date aller</label>
+                                    <div class="input-calendar input-icon ">
+                                        <input id="check_in" class="date-pick form-control date_aller"  type="text"
+                                               name="date_aller" value="{{app.session.get('date_aller') }}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-6 col-xs-12">
+                                <div class="dateRetour form-group">
+                                    <label>Date retour</label>
+                                    <div class="input-calendar input-icon">
+                                        <input id="check_out" class="date-retour date-pick form-control input-sm date_retour" type="text"
+                                               name="date_retour" value="{{app.session.get('date_retour')}}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-6 col-xs-6">
+                                <label class="control-label">Code MyGNV</label>
+                                <input class="form-control input-sm" name="myGNV" value="{{app.session.get('myGNV')}}">
+                            </div>
+
+                            <div class="col-md-2 col-sm-6 col-xs-6">
+                                <label class="control-label">Code promotionnel</label>
+                                <input class="form-control input-sm" name="coupon" value="{{app.session.get('coupon')}}">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-md-12 control-label aller-differt" style="display: none">Données de l'aller</label>
+                            <div class="col-md-2 col-sm-6 col-xs-6"><span class="control-label">Adultes <span class="max-age1" id="age-adulte1"></span></span>
+                                <select id="adulte" name="adulte" data-placeholder="Nombre d'adultes" class="selectpicker form-control input-sm select-adulte">
+                                    {% for i in 0..10 %}
+                                        <option value="{{ i }}" {% if app.session.get('adulte') == i %}selected{% endif %}>{{ i }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2 col-sm-6 col-xs-6"><span class="control-label">Enfants <span class="max-age1" id="age-enfant1"></span></span>
+                                <select id="enfant" name="enfant" data-placeholder="Nombre d'enfants" class="selectpicker form-control input-sm select-enfant">
+                                    {% for i in 0..10 %}
+                                        <option value="{{ i }}" {% if app.session.get('enfant') == i %}selected{% endif %}>{{ i }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2 col-sm-6 col-xs-6"><span class="control-label">Bébés <span class="max-age1" id="age-bebe1"></span></span>
+                                <select id="bebe" name="bebe" data-placeholder="Nombre des bébés" class="selectpicker form-control input-sm select-bebe">
+                                    {% for i in 0..10 %}
+                                        <option value="{{ i }}" {% if app.session.get('bebe') == i %}selected{% endif %}>{{ i }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-md-1 col-sm-6 col-xs-6"><span class="control-label">Chiens</span>
+                                <select id="in-contract-type" name="chien" data-placeholder="Nombre de chiens" class="selectpicker form-control input-sm">
+                                    {% for i in 0..10 %}
+                                        <option value="{{ i }}" {% if app.session.get('chien') == i %}selected{% endif %}>{{ i }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-1 col-sm-6 col-xs-6"><span class="control-label">Chats</span>
+                                <select id="in-contract-type" name="chat" data-placeholder="Nombre de chats" class="selectpicker form-control input-sm">
+                                    {% for i in 0..10 %}
+                                        <option value="{{ i }}" {% if app.session.get('chat') == i %}selected{% endif %}>{{ i }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 col-sm-12 col-xs-12">
+                                <span class="control-label">Moyen de Transport</span>
+                                <div class="dropdown dropdown--select">
+                                    <button type="button" data-toggle="collapse" data-target="#newpost" name="vehicule" data-placeholder="Property type" class="dropdown-toggle js-select-checkboxes-btn">Type véhicule</button>
+                                    <div class="dropdown-menu js-dropdown-menu js-select-checkboxes" id="newpost">
+                                        <ul>
+                                            <li style="padding: 5px">
+                                                <label style="width: 100%">Moyen de transport N° <span class="ordre-vehicule">1</span><span class="lbl-length" style="display: none;float: right;">Longeur(m)</span></label>
+                                                <select class=" form-control vehicules input-sm"
+                                                        name="vehicules[]"
+                                                        style="border: 1px solid #d6d6d6;height: 30px;padding: 3px 12px">
+                                                    <option value="" hidden selected disabled>Choisie votre type de véhicule</option>
+                                                    {% for vehicule in vehicules %}
+                                                        <option value="{{ vehicule.id }}"  data-edit-length="{{ vehicule.longueur_editable_front?'true':'false' }}"> {{ vehicule.libelle }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                                <input class="form-control input-length" value="0" maxlength="4" name="lengths[]" style="display: none;width: 70px;margin-left: 10px;border: 1px solid #d6d6d6;height: 30px;padding: 3px 12px" type="text">
+                                                <i class="fa fa-trash del-vehicule" style="padding: 5px;font-size: 16px;color: red;cursor: pointer;display: none" title="Supprimer Véhicule"></i>
+                                            </li>
+                                        </ul>
+                                        <p id="add-vehicule" style="cursor: pointer;margin-right: 10px;text-align: right;font-size: 13px">+ Cliquez ici si vous avez une autre véhicule</p>
+                                        <div class="row">
+                                            <div class="col-md-8 col-md-offset-4 ">
+                                                <button type="button" style="margin-right: 21px"
+                                                        class="btn btn-primary pull-right btn-confirm-vehicule positionButtonRight">
+                                                    Confirmer
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <!-- end of block .dropdown-menu-->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="agesAdultes"></div>
+                                <div class="agesEnfants"></div>
+                                <div class="agesBebes"></div>
+                            </div>
+                        </div>
+                        <div class="row " id="showBlocAdlt"  style="display: none;">
+                            <label class="col-md-12 control-label aller-differt" style="display: none">Données de la retour</label>
+                            <div class="col-md-2 col-sm-6 col-xs-6"><span class="control-label">Adultes <span class="max-age2" id="age-adulte2"></span></span>
+                                <select id="in-contract-type" name="adulte_differt" data-placeholder="Nombre d'adultes" class="selectpicker form-control input-sm">
+                                    {% for i in 0..10 %}
+                                        <option value="{{ i }}" {% if app.session.get('adulte_differt') == i %}selected{% endif %}>{{ i }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2 col-sm-6 col-xs-6"><span class="control-label">Enfants <span class="max-age2" id="age-enfant2"></span></span>
+                                <select id="in-contract-type" name="enfant_differt" data-placeholder="Nombre d'enfants" class="selectpicker form-control input-sm">
+                                    {% for i in 0..10 %}
+                                        <option value="{{ i }}" {% if app.session.get('enfant_differt') == i %}selected{% endif %}>{{ i }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2 col-sm-6 col-xs-6"><span class="control-label">Bébés <span class="max-age2" id="age-bebe2"></span></span>
+                                <select id="in-contract-type" name="bebe_differt" data-placeholder="Nombre des bébés" class="selectpicker form-control input-sm">
+                                    {% for i in 0..10 %}
+                                        <option value="{{ i }}" {% if app.session.get('bebe_differt') == i %}selected{% endif %}>{{ i }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-md-1 col-sm-6 col-xs-6"><span class="control-label">Chiens</span>
+                                <select id="in-contract-type" name="chien_differt" data-placeholder="Nombre de chiens" class="selectpicker form-control input-sm">
+                                    {% for i in 0..10 %}
+                                        <option value="{{ i }}" {% if app.session.get('chien_differt') == i %}selected{% endif %}>{{ i }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-1 col-sm-6 col-xs-6"><span class="control-label">Chats</span>
+
+                                <select id="in-contract-type" name="chat_differt" data-placeholder="Nombre de chats" class="selectpicker form-control input-sm">
+                                    {% for i in 0..10 %}
+                                        <option value="{{ i }}" {% if app.session.get('chat_differt') == i %}selected{% endif %}>{{ i }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4" ><span class="control-label">Moyen de Transport</span>
+                                <div class="dropdown ">
+                                    <button type="button" data-toggle="collapse" data-target="#newpost_differt" name="vehicule_differt" data-placeholder="Property type" class="dropdown-toggle js-select-checkboxes-btn">Type véhicule</button>
+                                    <div class="dropdown-menu js-dropdown-menu js-select-checkboxes" id="newpost_differt">
+                                        <ul>
+                                            <li style="padding: 5px">
+                                                <label style="width: 100%">Moyen de transport N° <span class="ordre-vehicule">1</span><span class="lbl-length" style="display: none;float: right;">Longeur(m)</span></label>
+                                                <select class=" form-control vehicules input-sm"
+                                                        name="vehicules_differt[]"
+                                                        style="border: 1px solid #d6d6d6;height: 30px;padding: 3px 12px">
+                                                    <option value="" hidden selected disabled>Choisie votre type de véhicule</option>
+                                                    {% for vehicule in vehicules %}
+                                                        <option value="{{ vehicule.id }}"  data-edit-length="{{ vehicule.longueur_editable_front?'true':'false' }}"> {{ vehicule.libelle }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                                <input class="form-control input-length" value="0" maxlength="4" name="lengths_differt[]" style="display: none;width: 70px;margin-left: 10px;border: 1px solid #d6d6d6;height: 30px;padding: 3px 12px" type="text">
+                                                <i class="fa fa-trash del-vehicule" style="padding: 5px;font-size: 16px;color: red;cursor: pointer;display: none" title="Supprimer Véhicule"></i>
+                                            </li>
+                                        </ul>
+                                        <p id="add-vehicule_differt" style="cursor: pointer;margin-right: 10px;text-align: right;font-size: 13px">+ Cliquez ici si vous avez une autre véhicule</p>
+                                        <div class="row">
+                                            <div class="col-md-8 col-md-offset-4 ">
+                                                <button type="button" style="margin-right: 21px"
+                                                        class="btn btn-primary pull-right btn-confirm-vehicule positionButtonRight">
+                                                    Confirmer
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="padding-top: 5px">
+                            <label    style="display: none;    padding-right: 24px;color: #ffffff"><input  value="3" type="checkbox" name="interval" checked>  +-3 jours  </label>
+                            <div class="col-md-4 col-sm-6 col-xs-12 pull-right">
+                                <button type="submit" class="btn btn-secondary btn-block btnSearch"> Recherchez</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </aside>
+</div>
+<style>
+    h6{
+        margin:15px 0 0 0px;}
+</style>
+
+<style>
+    .slider__controls{
+        bottom: 141px;
+    }
+</style>

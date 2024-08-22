@@ -1,0 +1,243 @@
+{% block stylesheets %}
+
+    {% if is_mobile() %}
+
+        <style>
+
+
+            @media (max-width: 991px) {
+                .filtre-home-cars aside.sidebar-white .widget-range .range-block {
+                    background-color: transparent;
+                    padding: 0
+
+                }
+
+                .filtre-home-cars aside.sidebar-white .widget-range {
+                    padding: 0px;
+                }
+
+                .filtre-home-cars aside.sidebar-white .sidebar-white .widget {
+                    padding: 0px;
+                }
+            }
+        </style>
+    {% endif %}
+{% endblock %}
+
+<div class="filtre-home-cars">
+    <aside id="sidebar" class="sidebar-white">
+
+        <div class="widget widget-range">
+            <div id="vjs-refine-result"
+                 class="widget-body"
+                 v-show="visible">
+
+                <div class="hidden-sm hidden-xs">
+                    <h2 id="availibility_car">
+                        {{ "Affinez vos résultats"|trans }}
+                    </h2>
+                </div>
+                <template v-if="car_loading>0">
+                    <div class="ssc-head-line mb w-70"></div>
+                    <div class="ssc-line mb"></div>
+                    <div class="ssc-line mb"></div>
+                    <div class="ssc-line mb"></div>
+                    <br>
+                    <div class="ssc-head-line mb w-70"></div>
+                    <div class="ssc-line mb"></div>
+                    <div class="ssc-line mb"></div>
+                    <div class="ssc-line mb"></div>
+                    <br>
+                    <div class="ssc-head-line mb w-70"></div>
+                    <div class="ssc-line mb"></div>
+                    <div class="ssc-line mb"></div>
+                    <div class="ssc-line mb"></div>
+                    <br>
+                    <div class="ssc-head-line mb w-70"></div>
+                    <div class="ssc-line mb"></div>
+                </template>
+                <template v-else>
+                    <div class="hidden-sm hidden-xs">
+
+                        <hr v-if="Object.keys(liste_marques).length>0"/>
+                        <h3 class="widget-title mb-0" v-if="Object.keys(liste_marques).length>0">
+                            {{ "Marques"|trans }}
+                        </h3>
+                        <div class="checkbox" v-for="(item , index) in liste_marques">
+                            <label>
+                                <input type="checkbox" v-model="filtre_marques" :value="index">
+                                <span class="text-crope" :title="index">
+								${index}
+							</span>
+                                <span class="float-right">
+								(${item})
+							</span>
+                            </label>
+                        </div>
+
+                        <hr v-if="Object.keys(liste_modeles).length>0"/>
+                        <h3 class="widget-title mb-0" v-if="Object.keys(liste_modeles).length>0">
+                            {{ "Modèles"|trans }}
+                        </h3>
+                        <div class="checkbox" v-for="(item , index) in liste_modeles">
+                            <label>
+                                <input type="checkbox" v-model="filtre_modeles" :value="index">
+                                <span class="text-crope" :title="index">
+								${index}
+							</span>
+                                <span class="float-right">
+								(${item})
+							</span>
+                            </label>
+                        </div>
+
+                        <hr v-if="Object.keys(liste_equipements).length>0"/>
+                        <h3 class="widget-title mb-0" v-if="Object.keys(liste_equipements).length>0">
+                            {{ "Equipements"|trans }}
+                        </h3>
+                        <div class="checkbox" v-for="(item , index) in liste_equipements">
+                            <label>
+                                <input type="checkbox" v-model="filtre_equipements" :value="index">
+                                <span class="text-crope" :title="index">
+								${index}
+							</span>
+                                <span class="float-right">
+								(${item})
+							</span>
+                            </label>
+                        </div>
+                        <hr>
+                        <h3 class="widget-title mb-0">
+                            {{ "Budget"|trans }}
+                        </h3>
+                        <vue-slider ref="slider" v-model="filre_prix" :min="min_prix" :max="max_prix"
+                                    :interval="1"
+                                    :tooltip-formatter="Tformatter" :tooltip="'always'"></vue-slider>
+                    </div>
+
+                    {% if is_mobile() %}
+                        <div class="visible-sm visible-xs">
+                            <div class="range-block">
+                                <!-- Button trigger modal -->
+                                <button type="button" class="btn btn-info" data-toggle="modal"
+                                        data-target="#sidebar-mobile">
+										<span>
+											<img src="{{ asset('assets-commun/images/filtrer.svg') }}" class="mr-2">
+										  {{ "Filtrer"|trans }}
+										</span>
+                                </button>
+                                <!-- Modal -->
+                                <div class="modal fade" id="sidebar-mobile" tabindex="-1" role="dialog"
+                                     aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="exampleModalLabel">
+                                                    <img src="{{ asset('assets-commun/images/filtrer.svg') }}"
+                                                         class="mr-2">
+                                                    {{ "Filtrer"|trans }}
+                                                </h5>
+                                                <button type="button" class="close" data-dismiss="modal"
+                                                        aria-label="Close">
+														<span aria-hidden="true">
+															&times;
+														</span>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body">
+
+                                                <hr v-if="Object.keys(liste_marques).length>0"/>
+                                                <h3 class="widget-title mb-0"
+                                                    v-if="Object.keys(liste_marques).length>0">
+                                                    Marques
+                                                </h3>
+                                                <div class="checkbox" v-for="(item , index) in liste_marques">
+                                                    <label>
+                                                        <input type="checkbox" v-model="filtre_marques"
+                                                               :value="index">
+                                                        <span class="text-crope" :title="index">
+																${index}
+															</span>
+                                                        <span class="float-right">
+																(${item})
+															</span>
+                                                    </label>
+                                                </div>
+
+
+                                                <hr v-if="Object.keys(liste_modeles).length>0"/>
+                                                <h3 class="widget-title mb-0"
+                                                    v-if="Object.keys(liste_modeles).length>0">
+                                                    Modèles
+                                                </h3>
+                                                <div class="checkbox" v-for="(item , index) in liste_modeles">
+                                                    <label>
+                                                        <input type="checkbox" v-model="filtre_modeles"
+                                                               :value="index">
+                                                        <span class="text-crope" :title="index">
+																${index}
+															</span>
+                                                        <span class="float-right">
+																(${item})
+															</span>
+                                                    </label>
+                                                </div>
+
+
+                                                <hr v-if="Object.keys(liste_equipements).length>0"/>
+                                                <h3 class="widget-title mb-0"
+                                                    v-if="Object.keys(liste_equipements).length>0">
+                                                    Equipements
+                                                </h3>
+                                                <div class="checkbox" v-for="(item , index) in liste_equipements">
+                                                    <label>
+                                                        <input type="checkbox" v-model="filtre_equipements"
+                                                               :value="index">
+                                                        <span class="text-crope" :title="index">
+																${index}
+															</span>
+                                                        <span class="float-right">
+																(${item})
+															</span>
+                                                    </label>
+                                                </div>
+                                                <hr>
+                                                <h3 class="widget-title mb-0">
+                                                    {{ "Budget"|trans }}
+                                                </h3>
+                                                <vue-slider ref="slider" v-model="filre_prix"
+                                                            :min="min_prix"
+                                                            :max="max_prix"
+                                                            :interval="1" :tooltip-formatter="Tformatter"
+                                                            :tooltip="'always'"></vue-slider>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary"
+                                                        data-dismiss="modal">
+                                                    {{ "Continuer"|trans }}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                            </div>
+                        </div>
+                    {% endif %}
+
+                </template>
+
+            </div>
+        </div>
+    </aside>
+
+</div>
+
+
+
+
+
+
+
+

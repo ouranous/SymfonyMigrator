@@ -29,6 +29,9 @@
             min-width: 80px !important;
             display: inline-block;
         }
+        .d-grid{
+            display:grid;
+        }
     </style>
     <div class="container" id="vjs-list-book-details">
         <div class="membership-content-area">
@@ -44,7 +47,7 @@
                                 {% endif %}
 
                                 {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') and details.State == 'OnRequest' and details.ValidatedAmicale is not defined %}
-                                    <a href="{{ path('validation_amicale',{id:details.Id , code:'SHT'}) }}"
+                                    <a href="{{ path("validation_amicale#{archive ? '_archive' : ''}",{id:details.Id , code:'SHT'}) }}"
                                        class="btn btn-success"
                                        onclick="javascript:return(confirm('Etes-vous certain de vouloir valider cette réservation ?'))"
                                     > {{ "Validation Responsable"|trans }} </a>
@@ -55,6 +58,22 @@
                                        data-id="{{ details.Id }}"
                                        data-voucher="{{ details.Voucher.Num is defined ? details.Voucher.Num : details.Id }}">
                                         <button class="btn btn-small btn-danger"> {{ " Demande d'annulation"|trans }} </button>
+                                    </a>
+                                {% endif %}
+
+                                {% if details.State != 'Cancelled' and allow_cancel_booking == 'true' %}
+                                    <a data-toggle="modal" href="#annulation_reservation"
+                                       onclick="$('#annulation_reservation button[type=submit]').hide()
+                                               $('#annulation_reservation .modal-body').html('Lecture frais d\'annulation en cours ...');
+                                               $.get('{{ path("espace_affilie_annulation_reservation_sht#{archive ? '_archive' : ''}",{id:details.Id,'only-cancellation-fees':1}) }}',function(data) {
+                                               if(data.frais !== undefined){
+                                               $('#annulation_reservation .modal-body').html(data.frais)
+                                               $('#annulation_reservation button[type=submit]').show()
+                                               }else
+                                               $('#annulation_reservation .modal-body').html(data.error)
+
+                                               })">
+                                        <button class="btn btn-small btn-danger"> {{ "Annulation réservation"|trans }} </button>
                                     </a>
                                 {% endif %}
 
@@ -80,13 +99,19 @@
                                 <ul class="pkg-total-list" style=" padding-top: 15px; ">
                                     <li class="total-list-head" style=" padding-bottom: 0px; ">
                                     </li>
-                                    <li>
+                                    <li class="d-grid">
 
                                         <div>
                                             <span class="pull-left"> {{ "Etat Réservation"|trans }} </span>
                                             {% set etat = {Validated:{txt:'Validée',color:'success'},OnRequest:{txt:'Enregistrée',color:'primary'},Cancelled:{txt:'Annulée',color:'danger'}} %}
                                             <span class="pull-right label label-{{ etat[details.State].color }}">
-                                                <b style="font-size: 14px;">{{ etat[details.State].txt }}</b>
+                                                <b style="font-size: 14px;">
+                                                    {% if details.ValidatedAmicale is defined and details.State == 'OnRequest' %}
+                                                        En cours de traitement
+                                                    {% else %}
+                                                        {{ etat[details.State].txt }}
+                                                    {% endif %}
+                                                </b>
                                             </span>
                                         </div>
                                         <br>
@@ -163,7 +188,7 @@
                                             <span class="pull-left"> {{ "Téléphone"|trans }} </span>
                                             <span class="pull-right"><strong>{{ details.Client.Phone }}</strong></span>
                                         </div>
-                                        {% if configAffichage.HOTEL.INPUT_MATRICULE_TARIFS_DISPO == 'oui' %}
+                                        {% if details.Client.Matricule is defined %}
                                             <br>
                                             <div>
                                                 <span class="pull-left"> {{ "Matricule"|trans }} </span>
@@ -179,7 +204,6 @@
                             </div>
 
                         </div>
-
 
                         <div class="info-title">
                             <h2 class="info-title-left">  {{ "Chambres & Occupations"|trans }}
@@ -252,8 +276,13 @@
                                 {% endif %}
                             </li>
                             <li>
-                                <span class="pull-left"> {{ "Total Réservation:"|trans }} </span>
-                                <span class="pull-right">{{ details.TotalPriceB2B }} {{ deviseAgence().symbole }}</span>
+                                <span class="pull-left"> {{ "Total Réservation:"|trans }}</span>
+                                <span class="pull-right"{% if details.State == 'Cancelled' %} style="text-decoration: line-through"{% endif %}>{{ details.TotalPriceB2B }} {{ deviseAgence().symbole }}</span>
+                                {% if details.State == 'Cancelled' %}
+                                    <br>
+                                    <span class="pull-left">{{ "Frais Annulation:"|trans }}</span>
+                                    <span class="pull-right">{{ details.Fee }} {{ deviseAgence().symbole }}</span>
+                                {% endif %}
                             </li>
                         </ul>
                         {% if details.CancellationPolicy is defined and details.CancellationPolicy|length>0 %}
@@ -337,6 +366,7 @@
         </div>
 
     </div>
+
     <div id="demande_annulation" class="modal fade">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -355,6 +385,31 @@
                         </button>
                         <button type="submit" class="btn btn-primary"
                                 id="envoyer-demande"> {{ "Envoyer votre demande"|trans }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="annulation_reservation" class="modal fade">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form method="post"
+                      action="{{ path("espace_affilie_annulation_reservation_sht#{archive ? '_archive' : ''}",{id:details.Id}) }}">
+                    <div class="modal-header">
+                        <h5 class="modal-title"> {{ "Annulation réservation"|trans }}</h5>
+                    </div>
+
+                    <div class="modal-body" style="text-align: center;font-size: 20px">
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-link" data-dismiss="modal"
+                                id="fermer-conf-hotel"> {{ "Fermer"|trans }}
+                        </button>
+                        <button type="submit" class="btn btn-primary"> {{ "Confirmer l'annulation"|trans }}
                         </button>
                     </div>
                 </form>
@@ -382,17 +437,17 @@
                 $('.modal#demande_annulation .modal-title').html("Demande d'annulation #" + $(this).data('voucher'));
                 $('.modal#demande_annulation .modal-body').html("Téléchargement des données en cours ...");
                 $('.modal#demande_annulation .modal-footer').hide();
-                var action = ' {{ domaineBack() }}/espace_amicale/send-demande-annulation/' + $(this).data('id');
+                var action = '{{ path("espace_affilie_reservation_send_request_cancellation#{archive ? '_archive' : ''}",{id:details.Id}) }}';
 
                 $.ajax({
-                    url: '/espace-affilie/load-demande-annulation/' + $(this).data('id'),
+                    url: `/espace-affilie/load-demande-annulation/${$(this).data('id')}/SHT`,
 
                     // data: {index: index},
                     dataType: 'html',
                     type: 'POST',
                     success: function (content) {
                         $('.modal#demande_annulation .modal-body').html(content);
-                        $('.modal#demande_annulation form').attr('action', action + '?client={{ app.session.get('client')['id'] }}&redirect={{ path(app.request.get('_route'),app.request.get('_route_params')) }}');
+                        $('.modal#demande_annulation form').attr('action', action);
                         $('.modal#demande_annulation .modal-footer').show();
                     },
                     error: function (jqXHR) {

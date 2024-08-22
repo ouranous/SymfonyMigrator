@@ -1,5 +1,51 @@
-<link href="{{ asset('assets-commun/css/header-commun.css') }}" rel="stylesheet" type="text/css"/>
+{#<link href="{{ asset('assets-commun/css/header-commun.css') }}" rel="stylesheet" type="text/css"/>#}
+<div class="container-fluid">
+
+    <div class="top-common visible-sm visible-xs">
+        <div class="row">
+
+            <ul class="social-custom list-inline text-center">
+
+
+                {% if reseauxSociaux and reseauxSociaux.facebook  is not null %}
+
+                    <li class="list-inline-item">
+                        <a class="facebook" href="{{ reseauxSociaux.facebook }}">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+
+                    </li>
+                {% endif %}
+                {% if reseauxSociaux and reseauxSociaux.twitter  is not null %}
+                    <li>
+                        <a class="twitter" href="{{ reseauxSociaux.twitter }}">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                    </li>
+                {% endif %}
+                {% if reseauxSociaux and reseauxSociaux.instagram  is not null %}
+                    <li>
+                        <a class="pinterest" href="{{ reseauxSociaux.instagram }}">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                    </li>
+                {% endif %}
+                {% if reseauxSociaux and reseauxSociaux.youtube  is not null %}
+                    <li>
+                        <a class="youtube" href="{{ reseauxSociaux.youtube }}">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </li>
+                {% endif %}
+
+
+            </ul>
+
+        </div>
+    </div>
+</div>
 <header class="header-mobile visible-sm visible-xs" id="filtre-v1">
+
 
     <div class="container">
 
@@ -20,18 +66,53 @@
                  </a>
             </span>
         </div>
-        <a href="/"> <img src="{{ src_logo }}" class="logo-responsive" alt="{{ alt_logo }}"></a>
+        <a href="/">
+            <img src="{{ src_logo }}" class="logo-responsive" alt="{{ alt_logo }}">
+        </a>
 
         <nav class="navbar">
 
 
             <ul class="menu-ul">
                 <li class="{#active#}"><a href="/ ">ACCUEIL</a></li>
+
+                {% if hasModule('sejour') %}
                 <li><a href="{{ path('sejour_hotel_availability') }} ">HÔTELS </a></li>
-                <li><a href="{{ path('front_voyageorganise_liste') }}">VOYAGES ORGANISÉS</a></li>
-                <li><a href="{{ path('front_omraorganise_liste') }}">Omra</a></li>
-                <li><a href="{{ path('front_circuitorganise_liste') }}"> CIRCUITS </a></li>
-                <li><a href="{{ path('front_croisieres_liste') }}"> CROISIÈRES </a></li>
+                {% endif %}
+                {% if hasModule('voyages-package') %}
+                    <li><a href="{{ path('front_package_liste') }} ">VOYAGES ORGANISÉS</a></li>
+                {% endif %}
+                {% if hasModule('voyages-organise') %}
+                <li><a href="{{ path('front_voyageorganise_liste') }}" class="navitem-vo">VOYAGES ORGANISÉS</a></li>
+
+                    <li><a href="{{ path('front_voyagecarte_liste') }}" class="navitem-vc">Voyages à la carte</a></li>
+                <li><a href="{{ path('front_omraorganise_liste') }}" class="navitem-omra">Omra</a></li>
+                <li><a href="{{ path('front_circuitorganise_liste') }}" class="navitem-circuits"> CIRCUITS </a></li>
+                <li><a href="{{ path('front_croisieres_liste') }}" class="navitem-croisieres"> CROISIÈRES </a></li>
+                {% endif %}
+                {% if hasModule('vol') %}
+                    <li><a href="{{ path('vol') }} "> VOL</a></li>
+                {% if hasModule('billetterie-avion-xml') %}
+                    <li><a href="{{ path('availibilityVol') }}"> BILLETTERIE AVION </a></li>
+                {% endif %}
+                {% endif %}
+                {% if hasModule('location-voiture') %}
+                    {% if hasModule('location-voiture-xml') %}
+                        <li><a href="{{ path('availibility') }} "> LOCATION VOITURE</a></li>
+                    {% endif %}
+                {% endif %}
+                {% if hasModule('billetterie-maritime-xml') %}
+                    <li><a href="{{ path('liste') }} ">MARITIME </a></li>
+                {% endif %}
+
+
+                {% for article in ArticlesElement().desktop %}
+                    {% if article.code=="agence" %}
+                        {% for ele in article.elements %}
+                            <li><a href="{{ ele.texte|raw }}"> Nos Agences </a></li>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
 
                 {% if is_granted('IS_AUTHENTICATED_FULLY') %}
                     <li><a href="{{ path('contact') }} ">CONTACT</a></li>
@@ -52,26 +133,70 @@
                                     class="social-icon-svg"
                                     alt=""> Se connecter</a>
                     </li>
-                    <li class="list-inline">
-                        <a href="{{ path('app_register') }}" class="btn btn-connect text-white"><img
-                                    src="{{ asset('assets-commun/images/icons/bienvenue.svg') }}"
-                                    class="social-icon-svg"
-                                    alt="">
-                            S'inscrire</a>
-                    </li>
+                    {% if disableRegistration == 'false' %}
+                        <li class="list-inline">
+                            <a href="{{ path('app_register') }}" class="btn btn-connect text-white"><img
+                                        src="{{ asset('assets-commun/images/icons/bienvenue.svg') }}"
+                                        class="social-icon-svg"
+                                        alt="">
+                                S'inscrire</a>
+                        </li>
+                    {% endif %}
                 {% else %}
 
                     <li class="list-inline btn-group" id="dropdown-login">
                         <div class="dropdown-toggle dropdown-login-btn" type="button"
                              data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                             <img src="{{ asset('assets-commun/images/icons/bienvenue.svg') }}"
-                                 class="social-icon-svg" alt=""> Bienvenue {{ client.nomPrenom }}
+                                 class="social-icon-svg" alt=""> Bienvenue {{ client ? client.nomPrenom : '' }}
                             <span class="caret"></span>
                         </div>
+
                         <ul class="dropdown-menu">
-                            <li><a href="{{ path('espace_affilie_reservations') }}">Votre Espace</a></li>
+                            {% if not client.hideListRservation %}
+                                {% if hasModule('sejour') or hasModule('voyages-organise') or hasModule('voyages-package') or hasModule('vol-package') %}
+                                    <li class="dropdown-header text-orange">
+
+                                    </li>
+                                    {% for route in routeReservation() %}
+                                        <li class="{{ route.route_liste }}">
+                                            <a href="{{ path(route.route_liste) }}">
+                                                {{ ("Réservations " ~ route.libelle)|trans }}
+                                            </a>
+                                        </li>
+                                    {% endfor %}
+
+                                    {% if app.request.server.has('FLIGHTS_WORLDSOFT_SUB_DOMAINE') and hasModule('vol') %}
+                                        <li class="flight-queue"><a
+                                                    href="{{ app.request.server.get('FLIGHTS_WORLDSOFT_SUB_DOMAINE') }}/#!/flight-queue">  {{ "Réservations Vol"|trans }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% endif %}
+
+                                {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
+
+                                    <li><a href="{{ path('espace_affilie_reglements') }}"> Réglements </a></li>
+                                    <li><a href="{{ path('espace_affilie_balance') }}"> Balance</a></li>
+
+                                    {% if not (amicale and amicale.configs.HIDE_LIST_FACTURE is defined and amicale.configs.HIDE_LIST_FACTURE|upper == 'TRUE') %}
+                                        <li><a href="{{ path('espace_affilie_factures') }}"> Factures et avoirs</a></li>
+                                    {% endif %}
+
+                                    <li><a href="{{ path('espace_agence_utilisateurs') }}"> Utilisateurs</a>
+                                    </li>
+
+                                    <li><a href="{{ path('espace_agence_profile') }}"> Etablissement</a></li>
+
+                                    {% if is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
+                                        <li><a href="{{ path('espace_agence_marges') }}"> Marges</a></li>
+                                    {% endif %}
+
+                                {% endif %}
+                            {% endif %}
+                            <li><a href="{{ path('app_change_password') }}">Changer le mot de passe</a></li>
                             <li><a href="{{ path('app_logout') }}">Se déconnecter</a></li>
                         </ul>
+
                     </li>
                 {% endif %}
 
@@ -81,7 +206,7 @@
                     <div class="navi background-solde d-flex align-items-start">
 
                         <a href="javascript:void(0);">
-                                         <span  class="glyphicon glyphicon-refresh"
+                                         <span class="glyphicon glyphicon-refresh"
                                                onclick="var $this=$(this);$this.addClass('fa-spin'); $.get('{{ path('espace_affilie_solde') }}',function(data) {
                                                        $this.removeClass('fa-spin');
                                                        $('.header-right-solde #date').html(data.date)
@@ -173,7 +298,7 @@
 
 <script>
     function openNav() {
-        document.getElementById("myNav").style.width = "100%";
+        document.getElementById("myNav").style.width = "100vw";
     }
 
     function closeNav() {

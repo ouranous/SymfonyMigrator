@@ -1,0 +1,96 @@
+{% extends "FrontCommun/base.html.twig" %}
+{% block title %}Succès{% endblock %}
+
+{% block body %}
+    <section id="section-body">
+        <div class="container">
+            <div class="membership-content-area"
+                 style="box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);">
+                <div class="membership-done-block white-block">
+                    <div class="done-block-inner">
+                        <div class="done-icon"><i class="fa fa-check"></i></div>
+                        <h2>  {{ "Demande de réservation effectuée avec succès!"|trans }}  </h2>
+                        <p>  {{ "Cher(e) Mr/ Mme"|trans }} {{ success.Resultat.nomPrenom }}</p>
+                        <p style=" margin-bottom: 0px; ">  {{ "Nous avons bien pris en considération votre demande de réservation de billet d'avion "|trans }}
+                              {{ "le"|trans }} {{ success.Resultat.date_emission|date('Y-m-d') }} {{ "et ce comme suit:"|trans }}</p>
+
+                        <ul class="pkg-total-list">
+                            <li>
+                                <span class="pull-left" style=" text-align: left; ">
+                                    {% if success.Resultat.timbre  > 0 %}{{ "Timbre fiscal:"|trans }} <br>{% endif %}
+                                    {{ "Total Réservation:"|trans }}<br>
+
+                                    <br> {{ "Modalité de paiement choisie:"|trans }}
+                                </span>
+
+                                <span class="pull-right" style=" text-align: right; ">
+                                    {% if success.Resultat.timbre  > 0 %}<strong>{{ success.Resultat.timbre }} {{ deviseSelected().symbole }}</strong><br>{% endif %}
+                                    {{ success.Resultat.total }} {{ deviseSelected().symbole }} <br>
+                                    <br>{% if success.Resultat.type_payement == 2 or success.Resultat.type_payement == 12 %} {{ "Paiement en ligne"|trans }} {% else %} {{ "A l'agence"|trans }}{% endif %} </span>
+                            </li>
+                        </ul>
+
+
+                        <p style=" margin-top: 25px; ">
+                            {% if success.Resultat.statut_xml == 'CONFIRMED' %}
+                            {{ "Votre réservation est confirmée, un mail de confirmation vous a été envoyée à votre boîte mail."|trans }}<br>
+                            {{ "Un conseiller de"|trans }} {{ agence.marqueCommerciale }}   {{ "vous contactera afin de finaliser votre demande. Pour plus d'informations veuillez nous contacter au"|trans }} {{ agence.tel1 }}.</p>
+                        {% else %}
+                            {{ "Votre réservation est en cours de traitement. "|trans }} <br>
+                            {{ "Veuillez s'il vous plaît nous contacter afin de finaliser votre demande au"|trans }} {{ agence.tel1 }}.
+
+                        {% endif %}
+                        </p>
+                        <a href="/" class="btn btn-primary btn-long">  {{ "Revenir à la page d'accueil"|trans }} </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('assets-commun/js/confetti.browser.min.js') }}"></script>
+    <script>
+        // ************************* BEGIN confetti ********************************
+        var count = 200;
+        var defaults = {
+            origin: {y: 0.7}
+        };
+
+        function fire(particleRatio, opts) {
+            confetti(Object.assign({}, defaults, opts, {
+                particleCount: Math.floor(count * particleRatio)
+            }));
+        }
+
+        fire(0.25, {
+            spread: 26,
+            startVelocity: 55,
+        });
+        fire(0.2, {
+            spread: 60,
+        });
+        fire(0.35, {
+            spread: 100,
+            decay: 0.91,
+            scalar: 0.8
+        });
+        fire(0.1, {
+            spread: 120,
+            startVelocity: 25,
+            decay: 0.92,
+            scalar: 1.2
+        });
+        fire(0.1, {
+            spread: 120,
+            startVelocity: 45,
+        });
+        // ************************* END confetti ********************************
+
+    </script>
+{% endblock %}
+
+

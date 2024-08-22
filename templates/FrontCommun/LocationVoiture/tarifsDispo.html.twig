@@ -1,0 +1,561 @@
+{% extends "FrontCommun/base.html.twig" %}
+{% block title %}{{ "Détails Réservation"|trans }}{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+    {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+        <link rel="stylesheet" href="{{ asset('assets-commun/css/numerotation-form.css') }}">
+    {% endif %}
+    {% if file_exists('assets/css/location.css') %}
+        <link href="{{ asset('assets/css/location.css') }}" rel="stylesheet" type="text/css"/>
+    {% else %}
+        <link href="{{ asset('assets-commun/css/location.css') }}" rel="stylesheet" type="text/css"/>
+    {% endif %}
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/readmore.css') }}">
+{% endblock %}
+
+{% block body %}
+
+    <div class="container">
+
+        <div class="row">
+            <div class="col-lg-8 col-md-8 col-sm-12">
+
+
+
+                    <form action="{{ path('saveReservationLocation') }}" method="post"
+                           id="tarif_dispo">
+                        <div class="widget-info">
+                        {% set step=1 %}
+                        <div class="info-title">
+
+                            <h2 class="info-title-left">
+                                {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                    <strong>{{ step }}</strong>
+                                    {% set step=step+1 %}
+                                {% endif %}
+                                <i class="icon-file-text3 position-left"></i>
+                                {{ "Informations concernant le conducteur"|trans }}
+                            </h2>
+
+                        </div>
+                        {% include checkCustomTemplate('LocationVoiture/conducteurs.html.twig') %}
+
+                        </div>
+                        <div class="widget-info">
+                        <div class="info-title">
+                            <h2 class="info-title-left">
+                                {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                    <strong>{{ step }}</strong>
+                                    {% set step=step+1 %}
+                                {% endif %}
+                                {{ "Mode de paiement"|trans }}
+                            </h2>
+                        </div>
+
+
+                        <div class="step">
+                            <ul class="nav nav-tabs">
+                                {% if checkRate.Resultat.car.availability == 0 %}
+                                    {% set methodPayment = methodPayment|filter((v, k) => v != 'Paiement en ligne')|slice(0) %}
+                                    {% set typePayment = typePayment|filter((v, k) => k != '1')|slice(0) %}  {# pour le moment filter with k, psq on connait que k=1 c'est pour paiement en ligne #}
+                                {% endif %}
+                                {% for method in methodPayment %}
+                                    <li {% if loop.first %}class="active"{% endif %}>
+                                        <a data-toggle="tab"
+                                           onclick="$('[name=payment_type][value=\'{{ typePayment[loop.index0][0]['value'] }}\']').prop('checked',true)"
+                                           href="#method{{ loop.index }}"><b>{{ method }}</b></a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                            <div class="tab-content">
+                                {% for type in typePayment %}
+                                    <div id="method{{ loop.index }}"
+                                         class="tab-pane {% if loop.first %}fade in active{% endif %}">
+                                        {% for item in type %}
+                                            <div class="custom-control custom-radio">
+                                                <label class="custom-control-label">
+                                                    <input type="radio" name="payment_type"
+                                                           {% if loop.parent.loop.first and loop.first %}checked{% endif %}
+                                                           value="{{ item.value }}" class="custom-control-input">
+                                                    {{ item.libelle|raw }}
+                                                    {% if item.avance is defined %}
+                                                        <input type="hidden" value="{{ item.avance }}" id="avancePour">
+                                                    {% endif %}
+                                                </label>
+                                            </div>
+                                        {% endfor %}
+                                        {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
+                                            <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+                                        <article id="content">
+                                            {% for pointvente in pointsventes %}
+                                                <div class="custom-control custom-radio pt-vente-tarif">
+
+                                                    <label class="custom-control-label">
+                                                        <input type="radio"
+                                                               {% if loop.first %}checked{% endif %}
+                                                               name="point_vente" value="{{ pointvente.id }}"
+                                                               class="custom-control-input pointvente">
+                                                        <span class="font-weight-500-libelle"> {{ pointvente.libelle }}</span>
+
+
+                                                        <p class="mb-1">
+
+                                                            <i class="fa fa-map-marker"></i> {{ pointvente.adresse }}
+
+                                                            <br>
+
+                                                            <i class="fa fa-phone-alt"></i> {{ "Tél:"|trans }} {{ pointvente.tel }}
+
+                                                        </p>
+
+                                                    </label>
+
+                                                </div>
+
+                                            {% endfor %}
+                                        </article>
+                                            {% if  pointsventes|length > 2  %}
+                                                <div   class="position-read-more">
+                                                    <button id="read-more">
+                                                        Afficher Plus
+                                                    </button>
+                                                </div>
+                                            {% endif %}
+                                        {% endif %}
+
+
+                                        {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
+                                            <h5> {{ "Coordonnées Bancaire :"|trans }}</h5>
+                                            <p>{{ rib|raw }}</p>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <hr/>
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" name="" required value="option1" >
+                                {{ " En cliquant sur Finalisez ma réservation vous confirmez accepter nos "|trans }} <a
+                                        href="javascript:void(-1)" class="text-danger"
+                                        onClick="popup()"> {{ "conditions générales de vente."|trans }}</a>
+                            </label>
+                        </div>
+                        {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                            <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
+                            <br>
+                        {% endif %}
+
+                        {% for offre in checkRate.Resultat.car.offers %}
+                            <input type="hidden" value="{{ offre.code }}" id="offers">
+                        {% endfor %}
+                        <input type="hidden" name="params" id="params" value="{{ params|join('os2023-04-12') }}">
+                        <input type="hidden" name="availability" id="availability"
+                               value='{{ checkRate.Resultat.car.availability }}'>
+                        <input type="hidden" name="totalVente" id="totalVente"
+                               value='{{ checkRate.Resultat.car.totalAmount }}'>
+                        <input type="hidden" name="voitureXmlName" value="{{ checkRate.Resultat.car.name }}">
+                        <input type="hidden" name="voitureXmlCategory"
+                               value="{{ checkRate.Resultat.car.category.name }}">
+                        <input type="hidden" name="voitureXmlCategoryId"
+                               value="{{ checkRate.Resultat.categoryId }}">
+                        <input type="hidden" name="voitureXmlNum" value="{{ checkRate.Resultat.carId }}">
+                        <input type="hidden" name="optionsId" id="optionsId">
+                        <input type="hidden" name="optionsName" id="optionsName">
+                        <input type="hidden" name="totalOptions" id="totalOptionsVente">
+                        <input type="hidden" name="totalOptionsAchat" id="totalOptionsXml">
+                        <input type="hidden" name="total" id="totalXml">
+                        <input type="hidden" name="optionsPrice" id="optionsPrice"> {##}
+                        <input type="hidden" name="nbreJrsLocation" value="{{ nbreJrsLocation }}">
+                        <input type="hidden" name="optionsPrices"
+                               id="optionsPrices"> {# price of options from xml withoud calcul #}
+                        <input type="hidden" name="optionsPriceXml"
+                               id="optionsPriceXml"> {# priceAchat of options from xml withoud calcul #}
+                        <input type="hidden" name="nbreJrsLocation" value="{{ nbreJrsLocation }}">
+                        <input type="hidden" value='{{ checkRate.Resultat.car.cancellationPolicies|json_encode }}'
+                               name="annulation">
+                        <input type="hidden" value='{{ checkRate.Resultat.car.priceIncluded|json_encode }}'
+                               name="tarifInclus">
+                        <input type="hidden" value='{{ checkRate.Resultat.car.terms|json_encode }}'
+                               name="conditionsLocation">
+                        <input type="hidden" value='{{ checkRate.Resultat.log|json_encode }}' name="logs">
+                        <input type="hidden" id="totalAvance" name="totalAvance">
+
+                        <div class="text-right mt-4">
+                            <input type="hidden" name="data" value="{{ data }}">
+                            <button type="submit"
+                                    class="btn btn-success btn-submit">{{ "Finalisez ma réservation"|trans }} </button>
+                        </div>
+                        </div>
+                    </form>
+
+
+
+
+            </div>
+            <div class="col-lg-4 col-md-4 col-sm-12">
+                <div class="card shadow  border  ">
+
+
+                    <div class="bg-head-color"> {#{{ "Détails Voiture"|trans }}#}
+                        <div class="titreModele p-2">
+                                       <span> {{ checkRate.Resultat.car.name }}
+                                        , {{ checkRate.Resultat.car.category.name }}</span>
+                            {% if checkRate.Resultat.car.availability == 0 %} <span
+                                    class="label label-warning">{{ "Sur demande"|trans }}</span>
+                            {% else %}
+                                <span class="label label-success"> {{ "Disponible"|trans }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="card-body p-2">
+                        {% set nbreBaggage = 0 %}
+                        {% if checkRate.Resultat.car.equipment.largeBag is not empty %}
+                            {% set largeBag = checkRate.Resultat.car.equipment.largeBag %}
+                            {% set nbreBaggage = nbreBaggage + largeBag %}
+                        {% endif %}
+                        {% if checkRate.Resultat.car.equipment.smallBag is not empty %}
+                            {% set smallBag = checkRate.Resultat.car.equipment.smallBag %}
+                            {% set nbreBaggage = nbreBaggage + smallBag %}
+                        {% endif %}
+
+                        <div id="modal_equipment" class="modal fade equipment"
+                             tabindex="-1">
+                            <div class="modal-dialog modal-md">
+                                <div class="modal-content">
+                                    <div class="modal-header bg-primary">
+                                        <h6 class="modal-title"
+                                            style="padding: 0;">{{ "Equipements"|trans }}</h6>
+                                        <button type="button" class="close" data-dismiss="modal">&times;
+                                        </button>
+                                    </div>
+
+                                    <div class="modal-body"
+                                         style="overflow:hidden;">
+                                        <div class="row">
+                                            {{ checkRate.Resultat.car.equipment.more|raw }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                {% if checkRate.Resultat.car.images %}
+
+                                    <img src="{{ asset(checkRate.Resultat.car.images|first) }}"
+                                         alt="{{ checkRate.Resultat.car.name }}" class="card-img-top">
+
+                                {% endif %}
+                            </div>
+                            <div class="col-md-12 ">
+                                <ul class="list-inline">
+                                    <li class="list-inline-item">
+                                        <i class="bi bi-person-circle mr-2"></i>{{ checkRate.Resultat.car.equipment.seats }}
+                                    </li>
+
+                                    <li class="list-inline-item">
+                                        <i class="bi bi-briefcase"></i> {{ nbreBaggage }}
+                                    </li>
+
+                                    <li class="list-inline-item">
+                                        <i class="bi bi-ev-front"></i>
+                                        {{ checkRate.Resultat.car.equipment.dors }}
+                                    </li>
+
+                                    {% if checkRate.Resultat.car.equipment.ac is not empty %}
+                                        <li><i class="bi bi-gear"></i> {{ "Climatiseur"|trans }} </li>
+
+                                    {% endif %}
+                                </ul>
+                                <ul>
+                                    {% if checkRate.Resultat.car.equipment.gearbox is not empty %}
+                                        <li><i class="fa fa-road"
+                                               aria-hidden="true"></i>
+                                            {% if checkRate.Resultat.car.equipment.gearbox == 'M' %} {{ "Boîte Manuelle"|trans }}
+                                            {% elseif checkRate.Resultat.car.equipment.gearbox == 'A' %} {{ "Boîte Automatique"|trans }}
+                                            {% endif %}
+                                        </li>
+                                    {% endif %}
+
+                                    <li>
+                                        <i class="bi bi-fuel-pump"></i>
+                                        {% if checkRate.Resultat.car.equipment.fuel == 'E' %} {{ "Essence"|trans }}
+                                        {% else %} {{ checkRate.Resultat.car.equipment.fuel }}
+                                        {% endif %}
+                                    </li>
+
+                                    <li>
+
+
+                                        {% if checkRate.Resultat.car.equipment.more is not empty %}
+                                            <button type="button" class="btn btn-link btn-lg" data-toggle="modal"
+                                                    data-target="#equipement">
+                                                {{ "EQUIPEMENTS"|trans }} <i class="fa fa-info-circle info"
+                                                                             title=""> </i>
+
+
+                                            </button>
+                                            <div class="modal fade" id="equipement" tabindex="-1" role="dialog"
+                                                 aria-labelledby="modalLabel" aria-hidden="true">
+                                                <div class="modal-dialog" role="document">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <button type="button" class="close" data-dismiss="modal"
+                                                                    aria-label="Close">
+                                                                <span aria-hidden="true">&times;</span>
+                                                            </button>
+                                                            <h4 class="modal-title" id="modalLabel">EQUIPEMENTS</h4>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <div id="tooltip-content">
+                                                                <div id="tt-content">
+                                                                    {{ checkRate.Resultat.car.equipment.more|raw }}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary"
+                                                                    data-dismiss="modal">Fermer
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    </li>
+                                </ul>
+
+                            </div>
+
+
+                            <div class="col-md-12">
+
+                                <h4 class="title-card-price">
+                                    {{ "Détails Réservation"|trans }}
+                                </h4>
+
+                                <h5>{{ "Départ"|trans }}</h5>
+
+                                <p class="mb-0">
+                                    <i class="bi bi-geo-alt mr-2"></i>{{ lieu_depart ? lieu_depart : 'agence' }}
+                                </p>
+                                <p class="mb-0">
+                                    <i class="bi bi-calendar-check mr-2"></i> {{ dateDebut|date('d/m/Y H:i') }}
+                                </p>
+
+                            </div>
+                            <div class="col-md-12">
+                                <h5>{{ "Retour"|trans }}</h5>
+
+                                <p class="mb-0">
+                                    <i class="bi bi-geo-alt mr-2"></i> {{ lieu_arrivee ? lieu_arrivee : 'agence' }}
+                                </p>
+                                <p class="mb-0">
+                                    <i class="bi bi-calendar-check mr-2"></i>{{ dateArrivee|date('d/m/Y H:i') }}
+                                </p>
+
+                            </div>
+                            <div class="col-md-12">
+                                <h5>{{ "Durée"|trans }}</h5>
+                                <label>{{ nbreJrsLocation }} {{ " jour(s)"|trans }}</label>
+                            </div>
+
+
+                            <div class="col-md-12">
+                                <h4 class="title-card-price"> {{ "Détails Prix"|trans }} </h4>
+
+
+                                <h5>{{ "Services additionnels"|trans }}</h5>
+                                <div id="optionsService">
+                                    <input type="hidden" name="options" id="options"
+                                           value='{{ checkRate.Resultat.car.options|json_encode|raw }}'>
+
+                                    {% for option in checkRate.Resultat.car.options %}
+                                        {% set price = option.price * nbreJrsLocation %}
+                                        {% set priceXml = option.priceXml * nbreJrsLocation %}
+                                        <div class="group-input">
+                                            <input type="checkbox" name="service_add" value="{{ option.optionId }}"
+                                                   data-price="{% if option.name == 'Siège bébé' %}{{ price|number_format(3) }}{% else %} {{ option.price|number_format(3) }} {% endif %}"
+                                                   class="styled" onchange="prixOptions()"
+                                                   data-price-xml="{% if option.name == 'Siège bébé' %}{{ priceXml|number_format(3) }}{% else %} {{ option.priceXml|number_format(3) }} {% endif %}"
+                                                   class="styled" onchange="prixOptions()"
+                                                   data-total-timbre="{% if checkRate.Resultat.timbre != 0 %}{{ (checkRate.Resultat.car.totalAmount + checkRate.Resultat.timbre)|number_format(3) }}{% else %}{{ checkRate.Resultat.car.totalAmount|number_format(3) }}{% endif %}"
+                                                   data-total="{{ checkRate.Resultat.car.totalAmount|number_format(3) }}"
+                                                   data-price-option="{{ option.price|number_format(3) }}"
+                                                   data-priceXml-option="{{ option.priceXml|number_format(3) }}"
+                                                   data-name="{{ option.name }}" data-id="{{ option.optionId }}">
+
+                                            <label>{{ option.name }} :
+                                                {% if option.name == 'Siège bébé' %}
+                                                    <span>{{ price|number_format(3) }} {{ checkRate.Resultat.car.currency }} {{ " (soit "|trans }} {{ option.price|number_format(3) }} {{ checkRate.Resultat.car.currency }} {{ " par jour)"|trans }} </span>
+                                                {% else %}
+                                                    <span>{{ option.price|number_format(3) }} {{ checkRate.Resultat.car.currency }}</span>
+                                                {% endif %}
+
+                                            </label>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+
+                                <h5>{{ "Montant à payer"|trans }}</h5>
+
+                                    <div class="col-xs-12 bg-light p-2">
+                                        <div class="col-xs-8">{{ "Total location "|trans }} {{ nbreJrsLocation }} {{ " jours(s) : " }}</div>
+
+                                        <div class="col-xs-4 text-end">  {{ checkRate.Resultat.car.totalAmount|number_format(3) }} {{ checkRate.Resultat.car.currency }}</div>
+
+
+                                        <div class="col-xs-8">{{ "Options : "|trans }} </div>
+
+                                        <div class="col-xs-4 text-end">
+                                            <label id="totalOptions">0 </label> {{ checkRate.Resultat.car.currency }}
+                                        </div>
+
+                                        {% if checkRate.Resultat.timbre != 0 %}
+                                            <div class="col-xs-8">{{ "Timbre fiscale : "|trans }} </div>
+
+                                            <div class="col-xs-4 text-end">
+                                                <label id="totalOptions">{{ checkRate.Resultat.timbre|number_format(3) }}</label> {{ checkRate.Resultat.car.currency }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+
+                                <div class="mt-2">
+                                    <div class="col-xs-12 ">
+                                        <div class="col-xs-7 control-label">
+                                            {{ "Montant total TTC : "|trans }}
+                                        </div>
+                                        <div class="col-xs-5 my-total text-end">
+                                            <label id="total">
+                                                {% if checkRate.Resultat.timbre != 0 %}
+                                                    {% set total = checkRate.Resultat.car.totalAmount + checkRate.Resultat.timbre %}
+                                                {% else %}
+                                                    {% set total = checkRate.Resultat.car.totalAmount %}
+                                                {% endif %}
+                                                {{ total|number_format(3) }}
+                                                {#{{ checkRate.Resultat.car.totalAmount|number_format(3) }}#} </label>
+
+                                                {{ checkRate.Resultat.car.currency }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+{% endblock %}
+{% block jquery %}
+    <script>
+        $(document).ready(function () {
+            $('i.info').tooltip({
+                content: $('#tooltip-content').html()
+            });
+        });
+
+        function prixOptions() {
+            var options = [];
+            var total = $(`#optionsService [type=checkbox]`).attr('data-total');
+            var total_timbre = $(`#optionsService [type=checkbox]`).attr('data-total-timbre');
+            var totalOptions = 0;
+            var total_options = 0;
+            var totalOptionsXml = 0;
+            var total_options_xml = 0;
+            var optionsName = [];
+            var optionsId = [];
+            var optionsPrices = [];
+            var optionsPriceXml = [];
+            var totalAvanceOptions;
+            var totalAvanceInitial = $('#total_avance_initial_lv').val();
+            var totalAvanceNouveau;
+
+            $($(`#optionsService [type=checkbox]:checked`)).each(function () {
+                options.push($(this).attr('data-price'));
+                optionsPrices.push($(this).attr('data-price-option'));
+                optionsPriceXml.push($(this).attr('data-priceXml-option'));
+                totalOptions +=  Number($(this).attr('data-price'));
+                total_options = totalOptions.formatMoney(3, ',', ' ')
+                totalOptionsXml += Number($(this).attr('data-price-xml'));
+                total_options_xml = totalOptionsXml.formatMoney(3, ',', ' ');
+                total = Number($(this).attr('data-total')) + totalOptions;
+                total_timbre = Number($(this).attr('data-total-timbre')) + totalOptions;
+                optionsName.push($(this).attr('data-name'));
+                optionsId.push($(this).attr('data-id'));
+            });
+
+            if ($('#avancePour').val() > 0) {
+                totalAvanceOptions = (totalOptions * $('#avancePour').val()) / 100
+                totalAvanceNouveau = Number(totalAvanceInitial) + totalAvanceOptions;
+
+                $('#avance_lv').html(totalAvanceNouveau);
+                $('#totalAvance').val(totalAvanceNouveau);
+            }
+
+            $('#totalOptions').html(total_options);
+            $('#total').html(total_timbre);
+            $('#totalOptionsXml').val(totalOptionsXml);
+            $('#totalOptionsVente').val(total_options);
+            $('#totalXml').val(total);
+            $('#optionsId').val(optionsId);
+            $('#optionsName').val(optionsName);
+            $('#optionsPrice').val(options);
+            $('#optionsPrices').val(optionsPrices);
+            $('#optionsPriceXml').val(optionsPriceXml);
+        }
+
+        if ($('#totalAvance').val() == '') {
+            $('#totalAvance').val($('#total_avance_initial_lv').val())
+        }
+
+        function popup() {
+            window.open("{{ path('condition_vente',{produit:'LV'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+        }
+    </script>
+    <script>
+
+        $(document).on('click', '.pointvente', function () {
+
+            $('input:not(:checked)').parent().removeClass("pt-vente-select");
+            $('input:checked').parent().addClass("pt-vente-select");
+        });
+
+        /*add with HtMl syntax in custom projects Please do not delete it CHD*/
+        const article = document.querySelector("#content");
+        const button = document.querySelector("#read-more");
+
+        button.addEventListener("click", readMore);
+
+        function readMore() {
+            if (article.className == "open") {
+                // Read less
+                article.className = "";
+
+                button.innerHTML = "Afficher plus";
+            }
+            else
+            {
+                article.className = "open";
+                button.className="position-relative"
+                button.innerHTML = "Afficher moins";
+            }
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% include checkCustomTemplate("Transfert/availability/vuejs-components/item-car-content.html.twig") %}
+
+<script>
+    let itemCar = {
+        template: "#item-car",
+        props: ['response', 'index_car'],
+        data: function () {
+            return {
+                passagers: vjsTransfertSearch.passagers,
+                bagage: vjsTransfertSearch.bagage
+            }
+        },
+        computed: {
+            car: function () {
+                return {
+                    photo: this.response.Car.Image== null?'{{ asset('assets-commun/images/img_placeholder.jpg') }}':this.response.Car.Image,
+                    prix: parseFloat(this.response.Price).formatMoney(3, ',', ' '),
+                    basePrix: parseFloat(this.response.BasePrice).formatMoney(3, ',', ' '),
+                    equipements: this.response.Car.Equipements,
+                    modele: this.response.Car.Modele,
+                    marque: this.response.Car.Marque
+                }
+            }
+        },
+        mounted() {
+        },
+        methods: {
+            tarifDispo: function () {
+                var BookingCreation = utf8_to_b64(JSON.stringify({
+                    CarBooking: {
+                        Horaire: this.response.Horaire,
+                        Client: {
+                            {% if is_granted('ROLE_CLIENT_B2B') %}
+                            Name: '{{ client.nomPrenom }}',
+                            Email: '{{ client.email ? client.email : amicale.email }}',
+                            GSM: '{{ client.tel ? client.tel : amicale.tel }}',
+                            Adresse: '{{ client.adresse ? client.adresse : amicale.adresse }}',
+                            {% else %}
+                            Name: '',
+                            Email: '',
+                            GSM: '',
+                            Adresse: '',
+                            {% endif %}
+                            Comment: '',
+                            Matricule: ''
+                        },
+                        MethodPayment: 1,
+                        AdrsLivraison: {
+                            Adresse: '',
+                            Ville: '',
+                            CodePostal: ''
+                        },
+                        PointVente: null,
+                        ConfigurationPayement: null,
+                        PickupDateTimeEN: window.pickup_datetime_en,
+                        PickupDateTimeFR: window.pickup_datetime_fr,
+                        Pax: window.passagers,
+                        Partage: window.partage,
+                        Bagage: window.bagage,
+                    }
+                }))
+
+                $(vjsListCars.$refs.requestBookingCreation).val(BookingCreation)
+                $(vjsListCars.$refs.tarifDispo).submit()
+            }
+        }
+    }
+</script>

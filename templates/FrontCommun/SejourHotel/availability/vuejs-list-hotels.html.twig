@@ -1,5 +1,6 @@
 {% include 'FrontCommun/SejourHotel/availability/vuejs-components/item-hotel.html.twig' %}
 <script>
+    let itemHotel2 = itemHotel
     var vjsListHotels = new Vue({
         el: "#vjs-list-hotels",
         data: {
@@ -7,7 +8,8 @@
             hotels: [],
             BookingCreation: [],
             hotel_loading: 1,
-            paginate_per: {{ configAffichage.HOTEL.INTERVALLE_PAGINATION|split('default')[1]  }},
+            nbr_room: 0,
+            paginate_per: {{ configAffichage.HOTEL.INTERVALLE_PAGINATION|split('default')[1] }},
             recap: {
                 checkin: '',
                 checkout: '',
@@ -27,7 +29,7 @@
                             (vjsRefineResult.filtre_etoiles.length == 0 || $.inArray(htl.DataFiltre.etoiles + '', vjsRefineResult.filtre_etoiles) != -1) &&
 
                             (vjsRefineResult.filtre_arrangements.length == 0 || ($(htl.DataFiltre.arrangements).filter(vjsRefineResult.filtre_arrangements)).length > 0) &&
-                            (vjsRefineResult.filtre_zones.length == 0 || ($(htl.DataFiltre.zones).filter(vjsRefineResult.filtre_zones)).length > 0) &&
+                            (vjsRefineResult.filtre_zones.length == 0 || $.inArray(htl.DataFiltre.zone, vjsRefineResult.filtre_zones) != -1) &&
                             (vjsRefineResult.filtre_tags.length == 0 || ($(htl.DataFiltre.tags).filter(vjsRefineResult.filtre_tags)).length > 0) &&
                             (vjsRefineResult.filtre_chambres.length == 0 || ($(htl.DataFiltre.chambres).filter(vjsRefineResult.filtre_chambres)).length > 0) &&
 
@@ -42,12 +44,18 @@
                             if (typeof vjsSortResult === 'undefined')
                                 return true;
 
-                            var a1 = a.DataSort[vjsSortResult.trie], b1 = b.DataSort[vjsSortResult.trie];
+                            let trie = vjsSortResult.trie.split('-')[0]
+                            let direction = (vjsSortResult.trie.split('-')[1] == 'asc' ? 1 : -1)
+
+                            var a1 = a.DataSort[trie], b1 = b.DataSort[trie];
                             if (a1 == b1) return 0;
-                            return a1 > b1 ? 1 * vjsSortResult.direction : -1 * vjsSortResult.direction;
+                            return a1 > b1 ? 1 * direction : -1 * direction;
                         }
                     );
             }
+        },
+        updated() {
+            checkEllipsisActive('#vjs-list-hotels')
         },
         watch: {
             filteredHotels(newVal, oldVal) {
@@ -60,29 +68,6 @@
                 }
             }
         },
-        components: {itemHotel}
+        components: {itemHotel, itemHotel2}
     })
-
-    $("form#tarif-dispo-v2").submit(function (e) {
-        e.preventDefault();
-
-        var self = this;
-        $.ajax({
-            type: "GET",
-            url: "{{ path('pre_booking') }}",
-            data: {BookingCreation: vjsListHotels.BookingCreation},
-            cache: false
-        }).done(function (result) {
-            $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');
-            vjsListHotels.BookingCreation = utf8_to_b64(JSON.stringify(result))
-            if (result.Error === undefined)
-                setTimeout(function () {
-                    self.submit();
-                },500)
-            else
-                viewAlert(result.Error, 'danger')
-        }).fail(function () {
-            alert('error');
-        });
-    });
 </script>

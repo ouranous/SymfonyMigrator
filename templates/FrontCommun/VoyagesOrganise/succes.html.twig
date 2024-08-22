@@ -1,6 +1,12 @@
 {% extends 'FrontCommun/base.html.twig' %}
 {% block title %}Succés{% endblock %}
 
+{% block head %}
+
+
+{% endblock %}
+
+
 {% block body %}
     <section id="section-body">
         <div class="container">
@@ -9,15 +15,15 @@
                 <div class="membership-done-block white-block">
                     <div class="done-block-inner">
                         <div class="done-icon"><i class="fa fa-check"></i></div>
-                        <h2>  {{ "Demande de réservation effectuée avec succès!"|trans }}  </h2>
+                        <h2>  {{ "Demande de réservation N°"|trans }} {{ succes.Resultat.id }}  {{ "effectuée avec succès!"|trans }} </h2>
                         <p>  {{ "Cher(e) Mr/ Mme"|trans }} {{ succes.Resultat.client }}</p>
-                        <p style=" margin-bottom: 0px; ">  {{ "Nous avons bien pris en considération votre demande de réservation à voyage"|trans }}  {{ succes.Resultat.voyage }}  {{ "du"|trans }} {{ succes.Resultat.periode.du }}  {{ "au"|trans }} {{ succes.Resultat.periode.au }}    {{ "ce comme suit:"|trans }}</p>
+                        <p style=" margin-bottom: 0px; ">  {{ "Nous avons bien pris en considération votre demande de réservation à l'évenement"|trans }} {% if type == 8%} {% else%}  {{ "Nous avons bien pris en considération votre demande de réservation à voyage"|trans }}{% endif%} {{ succes.Resultat.voyage }}  {{ "du"|trans }} {{ succes.Resultat.periode.du }}  {{ "au"|trans }} {{ succes.Resultat.periode.au }}    {{ "ce comme suit:"|trans }}</p>
                         <p style=" margin-top: 25px; ">  {{ "Un conseiller de"|trans }} {{ agence.nom }}   {{ "vous contactera afin de finaliser votre demande. Pour plus d'informations veuillez nous contacter aux"|trans }} {{ agence.tel1 }}   {{ "ou au"|trans }} {{ agence.tel2 }}</p>
 
                         <ul class="pkg-total-list">
                             {% for ch in  succes.Resultat.chambres %}
                                 <li class="total-list-head" style=" padding-bottom: 0px; ">
-                                    <span class="pull-left">{{ loop.index }}.  {{ "Chambre"|trans }} {{ ch.chambre }}</span>
+                                    <span class="pull-left">{{ loop.index }}.  {% if type == 8 %} {{ "Occupations"|trans }} {% else %}{{ "Chambre"|trans }} {{ ch.chambre }}  {% endif %}</span>
                                 </li>
                                 {% for oc in ch.occupants %}
                                     <li>
@@ -49,6 +55,24 @@
                                     {% if succes.Resultat.timbre  >0 %}
                                         <span class="pull-left"> {{ "Timbre fiscal:"|trans }}</span>
                                         <span class="pull-right"><strong>{{ succes.Resultat.timbre }} {{ deviseSelected().symbole }} </strong></span>
+                                        <br>
+                                    {% endif %}
+                                    {% if succes.Resultat.remise  >0 %}
+                                        <span class="pull-left"> {{ "Remise:"|trans }}</span>
+                                        <span class="pull-right"><strong>{{ succes.Resultat.remise }} {{ deviseSelected().symbole }} </strong></span>
+                                        <br>
+                                    {% endif %}
+                                    {% if succes.Resultat.margeB2B  >0 %}
+                                        <span class="pull-left"> {{ "Marge:"|trans }}</span>
+                                        <span class="pull-right"><strong>{{ succes.Resultat.margeB2B }} {{ deviseSelected().symbole }} </strong></span>
+                                        <br>
+                                    {% endif %}
+                                    {% if succes.Resultat.commission  >0 %}
+                                        <span class="pull-left"> {{ "Commission:"|trans }}</span>
+                                        <span class="pull-right"><strong>{{ succes.Resultat.commission }} {{ deviseSelected().symbole }} </strong></span>
+                                        <br>
+                                        <span class="pull-left"> {{ "Total à payer:"|trans }}</span>
+                                        <span class="pull-right"><strong>{{ succes.Resultat.totalPayer }} {{ deviseSelected().symbole }} </strong></span>
                                     {% endif %}
                                 </li>
                             {% endif %}
@@ -66,6 +90,37 @@
             </div>
         </div>
     </section>
+
+
+
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        dataLayer.push({
+            'ecommerce': null  // Supprime toutes les données ecommerce existantes (optionnel)
+        });
+        dataLayer.push({
+            'event': 'purchase',
+            'ecommerce': {
+                'purchase': {
+                    'actionField': {
+                        'transactionId': '{{ succes.Resultat.id }}',  // Transaction ID en tant que chaîne de caractères
+                        'transactionAffiliation': '{{ app.request.get('Paiement') }}',  // Affiliation en tant que chaîne de caractères
+                        'transactionTotal': {{ succes.Resultat.total }},  // Montant total de la transaction
+                        'transactionTax': 0,  // Montant de la taxe
+                        'transactionShipping': 0,  // Frais de livraison
+                        'currency': 'TND'  // Devise utilisée
+                    },
+                    'products': [{
+                        'id': '{{ succes.Resultat.idVoyage }}',  // ID du produit en tant que chaîne de caractères
+                        'name': '{{ succes.Resultat.voyage }}',  // Nom du produit en tant que chaîne de caractères
+                        'category': {{ succes.Resultat.showType }},  // Catégorie du produit
+                        'quantity': 1,  // Quantité achetée
+                        'price': {{ succes.Resultat.total }}  // Prix unitaire du produit
+                    }]
+                }
+            }
+        });
+    </script>
 {% endblock %}
 
 {% block javascripts %}

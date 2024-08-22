@@ -1,25 +1,6 @@
 {% set configAffichage = getConfigAffichage() %}
 
 {% extends 'FrontCommun/base.html.twig' %}
-{% block title %}{% if referencement.title is defined and referencement.title != null %}{{ getAgence().nom }}{% endif %}{% endblock %}
-
-{% block meta %}
-    {% if referencement.keywords is defined and referencement.keywords != null %}
-        {% if '<meta' in referencement.keywords %}
-            {{ referencement.keywords|raw }}
-        {% else %}
-            <meta name="keywords" content="{{ referencement.keywords|raw }}">
-        {% endif %}
-    {% endif %}
-    {% if referencement.descriptions is defined and referencement.descriptions != null %}
-        {% if '<meta' in referencement.descriptions %}
-            {{ referencement.descriptions|raw }}
-        {% else %}
-            <meta name="description" content="{{ referencement.descriptions|raw }}">
-        {% endif %}
-    {% endif %}
-
-{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -37,11 +18,7 @@
     {% include checkCustomTemplate('banner.html.twig') %}
 {% endblock %}
 
-{% block injection_head %}{% if referencement.SEOHomepage is defined and referencement.SEOHomepage != null %}{{ referencement.SEOHomepage|raw }}{% endif %}{% endblock %}
-
 {% block body %}
-    {% block injection_body %}{% if referencement.SEOBodyHomepage is defined and referencement.SEOBodyHomepage != null %}{{ referencement.SEOBodyHomepage|raw }}{% endif %}{% endblock %}
-
     {% for article in ArticlesElement().desktop %}
         {% if article.code=="promo-popup-home" %}
             {% for ele in article.elements %}
@@ -105,20 +82,19 @@
     <script>
         function FormSearch(search_type) {
             $('#form-search').hide()
-            $('#tab-search input#search-type').val(search_type)
+            $('#form-search input#search-type').val(search_type)
             setTimeout(function () {
-                if(search_type=='hotel'){
+                if (search_type == 'hotel') {
                     $('#tab-search #input-daterange').addClass('col-md-3').removeClass('col-md-4')
                     $('#tab-search #input-occupation').addClass('col-md-4').removeClass('col-md-6')
                     $('#tab-search #input-destination').show()
-                }
-                else if(search_type=='voyages'){
+                } else if (search_type == 'voyages') {
                     $('#tab-search #input-destination').hide()
                     $('#tab-search #input-daterange').removeClass('col-md-3').addClass('col-md-4')
                     $('#tab-search #input-occupation').removeClass('col-md-4').addClass('col-md-6')
                 }
                 $('#form-search').show()
-            },100)
+            }, 100)
         }
 
         $(window).on('load', function () {
@@ -129,6 +105,15 @@
             }, delayMs);
         });
     </script>
-    {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:'', onlySearchCity:false } %}
 
+    {% if hasModule('sejour') or hasModule('voyages-package') %}
+        {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:'', onlySearchCity:false } %}
+    {% endif %}
+
+    {% if hasModule('transfert') %}
+        {% include 'FrontCommun/vuejs-transfert-search.html.twig' %}
+    {% endif %}
+    {% if hasModule('billetterie-avion-xml') %}
+        {% include 'FrontCommun/vol-javascript.html.twig' %}
+    {% endif %}
 {% endblock %}

@@ -1,55 +1,83 @@
 {% macro recapSearch() %}
-    `${vjsListHotels.hotels.length} {{"hôtels trouvés à"|trans}} ${this.lbl_destination} {{"du"|trans}} ${this.checkin_fr} {{"au"|trans}} ${this.checkout_fr} {{"pour"|trans}} ${this.recap_occupations}`
+    `${vjsListHotels.hotels.length} {{ "hôtels trouvés à"|trans }} ${this.lbl_destination} {{ "du"|trans }} ${this.checkin_fr} {{ "au"|trans }} ${this.checkout_fr} {{ "pour"|trans }} ${this.recap_occupations}`
     {#    vjsListHotels.hotels.length >0 ? `${vjsListHotels.hotels.length} hôtels trouvés à ${this.lbl_destination} du ${this.checkin_fr} au ${this.checkout_fr} pour ${this.recap_occupations}`:`<b color="red">empty</b>`#}
 {% endmacro recapSearch %}
 
-{% macro inputChambreRodio(configAffichage) %}
-    <label class="row col-md-12 col-sm-12 col-xs-12">
+{% macro templateFAQ() %}
+    <div class="card p-4 FAQ">
+        <h3 class="detail-title"> Les Questions les plus fréquentes </h3>
+        ${lignesFAQ}
+    </div>
+{% endmacro templateFAQ %}
 
-        <div class="col-md-1 col-xs-1">
+{% macro ligneFAQ() %}
+    <div class="card border-0">
+        <div class="card-header p-0 border-0" id="heading-1">
+            <button class="btn btn-link accordion-title border-0 collapse" data-toggle="collapse"
+                    data-target="#collapse-${i}" aria-expanded="false" aria-controls="#collapse-1">
+                <i class="{#fas fa-plus #}text-center d-flex align-items-center justify-content-center h-100"></i>${item.question}
+            </button>
+        </div>
+        <div id="collapse-${i}" class="collapse" aria-labelledby="heading-1" data-parent="#accordion">
+            <div class="card-body accordion-body">
+                <p>${item.reponse}</p>
+            </div>
+        </div>
+    </div>
+{% endmacro ligneFAQ %}
+
+{% macro inputChambreRodio(configAffichage) %}
+    <div class="row custom-padding">
+
+        <div class="col-md-10 col-xs-8 d-flex align-items-center">
             <input type="radio"
                    v-model="chambres[index_arr]['rooms'][index_occp]['chambre']"
                    @change="selectedRoom(index_occp)"
                    :value="chambre.Id"
+                   class="radio-button mr-2"
             >
-        </div>
-        <div {% if is_mobile() %} class="col-md-6 col-xs-8" {% endif%} v-html="`<div class='col-md-5 col-xs-10'>
+            <div v-html="`
                       <span class='label-chambre-radio'>${ chambre.Name }</span>
 
-                       </div>
-                       <div class='col-md-4 col-xs-7'>
                          {% if app.request.get('provider') %}
                       <span>   <i><small color='blue'>${ chambre.Provider }</small></i>{% endif %}</span>
                       {% if configAffichage.HOTEL.INFO_SELECT_CHAMBRE == 'dans-select-chambre' %}
                       ${ chambre.NotRefundable ? `<span class='label label-danger-v2 mr-2'>{{ "non remboursable"|trans }}</span>` : ''}
 
-                      ${ chambre.CancellationDeadline ? `<span class='label label-success mr-2'>{{ "Annulation gratuite avant"|trans }} ${ chambre.CancellationDeadline }</span>` : ''}
-                      ${ chambre.OnRequest ? `<span class='label label-warning mr-2'>{{ "Sur demande"|trans }}</span>` :
+                      ${ chambre.CancellationDeadline ? `<span class='label label-success-v2 mr-2'>{{ "Annulation gratuite avant"|trans }} ${ chambre.CancellationDeadline }</span>` : ''}
+                      ${ chambre.OnRequest ? (chambre.StopSales !== undefined ? `<span class='label label-danger-v2 mr-2'>{{ "Stop Sales"|trans }}</span>` : `<span class='label label-warning-v2 mr-2'>{{ "Sur demande"|trans }}</span>`) :
                       `<span class='label label-success' style='margin-left: 15px;'>${ chambre.disponible } {{ "Disponible"|trans }}</span>`}
                       {% endif %}
-                    </div>`"></div>
-        <div class="col-md-2 col-xs-2 align-small">
+                   `">
+            </div>
+
+            <div v-if="arrangement.Description != '' || chambre.Description != ''" >
+                <span style="cursor: pointer;margin-left: 2px" class='label label-primary'
+                      @click="popupDescriptionChbr(arrangement,chambre)">{{ "Description"|trans }}</span>
+            </div>
+        </div>
+        <div class="col-md-2 col-xs-4 align-small">
             <span class='checkbox-price'>${ parseFloat(chambre.Price).formatMoney(3, ',', ' ') }</span>
         </div>
-    </label>
+    </div>
 
     <div class="checkbox" v-for="(vue , index_vue) in chambre.View"
-         :key="idHotel + '-' + index_arr + '-' + index_occp + '-v' + index_vue">
+         :key="idHotel + '-' + index_arr + '-' + index_occp + '-' + index_chbr + '-v' + index_vue">
         <label>
             <input type="checkbox" :value="vue.Id" @change="selectedRoom(index_occp)"
-                   v-model="chambres[index_arr]['rooms'][index_occp]['vues']"
-                   :ref="vue.Required ? 'required' : 'nrequired'">
+                   v-model="chambres[index_arr]['rooms'][index_occp]['vues'][index_chbr]"
+                   :class="vue.Required ? 'disabled' : ''">
             ${vue.Name}: +${ parseFloat(vue.Price).formatMoney(3, ',', ' ') }
         </label>
     </div>
 
     <div class="checkbox"
          v-for="(supp , index_supp) in chambre.Supplement"
-         :key="idHotel + '-' + index_arr + '-' + index_occp + '-s' + index_supp">
+         :key="idHotel + '-' + index_arr + '-' + index_occp + '-' + index_chbr + '-s' + index_supp">
         <label>
             <input type="checkbox" :value="supp.Id" @change="selectedRoom(index_occp)"
-                   v-model="chambres[index_arr]['rooms'][index_occp]['supps']"
-                   :ref="supp.Required ? 'required' : 'nrequired'">
+                   v-model="chambres[index_arr]['rooms'][index_occp]['supps'][index_chbr]"
+                   :class="supp.Required ? 'disabled' : ''">
             ${supp.Name}: +${ parseFloat(supp.Price).formatMoney(3, ',', ' ') }
         </label>
     </div>
@@ -60,7 +88,7 @@
 {% endmacro recapOccupation %}
 
 {% macro itemHotelImage() %}
-    <a :href="hotel.urlDetails" target="_blank" class="hover-img-mobile">
+    <a :href="hotel.urlDetails"  class="hover-img-mobile">
         <img :src="hotel.photo" class="photo-hotel"
              onerror="javascript:this.src='{{ asset('assets-commun/images/img_placeholder.jpg') }}"
              alt="thumb">
@@ -75,11 +103,13 @@
 
 {% macro itemHotelNameStarts() %}
     <h2 class="property-title">
-        <a :href="hotel.urlDetails" target="_blank">${ hotel.nom }
-            <div class="etq-promotion-v2"  v-for="etiquette in hotel.etiquettes" v-if="etiquette.promotion !== undefined" :class="`etiquette-${etiquette.slug}`">
+        <a :href="hotel.urlDetails" {#target="_blank"#}>${ hotel.nom }
+            <div class="etq-promotion-v2" v-for="etiquette in hotel.etiquettes" v-if="etiquette.promotion !== undefined"
+                 :class="`etiquette-${etiquette.slug}`">
                 <img class="image-clignote" :src="etiquette.icon"/>
             </div>
-            {% if app.request.get('recommander') %} <span v-if="hotel.recommander" class="status-recommander">.</span>{% endif %}
+            {% if app.request.get('recommander') %} <span v-if="hotel.recommander"
+                                                          class="status-recommander">.</span>{% endif %}
         </a>
     </h2>
     <div class="rating">

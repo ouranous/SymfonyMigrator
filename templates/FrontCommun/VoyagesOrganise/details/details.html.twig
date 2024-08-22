@@ -1,6 +1,9 @@
 {% set configAffichage = getConfigAffichage() %}
 {% set add_select_pack = configAffichage.VOYAGE.ADD_SELECT_PACK == 'oui' %}
 {% set type_champ_periode = configAffichage.VOYAGE.TYPE_CHAMP_PERIODE %}
+{% set resultView = {1:'pension-room',2:'pension-combin-room',3:'combin-room-pension',4:'room-pension','pension-room':'pension-room','pension-combin-room':'pension-combin-room','combin-room-pension':'combin-room-pension','room-pension':'room-pension'}[app.request.get('modele',configAffichage.HOTEL.BLOC_CHAMBRE_TARIFS)] %}
+{% set produit = "SHT" %}
+{% set onlyHotelPrice = true %}
 
 {% extends 'FrontCommun/base.html.twig' %}
 {% import "FrontCommun/template_banner.html.twig" as tpl %}
@@ -22,6 +25,8 @@
     <link rel="stylesheet" href="{{ asset('assets-commun/css/prettyPhoto.css') }}">
 
 
+
+
     {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOC_CARNET is defined and configAffichage.VOYAGE.BLOC_CARNET ==2 %}
         <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-02.css') }}">
     {% elseif configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOC_CARNET is defined and configAffichage.VOYAGE.BLOC_CARNET == 3 %}
@@ -29,6 +34,14 @@
     {% else %}
         <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-carnet-01.css') }}">
     {% endif %}
+    {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 4 %}
+
+        <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css'>
+        <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/carousel/carousel.css'>
+        <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/carousel/carousel.thumbs.css'>
+    {% endif %}
+
+
     <link rel="stylesheet" href="{{ asset('assets-commun/css/details-voyages-pricing-01.css') }}">
     <style>
         ul.tarifs-pack li {
@@ -38,6 +51,15 @@
         ul.tarifs-pack {
             display: flex;
             flex-direction: column;
+        }
+
+        .loading img {
+            width: 15%;
+        }
+
+        .title-event .text-bold.font-color {
+            font-weight: 600;
+            color: #f26622;
         }
     </style>
     <link href="{{ asset('assets-commun/css/icones.css') }}" rel="stylesheet" type="text/css"/>
@@ -51,23 +73,68 @@
             js.src = "//connect.facebook.net/fr_FR/sdk.js#xfbml=1&version=v2.5&appId=1312988775401737";
             fjs.parentNode.insertBefore(js, fjs);
         }(document, 'script', 'facebook-jssdk'));</script>
+    <script type="application/ld+json">
+         {
+              "telephone" : "{{ getAgence().tel1 }}",
+              "@context" : "http://schema.org",
+              "@type": "Product",
+              "name": "{{ details.libelle }}",
+              "@id": "{{ url(app.request.get('_route'),app.request.get('_route_params')) }}",
+
+
+              "brand": {
+                  "@type": "Brand",
+                  "name": "{{ agence.nom }}"
+              },
+              "description" : "{{ details.descriptionCourte }}",
+              "priceRange" : "Prix disponible dès {{ details.prix }}
+         {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}",
+              "@type" : "Voyage",
+              "name" : "{{ details.libelle }}",
+              "image" : "{{ details.photoPrincipal }}",
+              "url" : "{{ url(app.request.get('_route'),app.request.get('_route_params')) }}",
+              "offers": {
+                  "@type": "Offer",
+                  "url": "{{ url(app.request.get('_route'),app.request.get('_route_params')) }}",
+                  "priceCurrency": "{{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}",
+                  "price": "{{ details.prix }}",
+                  "itemCondition": "https://schema.org/NewCondition"
+              }
+          }
+
+
+
+    </script>
 
 {% endblock %}
 
-
-
-{% block meta %}
-    {% if details.referencement.metaDescription is defined and details.referencement.metaDescription != null %}
-        <meta name="description" content="{{ details.referencement.metaDescription|raw }}">
-    {% endif %}
+{% block meta_keywords %}
     {% if  details.referencement.metaKeywords is defined and details.referencement.metaKeywords != null %}
         <meta name="keywords" content="{{ details.referencement.metaKeywords|raw }}">
     {% endif %}
 {% endblock %}
+
+
+
+{% block meta_description %}
+    {% if details.referencement.metaDescription is defined and details.referencement.metaDescription != null %}
+        <meta name="description" content="{{ details.referencement.metaDescription|raw }}">
+    {% endif %}
+{% endblock %}
+
 {% block injection_head %}
     {% if details.referencement.injectionHeader is defined and details.referencement.injectionHeader != null %}
         {{ details.referencement.injectionHeader|raw }}
     {% endif %}
+    {% block metas %}
+        <meta property="og:locale" content="fr_FR"/>
+        <meta property="og:type" content="article"/>
+        <meta property="og:title" content="{{ details.libelle }}"/>
+        <meta property="og:description" content="{{ details.descriptionCourte }}"/>
+        <meta property="og:url" content="{{ url(app.request.get('_route'),app.request.get('_route_params')) }}"/>
+        <meta property="og:site_name" content="{{ agence.nom }}"/>
+        <meta property="og:image" content="{{ details.photoPrincipal }}"/>
+    {% endblock %}
 {% endblock %}
 
 
@@ -78,11 +145,18 @@
         {% endif %}
     {% endblock %}
 
+
+
+
+
+
+
     {% set image=null %}
     {% if details.photoBanniere !=null %}
         {% set image=details.photoBanniere %}
         {{ tpl.subHeader(block('title'),image) }}
     {% endif %}
+
 
     <!--start property menu-->
     <div class="property-menu-wrap">
@@ -97,7 +171,9 @@
             </ul>
         </div>
     </div>
+
     {% if details|length>0 %}
+
         <!--end property menu-->
         {% if  configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 2 %}
             <div class="detail-top">
@@ -138,6 +214,7 @@
                                     {% endif %}
                                 {% endfor %}
                             {% endif %}
+
                             {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 2 %}
                                 <div class="detail-media detail-top-slideshow" id="galleries">
                                     <div class="tab-content">
@@ -201,6 +278,8 @@
                                     </div>
                                 </div>
                             {% endif %}
+
+
                         </div>
                     </div>
                 </div>
@@ -208,7 +287,7 @@
         {% endif %}
         <section id="section-body">
             <!--start detail content-->
-            <section class="section-detail-content" id="detail-voyage">
+            <div class="section-detail-content" id="detail-voyage">
                 <div class="container">
                     <div class="row">
                         <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 container-contentbar ">
@@ -222,6 +301,26 @@
                                         {% endfor %}
                                     </div>
                                 {% endif %}
+
+                                {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 4 %}
+                                    {% if details.photosAlbum |length > 0 %}
+                                    <div>
+                                        <div class="f-carousel" id="myCarousel">
+                                            {% for image in details.photosAlbum %}
+                                            <div class="f-carousel__slide"
+                                                 data-thumb-src="{{ image }}">
+                                                <a href="{{ image }}"
+                                                   data-fancybox="gallery"><img width="100%" height="480" alt="" class="fancy-img"
+                                                                                data-lazy-src="{{ image }}"/></a>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+
+                                {% endif %}
+
+
                                 {% if configAffichage == null %}
                                     <div class="detail-media detail-top-slideshow" id="galleries ">
                                         <div class="tab-content">
@@ -387,6 +486,15 @@
                                         </div>
                                     </div>
                                 {% endif %}
+
+
+
+
+
+
+
+
+
                                 {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOC_THEMES_VO == "afficher-theme" %}
                                     {% if details.themes|length>0 %}
                                         <div id="services-module-3" class="detail-block services-module style3 d">
@@ -416,76 +524,81 @@
                         <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 col-md-offset-0 col-sm-offset-3 container-sidebar">
                             <aside id="sidebar" class="sidebar-white">
 
-                            {% for pls in  details.PERIODES %}
-                               {% if pls.plans|length>0 and loop.first  %}
-                                   <div class="widget widget-categories">
-                                       <div class="widget-top">
-                                           <h3 class="widget-title">PLANS DE VOYAGE</h3>
-                                       </div>
-                                       <div class="form-group">
-                                           <label class="control-label"> {{ "Prochains départs"|trans }}</label>
-                                           <select class="form-control" id="sel2" style=" width: 100%; ">
-                                               {% for periode in details.PERIODES %}
-                                                   <option value="{{ periode.id }}"
-                                                           {% if loop.first %}selected{% endif %}>
-                                                       {% if configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle" %}
-                                                           {{ periode.libelle }}
-                                                       {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "periode" %}
-                                                           {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
-                                                       {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle-periode" %}
-                                                           {{ periode.libelle }} {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
-                                                       {% endif %}
-                                                   </option>
-                                               {% endfor %}
-                                           </select>
-                                       </div>
-                                       <div class="">
-                                           <div class="">
-                                               {% if details.PERIODES | length > 0 %}
-                                                   {% for periode in details.PERIODES %}
-                                                       {% set plans=periode.plans|length %}
-                                                       <div class="pack_item_palns" id="pl-{{ periode.id }}"
-                                                            style="padding-top:20px;{% if loop.first %}display:block;{% else %}display:none;{% endif %}">
+                                {% for pls in  details.PERIODES %}
+                                    {% if pls.plans|length>0 and loop.first %}
+                                        <div class="widget widget-categories">
+                                            <div class="widget-top">
+                                                <h3 class="widget-title">PLANS DE VOYAGE</h3>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="control-label"> {{ "Prochains #{type==8?'date':'départs'}"|trans }}</label>
 
-                                                           {% for pl in periode.plans %}
-                                                               <div class="widget-body" {% if not loop.last %}
-                                                                    style="border-bottom: 2px dotted #08a5ea;margin-bottom: 10px;"
-                                                                    {% endif %}id="plan-voyages">
-                                                                   {% if pl.company.logo is  null %}
-                                                                       <p> company:{{ pl.company.nom }}</p>
-                                                                   {% else %}
-                                                                       <div class="info_voyages_organises d-flex justify-content-between align-items-center"
-                                                                            style="justify-content: space-between;">
-                                                                           <img src="{{ pl.company.logo }}" class=""
-                                                                                title="{{ pl.company.nom }}"
-                                                                                style="width: 80px">
-                                                                           <div class="price">{{ pl.description|raw }}</div>
-                                                                       </div>
-                                                                   {% endif %}
-                                                                   <div class=" d-flex "
-                                                                        style="justify-content: space-between;margin-top: 10px;"
-                                                                        id="palnvol">
-                                                                       <h6 style="width: 100%"> Aéroport Départ: <br>
-                                                                           <div class="aeroport">{{ pl.aeroport }} </div>
-                                                                       </h6>
-                                                                       <div style="width: 150px"><img
-                                                                                   src="{{ asset('assets-commun/images/planeplan.svg') }}"
-                                                                                   class="" title="{{ pl.company.nom }}"
-                                                                                   style="width: 45px; "></div>
-                                                                       <h6 style="width: 85%">Aéroport Arrivée: <br>
-                                                                           <div class="aeroport"> {{ pl.aeroport_arrivee }}</div>
-                                                                       </h6>
-                                                                   </div>
-                                                               </div>
-                                                           {% endfor %}
-                                                       </div>
-                                                   {% endfor %}
-                                               {% endif %}
-                                           </div>
-                                       </div>
-                                   </div>
+                                                <select class="form-control" id="sel2" style=" width: 100%; ">
+                                                    {% for periode in details.PERIODES %}
+                                                        <option value="{{ periode.id }}"
+                                                                {% if loop.first %}selected{% endif %}>
+                                                            {% if configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle" %}
+                                                                {{ periode.libelle }}
+                                                            {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "periode" %}
+                                                                {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
+                                                            {% elseif configAffichage.VOYAGE.TEXT_SELECT_PERIODES == "libelle-periode" %}
+                                                                {{ periode.libelle }} {{ "du"|trans }}  {{ periode.du|date("d/m/Y") }} {{ "au"|trans }} {{ periode.au|date("d/m/Y") }}
+                                                            {% endif %}
+                                                        </option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div class="">
+                                                <div class="">
+                                                    {% if details.PERIODES | length > 0 %}
+                                                        {% for periode in details.PERIODES %}
+                                                            {% set plans=periode.plans|length %}
+                                                            <div class="pack_item_palns" id="pl-{{ periode.id }}"
+                                                                 style="padding-top:20px;{% if loop.first %}display:block;{% else %}display:none;{% endif %}">
+
+                                                                {% for pl in periode.plans %}
+                                                                    <div class="widget-body" {% if not loop.last %}
+                                                                         style="border-bottom: 2px dotted #08a5ea;margin-bottom: 10px;"
+                                                                         {% endif %}id="plan-voyages">
+                                                                        {% if pl.company.logo is  null %}
+                                                                            <p> company:{{ pl.company.nom }}</p>
+                                                                        {% else %}
+                                                                            <div class="info_voyages_organises d-flex justify-content-between align-items-center"
+                                                                                 style="justify-content: space-between;">
+                                                                                <img src="{{ pl.company.logo }}"
+                                                                                     class=""
+                                                                                     title="{{ pl.company.nom }}"
+                                                                                     style="width: 80px">
+                                                                                <div class="price">{{ pl.description|raw }}</div>
+                                                                            </div>
+                                                                        {% endif %}
+                                                                        <div class=" d-flex "
+                                                                             style="justify-content: space-between;margin-top: 10px;"
+                                                                             id="palnvol">
+                                                                            <h6 style="width: 100%"> Aéroport Départ:
+                                                                                <br>
+                                                                                <div class="aeroport">{{ pl.aeroport }} </div>
+                                                                            </h6>
+                                                                            <div style="width: 150px"><img
+                                                                                        src="{{ asset('assets-commun/images/planeplan.svg') }}"
+                                                                                        class=""
+                                                                                        title="{{ pl.company.nom }}"
+                                                                                        style="width: 45px; "></div>
+                                                                            <h6 style="width: 85%">Aéroport Arrivée:
+                                                                                <br>
+                                                                                <div class="aeroport"> {{ pl.aeroport_arrivee }}</div>
+                                                                            </h6>
+                                                                        </div>
+                                                                    </div>
+                                                                {% endfor %}
+                                                            </div>
+                                                        {% endfor %}
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
                                     {% endif %}
-                            {% endfor %}
+                                {% endfor %}
 
 
                                 {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS == 3 %}
@@ -549,10 +662,40 @@
                                 {% endif %}
                                 <ul id="tools_2">
                                     <li class="dropdown-new">
-                                        <div class="addthis_inline_share_toolbox_i134 position-partage"></div>
-                                        <a href="javascript:void(0)">
-                                            <i id="addthis" class="fa fa-share-alt"></i> {{ "Partager"|trans }}
-                                        </a>
+                                        <div class="widget">
+                                            {#<a href="javascript:void(0)">
+                                                <i id="addthis" class="fa fa-share-alt"></i> {{ "Partager"|trans }}
+                                            </a>#}
+                                            <div class="share-buttons align-items-center">
+
+                                                <i class="fa fa-share-alt"></i> {{ "Partager"|trans }}
+
+                                                {% if reseauxSociaux and reseauxSociaux.facebook  is not null %}
+                                                    <button class="share-button facebook">
+                                                        <i class="fab fa-facebook-f"></i>
+                                                    </button>
+                                                {% endif %}
+                                                {% if reseauxSociaux and reseauxSociaux.twitter  is not null %}
+
+                                                    <button class="share-button twitter">
+                                                        <i class="fab fa-twitter"></i>
+                                                    </button>
+                                                {% endif %}
+
+                                                {% if reseauxSociaux and reseauxSociaux.twitter  is not null %}
+                                                    <button class="share-button linkedin">
+                                                        <i class="fab fa-linkedin"></i>
+                                                    </button>
+                                                {% endif %}
+
+                                                {% if reseauxSociaux and reseauxSociaux.instagram  is not null %}
+                                                    <button class="share-button instagram">
+                                                        <i class="fab fa-instagram"></i>
+                                                    </button>
+                                                {% endif %}
+
+                                            </div>
+                                        </div>
                                     </li>
                                     {% if  details.maps |length > 0 %}
                                         <li>
@@ -576,12 +719,12 @@
                                     {% endif %}
                                     {% if details.visa_pdf is not null %}
                                         <li><a target="_blank" href="{{ asset(details.visa_pdf) }}"><i
-                                                        class="fa fa-cloud-download"></i> {{ "Visas demandés"|trans }}
+                                                        class="fas fa-cloud-download-alt"></i> {{ "Visas demandés"|trans }}
                                             </a></li>
                                     {% endif %}
                                     {% if details.docs_pdf is not null %}
                                         <li><a target="_blank" href="{{ asset(details.docs_pdf) }}"><i
-                                                        class="fa fa-cloud-download"></i> {{ "Papiers necessaires"|trans }}
+                                                        class="fas fa-cloud-download-alt"></i> {{ "Papiers necessaires"|trans }}
                                             </a></li>
                                     {% endif %}
                                     {% if details.videos|length > 0 %}
@@ -663,7 +806,7 @@
                         </div>
                     </div>
                 </div>
-            </section>
+            </div>
             <!--end detail content-->
         </section>
         {% if details.photosAlbum|length>0 %}
@@ -712,8 +855,10 @@
 {% endblock %}
 
 {% block javascripts %}
+
     {{ parent() }}
-    <script type="text/javascript" src="//s7.addthis.com/js/300/addthis_widget.js#pubid=ra-61d2ef47fa39ad61"></script>
+    <script type="text/javascript"
+            src="https://s7.addthis.com/js/300/addthis_widget.js#pubid=ra-61d2ef47fa39ad61"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/html5lightbox/html5lightbox.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.jclock.js') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.6/d3.min.js" charset="utf-8"></script>
@@ -789,12 +934,128 @@
         {% endif %}
         {% endif %}
 
-
         /*end periode pack*/
     </script>
+    {##}
+    <script src="{{ asset('assets-commun/js/vuejs-component/vue-paginate.js') }}"></script>
+
+    <script src="{{ asset('assets-commun/js/vuejs-component/axios.min.js') }}"></script>
+
+    {% include 'FrontCommun/SejourHotel/availability/vuejs-list-hotels.html.twig' %}
+    {% include 'FrontCommun/vuejs-advanced-search.html.twig' with { produit:'SHT', onlySearchCity:'0', destination:{type:'h', id:app.request.get('id'), name:''} } %}
+
+    {##}
+
+    <script>
+        $('.heberger').click(function () {
+            let checkout = new Date($(this).data('checkin'))
+            checkout.setDate(checkout.getDate() + $(this).data('nuitees'));
+
+            vjsAdvancedSearchSHT.checkin_en = $(this).data('checkin')
+            vjsAdvancedSearchSHT.checkout_en = checkout.toISOString().split('T')[0]
+            vjsAdvancedSearchSHT.nuitees = $(this).data('nuitees')
+            window.checkin_en = vjsAdvancedSearchSHT.checkin_en
+            window.checkout_en = vjsAdvancedSearchSHT.checkout_en
+            vjsAdvancedSearchSHT.destination = `h-${$(this).data('hotel')}`
+            $('#occupationsSHT .modal-header h3').html(` ${$(this).data('title')}`)
+        })
+
+        $('#demande-hebergement').click(function () {
+            let rooms = []
+            vjsAdvancedSearchSHT.rooms.map(x => {
+                rooms.push(([x['Adult']].concat(x['Child'])).join(','))
+            });
+
+            vjsAdvancedSearchSHT.room = rooms.join(';')
+            vjsAdvancedSearchSHT.callAvailabilitySHT()
+        })
+    </script>
+    <script>
+        function setRecap() {
+            vjsAdvancedSearchSHT.Recap()
+            $('#recap-checkin').html(vjsAdvancedSearchSHT.checkin_en)
+            $('#recap-nuitees').html(vjsAdvancedSearchSHT.nuitees + ' nuitées')
+            $('#recap-occupations').html(vjsAdvancedSearchSHT.recap_occupations)
+        }
+
+        $("#demande-hebergement").click(function () {
+            $("#event-room").show();
+            $("#vjs-advanced-search-sht").hide();
+
+            setRecap()
+
+        });
+        $(document).on('click', '#edit-search', function () {
+            $("#vjs-advanced-search-sht").show();
+            $("#event-room").hide();
+            setRecap()
+        });
+        $(document).on('click', '.heberger', function () {
+            $("#vjs-advanced-search-sht").show();
+            $("#event-room").hide();
+            setRecap()
+        });
 
 
+    </script>
+    <script>
+        // Get all share buttons
+        const shareButtons = document.querySelectorAll('.share-button');
+        // Add click event listener to each button
+        shareButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Get the URL of the current page
+                const url = window.location.href;
+                // Get the social media platform from the button's class name
+                const platform = button.classList[1];
+                // Set the URL to share based on the social media platform
+                let shareUrl;
+                switch (platform) {
+                    case 'facebook':
+                        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+                        break;
+                    case 'twitter':
+                        shareUrl = `https://twitter.com/share?url=${encodeURIComponent(url)}`;
+                        break;
+                    case 'linkedin':
+                        shareUrl = `https://www.linkedin.com/shareArticle?url=${encodeURIComponent(url)}`;
+                        break;
+                    case 'instagram':
+                        shareUrl = `https://www.instagram.com/?url=${encodeURIComponent(url)}`;
+                        break;
 
+                    case 'whatsapp':
+                        shareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(url)}`;
+                        break;
+                }
+                // Open a new window to share the URL
+                window.open(shareUrl, '_blank');
+            });
+        });
+    </script>
+
+    {% if configAffichage is defined and configAffichage!= null and configAffichage.VOYAGE.BLOCS_DETAILS is defined and configAffichage.VOYAGE.BLOCS_DETAILS == 4 %}
+        <script src='https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js'></script>
+        <script src='https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/carousel/carousel.umd.js'></script>
+        <script src='https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/carousel/carousel.thumbs.umd.js'></script>
+
+        <script>
+            const container = document.getElementById("myCarousel");
+            const options = {
+                Dots: false,
+                Thumbs: {
+                    type: 'classic',
+                },
+            };
+
+            new Carousel(container, options, {Thumbs});
+
+            Fancybox.bind("[data-fancybox]", {
+                // Your custom options
+            });
+        </script>
+    {% endif %}
+    </body>
 {% endblock %}
 
 

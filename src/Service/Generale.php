@@ -8,6 +8,7 @@
 
 namespace App\Service;
 
+use App\Entity\LogCache;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
@@ -26,39 +27,87 @@ class Generale
         $this->requestStack = $requestStack;
     }
 
-    public function WebService($produit, $service, $param = array(), $cache = false, $headers = [])
+    public function WebService($produit, $service, $param = array(), $cache = false, $headers = [], $endpoint = null)
     {
-        $endpoint = $_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
+        if (!$endpoint)
+            $endpoint = $this->domaineBack();
         $login = $_SERVER['LOGIN_XML'];
         $pwd = $_SERVER['PWD_XML'];
 
         $urlSHT = "$endpoint/api/hotel/";
         $urlOldSHT = "$endpoint/api-sht/";
         $urlVO = "$endpoint/api-vo/";
+        $urlLV = "$endpoint/api-lv/";
+        $urlTASK = "$endpoint/api-task/";
+        $urlCHAT = "$endpoint/api-chat/";
         $urlCMS = "$endpoint/api-cms/";
+        $urlTransfert = "$endpoint/api-t/";
         $urlAUTH = "$endpoint/api-auth/";
         $urlAFFILIE = "$endpoint/api-espace-affilie/";
+        $urlVOL = "$endpoint/api-vol/";
+        $urlM = "$endpoint/api-m/";
 
         if (is_null($param))
             $param = [];
         //if($container->getParameter('kernel.debug'));
         $request = $this->requestStack->getCurrentRequest();
 
-        $sub_dir = array_search($endpoint, $_SERVER);
+        $sub_dir = array_search($endpoint, $_SERVER, true);
         $sub_dir = str_replace('DOMAINE_BACK', '', $sub_dir);
         if ($sub_dir == '')
             $sub_dir = "data";
 
-        $folder_json_file = "cache-webservices/{$service}/{$sub_dir}";
-        $path_json_file = "{$folder_json_file}/$cache.json";
+        $DIR_SEP = DIRECTORY_SEPARATOR;
+        $folder_json_file = "cache-webservices{$DIR_SEP}{$service}{$DIR_SEP}{$sub_dir}";
+        $path_json_file = "{$folder_json_file}{$DIR_SEP}$cache.json";
 
-        if ($cache and file_exists($path_json_file) and !$request->get('not-cache'))
-            return json_decode(file_get_contents($path_json_file), true);
+
+        if ($cache and !$request->get('not-cache')) {
+            if ($_SERVER['VERSION_CACHE'] == 1 and file_exists($path_json_file))
+                return json_decode(file_get_contents($path_json_file), true);
+
+            if ($_SERVER['VERSION_CACHE'] == 2) {
+                /*$logDeleted = $this->em->createQueryBuilder()
+                    ->select('lc.date')
+                    ->from(LogCache::class, 'lc')
+                    ->where('lc.action = :action')
+                    ->andWhere('lc.nameService = :nameService')
+                    ->setParameters([
+                        'action' => 'deleted',
+                        'nameService' => $service
+                    ])
+                    ->orderBy('lc.date', 'DESC')
+                    ->getQuery()->getOneOrNullResult();
+
+                $logUpdated = $this->em->createQueryBuilder()
+                    ->select('lc.date')
+                    ->from(LogCache::class, 'lc')
+                    ->where('lc.action = :action')
+                    ->andWhere('lc.nameService = :nameService')
+                    ->setParameters([
+                        'action' => 'updated',
+                        'nameService' => $service
+                    ])
+                    ->orderBy('lc.date', 'DESC')
+                    ->getQuery()->getOneOrNullResult();
+
+                if (!$logDeleted or !$logUpdated or $logUpdated['date'] > $logDeleted['date']){
+                    $log = new LogCache($service, 'updated');
+                    $this->em->persist($log);
+                    $this->em->flush();
+                }*/
+            }
+        }
 
         $connexion = [
             'login' => $login,
             'pwd' => $pwd
         ];
+        if (in_array($service,['Subscribe','check-credential']))
+            $connexion = [
+                'WSlogin' => $login,
+                'WSpwd' => $pwd
+            ];
         if ($produit == "SHT")
             $connexion = array(
                 'Credential' => [
@@ -76,7 +125,15 @@ class Generale
 
         $headers [] = "ClientIp:{$request->getClientIp()}";
         $headers [] = "Language:{$request->getLocale()}";
-        $headers [] = "ClientHost:{$request->getSchemeAndHttpHost()}";
+
+        $clientHost = (isset($_SERVER['DOMAINE_FRONT']) and $_SERVER['CHECK_CLIENT_BY_HOST'] == 'false') ? $_SERVER['DOMAINE_FRONT'] : $request->getSchemeAndHttpHost();
+        $_clientHost = self::domain($clientHost);
+        if (isset($_SERVER['PREFIXE_ROUTE']))
+            $clientHost .= "/{$_SERVER['PREFIXE_ROUTE']}";
+
+        $headers [] = "ClientHost:$clientHost";
+        $headers [] = "ClientHost2:$_clientHost";
+
         if (isset($this->session->get('client', [])['id']))
             $headers [] = "ClientId:" . $this->session->get('client')['id'];
         elseif (isset($this->session->get('amicale', [])['clients'][0])) {
@@ -84,10 +141,12 @@ class Generale
             $headers [] = "ClientAnonyme: True";
         }
 
-        if ($produit == "AUTH" || ($produit == "AFFILIE" && $service == 'Subscribe'))
+        /*if ($produit == "AUTH" || ($produit == "AFFILIE" && $service == 'Subscribe'))
             curl_setopt($ch, CURLOPT_POSTFIELDS, $param);
-        else
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
+        else {*/
+        $param['B2B'] = ($_SERVER['APP_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B' or $_SERVER['APP_SECOND_ACCESS_CONTROL'] == 'ROLE_CLIENT_B2B');
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array_merge($connexion, $param)));
+        //}
 
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         $output = curl_exec($ch);
@@ -95,28 +154,37 @@ class Generale
         $curl_error = curl_error($ch);
         curl_close($ch);
 
-        //dd(json_encode($param), $output, $info, $curl_error);
+        /*if ($service == "Subscribe")
+            dd(json_encode(array_merge($connexion, $param)), $output, $info, $curl_error, $headers);*/
 
         try {
             if ($cache and self::isJson($output)) {
-                if (!is_dir($folder_json_file))
-                    exec("mkdir -p -m 777 $folder_json_file");
-                file_put_contents($path_json_file, $output);
+                if ($_SERVER['VERSION_CACHE'] == 1) {
+                    if (!is_dir($folder_json_file))
+                        if (PHP_OS_FAMILY === "Linux")
+                            exec("mkdir -p -m 777 $folder_json_file");
+                        elseif (PHP_OS_FAMILY === "Windows")
+                            exec("mkdir $folder_json_file");
+
+                    file_put_contents($path_json_file, $output);
+                }
+
+                if ($_SERVER['VERSION_CACHE'] == 2) {
+
+                }
             }
         } catch (\Exception $exception) {
         }
 
         $response = json_decode($output, true);
-        //dd($response);
         if (isset($response["ErrorMessage"]["Description"]))
-            return array("Error" => "Error XML: " . $response["ErrorMessage"]["Description"]); //throw new \Exception()
+            return array("Erreur" => $response["ErrorMessage"]["Description"]); //throw new \Exception()
 
         if (isset($response["error_message"]))
-            return array("Error" => "Error XML: " . $response["error_message"]); //throw new \Exception()
+            return array("Error" => $response["error_message"]); //throw new \Exception()
 
         if (isset($response["Erreur"]))
             return array("Error" => $response["Erreur"]);
-
         return $response;
     }
 
@@ -128,6 +196,9 @@ class Generale
 
     public function checkCustomTemplate($template, $template_commun = null)
     {
+        if ($this->session->has('force-templates-front-commun'))
+            return "FrontCommun/$template";
+
         if (file_exists("../templates/$template"))
             return $template;
         if (!$template_commun)
@@ -191,12 +262,76 @@ class Generale
     {
         $agence = $this->session->get('agence');
         $client = $this->session->get('client');
+        $amicale = $this->session->get('amicale');
 
         if (
             (!isset($agence['Agence']['modules'][$module]) || $agence['Agence']['modules'][$module]) &&
+            (!isset($amicale['modules'][$module]) || $amicale['modules'][$module]) &&
             (!isset($client['amicale']['modules'][$module]) || $client['amicale']['modules'][$module])
         )
             return true;
         return false;
+    }
+
+    public function domain($domainb)
+    {
+        $_domainb = $domainb;
+        $bits = explode('/', $domainb);
+        if ($bits[0] == 'http:' || $bits[0] == 'https:') {
+            $domainb = $bits[2];
+        } else {
+            $domainb = $bits[0];
+        }
+        unset($bits);
+        $bits = explode('.', $domainb);
+        $idz = 0;
+        while (isset($bits[$idz])) {
+            $idz += 1;
+        }
+        $idz -= 3;
+        $idy = 0;
+        while ($idy < $idz) {
+            unset($bits[$idy]);
+            $idy += 1;
+        }
+        $part = array();
+        foreach ($bits as $bit) {
+            $part[] = $bit;
+        }
+        unset($bit);
+        unset($bits);
+        unset($domainb);
+        $domainb = '';
+        if (strlen($part[1]) > 3) {
+            unset($part[0]);
+        }
+        foreach ($part as $bit) {
+            $domainb .= $bit . '.';
+        }
+        unset($bit);
+
+        $domainb = preg_replace('/(.*)\./', '$1', $domainb);
+
+        $domainb = strpos($_domainb, 'www') !== false ? "www.$domainb" : $domainb;
+        $domainb = strpos($_domainb, 'https:') !== false ? "https://$domainb" : $domainb;
+        $domainb = strpos($_domainb, 'http:') !== false ? "http://$domainb" : $domainb;
+
+        return $domainb;
+    }
+
+    public function domaineBack($domaine_back = null)
+    {
+        if ($domaine_back)
+            return $_SERVER[$domaine_back];
+        return $_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
+    }
+
+    function array_group_by($key, $array)
+    {
+        return array_reduce($array, function (array $accumulator, array $element) use ($key) {
+            $accumulator[$element[$key]][] = $element;
+
+            return $accumulator;
+        }, []);
     }
 }

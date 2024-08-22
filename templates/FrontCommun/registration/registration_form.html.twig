@@ -1,0 +1,42 @@
+{{ form_start(registrationForm,{attr:{id:'form-register',action:path('app_register')}}) }}
+<div class="form-group field-group">
+    <div class="input-user input-icon">
+        {{ form_widget(registrationForm.nomPrenom) }}
+        <span class="form_errors">{{ form_errors(registrationForm.nomPrenom) }}</span>
+    </div>
+    <div class="input-user input-icon">
+        {{ form_widget(registrationForm.username) }}
+        <span class="form_errors">{{ form_errors(registrationForm.username) }}</span>
+    </div>
+    <div class="input-email input-icon">
+        {{ form_widget(registrationForm.email) }}
+        <span class="form_errors">{{ form_errors(registrationForm.email) }}</span>
+    </div>
+    <div class="input-phone input-icon">
+        {{ form_widget(registrationForm.usertel) }}
+        <span class="form_errors">{{ form_errors(registrationForm.usertel) }}</span>
+    </div>
+    <div class="input-pass input-icon">
+        {{ form_widget(registrationForm.plainPassword) }}
+        <span class="form_errors">{{ form_errors(registrationForm.plainPassword) }}</span>
+    </div>
+    <div class="input-pass input-icon">
+        <input type="password" required id="confirm_password"
+               placeholder="{{ "Confirm Password"|trans }}">
+    </div>
+    <input type="text" id="website" name="website"/>
+
+</div>
+{% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+    {% if agence is not defined %}
+        {% set agence = getAgence() %}
+    {% endif %}
+    <div class="form-group">
+        <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
+
+    </div>
+    <br>
+{% endif %}
+<button type="submit" class="btn btn-primary btn-block">S'inscrire</button>
+<a href="{{ path('app_login') }}" class="back text-center"> Se connecter </a>
+{{ form_end(registrationForm) }}

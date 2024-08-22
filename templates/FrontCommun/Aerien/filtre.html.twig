@@ -1,0 +1,1649 @@
+{% extends "FrontCommun/base.html.twig" %}
+{% block title %}{{ "Liste des billets Avion"|trans }}{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.css') }}" rel="stylesheet"
+          type="text/css"/>
+
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/vuejs-component/vue-slider.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets-commun/css/loading.css') }}"/>
+
+
+
+{% endblock %}
+
+{% block body %}
+
+   <div class="vol">
+    {% include checkCustomTemplate('Aerien/banner-vol.html.twig') %}
+
+
+    <div class="container  margin-bottom-30px filter-bar">
+
+        {% if show %}
+            <div class="row">
+                <div class="badge-titre">VOTRE RECHERCHE</div>
+                <div class="col-lg-12">
+
+
+                    <div class="filter-wrap ">
+                        <!-- end filter-top -->
+                        <div class="d-flex align-items-center justify-content-between rounded-card mb-12">
+                            <div>
+                                <h3 class="title font-size-24" id="recap_destinations"></h3>
+                                <p class="font-size-14">
+                                    Classe : <span id="recap_classe"></span> <b class="hidden-sm">| </b>
+
+                                    Passagers : <span id="recap_passagers"></span>
+
+                                    <b class="hidden-sm">| </b>
+                                    Date : <span id="recap_date"></span>
+                                    <span id="recap_checkboxs"></span>
+                                </p>
+                            </div>
+
+
+                            <div class="advanced-wrap mt-sm-10">
+                                <a class="btn collapse-btn theme-btn-gray font-size-15" data-toggle="collapse"
+                                   href="#collapsefiltre" role="button" aria-expanded="false"
+                                   aria-controls="collapsefiltre">
+                                    Modifier recherche
+                                </a>
+
+                            </div>
+                            <!-- end select-contain -->
+                        </div>
+                    </div><!-- end filter-wrap -->
+                </div><!-- end col-lg-12 -->
+            </div>
+        {% endif %}
+        <div class=" pt-3 collapse {% if not show %}show{% endif %}" id="collapsefiltre">
+
+
+            <div class="section-tab section-tab-2 pb-3 d-flex justify-content-between align-items-center padding-10">
+                <ul class="nav nav-tabs" role="tablist" id="myTab3">
+                    <li role="presentation" class="nav-link active"
+                        id="aller_simple">
+                        <a href="#aller" aria-controls="home" role="tab"
+                           data-toggle="tab">
+
+                            Aller-Simple</a>
+                    </li>
+
+                    <li role="presentation" class="nav-link" id="aller_retour"><a
+                                href="#aller"
+                                aria-controls="profile"
+                                role="tab"
+                                data-toggle="tab">Aller-Retour</a></li>
+
+                    <li role="presentation" class="nav-link" id="multi_destination">
+                        <a href="#aller"
+                           aria-controls="profile"
+                           role="tab"
+                           data-toggle="tab">Multi-destination</a></li>
+                </ul>
+                <ul class="list-inline">
+                    <li class="list-inline-item">
+                        <input type="checkbox" id="avec_baggages"
+                               value="avec_baggages" name="avec_baggages">
+                        <label for="avec_baggages"> Avec baggages</label>
+
+                    </li>
+                    <li class="list-inline-item">
+                        <input type="checkbox" id="remboursable"
+                               value="remboursable" name="remboursable">
+                        <label for="remboursable"> Remboursable </label>
+
+                    </li>
+                    <li class="list-inline-item">
+                        <input type="checkbox" id="vol_direct"
+                               name="vol_direct" value="vol_direct"/>
+                        <label for="vol_direct">Vol direct</label>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="contact-form-action">
+                <form method="post"
+                      action="{% if availibility is defined %}{{ path('availibilityVol') }}{% else %}{{ path('volSearch') }}{% endif %}"
+                      class=" form-reservation">
+                    {% include checkCustomTemplate('Aerien/form-filtre.html.twig') with {'params':params, 'show':show} %}
+                </form>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+    {% if availibility is defined %}
+        <!-- ================================
+            START CARD AREA
+        ================================= -->
+        <section class="card-area">
+            <div class="container">
+                <div class="row">
+
+                    <div class="col-lg-12" id="vjs-sort-flights">
+                        <div {#class="ssc-head-line mb"#} v-if="vol_loading>0">
+                            <div class="progress-bar-container">
+
+                                <div class="progress-bar">
+                                    <span class="percentage c"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <template v-else>
+                            <div class="filter-wrap margin-bottom-30px">
+                                <!-- end filter-top -->
+                                <div class="d-flex align-items-start justify-content-between">
+                                    <div>
+                                        <h3 class="title font-size-24">${nbreVols} vols trouvés</h3>
+                                        <p class="font-size-14"><span
+                                                    class="mr-1 pt-1">Réservez en toute confiance : </span>Pas
+                                            de frais de réservation de vol</p>
+                                    </div>
+
+                                    <div class="col-lg-3 col-md-9 col-sm-9  col-xs-6 no-padding list-tabs text-end">
+                                        <div class="sort-tab table-cell" v-show="visible">
+                                            {{ "Afficher par:"|trans }}
+                                            <select class="selectpicker bs-select-hidden" v-model="paginate_per">
+                                                {% for paginate in configAffichage.VOL.INTERVALLE_PAGINATION|split('default')[0]|split('-') %}
+                                                    <option value="{{ paginate }}" selected
+                                                            data-content="{{ paginate }} {{ "vols"|trans }}"></option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6 no-padding list-tabs text-end">
+                                        <div class="sort-tab table-cell" v-show="visible">
+                                            {{ "Trier par:"|trans }}
+                                            <select class="selectpicker bs-select-hidden" v-model="trie" ref="select">
+
+                                                {#  <option data-sort="1"
+                                                          value="prix" {% if configAffichage.VOL.TRI_RESULTAT == "prix-asc" %} selected {% endif %}
+                                                          data-content="{{ "Prix ASC"|trans }} <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
+                                                  <option data-sort="-1"
+                                                          value="prix" {% if configAffichage.VOL.TRI_RESULTAT == "prix-desc" %} selected {% endif %}
+                                                          data-content=" {{ "Prix DESC"|trans }} <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>#}
+
+
+
+                                                <option value="prix-asc"
+                                                        data-content=" {{ "Prix ASC"|trans }} <i class='fa fa-sort-amount-asc' aria-hidden='true'></i>"></option>
+                                                <option value="prix-desc"
+                                                        data-content=" {{ "Prix DESC"|trans }} <i class='fa fa-sort-amount-desc' aria-hidden='true'></i>"></option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div><!-- end filter-wrap -->
+                        </template>
+                    </div><!-- end col-lg-12 -->
+                </div><!-- end row -->
+                <aside id="sidebar" class="sidebar-white padding-top10">
+                    <div class="row">
+                        <div class="col-lg-3">
+                            <div class=" mt-0 widget widget-range" id="vjs-refine-result">
+
+
+                                <div class="hidden-sm hidden-xs">
+                                    <h3 id="availibility_vol"> {{ "Affinez vos résultats"|trans }}</h3>
+                                </div>
+                                <template v-if="vol_loading>0">
+
+                                    <div class="ssc-head-line mb w-70"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <br>
+                                    <div class="ssc-head-line mb w-70"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <br>
+                                    <div class="ssc-head-line mb w-70"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <br>
+                                    <div class="ssc-head-line mb w-70"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <br>
+                                    <div class="ssc-head-line mb w-70"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <br>
+                                    <div class="ssc-head-line mb w-70"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+                                    <div class="ssc-line mb"></div>
+
+                                </template>
+
+
+                                <template v-else>
+
+                                    <div v-if="Object.keys(filtres).length>0" class="widget-body">
+                                        <div class="hidden-sm hidden-xs">
+                                            <!--Budget-->
+                                            {% if 'price' in configAffichage.VOL.BLOC_AFFINER %}
+                                                <h3 class="widget-title mb-0">
+                                                    {{ "Budget"|trans }}
+                                                </h3>
+                                                <vue-slider ref="slider" v-model="filtre_prix" :min="parseInt(min_prix)"
+                                                            :max="parseInt(max_prix)"
+                                                            :interval="1"
+                                                            :tooltip-formatter="Tformatter"
+                                                            :tooltip="'always'"></vue-slider>
+                                            {% endif %}
+                                            <!--Escales-->
+                                            {% if 'escales' in configAffichage.VOL.BLOC_AFFINER %}
+                                                <hr v-if="Object.keys(filtres.escales).length>0"/>
+                                                <h3 class="widget-title mb-0"
+                                                    v-if="Object.keys(filtres.escales).length>0">
+                                                    {{ "Escales"|trans }}
+                                                </h3>
+
+                                                <div class="checkbox" v-for="(item, index) in filtres.escales">
+                                                    <label>
+                                                        <input type="checkbox" v-model="filtre_escales" :value="index">${index}
+                                                        <span class="float-right">(${item})</span>
+                                                    </label>
+                                                </div>
+                                            {% endif %}
+
+                                            <!--classes-->
+                                            {% if 'classe' in configAffichage.VOL.BLOC_AFFINER %}
+                                                <hr v-if="Object.keys(filtres.classe).length>0"/>
+                                                <h3 class="widget-title mb-0"
+                                                    v-if="Object.keys(filtres.classe).length>0">
+                                                    Classe</h3>
+                                                <div class="checkbox" v-for="(item , index) in filtres.classe">
+                                                    <label><input type="checkbox" v-model="filtre_classes"
+                                                                  :value="index">${index}
+                                                        <span class="float-right">(${item})</span>
+                                                    </label>
+                                                </div>
+                                            {% endif %}
+                                            <!--compagnieAerienne-->
+                                            {% if 'compagnieAerienne' in configAffichage.VOL.BLOC_AFFINER %}
+                                                <hr v-if="Object.keys(filtres.compagnie_aerienne).length>0"/>
+                                                <h3 class="widget-title mb-0"
+                                                    v-if="Object.keys(filtres.compagnie_aerienne).length>0">Compagnie
+                                                    aérienne</h3>
+                                                <div class="checkbox"
+                                                     v-for="(item , index) in filtres.compagnie_aerienne">
+                                                    <label><input type="checkbox" v-model="filtre_compagnies"
+                                                                  :value="index">${index}
+                                                        <span class="float-right">(${item})</span>
+                                                    </label>
+                                                </div>
+                                            {% endif %}
+                                  {#@nourhen#}
+                                            <!--Aéroport de départ-->
+                                         {#   <hr>
+                                            <h3 class="widget-title mb-0"> Aéroport de départ </h3>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="TUN">TUN
+                                                    #}{#  <span class="float-right">(22)</span>#}{#
+                                                </label>
+                                            </div>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="TUN">TUN
+                                                    #}{# <span class="float-right">(22)</span>#}{#
+                                                </label>
+                                            </div>
+                                            <!--Aéroport d’arrivée-->
+                                            <hr>
+                                            <h3 class="widget-title mb-0"> Aéroport d’arrivée </h3>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="ORY">ORY
+                                                    #}{# <span class="float-right">(22)</span>#}{#
+                                                </label>
+                                            </div>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="ORY">ORY
+                                                    #}{# <span class="float-right">(22)</span>#}{#
+                                                </label>
+                                            </div>
+                                            <!--Heure de départ-->
+                                            <hr>
+                                            <h3 class="widget-title mb-0"> Heure de départ </h3>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="00:00-04:59">00:00-04:59
+                                                    <span class="float-right">(2)</span></label>
+                                            </div>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="05:00-11:59">05:00-11:59
+                                                    <span class="float-right">(4)</span>
+                                                </label>
+                                            </div>
+
+                                            <!--Heure d’arrivée-->
+                                            <hr>
+                                            <h3 class="widget-title mb-0">Heure d’arrivée </h3>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="12:00-16:59">12:00-16:59
+                                                    <span class="float-right">(25)</span>
+                                                </label>
+                                            </div>
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" value="17:00-23:59">17:00-23:59
+                                                    <span class="float-right">(6)</span>
+                                                </label>
+                                            </div>#}
+
+
+                                            {% if 'avion' in configAffichage.VOL.BLOC_AFFINER %}
+                                                <hr v-if="Object.keys(filtres.avion).length>0"/>
+                                                <h3 class="widget-title mb-0"
+                                                    v-if="Object.keys(filtres.avion).length>0">
+                                                    Avion</h3>
+                                                <div class="checkbox" v-for="(item , index) in filtres.avion">
+                                                    <label>
+                                                        <input type="checkbox" v-model="filtre_avions" :value="index">${index}
+                                                        <span class="float-right">(${item})</span>
+                                                    </label>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+
+                                </template>
+                                {% if is_mobile() %}
+                                    <div class="visible-sm visible-xs">
+                                        <div class="range-block p-0">
+                                            <!-- Button trigger modal -->
+                                            <button type="button" class="btn btn-info w-100 mb-5" data-toggle="modal"
+                                                    data-target="#sidebar-mobile">
+										<span>
+											<img src="{{ asset('assets-commun/images/filtrer.svg') }}" class="mr-2">
+										  {{ "Filtrer"|trans }}
+										</span>
+                                            </button>
+                                            <!-- Modal -->
+                                            <div class="modal fade" id="sidebar-mobile" tabindex="-1" role="dialog"
+                                                 aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                                <div class="modal-dialog" role="document">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title" id="exampleModalLabel">
+                                                                <img src="{{ asset('assets-commun/images/filtrer.svg') }}"
+                                                                     class="mr-2">
+                                                                {{ "Filtrer"|trans }}
+                                                            </h5>
+                                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                                <span aria-hidden="true">&times;</span>
+                                                            </button>
+                                                        </div>
+                                                        <div class="modal-body">
+
+                                                            <div v-if="Object.keys(filtres).length>0"
+                                                                 class="widget-body">
+
+
+                                                                {% if 'price' in configAffichage.VOL.BLOC_AFFINER %}
+                                                                    <h3 class="widget-title mb-0">
+                                                                        {{ "Budget"|trans }}
+                                                                    </h3>
+                                                                    <vue-slider ref="slider" v-model="filtre_prix"
+                                                                                :min="parseInt(min_prix)"
+                                                                                :max="parseInt(max_prix)"
+                                                                                :interval="1"
+                                                                                :tooltip-formatter="Tformatter"
+                                                                                :tooltip="'always'"></vue-slider>
+                                                                {% endif %}
+
+                                                                {% if 'escales' in configAffichage.VOL.BLOC_AFFINER %}
+                                                                    <hr v-if="Object.keys(filtres.escales).length>0"/>
+                                                                    <h3 class="widget-title mb-0"
+                                                                        v-if="Object.keys(filtres.escales).length>0">
+                                                                        {{ "Escales"|trans }}
+                                                                    </h3>
+
+                                                                    <div class="checkbox"
+                                                                         v-for="(item, index) in filtres.escales">
+                                                                        <label>
+                                                                            <input type="checkbox"
+                                                                                   v-model="filtre_escales"
+                                                                                   :value="index">${index}
+                                                                            <span class="float-right">(${item})</span>
+                                                                        </label>
+                                                                    </div>
+                                                                {% endif %}
+
+                                                                {% if 'avion' in configAffichage.VOL.BLOC_AFFINER %}
+                                                                    <hr v-if="Object.keys(filtres.avion).length>0"/>
+                                                                    <h3 class="widget-title mb-0" v-if="Object.keys(filtres.avion).length>0">
+                                                                        Avion</h3>
+                                                                    <div class="checkbox" v-for="(item , index) in filtres.avion">
+                                                                        <label>
+                                                                            <input type="checkbox" v-model="filtre_avions" :value="index">${index}
+                                                                            <span class="float-right">(${item})</span>
+                                                                        </label>
+                                                                    </div>
+                                                                {% endif %}
+                                                                {% if 'classe' in configAffichage.VOL.BLOC_AFFINER %}
+                                                                    <hr v-if="Object.keys(filtres.classe).length>0"/>
+                                                                    <h3 class="widget-title mb-0"
+                                                                        v-if="Object.keys(filtres.classe).length>0">
+                                                                        Classe</h3>
+                                                                    <div class="checkbox"
+                                                                         v-for="(item , index) in filtres.classe">
+                                                                        <label><input type="checkbox"
+                                                                                      v-model="filtre_classes"
+                                                                                      :value="index">${index}
+                                                                            <span class="float-right">(${item})</span>
+                                                                        </label>
+                                                                    </div>
+                                                                {% endif %}
+
+                                                                {% if 'compagnieAerienne' in configAffichage.VOL.BLOC_AFFINER %}
+                                                                    <hr v-if="Object.keys(filtres.compagnie_aerienne).length>0"/>
+                                                                    <h3 class="widget-title mb-0"
+                                                                        v-if="Object.keys(filtres.compagnie_aerienne).length>0">
+                                                                        Compagnie
+                                                                        aérienne</h3>
+                                                                    <div class="checkbox"
+                                                                         v-for="(item , index) in filtres.compagnie_aerienne">
+                                                                        <label><input type="checkbox"
+                                                                                      v-model="filtre_compagnies"
+                                                                                      :value="index">${index}
+                                                                            <span class="float-right">(${item})</span>
+                                                                        </label>
+                                                                    </div>
+                                                                {% endif %}
+
+
+                                                            </div>
+
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary"
+                                                                    data-dismiss="modal">
+                                                                {{ "Continuer"|trans }}
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+                                    </div>
+
+
+
+
+
+
+
+                                {% endif %}
+                            </div><!-- end sidebar -->
+                        </div><!-- end col-lg-4 -->
+
+
+                        <div class="col-lg-9">
+                            {#@nourhen#}
+                            {#<ul class="nav nav-tabs vol-tabs mb-5" role="tablist">
+
+
+                                <li class="text-center active">
+                                    <a href="#" role="tab" data-toggle="tab">
+                                       <h3>Le moins cher</h3>
+                                      <h4>841.000 TND</h4>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" role="tab" data-toggle="tab" class="text-center">
+                                        <h3> Le meilleur choix </h3>
+                                         <h4> 1560.000 TND</h4>
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="#" role="tab" data-toggle="tab" class="text-center">
+                                      <h3>Le plus rapide</h3>
+                                       <h4>1530.000 TND</h4>
+                                    </a>
+                                </li>
+
+                            </ul>#}
+                            {% include 'FrontCommun/Aerien/availibilty-aerien.html.twig' %}
+                        </div>
+                    </div><!-- end row -->
+                </aside>
+            </div><!-- end container -->
+        </section><!-- end card-area -->
+    {% endif %}
+    <!-- ================================
+        END CARD AREA
+    ================================= -->
+   </div>
+{% endblock %}
+
+{% block jquery %}
+    {{ parent() }}
+    <script src="{{ asset('assets-commun/jquery-typeahead-2.11.0/dist/jquery.typeahead.min.js') }}"></script>
+    <script src="{{ asset('assets-commun/js/vuejs-component/vue-paginate.js') }}"></script>
+    <script src="{{ asset('assets-commun/js/vuejs-component/vue-slider.min.js') }}"></script>
+    <script src="{{ asset('assets-commun/js/vuejs-component/vue-multiselect.min.js') }}"></script>
+
+    <script>
+
+        $(document).ready(function () {
+            $(".flight-recommendation:first-child").addClass('active')
+        });
+        {#var min_prix = {{ availibility.DataFiltre is not empty ? availibility.DataFiltre.min_prix : '0' }};#}
+        {#var max_prix = {{ availibility.DataFiltre is not empty ? availibility.DataFiltre.max_prix : '0' }};#}
+        {% if availibility is defined %}
+        var vjsRefineResult = new Vue({
+            el: "#vjs-refine-result",
+            data: {
+                filtres: {{ availibility.DataFiltre is not empty ? availibility.DataFiltre|json_encode|raw  : '[]' }},
+                min_prix: {{ availibility.DataFiltre is not empty ? availibility.DataFiltre.min_prix : '0' }}, //min_prix,
+                max_prix: {{ availibility.DataFiltre is not empty ? availibility.DataFiltre.max_prix + 1 : '0' }},//max_prix,
+                filtre_prix: [{{ availibility.DataFiltre is not empty ? availibility. DataFiltre.min_prix : '0' }},{{ availibility.DataFiltre is not empty ? availibility.DataFiltre.max_prix : '0' }}],//[min_prix, max_prix],
+                vol_loading: 0,
+                filtre_escales: [],
+                filtre_avions: [],
+                filtre_compagnies: [],
+                filtre_classes: [],
+                Tformatter: val => {
+                    return val + ' {{ deviseSelected().symbole }}';
+                }
+
+            },
+            components: {
+                'vueSlider': window['vue-slider-component'],
+            },
+
+        })
+
+        let itemBillet = {
+            template: "#item-billet",
+            props: ['response_billet', 'index_billet', 'index1', 'index_vol', 'response_price', 'fare_details', 'id_recommendation', 'bagage', 'type_vol'],
+            data: function () {
+                return {}
+            },
+            methods: {
+                getName(i1, type_vol) {
+                    if (type_vol == 2)
+                        return {0: 'vol_aller', 1: 'vol_retour'}[i1];
+                    else
+                        return 'vol_multi' + i1;
+                },
+                dataFlight(flight, bagage) {
+                    Vue.set(flight, 'bagage', bagage);
+                    return JSON.stringify(flight).replace({"'": "\'",});
+                },
+                dataFlightClass(fareDetails) {
+                    return JSON.stringify(fareDetails)
+                },
+            },
+        }
+
+        let itemVol = {
+            template: "#item-vol",
+            props: ['response', 'index_vol'],/*, 'depart_alg'*/
+            data: function () {
+                return {}
+            },
+            methods: {
+                dataPrice(price) {
+                    return JSON.stringify(price)
+                },
+                listBillet(billets) {
+                    return billets
+                },
+                departFromAlg(depart) {
+                    if (depart == true)
+                        return '1';
+                    else
+                        return '0';
+                },
+                dataToken(token) {
+                    return JSON.stringify(token)
+                },
+            },
+            computed: {
+                totalVenteMarge: function () {
+                    if (this.response.price.marge_web_B2B !== null) {
+                        const number_virgule = this.response.price.total_vente.split('.');
+                        const number = number_virgule[1] ? number_virgule[1].length : 3; // if not exist so 3 numbers after virgules
+
+                        return (parseFloat(this.response.price.total_vente) + parseFloat(this.response.price.marge_web_B2B)).toFixed(number);
+                    } else
+                        return this.response.price.total_vente;
+                }
+            },
+            components: {itemBillet},
+        }
+
+        var vjsSortResult = new Vue({
+            el: "#vjs-sort-flights",
+            data: {
+                {#trie: '{{ configAffichage.VOL.TRI_RESULTAT|split('-')[0] }}',//'prix',#}
+                {#direction: {{ configAffichage.VOL.TRI_RESULTAT|split('-')[1] == 'asc' ? 1 : -1 }},//1,#}
+                trie: '{{ configAffichage.VOL.TRI_RESULTAT }}',
+                visible: true,
+                paginate: {{ configAffichage.VOL.INTERVALLE_PAGINATION|split('default')[1] }},
+                vol_loading: 0,
+                nbreVols: {{ availibility.CountResults }},
+            },
+            methods: {
+                selectTrie(event) {
+                    // this.direction = event.target.options[event.target.selectedIndex].dataset.sort
+                }
+            },
+            computed: {
+                paginate_per: {
+                    get() {
+                        if (typeof vjsListFilghts != "undefined")
+                            return vjsListFilghts.paginate_per
+                        return this.paginate
+                    },
+                    set(val) {
+                        vjsListFilghts.paginate_per = parseInt(val)
+                    }
+                }
+            },
+            mounted() {
+                if (typeof $('#vjs-sort-flights select').selectpicker === "function")
+                    $('#vjs-sort-flights select').selectpicker('refresh')
+            },
+            updated() {
+                if (typeof $('#vjs-sort-flights select').selectpicker === "function")
+                    $('#vjs-sort-flights select').selectpicker('refresh')
+
+            },
+            destroyed() {
+                if (typeof $('#vjs-sort-flights select').selectpicker === "function")
+                    $('#vjs-sort-flights select').off().selectpicker('destroy')
+            }
+        })
+
+        var vjsListFilghts = new Vue({
+            el: '#vjs-list-flights',
+            data: {
+                vols: {{ availibility.Resultat.recommendations|json_encode|raw }},
+                CountResults: {{ availibility.CountResults }},
+                paginate: ['pagin_vols'],
+                paginate_per: {{ configAffichage.VOL.INTERVALLE_PAGINATION|split('default')[1] }},
+                vol_loading: 0,
+            },
+            computed: {
+                filteredVols() {
+                    if (this.vols.hasOwnProperty("errors"))
+                        return false
+                    else {
+                        //return this.vols.recommendations
+                        return this.vols
+                            .filter(htl => {
+                                return (
+                                    (vjsRefineResult.filtre_escales.length == 0 || ($(htl.DataFiltre.escales).filter(vjsRefineResult.filtre_escales)).length > 0) &&
+                                    (vjsRefineResult.filtre_avions.length == 0 || ($(htl.DataFiltre.avion).filter(vjsRefineResult.filtre_avions)).length > 0) &&
+                                    (vjsRefineResult.filtre_compagnies.length == 0 || ($(htl.DataFiltre.compagnie_aerienne).filter(vjsRefineResult.filtre_compagnies)).length > 0) &&
+                                    (vjsRefineResult.filtre_classes.length == 0 || ($(htl.DataFiltre.classe).filter(vjsRefineResult.filtre_classes)).length > 0) &&
+
+                                    (htl.DataSort.prix >= vjsRefineResult.filtre_prix[0] && htl.DataSort.prix <= vjsRefineResult.filtre_prix[1])
+                                )
+                            })
+                            .sort((a, b) => {
+                                /*if (typeof vjsSortResult === 'undefined')
+                                    return true;*/
+
+                                // var a1 = a.DataSort[vjsSortResult.trie], b1 = b.DataSort[vjsSortResult.trie];
+                                // if (a1 == b1) return 0;
+
+                                // return a1 > b1 ? 1 * vjsSortResult.direction : -1 * vjsSortResult.direction;
+
+                                let trie = vjsSortResult.trie.split('-')[0];
+                                let direction = (vjsSortResult.trie.split('-')[1] == 'asc' ? 1 : -1);
+
+                                var a1 = a.DataSort[trie], b1 = b.DataSort[trie];
+                                if (a1 == b1) return 0;
+                                return a1 > b1 ? 1 * direction : -1 * direction;
+                            });
+
+                    }
+                },
+
+            },
+
+            watch: {
+                filteredVols(newVal, oldVal) {
+                    if (newVal.length !== 0 && oldVal.length === 0) {
+                        setTimeout(() => {
+                            if (this.$refs.paginator) {
+                                this.$refs.paginator.goToPage(1)
+                            }
+                        }, 50)
+                    }
+                }
+            },
+            mounted() {
+                // console.log(this.filteredVols)
+            },
+            components: {itemVol},
+
+
+        })
+
+        {% endif %}
+
+        $(document).on('submit', '.form-reservation', function (e) {
+            var allInputs = true;
+
+            if ($('#multi_destination').hasClass('active')) {
+                $("input[name^='multi'][name$='[dateDepart]']").each(function () {
+                    if ($(this).val() === '') {
+                        allInputs = false;
+                    }
+                });
+            }
+
+            if (allInputs == false) {
+                viewAlert("Vous devez entrer le/les heure(s) de départ", "danger");
+                return false;
+            }
+
+            {% if show %}
+            var passager = document.getElementById('passager');
+
+            if (passager.value === "Passager(s) : 0") {
+                viewAlert("Vous devez au mininmum avoir un passager ", "danger");
+                return false;
+            } else {
+                // return true;
+                e.preventDefault();
+                var form = $(this);
+                var url = form.attr('action');
+
+                btn = $(this).find('button[type=submit]')
+                btn.prop('disabled', true)
+                btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter')
+
+                vjsSortResult.vol_loading = 1;
+                vjsRefineResult.vol_loading = 1;
+                vjsListFilghts.vol_loading = 1;
+
+                var departDe;
+                var arriveeA;
+                var debut;
+
+                if (document.getElementById('multi_destination').classList.contains('active') != true) {
+                    departDe = $('[name="departDe"]').val().replace('#', '-');
+                    arriveeA = $('[name="arriveeA"]').val().replace('#', '-');
+                    if ($('[name="date_debut"]').val() == '')
+                        debut = 'now';
+                    else
+                        debut = $('[name="date_debut"]').val().replace(/\//g, '-');
+
+                    /*$('#depart').attr('required', 'required');
+                    $('#arrivee').attr('required', 'required');*/
+
+                } else {
+                    if (params.allerRetour == 3) {
+                        $("input[name^='multi[destinations]'][name$='[departDe]']").each(function (j) {
+                            $(this).val(params.bounds[j].origin);
+                        });
+                        $("input[name^='multi[destinations]'][name$='[arriveeA]']").each(function (j) {
+                            $(this).val(params.bounds[j].destination);
+                        });
+                    }
+
+                    // extract inputs from class multi-destinations to send them in url (departDe, arriveeA, date_debut)
+                    var divElement = document.querySelector('.multi-destinations');
+
+                    var inputElements = divElement.querySelectorAll('input');
+
+                    var depart = [];
+                    var arrivee = [];
+                    var date_depart = [];
+
+                    inputElements.forEach(function (input) {
+                        if (input.name.indexOf('arriveeA') !== -1) {  // check if the name of attribute contains arriveeA
+                            arrivee.push(input.value.replace('#', '-'));
+                            arriveeA = arrivee;
+                        }
+                        if (input.name.indexOf('departDe') !== -1) {
+                            depart.push(input.value.replace('#', '-'));
+                            departDe = depart;
+                        }
+                        if (input.name.indexOf('dateDepart') !== -1) {
+                            date_depart.push(input.value.replaceAll('/', '-'));
+                            debut = date_depart;
+                        }
+                    });
+
+                }
+
+                var avec_baggages = !!$('#avec_baggages').is(':checked');
+                var remboursable = !!$('#remboursable').is(':checked');
+                var vol_direct = !!$('#vol_direct').is(':checked');
+
+                var date_debut_fin = "all";
+                if ($('[name="date_debut_fin"]').val() !== '')
+                    // date_debut_fin = $('[name="date_debut_fin"]').val().replace(/\//g, '-');
+                    date_debut_fin = $('[name="date_debut_fin"]').val().replaceAll("/", "-");
+
+                $.ajax({
+                    //url: url,
+                    url: "{{ path('availibilityVol',{departDe:'_departDe_',arriveeA:'_arriveeA_',allerRetour:'_allerRetour_',date_debut:'_date_debut_',adulte:'_adulte_',enfant:'_enfant_',bebe:'_bebe_',bebesiege:'_bebesiege_', jeune:'_jeune_', senior:'_senior_', classe:'_classe_',vol_direct:'_vol_direct_',avec_baggages:'_avec_baggages_',remboursable:'_remboursable_', date_debut_fin:'_date_debut_fin_'}) }}"
+                        .replace('_departDe_', departDe)
+                        .replace('_arriveeA_', arriveeA)
+                        .replace('_allerRetour_', $('[name="allerRetour"]').val())
+                        .replace('_date_debut_', debut)
+                        .replace('_adulte_', $('[name="adulte"]').val())
+                        .replace('_enfant_', $('[name="enfant"]').val())
+                        .replace('_bebe_', $('[name="bebe"]').val())
+                        .replace('_bebesiege_', $('[name="bebesiege"]').val())
+                        .replace('_jeune_', $('[name="jeune"]').val())
+                        .replace('_senior_', $('[name="senior"]').val())
+                        .replace('_classe_', $('[name="classe"]').val())
+                        .replace('_vol_direct_', vol_direct)
+                        .replace('_avec_baggages_', avec_baggages)
+                        .replace('_remboursable_', remboursable)
+                        .replace('_date_debut_fin_', date_debut_fin),
+                    type: 'POST',
+                    data: form.serialize(),
+                    success: function (data) {
+                        if (data.error !== undefined) {
+                            viewAlert(data.error, 'danger')
+                        } else {
+
+                            //vjsListFilghts.vols = data.availibility.Resultat;
+                            vjsListFilghts.vols = data.availibility.Resultat.recommendations;
+                            vjsListFilghts.CountResults = data.availibility.CountResults;
+                            vjsRefineResult.filtres = data.availibility.DataFiltre;
+
+                            vjsRefineResult.min_prix = vjsRefineResult.filtres.min_prix;
+                            vjsRefineResult.max_prix = vjsRefineResult.filtres.max_prix;
+                            vjsRefineResult.filtre_prix = [vjsRefineResult.filtres.min_prix, vjsRefineResult.filtres.max_prix];
+
+                            vjsSortResult.vol_loading = 0;
+                            vjsRefineResult.vol_loading = 0;
+                            vjsListFilghts.vol_loading = 0;
+
+                            vjsSortResult.nbreVols = data.availibility.CountResults;
+                            // console.log(vjsListFilghts)
+                            //$('#response').html(data.twig);
+
+                            if ($('[name="allerRetour"]').val() === '1' || $('[name="allerRetour"]').val() === '2') {
+                                $('#recap_destinations').html($('[name="departDe"]').val().replace(/.*#/, '') + ' - ' + $('[name="arriveeA"]').val().replace(/.*#/, ''));
+
+                                if ($('[name="allerRetour"]').val() === '1')
+                                    $('#recap_date').html($('[name="date_debut"]').val());
+                                else ($('[name="allerRetour"]').val() === '2')
+                                $('#recap_date').html($('[name="date_debut_fin"]').val());
+                            } else {
+                                var recap_destinations = "";
+                                var recap_date = " "
+
+                                for (var i = 0; i < data.params.bounds.length; i++) {
+                                    recap_date += data.params.bounds[i].departureDate + ' /';
+                                    recap_destinations += data.params.bounds[i].origin.replace(/.*#/, '') + ' - ' + data.params.bounds[i].destination.replace(/.*#/, '') + '<br>';
+                                }
+                                $('#recap_date').html(recap_date.slice(0, -2));
+                                $('#recap_destinations').html(recap_destinations.slice(0, -4) + ' (Multi-destination)');
+                            }
+
+                            var recap_passagers = '';
+                            if ($('#adulte').val() !== '0')
+                                recap_passagers += $('#adulte').val() + ' Adulte(s), ';
+                            if ($('#enfant').val() !== '0')
+                                recap_passagers += $('#enfant').val() + ' Enfant(s), ';
+                            if ($('#bebe').val() !== '0')
+                                recap_passagers += $('#bebe').val() + ' Bébé(s) sur les genoux, ';
+                            if ($('#bebesiege').val() !== '0')
+                                recap_passagers += $('#bebesiege').val() + ' Bébé(s) avec siège, ';
+                            if ($('#jeune').val() !== '0')
+                                recap_passagers += $('#jeune').val() + ' Jeune(s), ';
+                            if ($('#senior').val() !== '0')
+                                recap_passagers += $('#senior').val() + ' Senior(s), ';
+                            if (recap_passagers !== '') {
+                                recap_passagers = recap_passagers.slice(0, -2); // Remove the last two characters (', ')
+                            }
+                            $('#recap_passagers').html(recap_passagers);
+
+                            var recap_checkboxs = '';
+                            if ($('#avec_baggages').is(':checked'))
+                                recap_checkboxs += '<b class="hidden-sm">| </b> Avec baggages ';
+                            if ($('#remboursable').is(':checked'))
+                                recap_checkboxs += '<b class="hidden-sm">| </b> Remboursable ';
+                            if ($('#vol_direct').is(':checked'))
+                                recap_checkboxs += '<b class="hidden-sm">| </b> Vol direct';
+
+                            $('#recap_checkboxs').html(recap_checkboxs);
+
+                            var classes = {{ classes.Resultat|json_encode|raw }};
+                            $.each(classes, function (index, classe) {
+                                if (classe.id === parseInt($('[name="classe"]').val()))
+                                    $('#recap_classe').html(classe.typeClasse);
+                            });
+
+                            /*$('#number_vols').html(vjsListFilghts.CountResults);*/
+                        }
+                    },
+                    error: function () {
+
+                    },
+                    complete: function () {
+                        btn.prop('disabled', false)
+                        btn.html('RECHERCHER')
+                    }
+                })
+            }
+
+            {% endif %}
+
+        });
+
+        $(document).on('click', '.pagination-main li', function () {
+            $('html, body').animate({scrollTop: $('#sidebar').offset().top - $('header').height()}, 500, 'swing');
+        })
+
+        var params = {{ params|json_encode|raw }};
+
+
+        $('#aller_retour').click(function () {
+            $('#date_aller_retour').removeClass("hidden");
+            $('#date_aller_simple').addClass("hidden");
+            $('#multi-destination').addClass("hidden");
+            $('#unique-destination').removeClass("hidden");
+
+            $('#type_vol').val(2);
+
+            $('input[name="date_debut_fin"]').daterangepicker({
+                startDate: moment().startOf('hour'),
+                endDate: moment().startOf('hour').add(24, 'hour'),
+                locale: {
+                    format: 'DD/MM/YYYY'
+                },
+            });
+
+            $('#recap_date').html($('[name="date_debut_fin"]').val());
+
+            $('#depart').attr('required', 'required');
+            $('#arrivee').attr('required', 'required');
+
+            $("input[name^='multi[destinations]'][name$='[depart]']").each(function (j) {
+                $(this).removeAttr('required');
+            });
+            $("input[name^='multi[destinations]'][name$='[arrivee]']").each(function (j) {
+                $(this).removeAttr('required');
+            });
+        });
+
+        $('#aller_simple').click(function () {
+            $('#date_aller_retour').addClass("hidden");
+            $('#date_aller_simple').removeClass("hidden");
+            $('#multi-destination').addClass("hidden");
+            $('#unique-destination').removeClass("hidden");
+
+            $('#type_vol').val(1);
+
+            $('input[name="date_debut"]').daterangepicker({
+                singleDatePicker: true,
+                locale: {
+                    format: 'DD/MM/YYYY'
+                },
+            });
+
+            $('#recap_date').html($('[name="date_debut"]').val());
+
+            $('#depart').attr('required', 'required');
+            $('#arrivee').attr('required', 'required');
+
+            $("input[name^='multi[destinations]'][name$='[depart]']").each(function (j) {
+                $(this).removeAttr('required');
+            });
+            $("input[name^='multi[destinations]'][name$='[arrivee]']").each(function (j) {
+                $(this).removeAttr('required');
+            });
+        });
+
+        $('#multi_destination').click(function () {
+            $('#multi-destination').removeClass("hidden");
+            $('#unique-destination').addClass("hidden");
+
+            $('#type_vol').val(3);
+
+            $('#recap_date').html($('[name="multi[destinations][0][dateDepart]"]').val());
+
+            $("input[name^='multi[destinations]'][name$='[depart]']").each(function (j) {
+                $(this).attr('required', 'required');
+            });
+            $("input[name^='multi[destinations]'][name$='[arrivee]']").each(function (j) {
+                $(this).attr('required', 'required');
+            });
+
+            $('#depart').removeAttr('required');
+            $('#arrivee').removeAttr('required');
+        });
+
+        // $(document).on("change", '#type_vol', function () {
+        //     if ($('#type_vol').val() == 2) {
+        //
+        //         $('#date_aller_retour').removeClass("hidden");
+        //         $('#date_aller_simple').addClass("hidden");
+        //
+        //         $('input[name="date_debut_fin"]').daterangepicker({
+        //             startDate: moment().startOf('hour'),
+        //             endDate: moment().startOf('hour').add(24, 'hour'),
+        //             locale: {
+        //                 format: 'DD/MM/YYYY'
+        //             },
+        //         });
+        //         $('#recap_date').html($('[name="date_debut_fin"]').val());
+        //     } else {
+        //         $('#date_aller_retour').addClass("hidden");
+        //         $('#date_aller_simple').removeClass("hidden");
+        //
+        //         $('input[name="date_debut"]').daterangepicker({
+        //             singleDatePicker: true,
+        //             locale: {
+        //                 format: 'DD/MM/YYYY'
+        //             },
+        //         });
+        //         $('#recap_date').html($('[name="date_debut"]').val());
+        //     }
+        // });
+
+
+        $(document).on('click', '.btn-condition', function (e) {
+            var btn = $(this);
+            btn.prop('disabled', true);
+            btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter');
+
+            var options = {
+                //size:90%
+            };
+            var i1 = $(this).data('i1');
+            var depart = $(`#recommendation-${i1} [type=radio]:checked`).data('depart');
+            var retour = $(`#recommendation-${i1} [type=radio]:checked`).data('retour');
+
+            var type_vol = $(`#recommendation-${i1} [type=radio]:checked`).data('type-vol')
+            var depart = null;
+            var retour = null;
+
+            if (type_vol != 3) {
+                var depart_unique = $(`#recommendation-${i1} [type=radio]:checked`).data('depart');
+                var retour_unique = $(`#recommendation-${i1} [type=radio]:checked`).data('retour');
+
+                depart = depart_unique;
+                retour = retour_unique;
+            } else {
+                var depart_multi = [];
+                var retour_multi = [];
+                $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
+                    depart_multi.push($(this).attr('data-depart'));
+                    retour_multi.push($(this).attr('data-retour'));
+                });
+
+                depart = depart_multi;
+                retour = retour_multi;
+            }
+
+            var flightKeys = [];
+            $(`#recommendation-${i1} [type=radio]:checked`).map((i, e) => {
+                flightKeys.push(e.value)
+            });
+
+            var flights = [];
+            $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
+                flights.push(JSON.parse($(this).attr('data-flight')));
+            });
+
+            var dataConditions = {
+                flightKeys: flightKeys.join('ostravel'),
+                depart: depart,
+                retour: retour,
+                token: JSON.stringify($(this).data('token')),
+                flights: JSON.stringify(flights),
+                price: JSON.stringify($(this).data('price')),
+                provider: $(this).data('provider'),
+            }
+
+            $.ajax({
+                url: '{{ path('condition_vol') }}',
+                type: 'POST',
+                data: dataConditions,
+                success: function (data) {
+                    if (data.error) {
+                        viewAlert(data.error, 'danger')
+                    } else {
+                        viewAlert(data.conditions, 'info', null, null, 'Conditions', options)
+                        if (data.price && data.token && data.flights) {
+                            $(`#reserver-${i1}`).attr('data-price', JSON.stringify(data.price));
+                            $(`#reserver-${i1}`).attr('data-token', JSON.stringify(data.token));
+                            $(`#reserver-${i1}`).attr('data-flight-detail', true);
+                            $(`#recommendation-${i1} [type=radio]:checked`).each(function (i) {
+                                $(this).attr('data-flight', JSON.stringify(data.flights[i]))
+                            });
+                        }
+                    }
+
+                    btn.prop('disabled', false)
+                    btn.html('Conditions')
+                },
+                error: function () {
+
+                }
+            })
+        })
+
+        $(document).on('click', '.btn-reserver', function (e) {
+            var i1 = $(this).data('i1');
+
+            var btn = $(this);
+            btn.prop('disabled', true);
+            btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter');
+
+            var flightKeys = []
+            $(`#recommendation-${i1} [type=radio]:checked`).map((i, e) => {
+                flightKeys.push(e.value)
+            });
+
+            $('.btn-reserver').addClass('buttonload')
+
+            var flights = [];
+            // var flightsClass = [];
+            $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
+                flights.push(JSON.parse($(this).attr('data-flight')));
+                /*flightsClass.push(JSON.parse($(this).attr('data-flight-class')));*/
+            });
+
+
+            var form = $(document.createElement('form'));
+            $(form).attr("action", "{{ path('tarif_xml') }}");
+            $(form).attr("id", "tarif_dispo_xml");
+            $(form).attr("method", "POST");
+            $(form).attr("target", "_blank");
+
+            var token = $("<input>").attr("type", "text")
+                .attr("name", "token")
+                .val(JSON.stringify($(this).data('token')));
+            $(form).append($(token));
+
+            var _flightKeys = $("<input>").attr("type", "text")
+                .attr("name", "flightKeys")
+                .val(flightKeys.join('ostravel'));
+            $(form).append($(_flightKeys));
+
+            var price = $("<input>").attr("type", "text")
+                .attr("name", "price")
+                .val(JSON.stringify($(this).data('price')));
+            $(form).append($(price));
+
+            var _flights = $("<input>").attr("type", "text")
+                .attr("name", "flights")
+                .val(JSON.stringify(flights));
+            $(form).append($(_flights));
+
+            var typeVol = $("<input>").attr("type", "text")
+                .attr("name", "typeVol")
+                .val($(`#recommendation-${i1} [type=radio]:checked`).data('type-vol'));
+            $(form).append($(typeVol));
+
+            if ($(this).data('depart-alg') != undefined) {
+                var departALG = $("<input>").attr("type", "text")
+                    .attr("name", "departALG")
+                    .val($(this).data('depart-alg'));
+                $(form).append($(departALG));
+            }
+
+            var provider = $("<input>").attr("type", "text")
+                .attr("name", "provider")
+                .val($(this).data('provider'));
+            $(form).append($(provider));
+
+            var flightDetail = $("<input>").attr("type", "text")
+                .attr("name", "flight-detail")
+                .val($(this).data('flight-detail'));
+            $(form).append($(flightDetail));
+
+            if ($(this).data('service-flight-detail') !== undefined) {
+                var serviceFlightDetail = $("<input>").attr("type", "text")
+                    .attr("name", "service-flight-detail")
+                    .val($(this).data('service-flight-detail'));
+                $(form).append($(serviceFlightDetail));
+            }
+
+            var proprietaire = $("<input>").attr("type", "text")
+                .attr("name", "proprietaire")
+                .val($(this).data('proprietaire'));
+            $(form).append($(proprietaire));
+
+            var requestData = {
+                price: JSON.stringify($(this).data('price')),
+                flightKeys: flightKeys.join('ostravel'),
+                flights: JSON.stringify(flights),
+                typeVol: $(`#recommendation-${i1} [type=radio]:checked`).data('type-vol'),
+                token: JSON.stringify($(this).data('token')),
+                provider: $(this).data('provider'),
+                flightDetail: $(this).data('flight-detail'),
+                proprietaire: $(this).data('proprietaire')
+            }
+
+            if ($(this).data('depart-alg') !== undefined) {
+                requestData.departALG = $(this).data('depart-alg');
+            }
+            if ($(this).data('service-flight-detail') !== undefined) {
+                requestData.serviceFlightDetail = $(this).data('service-flight-detail');
+            }
+
+            $.ajax({
+                url: '{{ path('is_bookable') }}',
+                type: 'POST',
+                data: requestData,
+                success: function (data) {
+                    if (data.bookable == 1) {
+                        if (data.price && data.token && data.flights) {
+                            price = $("<input>").attr("type", "text")
+                                .attr("name", "price")
+                                .val(JSON.stringify(data.price));
+                            $(form).append($(price));
+
+                            token = $("<input>").attr("type", "text")
+                                .attr("name", "token")
+                                .val(JSON.stringify(data.token));
+                            $(form).append($(token));
+
+                            _flights = $("<input>").attr("type", "text")
+                                .attr("name", "flights")
+                                .val(JSON.stringify(data.flights));
+                            $(form).append($(_flights));
+                        }
+
+                        $(document.body).append(form);
+                        $(form).submit();
+                        $('form#tarif_dispo_xml').remove()
+                        btn.prop('disabled', false)
+                        btn.html('Réserver')
+                        location.href('{{ path('tarif_xml') }}');/*, {canBeBookedOnhold : bookedonhold}*/
+
+                    } else
+                        viewAlert(data.error, 'danger')
+
+                },
+                error: function () {
+
+                }
+            })
+
+            {#$.get('{{ path('is_bookable',{sessionId : '__sessionId__' , recommendationKey : '__recommendationKey__',flightKeys:'__flightKeys__', price:'__price__', client:'__client__', flightsClass:'__flightsClass__', flights:'__flights__'}) }}'#}
+            {#    .replace('__sessionId__', $(this).data('session-id'))#}
+            {#    .replace('__recommendationKey__', $(this).data('recommendation-key'))#}
+            {#    .replace('__flightKeys__', flightKeys.join('ostravel'))#}
+            {#    .replace('__price__', JSON.stringify($(this).data('price')))#}
+            {#    .replace('__client__', $('#ReservationFlightFiltreType_client').val())#}
+            {#    .replace('__flightsClass__', JSON.stringify(flightsClass))#}
+            {#    .replace('__flights__', JSON.stringify(flights)), function (data) {#}
+            {#    if (data == 1) {#}
+            {#        #}{#var bookedonhold = data;#}
+            {#        #}{#var url = '{{ path("tarif_xml") }}';#}
+            {#        #}{#url = url.replace("bookedonhold", bookedonhold);#}
+
+            {#        #}{#$(form).attr("action", url);#}
+
+            {#        $(document.body).append(form);#}
+            {#        $(form).submit();#}
+            {#        $('form#tarif_dispo_xml').remove()#}
+            {#        btn.prop('disabled', false)#}
+            {#        btn.html('Réserver')#}
+            {#        location.href('{{ path('tarif_xml') }}');#}
+
+            {#        #}{#window.open('{{ path('tarif_xml') }}', '_blank');#}
+
+            {#        #}{# location.href(url);#}
+            {#    } else#}
+            {#        viewAlert(data.error, 'danger')#}
+            {#})#}
+        })
+
+
+        $(document).on('change', '.flight-recommendation [type=radio]', function () {
+            var divRecommendation = $(this).closest('.flight-recommendation')
+
+            $('.flight-recommendation button').prop('disabled', true)
+            divRecommendation.find('button').prop('disabled', false)
+
+            if (!divRecommendation.hasClass('active')) {
+                if (divRecommendation.find("input[name='vol_aller']").length > 0)
+                    divRecommendation.find(`[name=${$(this).attr('name') == 'vol_aller' ? 'vol_retour' : 'vol_aller'}]:first`).prop('checked', true)
+
+                if (divRecommendation.find("input[name^='vol_multi']").length > 0) {
+                    var inputs = divRecommendation.find("input[name^='vol_multi']");
+
+                    var name = null;
+                    divRecommendation.find("input[name^='vol_multi']").each(function (index) {
+                        var nameIndex = $(this).attr("name");
+
+                        if (name !== nameIndex) {
+                            $(this).prop('checked', true);
+                        }
+                        name = nameIndex;
+                    });
+                }
+            }
+
+            $('.flight-recommendation.active').removeClass('active')
+            divRecommendation.addClass('active')
+
+            var recommendationId = $(this).closest('.recommendation').attr('id').split("-");
+            var i1 = recommendationId[1];
+
+            /* var i1 = $(this).data('i1');*/
+            var flights = [];
+            $($(`#recommendation-${i1} [type=radio]:checked`)).each(function () {
+                flights.push(JSON.parse($(this).attr('data-flight')));
+            });
+
+            var aller = flights[0]['departure']['locationId'].bold() + ' ' + flights[0]['departure']['time'] + ' - ' + flights[0]['arrival']['locationId'].bold() + ' ' + flights[0]['arrival']['time']
+            $(`#aller_${i1}`).html(aller);
+
+            if (typeof flights[1] != 'undefined') {
+                var retour = flights[1]['departure']['locationId'].bold() + ' ' + flights[1]['departure']['time'] + ' - ' + flights[1]['arrival']['locationId'].bold() + ' ' + flights[1]['arrival']['time']
+                $(`#retour_${i1}`).html(retour);
+            }
+
+
+        })
+
+        $(document).on('click', '.passengers [type=button]', function () {
+            {% if show %}
+            if ($('#bebe').val() < $('#adulte').val())
+                $('.bebeInc').prop('disabled', false)
+            else {
+                $('.bebeInc').prop('disabled', true)
+                $('#bebe').val($('#adulte').val());
+            }
+
+            if ($('#passager').val() == 'Passager(s) : 9')
+                $('#myDropdown .qtyInc').prop('disabled', true);
+            else
+                $('#myDropdown .qtyInc').prop('disabled', false);
+
+
+            {% else %}
+            if ($('#adulte').val() == 1)
+                $('.adulteDec').prop('disabled', true)
+            else
+                $('.adulteDec').prop('disabled', false)
+
+            // Define an array of objects containing input IDs and corresponding class names
+            var inputs = [
+                {id: '#adulte', class: '.adulteInc'},
+                {id: '#enfant', class: '.enfantInc'},
+                {id: '#bebe', class: '.bebeInc'}
+            ];
+
+            // Iterate over each input object
+            inputs.forEach(function (input) {
+                var value = $(input.id).val(); // Get the value of the input
+
+                // Enable or disable increment/decrement buttons based on the input value
+
+                if (value == 9) {
+                    $(input.class).prop('disabled', true);
+                } else {
+                    $(input.class).prop('disabled', false);
+                }
+            });
+            {% endif %}
+        })
+
+        function setCountPassage() {
+            {% if show %}
+            document.getElementById('passager').value = 'Passager(s) : ' + (parseInt(document.getElementById('adulte').value) + parseInt(document.getElementById('enfant').value) + parseInt(document.getElementById('bebe').value) + parseInt(document.getElementById('bebesiege').value) + parseInt(document.getElementById('jeune').value) + parseInt(document.getElementById('senior').value))
+            {% else %}
+            document.getElementById('passager').value = 'Passager(s) : ' + (parseInt(document.getElementById('adulte').value) + parseInt(document.getElementById('enfant').value) + parseInt(document.getElementById('bebe').value))
+            {% endif %}
+        }
+
+        function myFunction() {
+            document.getElementById("myDropdown").classList.toggle("show");
+        }
+
+        window.onclick = function (event) {
+            if (!event.target.matches('.dropbtn')) {
+                var dropdowns = document.getElementsByClassName("dropdown-content");
+                var i;
+                for (i = 0; i < dropdowns.length; i++) {
+                    var openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+
+        window.query_cache = {};
+
+        $.typeahead({
+            input: '.typeahead_destination',
+            minLength: 1,
+            maxItem: 30,
+            hint: true,
+            accent: true,
+            dynamic: true,
+            loadingAnimation: false,
+            cancelButton: false,
+            delay: 500,
+
+            // backdrop: {"background-color": "#fff"},
+            template: function (query, item) {
+                /*var fa = (item.type == 'a' ? 'map-marker' : 'airoport')*/
+                return '<span class="row">' +
+                    '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}} ({{iata}})' }}<br><small style="color:#999;">{{ '{{destination}}' }}</small>' +
+                    "</span>"
+            },
+            emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
+            source: {
+                airoport: {
+                    display: ["libelle", "iata", "destination"],
+
+                    ajax: function (query) {
+                        //if (query_cache[query])  // if in cache use cached value, if don't wanto use cache remove this if statement
+                        //   return query_cache[query];
+                        return {
+                            type: "GET", //POST
+                            url: '{{ path('airport_typeahead') }}',
+                            path: "data",
+                            data: {
+                                query: "{{ '{{query}}' }}",
+                                length: 30
+                            },
+                            callback: {
+                                done: function (data) {
+                                    data.data = data
+                                    // query_cache[query] = data;  // save result to cache, remove next line if you don't want to use cache
+                                    return data;
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            callback: {
+                onClickAfter: function (node, a, item, event) {
+                    jQuery(node).val(item.libelle);
+
+                    if (item.libelle == $('input[name="depart"]').val()) {
+                        ($('input[name="departDe"]')).val(`${item.id}#${$('input[name="depart"]').val()}`);
+                        ($('input[name="codeDepartDe"]')).val(`${item.iata}`);
+                    }
+
+                    if (item.libelle == $('input[name="arrivee"]').val()) {
+                        ($('input[name="arriveeA"]')).val(`${item.id}#${$('input[name="arrivee"]').val()}`);
+                        ($('input[name="codeArriveeA"]')).val(`${item.iata}`);
+                    }
+                },
+                onSendRequest: function (node, query) {
+                    jQuery(node).parent().removeClass('input-marker').addClass('input-spinner');
+                },
+                onReceiveRequest: function (node, query) {
+                    jQuery(node).parent().addClass('input-marker').removeClass('input-spinner');
+                }
+            },
+            debug: true
+        });
+
+        let Lignes = new Vue({
+            el: "#multi-destination",
+            data: {
+                destinations: []
+            },
+            methods: {
+                addLigne() {
+                    this.destinations.push({
+                        de: '',
+                        a: '',
+                        date: '',
+                        de_hidden: '',
+                        a_hidden: ''
+                    })
+                    setTimeout(function () {
+                        var i = Lignes.destinations.length - 1
+                        let depart = document.getElementById('depart' + i);
+                        let arrive = document.getElementById('arrive' + i);
+
+
+                        $(function () {
+                            $('#dateDepart' + i).daterangepicker({
+                                singleDatePicker: true,
+                                locale: {
+                                    format: 'DD/MM/YYYY'
+                                },
+
+                            });
+                            $('#dateDepart' + i).on("change", function (ct) {
+                                Lignes.destinations[i].date = $('#dateDepart' + i).val()
+
+                            });
+
+                            {#                            {% if not show %}#}
+                            var divElement = document.querySelector('.multi-destinations');
+                            var btnDelete = divElement.querySelectorAll('div.btn.deleteLigne');
+                            if (btnDelete.length == {% if not show %}6{% else %}3{% endif %})
+                                //document.getElementById( 'elemtId' ).style.display = 'none';
+                                $('.addLigne').addClass("hidden");
+                            {#                            {% endif %}#}
+                        })
+
+                        $.typeahead({
+                            input: '.typeahead_destination_vol', //'#depart'+i,
+                            minLength: 1,
+                            maxItem: 30,
+                            hint: true,
+                            accent: true,
+                            dynamic: true,
+                            loadingAnimation: false,
+                            cancelButton: false,
+                            delay: 500,
+
+                            // backdrop: {"background-color": "#fff"},
+                            template: function (query, item) {
+                                /*var fa = (item.type == 'a' ? 'map-marker' : 'airoport')*/
+                                return '<span class="row">' +
+                                    '<i color="grey" class="fa fa-map-marker"></i> {{ '{{libelle}} ({{iata}})' }}<br><small style="color:#999;">{{ '{{destination}}' }}</small>' +
+                                    "</span>"
+                            },
+                            emptyTemplate: "<span color='red'>Aucun résultat pour la chaîne saisie <b>'{{ '{{query}}' }}'</b></span>",
+                            source: {
+                                airoport: {
+                                    display: ["libelle", "iata", "destination"],
+
+                                    ajax: function (query) {
+                                        //if (query_cache[query])  // if in cache use cached value, if don't wanto use cache remove this if statement
+                                        //    return query_cache[query];
+                                        return {
+                                            type: "GET",
+                                            url: '{{ path('airport_typeahead') }}',
+                                            path: "data",
+                                            data: {
+                                                query: "{{ '{{query}}' }}",
+                                                length: 30
+                                            },
+                                            callback: {
+                                                done: function (data) {
+                                                    data.data = data
+                                                    //query_cache[query] = data;  // save result to cache, remove next line if you don't want to use cache
+                                                    return data;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+
+                            },
+                            callback: {
+                                onClickAfter: function (node, a, item, event) {
+                                    jQuery(node).val(item.libelle);
+
+                                    if (item.libelle === $("input[name='multi[destinations][" + i + "][depart]']").val()) {
+                                        ($("input[name='multi[destinations][" + i + "][departDe]']")).val(`${item.id}#${$("input[name='multi[destinations][" + i + "][depart]']").val()}`);
+
+                                        ($("input[name='multi[destinations][" + i + "][codeDepartDe]']")).val(`${item.iata}`);
+                                        Lignes.destinations[i].de = $("input[name='multi[destinations][" + i + "][depart]']").val()
+                                    }
+
+                                    if (item.libelle === $("input[name='multi[destinations][" + i + "][arrivee]']").val()) {
+                                        ($("input[name='multi[destinations][" + i + "][arriveeA]']")).val(`${item.id}#${$("input[name='multi[destinations][" + i + "][arrivee]']").val()}`);
+
+                                        ($("input[name='multi[destinations][" + i + "][codeArriveeA]']")).val(`${item.iata}`);
+                                        Lignes.destinations[i].a = $("input[name='multi[destinations][" + i + "][arrivee]']").val()
+                                    }
+
+                                },
+                                onSendRequest: function (node, query) {
+                                    jQuery(node).parent().removeClass('input-marker').addClass('input-spinner');
+                                },
+                                onReceiveRequest: function (node, query) {
+                                    jQuery(node).parent().addClass('input-marker').removeClass('input-spinner');
+                                }
+                            },
+                            debug: true
+                        });
+
+                    }, 100)
+
+
+                },
+                deleteLigne: function (i) {
+                    this.destinations.splice(i, 1)
+
+                    {#                    {% if not show %}#}
+                    var divElement = document.querySelector('.multi-destinations');
+                    var btnDelete = divElement.querySelectorAll('div.btn.deleteLigne');
+                    if (btnDelete.length == {% if not show %}6{% else %}3{% endif %} )
+                        $('.addLigne').removeClass("hidden");
+                    {#                    {% endif %}#}
+                }
+            },
+            mounted() {
+                this.addLigne()
+            }
+        })
+
+    </script>
+
+{% endblock %}

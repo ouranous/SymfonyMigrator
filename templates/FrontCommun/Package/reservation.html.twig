@@ -26,6 +26,11 @@
                                         style="animation: clignote 1s linear infinite;"><i class="fa fa-warning"></i>
                                     Solde insuffisant,</b> veuillez alimenter votre compte</p>
                         {% endif %}
+                        {% if BookingCreation.NonAutoriser is defined %}
+                            <p style="color: red;font-size: 25px;text-align: center"><b
+                                        style="animation: clignote 1s linear infinite;"><i class="fa fa-warning"></i>
+                                    Non autoriser </b> à créer des réservations</p>
+                        {% endif %}
                         <form method="post">
                                 <div class="info-title"{% if is_granted('ROLE_CLIENT_B2B') %} hidden{% endif %}>
                                     <h2 class="info-title-left">
@@ -270,25 +275,36 @@
                                 </div>
                             </div>
 
-                            <div class="checkbox">
-                                <label>
-                                    <input type="checkbox" required>
-                                    {{ "En cliquant sur Finalisez ma réservation vous confirmez accepter nos"|trans }}
-                                    <a href="javascript:void(-1)" onClick="popup()"
-                                       style="color: red"> {{ "conditions générales de vente."|trans }}</a>
-                                </label>
-                            </div>
+                            {% if BookingCreation.InsuffisanceSolde is not defined and BookingCreation.NonAutoriser is not defined %}
+                                <div class="checkbox">
+                                    <label>
+                                        <input type="checkbox" required>
+                                        {{ "En cliquant sur Finalisez ma réservation vous confirmez accepter nos"|trans }}
+                                        <a href="javascript:void(-1)" onClick="popup()"
+                                           style="color: red"> {{ "conditions générales de vente."|trans }}</a>
+                                    </label>
+                                </div>
 
-                            {% if configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
-                                <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
-                                <br>
+                                {% if configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                                    <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
+                                    <br>
+                                {% endif %}
+
+
+                                {% if (package['NombreInscriptionMax'] - package['NombreInscription']) < package['nbrPersonne'] %}
+                                    <button type="submit"
+                                            class="btn btn-danger btn-submit" disabled>  {{ "Nombre de places demandées supérieur au nombre de places disponibles"|trans }}</button>
+                                {% else %}
+                                    <button type="submit"
+                                            class="btn btn-success btn-submit">  {{ "Finalisez ma réservation"|trans }}</button>
+                                {% endif %}
+
+
+
+
+                                <textarea name="data_query" hidden>{{ data_query|json_encode|raw }}</textarea>
                             {% endif %}
 
-                            {% if BookingCreation.InsuffisanceSolde is not defined %}
-                                <button type="submit"
-                                        class="btn btn-success btn-submit">  {{ "Finalisez ma réservation"|trans }}</button>
-                            {% endif %}
-                            <textarea name="data_query" hidden>{{ data_query|json_encode|raw }}</textarea>
                         </form>
                     </div>
                 </div>
@@ -316,6 +332,83 @@
                             <ul class="pkg-total-list">
                                 <li>
                                     {% set totalVol = package.selectedVolaller.totalVente + package.selectedVolretour.totalVente %}
+                                    {% if package.totalHotels > 0 %}
+{#{{ dump(data_query.input_supp_libelle|raw| split(',')) }}#}
+{#{{ dump(data_query) }}#}
+
+
+
+
+                                        {% for hotel in package.selectedHotels %}
+
+                                            <ul class="pkg-total-list">
+                                                {{ "Du"|trans }}  {{ hotel.CheckIn |date('d/m/Y') }}
+                                                {{ "Au"|trans }} {{ hotel.CheckOut |date('d/m/Y') }}
+                                                ,
+                                                {{ "soit"|trans }} {{ hotel.Nuitees }} {{ "nuitée(s)"|trans }}
+
+                                                {% for chambre in hotel.chambres %}
+                                                    <li class="total-list-head" style=" padding-bottom: 0px; ">
+                                                        <span class="pull-left">
+                                                            Chambre {{ chambre.type }}
+                                                        </span>
+                                                    </li>
+                                                {% endfor %}
+
+
+                                            {% for supp in data_query.input_supp_libelle|split(',') %}
+
+                                                {% if supp | split(':') | last == hotel.id %}
+
+
+                                                        <li>
+                                                            <div>
+                                                                <span class="pull-left"> {{ supp | split(':') |slice(0, 2)|first|trans }}</span>
+                                                                <span class="pull-right"><strong>{{ supp | split(':') |slice(0, 2)|last  |number_format(deviseSelected().scale,',',' ')  }} {{ deviseSelected().symbole }} </strong></span>
+                                                            </div>
+                                                        </li>
+
+
+                                                {% endif %}
+
+                                            {% endfor %}
+
+
+                                                <li>
+                                                    <div>
+                                                        <span class="pull-left"> {{ "Adultes"|trans }}</span>
+                                                        <span class="pull-right"><strong>x{{ package.occupation|split(',')| first }} </strong></span>
+                                                    </div>
+                                                    </br>
+                                                    <div>
+                                                        <span class="pull-left"> {{ "Enfants"|trans }}</span>
+                                                        <span class="pull-right"><strong>x{{ (package.occupation|split(',')| length )-1 }} </strong></span>
+                                                    </div>
+                                                </li>
+
+
+
+
+
+
+
+
+
+
+                                                <li>
+                                                    <span class="pull-left"> {{ "Sous total Hôtels:"|trans }}</span>
+                                                    <span class="pull-right"><strong>{{ package.totalHotels|number_format(deviseSelected().scale,',',' ') }} {{ deviseSelected().symbole }} </strong></span>
+                                                </li>
+
+                                                <li class="total-list-head" style=" border-top: 1px dotted #ccc; "></li>
+                                            </ul>
+                                        {% endfor %}
+                                        </br>
+
+                                        {#  <span class="pull-left"> {{ "Hôtels:"|trans }}</span>
+                                          <span class="pull-right"><strong>{{ package.totalHotels|number_format(deviseSelected().scale,',',' ') }} {{ deviseSelected().symbole }} </strong></span>
+                                          </br>#}
+                                    {% endif %}
                                     {% if totalVol > 0 %}
                                         <span class="pull-left"> {{ "Vols:"|trans }}</span>
                                         <span class="pull-right"><strong>{{ totalVol|number_format(deviseSelected().scale,',',' ') }} {{ deviseSelected().symbole }} </strong></span>
@@ -333,11 +426,7 @@
                                     {% endif %}
 
 
-                                    {% if package.totalHotels > 0 %}
-                                        <span class="pull-left"> {{ "Hôtels:"|trans }}</span>
-                                        <span class="pull-right"><strong>{{ package.totalHotels|number_format(deviseSelected().scale,',',' ') }} {{ deviseSelected().symbole }} </strong></span>
-                                        </br>
-                                    {% endif %}
+
 
 
                                     {% if package.selectedServices.content|length>0 %}
@@ -396,6 +485,7 @@
             },
             mounted() {
                 $(this.$refs.select).selectpicker('refresh')
+                $('.btn-group.bootstrap-select button').attr('title','')
             },
             updated() {
             }

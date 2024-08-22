@@ -10,10 +10,21 @@
             this.hotel.Price.Boarding.map((arr, idx) => {
                 var rooms = []
                 arr.Pax.map((occp, idx) => {
+                    let vues = []
+                    let supps = []
+                    {% if configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'radiobox' %}
+                    occp.Rooms.map((room, idx) => {
+                        vues.push([])
+                        supps.push([])
+                    });
+                    {% elseif configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'select' %}
+                    vues.push([])
+                    supps.push([])
+                    {% endif %}
                     rooms.push({
                         'chambre': occp.Rooms[0].Id,
-                        'vues': [],
-                        'supps': []
+                        'vues': vues,
+                        'supps': supps
                     })
                 })
                 chambres[idx] = {
@@ -32,6 +43,7 @@
 
                 indexOccp: 0,
                 arrangements: this.hotel.Price.Boarding,
+                disabledReservation: this.hotel.Price.StopReservation,
                 chambres: chambres,
                 arrangement: 0,
                 rooms: JSON.stringify(chambres[0]['rooms'])
@@ -45,6 +57,7 @@
                 var stopSales = []
 
                 arrg = JSON.parse(JSON.stringify(this.price.Boarding[this.arrangement]));
+                arrg.btnReserver = !this.disabledReservation
 
                 var chambres = JSON.parse(this.rooms)
                 var KEY_ROOM = chambres[this.indexOccp]['chambre'].split('_frontapi_').slice(1).join('+')
@@ -72,7 +85,14 @@
                             return key_room == KEY_ROOM
                         })
 
+                    if (chbr.length == 0)
+                        chbr = occp.Rooms
+
                     chbr = chbr[0]
+
+                    let index_chbr = {% if configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'radiobox' %}occp.Rooms.indexOf(chbr)
+                    {% else %}0{% endif %};
+
                     room['chambre'] = chbr.Id
 
                     var infos = []
@@ -82,6 +102,7 @@
                         infos.push("<h3>Remarque</h3>" + chbr.Remarks)
 
                     chbr.infos = infos.join('<br>')
+                    chbr.description = chbr.Description
 
                     if (chbr.surDemande)
                         chambreSurDemande = true
@@ -100,26 +121,38 @@
 
                     if (chbr.View !== undefined)
                         $.each(chbr.View, function (index, vue) {
-                            if ($.inArray(vue.Id, room['vues']) >= 0) {
+                            if ($.inArray(vue.Id, room['vues'][index_chbr]) >= 0) {
                                 vue.Price = parseFloat(vue.Price)
                                 vue.BasePrice = parseFloat(vue.BasePrice)
+                                vue.selected = true
+
+                                if (!showBtnReserver(vue.StopReservation))
+                                    arrg.btnReserver = false
 
                                 chbr.Price += vue.Price
                                 chbr.BasePrice += vue.BasePrice
-                            }
+                            } else
+                                vue.selected = false
                         })
 
                     if (chbr.Supplement !== undefined)
                         $.each(chbr.Supplement, function (index, supp) {
-                            if ($.inArray(supp.Id, room['supps']) >= 0) {
+                            if ($.inArray(supp.Id, room['supps'][index_chbr]) >= 0) {
                                 supp.Price = parseFloat(supp.Price)
                                 supp.BasePrice = parseFloat(supp.BasePrice)
+                                supp.selected = true
+
+                                if (!showBtnReserver(supp.StopReservation))
+                                    arrg.btnReserver = false
 
                                 chbr.Price += supp.Price
                                 chbr.BasePrice += supp.BasePrice
-                            }
+                            } else
+                                supp.selected = false
                         })
 
+                    if (!showBtnReserver(chbr.StopReservation))
+                        arrg.btnReserver = false
                     delete occp.Rooms
                     occp.Room = chbr
                     total += chbr.Price
@@ -142,13 +175,37 @@
                 arrg.Total = total
                 arrg.chambreSurDemande = chambreSurDemande
                 arrg.allotement = allotement
-                arrg.btnReserver = (arrg.MinStay === undefined && arrg.StopSales.length == 0)
+                // arrg.btnReserver = (arrg.MinStay === undefined && arrg.StopSales.length == 0)
+
+                {% if plateforme_hotel == 'true' %}
+                if (typeof vjsRefineResult !== 'undefined') {
+                    vjsRefineResult.result = arrg
+                    vjsRefineResult.result.hotel = this.hotel.id
+                }
+                {% endif %}
+
+                if (typeof vjsRecapResult !== 'undefined') {
+                    vjsRecapResult.result = arrg
+                    vjsRecapResult.result.hotel = this.hotel.id
+                }
+
                 return arrg
             }
         },
         methods: {
+            slugify: function (str) {
+                return slugify(`${str}`)
+            },
             popupInfosChbr: function (index_occp) {
                 viewAlert(this.result.Pax[index_occp].Room.infos, '')
+            },
+            popupDescriptionChbr: function (arrangement, chambre) {
+                let description = []
+                if (arrangement.Description != '')
+                    description.push(arrangement.Description)
+                if (chambre.Description != '')
+                    description.push(chambre.Description)
+                viewAlert(`${description.join('<br>')}}`, '')
             },
             selectedArr: function (arr) {
                 this.arrangement = arr
@@ -173,6 +230,8 @@
                     var chbr = occp.Rooms.filter(function (chambre) {
                         return chambre.Id == room['chambre']
                     })[0]
+                    let index_chbr = {% if configAffichage.HOTEL.TYPE_INPUT_CHAMBRE == 'radiobox' %}occp.Rooms.indexOf(chbr)
+                    {% else %}0{% endif %};
 
                     idVille = chbr.ville
                     idHotel = chbr.hotel
@@ -180,11 +239,13 @@
                     BookingRooms.push({
                         Id: chbr.Id.split('_frontapi_')[0],
                         RoomName: chbr.Name,
+                        OnRequest: (chbr.OnRequest !== undefined && chbr.OnRequest),
                         Price: chbr.Price,
                         Boarding: chbr.arrangement,
                         Pax: {Adult: []}
                     })
-                    for (let i = 0; i < occp.Adult; i++)
+                    //for (let i = 0; i < occp.Adult; i++)
+                    for (let i = 0; i < window.array_rooms[index].Adult; i++)
                         BookingRooms[index].Pax.Adult.push({
                             Civility: "Ms",
                             Name: "",
@@ -194,7 +255,7 @@
 
                     if (window.array_rooms[index].Child.length > 0) {
                         BookingRooms[index].Pax.Child = []
-                        window.array_rooms[index].Child.map((age, idx) => {
+                        window.array_rooms[index].Child.sort((a,b)=>parseInt(a)-parseInt(b)).map((age, idx) => {
                             BookingRooms[index].Pax.Child.push({
                                 Name: "",
                                 Surname: "",
@@ -209,18 +270,18 @@
 
                     if (chbr.Supplement !== undefined)
                         $.each(chbr.Supplement, function (i, supp) {
-                            if (supp.Required || $.inArray(supp.Id, room['supps']) >= 0)
+                            if (supp.Required || $.inArray(supp.Id, room['supps'][index_chbr]) >= 0)
                                 BookingRooms[index]._Supplement.push(supp)
                         })
 
                     if (chbr.View !== undefined)
                         $.each(chbr.View, function (i, vue) {
-                            if (vue.Required || $.inArray(vue.Id, room['vues']) >= 0)
+                            if (vue.Required || $.inArray(vue.Id, room['vues'][index_chbr]) >= 0)
                                 BookingRooms[index]._View.push(vue)
                         })
 
-                    BookingRooms[index].View = room['vues']
-                    BookingRooms[index].Supplement = room['supps']
+                    BookingRooms[index].View = room['vues'][index_chbr]
+                    BookingRooms[index].Supplement = room['supps'][index_chbr]
 
                     delete occp.Rooms
                     occp.Room = chbr
@@ -233,22 +294,30 @@
                     {% endif %}
                     params_route_details_hotel: this.paramsRouteDetails,
                     HotelBooking: {
+                        Devis: false,
+                        FrontCurrency: "{{ deviseSelected().code }}",
+                        {% if app.request.get('_route') == 'front_evenement_details' %}
+                        Event: true,
+                        {% endif %}
                         PreBooking: true,
                         BoardingName: arrg.Name,
                         Total: result.Total,
                         Client: {
-                        {% if is_granted('ROLE_CLIENT_B2B') %}
+                            {% if is_granted('ROLE_CLIENT_B2B') %}
                             Name: '{{ client.nomPrenom }}',
                             Email: '{{ client.email ? client.email : amicale.email }}',
                             GSM: '{{ client.tel ? client.tel : amicale.tel }}',
                             Adresse: '{{ client.adresse ? client.adresse : amicale.adresse }}',
-                        {% else %}
+                            {% else %}
                             Name: '',
                             Email: '',
                             GSM: '',
                             Adresse: '',
-                        {% endif %}
+                            {% endif %}
                             Comment: '',
+                            CommentAddInVoucher:true,
+                            _Comment: '',
+                            _CommentAddInVoucher:false,
                             Matricule: ''
                         },
                         City: idVille,
@@ -256,7 +325,7 @@
                         Option: [],
                         CheckIn: window.checkin_en,
                         CheckOut: window.checkout_en,
-                        DiscountCoupon: '',
+                        DiscountCoupon: window.code_coupon !== undefined ? window.code_coupon : '',
                         Source: arrg.Pax[0].Room.Source,
                         MethodPayment: 1,
                         AdrsLivraison: {
@@ -277,28 +346,26 @@
                 {% else %}
                 $(vjsListHotels.$refs.requestBookingCreation).val(BookingCreation)
                 $(vjsListHotels.$refs.tarifDispo).submit()
-                {#$.get('{{ path('pre_booking') }}?BookingCreation=' + BookingCreation, function (data) {#}
-                {#    $('.btn-reservation-liste i').addClass('fa-angle-right').removeClass('fa-spinner fa-spin');#}
-                {#    if (data.Error !== undefined)#}
-                {#        viewAlert(data.Error, 'danger')#}
-                {#    else {#}
-                {#        window.open(Routing.generate('tarif_dispo', {uniqid: data.uniqid}), '_blank')#}
-                {#        #}
-                {#    }#}
-                {#})#}
                 {% endif %}
             }
         },
         mounted() {
-            $(this.$refs.select).selectpicker('refresh')
-            $(this.$refs.required).prop('checked', true).prop('disabled', true)
+            if (typeof $(this.$refs.select).selectpicker === "function") {
+                $(this.$refs.select).selectpicker('refresh')
+                $('.btn-group.bootstrap-select button').attr('title', '')
+            }
+            $('[type="checkbox"].disabled').prop('checked', true).prop('disabled', true)
         },
         updated() {
-            $(this.$refs.required).prop('checked', true).prop('disabled', true)
-            $(this.$refs.select).selectpicker('refresh')
+            if (typeof $(this.$refs.select).selectpicker === "function") {
+                $(this.$refs.select).selectpicker('refresh')
+                $('.btn-group.bootstrap-select button').attr('title', '')
+            }
+            $('[type="checkbox"].disabled').prop('checked', true).prop('disabled', true)
         },
         destroyed() {
-            $(this.$refs.select).off().selectpicker('destroy')
+            if (typeof $(this.$refs.select).selectpicker === "function")
+                $(this.$refs.select).off().selectpicker('destroy')
         }
     }
 </script>

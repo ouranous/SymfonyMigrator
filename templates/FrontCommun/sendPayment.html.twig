@@ -1,0 +1,181 @@
+{% extends 'FrontCommun/base.html.twig' %}
+{% block title %}
+    Envoyer Un Paiement
+{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        #section-body {
+            background-color: #ffffff
+        }
+
+        .header-media {
+            margin-bottom: 25px;
+        }
+
+        #display {
+            display: none !important
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+
+
+
+    <div class="container">
+        <div class="membership-content-area" id="form-billetterie">
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 ">
+                    <div class="membership-content">
+
+
+
+                                <div class="contact-info-block">
+                                    <h4 class="contact-info-title">  {{ "Envoyer Un Paiement"|trans }} </h4>
+                                </div>
+                                {{ form_start(form,{attr:{id:'form_send_payment',action:path('sendPayment') }} ) }}
+
+                                <div class="row">
+                                    <div class="col-md-6 ">
+                                        <div class="form-group">
+                                            <label class="control-label" for="email">  {{ "Montant"|trans }} <span
+                                                        class="text-danger">*</span></label>
+                                            {{ form_widget(form.montant,{id:'send_payment_control',attr:{placeholder:'Montant',id:'send_payment_control',class:'form-control'}}) }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6">
+                                        <div class="form-group">
+                                            <label class="control-label" for="subject">  {{ "Devise"|trans }}<span  class="text-danger"> </span></label>
+                                            {{ form_widget(form.devise) }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="control-label" for="subject"> {{ "Paiement Concerne"|trans }} <span
+                                                class="text-danger">*</span></label>
+                                    {{ form_widget(form.paiement) }}
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="control-label" for="subject"> {{ "Mode de Paiement"|trans }} </label>
+                                    {{ form_widget(form.mode) }}
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="control-label" for="message"> {{ "Note"|trans }} <span
+                                                class="text-danger">*</span> </label>
+                                    {{ form_widget(form.note,{id:'send_payment_control',attr:{rows:'5',style:'margin-bottom: 5px',class:'form-control'}}) }}
+                                    {{ form_widget(form.code_formulaire) }}
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="control-label" for="message"> {{ "Pièce Joint"|trans }} </label>
+                                    <input type="file" id="_piecejoint" class="form-control">
+                                    {{ form_widget(form.piecejoint,{attr:{class:'hidden'}}) }}
+                                </div>
+
+
+                                {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+                                    <div class="form-group">
+                                        <div class="g-recaptcha" data-sitekey="{{ agence.recaptcha }}"></div>
+
+                                    </div>
+                                    <br>
+                                {% endif %}
+                                <div class="form-group">
+                                    <button type="submit"
+                                            class="btn btn-secondary btn-long"> {{ "Envoyer"|trans }}  </button>
+                                    <span class="status-message"></span>
+                                </div>
+                                <div hidden  id="display">{{ form_widget(form.checkRobot) }}</div>
+
+                                {{ form_end(form) }}
+
+                     {#       <div class="col-md-3 col-sm-6 col-xs-12">
+                                {% if infoAgence is not null %}
+                                    {{ infoAgence|raw }}
+                                {% endif %}
+
+                            </div>#}
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
+    <!-- GOOGLE map -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDBWvJQD9dv6VvabSNiAWJqQy74OIsG--Y"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/vegas.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/infobox.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/markerclusterer.js') }}"></script>
+    <script>
+
+
+        document.getElementById('_piecejoint').addEventListener('change', (e) => {
+            const file = e.target.files[0];// Get a reference to the file
+            $('#form_piecejoint').val('');
+            if (file === undefined) return
+            const reader = new FileReader();// Encode the file using the FileReader API
+            reader.onloadend = () => {
+                const base64String = reader.result
+                    .replace('data:', '')
+                    .replace(/^.+,/, '');
+                $('#form_piecejoint').val(JSON.stringify({
+                    data:base64String,
+                    filename:file.name,
+                    contentType:file.type
+                }));
+            };
+            reader.readAsDataURL(file);
+        });
+
+        $('#form_send_payment').on('submit', function (e) {
+            e.preventDefault();
+            formData = $(this).serializeArray();
+            stat_contact = $(this).find('.status-message');
+            $.ajax({
+                type: "POST",
+                url: $(this).attr('action'),
+                data: new FormData(this),
+                contentType: false,
+                cache: false,
+                processData: false,
+                dataType: 'html',
+                beforeSend: function () {
+                    stat_contact.removeClass('success').removeClass('echec').addClass('processing');
+                    stat_contact.html('<span>Envoi en cours</span>');
+                },
+                success: function (html) {
+                    stat_contact.removeClass('echec').removeClass('processing').addClass('success');
+                    stat_contact.html(html);
+                    $("form").trigger("reset");
+                },
+                fail: function (html) {
+                    stat_contact.addClass('success').removeClass('processing').addClass('echec');
+                    stat_contact.html('<span>Echèc d\'envoi</span>');
+                    $("form").trigger("reset");
+                }
+            });
+
+        });
+    </script>
+    {% if  configAffichage!= null and configAffichage.GENERALE.RECAPTCHA_FORM is defined and configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        <script type="text/javascript">
+            window.onload = function () {
+                var $recaptcha = document.querySelector('#g-recaptcha-response');
+
+                if ($recaptcha) {
+                    $recaptcha.setAttribute("required", "required");
+                }
+            };
+        </script>
+    {% endif %}
+{% endblock %}

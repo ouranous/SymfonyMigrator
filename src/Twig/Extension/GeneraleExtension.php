@@ -11,9 +11,11 @@ namespace App\Twig\Extension;
 use App\Controller\Generale\IndexController;
 use App\Service\Generale;
 use App\Service\WSCMS;
+use App\Service\WSEspaceAffilie;
+use App\Service\WSMaritime;
 use App\Service\WSSejourHotel;
+use App\Service\WSTransfert;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -26,30 +28,44 @@ class GeneraleExtension extends AbstractExtension
      * @param $em
      * @param $sejourHotel
      * @param $cms
+     * @param $maritime
      */
-    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, Session $session, Generale $service)
+    public function __construct(EntityManagerInterface $em, WSSejourHotel $sejourHotel, WSCMS $cms, WSEspaceAffilie $espaceAffilie, Session $session, Generale $service, WSTransfert $transfert, WSMaritime $maritime)
     {
         $this->em = $em;
         $this->service = $service;
         $this->sejourHotel = $sejourHotel;
         $this->cms = $cms;
+        $this->espaceAffilie = $espaceAffilie;
+        $this->transfert = $transfert;
         $this->session = $session;
+        $this->maritime = $maritime;
 
     }
 
     public function getFilters()
     {
         return array(
-            new TwigFilter('devise', array($this, 'devise'))
+
+            new TwigFilter('devise', array($this, 'devise')),
+            new TwigFilter('array_group_by', array($this, 'array_group_by')),
+            new TwigFilter('array_chunk', 'array_chunk'),
+            new TwigFilter('json_decode', 'json_decode'),
+            new TwigFilter('changeDeviseInString', array($this, 'changeDeviseInString'))
         );
     }
 
     public function getFunctions()
     {
         return [
+            new TwigFunction('listeAffilies', [$this, 'listeAffilies']),
             new TwigFunction('referencementByRoute', [$this, 'referencementByRoute']),
             new TwigFunction('rand_chaine', [$this, 'genererChaineAleatoire']),
             new TwigFunction('getVillesHotels', [$this, 'getVillesHotels']),
+            new TwigFunction('getHotelsEquivalents', [$this, 'getHotelsEquivalents']),
+            new TwigFunction('getAllHotels', [$this, 'getAllHotels']),
+            new TwigFunction('getTopDestinations', [$this, 'getTopDestinations']),
+            new TwigFunction('getDestinations', [$this, 'getDestinations']),
             new TwigFunction('getReferencement', [$this, 'getReferencement']),
             new TwigFunction('roomsToArray', [$this, 'roomsToArray']),
             new TwigFunction('file_exists', 'file_exists'),
@@ -69,9 +85,17 @@ class GeneraleExtension extends AbstractExtension
             new TwigFunction('method_exists', [$this, 'method_exists']),
             new TwigFunction('checkActionInIndexController', [$this, 'checkActionInIndexController']),
             new TwigFunction('getVille', [$this, 'getVille']),
+            new TwigFunction('getAmicale', [$this, 'getAmicale']),
             new TwigFunction('domaineBack', [$this, 'domaineBack']),
             new TwigFunction('routeReservation', [$this, 'routeReservation']),
             new TwigFunction('hasModule', [$this, 'hasModule']),
+            new TwigFunction('configAmicale', [$this, 'configAmicale']),
+            new TwigFunction('usortPrices', [$this, 'usortPrices']),
+            new TwigFunction('getPrix', [$this, 'getPrix']),
+            new TwigFunction('getRoute', [$this, 'getRoute']),
+            new TwigFunction('getPort', [$this, 'getPort']),
+            new TwigFunction('getPrixCabine', [$this, 'getPrixCabine']),
+
         ];
     }
 
@@ -80,6 +104,19 @@ class GeneraleExtension extends AbstractExtension
         return method_exists($object, $method_name);
     }
 
+    public function listeAffilies()
+    {
+        return $this->espaceAffilie->ListeAffilies();
+    }
+
+    public function configAmicale($amicale)
+    {
+        $configAmicale = [];
+        if (file_exists('cache-webservices/configAmicale.php'))
+            $configAmicale = include 'cache-webservices/configAmicale.php';
+
+        return isset($configAmicale[$amicale]) ? $configAmicale[$amicale] : [];
+    }
 
     public function checkActionInIndexController($action)
     {
@@ -166,9 +203,60 @@ class GeneraleExtension extends AbstractExtension
             return $montant;
     }
 
+    function array_group_by($array, $key)
+    {
+        return $this->service->array_group_by($key, $array);
+    }
+
+    public function changeDeviseInString($str, $round = false)
+    {
+
+        $tabStr = explode(" ", $str);
+        $tabFinal = [];
+
+        foreach ($tabStr as $value) {
+            if (strtoupper($value) !== "DT" && strtoupper($value) !== "TND") {
+
+                if (filter_var($value, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION)) {
+
+                    array_push($tabFinal, $this->devise(filter_var($value, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION), true, $round));
+                } else {
+                    array_push($tabFinal, $value);
+                }
+
+            }
+
+        }
+
+        $res = implode(" ", $tabFinal);
+
+        return $res;
+    }
+
+
     public function hasModule($module)
     {
         return $this->service->hasModule($module);
+    }
+
+    public function getDestinations()
+    {
+        return $this->transfert->Destination()['Destinations'];
+    }
+
+    public function getHotelsEquivalents()
+    {
+        return $this->cms->HotelsEquivalent()['HotelsEquivalent'];
+    }
+
+    public function getAllHotels()
+    {
+        return $this->cms->Hotel()['Hotels'];
+    }
+
+    public function getTopDestinations()
+    {
+        return $this->cms->TopDestinations()['TopDestinations'];
     }
 
     public function getVillesHotels($produit = 'SHT', $onlySearchCity = false, $destination = '', $format = 'typeahead')
@@ -207,7 +295,7 @@ class GeneraleExtension extends AbstractExtension
             else
                 $search_recommended = $search_recommended[0];
             $key = array_search($search_recommended, array_column($villes_hotels, 'name'));
-            $selected_destination = $key ? $villes_hotels[$key] : null;
+            $selected_destination = $key !== false ? $villes_hotels[$key] : null;
         }
 
         if ($format == 'jsuites') {
@@ -225,12 +313,19 @@ class GeneraleExtension extends AbstractExtension
 
     function format_jsuites($item)
     {
-        return [
+        $_item = [
+            'pays' => $item['pays'],
+            'ville' => $item['ville'],
             'group' => isset($item['group']) ? $item['group'] : ['v' => 'Ville', 'h' => 'Hôtel'][$item['type']],
             'value' => "{$item['type']}-{$item['id']}",
             'text' => "{$item['name']}, {$item['destination']}",
             'image' => ['v' => "/assets-commun/images/icons-jsuites/map.svg", 'h' => "/assets-commun/images/icons-jsuites/chambre.svg"][$item['type']],
         ];
+
+        if (isset($item['hotel']))
+            $_item['hotel'] = $item['hotel'];
+
+        return $_item;
     }
 
     public function checkCustomTemplate($template)
@@ -243,16 +338,19 @@ class GeneraleExtension extends AbstractExtension
         return $this->cms->Agence()['Agence'];
     }
 
-    public function domaineBack($domaine_back = null)
+    public function getAmicale()
     {
-        if ($domaine_back)
-            return $_SERVER[$domaine_back];
-        return $_SERVER[$this->session->get('DOMAINE_BACK', 'DOMAINE_BACK')];
+        return $this->cms->Amicale();
     }
 
-    public function getPointVente()
+    public function domaineBack($domaine_back = null)
     {
-        $pointvente = $this->cms->PointVente()['PointsVente'];
+        return $this->service->domaineBack($domaine_back);
+    }
+
+    public function getPointVente($franchise = true)
+    {
+        $pointvente = $this->cms->PointVente(['franchis' => $franchise])['PointsVente'];
         return $pointvente;
     }
 
@@ -277,7 +375,9 @@ class GeneraleExtension extends AbstractExtension
             return "";
 
         $referencements = array_filter($referencements['ReferencementRoute'], function ($referencement) use ($route, $path) {
-            return is_null($referencement['path']) or ($referencement['avecParams'] and $referencement['path'] == $path) or (!$referencement['avecParams'] and $referencement['route'] == $route);
+            return is_null($referencement['path']) or
+                ($referencement['avecParams'] and strpos($path, $referencement['path']) === 0) or
+                (!$referencement['avecParams'] and $referencement['route'] == $route);
         });
         $injection = "";
         foreach ($referencements as $referencement)
@@ -312,8 +412,7 @@ class GeneraleExtension extends AbstractExtension
 
     public function getVille()
     {
-        $ville = $this->cms->Ville()['Villes'];
-        return $ville;
+        return $this->cms->Ville()['Villes'];
     }
 
     public function getDeviseSelected()
@@ -736,6 +835,15 @@ class GeneraleExtension extends AbstractExtension
                 'route_liste' => 'espace_affilie_reservations_croisieres',
                 'route_details' => 'espace_affilie_reservation_detail_croisieres'
             ];
+            $routes[] = [
+                'libelle' => 'Transfert',
+                'route_liste' => 'espace_affilie_reservations_transfert',
+                'route_details' => 'espace_affilie_detail_reservation_transfert'
+            ];
+            $routes[] = [
+                'libelle' => 'Liste',
+                'route_liste' => 'espace_affilie_reservations_liste',
+            ];
         }
         if ($this->hasModule('voyages-package'))
             $routes[] = [
@@ -745,5 +853,77 @@ class GeneraleExtension extends AbstractExtension
             ];
 
         return $routes;
+    }
+
+    public function usortPrices($sailings)
+    {
+        $sort_prices = $sailings['prices'];
+        usort($sort_prices, function ($a, $b) {
+            return $a['TicketTotal'] > $b['TicketTotal'];
+        });
+        return $sort_prices;
+    }
+
+    public function getPrix($sailings, $type = 'TicketTotal')
+    {
+        $prix = 0;
+        $array = array();
+        $sort_array = array();
+
+        foreach ($sailings as $k => $sailing) {
+            foreach ($sailing["prices"] as $price) {
+                $array[$k][$price["Index"]]['TicketTotal'] = $price["TicketTotal"];
+                $array[$k][$price["Index"]]['GrossTotal'] = $price["GrossTotal"];
+            }
+        }
+
+        foreach ($array as $value) {
+            usort($value, function ($a, $b) {
+                return $a['TicketTotal'] > $b['TicketTotal'];
+            });
+            $sort_array[] = $value;
+        }
+
+        foreach ($sort_array as $value) {
+            $prix += $value[0][$type];
+        }
+
+        return $prix;
+    }
+
+    public function getRoute($code, $provider = null)
+    {
+        $param = [
+            'code' => $code,
+            'provider' => $provider
+        ];
+        $route = $this->maritime->getRoute($param);
+        return $route['Route'];
+    }
+
+    public function getPort($code, $provider = null)
+    {
+        $param = [
+            'code' => $code,
+            'provider' => $provider
+        ];
+        $port = $this->maritime->getPort($param);
+        return $port['Port'];
+    }
+
+    public function getPrixCabine($sailings, $cabines)
+    {
+        $prix = 0;
+        $currency = null;
+        $array = array();
+        $arrayCabine = explode(',', $cabines);
+        foreach ($sailings as $k => $sailing) {
+            $prix += $sailing["prices"][$arrayCabine[$k]]["TicketTotal"];
+        }
+        foreach ($array as $value) {
+            $prix += min($value);
+        }
+
+        return $prix;
     }
 }

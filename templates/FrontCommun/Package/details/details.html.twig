@@ -282,16 +282,19 @@
 
 {% endblock %}
 
-
-
-{% block meta %}
-    {% if details.referencement.metaDescription is defined and details.referencement.metaDescription != null %}
-        <meta name="description" content="{{ details.referencement.metaDescription|raw }}">
-    {% endif %}
+{% block meta_keywords %}
     {% if  details.referencement.metaKeywords is defined and details.referencement.metaKeywords != null %}
         <meta name="keywords" content="{{ details.referencement.metaKeywords|raw }}">
     {% endif %}
 {% endblock %}
+
+
+{% block meta_description %}
+    {% if details.referencement.metaDescription is defined and details.referencement.metaDescription != null %}
+        <meta name="description" content="{{ details.referencement.metaDescription|raw }}">
+    {% endif %}
+{% endblock %}
+
 {% block injection_head %}
     {% if details.referencement.injectionHeader is defined and details.referencement.injectionHeader != null %}
         {{ details.referencement.injectionHeader|raw }}
@@ -599,15 +602,15 @@
                                             </div>
                                             <h1>
                                                 {{ details.libelle }}
-                                            </h1> {% if details.villes is not null %}
+                                            </h1>
                                                 <address class="property-address"><i class="fa fa-map-marker fa-1"
                                                                                      aria-hidden="true"
-                                                                                     style="margin-right: 5px;margin-left: 1px;"></i>{{ details.villes }}
+                                                                                     style="margin-right: 5px;margin-left: 1px;"></i>{{ details.pays }}
                                                 </address>
-                                            {% endif %}
+
                                         </div>
                                         <div class="header-right price">
-                                            <p class="price-start">A partir de {{ "par personne"|trans }}</p>
+                                            <p class="price-start">A partir de </p>
                                             <span class="item-price">  {{ details.prix|devise(false,true) }}{#<span style=" font-size: 16px; ">000</span>#}<sup
                                                         style=" font-size: 60%; ">{{ deviseSelected().symbole }}</sup></span>
                                             <p class="rant"> {{ "par personne"|trans }}</p>
@@ -1029,6 +1032,8 @@
 
         }
 
+        var val_libelle=[];
+
         function clickSuppVue($this) {
             var $option = $this.closest('.ligne-chambre').find('.select-arrangement option:selected');
             var $total = $this.closest('.ligne-chambre').find('.total.pension' + $option.val());
@@ -1037,6 +1042,18 @@
             $total.data('tarif', tarif);
             $total.html(tarif.formatMoney(3, ".", ""));
             updateTotal($this);
+            var val_hotel=$('input[type=hidden].input_hotel').val();
+            if ($this.is(':checked')){
+                if (!val_libelle.includes($this.data('libelle')+':'+$this.data('tarif')+':'+val_hotel))
+                    val_libelle.push($this.data('libelle')+':'+$this.data('tarif')+':'+val_hotel);
+
+            }else {
+                if (val_libelle.includes($this.data('libelle')+':'+$this.data('tarif')+':'+val_hotel))
+                    val_libelle=val_libelle.filter((item) => item != $this.data('libelle')+':'+$this.data('tarif')+':'+val_hotel );
+            }
+            // console.log(" val =>" ,val.join(','));
+            $('input[type=hidden].input_supp_libelle').val(val_libelle.join(','))
+
         }
 
         function updateTotal(el) {
@@ -1049,6 +1066,10 @@
                 });
 
                 parentblocc.find("input:radio.hotelresult:checked").each(function () {
+
+                    console.log("desable =====>", parentblocc.find("input:radio.hotelresult:checked").val());
+
+
                     var parentbloc = $(this).closest('.hotelresultparent');
                     parentbloc.find("input:radio.chambre:checked").each(function () {
                         var $option = $(this).closest('.ligne-chambre').find('.select-arrangement option:selected');
@@ -1065,8 +1086,33 @@
                     total += parseFloat($(this).data('tarif'));
                 });
 
-            if ($('[name="save-services-addi"]').is(':checked'))
-                total += parseFloat(parentblocc.find('.servicesTotal').val() !== undefined ? parentblocc.find('.servicesTotal').val() : 0);
+
+
+            if ($('[name="save-services-addi"]').is(':checked')){
+                let  tabservices = parentblocc.find('.tabservices').val().split(",");
+                let  idService = parentblocc.find('.idService').val().split(",");
+
+                for (let i = 0; i < idService.length; i++) {
+                    if ( $(`[name="save-services-add${idService[i]}"]`).is(':checked')){
+                        total += parseFloat(parentblocc.find('.tabservices').val() !== undefined ?tabservices[i] : 0)
+                    }
+                }
+
+                let  nbrcategorie = parentblocc.find('.nbrcategorie').val().split(",");
+                for (let j = 1; j <= nbrcategorie.length; j++) {
+
+                    if ( $(`[name="categorie${nbrcategorie[j]}"]:checked`).val() !== undefined){
+                        total += parseFloat(parentblocc.find('.servicesTotal').val() !== undefined ? parentblocc.find(`[name="categorie${nbrcategorie[j]}"]:checked`).val() : 0);
+                    }
+
+                }
+            }
+
+
+
+
+
+
 
             if ($('[name="save-frais-collectif"]').is(':checked'))
                 total += parseFloat(parentblocc.find('.fraiCollectifTotal').val() !== undefined ? parentblocc.find('.fraiCollectifTotal').val() : 0);
@@ -1082,7 +1128,17 @@
             $('p#error').toggle(total <= 0)
         }
 
+        $(document).on('change', 'input[type="checkbox"].save', function () {
+            updateTotal($(this));
+        });
+
+        $(document).on('change', 'input[type="radio"].save', function () {
+            updateTotal($(this));
+        });
+
         $(document).on('change', '.hotelresult', function () {
+            $('input[type=hidden].input_supp_libelle').val();
+            $(".supp").removeAttr('checked');
             updateTotal($(this));
         });
 
@@ -1092,6 +1148,8 @@
                 $('#popoveralerthotels').popover('show');
             }
         });
+
+
 
         $('input[type="checkbox"].save').change(function () {
             var minPrix = parseFloat($('#minPrix').attr('val'))
@@ -1122,6 +1180,10 @@
             $('#minPrix').attr('val', minPrix)
             $('#minPrix').html(minPrix.toFixed({{ deviseAgence().scale }}) + ' <sup style=" font-size: 50% !important; top: -10px; ">{{ deviseAgence().symbole }}</sup>')
             updateTotal($(this));
+
+        })
+
+        $('input[type="checkbox"].parent').change(function () {
             $(this).closest('.row').toggleClass('bloc-disabled')
         })
     </script>

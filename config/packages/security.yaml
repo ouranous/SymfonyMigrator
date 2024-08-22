@@ -1,3 +1,6 @@
+parameters:
+  env(ACCESS_CONTROL): '%env(require:PHP_ACCESS_CONTROL)%'
+
 security:
     enable_authenticator_manager: true
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
@@ -28,9 +31,13 @@ security:
                 - App\Security\ApiKeyAuthenticator
             form_login:
                 # "login" is the name of the route created previously
-                enable_csrf: true
+                #enable_csrf: true
                 login_path: app_login
                 check_path: app_login
+#            two_factor:
+#                auth_form_path: 2fa_login    # The route name you have used in the routes.yaml
+#                check_path: 2fa_login_check  # The route name you have used in the routes.yaml
+#                trusted_parameter_name: _trusted  # Name of the parameter for the trusted device option
             logout:
                 path: app_logout
             # activate different ways to authenticate
@@ -50,7 +57,9 @@ security:
          - { path: ^/resetting, roles: IS_AUTHENTICATED_ANONYMOUSLY }
          - { path: ^/request-reset-password, roles: IS_AUTHENTICATED_ANONYMOUSLY }
          - { path: ^/change-password, roles: IS_AUTHENTICATED_FULLY }
+         - { path: ^/logout, roles: IS_AUTHENTICATED_FULLY }
          - { path: ^/js, roles: IS_AUTHENTICATED_ANONYMOUSLY }
          - { path: ^/subscribe, roles: IS_AUTHENTICATED_ANONYMOUSLY }
          - { path: ^/front, roles: IS_AUTHENTICATED_ANONYMOUSLY }
-         - { path: ^/, roles: "%env(APP_ACCESS_CONTROL)%"}
+         #- { path: ^/2fa, role: IS_AUTHENTICATED_2FA_IN_PROGRESS }
+         - { path: ^/, roles: ["%env(ACCESS_CONTROL)%","%env(APP_SECOND_ACCESS_CONTROL)%",ROLE_ADMIN]}

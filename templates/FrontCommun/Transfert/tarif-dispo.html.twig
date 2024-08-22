@@ -1,0 +1,143 @@
+{% set configAffichage = getConfigAffichage() %}
+{% extends 'FrontCommun/base.html.twig' %}
+{% block title %}Tarif Dispo{% endblock %}
+
+{% block body %}
+    {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+        <link rel="stylesheet" href="{{ asset('assets-commun/css/numerotation-form.css') }}">
+    {% endif %}
+
+    {% include checkCustomTemplate("Transfert/tarif-dispo-content.html.twig") %}
+{% endblock %}
+
+{% block jquery %}
+    <script>
+        function validateGSM() {
+            vjsForm.request.Client.GSM = $('#gsm').val().replace(/[^0-9 ]/g, '')
+        }
+
+        var BookingCreation = []
+        var car = []
+        var corrdBancaire = ''
+        var pointsVente = []
+        var methodPayment = []
+        var typePayment = []
+
+        {% if Error is defined %}
+        viewAlert('{{ Error }}', 'danger')
+        {% else %}
+        BookingCreation ={{ CarBooking|json_encode|raw }}
+            PreBooking ={{ PreBooking|json_encode|raw }}
+
+            configurationPayement = {{ ConfigurationPayement|json_encode|raw }}
+        if (configurationPayement == null)
+            configurationPayement = []
+
+        car = BookingCreation.Car
+
+        pointsVente ={{ pointsventes|json_encode|raw }}
+            methodPayment ={{ methodPayment|json_encode|raw }}
+                typePayment ={{ typePayment|json_encode|raw }}
+                    corrdBancaire = ""
+
+
+        {% endif %}
+
+        if (BookingCreation.PointVente == null && pointsVente.length > 0)
+            BookingCreation.PointVente = pointsVente[0].id
+
+        if (BookingCreation.ConfigurationPayement == null && configurationPayement.length > 0)
+            BookingCreation.ConfigurationPayement = configurationPayement[0].id
+
+        var vjsForm = new Vue({
+            el: "#vjs-form",
+            data: {
+                request: {{ CarBooking|json_encode|raw }},
+                pointsVente: pointsVente,
+                configurationPayement: configurationPayement,
+                methodPayment: methodPayment,
+                typePayment: typePayment,
+                corrdBancaire: corrdBancaire
+            },
+            computed: {
+                BookingCreation() {
+                    return utf8_to_b64(JSON.stringify(this.request))
+                },
+                viewPointVente() {
+                    return [1, 12, 10].includes(this.request.MethodPayment) && this.pointsVente.length > 1
+                },
+                viewCorrdBancaire() {
+                    return [6, 13].includes(this.request.MethodPayment)
+                },
+                viewConfigurationPayement() {
+                    return [3, 2, 11, 12].includes(this.request.MethodPayment)
+                },
+                viewAdresseLivraison() {
+                    return this.request.MethodPayment === 8
+                }
+            },
+            methods: {
+                selectModePayement(index) {
+                    this.request.MethodPayment = this.typePayment[index][0].value
+                }
+            },
+            mounted() {
+                if (typeof $(this.$refs.select).selectpicker === "function") {
+                    $(this.$refs.select).selectpicker('refresh')
+                    $('.btn-group.bootstrap-select button').attr('title','')
+                }
+
+                if (this.typePayment.length > 0)
+                    this.request.MethodPayment = this.typePayment[0][0].value
+            },
+            updated() {
+            }
+        })
+
+        var vjsRecap = new Vue({
+            el: "#vjs-recap",
+            data: {
+                marque: PreBooking.Car.Marque,
+                modele: PreBooking.Car.Modele,
+                photo: PreBooking.Car.Image == null ? '{{ asset('assets-commun/images/img_placeholder.jpg') }}' : PreBooking.Car.Image,
+                trajets: PreBooking.Trajets,
+                pax: BookingCreation.Pax,
+                bagage: BookingCreation.Bagage,
+                date: BookingCreation.PickupDateTimeFR,
+
+                sousTotal: parseFloat(PreBooking.SubTotal).formatMoney(3, ',', ' '),
+                remise: parseFloat(PreBooking.Discount).formatMoney(3, ',', ' '),
+                frais: parseFloat(PreBooking.Charge).formatMoney(3, ',', ' '),
+                timbre: parseFloat(PreBooking.Timbre).formatMoney(3, ',', ' '),
+                total: parseFloat(PreBooking.TotalPrice).formatMoney(3, ',', ' '),
+            },
+            computed: {},
+            methods: {}
+        })
+
+        function popup() {
+            window.open("{{ path('condition_vente',{produit:'b'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+        }
+    </script>
+    {% if configAffichage.GENERALE.RECAPTCHA_FORM == 'oui' %}
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        <script type="text/javascript">
+            window.onload = function () {
+                var $recaptcha = document.querySelector('#g-recaptcha-response');
+
+                if ($recaptcha) {
+                    $recaptcha.setAttribute("required", "required");
+                }
+            };
+
+        </script>
+    {% endif %}
+    <script>
+        $(document).ready(function () {
+            $('.pointvente').click(function () {
+                $('input:not(:checked)').parent().removeClass("pt-vente-select");
+                $('input:checked').parent().addClass("pt-vente-select");
+            });
+        });
+    </script
+{% endblock %}

@@ -1,8 +1,19 @@
 {% include checkCustomTemplate("SejourHotel/availability/vuejs-components/item-hotel-content.html.twig") %}
 
-{% include "/FrontCommun/SejourHotel/availability/vuejs-components/item-pension-room/#{resultView}.html.twig" %}
+{% include checkCustomTemplate("SejourHotel/availability/vuejs-components/item-pension-room/#{resultView}.html.twig") %}
 
 <script>
+    function showBtnReserver(StopReservation){
+        if (StopReservation instanceof Array) {
+            if (StopReservation.filter(i => i).length > 0)
+                return  false
+        } else {
+            if (StopReservation)
+                return  false
+        }
+        return true
+    }
+
     let itemHotel = {
         template: "#item-hotel",
         props: ['response', 'index_hotel'],
@@ -11,6 +22,9 @@
         },
         computed: {
             hotel: function () {
+                if (this.response == null)
+                    return null
+
                 var photo = this.response.Hotel.Image;
                 if (photo == null || photo.indexOf('https://via.placeholder.com') > -1)
                     photo = '{{ asset('assets-commun/images/img_placeholder.jpg') }}'
@@ -22,13 +36,16 @@
                 var nombreEtoiles = parseInt(this.response.Hotel.Category.Star)
 
                 var paramsRouteDetails = {
+                    // id: this.response.Hotel.SourceDetails.Hotel,
                     id: (this.response.Hotel.IdLocal !== undefined ? this.response.Hotel.IdLocal : this.response.Hotel.Id),
                     checkin: window.checkin_en,
                     nuitees: window.nuitees,
                     rooms: window.rooms,
                     slug: this.response.Hotel.Slug,
+                    // source: this.response.Hotel.SourceDetails.Source,
                     source: (this.response.Hotel.IdLocal !== undefined || this.response.Source == 'local-2') ? 'all' : this.response.Source,
-                    city: this.response.Hotel.City.Id,
+                    // city: this.response.Hotel.SourceDetails.City
+                    city: this.response.Hotel.City.Id
                 };
                 return {
                     photo: photo,
@@ -47,9 +64,9 @@
                     nom: this.response.Hotel.Name,
                     ville: ville,
                     paramsRouteDetails: paramsRouteDetails,
-                    Recap:{
-                        checkin: window.checkin ,
-                        nuitees: window.nuitees ,
+                    Recap: {
+                        checkin: window.checkin,
+                        nuitees: window.nuitees,
                         occupations: window.rooms
                     },
                     urlDetails: Routing.generate('details_hotel', paramsRouteDetails),
@@ -111,4 +128,13 @@
         methods: {},
         components: {itemPensionRoom}
     }
+    $(document).ready(function(){
+        $(".invisible-content").hide();
+        $(document).on('click', '.btn-more', function(){
+            var moreLessButton = $(".invisible-content").is(':visible') ? ' Lire la suite ' : 'Reduire';
+            $(this).text(moreLessButton);
+            $(this).parent('.large-content').find(".invisible-content").toggle();
+            $(this).parent('.large-content').find(".visible-content").toggle();
+        });
+    });
 </script>

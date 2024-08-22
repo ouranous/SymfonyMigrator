@@ -2,13 +2,20 @@
     {% do breadcrumb_trail.add(block('breadcrumb_title')) %}
 {% endif %}
 {% set configAffichage = getConfigAffichage() %}
-{% set referencement = getReferencement() %}
 {% set agence = getAgence() %}
 {% set client = app.session.get('client') %}
-{% set amicale = app.session.get('amicale') %}
+
+{% if checkClientByHost == 'true' %}
+    {% set amicale = getAmicale() %}
+{% else %}
+    {% set amicale = app.session.get('amicale') %}
+{% endif %}
+
 {% if client and client.amicale %}
     {% set amicale = client.amicale %}
 {% endif %}
+
+{% set href_favicon = domaineBack() ~ '/' ~ (agence.favicon is defined ? agence.favicon : 'file_manager/source/favicons/favicon-32x32.webp') %}
 {% set src_logo = domaineBack() ~ '/' ~ agence.logo %}
 {% set alt_logo = agence.nom %}
 {% if amicale and amicale.path and app.request.get('_route') not in ['app_login','app_register','subscribe','app_request_reset_password','sucess_subscribe'] %}
@@ -17,32 +24,43 @@
 {% endif %}
 {% set reseauxSociaux = getReseauxSociaux() %}
 <!DOCTYPE html>
-<html lang="Fr">
-
+<html lang="Fr" prefix="og: http://ogp.me/ns#">
 <head>
-    <link rel="icon" type="image/png" href=" {{ domaineBack() }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}">
-    <link rel="mask-icon" href=" {{ domaineBack() }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}">
-    {{ referencementByRoute(app.request.get('_route'),url(app.request.get('_route'),app.request.get('_route_params')),'begin_head')|raw }}
-    <title>{% block title %}
-            {% set client = app.session.get('client') %}
+{#{% block head %}#}
+    <link rel="icon" type="image/png" href="{{ href_favicon }}">
+    <link rel="mask-icon" href="{{ href_favicon }}">
+    {% set seo_begin_head = referencementByRoute(app.request.get('_route'),url(app.request.get('_route'),app.request.get('_route_params')),'begin_head') %}
+    {{ seo_begin_head|raw }}
 
-            {% if client and client.amicale %}
-                {{ client.amicale.libelle }}
-            {% else %}
-                {{ getAgence().nom }}
-            {% endif %}
-        {% endblock %}
-    </title>
-    <div hidden>{% block breadcrumb_title %}{{ block('title') }}{% endblock %}</div>
+    {% if '<title>' not in seo_begin_head %}
+        <title>{% block title %}
+                {% set client = app.session.get('client') %}
+
+                {% if client and client.amicale %}
+                    {{ client.amicale.libelle }}
+                {% else %}
+                    {{ getAgence().nom }}
+                {% endif %}
+            {% endblock %}
+        </title>
+    {% endif %}
+
+
     <!--Meta tags-->
-    <meta charset="utf-8">
-    <meta name="theme-color" content="#ffffff">
+    <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no">
 
+    {% if 'name="title"' not in seo_begin_head %}
+        {% block meta_title %}{% endblock %}
+    {% endif %}
 
+    {% if 'name="description"' not in seo_begin_head %}
+        {% block meta_description %}{% endblock %}
+    {% endif %}
 
-    {% block meta %}{% endblock %}
+    {% if 'name="keywords"' not in seo_begin_head %}
+        {% block meta_keywords %}{% endblock %}
+    {% endif %}
 
     {% block stylesheets %}
         <link href="{{ asset('assets-commun/css/bootstrap.css') }}" rel="stylesheet" type="text/css"/>
@@ -50,30 +68,43 @@
         <link href="{{ asset('assets-commun/css/font-awesome.css') }}" rel="stylesheet" type="text/css"/>
         <link href="{{ asset('assets-commun/css/owl.carousel.css') }}" rel="stylesheet" type="text/css"/>
         <link href="{{ asset('assets-commun/css/owl.theme.default.min.css') }}" rel="stylesheet" type="text/css"/>
-        {% if app.request.get('_route') == 'accueil' %}
-            <link href="{{ asset('assets-commun/css/accueil.css') }}" rel="stylesheet" type="text/css"/>
-        {% else %}
-            <link href="{{ asset('assets-commun/css/styles.css') }}" rel="stylesheet" type="text/css"/>
-        {% endif %}
 
-       {#  <link href="{{ asset('assets-commun/css/header-commun.css') }}" rel="stylesheet" type="text/css"/>
-         <link href="{{ asset('assets-commun/css/footer-commun.css') }}" rel="stylesheet" type="text/css"/>#}
+
+
 
         <link href="{{ asset('assets-commun/flatpickr/dist/flatpickr.min.css') }}" rel="stylesheet" type="text/css"/>
 
         <link href="{{ asset('assets-commun/css/bootstrap-select.min.css') }}" rel="stylesheet" type="text/css"/>
         <link href="{{ asset('assets-commun/css/jquery-ui.css') }}" rel="stylesheet" type="text/css"/>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.7.2/animate.min.css">
 
+        {% if app.request.get('_route') == 'accueil' %}
+            <link href="{{ asset('assets-commun/css/accueil.css') }}" rel="stylesheet" type="text/css"/>
+        {% else %}
+            <link href="{{ asset('assets-commun/css/styles.css') }}" rel="stylesheet" type="text/css"/>
+        {% endif %}
+        <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css"/>
+
+        <link rel="stylesheet" href="{{ asset('assets-commun/css/flags.css') }}" type="text/css">
+
+        {#{% if hasModule('billetterie-avion-xml') %}#}
+
+        {% if file_exists('assets/css/Aerien.css') %}
+            <link href="{{ asset('assets/css/Aerien.css') }}" rel="stylesheet" type="text/css"/>
+        {% else %}
+            <link href="{{ asset('assets-commun/css/Aerien.css') }}" rel="stylesheet" type="text/css"/>
+        {% endif %}
+       {# {% endif %}#}
         {% if file_exists('assets/css/custom-styles.css') %}
             <link href="{{ asset('assets/css/custom-styles.css') }}" rel="stylesheet" type="text/css"/>
         {% else %}
             <link href="{{ asset('assets-commun/css/custom-styles.css') }}" rel="stylesheet" type="text/css"/>
         {% endif %}
-        <link rel="stylesheet" href="{{ asset('assets-commun/css/flags.css') }}" type="text/css">
 
+        <link rel="stylesheet" href="{{ asset('assets-commun/css/css-maritime.css') }}">
     {% endblock %}
 
-    {{ referencement.googleanalytics|raw }}
+
     {% block injection_head %}{% endblock %}
     {% if configAffichage.GENERALE.STYLESHEETS != "" %}
         <!--start my stylesheet-->
@@ -81,11 +112,13 @@
         <!--end my stylesheet-->
     {% endif %}
     {{ referencementByRoute(app.request.get('_route'),url(app.request.get('_route'),app.request.get('_route_params')),'end_head')|raw }}
+    {#{% endblock %}#}
 </head>
 
 <body id="body-book">
+<p hidden>{% block breadcrumb_title %}{{ block('title') }}{% endblock %}</p>
 {{ referencementByRoute(app.request.get('_route'),url(app.request.get('_route'),app.request.get('_route_params')),'begin_body')|raw }}
-{{ referencement.googleanalyticsbody|raw }}
+
 {% block injection_body %}{% endblock %}
 
 {% for article in ArticlesElement().desktop %}
@@ -94,7 +127,8 @@
             {% if reseauxSociaux and reseauxSociaux.facebook is not null %}
                 <li>
                     <a href="{{ reseauxSociaux.facebook }}" class="btn-facebook" target="_blank">
-                        <img src="{{ asset('assets-commun/images/icons/fb-white.svg') }}" class="social-icon-svg" alt="">
+                        <img src="{{ asset('assets-commun/images/icons/fb-white.svg') }}" class="social-icon-svg"
+                             alt="">
                     </a>
                 </li>
             {% endif %}
@@ -108,7 +142,8 @@
             {% if reseauxSociaux and reseauxSociaux.instagram is not null %}
                 <li>
                     <a href="{{ reseauxSociaux.instagram }}" class="btn-instagram" target="_blank">
-                        <img src="{{ asset('assets-commun/images/icons/insta-white.svg') }}" class="social-icon-svg" alt="">
+                        <img src="{{ asset('assets-commun/images/icons/insta-white.svg') }}" class="social-icon-svg"
+                             alt="">
                     </a>
                 </li>
             {% endif %}
@@ -121,7 +156,8 @@
             {% endif %}
             <li>
                 <a href="https://wa.me/21628640520?text=Bienvenue" class="btn-whatsup" target="_blank">
-                    <img  style="width: 26px" src="{{ asset('assets-commun/images/icons/iconwhats-white.svg') }} " class="social-icon-svg " alt=" ">
+                    <img style="width: 26px" src="{{ asset('assets-commun/images/icons/iconwhats-white.svg') }} "
+                         class="social-icon-svg " alt=" ">
                 </a>
             </li>
         </ul>
@@ -133,29 +169,33 @@
         <div class="modal-content">
             <div class="modal-header">
                 <ul class="login-tabs">
-                    <li class="active">  {{"réinitialiser votre mot de passe"|trans}}</li>
+                    <li class="active">  {{ "réinitialiser votre mot de passe"|trans }}</li>
                 </ul>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-close"></i>
                 </button>
             </div>
             <div class="modal-body">
-                <p>  {{"Veuillez saisir votre identifiant ou adresse mail. Vous recevrez un lien pour créer un nouveau mot de passe via
-                    e-mail."|trans}}</p>
+                <p>  {{ "Veuillez saisir votre identifiant ou adresse mail. Vous recevrez un lien pour créer un nouveau mot de passe via
+                    e-mail."|trans }}</p>
                 <form action="{{ path('app_reset_password') }}" method="post">
                     <div class="form-group">
                         <div class="input-user input-icon">
-                            <input placeholder="{{ "Entrez votre login ou adresse mail"|trans }}" name="username" class="form-control">
-                            <input type="hidden" name="front_confirm_reset_password" value="{{ absolute_url(path('app_confirm_reset_password',{token:'token'})) }}">
+                            <input placeholder="{{ "Entrez votre login ou adresse mail"|trans }}" name="username"
+                                   class="form-control">
+                            <input type="hidden" name="front_confirm_reset_password"
+                                   value="{{ absolute_url(path('app_confirm_reset_password',{token:'token'})) }}">
                         </div>
                     </div>
-                    <button class="btn btn-primary btn-block">  {{"réinitialiser nouveau mot de passe"|trans}} </button>
+                    <button class="btn btn-primary btn-block">  {{ "réinitialiser nouveau mot de passe"|trans }} </button>
                 </form>
             </div>
         </div>
     </div>
 </div>
 <!--start header section header v1-->
-{% include checkCustomTemplate('header.html.twig') %}
+{% if not app.request.server.get('HIDE_HEADER') %}
+    {% include checkCustomTemplate('header.html.twig') %}
+{% endif %}
 <!--end header section header v1-->
 
 <!--start banner module-->
@@ -169,7 +209,9 @@
 </main>
 <!--end main page body-->
 <!--start footer section-->
-{% include checkCustomTemplate('footer.html.twig') %}
+{% if not app.request.server.get('HIDE_FOOTER') %}
+    {% include checkCustomTemplate('footer.html.twig') %}
+{% endif %}
 <!--end footer section-->
 
 <!--Start Scripts-->
@@ -186,12 +228,13 @@
     <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap-select.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/slick.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/custom.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('assets-commun/flatpickr/dist/flatpickr.min.js')}}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/flatpickr/dist/flatpickr.min.js') }}"></script>
 
     <script type="text/javascript" src="{{ asset('assets-commun/js/moment.min.js') }}"></script>
 
     {% if file_exists('assets-commun/js/moment-locales/'~app.request.locale~'.js') %}
-    <script type="text/javascript" src="{{ asset('assets-commun/js/moment-locales/'~app.request.locale~'.js') }}"></script>
+    <script type="text/javascript"
+            src="{{ asset('assets-commun/js/moment-locales/'~app.request.locale~'.js') }}"></script>
     {% endif %}
 
     <script src="{{ asset('bundles/fosjsrouting/js/router.js') }}"></script>
@@ -205,24 +248,31 @@
 
     <script src="{{ asset('assets-commun/js/vue.js') }}"></script> <!--Vue JS Dev-->
     {#<script src="{{ asset('assets-commun/js/vue@2.6.0') }}"></script> <!--Vue JS Prod-->#}
-    {% include checkCustomTemplate('javascript-base.html.twig') %}
+    {% include 'FrontCommun/javascript-base.html.twig' %}
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <script>
+        AOS.init();
+    </script>
 
+    {% if configAffichage.googleTranslate is defined and configAffichage.googleTranslate == 'oui' %}
     <script type="text/javascript"
             src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-    <script type="text/javascript">
+    <script defer type="text/javascript">
         function googleTranslateElementInit() {
             new google.translate.TranslateElement({
-                pageLanguage: 'fr',
+                pageLanguage: '',
+                includedLanguages: 'en,fr',
                 layout: google.translate.TranslateElement.InlineLayout.SIMPLE
             }, 'google_translate_element');
         }
     </script>
+    {% endif %}
 
-    <script> (function($) {
 
-            $(document).ready(function(){
+    <script> (function ($) {
+            $(document).ready(function () {
 
-                $('.toggle-navbar').on('click', function(e) {
+                $('.toggle-navbar').on('click', function (e) {
                     e.preventDefault();
                     $('body').toggleClass('navbar-open');
 

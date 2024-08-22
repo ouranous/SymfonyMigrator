@@ -2,8 +2,10 @@
 
 namespace App\Controller\Generale;
 
+use App\Entity\LogCache;
 use App\Service\Generale;
 use App\Service\WSCMS;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -70,7 +72,7 @@ class FrontController extends AbstractController
     {
         $devises = array_column($WSCMS->Devise()['Devises'], null, 'code');
         $session->set('devise', $devises[$code]);
-        return $this->redirect($_SERVER['HTTP_REFERER']);
+        return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
     }
 
     /**
@@ -84,22 +86,15 @@ class FrontController extends AbstractController
                 $data = array_slice($traductions, 1);
                 $mots = array_column($data, 0);
                 foreach (explode(",", $langues) as $i => $langue)
-                    file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump(array_combine($mots, array_column($data, $i + 1))));
-                file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump(array_combine($mots, $mots)));
-//                    $trd = array();
-//                    foreach ($traductions as $traduction) {
-//                        $k = "Traduction " . strtoupper($langue);
-//                        $trd[$traduction["Mots"]] = $traduction[$k];
-//                    }
-//                    file_put_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml", Yaml::dump($trd));
-//                }
+                    file_put_contents("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.$langue.yaml", Yaml::dump(array_combine($mots, array_column($data, $i + 1))));
+                file_put_contents("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.all.yaml", Yaml::dump(array_combine($mots, $mots)));
 
                 do {
-                    $result = shell_exec("rm -rf ../var/cache/prod");
+                    $result = shell_exec("rm -rf ../var/cache/prod/*");
                 } while ($result != "");
 
                 do {
-                    $result = shell_exec("rm -rf ../var/cache/dev");
+                    $result = shell_exec("rm -rf ../var/cache/dev/*");
                 } while ($result != "");
 
                 return new JsonResponse(['status' => 1, 'error' => '']);
@@ -113,16 +108,29 @@ class FrontController extends AbstractController
         $translation = [];
         foreach (explode(",", $langues) as $langue) {
             $allTranslations[$langue] = array();
-            if (file_exists($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml"))
-                $allTranslations[$langue] = Yaml::parse(file_get_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.$langue.yaml"));
+            if (file_exists("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.$langue.yaml"))
+                $allTranslations[$langue] = Yaml::parse(file_get_contents("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.$langue.yaml"));
         }
 
-        if (file_exists($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.all.yaml"))
-            $translation = Yaml::parse(file_get_contents($this->getParameter('kernel.project_dir') . "/translations/messages+intl-icu.all.yaml"));
+        if (file_exists("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.all.yaml"))
+            $translation = Yaml::parse(file_get_contents("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.all.yaml"));
         return new JsonResponse([
             'translation' => $translation,
             'allTranslations' => $allTranslations
         ]);
+    }
+
+    /**
+     * @Route("/sitemap-robots")
+     */
+    public function seoSitemapRobots(Request $request)
+    {
+        $seo = json_decode($request->getContent(), true);
+
+        file_put_contents("{$this->getParameter('kernel.project_dir')}/public/robots.txt", $seo['robots']);
+        file_put_contents("{$this->getParameter('kernel.project_dir')}/public/sitemap.xml", $seo['sitemap']);
+
+        return new Response(1);
     }
 
     /**
@@ -171,13 +179,21 @@ class FrontController extends AbstractController
     /**
      * @Route("/script")
      */
-    public function script(): Response
+    public function script(WSCMS $WSCMS): Response
     {
-        if (isset($_GET['domaine-back'])) return new Response($_SERVER['DOMAINE_BACK']);
+        $session = $this->get('session');
+        if (isset($_GET['domaine-back'])) return new Response($this->service->domaineBack());
+
+        if (isset($_GET['force-templates-front-commun']))
+            if ($_GET['force-templates-front-commun'])
+                $session->set('force-templates-front-commun', 1);
+            else
+                $session->remove('force-templates-front-commun');
+
 
         if (isset($_GET['countryCode'])) {
             $this->get('session')->set('DOMAINE_BACK', 'DOMAINE_BACK');
-            $countryCode =  strtoupper($_GET['countryCode']);
+            $countryCode = strtoupper($_GET['countryCode']);
             if (isset($_SERVER["DOMAINE_BACK_$countryCode"]))
                 $this->get('session')->set('DOMAINE_BACK', "DOMAINE_BACK_$countryCode");
         }
@@ -223,8 +239,16 @@ class FrontController extends AbstractController
     /**
      * @Route("/reset-cache-webservices/{name}", name="reset_cache_webservices", defaults={"name"="all"})
      */
-    public function resetCacheWebServices($name, Request $request): Response
+    public function resetCacheWebServices($name,/*EntityManagerInterface $em,*/ Request $request): Response
     {
+        if ($name == 'list') {
+            $dirs = array_filter(glob('cache-webservices/*'), 'is_dir');
+            $dirs = array_map(function ($d) {
+                $d = str_replace('cache-webservices/', '', $d);
+                return "Reset Cache <a target='_blank' href='/front/reset-cache-webservices/$d'>$d</a>";
+            }, $dirs);
+            return new Response('<ul><li>' . implode('</li><li>', $dirs) . '</li></ul>');
+        }
         $endpoint = $request->headers->get('clienthost');
 
         $sub_dir = array_filter($_SERVER, function ($v, $k) use ($endpoint) {
@@ -239,12 +263,19 @@ class FrontController extends AbstractController
         if ($sub_dir == '')
             $sub_dir = "data";
 
-        if ($name == "all")
-            $cmd = "rm -rf cache-webservices/*";
-        else
-            $cmd = "rm -rf cache-webservices/{$name}/{$sub_dir}";
-        shell_exec($cmd);
+        if ($_SERVER['VERSION_CACHE'] == 1) {
+            if ($name == "all")
+                $cmd = "rm -rf cache-webservices/*";
+            else
+                $cmd = "rm -rf cache-webservices/{$name}/{$sub_dir}";
+            shell_exec($cmd);
+        }
 
+        if ($_SERVER['VERSION_CACHE'] == 2) {
+            /* $log = new LogCache($name, 'deleted');
+        $this->em->persist($log);
+        $this->em->flush();*/
+        }
         return new Response("Operation successfully completed : $cmd");
     }
 }

@@ -1,5 +1,15 @@
+{% if app.request.get('_route') == 'header' %}
+    {% set agence = getAgence() %}
+    {% set client = app.session.get('client') %}
+    {% set src_logo = domaineBack() ~ '/' ~ agence.logo %}
+    {% set alt_logo = agence.nom %}
+    {% set reseauxSociaux = getReseauxSociaux() %}
+    <link href="{{ asset('assets-commun/css/bootstrap.css') }}" rel="stylesheet" type="text/css"/>
+    <link href="{{ asset('assets-commun/css/font-awesome.css') }}" rel="stylesheet" type="text/css"/>
+{% endif %}
+
 <link href="{{ asset('assets-commun/css/header-commun.css') }}" rel="stylesheet" type="text/css"/>
-<header class="common-header hidden-sm hidden-xs" >
+<header class="common-header hidden-sm hidden-xs">
     <nav class="navbar navbar-info" role="navigation">
         <div class="container-fluid">
 
@@ -22,7 +32,6 @@
                                 </ul>
                             </div>
                         {% endif %}
-
 
 
                         <li class="list-inline-item ">
@@ -80,20 +89,22 @@
                                             class="social-icon-svg"
                                             alt=""> Se Connecter</a>
                             </li>
-                            <li class="list-inline-item">
-                                <a href="{{ path('app_register') }}" class="btn btn-connect text-white"><img
-                                            src="{{ asset('assets-commun/images/icons/connect.svg') }}"
-                                            class="social-icon-svg"
-                                            alt="">
-                                    S'inscrire</a>
-                            </li>
+                            {% if disableRegistration == 'false' %}
+                                <li class="list-inline-item">
+                                    <a href="{{ path('app_register') }}" class="btn btn-connect text-white"><img
+                                                src="{{ asset('assets-commun/images/icons/connect.svg') }}"
+                                                class="social-icon-svg"
+                                                alt="">
+                                        S'inscrire</a>
+                                </li>
+                            {% endif %}
                         {% else %}
 
                             <div class="btn-group" id="dropdown-login">
                                 <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn" type="button"
                                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <img src="{{ asset('assets-commun/images/icons/connect-new.svg') }}"
-                                         class="social-icon-svg" alt=""> Bienvenue {{ client.nomPrenom }}
+                                         class="social-icon-svg" alt=""> Bienvenue {{ client ? client.nomPrenom : '' }}
                                 </button>
 
                             </div>
@@ -152,7 +163,7 @@
                                 </div>
                             </div>
                         {% endif %}
-                        {% if getDevise()|length > 1 %}
+                        {% if getDevise()|length > 1 and multi_devise == 'true' %}
                             <div class="btn-group" id="dropdown-login">
                                 <button class="btn btn-default btn-sm dropdown-toggle dropdown-login-btn" type="button"
                                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -177,26 +188,79 @@
                                          class="social-icon-svg" alt=""> Votre Espace <span
                                             class="caret"></span>
                                 </button>
+
+                                {% if app.request.server.has('DOMAINE_ARCHIVE') %}
+                                    {% set domaine_archive = app.request.server.get('DOMAINE_ARCHIVE')|json_decode %}
+                                {% endif %}
+
                                 <ul class="dropdown-menu">
-                                    {% if hasModule('sejour') %}
-                                        <li><a href="{{ path('espace_affilie_reservations') }}"> <i class="fa fa-file-text-o"></i> Réservations</a>
-                                            <ul class="niveau3">
-                                                {% for route in routeReservation() %}
-                                                    <li class="{{ route.route_liste }}"><a href="{{ path(route.route_liste) }}">  {{ ("Réservations " ~ route.libelle)|trans }}</a></li>
-                                                {% endfor %}
-                                            </ul>
-                                        </li>
-                                    {% endif %}
+                                    {% if not client.hideListRservation %}
+                                        {% if hasModule('sejour') or hasModule('voyages-organise') or hasModule('voyages-package') or hasModule('vol') %}
+                                            <li><a href="{{ path('espace_affilie_reservations') }}"> <i
+                                                            class="fa fa-file-text-o"></i> Réservations</a>
+                                                <ul class="niveau3">
+                                                    {% for route in routeReservation() %}
+                                                        <li class="{{ route.route_liste }}"><a
+                                                                    href="{{ path(route.route_liste) }}">  {{ ("Réservations " ~ route.libelle)|trans }}</a>
+                                                        </li>
+                                                        {% if domaine_archive is defined and route.route_liste == 'espace_affilie_reservations' %}
+                                                            <li class="{{ route.route_liste }}"><a
+                                                                        href="{{ path(route.route_liste ~ '_archive') }}">  {{ ("Réservations " ~ route.libelle)|trans }} <b class="text-danger">({{ domaine_archive.libelle }})</b></a>
+                                                            </li>
+                                                        {% endif %}
+                                                    {% endfor %}
 
-                                    <li><a href="{{ path('espace_affilie_reglements') }}"> <i class="fa fa-credit-card"></i>  comptabilité </a></li>
-                                    <li><a href="{{ path('espace_affilie_balance') }}"> <i class="fa fa-balance-scale"></i>Balance</a></li>
-                                    <li><a href="{{ path('espace_affilie_factures') }}"> <i class="fa fa-file-archive-o"></i> Factures et avoirs</a></li>
+                                                    {% if app.request.server.has('FLIGHTS_WORLDSOFT_SUB_DOMAINE') and hasModule('vol') %}
+                                                        <li class="flight-queue"><a
+                                                                    href="{{ app.request.server.get('FLIGHTS_WORLDSOFT_SUB_DOMAINE') }}/#!/flight-queue">  {{ "Réservations Vol"|trans }}</a>
+                                                        </li>
+                                                    {% endif %}
+                                                </ul>
+                                            </li>
+                                        {% endif %}
+
                                     {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
-                                        <li><a href="{{ path('espace_agence_utilisateurs') }}"> <i class="fa fa-user"></i> Utilisateurs</a></li>
-                                        <li><a href="{{ path('espace_agence_profile') }}"> <i class="fa fa-cog"></i> Etablissement</a></li>
-                                        <li><a href="{{ path('espace_agence_marges') }}"> <i class="fa fa-bar-chart"></i>  Marges</a></li>
-                                    {% endif %}
+                                            {% if hasModule('tache') %}
+                                                <li><a href="{{ path('ticket_liste') }}"> <i
+                                                                class="fa fa-tasks"></i> gestion des tickets </a></li>
+                                            {% endif %}
+                                            <li><a href="{{ path('espace_affilie_reglements') }}"> <i
+                                                            class="fa fa-credit-card"></i> comptabilité </a></li>
 
+                                            {% if domaine_archive is defined %}
+                                                <li><a href="{{ path('espace_affilie_reglements_archive') }}"> <i
+                                                                class="fa fa-credit-card"></i> comptabilité <b class="text-danger">({{ domaine_archive.libelle }})</b> </a></li>
+                                            {% endif %}
+
+                                            <li><a href="{{ path('espace_affilie_balance') }}"> <i
+                                                            class="fa fa-balance-scale"></i>Balance</a></li>
+
+                                            {% if not (amicale and amicale.configs.HIDE_LIST_FACTURE is defined and amicale.configs.HIDE_LIST_FACTURE|upper == 'TRUE') %}
+                                                <li><a href="{{ path('espace_affilie_factures') }}"> <i
+                                                                class="fa fa-file-archive-o"></i> Factures et avoirs</a>
+                                                </li>
+
+                                                {% if domaine_archive is defined %}
+                                                    <li><a href="{{ path('espace_affilie_factures_archive') }}"> <i
+                                                                    class="fa fa-file-archive-o"></i> Factures et avoirs <b class="text-danger">({{ domaine_archive.libelle }})</b></a>
+                                                    </li>
+                                                {% endif %}
+                                            {% endif %}
+
+                                            <li><a href="{{ path('espace_agence_utilisateurs') }}"> <i
+                                                            class="fa fa-user"></i> Utilisateurs</a></li>
+                                            <li><a href="{{ path('espace_agence_profile') }}"> <i class="fa fa-cog"></i>
+                                                    Etablissement</a></li>
+
+                                            {% if is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
+                                                <li><a href="{{ path('espace_agence_marges') }}"> <i
+                                                                class="fa fa-bar-chart"></i> Marges</a></li>
+                                            {% endif %}
+
+                                        {% endif %}
+                                    {% endif %}
+                                    <li><a href="{{ path('app_change_password') }}"> <i
+                                                    class="fa fa-key"></i> Changer le mot de passe</a></li>
                                 </ul>
                             </div>
                         {% endif %}
@@ -206,7 +270,7 @@
             </div>
         </div>
 
-        <div class="container">
+        <div class="container-fluid">
             <!-- Brand and toggle get grouped for better mobile display -->
             <div class="navbar-header">
                 <button type="button" class="navbar-toggle" data-toggle="collapse"
@@ -238,22 +302,49 @@
                     <div class="col-md-8 col-xs-12">
 
                         <ul class="nav navbar-nav justify-content-center">
-                            <li class="{#active#}"><a href="/ ">ACCUEIL</a></li>
+                            <li class="{#active#}"><a href="/">ACCUEIL</a></li>
                             {% if hasModule('sejour') %}
                                 <li><a href="{{ path('sejour_hotel_availability') }} ">HÔTELS </a></li>
                             {% endif %}
+                            {% if hasModule('voyages-package') %}
+                                <li><a href="{{ path('front_package_liste') }} ">
+                                        Pack VOYAGE ORGANISÉS</a>
+                                </li>
+                            {% endif %}
                             {% if hasModule('voyages-organise') %}
-                                <li><a href="{{ path('front_voyageorganise_liste') }}">VOYAGES ORGANISÉS</a></li>
-                                <li><a href="{{ path('front_omraorganise_liste') }}">OMRA</a></li>
-                                <li><a href="{{ path('front_circuitorganise_liste') }}"> CIRCUITS </a></li>
-                                <li><a href="{{ path('front_croisieres_liste') }}"> CROISIÈRES </a></li>
+
+                                <li><a href="{{ path('front_voyageorganise_liste') }}" class="navitem-vo">VOYAGES ORGANISÉS</a></li>
+                                <li><a href="{{ path('front_voyagecarte_liste') }}" class="navitem-vc">Voyages à la
+                                        carte</a></li>
+
+                                <li><a href="{{ path('front_omraorganise_liste') }}" class="navitem-omra">OMRA</a></li>
+                                <li><a href="{{ path('front_circuitorganise_liste') }}" class="navitem-circuits">
+                                        CIRCUITS </a></li>
+                                <li><a href="{{ path('front_croisieres_liste') }}" class="navitem-croisieres">
+                                        CROISIÈRES </a></li>
                             {% endif %}
                             {% if hasModule('vol') %}
                                 <li><a href="{{ path('vol') }} "> VOL</a></li>
+                                {% if hasModule('billetterie-avion-xml') %}
+                                    <li><a href="{{ path('availibilityVol') }}"> BILLETTERIE AVION </a></li>
+                                {% endif %}
                             {% endif %}
-                          {#  <li><a href="/"> VISA ASSURANCES</a></li>#}
+                            {#<li><a href="{{ url('volSearch') }}" > Vols </a>#}
+                            {% if hasModule('location-voiture') %}
+                                {% if hasModule('location-voiture-xml') %}
+                                    <li><a href="{{ path('availibility') }} "> LOCATION VOITURE</a></li>
+                                {% endif %}
+                            {% endif %}
+                            {% if hasModule('billetterie-maritime-xml') %}
+                                <li><a href="{{ path('liste') }} ">MARITIME </a></li>
+                            {% endif %}
+                            {#  <li><a href="/"> VISA ASSURANCES</a></li>#}
                             {% if is_granted('IS_AUTHENTICATED_FULLY') %}
                                 <li><a href="{{ path('contact') }} ">CONTACT</a></li>
+                            {% endif %}
+
+                            {% if is_granted('IS_AUTHENTICATED_FULLY') and form_send_payment == 'true' %}
+                                <li><a href="{{ path('sendPayment') }} ">ENVOYER UN PAIEMENT</a></li>
                             {% endif %}
                         </ul>
                     </div>
@@ -289,4 +380,19 @@
     </nav>
 
 </header>
+
 {% include checkCustomTemplate('header-mobile.html.twig') %}
+
+{% if app.request.get('_route') == 'header' %}
+    <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap.js') }}"></script>
+    <script>$(document).ready(function () {
+
+            $('.toggle-navbar').on('click', function (e) {
+                e.preventDefault();
+                $('body').toggleClass('navbar-open');
+
+
+            });
+        });</script>
+{% endif %}

@@ -1,22 +1,25 @@
 <template id="item-voyage">
     <div class="item-wrap">
-        <div class="property-item table-list">
+        <div class="property-item">
             <div class="voyage-header" id="voyage">
 
                 <div class="image-block">
                     <figure class="item-thumb">
                         <div class="stamp" v-if="voyage.complet == true"><img src=" {{ domaineBack() }}{{ '/file_manager/source/stamp.svg' }}"></div>
                         <div class="price hide-on-list price-hide-on-list">
+                            <h6 v-if="voyage.details.photosFournisseur" class="text-center">Agence organisatrice</h6>
+                            <img v-if="voyage.details.photosFournisseur" :src="voyage.details.photosFournisseur" :alt="voyage.details.libelle"  class="photo-fournisseur">
                             <p v-if="voyage.partir == true" class="price-start"> {{"A partir de "|trans}}  </p>
                             <h3 class="price-start">${ parseFloat(voyage.details.prix).formatMoney(3, ',', ' ',true) } ${ voyage.details.devise }
                             </h3>
 
                         </div>
+
                         <a  v-if="voyage.complet == true" href="#">
                             <img :src="voyage.photo" :alt="voyage.details.libelle" class="photo-voyage">
                         </a>
                         <a  v-else :href="voyage.details.route">
-                            <img :src="voyage.photo" :alt="voyage.details.libelle" class="photo-voyage">
+                            <img :src="voyage.photo" :alt="voyage.details.libelle"  class="photo-voyage">
                         </a>
                     </figure>
                 </div>
@@ -27,21 +30,28 @@
                         <div class="info-row">
 
 
-                            <h2 class="property-title">
+                            <h2 class="property-title" {% if type == 8 %}style="white-space: initial;" {% endif %}>
                                 <a  v-if="voyage.complet == true" href="#">${ voyage.details.libelle }</a>
                                 <a  v-else :href="voyage.details.route">${ voyage.details.libelle }</a>
 
                             </h2>
+
+
+
                             <h4 class="property-location" v-if="voyage.details.pays != null && voyage.details.pays != ''">
                                 <i class="fa fa-map-marker fa-1" aria-hidden="true" style=" margin-left: 1px;"></i>
                                 ${ voyage.details.pays}
                             </h4>
 
-                            <h4 class="property-location ">
+
+                            {% if type != 8 %}
+
+                                <h4 class="property-location ">
                                 <i aria-hidden="true" class="fa fa-calendar fa-1" style="margin-left: 1px;"></i>
                                  {{"Durée: "|trans}} ${ voyage.details.nbrJour }  {{"jours"|trans}}  & ${ voyage.details.nbrNuit }  {{"nuits"|trans}}
                             </h4>
-                            <h4 class="property-location display-inline">
+                            {% endif %}
+                            <h4 v-if="voyage.depart_retour" class="property-location display-inline">
                                 <i aria-hidden="true" class="fa fa-timer fa-1" style="margin-left: 1px;"></i>
                                 ${ voyage.depart_retour }</h4>
                             <p v-html="voyage.description" ></p>
@@ -50,7 +60,11 @@
                         </div>
 
                     </div>
+
                     <div class="table-cell hidden-gird-cell" id="flex-col">
+
+                      <h6 v-if="voyage.details.photosFournisseur" class="text-center">Agence organisatrice</h6>
+                        <img v-if="voyage.details.photosFournisseur" :src="voyage.details.photosFournisseur" :alt="voyage.details.libelle"  class="photo-fournisseur">
                         <div class="info-row price">
                             <p v-if="voyage.partir == true" class="price-start"> {{"A partir de "|trans}}</p>
                             <h3> ${ parseFloat(voyage.details.prix).formatMoney(3, ',', ' ',true) }
@@ -60,6 +74,8 @@
                                 </sup>
                             </h3>
                             <p class="rant">  </p>
+
+
                         </div>
 
                         <a  v-if="voyage.complet == true" disabled="true" class="btn btn-primary"> {{"Réserver"|trans}} <i class="fa fa-angle-right fa-right"></i></a>
