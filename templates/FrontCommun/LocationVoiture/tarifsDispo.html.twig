@@ -2,11 +2,15 @@
 {% block title %}{{ "Détails Réservation"|trans }}{% endblock %}
 {% block stylesheets %}
     {{ parent() }}
+    {% if configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+        <link rel="stylesheet" href="{{ asset('assets-commun/css/numerotation-form.css') }}">
+    {% endif %}
     {% if file_exists('assets/css/location.css') %}
         <link href="{{ asset('assets/css/location.css') }}" rel="stylesheet" type="text/css"/>
     {% else %}
         <link href="{{ asset('assets-commun/css/location.css') }}" rel="stylesheet" type="text/css"/>
     {% endif %}
+    <link rel="stylesheet" href="{{ asset('assets-commun/css/readmore.css') }}">
 {% endblock %}
 
 {% block body %}
@@ -15,63 +19,31 @@
 
         <div class="row">
             <div class="col-lg-8 col-md-8 col-sm-12">
-                <div class="card shadow p-2">
+
 
 
                     <form action="{{ path('saveReservationLocation') }}" method="post"
-                          class="form-horizontal" id="tarif_dispo">
+                           id="tarif_dispo">
+                        <div class="widget-info">
+                        {% set step=1 %}
+                        <div class="info-title">
 
+                            <h2 class="info-title-left">
+                                {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
+                                    <strong>{{ step }}</strong>
+                                    {% set step=step+1 %}
+                                {% endif %}
+                                <i class="icon-file-text3 position-left"></i>
+                                {{ "Informations concernant le conducteur"|trans }}
+                            </h2>
+
+                        </div>
                         {% include checkCustomTemplate('LocationVoiture/conducteurs.html.twig') %}
 
-                        <div class="row mt-5">
-                            <div class="col-md-12">
-
-                                <h6>{{ "Conditions de location"|trans }}</h6>
-                                <ul>
-
-
-                                    <li><label>
-                                            <input type="hidden" value="{{ checkRate.Resultat.car.terms|join(',') }}"
-                                                   id="terms"> <i
-                                                    class="bi bi-check2-square"></i> {{ checkRate.Resultat.car.terms|join(' <br/> <i class="bi bi-check2-square"></i>')|raw }}
-                                        </label>
-                                    </li>
-                                </ul>
-
-                            </div>
-                            <div class="col-md-12">
-
-
-                                <div class="alert alert-danger" role="alert">
-                                    <h6>{{ "Conditions d'annulation"|trans }}</h6>
-                                    <ul>
-
-                                        {% for annulation in checkRate.Resultat.car.cancellationPolicies %}
-                                            <li><i class="bi bi-check2-square"></i> <label>
-                                                    <input type="hidden" value="{{ annulation.description }}"
-                                                           id="annulation"> {{ annulation.description }}
-                                                </label>
-                                            </li>
-                                        {% endfor %}
-
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="col-md-12">
-                                <h6>{{ "Tarif inclus"|trans }}</h6>
-
-                                <ul>
-                                    {% for prix in checkRate.Resultat.car.priceIncluded %}
-                                        <li><i class="bi bi-check2-square"></i> <label>
-                                                <input type="hidden" value="{{ prix.code }}"
-                                                       id="priceIncluded"> {{ prix.name }}</label>
-                                        </li>
-                                    {% endfor %}
-                                </ul>
-                            </div>
                         </div>
+                        <div class="widget-info">
                         <div class="info-title">
-                            <h2 class="text-color">
+                            <h2 class="info-title-left">
                                 {% if  configAffichage!= null and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM is defined and configAffichage.GENERALE.NUMEROTATION_TITLE_FORM == 'oui' %}
                                     <strong>{{ step }}</strong>
                                     {% set step=step+1 %}
@@ -114,18 +86,44 @@
                                         {% endfor %}
                                         {% if methodPayment[loop.index0] == "Paiement à l'agence" %}
                                             <h5>  {{ "Veuillez sélectionner une agence :"|trans }}</h5>
+                                        <article id="content">
                                             {% for pointvente in pointsventes %}
-                                                <div class="custom-control custom-radio">
+                                                <div class="custom-control custom-radio pt-vente-tarif">
+
                                                     <label class="custom-control-label">
-                                                        <input type="radio" {% if loop.first %}checked{% endif %}
+                                                        <input type="radio"
+                                                               {% if loop.first %}checked{% endif %}
                                                                name="point_vente" value="{{ pointvente.id }}"
-                                                               class="custom-control-input">
-                                                        {{ pointvente.libelle }}
-                                                        : {{ pointvente.adresse }}.
-                                                        {{ "Tél:"|trans }} {{ pointvente.tel }}</label>
+                                                               class="custom-control-input pointvente">
+                                                        <span class="font-weight-500-libelle"> {{ pointvente.libelle }}</span>
+
+
+                                                        <p class="mb-1">
+
+                                                            <i class="fa fa-map-marker"></i> {{ pointvente.adresse }}
+
+                                                            <br>
+
+                                                            <i class="fa fa-phone-alt"></i> {{ "Tél:"|trans }} {{ pointvente.tel }}
+
+                                                        </p>
+
+                                                    </label>
+
                                                 </div>
+
                                             {% endfor %}
+                                        </article>
+                                            {% if  pointsventes|length > 2  %}
+                                                <div   class="position-read-more">
+                                                    <button id="read-more">
+                                                        Afficher Plus
+                                                    </button>
+                                                </div>
+                                            {% endif %}
                                         {% endif %}
+
+
                                         {% if methodPayment[loop.index0] == "Versement bancaire" and rib %}
                                             <h5> {{ "Coordonnées Bancaire :"|trans }}</h5>
                                             <p>{{ rib|raw }}</p>
@@ -189,9 +187,10 @@
                             <button type="submit"
                                     class="btn btn-success btn-submit">{{ "Finalisez ma réservation"|trans }} </button>
                         </div>
+                        </div>
                     </form>
 
-                </div>
+
 
 
             </div>
@@ -528,6 +527,35 @@
 
         function popup() {
             window.open("{{ path('condition_vente',{produit:'LV'}) }}", "_blank", "toolbar=yes, scrollbars=yes, resizable=yes, top=500, left=500, width=600, height=600");
+        }
+    </script>
+    <script>
+
+        $(document).on('click', '.pointvente', function () {
+
+            $('input:not(:checked)').parent().removeClass("pt-vente-select");
+            $('input:checked').parent().addClass("pt-vente-select");
+        });
+
+        /*add with HtMl syntax in custom projects Please do not delete it CHD*/
+        const article = document.querySelector("#content");
+        const button = document.querySelector("#read-more");
+
+        button.addEventListener("click", readMore);
+
+        function readMore() {
+            if (article.className == "open") {
+                // Read less
+                article.className = "";
+
+                button.innerHTML = "Afficher plus";
+            }
+            else
+            {
+                article.className = "open";
+                button.className="position-relative"
+                button.innerHTML = "Afficher moins";
+            }
         }
     </script>
 {% endblock %}

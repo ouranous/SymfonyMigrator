@@ -1,9 +1,8 @@
 
-<div class="info-conducteur">
-        <h2 class="text-color"><i class="icon-file-text3 position-left"></i>
-            {{ "Informations concernant le conducteur"|trans }}
-        </h2>
-        <div class="row">
+
+
+<div class="step info-detail">
+        <div class="row mt-5">
             <div class="col-md-2">
 
                     <label class="control-label">{{ "Civilité"|trans }} <span
@@ -36,7 +35,7 @@
         </div>
         <div class="row">
 
-            <div class="col-md-8">
+            <div class="col-md-8 mt-5">
                 <div class="input-email input-icon icon-v2">
                 <label class="control-label">{{ "Email"|trans }} <span
                             class="obligatoire">*</span></label>
@@ -44,14 +43,14 @@
                        name="conducteurs[1][email]" class="form-control" placeholder="Email">
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-4 mt-5">
                 <div class="input-phone input-icon icon-v2">
                 <label class="control-label">{{ "Téléphone"|trans }} <span
                             class="obligatoire">*</span></label>
                 <input type="text" required
                        name="conducteurs[1][tel]" class="form-control" placeholder="Numéro de Téléphone *">
                 </div></div>
-            <div class="col-md-4">
+            <div class="col-md-4 mt-5">
                 <div class="input-mobile input-icon icon-v2">
                 <label class="control-label">{{ "Mobile"|trans }} <span
                             class="obligatoire">*</span></label>
@@ -59,19 +58,66 @@
                        name="conducteurs[1][mobile]" class="form-control" placeholder="Numéro de portable">
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-4 mt-5">
                 <div class="input-calendar input-icon icon-v2">
                 <label class="control-label">{{ "Date Permis"|trans }} <span
                             class="obligatoire">*</span></label>
                 <input type="date" required
                        name="conducteurs[1][date_permis]" class="form-control" placeholder="">
                 </div></div>
-            <div class="col-md-4">
+            <div class="col-md-4 mt-5">
                 <label class="control-label">{{ "Age"|trans }} <span
                             class="obligatoire">*</span></label>
                 <input type="number" required
                        name="conducteurs[1][age]" class="form-control" placeholder="Age" min="{{ checkRate.Resultat.car.minAge }}">
             </div>
         </div>
+    <div class="row mt-5">
+        <div class="col-md-12">
 
+            <h6>{{ "Conditions de location"|trans }}</h6>
+            <ul>
+
+
+                <li><label>
+                        <input type="hidden" value="{{ checkRate.Resultat.car.terms|join(',') }}"
+                               id="terms"> <i
+                                class="bi bi-check2-square"></i> {{ checkRate.Resultat.car.terms|join(' <br/> <i class="bi bi-check2-square"></i>')|raw }}
+                    </label>
+                </li>
+            </ul>
+
+        </div>
+        <div class="col-md-12">
+
+
+            <div class="alert alert-danger" role="alert">
+                <h6>{{ "Conditions d'annulation"|trans }}</h6>
+                <ul>
+
+                    {% for annulation in checkRate.Resultat.car.cancellationPolicies %}
+                        <li><i class="bi bi-check2-square"></i> <label>
+                                <input type="hidden" value="{{ annulation.description }}"
+                                       id="annulation"> {{ annulation.description }}
+                            </label>
+                        </li>
+                    {% endfor %}
+
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <h6>{{ "Tarif inclus"|trans }}</h6>
+
+            <ul>
+                {% for prix in checkRate.Resultat.car.priceIncluded %}
+                    <li><i class="bi bi-check2-square"></i> <label>
+                            <input type="hidden" value="{{ prix.code }}"
+                                   id="priceIncluded"> {{ prix.name }}</label>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
 </div>
+
