@@ -1,32 +1,53 @@
 {% if app.request.get('_route') != 'accueil' %}
-    {% do breadcrumb_trail.add(block('title')) %}
+    {% do breadcrumb_trail.add(block('breadcrumb_title')) %}
 {% endif %}
+{% set configAffichage = getConfigAffichage() %}
 {% set referencement = getReferencement() %}
 {% set agence = getAgence() %}
 {% set client = app.session.get('client') %}
-{% set amicale = app.session.get('amicale') %}
+
+{% if client and client.amicale %}
+    {% set amicale = client.amicale %}
+{% endif %}
+{% set src_logo = domaineBack() ~ '/' ~ agence.logo %}
+{% set alt_logo = agence.nom %}
+
+{% set reseauxSociaux = getReseauxSociaux() %}
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <title>{% block title %}{{ getAgence().nom }}{% endblock %}</title>
+    {% set seo_begin_head = referencementByRoute(app.request.get('_route'),url(app.request.get('_route'),app.request.get('_route_params')),'begin_head') %}
+    {% if '<title>' not in seo_begin_head %}
+        <title>
+            {% block title %}
+                {{ agence.nom }}
+            {% endblock %}
+        </title>
+    {% endif %}
     <!--Meta tags-->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    {% block meta %}{% endblock %}
+    {% block meta %}
+        {% if 'name="title"' not in seo_begin_head %}
+            {% block meta_title %}{% endblock %}
+        {% endif %}
+
+        {% if 'name="description"' not in seo_begin_head %}
+            {% block meta_description %}{% endblock %}
+        {% endif %}
+
+        {% if 'name="keywords"' not in seo_begin_head %}
+            {% block meta_keywords %}{% endblock %}
+        {% endif %}
+    {% endblock %}
 
     {% block stylesheets %}
 
-        <link rel="apple-touch-icon" sizes="144x144"
-              href="{{ domaine_back }}{{ '/file_manager/source/favicons/apple-touch-icon.png' }}">
-        <link rel="icon" type="image/png"
-              href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}"
-              sizes="32x32">
-        <link rel="icon" type="image/png"
-              href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-16x16.webp' }}"
-              sizes="16x16">
-        <link rel="manifest" href="{{ domaine_back }}{{ '/file_manager/source/favicons/manifest.json' }}">
-        <link rel="mask-icon" href="{{ domaine_back }}{{ '/file_manager/source/favicons/safari-pinned-tab.svg' }}">
+        <link rel="icon" type="image/png" href="{{ domaineBack() }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}">
+        <link rel="mask-icon" href=" {{ domaineBack() }}{{ '/file_manager/source/favicons/favicon-32x32.webp' }}">
+        <link rel="shortcut icon" href="{{ domaine_back }}{{ '/file_manager/source/favicons/favicon-32x32.png' }}"
+              type="image/png"/>
 
         <link href="{{ asset('assets-commun/css/bootstrap.css') }}" rel="stylesheet" type="text/css"/>
         <link href="{{ asset('assets-commun/css/bootstrap-select.min.css') }}" rel="stylesheet" type="text/css"/>
@@ -36,11 +57,13 @@
         <link href="{{ asset('assets-commun/css/styles.css') }}" rel="stylesheet" type="text/css"/>
         <link rel="stylesheet" href="{{ asset('assets-commun/css/jquery-confirm.min.css') }}">
 
-        <link href="{{ asset('assets/css/base.css') }}" rel="stylesheet" type="text/css"/>
 
-        <link href="{{ asset('assets/css/custom-styles.css') }}" rel="stylesheet" type="text/css"/>
+
+{#        <link href="{{ asset('assets/css/custom-styles.css') }}" rel="stylesheet" type="text/css"/>#}
         <link href="{{ asset('assets/css/bootstrap-select.css') }}" rel="stylesheet" type="text/css"/>
         <link href="{{ asset('assets/flatpickr/dist/flatpickr.min.css') }}" rel="stylesheet" type="text/css"/>
+
+        <link href="{{ asset('assets/css/base.css') }}" rel="stylesheet" type="text/css"/>
 
 
 
@@ -50,36 +73,70 @@
         input[type*="date"]::-webkit-calendar-picker-indicator {
             margin-left: 4px !important;
         }
+        .tab-content{
+            display: flex;
+            flex-direction: column;
+        }
 
         input[type*="date"] {
             padding: 6px !important;
+        }
+
+        .tab-content > .tab-pane{
+            display: block !important;
+            height: 0 ;
         }
 
         .fa.fa-trash {
             color: red;
             cursor: pointer;
         }
-    </style>
-    <script type="text/javascript">
-        function googleTranslateElementInit() {
-            new google.translate.TranslateElement({
-                pageLanguage: 'fr',
-                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-            }, 'google_translate_element');
+
+        .tab-content > .active{
+            display: block !important;
+            height: auto;
         }
-    </script>
-    <script type="text/javascript"
-            src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
-    {{ referencement.googleanalytics|raw }}
-    {% block injection_head %}{% endblock %}
+
+    </style>
+{#    <style>#}
+{#        .tab-content{#}
+{#            display: flex;#}
+{#            flex-direction: column;#}
+{#        }#}
+
+
+{#        .tab-content > .tab-pane{#}
+{#            display: block !important;#}
+{#            height: 0 ;#}
+{#        }#}
+
+
+{#        .tab-content > .active{#}
+{#            display: block !important;#}
+{#            height: auto;#}
+{#        }#}
+
+
+{#    </style>#}
+
+
     <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.js') }}"></script>
-
+    {% if referencement.googleanalytics is defined %}
+        {{ referencement.googleanalytics|raw }}
+    {% endif %}
+    {% block injection_head %}{% endblock %}
+    {% if configAffichage.GENERALE.STYLESHEETS != "" %}
+        <!--start my stylesheet-->
+        <style>{{ configAffichage.GENERALE.STYLESHEETS|raw }}</style>
+        <!--end my stylesheet-->
+    {% endif %}
+    {{ referencementByRoute(app.request.get('_route'),url(app.request.get('_route'),app.request.get('_route_params')),'end_head')|raw }}
 </head>
 <body>
+<p hidden>{% block breadcrumb_title %}{{ block('title') }}{% endblock %}</p>
+{{ referencementByRoute(app.request.get('_route'),url(app.request.get('_route'),app.request.get('_route_params')),'begin_body')|raw }}
 
-{{ referencement.googleanalyticsbody|raw }}
-{% block injection_body %}{% endblock %}
 <button class="btn scrolltop-btn back-top"><i class="fa fa-angle-up"></i></button>
 
 
@@ -91,33 +148,15 @@
 {% block banner %}{% endblock %}
 <!--end banner module-->
 
-<!--start section page body-->
-<body id="main-meilleur">
-<div id="loader" class="loader-wrapper" >
-    <div class="words words-1">
-        <span>M</span>
-        <span>E</span>
-        <span>I</span>
-        <span style="color:#f90155;">L</span>
-        <span style="color:#f90155;">L</span>
-        <span>E</span>
-        <span>U</span>
-        <span>R</span>
-    </div>
-    <div class="words words-1">
-        <span>V</span>
-        <span>O</span>
-        <span>Y</span>
-        <span>A</span>
-        <span>G</span>
-        <span>E</span>
-    </div>
-</div>
-    {% block header_media %}{% endblock %}
-    {{ apy_breadcrumb_trail_render() }}
 
-    {% block body %}{% endblock %}
-</body>
+
+    {% block body %}
+        <main id="section-body">
+
+
+        </main>
+    {% endblock %}
+
 <!--end section page body-->
 
 <!--start footer section-->
@@ -126,9 +165,7 @@
 
 <!--Start Scripts-->
 {% block javascripts %}
-    {#{{ encore_entry_script_tags('app') }}#}
-    <script src="{{ asset('bundles/fosjsrouting/js/router.js') }}"></script>
-    <script src="{{ path('fos_js_routing_js', { callback: 'fos.Router.setData' }) }}"></script>
+
     <script type="text/javascript" src="{{ asset('assets-commun/js/modernizr.custom.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/slick.min.js') }}"></script>
@@ -138,175 +175,20 @@
 
     <script type="text/javascript" src="{{ asset('assets-commun/js/isotope.pkgd.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets-commun/js/jquery.nicescroll.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('assets/js/custom.js') }}"></script>
+
 
     <script type="text/javascript" src="{{ asset('assets-commun/js/bootstrap-select.min.js') }}"></script>
 
     <script src="{{ asset('assets-commun/js/jquery-confirm.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets/js/custom.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets/flatpickr/dist/flatpickr.min.js')}}"></script>
     <script type="text/javascript" src="{{ asset('assets/js/bootstrap3-typeahead.min.js') }}"></script>
-    <script src="{{ asset('assets-commun/js/vue.js') }}"></script> <!--Vue JS Dev-->
-    {#<script src="{{ asset('assets-commun/js/vue@2.6.0') }}"></script> <!--Vue JS Prod-->#}
+<!--Vue JS Dev-->
 
-    <script>
-        function viewAlert(msg, tag, autoClose, fntAction, titre, _options) {
-            var color = 'dark';
-            var icon = '';
-            var title = '';
-            var animation = 'zoom';
-            var closeAnimation = 'scale';
-
-            if (tag == 'success') {
-                color = 'green';
-                icon = 'icon-checkmark4';
-                title = 'Succès';
-                animation = 'scale';
-                closeAnimation = 'scale';
-            }
-            else if (tag == 'danger') {
-                color = 'red';
-                icon = 'icon-blocked';
-                title = 'Alert!';
-                animation = 'rotateY';
-                closeAnimation = 'rotateY';
-            }
-            else if (tag == 'warning') {
-                color = 'orange';
-                icon = 'icon-warning';
-                title = 'Attention';
-                animation = 'rotateYR';
-                closeAnimation = 'rotateYR';
-            }
-            else if (tag == 'info') {
-                color = 'blue';
-                icon = 'icon-info3';
-                title = 'Info';
-                animation = 'rotateX';
-                closeAnimation = 'rotateX';
-            }
-            else if (tag == 'primary') {
-                color = 'purple';
-            }
-
-            if (titre !== undefined && titre != null)
-                title = titre;
-
-            var options = {
-                icon: icon,
-                closeIcon: true,
-                type: color,
-                title: title,
-                content: msg,
-                animationBounce: 2.5,
-                closeAnimation: closeAnimation,
-                animation: animation,
-                buttons: {
-                    btnOk: {
-                        text: 'OK',
-                        btnClass: 'btn-default',
-                        keys: ['enter', 'echap'],
-                    }
-                }
-            };
-            if (autoClose !== undefined && autoClose != null)
-                options.autoClose = 'btnOk|' + autoClose;
-
-            if (fntAction !== undefined && fntAction != null)
-                options.buttons.btnOk.action = fntAction;
-
-            if (_options !== undefined && _options != null)
-                $.each(_options, function (index, value) {
-                    options[value.key] = value.val;
-                });
-
-            $.alert(options);
-        }
-
-        function demandConfirm(title, content, txtConfirm, fntAction) {
-            $.confirm({
-                title: title,
-                content: content,
-                icon: 'icon-question3',
-                closeIcon: true,
-                type: 'blue',
-                buttons: {
-                    confirm: {
-                        text: txtConfirm,
-                        btnClass: 'btn-danger',
-                        keys: ['enter'],
-                        action: fntAction
-                    },
-                    cancel: {
-                        text: 'Non',
-                        btnClass: 'btn-default',
-                        keys: ['echap'],
-                    },
-                }
-            });
-        }
-        //================== Forcer le submit du formulaire une seul fois ==============================================
-        $(document).on('submit', 'form', function () {
-            form = $(this);
-            form.addClass('form-submitted');
-            setTimeout(function () {
-                form.removeClass('form-submitted');
-            }, 500);
-        })
-        $(window).on('beforeunload', function () {
-            $('.form-submitted').each(function () {
-                $(this).find('input').blur();
-                $(this).css('pointer-events', 'none');
-                btn = $(this).find('[type=submit]')
-                btn.prop('disabled', true)
-                btn.html('<i class="fa fa-spinner fa-spin"></i> Veuillez patienter ...')
-            })
-        });
-
-        //==============================================================================================================
-
-        function utf8_to_b64(str) {
-            return window.btoa(unescape(encodeURIComponent(str)));
-        }
-
-        function b64_to_utf8(str) {
-            return decodeURIComponent(escape(window.atob(str)));
-        }
-
-        Vue.options.delimiters = ['${', '}'];
-        Number.prototype.formatMoney = function (decimals = 3, decimal_separator = ".", thousands_separator = ",", round = false) {
-            {% set coursEchange = getCoursEchange() %}
-            decimals ={{ coursEchange.scale }}
-            if (round)
-                decimals = 0
-
-            var n = this {{ coursEchange.operation }} {{ coursEchange.montant }},
-                decimals = isNaN(decimals = Math.abs(decimals)) ? 2 : decimals,
-                decimal_separator = decimal_separator == undefined ? "." : decimal_separator,
-                thousands_separator = thousands_separator == undefined ? "," : thousands_separator,
-                s = n < 0 ? "-" : "",
-                i = String(parseInt(n = Math.abs(Number(n) || 0).toFixed(decimals))),
-                j = (j = i.length) > 3 ? j % 3 : 0;
-            return s + (j ? i.substr(0, j) + thousands_separator : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + thousands_separator) + (decimals ? decimal_separator + Math.abs(n - i).toFixed(decimals).slice(2) : "");
-        };
-
-        {% for type,flash in app.session.flashbag.all %}
-        {% for msg in flash %}
-        viewAlert(`{{ msg|raw }}`, '{{ type }}');
-        {% endfor %}
-        {% endfor %}
-    </script>
-    <script>
-    $(window).scroll(function() {
-    if ($(window).scrollTop() >= 100) {
-    $('.header-mobile').addClass('header-mobile-sticky');
-    } else {
-    $('.header-mobile').removeClass('header-mobile-sticky');
-    }
-    });
-    </script>
+    {% include 'FrontCommun/javascript-base.html.twig' %}
 {% endblock %}
 
 {% block jquery %}{% endblock %}
-
+{{ referencementByRoute(app.request.get('_route'),url(app.request.get('_route'),app.request.get('_route_params')),'end_body')|raw }}
 </body>
 </html>

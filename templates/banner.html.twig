@@ -1,10 +1,10 @@
-{#<link rel="stylesheet" type="text/css" href="{{ asset('assets/datepicker/daterangepicker.css') }}" media="all"/>#}
+
 <link href="{{ asset('assets/css/search.css') }}" rel="stylesheet" type="text/css"/>
 
 
 <div class="header-media">
     <div id="banner-module" class="houzez-module banner-module">
-        <div class="container-fluid">
+        <div class="container-fluid no-padding">
             <div class="row">
                 <div class="col-sm-12 no-padding">
                     <div id="banner-slider" class="banner-slider  slide-animated">
@@ -13,9 +13,10 @@
                                 {% for slider in sliders.mobile %}
                                     {% if slider.dateDebutAffichage <= 'now'|date('Y-m-d') and slider.dateFinAffichage >= 'now'|date('Y-m-d') %}
                                         <div class="item">
-                                            <a href="{{ slider.url }}"> <img
+                                            <a href="{{ slider.url }}" title="slider"> <img
                                                         src="{{ domaine_back }}{{ asset(slider.photo) }}"
-                                                        alt="{{ slider.alt }}"></a>
+                                                        alt="{{ slider.alt }}">
+                                            </a>
                                         </div>
                                     {% endif %}
                                 {% endfor %}
@@ -40,7 +41,7 @@
         </div>
     </div>
     <div class="search">
-        <div class="container-search ">
+        <div class="container-search">
 
             <div>
                 <div class="row">
@@ -93,7 +94,7 @@
                                    readonly="readonly" data-target="#occupations" href="#occupations"
                                    data-toggle="collapse" value="2 adultes et un enfant">
 
-                            <i class="fa  fa-caret-down input-icon"></i>
+                            <i class="fa fa-caret-down input-icon"></i>
                         </div>
 
 
@@ -103,7 +104,7 @@
 
                         <div class="modal-body" id="vjs-advanced-search">
                             <template v-for="(room,index) in rooms">
-                                <h5 style=" margin-bottom: 0px; font-weight: bold">Chambre ${index + 1} <i
+                                <h5 >Chambre ${index + 1} <i
                                             v-if="rooms.length>1"
                                             title="Supprimer chambre"
                                             @click="removeRoom(index)"
@@ -119,8 +120,8 @@
                                                 <select class="selectpicker form-control" v-model="room.Adult"
                                                         ref="select"
                                                         data-live-search="false">
-                                                    <option v-if="index == 0" v-for="item in 10">${item}</option>
-                                                    <option v-if="index > 0" v-for="item in 11">${item-1}</option>
+                                                    <option v-if="index == 0" v-for="item in {{ configAffichage.HOTEL.MAX_ADULTE }}">${item}</option>
+                                                    <option v-if="index > 0" v-for="item in ({{ configAffichage.HOTEL.MAX_ADULTE }}+1)">${item-1}</option>
                                                 </select>
                                             </div>
 
@@ -131,7 +132,7 @@
                                                 <select class="selectpicker form-control" v-model="room.children"
                                                         @change="editChildren(index)"
                                                         ref="select" data-live-search="false">
-                                                    <option v-for="item in 5">${item-1}</option>
+                                                    <option v-for="item in ({{ configAffichage.HOTEL.MAX_ENFANT }}+1)">${item-1}</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -147,7 +148,8 @@
                                                 <select class="selectpicker form-control" ref="select"
                                                         data-live-search="false"
                                                         v-model="room.Child[index]">
-                                                    <option v-for="age in 17">${age}</option>
+                                                    <option v-for="age in {{ configAffichage.HOTEL.MAX_AGE_ENFANT }}"
+                                                            v-if="age >= {{ configAffichage.HOTEL.MIN_AGE_ENFANT }}">${age}</option>
                                                 </select>
                                             </div>
 
@@ -155,29 +157,27 @@
                                     </div>
                                 </div>
 
-                                <hr style=" margin-top: 0px;margin-bottom: 15px; ">
+                                <hr style=" margin-top: 0;margin-bottom: 15px; ">
                             </template>
 
                             <div class="row">
                                 <div class="col-md-12 text-center">
-                                    <div class="col-md-6 mb-3">
-                                        <button class="btn btn-light" @click="addRoom">+ Ajouter une chambre</button>
+                                    <div class="col-md-6">
+                                        <button class="btn btn-light" @click="addRoom"> + Ajouter une chambre</button>
                                     </div>
-                                    <div class="col-md-6  mb-3">
+                                    <div class="col-md-6">
                                         <button class="btn-list" id="recap" @click="Recap" >Valider</button>
                                     </div>
                                 </div>
                             </div>
                             <button hidden @click="callAvailability" id="callAvailability"></button>
 
-
                         </div>
 
                     </div>
                     <div class="col-md-12 text-center">
 
-                        <div class="btn-submit" type="submit" onclick="$('button#callAvailability').click()"
-                             id="btnSearch">Rechercher
+                        <div class="btn-submit" type="submit" onclick="$('button#callAvailability').click()" id="btnSearch"> Rechercher
                         </div>
 
 

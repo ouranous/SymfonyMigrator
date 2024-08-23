@@ -21,13 +21,15 @@
                         <div class="houzez-taber-wrap">
                             <ul class="houzez-tabs">
                                 {% for categorie in hotels %}
-                                    <li {% if loop.first %}class="active"{% endif %}>{{ categorie.categorie }}  </li>
+                                    <li {% if loop.first %}class="active"{% endif %}>
+                                        <a class="nav-link" class="{% if loop.first %} active"{% endif %} href="#tab-{{ loop.index }}" data-toggle="tab">{{ categorie.categorie }}</a>
+                                    </li>
                                 {% endfor %}
                             </ul>
                             <div class="houzez-taber-body">
                                 <div class="tab-content">
                                     {% for categorie in hotels %}
-                                        <div class="tab-pane fade {% if loop.first %}active in{% endif %}">
+                                        <div class="tab-pane fade {% if loop.first %}active in{% endif %}"  id="tab-{{ loop.index }}">
                                             <div class="row">
                                                 <div class="col-sm-12">
                                                     <div class="row grid-row">
@@ -52,11 +54,9 @@
                                                                                             <p class="rant">
                                                                                                 en {{ element.libelle_arrg }}</p>
                                                                                         </div>
-                                                                                        <a href=""
-                                                                                           class="btn btn-list">RÉSERVEZ </a>
+                                                                                        <a href="{{ path('details_hotel',{id:element.hotel.id,slug:element.hotel.slug}) }}" class="btn btn-list">RÉSERVEZ </a>
                                                                                     </div>
-                                                                                    <a href="{{ path('details_hotel',{id:element.hotel.id,slug:element.hotel.slug}) }}"
-                                                                                       class="hover-effect">
+                                                                                    <a href="{{ path('details_hotel',{id:element.hotel.id,slug:element.hotel.slug}) }}" class="hover-effect">
                                                                                         <img src="{{ element.image }}"
                                                                                              alt="{{ element.hotel.libelle }}"
                                                                                              class="height-img-bloc-hotel-recommande">
@@ -125,14 +125,14 @@
                                                                                 <div class="overlay-hotel">
                                                                                     <div class="price-hotel">
                                                                                         <h3>
-                                                                                            <span>à partir de </span>{{ element.prix|devise }}
+                                                                                            <span>à partir de </span>
+                                                                                            {{ element.prix|devise }}
                                                                                             <sup> {{ app.session.get('devise',{'symbole':'DT'})['symbole'] }}</sup>
                                                                                         </h3>
                                                                                         <p class="rant">
                                                                                             en {{ element.libelle_arrg }}</p>
                                                                                     </div>
-                                                                                    <a href=""
-                                                                                       class="btn btn-list">RÉSERVEZ </a>
+                                                                                    <a href="{{ path('details_hotel',{id:element.hotel.id,slug:element.hotel.slug}) }}" class="btn btn-list">RÉSERVEZ </a>
                                                                                 </div>
                                                                                 <a href="{{ path('details_hotel',{id:element.hotel.id,slug:element.hotel.slug}) }}"
                                                                                    class="hover-effect">
@@ -149,8 +149,8 @@
                                                                                 <div class="info-row">
 
 
-                                                                                    <h2 class="property-title"><a
-                                                                                                href="{{ path('details_hotel',{id:element.hotel.id,slug:element.hotel.slug}) }}">{{ element.hotel.libelle }}</a>
+                                                                                    <h2 class="property-title">
+                                                                                        <a href="{{ path('details_hotel',{id:element.hotel.id,slug:element.hotel.slug}) }}">{{ element.hotel.libelle }}</a>
                                                                                         <span data-title="{{ element.hotel.libelle }}"
                                                                                               class="bottom-ratings tip">
 

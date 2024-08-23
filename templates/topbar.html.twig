@@ -2,77 +2,152 @@
     <div class="container">
         <div class="row">
             <div class="col-sm-12">
-                <div class="col-sm-5">
+                <div class="col-sm-4">
                     <ul class="top-drop-downs">
-                        <li class="btn-price-lang btn-area">
 
-                            <div id="google_translate_element"></div>
-                        </li>
-
-                        {#<li class="btn-price-lang btn-price">
-                            <button class="btn dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                Devise ({{ app.session.get('devise',{'symbole':'DT'})['symbole'] }})<i class="fa fa-sort"></i></button>
-                            <ul class="dropdown-menu" aria-labelledby="dropdown">
-                                {% for devise in getDevise() %}
-                                    <li><a href="{{ path('change_devise',{code:devise.code}) }}"> {{ devise.symbole }}</a></li>
-                                {% endfor %}
-                            </ul>
-                        </li>#}
-                        {% if getDevise()|length>0 %}
-                            <li class="btn-price-lang btn-price">
-                                <select name="countries" class="selectpicker bs-select-hidden"
-                                        onchange="window.location.href='{{ path("change_devise",{code:'_code_'}) }}'.replace('_code_',$(this).val())" data-live-search="false" title="{{ app.session.get('devise',{'symbole':'TND'})['symbole'] }}">
-                                    {% for devise in getDevise() %}
-                                        <option value="{{ devise.code }}"><a href="{{ path('change_devise',{code:devise.code}) }}"> {{ devise.symbole }}</a></option>
-                                    {% endfor %}
-                                </select>
+                        {% if getReseauxSociaux().facebook  is not null %}
+                            <li class="top-bar-social">
+                                <a target="_blank" class="facebook" href="{{ getReseauxSociaux().facebook }}">
+                                    <img src="{{ asset('assets/img/facebook.svg') }}" class="top-icon" alt="icon-facebook">
+                                </a>
                             </li>
                         {% endif %}
-                        {% if getReseauxSociaux()|length>0 %}
-                            <li class="top-bar-social">
-                                {% for social in ['facebook','instagram','google','linkedIn','twitter'] %}
-                                    {% if attribute(getReseauxSociaux(),social) is not null %}
-                                        {% if social == "instagram" %}
-                                            <a target="_blank" class="instagram" href="{{ attribute(getReseauxSociaux(),social) }}">
-                                                <img src="{{ asset('assets/img/instagram.svg') }}" class="top-icon" alt="{{ agence.nom }}">
-                                            </a>
 
-                                        {% elseif social == "twitter" %}
-                                            <a target="_blank" class="twitter" href="{{ attribute(getReseauxSociaux(),social) }}">
-                                                <img src="{{ asset('assets/img/twitter.svg') }}" class="top-icon" alt="{{ agence.nom }}">
-                                            </a>
-                                        {% else %}
-                                            <a target="_blank" class="facebook" href="{{ attribute(getReseauxSociaux(),social) }}">
-                                                <img src="{{ asset('assets/img/facebook.svg') }}" class="top-icon" alt="{{ agence.nom }}">
-                                            </a>
-                                        {% endif %}
-                                    {% endif %}
-                                {% endfor %}
+                        {% if getReseauxSociaux().instagram  is not null %}
+                            <li class="top-bar-social">
+                                <a target="_blank" class="instagram" href="{{ getReseauxSociaux().instagram }}">
+                                    <img src="{{ asset('assets/img/instagram.svg') }}" class="top-icon" alt="icon-instagram">
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% if getReseauxSociaux().twitter  is not null %}
+                            <li class="top-bar-social">
+                                <a target="_blank" class="twitter" href="{{ getReseauxSociaux().twitter }}">
+                                    <img src="{{ asset('assets/img/instagram.svg') }}" class="top-icon" alt="icon-twitter">
+                                </a>
+                            </li>
+                        {% endif %}
+
+
+                        {% if getReseauxSociaux().TikTok is defined and getReseauxSociaux().TikTok is not null %}
+                            <li class="top-bar-social">
+                                <a target="_blank" class="tiktok" href="{{ getReseauxSociaux().TikTok }}">
+                                    <img src="{{ asset('assets/img/icon-tiktok.svg') }}" class="top-icon" alt="icon-tiktok">
+                                </a>
                             </li>
                         {% endif %}
 
                     </ul>
                 </div>
 
-                <div class="col-sm-7 text-right">
-                    <div class="top-contact">
+                <div class="col-sm-8 text-right">
+                    <li class="top-contact">
                         <ul>
                             {% if agence.contactEmail !=null %}
-                                <li class="top-bar-contact">
+                                <li class="top-bar-contact contacts">
                                     <a href="mailto:{{ agence.contactEmail }}">
-
                                         <img src="{{ asset('assets/img/mail.svg') }}" class="top-icon-18" alt="icon">
                                         <span>{{ agence.contactEmail }}</span></a>
                                 </li>
                             {% endif %}
+
+
                             {% if agence.tel1 !=null %}
-                            <li class="top-bar-phone">
-                                <a href="tel:{{ agence.tel1 }}"> <img src="{{ asset('assets/img/phone.svg') }}" class="top-icon-18" alt="{{ agence.nom }}"> <span>{{ agence.tel1 }}</span></a>
-                            </li>
+                                <li class="top-bar-phone contacts">
+                                    <a href="tel:{{ getAgence().prefixTel }}{{ agence.tel1 }}">
+                                        <img src="{{ asset('assets/img/phone.svg') }}" class="top-icon-18"
+                                             alt="icon-phone">
+                                        <span>{{ getAgence().prefixTel }} {{ agence.tel1 }}</span>
+                                    </a>
+                                </li>
                             {% endif %}
 
 
-                            {#<li><a href="#" data-toggle="modal" data-target="#pop-login">Se connecter / S'inscrire</a></li>#}
+
+                            {% if  not is_granted('IS_AUTHENTICATED_FULLY') %}
+                                <li class="top-bar-phone">
+
+                                    <a href="{{ path('app_login') }}">
+
+                                        <i class="fa fa-user"></i>  Se connecter
+                                    </a>
+
+                                </li>
+                            {% else %}
+
+
+                                <li class="dropdown dropdown-login">
+                                    <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown"
+                                       data-toggle="dropdown" role="button"
+                                       aria-haspopup="true" aria-expanded="false">
+                                        Bienvenue {{ client.nomPrenom }}
+
+                                    </a>
+                                    <ul class="dropdown-menu">
+
+                                                <li class="dropdown-header text-doree">
+                                                    <i class="fa fa-list-ol"></i> Réservation
+                                                </li>
+                                                {% for route in routeReservation() %}
+                                                    <li class="{{ route.route_liste }}">
+                                                        <a class="nav-link font-size"
+                                                           href="{{ path(route.route_liste) }}">
+                                                            {{ ("Réservations " ~ route.libelle)|trans }}
+                                                        </a>
+                                                    </li>
+
+                                                {% endfor %}
+
+
+
+
+                                                <li class="dropdown-header text-doree">
+                                                    <i class="fa fa-calculator"></i> Comptabilité
+                                                </li>
+
+                                                <li><a class="nav-link font-size"
+                                                       href="{{ path('espace_affilie_reglements') }}">
+                                                        Réglements </a></li>
+                                                <li><a class="nav-link font-size"
+                                                       href="{{ path('espace_affilie_balance') }}"> Balance</a>
+                                                </li>
+                                                <li><a class="nav-link font-size"
+                                                       href="{{ path('espace_affilie_factures') }}"> Factures et
+                                                        avoirs</a></li>
+
+
+
+
+
+                                                <li class="dropdown-header text-doree">
+                                                    <i class="fa fa-cogs"></i> Configuration
+                                                </li>
+                                                {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
+                                                    <li><a class="nav-link font-size"
+                                                           href="{{ path('espace_agence_utilisateurs') }}">
+                                                            Utilisateurs</a></li>
+                                                    <li><a class="nav-link font-size"
+                                                           href="{{ path('espace_agence_profile') }}">
+                                                            Etablissement</a></li>
+                                                    <li><a class="nav-link font-size"
+                                                           href="{{ path('espace_agence_marges') }}"> Marges</a>
+                                                    </li>
+                                                {% endif %}
+                                                <li class="dropdown-header">
+                                                    <a class="nav-link font-size"
+                                                       href="{{ path('app_logout') }}">
+                                                        <i class="fa fa-sign-out-alt"></i> Se déconnecter</a>
+                                                </li>
+
+
+                                    </ul>
+
+                                </li>
+
+                            {% endif %}
+
+
                         </ul>
                     </div>
                 </div>

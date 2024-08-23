@@ -1227,31 +1227,32 @@ var nice = false;
     if (banner_slider.length > 0) {
         banner_slider.owlCarousel({
             rtl: houzez_rtl,
-            loop:  ( $('.owl-carousel .item').length > 1 ),
+            loop:  true,
             dots: false,
+            autoplay: true,
+            autoplaySpeed: 4000,
             slideBy: 1,
             items: 1,
             smartSpeed: 1000,
             singleItem: true,
-            /*nav: true,*/
             navText: ["<i class='fa fa-angle-left'></i>", "<i class='fa fa-angle-right'></i>"],
             addClassActive: true,
             callbacks: true,
-            responsive:{
-                0:{
-                    items:1,
-                    nav:true
-                },
-                600:{
-                    items:1,
-                    nav:false
-                },
-                1000:{
-                    items:1,
-                    nav:true,
-                    loop:false
-                }
-            }
+            // responsive:{
+            //     0:{
+            //         items:1,
+            //         nav:true
+            //     },
+            //     600:{
+            //         items:1,
+            //         nav:false
+            //     },
+            //     1000:{
+            //         items:1,
+            //         nav:true,
+            //
+            //     }
+            // }
         });
     }
 
@@ -1476,6 +1477,8 @@ var nice = false;
             rtl: houzez_rtl,
             loop: true,
             dots: false,
+            autoplay: true,
+            autoplayTimeout: 3000,
             items: 4,
             slideBy: 1,
             nav: true,

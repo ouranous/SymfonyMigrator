@@ -1,14 +1,14 @@
 <link href="{{ asset('assets/css/header-meilleur.css') }}" rel="stylesheet" type="text/css">
 {% if app.request.get('_route')  not in ['accueil'] %}
-    <script>
-        $(window).scroll(function() {
-            if ($(window).scrollTop() >= 100) {
-                $('.header-mobile').addClass('header-mobile-sticky');
-            } else {
-                $('.header-mobile').removeClass('header-mobile-sticky');
-            }
-        });
-    </script>
+{#    <script>#}
+{#        // $(window).scroll(function () {#}
+{#        //     if ($(window).scrollTop() >= 100) {#}
+{#        //         $('.header-mobile').addClass('header-mobile-sticky');#}
+{#        //     } else {#}
+{#        //         $('.header-mobile').removeClass('header-mobile-sticky');#}
+{#        //     }#}
+{#        // });#}
+{#    </script>#}
 {% endif %}
 <header id="header-meilleur" class="header-section-4 header-main nav-left hidden-sm hidden-xs" data-sticky="1">
     <!--start top bar-->
@@ -17,39 +17,57 @@
     <!--end top bar-->
 
     <div class="container">
-        <div class="row" >
-            <div class="col-md-12" id="align-header">
-            <div class="col-md-2">
-                <div class="logo">
-                    <a href="{{ path('accueil') }}">
-                        <img src="{{ domaine_back }}{{ '/file_manager/source/logo.svg' }}" alt="{{ agence.nom }}">
-                    </a>
+        <div class="row">
+            <div id="align-header">
+                <div class="col-md-2">
+                    <div class="logo">
+                        <a href="{{ path('accueil') }}">
+                            <img src="{{ src_logo }}" alt="{{ alt_logo }}">
+                        </a>
+                    </div>
                 </div>
-            </div>
-            <div class="col-md-10 text-center">
-                <nav class="navi main-nav">
-                    <ul>
-                        <li><a href="{{ path('accueil') }}">Accueil</a></li>
-                        <li><a href="{{ path('sejour_hotel_availability') }}">
-                                Hôtels en tunisie</a>
-                            <ul class="sub-menu">
-                                {% for ville in getVille()  %}
-                                <li><a href=" {{ path('sejour_hotel_availability',{'destination':ville.type~'-'~ville.id}) }}">{{ ville.name }}</a></li>
+                <div class="col-md-10 text-end">
+                    <nav class="navi main-nav">
+                        <ul>
+                            <li class="{% if app.request.get('_route')   in ['accueil'] %} active {% endif %}">
+                                <a href="{{ path('accueil') }}">Accueil</a>
+                            </li>
+                            {% if hasModule('sejour') %}
+                            <li class="{% if app.request.get('_route') in ['sejour_hotel_availability','details_hotel','tarif_dispo'] %} active {% endif %}">
+                                <a href="{{ path('sejour_hotel_availability') }}">
+                                    Hôtels en tunisie</a>
+                                <ul class="sub-menu">
+                                    {% for ville in getVille() %}
+                                        <li>
+                                            <a href="{{ path('sejour_hotel_availability',{'destination':ville.type~'-'~ville.id}) }}">
+                                                {{ ville.name }}
+                                            </a>
+                                        </li>
 
-                                {% endfor %}
+                                    {% endfor %}
 
-                            </ul></li>
+                                </ul>
+                            </li>
+                            {% endif %}
+                            {% if hasModule('voyages-organise') %}
+                            <li class="{% if app.request.get('_route')   in ['front_voyageorganise_liste','front_voyageorganise_details'] %} active {% endif %}">
+                                <a href="{{ path('front_voyageorganise_liste') }}">Voyages à l'étranger</a>
+                            </li>
+                            <li class="{% if app.request.get('_route')   in ['front_circuitorganise_liste','front_circuitorganise_details'] %} active {% endif %}">
+                                <a href="{{ path('front_circuitorganise_liste') }}">Circuits</a>
+                            </li>
 
-                        <li><a href="{{ path('front_voyageorganise_liste') }}">Voyages à l'étranger</a></li>
-                        <li><a href="{{ path('front_circuitorganise_liste') }}">Circuits</a></li>
-                        <li><a href="{{ path('vol') }}">EVENEMENTS</a></li>
-                        <li><a href="{{ path('vol') }}">vol</a></li>
-                        <li><a href="{{ path('omra') }}">Omra</a></li>
-                        <li><a href="{{ path('contact') }}">Contact</a></li>
+                            <li class="{% if app.request.get('_route')   in ['front_omraorganise_liste','front_omraorganise_details'] %} active {% endif %}">
+                                <a href="{{ path('front_omraorganise_liste') }}">Omra</a>
+                            </li>
+                            {% endif %}
+                            <li class="{% if app.request.get('_route')   in ['contact'] %} active {% endif %}">
+                                <a href="{{ path('contact') }}">Contact</a>
+                            </li>
 
-                    </ul>
-                </nav>
-            </div>
+                        </ul>
+                    </nav>
+                </div>
 
             </div>
 
