@@ -1525,6 +1525,8 @@ var nice = false;
             rtl: houzez_rtl,
             loop: true,
             dots: true,
+            autoplay: true,
+            autoplayTimeout: 3000,
             items: 3,
             slideBy: 1,
             nav: false,

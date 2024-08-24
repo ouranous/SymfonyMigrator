@@ -1,4 +1,4 @@
-{% set villes_hotels = getVillesHotels('SHT',false,app.request.get('destination')) %}
+{% set villes_hotels = getVillesHotels('SHT',false,app.request.get('destination','all')) %}
 {% set selected_destination = villes_hotels.selected_destination %}
 {% set villes_hotels = villes_hotels.destinations %}
 {% set nuitees = app.request.get('nuitees',1) %}
@@ -15,6 +15,9 @@
             checkin_en: '{{ checkin|date('Y-m-d') }}',
             checkout_en: '{{ checkin|date_modify("+" ~ nuitees ~ " day")|date('Y-m-d') }}',
             nuitees: {{ nuitees }},
+            pays: '{{ (selected_destination and selected_destination.pays is defined) ? selected_destination.pays : 'all' }}',
+            ville: '{{ (selected_destination and selected_destination.ville is defined) ? selected_destination.ville : 'all' }}',
+            hotel: '{{ (selected_destination and selected_destination.hotel is defined) ? selected_destination.hotel : 'tous' }}',
             destination: '{{ selected_destination ? selected_destination.type ~ '-' ~ selected_destination.id : 'all' }}',
             lbl_destination: '{{ selected_destination ? selected_destination.name : '' }}',
             occupations: '',
@@ -36,7 +39,9 @@
                     checkin: this.checkin_en,
                     nuitees: this.nuitees,
                     rooms: this.occupations,
-                    destination: this.destination
+                    pays: this.pays,
+                    ville: this.ville,
+                    hotel: this.hotel,
                 })
 
             },
@@ -56,7 +61,6 @@
                 this.occupations = rooms.join(';')
                 this.recap_occupations = text
                 $('#occupations').modal('hide')
-                $(".dropdown-select-open").removeClass("in")
             },
             editChildren(index) {
                 let old_child = this.rooms[index]['Child'].length;
@@ -106,6 +110,11 @@
         //highlighter: Object,
         afterSelect: function (item) {
             $input.val(item.name).change();
+
+            vjsAdvancedSearch.pays = item.pays
+            vjsAdvancedSearch.ville = item.ville
+            vjsAdvancedSearch.hotel = (item.hotel === undefined ? 'tous' : item.hotel)
+
             vjsAdvancedSearch.destination = `${item.type}-${item.id}`
             vjsAdvancedSearch.lbl_destination = item.name
         }
@@ -120,30 +129,24 @@
             var monthName = ['Jan', 'Fev', 'Mars', 'Avr', 'Mai', 'Jui', 'Juil', 'Auo', 'Sep', 'Oct', 'Nov', 'Dec'];
             var check_in = $("#check_in").val().split('/');
             var check_out = $("#check_out").val().split('/');
-            vjsAdvancedSearch.checkin_en = check_in[2] + '-' + check_in[1] + '-' + check_in[0];
-            vjsAdvancedSearch.checkout_en = check_out[2] + '-' + check_out[1] + '-' + check_out[0];
-            vjsAdvancedSearch.checkin_fr = check_in[1] + '/' + check_in[0] + '/' + check_in[2];
-            vjsAdvancedSearch.checkout_fr = check_out[1] + '/' + check_out[0] + '/' + check_out[2];
-
             check_in = new Date(new Date(check_in[2] + '/' + check_in[1] + '/' + check_in[0]));
             let monthIn = monthName[check_in.getMonth()];
             let dayIn = shorthand[check_in.getDay()];
             if(check_in < 10)
                 check_in =  '0'+check_in;
-            document.getElementById("month-in").innerHTML = monthIn+'. ';
+            document.getElementById("month-in").innerHTML = monthIn;
             document.getElementById("cr-date").innerHTML = check_in.getDate();
+            document.getElementById("cr-day").innerHTML = dayIn+'.';
             document.getElementById("cr-year").innerHTML = check_in.getFullYear();
 
             check_out = new Date(new Date(check_out[2] + '/' + check_out[1] + '/' + check_out[0]));
-            var diffDays = (check_out.getTime() - check_in.getTime()) / 86400000;
 
-            vjsAdvancedSearch.nuitees = diffDays;
-            $('#nuitees').val(diffDays);
             let monthInOut = monthName[check_out.getMonth()];
             let dayOut = shorthand[check_out.getDay()];
             document.getElementById("tm-date").innerHTML = check_out.getDate();
-            document.getElementById("month-out").innerHTML = monthInOut+'. ';
+            document.getElementById("month-out").innerHTML = monthInOut;
             document.getElementById("tm-year").innerHTML = check_out.getFullYear();
+            document.getElementById("tm-day").innerHTML = dayOut+'.';
 
         });
         let nowDate = new Date();
@@ -196,9 +199,9 @@
                 if(date < 10)
                     date =  '0'+date;
                 $(instance.element).parents('.check-form').find('#cr-date').html(date);
-                $(instance.element).parents('.check-form').find('#month-in').html(month+'. ');
+                $(instance.element).parents('.check-form').find('#month-in').html(month);
                 $(instance.element).parents('.check-form').find('#cr-year').html(year);
-
+                $(instance.element).parents('.check-form').find('#cr-day').html(day+'.');
 
                 $('input[name="check_in"]').val(check_in.getDate() + '/' + (check_in.getMonth() + 1) + '/' + check_in.getFullYear());
             },
@@ -247,7 +250,6 @@
             },
             onChange: function (selectedDates, dateStr, instance) {
                 let check_out = new Date(selectedDates);
-                console.log(check_out);
             },
             onClose: function (selectedDates, dateStr, instance) {
 
@@ -261,7 +263,6 @@
                 check_in = new Date(check_in[1] + '/' + check_in[0] + '/' + check_in[2]);
                 check_out = new Date(check_out[1] + '/' + check_out[0] + '/' + check_out[2]);
                 var diffDays = (check_out.getTime() - check_in.getTime()) / 86400000;
-
                 vjsAdvancedSearch.nuitees = diffDays;
                 $('#nuitees').val(diffDays);
 
@@ -272,36 +273,23 @@
                 if(date < 10)
                     date='0'+date;
                 $(instance.element).parents('.check-form').find('#tm-date').html(date);
-                $(instance.element).parents('.check-form').find('#month-out').html(month+'. ');
+                $(instance.element).parents('.check-form').find('#month-out').html(month);
                 $(instance.element).parents('.check-form').find('#tm-year').html(year);
+                $(instance.element).parents('.check-form').find('#tm-day').html(day+'.');
             },
         });
 
         $('#nuitees').on('change', function () {
             var check_in = $('#check_in').val().split('/');
-            var check_inC = $('#check_in').val().split('/');
-
-            vjsAdvancedSearch.checkin_en = check_inC[2] + '-' + check_inC[1] + '-' + check_inC[0]
-            vjsAdvancedSearch.checkin_fr = check_inC[1] + '/' + check_inC[0] + '/' + check_inC[2]
-            check_inn = new Date(check_in[1] + '/' + check_in[0] + '/' + check_in[2]);
             check_in = new Date(check_in[1] + '/' + check_in[0] + '/' + check_in[2]);
-
+            console.log(check_in);
             check_in.setDate(check_in.getDate() + parseInt($(this).val(), 10));
-            check_inn.setDate(check_inn.getDate() + parseInt($(this).val(), 10));
-            check_in = ("0" + check_in.getDate()).slice(-2) + "/" + (check_in.getMonth() + 1) + "/" + check_in.getFullYear();
-            $('#check_out').val(check_in).trigger('change');
-            //console.log($('#check_out').val());
-            var check_out= $('#check_out').val().split('/');
-            vjsAdvancedSearch.checkout_en = check_out[2] + '-' + check_out[1] + '-' + check_out[0]
-            vjsAdvancedSearch.checkout_fr = check_out[1] + '/' + check_out[0] + '/' + check_out[2]
-            check_inC = new Date(check_inC[1] + '/' + check_inC[0] + '/' + check_inC[2]);
-            check_out = new Date(check_out[1] + '/' + check_out[0] + '/' + check_out[2]);
-            var diffDays = (check_out.getTime() - check_inC.getTime()) / 86400000;
+            console.log(check_in);
 
-            vjsAdvancedSearch.nuitees = diffDays;
-            $('.check-form').find('#tm-date').html(check_inn.getDate());
-            $('.check-form').find('#month-out').html(monthName[check_inn.getMonth()]+'. ');
-            $('.check-form').find('#tm-year').html(check_inn.getFullYear());
-        }).trigger('change');
+            check_in = ("0" + check_in.getDate()).slice(-2) + "/" + (check_in.getMonth() + 1) + "/" + check_in.getFullYear();
+            console.log(check_in);
+
+            $('#check_out').val(check_in);
+        });
     })
 </script>

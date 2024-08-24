@@ -1,14 +1,15 @@
 <div class="top-bar" id="top-meilleur">
     <div class="container">
         <div class="row">
-            <div class="col-sm-12">
+
                 <div class="col-sm-4">
                     <ul class="top-drop-downs">
 
                         {% if getReseauxSociaux().facebook  is not null %}
                             <li class="top-bar-social">
                                 <a target="_blank" class="facebook" href="{{ getReseauxSociaux().facebook }}">
-                                    <img src="{{ asset('assets/img/facebook.svg') }}" class="top-icon" alt="icon-facebook">
+                                    <img src="{{ asset('assets/img/facebook.svg') }}" class="top-icon"
+                                         alt="icon-facebook">
                                 </a>
                             </li>
                         {% endif %}
@@ -16,7 +17,8 @@
                         {% if getReseauxSociaux().instagram  is not null %}
                             <li class="top-bar-social">
                                 <a target="_blank" class="instagram" href="{{ getReseauxSociaux().instagram }}">
-                                    <img src="{{ asset('assets/img/instagram.svg') }}" class="top-icon" alt="icon-instagram">
+                                    <img src="{{ asset('assets/img/instagram.svg') }}" class="top-icon"
+                                         alt="icon-instagram">
                                 </a>
                             </li>
                         {% endif %}
@@ -24,7 +26,8 @@
                         {% if getReseauxSociaux().twitter  is not null %}
                             <li class="top-bar-social">
                                 <a target="_blank" class="twitter" href="{{ getReseauxSociaux().twitter }}">
-                                    <img src="{{ asset('assets/img/instagram.svg') }}" class="top-icon" alt="icon-twitter">
+                                    <img src="{{ asset('assets/img/instagram.svg') }}" class="top-icon"
+                                         alt="icon-twitter">
                                 </a>
                             </li>
                         {% endif %}
@@ -33,7 +36,8 @@
                         {% if getReseauxSociaux().TikTok is defined and getReseauxSociaux().TikTok is not null %}
                             <li class="top-bar-social">
                                 <a target="_blank" class="tiktok" href="{{ getReseauxSociaux().TikTok }}">
-                                    <img src="{{ asset('assets/img/icon-tiktok.svg') }}" class="top-icon" alt="icon-tiktok">
+                                    <img src="{{ asset('assets/img/icon-tiktok.svg') }}" class="top-icon"
+                                         alt="icon-tiktok">
                                 </a>
                             </li>
                         {% endif %}
@@ -67,10 +71,10 @@
 
                             {% if  not is_granted('IS_AUTHENTICATED_FULLY') %}
                                 <li class="top-bar-phone">
-
+                                    <i class="fa fa-user"></i>
                                     <a href="{{ path('app_login') }}">
 
-                                        <i class="fa fa-user"></i>  Se connecter
+                                         Se connecter
                                     </a>
 
                                 </li>
@@ -78,80 +82,75 @@
 
 
                                 <li class="dropdown dropdown-login">
-                                    <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown"
-                                       data-toggle="dropdown" role="button"
+                                    <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown" data-toggle="dropdown" role="button"
                                        aria-haspopup="true" aria-expanded="false">
                                         Bienvenue {{ client.nomPrenom }}
-
+                                        <span class="caret"></span>
                                     </a>
                                     <ul class="dropdown-menu">
 
-                                                <li class="dropdown-header text-doree">
-                                                    <i class="fa fa-list-ol"></i> Réservation
-                                                </li>
-                                                {% for route in routeReservation() %}
-                                                    <li class="{{ route.route_liste }}">
-                                                        <a class="nav-link font-size"
-                                                           href="{{ path(route.route_liste) }}">
-                                                            {{ ("Réservations " ~ route.libelle)|trans }}
-                                                        </a>
-                                                    </li>
+                                        <li class="dropdown-header text-doree">
+                                            <i class="fa fa-list-ol"></i> Réservation
+                                        </li>
+                                        {% for route in routeReservation() %}
+                                            <li class="{{ route.route_liste }}">
+                                                <a class="nav-link font-size"
+                                                   href="{{ path(route.route_liste) }}">
+                                                    {{ ("Réservations " ~ route.libelle)|trans }}
+                                                </a>
+                                            </li>
 
-                                                {% endfor %}
-
-
+                                        {% endfor %}
 
 
-                                                <li class="dropdown-header text-doree">
-                                                    <i class="fa fa-calculator"></i> Comptabilité
-                                                </li>
+                                        <li class="dropdown-header text-doree">
+                                            <i class="fa fa-calculator"></i> Comptabilité
+                                        </li>
 
-                                                <li><a class="nav-link font-size"
-                                                       href="{{ path('espace_affilie_reglements') }}">
-                                                        Réglements </a></li>
-                                                <li><a class="nav-link font-size"
-                                                       href="{{ path('espace_affilie_balance') }}"> Balance</a>
-                                                </li>
-                                                <li><a class="nav-link font-size"
-                                                       href="{{ path('espace_affilie_factures') }}"> Factures et
-                                                        avoirs</a></li>
-
-
-
+                                        <li><a class="nav-link font-size"
+                                               href="{{ path('espace_affilie_reglements') }}">
+                                                Réglements </a></li>
+                                        <li>
+                                            <a class="nav-link font-size" href="{{ path('espace_affilie_balance') }}"> Balance</a>
+                                        </li>
+                                        <li>
+                                            <a class="nav-link font-size"
+                                               href="{{ path('espace_affilie_factures') }}"> Factures et avoirs</a>
+                                        </li>
 
 
-                                                <li class="dropdown-header text-doree">
-                                                    <i class="fa fa-cogs"></i> Configuration
-                                                </li>
-                                                {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
-                                                    <li><a class="nav-link font-size"
-                                                           href="{{ path('espace_agence_utilisateurs') }}">
-                                                            Utilisateurs</a></li>
-                                                    <li><a class="nav-link font-size"
-                                                           href="{{ path('espace_agence_profile') }}">
-                                                            Etablissement</a></li>
-                                                    <li><a class="nav-link font-size"
-                                                           href="{{ path('espace_agence_marges') }}"> Marges</a>
-                                                    </li>
-                                                {% endif %}
-                                                <li class="dropdown-header">
-                                                    <a class="nav-link font-size"
-                                                       href="{{ path('app_logout') }}">
-                                                        <i class="fa fa-sign-out-alt"></i> Se déconnecter</a>
-                                                </li>
-
-
+                                        <li class="dropdown-header text-doree">
+                                            <i class="fa fa-cogs"></i> Configuration
+                                        </li>
+                                        {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
+                                            <li>
+                                                <a class="nav-link font-size"
+                                                   href="{{ path('espace_agence_utilisateurs') }}">
+                                                    Utilisateurs</a>
+                                            </li>
+                                            <li><a class="nav-link font-size"
+                                                   href="{{ path('espace_agence_profile') }}">
+                                                    Etablissement</a></li>
+                                            <li>
+                                                <a class="nav-link font-size"
+                                                   href="{{ path('espace_agence_marges') }}"> Marges</a>
+                                            </li>
+                                        {% endif %}
+                                        <li class="dropdown-header">
+                                            <a class="nav-link font-size text-doree"
+                                               href="{{ path('app_logout') }}">
+                                                <i class="fa fa-sign-out"></i> Se déconnecter</a>
+                                        </li>
                                     </ul>
 
                                 </li>
 
                             {% endif %}
 
-
                         </ul>
-                    </div>
+                    </li>
                 </div>
-            </div>
+
         </div>
     </div>
 </div>
