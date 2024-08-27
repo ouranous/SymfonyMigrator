@@ -1,29 +1,79 @@
 {% if groupe|length>0 %}
     {% if groupe.elements is defined and groupe.elements |length>0 %}
-<section class="houzez-module-main">
-    <div class="meilleur-module carousel-module">
-        <div class="container">
-            <div class="row">
-                <div class="col-sm-12">
+        <section class="houzez-module-main">
+            <div class="meilleur-module carousel-module">
+                <div class="container">
 
-                        <div class="module-title-nav padding-y clearfix text-center">
+                    <div class="module-title-nav padding-y clearfix text-center">
 
-                            <h2> {{ groupe.titreBloc|raw }}</h2>
-                            {% if groupe.description != null %}
-                                <p>{{ groupe.description|raw }}</p>
-                            {% endif %}
+                        <h2> {{ groupe.titreBloc|raw }}</h2>
+                        {% if groupe.description != null %}
+                            <p>{{ groupe.description|raw }}</p>
+                        {% endif %}
 
-                            <a href="{{ path('front_voyageorganise_liste') }}" class="btn btn-list">Voir Liste Voyages</a>
+                        <a href="{{ path('front_voyageorganise_liste') }}" class="btn btn-list">Voir Liste Voyages</a>
+                    </div>
+
+
+                    {% if is_mobile() %}
+
+                        <div class="row grid-row">
+                            <div class="carousel properties-carousel-grid-2 slide-animated">
+                                {% for element in groupe.elements %}
+                                    <div class="item">
+
+                                        <div class="item-wrap item-voyage">
+                                            <div class="property-item item-grid">
+                                                <div class="figure-block">
+                                                    <figure class="item-thumb">
+                                                        <div class="overlay-hotel">
+                                                            <div class="price-hotel">
+
+                                                                <h3>
+                                                                    <span> à partir de </span>
+                                                                    {{ element.titre4 }}
+                                                                    <sup> DT</sup>
+                                                                </h3>
+                                                                <p class="rant"> {{ element.titre3 }}</p>
+                                                            </div>
+                                                            <a href="{{ element.url }}"
+                                                               class="btn btn-list">RÉSERVEZ </a>
+                                                        </div>
+                                                        <a href="{{ element.url }}" class="hover-effect">
+                                                            <img src="{{ domaine_back }}/{{ element.photo }}"
+                                                                 alt="thumb">
+                                                        </a>
+
+                                                    </figure>
+                                                </div>
+                                                <div class="item-body">
+
+                                                    <div class="info-row">
+
+                                                        <h2 class="property-title">
+                                                            <a href="{{ element.url }}">{{ element.titre1 }}</a>
+                                                        </h2>
+                                                        <h4 class="property-location"> {{ element.titre2 }}</h4>
+
+                                                    </div>
+
+
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+                                {% endfor %}
+                            </div>
                         </div>
 
+                    {% else %}
 
-                </div>
-        {% if is_mobile() %}
-                <div class="col-sm-12">
-                    <div class="row grid-row">
-                        <div class="carousel properties-carousel-grid-2 slide-animated">
+                        <div class="row grid-row">
+
                             {% for element in groupe.elements %}
-                                <div class="item">
+                                <div class="col-md-4 col-sm-6 col-xs-12">
 
                                     <div class="item-wrap item-voyage">
                                         <div class="property-item item-grid">
@@ -31,13 +81,13 @@
                                                 <figure class="item-thumb">
                                                     <div class="overlay-hotel">
                                                         <div class="price-hotel">
-
                                                             <h3>
                                                                 <span> à partir de </span>
                                                                 {{ element.titre4 }}
                                                                 <sup> DT</sup>
                                                             </h3>
 
+                                                            <p class="rant"> {{ element.titre3 }}</p>
                                                         </div>
                                                         <a href="{{ element.url }}" class="btn btn-list">RÉSERVEZ </a>
                                                     </div>
@@ -49,87 +99,30 @@
                                             </div>
                                             <div class="item-body">
 
+
                                                 <div class="info-row">
 
                                                     <h2 class="property-title">
                                                         <a href="{{ element.url }}">{{ element.titre1 }}</a>
                                                     </h2>
                                                     <h4 class="property-location"> {{ element.titre2 }}</h4>
-                                                    <p class="text-white"> {{ element.titre3 }}</p>
-                                                </div>
 
+                                                </div>
 
 
                                             </div>
                                         </div>
 
                                     </div>
-
-
-
-
                                 </div>
                             {% endfor %}
+
                         </div>
-                    </div>
+
+                    {% endif %}
+
                 </div>
-
-    {% else %}
-        <div class="col-sm-12">
-            <div class="row grid-row">
-
-                    {% for element in groupe.elements %}
-                        <div class="col-md-4 col-sm-6 col-xs-12">
-
-                            <div class="item-wrap item-voyage">
-                                <div class="property-item item-grid">
-                                    <div class="figure-block">
-                                        <figure class="item-thumb">
-                                            <div class="overlay-hotel">
-                                            <div class="price-hotel">
-                                                <h3>
-                                                    <span> à partir de </span>
-                                                    {{ element.titre4 }}
-                                                    <sup> DT</sup>
-                                                </h3>
-
-                                                <p class="rant"> {{ element.titre3 }}</p>
-                                            </div>
-                                                <a href="{{ element.url }}" class="btn btn-list">RÉSERVEZ </a>
-                                            </div>
-                                            <a href="{{ element.url }}" class="hover-effect">
-                                                <img src="{{ domaine_back }}/{{ element.photo }}" alt="thumb">
-                                            </a>
-
-                                        </figure>
-                                    </div>
-                                    <div class="item-body">
-
-
-                                            <div class="info-row">
-
-                                                <h2 class="property-title">
-                                                    <a href="{{ element.url }}">{{ element.titre1 }}</a>
-                                                </h2>
-                                                <h4 class="property-location"> {{ element.titre2 }}</h4>
-{#                                                <p class="text-white"> {{ element.titre3 }}</p>#}
-                                            </div>
-
-
-
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    {% endfor %}
-
             </div>
-        </div>
-    {% endif %}
-            </div>
-        </div>
-    </div>
-</section>
+        </section>
     {% endif %}
 {% endif %}

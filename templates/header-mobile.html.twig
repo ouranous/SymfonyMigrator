@@ -13,24 +13,91 @@
                 <!--end mobile nav-->
                 <div class="header-logo">
                     <a href="{{ path('accueil') }}">
-                        <img src="{{ domaineBack() }}{{ asset('/file_manager/source/logo-footer.png') }}" alt="{{ alt_logo }}">
+                        <img src="{{ src_logo }}" alt="{{ alt_logo }}">
                     </a>
                 </div>
+
+
+
                 <div class="header-user">
+
                     <ul class="account-action">
                         <li>
-                    <span class="user-icon">
-                        <i class="fa fa-user"></i>
-                    </span>
+                            <span class="user-icon"><i class="fa fa-user"></i></span>
                             <div class="account-dropdown">
                                 <ul>
-                                    <li>
-                                        <a href="{{ path('app_login') }}">
-                                            <i class="fa fa-user"></i> Se connecter
-                                        </a>
-                                    </li>
+                                    {% if not is_granted('IS_AUTHENTICATED_FULLY') %}
+                                        <li>
+                                            <a href="{{ path('app_login') }}"> <i class="fa fa-user"></i> Se
+                                                Connecter</a>
+                                        </li>
+                                    {% else %}
+                                        <li class="name">
+
+                                            <a href="#"> Bienvenue <span
+                                                        class="text-doree"> {{ client.nomPrenom }} </span></a>
+                                        </li>
+
+                                        {% if app.session.get('solde') %}
+                                            {% set solde = app.session.get('solde') %}
+                                            <li class="name">
+
+                                                <a href="#">
+                                                    Montant disponible :
+                                                    {{ solde.disponible|number_format(deviseAgence().scale,'.','') }} {{ deviseAgence().symbole }}
+                                                </a>
+
+
+                                            </li>
+                                        {% endif %}
+
+                                        {% if hasModule('sejour') or hasModule('voyages-organise') or hasModule('voyages-package') %}
+                                            <li class="dropdown-header text-doree">
+
+                                                <i class="fa fa-list-ol"></i> Réservation
+                                            </li>
+
+                                            {% for route in routeReservation() %}
+                                                <li>
+                                                    <a href="{{ path(route.route_liste) }}">
+
+                                                        {{ ("Réservations " ~ route.libelle)|trans }}
+                                                    </a>
+                                                </li>
+
+                                            {% endfor %}
+                                        {% endif %}
+
+                                        <li class="dropdown-header text-doree">
+                                            <i class="fa fa-calculator"></i> Comptabilité
+                                        </li>
+
+                                        <li><a href="{{ path('espace_affilie_reglements') }}"> Réglements </a></li>
+                                        <li><a href="{{ path('espace_affilie_balance') }}"> Balance</a></li>
+                                        <li><a href="{{ path('espace_affilie_factures') }}"> Factures et avoirs</a></li>
+
+
+                                        <li class="dropdown-header text-doree"><i class="fa fa-cogs"></i>
+                                            Configuration
+                                        </li>
+
+
+                                        {% if is_granted('ROLE_CLIENT_AMICALE_RESPONSABLE') or is_granted('ROLE_CLIENT_B2B_RESPONSABLE') %}
+                                            <li><a href="{{ path('espace_agence_utilisateurs') }}"> Utilisateurs</a>
+                                            </li>
+                                            <li><a href="{{ path('espace_agence_profile') }}"> Etablissement</a></li>
+
+                                            <li><a href="{{ path('espace_agence_marges') }}"> Marges</a></li>
+
+                                        {% endif %}
+                                        <li>
+                                            <a href="{{ path('app_logout') }}">
+                                                <i class="fa fa-sign-out"></i> Se déconnecter</a>
+                                        </li>
+                                    {% endif %}
                                 </ul>
                             </div>
+
                         </li>
                     </ul>
                 </div>
@@ -38,3 +105,7 @@
         </div>
     </div>
 </div>
+
+
+
+

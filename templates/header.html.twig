@@ -18,29 +18,32 @@
                         </a>
                     </div>
                 </div>
-                <div class="col-md-10 text-end">
+                <li class="col-md-10 text-end">
                     <nav class="navi main-nav">
                         <ul>
                             <li class="{% if app.request.get('_route')   in ['accueil'] %} active {% endif %}">
                                 <a href="{{ path('accueil') }}">Accueil</a>
                             </li>
+
                             {% if hasModule('sejour') %}
-                            <li class="{% if app.request.get('_route') in ['sejour_hotel_availability','details_hotel','tarif_dispo'] %} active {% endif %}">
-                                <a href="{{ path('sejour_hotel_availability') }}">
-                                    Hôtels en tunisie</a>
-                                <ul class="sub-menu">
+                            <li class="dropdown">
+                                <a href="#" class="{% if app.request.get('_route') in ['sejour_hotel_availability','details_hotel','tarif_dispo'] %} active {% endif %} dropdown-toggle" type="button" id="about-us" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Hôtels en tunisie
+
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="about-us">
                                     {% for ville in getVille() %}
-                                        <li>
-                                            <a href="{{ path('sejour_hotel_availability',{'destination':ville.type~'-'~ville.id}) }}">
-                                                {{ ville.name }}
-                                            </a>
-                                        </li>
-
+                                    <li>
+                                        <a href="{{ path('sejour_hotel_availability',{'ville':ville.ville,'pays':ville.pays}) }}">
+                                            {{ ville.name }}
+                                        </a>
+                                    </li>
                                     {% endfor %}
-
                                 </ul>
                             </li>
                             {% endif %}
+
+
                             {% if hasModule('voyages-organise') %}
                             <li class="{% if app.request.get('_route')   in ['front_voyageorganise_liste','front_voyageorganise_details'] %} active {% endif %}">
                                 <a href="{{ path('front_voyageorganise_liste') }}">Voyages à l'étranger</a>

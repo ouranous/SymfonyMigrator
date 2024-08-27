@@ -1481,7 +1481,7 @@ var nice = false;
             autoplayTimeout: 3000,
             items: 4,
             slideBy: 1,
-            nav: true,
+            nav: false,
             navText: ["<i class='fa fa-angle-left'></i>", "<i class='fa fa-angle-right'></i>"],
             smartSpeed: 600,
             responsive: {
