@@ -7,7 +7,7 @@
  */
 
 var nice = false;
-(function($) {
+(function ($) {
     "use strict";
 
     /* ------------------------------------------------------------------------ */
@@ -55,7 +55,6 @@ var nice = false;
     });
 
 
-
     /* ------------------------------------------------------------------------ */
     /*  BOOTSTRAP TOOLTIP
      /* ------------------------------------------------------------------------ */
@@ -80,7 +79,7 @@ var nice = false;
      /* ------------------------------------------------------------------------ */
     //Check to see if the window is top if not then display button
     var scroll_btn = $('.scrolltop-btn');
-    $(window).on('scroll', function() {
+    $(window).on('scroll', function () {
         if ($(this).scrollTop() > 100) {
             scroll_btn.show();
         } else {
@@ -94,13 +93,13 @@ var nice = false;
     var map_full_btn = $('.map-zoom-actions #houzez-gmap-full');
     var map_main = $('#houzez-gmap-main');
 
-    map_full_btn.on('click', function() {
+    map_full_btn.on('click', function () {
         var map_btn_this = $(this);
         if (map_btn_this.hasClass('active')) {
             map_btn_this.removeClass('active').children('span').text('Fullscreen');
             map_btn_this.children('i').removeClass('fa-square-o').addClass('fa-arrows-alt');
             map_main.removeClass('mapfull');
-            header_media.delay(1000).queue(function(next) {
+            header_media.delay(1000).queue(function (next) {
                 header_media.css('height', 'auto');
                 next();
             });
@@ -118,7 +117,7 @@ var nice = false;
      /* ------------------------------------------------------------------------ */
     var panel_btn = $('.panel-btn');
     var panel_body = $('.compare-panel');
-    panel_btn.on('click', function() {
+    panel_btn.on('click', function () {
         if (panel_body.hasClass('panel-open')) {
             panel_body.removeClass('panel-open');
         } else {
@@ -131,7 +130,7 @@ var nice = false;
      /* ------------------------------------------------------------------------ */
     var method_select = $('.method-select input');
     var method_option = $('.method-option');
-    method_select.on('change', function() {
+    method_select.on('change', function () {
         var this_option = $(this);
         if (this_option.is(':checked') && this_option.val() === '1') {
             method_option.slideUp();
@@ -158,7 +157,7 @@ var nice = false;
     var btn_number = $('.btn-number');
     var input_number = $('.input-number');
 
-    btn_number.on('click', function(e) {
+    btn_number.on('click', function (e) {
         e.preventDefault();
         var number_this = $(this);
 
@@ -191,11 +190,11 @@ var nice = false;
         }
     });
 
-    input_number.on('focusin', function() {
+    input_number.on('focusin', function () {
         $(this).data('oldValue', $(this).val());
     });
 
-    input_number.on('change', function() {
+    input_number.on('change', function () {
 
         var minValue = parseInt($(this).data('min'));
         var maxValue = parseInt($(this).data('max'));
@@ -218,7 +217,7 @@ var nice = false;
 
     });
 
-    input_number.on('keydown', function(e) {
+    input_number.on('keydown', function (e) {
         // Allow: backspace, delete, tab, escape, enter and .
         if ($.inArray(e.keyCode, [46, 8, 9, 27, 13, 190]) !== -1 ||
             // Allow: Ctrl+A
@@ -305,19 +304,19 @@ var nice = false;
     var detail_media = $('.detail-media');
 
     if (property_menu.length) {
-        menu_target.each(function() {
-            $(this).on('click', function(e) {
+        menu_target.each(function () {
+            $(this).on('click', function (e) {
                 var jump = $(this).attr("href");
                 var scrollto = ($(jump).offset().top);
                 scrollto = scrollto - (topMargin) - (property_menu_height);
-                html_body.animate({ scrollTop: scrollto }, { duration: 1000, easing: 'easeInOutExpo', queue: false });
+                html_body.animate({scrollTop: scrollto}, {duration: 1000, easing: 'easeInOutExpo', queue: false});
                 e.preventDefault();
             });
         });
 
-        $(window).on('scroll', function() {
+        $(window).on('scroll', function () {
             var scroll_top = $(window).scrollTop();
-            target_block.each(function() {
+            target_block.each(function () {
                 var target_this = $(this);
                 if (scroll_top >= target_this.offset().top - (topMargin) - (property_menu_height)) {
                     var id = target_this.attr('id');
@@ -329,8 +328,8 @@ var nice = false;
             });
         });
     }
-    $(".back-top").on('click', function() {
-        html_body.animate({ scrollTop: 0 }, "slow");
+    $(".back-top").on('click', function () {
+        html_body.animate({scrollTop: 0}, "slow");
         //e.preventDefault();
         return false;
     });
@@ -340,12 +339,12 @@ var nice = false;
      /* ------------------------------------------------------------------------ */
 
     if (property_menu.length) {
-        $(window).on('scroll', function() {
+        $(window).on('scroll', function () {
             var scroll_top = $(window).scrollTop();
             if (scroll_top >= detail_media.offset().top) {
-                property_menu.css({ top: topMargin }).fadeIn();
+                property_menu.css({top: topMargin}).fadeIn();
             } else if (scroll_top <= detail_media.offset().top + (200)) {
-                property_menu.css({ top: topMargin }).fadeOut();
+                property_menu.css({top: topMargin}).fadeOut();
             }
         });
     }
@@ -353,8 +352,8 @@ var nice = false;
     /* ------------------------------------------------------------------------ */
     /*  One page smooth scroll
      /* ------------------------------------------------------------------------ */
-    $(function() {
-        $('.header-main a[href*="#"]:not([href="#"])').on('click', function() {
+    $(function () {
+        $('.header-main a[href*="#"]:not([href="#"])').on('click', function () {
             if (location.pathname.replace(/^\//, '') === this.pathname.replace(/^\//, '') && location.hostname === this.hostname) {
                 var target = $(this.hash);
                 target = target.length ? target : $('[name=' + this.hash.slice(1) + ']');
@@ -388,7 +387,7 @@ var nice = false;
     /* ------------------------------------------------------------------------ */
     /*  ADD COMMA TO VALUE
      /* ------------------------------------------------------------------------ */
-    var addCommas = function(nStr) {
+    var addCommas = function (nStr) {
         nStr += '';
         var x = nStr.split('.');
         var x1 = x[0];
@@ -412,7 +411,7 @@ var nice = false;
             min: 500,
             max: 5000,
             values: [500, 5000],
-            slide: function(event, ui) {
+            slide: function (event, ui) {
                 min_price.val("$ " + ui.values[0]);
                 max_price.val("$ " + ui.values[1]);
             }
@@ -431,7 +430,7 @@ var nice = false;
             min: 0,
             max: 6000,
             values: [500, 6000],
-            slide: function(event, ui) {
+            slide: function (event, ui) {
                 min_size.val(ui.values[0] + " sqft");
                 max_size.val(ui.values[1] + " sqft");
             }
@@ -452,7 +451,7 @@ var nice = false;
             min: 500,
             max: 5000,
             values: [500, 5000],
-            slide: function(event, ui) {
+            slide: function (event, ui) {
                 min_price_range_hidden.val("$ " + addCommas(ui.values[0]));
                 max_price_range_hidden.val("$ " + addCommas(ui.values[1]));
 
@@ -480,7 +479,7 @@ var nice = false;
             min: 500,
             max: 5000,
             values: [500, 5000],
-            slide: function(event, ui) {
+            slide: function (event, ui) {
                 min_size_range_hidden.val(ui.values[0] + " sqft");
                 max_size_range_hidden.val(ui.values[1] + " sqft");
 
@@ -506,7 +505,7 @@ var nice = false;
             min: 0,
             max: 100,
             step: 1,
-            slide: function(event, ui) {
+            slide: function (event, ui) {
                 area_range_text.html(ui.value);
                 area_range_value.val(ui.value);
             }
@@ -547,10 +546,10 @@ var nice = false;
             sticky_wrap.css('top', '0');
         }
 
-        $(window).on('scroll', function() {
+        $(window).on('scroll', function () {
             var scroll_top = $(window).scrollTop();
             if (scroll_top >= ele.position().top + header_position) {
-                sticky_wrap.slideDown(function() {
+                sticky_wrap.slideDown(function () {
                     houzez_megamenu();
                 });
             } else if (scroll_top <= ele.position().top) {
@@ -559,12 +558,13 @@ var nice = false;
         });
 
         fix_header();
-        $(window).resize(function() {
+        $(window).resize(function () {
             fix_header();
         });
     }
 
     /* ------------------------------------------------------------------------ */
+
     /*  ADVANCE SEARCH STICKY
      /* ------------------------------------------------------------------------ */
     function advancedSearchSticky() {
@@ -599,11 +599,13 @@ var nice = false;
             sr_sticky_top = header_height;
         }
 
-        $(window).on('scroll', function() {
+        $(window).on('scroll', function () {
             var scroll = $(window).scrollTop();
             var admin_nav = $('#wpadminbar').height() + 'px';
 
-            if (admin_nav === 'nullpx') { admin_nav = '0px'; }
+            if (admin_nav === 'nullpx') {
+                admin_nav = '0px';
+            }
 
             if (scroll >= sr_sticky_top) {
                 search.addClass("advanced-search-sticky");
@@ -616,6 +618,7 @@ var nice = false;
             }
         });
     }
+
     advancedSearchSticky();
 
     /* ------------------------------------------------------------------------ */
@@ -636,6 +639,7 @@ var nice = false;
     }
 
     /* ------------------------------------------------------------------------ */
+
     /*  BANNER parallax
      /*------------------------------------------------------------------------- */
 
@@ -655,8 +659,9 @@ var nice = false;
             }
         }
     }
+
     banner_parallax();
-    $(window).on('scroll', function() {
+    $(window).on('scroll', function () {
         //winScrollTop = $(this).scrollTop();
         banner_parallax();
     });
@@ -694,20 +699,21 @@ var nice = false;
     }
 
     /* ------------------------------------------------------------------------ */
+
     /*	HOUZEZ TABERS
      /* ------------------------------------------------------------------------ */
     function houzez_tabers(ele_tab, ele_tab_content, ele_delay) {
         var tab = $(ele_tab);
         var tab_content = $(ele_tab_content);
 
-        tab.on('click', function() {
+        tab.on('click', function () {
             var tab_this = $(this);
 
             if (tab_this.hasClass('active') != true) {
                 tab.removeClass('active');
                 tab_this.addClass('active');
                 tab_content.removeClass('active in');
-                tab_content.eq(tab_this.index()).addClass('active').delay(ele_delay).queue(function(next) {
+                tab_content.eq(tab_this.index()).addClass('active').delay(ele_delay).queue(function (next) {
                     tab_content.eq(tab_this.index()).addClass('in');
                     next();
                 });
@@ -742,12 +748,13 @@ var nice = false;
     houzez_tabers('.profile-tabs > li', '.profile-tab-pane', 100);
 
     /* ------------------------------------------------------------------------ */
+
     /*	LOGIN TABER
      /* ------------------------------------------------------------------------ */
     function houzez_login_tabber(target) {
         var target_tab = $("" + target + "" + ' .login-tabs > li');
         var target_tab_content = $("" + target + "" + ' .login-block .tab-pane');
-        target_tab.on('click', function() {
+        target_tab.on('click', function () {
             var target_tab_this = $(this);
             if (target_tab_this.hasClass('active') != true) {
                 $('.login-tabs > li').removeClass('active');
@@ -758,6 +765,7 @@ var nice = false;
             }
         });
     }
+
     houzez_login_tabber('.widget');
     houzez_login_tabber('.footer-widget');
     houzez_login_tabber('.modal');
@@ -766,7 +774,7 @@ var nice = false;
     /*  ACCORDION ADD PROPERTY
      /* ------------------------------------------------------------------------ */
 
-    $('.add-title-tab > .add-expand').on('click', function() {
+    $('.add-title-tab > .add-expand').on('click', function () {
         $(this).toggleClass('active').parent().next('.add-tab-content').slideToggle();
     });
 
@@ -774,7 +782,7 @@ var nice = false;
     /*  ACCORDION FAQS
      /* ------------------------------------------------------------------------ */
 
-    $('.toggle-title').on('click', function() {
+    $('.toggle-title').on('click', function () {
         $(this).toggleClass('active').next('.toggle-content').slideToggle();
     });
 
@@ -783,7 +791,7 @@ var nice = false;
     /*  ACCORDION
      /* ------------------------------------------------------------------------ */
     var accord_icon = $('.accord-tab > .expand-icon');
-    accord_icon.on('click', function() {
+    accord_icon.on('click', function () {
         var tab_this = $(this);
         if (tab_this.hasClass('active') != true) {
             accord_icon.removeClass('active');
@@ -798,7 +806,7 @@ var nice = false;
     /* ------------------------------------------------------------------------ */
     /*  MAP VIEW TABER
      /* ------------------------------------------------------------------------ */
-    $('a[data-toggle="tab"]').on('shown.bs.tab', function(e) {
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
         var this_e = e;
         this_e.target // newly activated tab
         this_e.relatedTarget // previous active tab
@@ -808,12 +816,12 @@ var nice = false;
     /*  POST CARDS MASONRY
      /* ------------------------------------------------------------------------ */
     var isotope_block = $('.grid-block');
-    $(window).on('load', function() {
+    $(window).on('load', function () {
         if (isotope_block.length > 0) {
             isotope_block.isotope({
                 // options
                 itemSelector: '.grid-item'
-                    //layoutMode: 'fitRows'
+                //layoutMode: 'fitRows'
             });
         }
     });
@@ -822,7 +830,7 @@ var nice = false;
     /*  SHARE TOOLTIP
      /* ------------------------------------------------------------------------ */
     var tip_action = $('.actions li');
-    tip_action.on('click', function() {
+    tip_action.on('click', function () {
         var tip_this = $(this);
         if (tip_this.children('.share_tooltip').hasClass('in')) {
             tip_this.children('.share_tooltip').removeClass('in');
@@ -832,7 +840,7 @@ var nice = false;
         }
     });
 
-    $(document).on('mouseup', function(e) {
+    $(document).on('mouseup', function (e) {
         var tip = $(".share-btn");
         if (!tip.is(e.target) // if the target of the click isn't the container...
             &&
@@ -852,7 +860,7 @@ var nice = false;
 
     var grid_match = $('.grid');
     if (grid_match.length > 0) {
-        grid_match.each(function() {
+        grid_match.each(function () {
             $(this).children().find('img').matchHeight({
                 byRow: true,
                 property: 'height',
@@ -865,15 +873,15 @@ var nice = false;
     /* ------------------------------------------------------------------------ */
     /*  NAVIGATION
      /* ------------------------------------------------------------------------ */
-    $('.navi ul li').each(function() {
+    $('.navi ul li').each(function () {
         $(this).has('ul').not('.houzez-megamenu li').addClass('has-child')
     });
 
     $('.navi ul .has-child').on({
-        mouseenter: function() {
+        mouseenter: function () {
             $(this).addClass("active");
         },
-        mouseleave: function() {
+        mouseleave: function () {
             $(this).removeClass("active");
         }
     });
@@ -891,12 +899,15 @@ var nice = false;
 
             if (nav_ele.hasClass('houzez-megamenu')) {
 
-                megamenu_ele.each(function() {
+                megamenu_ele.each(function () {
                     var thisOffset = $(this).offset();
                     if (header.children('.container').length > 0) {
-                        $("> .sub-menu", this).css({ width: containWidth, left: -(thisOffset.left - containOffset.left) });
+                        $("> .sub-menu", this).css({
+                            width: containWidth,
+                            left: -(thisOffset.left - containOffset.left)
+                        });
                     } else {
-                        $("> .sub-menu", this).css({ width: windowWidth, left: -thisOffset.left });
+                        $("> .sub-menu", this).css({width: windowWidth, left: -thisOffset.left});
                         //alert(thisOffset);
                     }
                 });
@@ -904,11 +915,12 @@ var nice = false;
             }
         }
     }
+
     houzez_megamenu();
-    $(window).on('resize', function() {
+    $(window).on('resize', function () {
         houzez_megamenu();
     });
-    $(window).bind('load', function() {
+    $(window).bind('load', function () {
         houzez_megamenu();
     });
 
@@ -919,7 +931,7 @@ var nice = false;
     var view_changer = $('.view-btn');
     var view_area = $('.property-listing');
 
-    view_changer.on("click", function() {
+    view_changer.on("click", function () {
         var view_this = $(this);
         view_changer.removeClass('active');
         view_this.addClass('active');
@@ -937,7 +949,7 @@ var nice = false;
      /* ------------------------------------------------------------------------ */
     var search_panel_btn = $('.search-panel-btn');
     var search_panel = $('.search-panel');
-    search_panel_btn.on('click', function() {
+    search_panel_btn.on('click', function () {
         if (search_panel.hasClass('panel-open')) {
             search_panel.removeClass('panel-open');
         } else {
@@ -953,12 +965,14 @@ var nice = false;
             search_panel.removeClass('panel-open');
         }
     }
+
     search_panel_height_fix();
-    $(window).on('resize', function() {
+    $(window).on('resize', function () {
         search_panel_height_fix()
     });
 
     /* ------------------------------------------------------------------------ */
+
     /*  SECTION HEIGHT
      /* ------------------------------------------------------------------------ */
 
@@ -1134,12 +1148,12 @@ var nice = false;
 
     setSectionHeight();
 
-    $(window).on('resize', function() {
+    $(window).on('resize', function () {
         setSectionHeight();
         advancedSearchSticky();
     });
 
-    $(window).bind('load', function() {
+    $(window).bind('load', function () {
         setSectionHeight();
     });
 
@@ -1157,7 +1171,7 @@ var nice = false;
     var expand_trigger = $('.search-expand-btn');
     var search_expand = $('.search-expandable .advanced-search');
 
-    expand_trigger.on('click', function() {
+    expand_trigger.on('click', function () {
         var btn_this = $(this);
         btn_this.toggleClass('active');
         if (btn_this.hasClass('active')) {
@@ -1170,7 +1184,7 @@ var nice = false;
     });
 
     var search_btn_trigger = $('.advanced-search .advance-btn');
-    search_btn_trigger.on('click', function() {
+    search_btn_trigger.on('click', function () {
         var trigger_this = $(this);
         trigger_this.toggleClass('active');
         if (trigger_this.hasClass('active')) {
@@ -1181,7 +1195,7 @@ var nice = false;
     });
 
     var search_mobile_trigger = $('.advanced-search-mobile .advance-btn');
-    search_mobile_trigger.on('click', function() {
+    search_mobile_trigger.on('click', function () {
         var mobile_trigger_this = $(this);
         mobile_trigger_this.toggleClass('active');
         if (mobile_trigger_this.hasClass('active')) {
@@ -1193,14 +1207,14 @@ var nice = false;
 
     var advance_trigger = $('.advance-trigger');
     var field_expand = $('.field-expand');
-    advance_trigger.on('click', function() {
+    advance_trigger.on('click', function () {
         var advance_trigger_this = $(this);
         advance_trigger_this.toggleClass('active');
         if (advance_trigger_this.hasClass('active')) {
             advance_trigger_this.children('i').removeClass('fa-plus-square').addClass('fa-minus-square');
-            field_expand.slideDown(function() {
+            field_expand.slideDown(function () {
                 //alert('ok');
-                $(".search-scroll-inner").animate({ scrollTop: $(document).height() });
+                $(".search-scroll-inner").animate({scrollTop: $(document).height()});
             });
             //$(".search-scroll-inner").scrollTop($(".search-scroll-inner").scrollHeight());
         } else {
@@ -1213,9 +1227,9 @@ var nice = false;
     /*  SLIDER initialized
      /* ------------------------------------------------------------------------ */
     var all_slider = $('#banner-slider, .carousel, .lightbox-slide, .property-widget-slider');
-    all_slider.on('initialized.owl.carousel', function() {
-        setTimeout(function() {
-            all_slider.animate({ opacity: 1 }, 800);
+    all_slider.on('initialized.owl.carousel', function () {
+        setTimeout(function () {
+            all_slider.animate({opacity: 1}, 800);
             $('.gallery-area .slider-placeholder').remove();
         }, 800);
     });
@@ -1227,7 +1241,7 @@ var nice = false;
     if (banner_slider.length > 0) {
         banner_slider.owlCarousel({
             rtl: houzez_rtl,
-            loop:  true,
+            loop: true,
             dots: false,
             autoplay: true,
             autoplaySpeed: 4000,
@@ -1292,10 +1306,10 @@ var nice = false;
             }
         });
 
-        $('.btn-crl-6-prev').on('click', function() {
+        $('.btn-crl-6-prev').on('click', function () {
             p_carousel_6.trigger('prev.owl.carousel', [600])
         });
-        $('.btn-crl-6-next').on('click', function() {
+        $('.btn-crl-6-next').on('click', function () {
             p_carousel_6.trigger('next.owl.carousel', [600])
         });
     }
@@ -1330,10 +1344,10 @@ var nice = false;
             }
         });
 
-        $('.btn-crl-4-prev').on('click', function() {
+        $('.btn-crl-4-prev').on('click', function () {
             p_carousel_4.trigger('prev.owl.carousel', [600])
         });
-        $('.btn-crl-4-next').on('click', function() {
+        $('.btn-crl-4-next').on('click', function () {
             p_carousel_4.trigger('next.owl.carousel', [600])
         });
     }
@@ -1368,10 +1382,10 @@ var nice = false;
             }
         });
 
-        $('.btn-crl-3-prev').on('click', function() {
+        $('.btn-crl-3-prev').on('click', function () {
             p_carousel_3.trigger('prev.owl.carousel', [600])
         });
-        $('.btn-crl-3-next').on('click', function() {
+        $('.btn-crl-3-next').on('click', function () {
             p_carousel_3.trigger('next.owl.carousel', [600])
         });
     }
@@ -1403,10 +1417,10 @@ var nice = false;
             }
         });
 
-        $('.btn-crl-2-prev').on('click', function() {
+        $('.btn-crl-2-prev').on('click', function () {
             p_carousel_2.trigger('prev.owl.carousel', [600])
         });
-        $('.btn-crl-2-next').on('click', function() {
+        $('.btn-crl-2-next').on('click', function () {
             p_carousel_2.trigger('next.owl.carousel', [600])
         });
     }
@@ -1424,10 +1438,10 @@ var nice = false;
             smartSpeed: 600
         });
 
-        $('.btn-crl-1-prev').on('click', function() {
+        $('.btn-crl-1-prev').on('click', function () {
             p_carousel_1.trigger('prev.owl.carousel', [600])
         });
-        $('.btn-crl-1-next').on('click', function() {
+        $('.btn-crl-1-next').on('click', function () {
             p_carousel_1.trigger('next.owl.carousel', [600])
         });
     }
@@ -1462,10 +1476,10 @@ var nice = false;
             }
         });
 
-        $('.btn-crl-pprt-prev').on('click', function() {
+        $('.btn-crl-pprt-prev').on('click', function () {
             p_carousel_grid.trigger('prev.owl.carousel', [600])
         });
-        $('.btn-crl-pprt-next').on('click', function() {
+        $('.btn-crl-pprt-next').on('click', function () {
             p_carousel_grid.trigger('next.owl.carousel', [600])
         });
     }
@@ -1510,10 +1524,10 @@ var nice = false;
             }
         });
 
-        $('.btn-crl-pprt-1-prev').on('click', function() {
+        $('.btn-crl-pprt-1-prev').on('click', function () {
             p_carousel_grid_1.trigger('prev.owl.carousel', [600])
         });
-        $('.btn-crl-pprt-1-next').on('click', function() {
+        $('.btn-crl-pprt-1-next').on('click', function () {
             p_carousel_grid_1.trigger('next.owl.carousel', [600])
         });
     }
@@ -1550,10 +1564,56 @@ var nice = false;
             }
         });
 
-        $('.btn-crl-pprt-2-prev').on('click', function() {
+        $('.btn-crl-pprt-2-prev').on('click', function () {
             p_carousel_grid_2.trigger('prev.owl.carousel', [600])
         });
-        $('.btn-crl-pprt-2-next').on('click', function() {
+        $('.btn-crl-pprt-2-next').on('click', function () {
+            p_carousel_grid_2.trigger('next.owl.carousel', [600])
+        });
+    }
+
+    var p_carousel_grid_circuits = $(".properties-carousel-grid-circuits");
+    if (p_carousel_grid_circuits.length > 0) {
+
+        p_carousel_grid_circuits.owlCarousel({
+            loop: true,
+            dots: true,
+            autoplay: true,
+            autoplayTimeout: 3000,
+            items: 4,
+            slideBy: 1,
+            nav: false,
+            smartSpeed: 600,
+            responsive: {
+                0: {
+                    items: 1
+                },
+                320: {
+                    items: 1
+                },
+                480: {
+                    items: 1
+                },
+                767: {
+                    items: 2
+                },
+                991: {
+                    items: 3
+                },
+                1024: {
+                    items: 4,
+                    loop: false,
+                    dots: false,
+                    autoplay: false
+                    
+                }
+            }
+        });
+
+        $('.btn-crl-pprt-2-prev').on('click', function () {
+            p_carousel_grid_2.trigger('prev.owl.carousel', [600])
+        });
+        $('.btn-crl-pprt-2-next').on('click', function () {
             p_carousel_grid_2.trigger('next.owl.carousel', [600])
         });
     }
@@ -1590,10 +1650,10 @@ var nice = false;
             }
         });
 
-        $('.btn-crl-post-card-prev').on('click', function() {
+        $('.btn-crl-post-card-prev').on('click', function () {
             p_post_card.trigger('prev.owl.carousel', [600])
         });
-        $('.btn-crl-post-card-next').on('click', function() {
+        $('.btn-crl-post-card-next').on('click', function () {
             p_post_card.trigger('next.owl.carousel', [600])
         });
 
@@ -1630,10 +1690,10 @@ var nice = false;
             }
         });
 
-        $('.btn-crl-card-block-prev').on('click', function() {
+        $('.btn-crl-card-block-prev').on('click', function () {
             p_post_card_block.trigger('prev.owl.carousel', [700])
         });
-        $('.btn-crl-card-block-next').on('click', function() {
+        $('.btn-crl-card-block-next').on('click', function () {
             p_post_card_block.trigger('next.owl.carousel', [700])
         });
 
@@ -1687,10 +1747,10 @@ var nice = false;
             }
         });
 
-        $('.btn-crl-agents-prev').on('click', function() {
+        $('.btn-crl-agents-prev').on('click', function () {
             agents_carousel.trigger('prev.owl.carousel', [600])
         });
-        $('.btn-crl-agents-next').on('click', function() {
+        $('.btn-crl-agents-next').on('click', function () {
             agents_carousel.trigger('next.owl.carousel', [600])
         });
 
@@ -1725,10 +1785,10 @@ var nice = false;
             }
         });
 
-        $('.btn-prev-partners').on('click', function() {
+        $('.btn-prev-partners').on('click', function () {
             partners_carousel.trigger('prev.owl.carousel', [600])
         });
-        $('.btn-next-partners').on('click', function() {
+        $('.btn-next-partners').on('click', function () {
             partners_carousel.trigger('next.owl.carousel', [600])
         });
 
@@ -1747,10 +1807,10 @@ var nice = false;
             smartSpeed: 600
         });
 
-        $('.btn-crl-agency-prev').on('click', function() {
+        $('.btn-crl-agency-prev').on('click', function () {
             agency_carousel.trigger('prev.owl.carousel', [600])
         });
-        $('.btn-crl-agency-next').on('click', function() {
+        $('.btn-crl-agency-next').on('click', function () {
             agency_carousel.trigger('next.owl.carousel', [600])
         });
     }
@@ -1803,11 +1863,11 @@ var nice = false;
             centerMode: true,
             focusOnSelect: true,
             responsive: [{
-                    breakpoint: 991,
-                    settings: {
-                        slidesToShow: 8
-                    }
-                },
+                breakpoint: 991,
+                settings: {
+                    slidesToShow: 8
+                }
+            },
                 {
                     breakpoint: 767,
                     settings: {
@@ -1822,6 +1882,7 @@ var nice = false;
         slide_show.slick(houzez_detail_slider_main_settings());
         slide_show_nav.slick(houzez_detail_slider_nav_settings());
     }
+
     if (slide_show.length) {
         property_detail_slideshow();
     }
@@ -1829,7 +1890,7 @@ var nice = false;
     /* ------------------------------------------------------------------------ */
     /*  Change listing fee for featured
      /* ------------------------------------------------------------------------ */
-    $('.prop_featured').on('change', function() {
+    $('.prop_featured').on('change', function () {
         var parent = $(this).parents('table');
         var price_regular = parseFloat(parent.find('.submission_price').text());
         var price_featured = parseFloat(parent.find('.submission_featured_price').text());
@@ -1847,7 +1908,7 @@ var nice = false;
     /* PAY DROPDOWN
      /* ------------------------------------------------------------------------ */
     var pay_btn = $('.my-actions .pay-btn');
-    pay_btn.on('click', function() {
+    pay_btn.on('click', function () {
         var pay_btn_this = $(this);
         if (pay_btn_this.parent().hasClass("open") != true) {
             pay_btn.parent().removeClass("open");
@@ -1857,13 +1918,14 @@ var nice = false;
         }
     });
 
-    $('body').on('click', function(e) {
+    $('body').on('click', function (e) {
         if (!pay_btn.is(e.target) && pay_btn.has(e.target).length === 0 && $('.open').has(e.target).length === 0) {
             pay_btn.parent().removeClass('open');
         }
     });
 
     /* ------------------------------------------------------------------------ */
+
     /*  ACCOUNT DROPDOWN
      /* ------------------------------------------------------------------------ */
     function accountDropdown() {
@@ -1871,17 +1933,17 @@ var nice = false;
         // Account dropdown for desktop
         var account_action = $(".header-right .account-action > li");
         account_action.on({
-            mouseenter: function() {
+            mouseenter: function () {
                 $(this).addClass('active');
             },
-            mouseleave: function() {
+            mouseleave: function () {
                 $(this).removeClass('active');
             }
         });
 
         // Account dropdown for mobile
         var mobile_account_action = $('.header-user .account-action > li');
-        mobile_account_action.on('click', function() {
+        mobile_account_action.on('click', function () {
             var action_this = $(this);
             if (action_this.hasClass('active')) {
                 action_this.removeClass('active');
@@ -1894,19 +1956,20 @@ var nice = false;
     accountDropdown();
 
     /* ------------------------------------------------------------------------ */
+
     /*  MOBILE MENU
      /* ------------------------------------------------------------------------ */
     function mobileMenu(menu_html, menu_place) {
         var siteMenu = $(menu_html).html();
         $(menu_place).html(siteMenu);
 
-        $(menu_place + ' ul li').each(function() {
+        $(menu_place + ' ul li').each(function () {
             $(this).has('ul').addClass('has-child');
         });
 
         $(menu_place + ' ul .has-child').append('<span class="expand-me"></span>');
 
-        $(menu_place + ' .expand-me').on('click', function() {
+        $(menu_place + ' .expand-me').on('click', function () {
             var parent = $(this).parent('li');
             if (parent.hasClass('active')) {
                 parent.removeClass('active');
@@ -1917,12 +1980,13 @@ var nice = false;
             }
         });
     }
+
     mobileMenu('.main-nav', '.main-nav-dropdown');
     mobileMenu('.top-nav', '.top-nav-dropdown');
     mobileMenu('.top-nav', '.top-nav-dropdown');
 
     // Mobile menu Dropdown
-    $('.nav-trigger').on('click', function() {
+    $('.nav-trigger').on('click', function () {
         var nav_this = $(this);
         if (nav_this.hasClass('mobile-open')) {
             nav_this.removeClass('mobile-open');
@@ -1932,7 +1996,7 @@ var nice = false;
     });
 
     function element_hide(ele, ele_class) {
-        $(document).on('mouseup', function(e) {
+        $(document).on('mouseup', function (e) {
             var nav_trigger = $(ele);
             var nav_dropdown = $('.nav-dropdown');
             var account_dropdown = $('.account-dropdown');
@@ -1960,7 +2024,7 @@ var nice = false;
     var show_morg = $('.show-morg');
     var morg_summery = $('.morg-summery');
 
-    show_morg.on('click', function() {
+    show_morg.on('click', function () {
         var morg_this = $(this);
         if (morg_this.hasClass('active')) {
             morg_summery.slideUp();
@@ -1995,10 +2059,11 @@ var nice = false;
     var popupRightWidth = lightbox_right.innerWidth();
 
     /* ------------------------------------------------------------------------ */
+
     /*  DETAIL LIGHT BOX SLIDE SHOW
      /* ------------------------------------------------------------------------ */
     function lightBoxSlide() {
-        lightbox_slider.show(function() {
+        lightbox_slider.show(function () {
             lightbox_slider.owlCarousel({
                 autoPlay: 3000,
                 rtl: houzez_rtl,
@@ -2020,14 +2085,14 @@ var nice = false;
         });
 
         // Custom Navigation Events
-        lightbox_arrow_left.on('click', function() {
+        lightbox_arrow_left.on('click', function () {
             lightbox_slider.trigger('prev.owl.carousel', [1000])
         });
-        lightbox_arrow_right.on('click', function() {
+        lightbox_arrow_right.on('click', function () {
             lightbox_slider.trigger('next.owl.carousel', [1000])
         });
 
-        $(document).keydown(function(e) {
+        $(document).keydown(function (e) {
             // handle cursor keys
             if (e.keyCode === 37) {
                 lightbox_slider.trigger('prev.owl.carousel', [1000])
@@ -2038,28 +2103,30 @@ var nice = false;
 
     }
 
-    lightbox_slider.on('resized.owl.carousel', function() {
+    lightbox_slider.on('resized.owl.carousel', function () {
         var $this = $(this);
         $this.find('.owl-height').css('height', $this.find('.owl-item.active').height());
     });
 
     /* ------------------------------------------------------------------------ */
+
     /*  LIGHT BOX
      /* ------------------------------------------------------------------------ */
 
     function lightBox() {
-        lightbox_popup_trigger.on('click', function() {
+        lightbox_popup_trigger.on('click', function () {
             lightbox_popup_main.addClass('active').addClass('in');
         });
-        lightbox_close.on('click', function() {
+        lightbox_close.on('click', function () {
             lightbox_popup_main.removeClass('active').removeClass('in');
         });
-        $(document).keydown(function(e) {
+        $(document).keydown(function (e) {
             if (e.keyCode === 27) {
                 lightbox_popup_main.removeClass('active').removeClass('in');
             }
         });
     }
+
     lightBox();
 
     function popupResize() {
@@ -2091,10 +2158,11 @@ var nice = false;
             lightbox_left_expand_icon.hide('show');
         }
     }
+
     popupResize();
 
     function popForm_hide_show() {
-        lightbox_expand.on('click', function() {
+        lightbox_expand.on('click', function () {
             var expand_this = $(this);
             var popupWidth = getPopupWidth();
             var popWidthTotal = (getPopupWidth() - 60) - popupRightWidth;
@@ -2133,19 +2201,20 @@ var nice = false;
             }
         });
     }
+
     popForm_hide_show();
 
     function getPopupWidth() {
         return Math.max($(window).width(), $(window).innerWidth());
     }
 
-    $(window).on('load', function() {
+    $(window).on('load', function () {
         lightBoxSlide();
         popupResize();
         $('.tagcloud a').removeAttr('style');
     });
 
-    $(window).on('resize', function() {
+    $(window).on('resize', function () {
         popupResize();
     });
 
@@ -2195,6 +2264,6 @@ var nice = false;
 
 })(jQuery);
 
-$(window).on("load", function() {
+$(window).on("load", function () {
     $(".loader-wrapper").fadeOut("slow");
 });
