@@ -1242,7 +1242,8 @@ var nice = false;
         banner_slider.owlCarousel({
             rtl: houzez_rtl,
             loop: true,
-            dots: false,
+            dots: true,
+            nav: false,
             autoplay: true,
             autoplaySpeed: 4000,
             slideBy: 1,
@@ -1252,21 +1253,22 @@ var nice = false;
             navText: ["<i class='fa fa-angle-left'></i>", "<i class='fa fa-angle-right'></i>"],
             addClassActive: true,
             callbacks: true,
-            // responsive:{
-            //     0:{
-            //         items:1,
-            //         nav:true
-            //     },
-            //     600:{
-            //         items:1,
-            //         nav:false
-            //     },
-            //     1000:{
-            //         items:1,
-            //         nav:true,
-            //
-            //     }
-            // }
+            responsive:{
+                0:{
+                    items:1,
+                    dots: false,
+                },
+                600:{
+                    items:1,
+                    dots: false,
+
+                },
+                1000:{
+                    items:1,
+
+
+                }
+            }
         });
     }
 
