@@ -5,3 +5,45 @@ integrations = ["github:1.0.0"]
 
 [nix]
 channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+APP_LOCAL = "fr"
+MERCURE_URL = "https://example.com/.well-known/mercure"
+MERCURE_PUBLIC_URL = "https://example.com/.well-known/mercure"
+MERCURE_JWT_SECRET = "!ChangeThisMercureHubJWTSecretKey!"
+MAILER_DSN = "null://null"
+MAILER_URL = "null://localhost"
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Symfony Server"
+
+[[workflows.workflow]]
+name = "Symfony Server"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "php -S 0.0.0.0:5000 -t public"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[[ports]]
+localPort = 42841
+externalPort = 3000
