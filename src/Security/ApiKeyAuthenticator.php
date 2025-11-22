@@ -18,10 +18,9 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
-use Symfony\Component\Security\Core\Security;
+use Symfony\Component\Security\Http\SecurityRequestAttributes;
 use Symfony\Component\Security\Http\Authenticator\AbstractAuthenticator;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
-use Symfony\Component\Security\Http\Authenticator\Passport\PassportInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
 
 class ApiKeyAuthenticator extends AbstractAuthenticator
@@ -60,7 +59,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
         return ($request->request->has('_username') and $request->request->has('_password'));
     }
 
-    public function authenticate(Request $request): PassportInterface
+    public function authenticate(Request $request): SelfValidatingPassport
     {
         $email = $request->request->get('_email');
         $username = $request->request->get('_username');
@@ -205,7 +204,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
         $d = date('Ymd-His');
         if (is_dir('LogAuthenticationFailure'))
             file_put_contents("LogAuthenticationFailure/log_$d.txt", "username: $username\n\rpassword: $password\n\rexception: {$exception->getMessage()}");
-        $request->getSession()->set(Security::AUTHENTICATION_ERROR, $exception);
+        $request->getSession()->set(SecurityRequestAttributes::AUTHENTICATION_ERROR, $exception);
 
         if (isset($_POST['http_referer']))
             return new RedirectResponse(
