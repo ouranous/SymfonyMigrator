@@ -13,21 +13,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Routing\Annotation\Route;
 
-/**
- * @Route("/subscribe")
- */
+#[Route(path: '/subscribe')]
 class SubscribeController extends AbstractController
 {
-    private $service;
-
-    public function __construct(Generale $service)
+    public function __construct(private readonly Generale $service)
     {
-        $this->service = $service;
     }
 
-    /**
-     * @Route("/", name="subscribe")
-     */
+    #[Route(path: '/', name: 'subscribe')]
     public function subscribe(WSCMS $WSCMS, WSEspaceAffilie $affilie, Session $session, Request $request): Response
     {
         $pays = array_column($WSCMS->Pays()['Pays'], 'id', 'name');
@@ -42,7 +35,7 @@ class SubscribeController extends AbstractController
 
         if (isset($_SERVER['LIST_OFFICES']))
             $form->add('bureau', ChoiceType::class, [
-                'choices' => array_flip(json_decode($_SERVER['LIST_OFFICES'], true)),
+                'choices' => array_flip(json_decode((string) $_SERVER['LIST_OFFICES'], true)),
                 'required' => false
             ]);
 
@@ -83,9 +76,7 @@ class SubscribeController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/sucess", name="sucess_subscribe")
-     */
+    #[Route(path: '/sucess', name: 'sucess_subscribe')]
     public function showSuccesAction()
     {
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Subscribe/sucess_subscribe.html.twig'));

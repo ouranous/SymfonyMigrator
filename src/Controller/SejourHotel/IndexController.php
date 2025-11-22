@@ -14,9 +14,7 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
-/**
- * @Route("/hotel")
- */
+#[Route(path: '/hotel')]
 class IndexController extends AbstractController
 {
     public function __construct(Generale $service, WSCMS $cms)
@@ -25,10 +23,7 @@ class IndexController extends AbstractController
         $this->cms = $cms;
     }
 
-    /**
-     * @Route("/source-typeahead-ville-hotel",
-     *     name="source_typeahead_ville_hotel")
-     */
+    #[Route(path: '/source-typeahead-ville-hotel', name: 'source_typeahead_ville_hotel')]
     public function sourceTypeaheadVilleHotel(WSSejourHotel $sejourHotel, Request $request): Response
     {
         $listCityHotel = $sejourHotel->ListCityHotel([
@@ -38,40 +33,29 @@ class IndexController extends AbstractController
         return new JsonResponse($listCityHotel);
     }
 
-    /**
-     * @Route("/all-hotel/{ville}/{hotel}",
-     *     options={"expose"=true},
-     *     name="all_hotel",defaults={"ville":"tous","hotel":"tous"})
-     */
+    #[Route(path: '/all-hotel/{ville}/{hotel}', options: ['expose' => true], name: 'all_hotel', defaults: ['ville' => 'tous', 'hotel' => 'tous'])]
     public function getAllHotel($ville, $hotel, WSCMS $WSCMS): Response
     {
         $hotels = $WSCMS->Hotel()['Hotels'];
 
         if ($ville != 'tous')
-            $hotels = array_filter($hotels, function ($h) use ($ville) {
-                return $h['ville'] == $ville;
-            });
+            $hotels = array_filter($hotels, fn($h) => $h['ville'] == $ville);
 
         if ($hotel != 'tous')
-            $hotels = array_filter($hotels, function ($h) use ($hotel) {
-                return $h['hotel'] == $hotel;
-            });
+            $hotels = array_filter($hotels, fn($h) => $h['hotel'] == $hotel);
 
         return new JsonResponse(array_values($hotels));
     }
 
-    /**
-     * @Route("/ajax-availability",
-     *     name="sejour_hotel_ajax_availability")
-     */
+    #[Route(path: '/ajax-availability', name: 'sejour_hotel_ajax_availability')]
     public function availabilityHotel(WSSejourHotel $sejourHotel): Response
     {
-        return new JsonResponse($sejourHotel->HotelSearch(json_decode(base64_decode($_GET['HotelSearch']), true)));
+        return new JsonResponse($sejourHotel->HotelSearch(json_decode(base64_decode((string) $_GET['HotelSearch']), true)));
     }
 
     public function tarifDispo(WSSejourHotel $sejourHotel, WSCMS $WSCMS, Trail $trail, Session $session, Request $request, SluggerInterface $slugger): Response
     {
-        $Request = json_decode(base64_decode($_POST['BookingCreation']), true);
+        $Request = json_decode(base64_decode((string) $_POST['BookingCreation']), true);
 
         if (isset($Request['Request']))
             $Request = $Request['Request'];
@@ -174,7 +158,7 @@ class IndexController extends AbstractController
     public function echec($detailsPayement): Response
     {
         if ($detailsPayement) {
-            $detailsPayement = json_decode(base64_decode($detailsPayement), true);
+            $detailsPayement = json_decode(base64_decode((string) $detailsPayement), true);
             $this->addFlash('danger', $detailsPayement['Echec']);
             unset($detailsPayement['Echec']);
         } else
@@ -206,7 +190,7 @@ class IndexController extends AbstractController
 
                 $customUrl = $this->generateUrl('details_hotel_custom', array_merge($_route_params, ['nameCity' => $nameCity]));
                 return $this->redirect($customUrl,301);
-            } catch (\Exception $exception) {
+            } catch (\Exception) {
             }
         }
 
@@ -223,7 +207,7 @@ class IndexController extends AbstractController
         $params['_destination'] = 'h-' . $HotelDetail['HotelDetail']['Id'];
 
         if (isset($_POST['BookingCreation'])) {
-            $params['BookingDetails'] = json_decode(base64_decode($_POST['BookingCreation']), true);
+            $params['BookingDetails'] = json_decode(base64_decode((string) $_POST['BookingCreation']), true);
             /*  dd($params['BookingDetails']);*/
             $params['Request'] = $_POST['BookingCreation'];
         }
@@ -231,10 +215,7 @@ class IndexController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('SejourHotel/details-hotel.html.twig'), $params);
     }
 
-    /**
-     * @Route("/calendrie-hotel/{hotel}",
-     *     name="calendrie_hotel")
-     */
+    #[Route(path: '/calendrie-hotel/{hotel}', name: 'calendrie_hotel')]
     public function tarfJourFromFormulaireReservation($hotel, Request $request, WSSejourHotel $sejourHotel)
     {
         $date = $request->get('date');
@@ -244,14 +225,14 @@ class IndexController extends AbstractController
         date_modify($end, "first day of next month");
 
         $session = $this->get('session');
-        $params = array(
+        $params = [
             'hotel' => $hotel,
             'client' => null,
             'dateDebut' => $begin->format('Y-m-d'),
             'dateFin' => $end->format('Y-m-d'),
             'devise' => $session->get('devise')['montant'],
             "scale" => $session->get('devise')['scale']
-        );
+        ];
 
         $tarifJourFromformulaire = $sejourHotel->CalendrieHotel($params);
 
@@ -270,7 +251,7 @@ class IndexController extends AbstractController
             return $min;
         }
 
-        $result = array();
+        $result = [];
         foreach ($tarifJourFromformulaire['tarifbydays']['tarifs'] as $tarifbyday) {
             $tarifs = isset($tarifbyday['promo']['minArrangement']) ? $tarifbyday['promo'] : $tarifbyday['standard'];
 
@@ -316,7 +297,7 @@ class IndexController extends AbstractController
             }
         }
 
-        return new JsonResponse(array('tarifjour' => $result, 'stopsales' => []));
+        return new JsonResponse(['tarifjour' => $result, 'stopsales' => []]);
     }
 
     public function searchHotel($ville, $hotel, $hotelMonde, Request $request): Response
@@ -327,7 +308,7 @@ class IndexController extends AbstractController
         }
 
         if (isset($_SERVER['ROUTE_ACCUEIL']) and $_SERVER['ROUTE_ACCUEIL'] == 'details_hotel')
-            return $this->redirectToRoute('details_hotel', array_merge(json_decode($_SERVER['PARAMS_ROUTE_ACCUEIL'], true), [
+            return $this->redirectToRoute('details_hotel', array_merge(json_decode((string) $_SERVER['PARAMS_ROUTE_ACCUEIL'], true), [
                 'source' => $request->get('source'),
                 'city' => $request->get('ville'),
                 'checkin' => $request->get('checkin'),
@@ -343,16 +324,14 @@ class IndexController extends AbstractController
                 'onlySearchCity' => true
             ])['ListCityHotel'];
 
-        $search_recommended = explode('###', $this->cms->ConfigFrontOffice()['ConfigFrontOffice']['HOTEL']['SEARCH_RECOMMENDED']);
+        $search_recommended = explode('###', (string) $this->cms->ConfigFrontOffice()['ConfigFrontOffice']['HOTEL']['SEARCH_RECOMMENDED']);
         $search_recommended = (count($search_recommended) > 1 ? $search_recommended[1] : $search_recommended[0]);
 
         if ($ville == "all") {
             if (($key = array_search($search_recommended, array_column($villes, 'name'))) !== false)
                 $destination = 'v-' . $villes[$key]['id'];
         } else {
-            $villes = array_filter($villes, function ($item) use ($ville) {
-                return $item['ville'] == $ville;
-            });
+            $villes = array_filter($villes, fn($item) => $item['ville'] == $ville);
 
             if (!empty($villes))
                 $destination = 'v-' . current($villes)['id'];
@@ -370,9 +349,7 @@ class IndexController extends AbstractController
                     'onlySearchCity' => false
                 ])['ListCityHotel'];
 
-            $hotels = array_filter($hotels, function ($item) use ($hotel) {
-                return $item['hotel'] == $hotel;
-            });
+            $hotels = array_filter($hotels, fn($item) => $item['hotel'] == $hotel);
 
             if (!empty($hotels))
                 $destination = 'h-' . current($hotels)['id'];
@@ -381,7 +358,7 @@ class IndexController extends AbstractController
         }
 
         return $this->render($this->service->checkCustomTemplate('SejourHotel/availability/availability.html.twig'), [
-            '_destination' => isset($destination) ? $destination : 'v-'
+            '_destination' => $destination ?? 'v-'
         ]);
     }
 }

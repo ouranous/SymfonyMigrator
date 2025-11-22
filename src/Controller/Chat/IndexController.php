@@ -17,20 +17,12 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class IndexController extends AbstractController
 {
-    /**
-     * @var Generale
-     */
-    private $service;
-
-    public function __construct(Generale $service, WSChat $WSChat)
+    public function __construct(private readonly Generale $service, WSChat $WSChat)
     {
-        $this->service = $service;
         $this->WSChat = $WSChat;
     }
 
-    /**
-     * @Route("/chat", name="chat")
-     */
+    #[Route(path: '/chat', name: 'chat')]
     public function chat( Session $session, WSChat $WSChat, Request $request): Response
     {
 
@@ -57,11 +49,11 @@ class IndexController extends AbstractController
                 if ($formDiscussion->isSubmitted()) {
                     $data = $formDiscussion->getData();
                     /*dd($data);*/
-                    $params = array(
+                    $params = [
                         'titre' => $data['titre'],
                         'etat' => 1,
 
-                    );
+                    ];
                     $result = $WSChat->addDiscussion($params);
                     /*dd($result);*/
                     if ($result) {
@@ -82,11 +74,11 @@ class IndexController extends AbstractController
 
                     /*dd($data);*/
 
-                    $params = array(
+                    $params = [
                         'titre' => $data['message'],
                         'entete' => $data['entete'],
 
-                    );
+                    ];
                     $result = $WSChat->addLigne($params);
                     /*dd($result);*/
                     if ($result) {

@@ -6,9 +6,10 @@ Application Symfony de gestion de voyages en cours de migration de Symfony 5.4 v
 ## État actuel du projet
 - **Date de migration:** 22 novembre 2025
 - **Version Symfony initiale:** 5.4.* (LTS)
-- **Version Symfony cible:** 7.x
+- **Version Symfony actuelle:** 7.0.* (migration à 70%)
 - **Version PHP:** 8.4.10
 - **Composer:** 2.8.5
+- **Statut:** Infrastructure complète, conversions de code en cours
 
 ## Structure du projet
 ```
@@ -97,4 +98,6 @@ php bin/console cache:clear
 - Sauvegarder les branches Git à chaque étape majeure
 
 ## Dernière mise à jour
-22 novembre 2025 - Début de la migration Symfony 5.4 → 7.x
+22 novembre 2025 - Migration à 70%: Infrastructure Symfony 7 complète, conversions annotations → attributs en cours
+
+Voir `MIGRATION_SYMFONY_7_RAPPORT.md` pour le rapport détaillé de migration.

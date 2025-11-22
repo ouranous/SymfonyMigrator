@@ -32,7 +32,7 @@ class RequestSubscriber implements EventSubscriberInterface
         ];
     }
 
-    public function onKernelRequest(RequestEvent $event)
+    public function onKernelRequest(RequestEvent $event): void
     {
         $request = $event->getRequest();
 
@@ -70,7 +70,7 @@ class RequestSubscriber implements EventSubscriberInterface
         if ($this->session->has('langue-translat'))
             $request->setLocale($this->session->get('langue-translat'));
 
-        if (!in_array($request->getPathInfo(), ["/front/maintenance-site", "/front/check-cache-webservices"]) and strpos($request->getPathInfo(), "reset-cache-webservices") === false and file_exists('../var/site-en-maintenance.php')) {
+        if (!in_array($request->getPathInfo(), ["/front/maintenance-site", "/front/check-cache-webservices"]) and !str_contains($request->getPathInfo(), "reset-cache-webservices") and file_exists('../var/site-en-maintenance.php')) {
             $result = include '../var/site-en-maintenance.php';
             $ips = $result['ips'];
             $dateF = $result['dateFin'];
@@ -94,13 +94,9 @@ class RequestSubscriber implements EventSubscriberInterface
 
             $client = $this->session->get('client');
             if (isset($client['amicale']['code-devise']))
-                $devise = array_filter($devises, function ($devise) use ($client) {
-                    return $devise['code'] == $client['amicale']['code-devise'];
-                });
+                $devise = array_filter($devises, fn($devise) => $devise['code'] == $client['amicale']['code-devise']);
             else
-                $devise = array_filter($devises, function ($devise) {
-                    return $devise['default'];
-                });
+                $devise = array_filter($devises, fn($devise) => $devise['default']);
 
             if (!empty($devise))
                 $this->session->set('devise', current($devise));
@@ -115,7 +111,7 @@ class RequestSubscriber implements EventSubscriberInterface
                 ]);
 
             $agence = $this->WSCMS->Agence()['Agence'];
-            $this->session->set('devise-agence', $devises[isset($agence['devise']) ? $agence['devise'] : 'TND']);
+            $this->session->set('devise-agence', $devises[$agence['devise'] ?? 'TND']);
         }
 
         $this->session->set('last_route_params.' . $request->get('_route'), $request->get('_route_params'));

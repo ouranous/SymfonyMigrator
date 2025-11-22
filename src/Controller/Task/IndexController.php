@@ -22,25 +22,15 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Routing\Annotation\Route;
 
-/**
- * @Route("/ticket")
- */
+#[Route(path: '/ticket')]
 class IndexController extends AbstractController
 {
-    /**
-     * @var Generale
-     */
-    private $service;
-
-    public function __construct(Generale $service, WSTask $WSTask)
+    public function __construct(private readonly Generale $service, WSTask $WSTask)
     {
-        $this->service = $service;
         $this->WSTask = $WSTask;
     }
 
-    /**
-     * @Route("/liste/{page}/{priority}/{type}/{etat}/{assignedTo}/{createdBy}/{libelle}/{dateDebut}/{dateFin}/{sort}/{direction}",options={"expose"=true}, name="ticket_liste",defaults={"page":1,"priority":"all","type":"all","etat":"all","assignedTo":"all","createdBy":"all","libelle":"all","dateDebut":"_","dateFin":"_","sort":"t.id","direction":"desc"})
-     */
+    #[Route(path: '/liste/{page}/{priority}/{type}/{etat}/{assignedTo}/{createdBy}/{libelle}/{dateDebut}/{dateFin}/{sort}/{direction}', options: ['expose' => true], name: 'ticket_liste', defaults: ['page' => 1, 'priority' => 'all', 'type' => 'all', 'etat' => 'all', 'assignedTo' => 'all', 'createdBy' => 'all', 'libelle' => 'all', 'dateDebut' => '_', 'dateFin' => '_', 'sort' => 't.id', 'direction' => 'desc'])]
     public function listeTicket($page, $priority, $type, $etat, $assignedTo, $createdBy, $libelle, $dateDebut, $dateFin, $sort, $direction, Session $session, WSTask $wstask, Request $request): Response
     {
 
@@ -53,23 +43,23 @@ class IndexController extends AbstractController
 
         if (isset($_GET['request'])) {
 
-            $dataRequest = json_decode(base64_decode($_GET['request']), true);
+            $dataRequest = json_decode(base64_decode((string) $_GET['request']), true);
 
             $params = [
-                "page" => isset($dataRequest['Page']) ? $dataRequest['Page'] : $page,
-                "priority" => isset($dataRequest['priority']) ? $dataRequest['priority'] : $priority,
-                "type" => isset($dataRequest['type']) ? $dataRequest['type'] : $type,
-                "etat" => isset($dataRequest['etat']) ? $dataRequest['etat'] : $etat,
-                "assignedTo" => isset($dataRequest['assignedTo']) ? $dataRequest['assignedTo'] : $assignedTo,
-                "createdBy" => isset($dataRequest['createdBy']) ? $dataRequest['createdBy'] : $createdBy,
-                "libelle" => isset($dataRequest['libelle']) ? $dataRequest['libelle'] : $libelle,
-                "dateDebut" => isset($dataRequest['dateDebut']) ? $dataRequest['dateDebut'] : $dateDebut,
-                "dateFin" => isset($dataRequest['dateFin']) ? $dataRequest['dateFin'] : $dateFin,
-                "sort" => isset($dataRequest['sort']) ? $dataRequest['sort'] : $sort,
-                "direction" => isset($dataRequest['direction']) ? $dataRequest['direction'] : $direction,
+                "page" => $dataRequest['Page'] ?? $page,
+                "priority" => $dataRequest['priority'] ?? $priority,
+                "type" => $dataRequest['type'] ?? $type,
+                "etat" => $dataRequest['etat'] ?? $etat,
+                "assignedTo" => $dataRequest['assignedTo'] ?? $assignedTo,
+                "createdBy" => $dataRequest['createdBy'] ?? $createdBy,
+                "libelle" => $dataRequest['libelle'] ?? $libelle,
+                "dateDebut" => $dataRequest['dateDebut'] ?? $dateDebut,
+                "dateFin" => $dataRequest['dateFin'] ?? $dateFin,
+                "sort" => $dataRequest['sort'] ?? $sort,
+                "direction" => $dataRequest['direction'] ?? $direction,
                 /*"user" => $this->get('session')->get('client')['nomPrenom'],*/
                 "user" => 'all',
-                "CountPerPage" => isset($dataRequest['CountPerPage']) ? $dataRequest['CountPerPage'] : 10,
+                "CountPerPage" => $dataRequest['CountPerPage'] ?? 10,
             ];
 
             return new JsonResponse($wstask->getListTask($params));
@@ -82,9 +72,7 @@ class IndexController extends AbstractController
     }
 
 
-    /**
-     * @Route("/details-ticket/{id}", name="details_ticket")
-     */
+    #[Route(path: '/details-ticket/{id}', name: 'details_ticket')]
     public function detailsTicket($id, WSTask $wstask, Session $session, Request $request): Response
     {
         $detailTask = $wstask->getDetails($id);
@@ -101,7 +89,7 @@ class IndexController extends AbstractController
 
         $form = $this->createFormBuilder()
             /*->add('description', TextareaType::class)*/
-            ->add('description', TextareaType::class, array('attr' => array('rows' => '5')) )
+            ->add('description', TextareaType::class, ['attr' => ['rows' => '5']] )
             ->getForm();
 
         if ($request->isMethod('POST')) {
@@ -111,10 +99,10 @@ class IndexController extends AbstractController
 
                 $data = $form->getData();
 
-                $params = array(
+                $params = [
                     'task' => $id,
                     'description' => $data['description'],
-                );
+                ];
              /*   dd($params);*/
                 $result = $wstask->addCommitTask($params);
 
@@ -139,16 +127,14 @@ class IndexController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('Task/detailsTask.html.twig'), [
             'form'=>$form->createView(),
             'commits'=>$commits['Resultat'],
-            'details' => isset($detailTask['Resultat']) ? $detailTask['Resultat'] : [],
-            'comm' => isset($detailTask['comm']) ? $detailTask['comm'] : []
+            'details' => $detailTask['Resultat'] ?? [],
+            'comm' => $detailTask['comm'] ?? []
 
         ]);
     }
 
 
-    /**
-     * @Route("/ajout-ticket", name="ajout_ticket")
-     */
+    #[Route(path: '/ajout-ticket', name: 'ajout_ticket')]
     public function ajoutTicket(WSTask $wstask, Session $session, Request $request, GeneraleExtension $generaleExtension): Response
     {
         if (!is_null($this->get('session')->get('client')['amicale']['personnelles']))
@@ -158,24 +144,24 @@ class IndexController extends AbstractController
 
         $form = $this->createFormBuilder()
             ->add('libelle', TextType::class)
-            ->add('description', TextareaType::class, array('attr' => array('rows' => '10'),))
-            ->add('priority', ChoiceType::class, array(
+            ->add('description', TextareaType::class, ['attr' => ['rows' => '10'],])
+            ->add('priority', ChoiceType::class, [
                 'required' => true,
-                'choices' => array(
+                'choices' => [
                     "Basse" => 1,
                     "Moyenne" => 2,
                     "Haute" => 3
-                )
-            ))
-            ->add('type', ChoiceType::class, array(
+                ]
+            ])
+            ->add('type', ChoiceType::class, [
                     'required' => true,
-                    'choices' => array(
+                    'choices' => [
                         "Erreur bloquante" => 1,
                         "Erreur non bloquante" => 2,
                         "Amélioration" => 3,
                         "Commercial" => 4,
-                    )
-                ))
+                    ]
+                ])
 
          /*   ->add('etat', ChoiceType::class, array(
                 'required' => true,
@@ -206,7 +192,7 @@ class IndexController extends AbstractController
 
                 /*dd($data);*/
 
-                $params = array(
+                $params = [
                     'libelle' => $data['libelle'],
                     'etat' => 3,
                     'type' => $data['type'],
@@ -214,7 +200,7 @@ class IndexController extends AbstractController
                    /* 'assignedTo' => $data['assignedTo'],*/
                     'description' => $data['description'],
 
-                );
+                ];
 
                 $result = $wstask->addTask($params);
 
@@ -236,8 +222,8 @@ class IndexController extends AbstractController
 
         }
 
-        return $this->render($this->service->checkCustomTemplate('Task/newTask.html.twig'), array(
+        return $this->render($this->service->checkCustomTemplate('Task/newTask.html.twig'), [
             'form' => $form->createView(),
-        ));
+        ]);
     }
 }

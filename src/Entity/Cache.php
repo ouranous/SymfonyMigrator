@@ -5,41 +5,24 @@ namespace App\Entity;
 use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * @ORM\Entity(repositoryClass=UserRepository::class)
- */
+#[ORM\Entity(repositoryClass: UserRepository::class)]
 class Cache
 {
-    /**
-     * @ORM\Id
-     * @ORM\GeneratedValue
-     * @ORM\Column(type="integer")
-     */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'integer')]
     private $id;
 
-    /**
-     * @ORM\Column(type="string",length=10)
-     */
-    private $nameService;
-
-    /**
-     * @ORM\Column(type="string",length=30)
-     */
+    #[ORM\Column(type: 'string', length: 30)]
     private $nameCache;
 
-    /**
-     * @ORM\Column(type="datetime")
-     */
+    #[ORM\Column(type: 'datetime')]
     private $deletedAt;
 
-    /**
-     * @ORM\Column(type="datetime")
-     */
+    #[ORM\Column(type: 'datetime')]
     private $updatedAt;
 
-    /**
-     * @ORM\Column(type="array")
-     */
+    #[ORM\Column(type: 'array')]
     private $content;
 
     /**
@@ -48,9 +31,9 @@ class Cache
      * @param $date
      * @param $action
      */
-    public function __construct($nameService, $action)
+    public function __construct(#[ORM\Column(type: 'string', length: 10)]
+    private $nameService, $action)
     {
-        $this->nameService = $nameService;
         $this->date = new \DateTime();
         $this->action = $action;
     }

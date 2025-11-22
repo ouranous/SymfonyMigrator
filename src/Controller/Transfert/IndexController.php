@@ -15,9 +15,7 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
-/**
- * @Route("/transfert" ,name="transfert_")
- */
+#[Route(path: '/transfert', name: 'transfert_')]
 class IndexController extends AbstractController
 {
     public function __construct(Generale $service, WSCMS $cms)
@@ -26,33 +24,24 @@ class IndexController extends AbstractController
         $this->cms = $cms;
     }
 
-    /**
-     * @Route("/ajax-availability",
-     *     name="ajax_availability")
-     */
+    #[Route(path: '/ajax-availability', name: 'ajax_availability')]
     public function availabilityCar(WSTransfert $transfert): Response
     {
-        return new JsonResponse($transfert->CarsSearch(json_decode(base64_decode($_GET['TransfertSearch']), true)));
+        return new JsonResponse($transfert->CarsSearch(json_decode(base64_decode((string) $_GET['TransfertSearch']), true)));
     }
 
-    /**
-     * @Route("/tarif-dispo",
-     *     options={"expose"=true},
-     *     name="tarif_dispo")
-     */
+    #[Route(path: '/tarif-dispo', options: ['expose' => true], name: 'tarif_dispo')]
     public function tarifDispo(WSCMS $WSCMS, WSTransfert $transfert, Trail $trail, Session $session, Request $request): Response
     {
         $trail->add('Liste Véhicules', 'transfert_availability', $session->get('last_route_params.transfert_availability', []));
 
-        $BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
+        $BookingCreation = json_decode(base64_decode((string) $_POST['BookingCreation']), true);
 
         $params = [
             'horaire' => $BookingCreation['CarBooking']['Horaire'],
-            'passagers' => call_user_func_array('array_merge', array_map(function ($i) {
-                return ["passager_{$i}_nom" => "", "passager_{$i}_prenom" => "", "passager_{$i}_codeSiege" => "A-$i"];
-            }, range(1, $BookingCreation['CarBooking']['Pax']))),
-            'dateDepart' => explode(' ', $BookingCreation['CarBooking']['PickupDateTimeEN'])[0],
-            'heureDepart' => explode(' ', $BookingCreation['CarBooking']['PickupDateTimeEN'])[1],
+            'passagers' => call_user_func_array(array_merge(...), array_map(fn($i) => ["passager_{$i}_nom" => "", "passager_{$i}_prenom" => "", "passager_{$i}_codeSiege" => "A-$i"], range(1, $BookingCreation['CarBooking']['Pax']))),
+            'dateDepart' => explode(' ', (string) $BookingCreation['CarBooking']['PickupDateTimeEN'])[0],
+            'heureDepart' => explode(' ', (string) $BookingCreation['CarBooking']['PickupDateTimeEN'])[1],
             'pax' => [
                 'adultes' => $BookingCreation['CarBooking']['Pax'],
                 'enfants' => 0
@@ -102,13 +91,10 @@ class IndexController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('Transfert/tarif-dispo.html.twig'), $BookingCreation);
     }
 
-    /**
-     * @Route("/save-reservation",
-     *     name="save_reservation")
-     */
+    #[Route(path: '/save-reservation', name: 'save_reservation')]
     public function saveReservation(WSTransfert $transfert): Response
     {
-        $BookingCreation = json_decode(base64_decode($_POST['BookingCreation']), true);
+        $BookingCreation = json_decode(base64_decode((string) $_POST['BookingCreation']), true);
         unset($BookingCreation['params']['PreBooking']);
 
         $Booking = $transfert->CreateBooking($BookingCreation);
@@ -129,11 +115,7 @@ class IndexController extends AbstractController
         return $this->redirect($route_confir);
     }
 
-    /**
-     * @Route("/confirmation/{id}",
-     *     options={"expose"=true},
-     *     name="confirmation")
-     */
+    #[Route(path: '/confirmation/{id}', options: ['expose' => true], name: 'confirmation')]
     public function confirmation($id, WSTransfert $transfert, Trail $trail, Session $session, SluggerInterface $slugger): Response
     {
         $trail->add('Liste Véhicules', 'transfert_availability', $session->get('last_route_params.transfert_availability', []));
@@ -143,12 +125,7 @@ class IndexController extends AbstractController
     }
 
 
-    /**
-     * @Route("/{id_depart}-{depart}/{id_arriver}-{arriver}/{pickup_datetime}/{passagers}/{partage}/{bagage}",
-     *     options={"expose"=true},
-     *     name="availability",
-     *     defaults={"pickup_datetime":"now","passagers":1,"partage":0,"bagage":0})
-     */
+    #[Route(path: '/{id_depart}-{depart}/{id_arriver}-{arriver}/{pickup_datetime}/{passagers}/{partage}/{bagage}', options: ['expose' => true], name: 'availability', defaults: ['pickup_datetime' => 'now', 'passagers' => 1, 'partage' => 0, 'bagage' => 0])]
     public function searchCar(Request $request): Response
     {
         return $this->render($this->service->checkCustomTemplate('Transfert/availability/availability.html.twig'), [

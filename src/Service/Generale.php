@@ -27,7 +27,7 @@ class Generale
         $this->requestStack = $requestStack;
     }
 
-    public function WebService($produit, $service, $param = array(), $cache = false, $headers = [], $endpoint = null)
+    public function WebService($produit, $service, $param = [], $cache = false, $headers = [], $endpoint = null)
     {
         if (!$endpoint)
             $endpoint = $this->domaineBack();
@@ -109,12 +109,12 @@ class Generale
                 'WSpwd' => $pwd
             ];
         if ($produit == "SHT")
-            $connexion = array(
+            $connexion = [
                 'Credential' => [
                     'Login' => $login,
                     'Password' => $pwd
                 ]
-            );
+            ];
 
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, ${"url$produit"} . $service);
@@ -173,24 +173,24 @@ class Generale
 
                 }
             }
-        } catch (\Exception $exception) {
+        } catch (\Exception) {
         }
 
         $response = json_decode($output, true);
         if (isset($response["ErrorMessage"]["Description"]))
-            return array("Erreur" => $response["ErrorMessage"]["Description"]); //throw new \Exception()
+            return ["Erreur" => $response["ErrorMessage"]["Description"]]; //throw new \Exception()
 
         if (isset($response["error_message"]))
-            return array("Error" => $response["error_message"]); //throw new \Exception()
+            return ["Error" => $response["error_message"]]; //throw new \Exception()
 
         if (isset($response["Erreur"]))
-            return array("Error" => $response["Erreur"]);
+            return ["Error" => $response["Erreur"]];
         return $response;
     }
 
     function isJson($string)
     {
-        json_decode($string);
+        json_decode((string) $string);
         return json_last_error() === JSON_ERROR_NONE;
     }
 
@@ -206,7 +206,7 @@ class Generale
         return "FrontCommun/$template_commun";
     }
 
-    public function saveTiming($operation, $step = "begin")
+    public function saveTiming($operation, $step = "begin"): void
     {
         $timing = $this->session->get('timing', []);
         $timing[$operation][$step] = microtime(true);
@@ -222,7 +222,7 @@ class Generale
             $timing = $this->session->get('timing', []);
             if (isset($timing[$operation]))
                 return (int)number_format($timing[$operation]['end'] - $timing[$operation]['begin'], 3, '', '') . " ms";
-        } catch (\Exception $exception) {
+        } catch (\Exception) {
             return "";
         }
     }
@@ -276,7 +276,7 @@ class Generale
     public function domain($domainb)
     {
         $_domainb = $domainb;
-        $bits = explode('/', $domainb);
+        $bits = explode('/', (string) $domainb);
         if ($bits[0] == 'http:' || $bits[0] == 'https:') {
             $domainb = $bits[2];
         } else {
@@ -294,7 +294,7 @@ class Generale
             unset($bits[$idy]);
             $idy += 1;
         }
-        $part = array();
+        $part = [];
         foreach ($bits as $bit) {
             $part[] = $bit;
         }
@@ -312,9 +312,9 @@ class Generale
 
         $domainb = preg_replace('/(.*)\./', '$1', $domainb);
 
-        $domainb = strpos($_domainb, 'www') !== false ? "www.$domainb" : $domainb;
-        $domainb = strpos($_domainb, 'https:') !== false ? "https://$domainb" : $domainb;
-        $domainb = strpos($_domainb, 'http:') !== false ? "http://$domainb" : $domainb;
+        $domainb = str_contains((string) $_domainb, 'www') ? "www.$domainb" : $domainb;
+        $domainb = str_contains((string) $_domainb, 'https:') ? "https://$domainb" : $domainb;
+        $domainb = str_contains((string) $_domainb, 'http:') ? "http://$domainb" : $domainb;
 
         return $domainb;
     }

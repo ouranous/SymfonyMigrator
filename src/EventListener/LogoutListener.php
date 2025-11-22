@@ -12,21 +12,18 @@ use Symfony\Component\Security\Http\Event\LogoutEvent;
  */
 class LogoutListener
 {
-    private $requestStack;
-
     /**
      * LogoutListener constructor.
      * @param $requestStack
      */
-    public function __construct(RequestStack $requestStack)
+    public function __construct(private readonly RequestStack $requestStack)
     {
-        $this->requestStack = $requestStack;
     }
 
     /**
      * @param LogoutEvent $event
      */
-    public function __invoke(LogoutEvent $event)
+    public function __invoke(LogoutEvent $event): void
     {
         if (isset($_SERVER['FLIGHTS_WORLDSOFT_SUB_DOMAINE']) and isset($_COOKIE['WSSESSIONID'])) {
             $sessionId = $_COOKIE['WSSESSIONID'];
@@ -40,7 +37,7 @@ class LogoutListener
             curl_close($ch);
 
             // dd($output,$info,$curl_error);
-            setcookie("WSSESSIONID", "", 1);
+            setcookie("WSSESSIONID", "", ['expires' => 1]);
         }
     }
 }

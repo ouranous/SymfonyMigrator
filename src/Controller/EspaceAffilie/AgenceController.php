@@ -15,9 +15,7 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Annotation\Route;
 
-/**
- * @Route("/espace-agence")
- */
+#[Route(path: '/espace-agence')]
 class AgenceController extends AbstractController
 {
     public function __construct(Generale $service)
@@ -25,9 +23,7 @@ class AgenceController extends AbstractController
         $this->service = $service;
     }
 
-    /**
-     * @Route("/profile" , name="espace_agence_profile")
-     */
+    #[Route(path: '/profile', name: 'espace_agence_profile')]
     public function profile(Request $request, WSEspaceAffilie $affilie)
     {
         $etablissment = $affilie->ProfileAgence()['ProfileAgence'];
@@ -36,13 +32,13 @@ class AgenceController extends AbstractController
             $file = $request->files->get('image');
             $amicale = [
                 'amicale' => [
-                    'libelle' => isset($_POST['libelle']) ? $_POST['libelle'] : $etablissment['libelle'],
+                    'libelle' => $_POST['libelle'] ?? $etablissment['libelle'],
                     'tel' => $_POST['tel'],
                     'fax' => $_POST['fax'],
                     'email' => $_POST['email'],
-                    'matriculeFiscale' =>isset( $_POST['matriculeFiscale']) ?  $_POST['matriculeFiscale'] : $etablissment['matriculeFiscale'],
-                    'registreCommercie' => isset($_POST['registreCommercie']) ? $_POST['registreCommercie'] : $etablissment['registreCommercie'],
-                    'adresse' => isset($_POST['adresse']) ? $_POST['adresse'] : $etablissment['adresse'],
+                    'matriculeFiscale' =>$_POST['matriculeFiscale'] ?? $etablissment['matriculeFiscale'],
+                    'registreCommercie' => $_POST['registreCommercie'] ?? $etablissment['registreCommercie'],
+                    'adresse' => $_POST['adresse'] ?? $etablissment['adresse'],
                 ]
             ];
 
@@ -78,13 +74,11 @@ class AgenceController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/validation-amicale/{id}/{code}/{archive}" , name="validation_amicale" , defaults={"archive":0})
-     * @Route("/archive/validation-amicale/{id}/{code}/{archive}" , name="validation_amicale_archive" , defaults={"archive":1})
-     */
+    #[Route(path: '/validation-amicale/{id}/{code}/{archive}', name: 'validation_amicale', defaults: ['archive' => 0])]
+    #[Route(path: '/archive/validation-amicale/{id}/{code}/{archive}', name: 'validation_amicale_archive', defaults: ['archive' => 1])]
     public function validationAmicale(WSEspaceAffilie $affilie, $id, $code, $archive)
     {
-        $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
+        $endpoint = $archive ? json_decode((string) $_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
         $affilie->validationAmicale(['id' => $id, 'code' => $code], $endpoint);
         switch ($code) {
             case 'SHT':
@@ -96,9 +90,7 @@ class AgenceController extends AbstractController
         return $this->redirectToRoute($route_detail, ['id' => $id]);
     }
 
-    /**
-     * @Route("/utlisateurs/{id}",defaults={"id": null} , name="espace_agence_utilisateurs")
-     */
+    #[Route(path: '/utlisateurs/{id}', defaults: ['id' => null], name: 'espace_agence_utilisateurs')]
     public function utlisateurs(Request $request, WSEspaceAffilie $affilie, $id, EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher)
     {
         $user = null;
@@ -119,7 +111,7 @@ class AgenceController extends AbstractController
                     'tel1' => $_POST['tel1'],
                     'tel2' => $_POST['tel2'],
                     'responsable' => $responsable,
-                    'roles' => isset($_POST['roles']) ? $_POST['roles'] : [],
+                    'roles' => $_POST['roles'] ?? [],
                     'id' => $user['id'],
                     'adresse' => $_POST['adresse'],
                     'email' => $_POST['email'],
@@ -131,7 +123,7 @@ class AgenceController extends AbstractController
                     'tel1' => $_POST['tel1'],
                     'tel2' => $_POST['tel2'],
                     'responsable' => $responsable,
-                    'roles' => isset($_POST['roles']) ? $_POST['roles'] : [],
+                    'roles' => $_POST['roles'] ?? [],
                     'user' => [
                         'email' => $_POST['email'],
                         'username' => $_POST['username'],
@@ -158,14 +150,12 @@ class AgenceController extends AbstractController
         $utlisateurs = $affilie->Utilisateurs([]);
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/Utilisateurs/utilisateurs.html.twig'), [
-            'utlisateurs' => isset($utlisateurs['clients']) ? $utlisateurs['clients'] : [],
-            'user' => $user ? $user : null
+            'utlisateurs' => $utlisateurs['clients'] ?? [],
+            'user' => $user ?: null
         ]);
     }
 
-    /**
-     * @Route("/affilies", name="espace_agence_affilies")
-     */
+    #[Route(path: '/affilies', name: 'espace_agence_affilies')]
     public function affilies(WSEspaceAffilie $affilie)
     {
         if (!$this->get('session')->get('ADMINISTRATOR_AGENCY')) {
@@ -178,9 +168,7 @@ class AgenceController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/changeEtatUtilisateur/{id}" , name="espace_agence_change_etat_utilisateur")
-     */
+    #[Route(path: '/changeEtatUtilisateur/{id}', name: 'espace_agence_change_etat_utilisateur')]
     public function changeEtatUtilisateur(Request $request, WSEspaceAffilie $affilie, $id)
     {
         // dd($id);
@@ -197,88 +185,86 @@ class AgenceController extends AbstractController
 
     }
 
-    /**
-     * @Route("/marges" , name="espace_agence_marges")
-     */
+    #[Route(path: '/marges', name: 'espace_agence_marges')]
     public function marges(Request $request, WSEspaceAffilie $affilie, Session $session)
     {
         $client = $session->get('client');
         $form = $this->createFormBuilder($client['amicale']['marges'])
             ->add('margeSHT', IntegerType::class, ['required' => false])
-            ->add('margePourSHT', CheckboxType::class, array(
+            ->add('margePourSHT', CheckboxType::class, [
                 'label' => "En %",
                 'required' => false
-            ))
+            ])
             ->add('margeB', IntegerType::class, ['required' => false])
-            ->add('margePourB', CheckboxType::class, array(
+            ->add('margePourB', CheckboxType::class, [
                 'label' => "En %",
                 'required' => false
-            ))
+            ])
             ->add('margeBE', IntegerType::class, ['required' => false])
-            ->add('margePourBE', CheckboxType::class, array(
+            ->add('margePourBE', CheckboxType::class, [
                 'label' => "En %",
                 'required' => false
-            ))
+            ])
             ->add('margeM', IntegerType::class, ['required' => false])
-            ->add('margePourM', CheckboxType::class, array(
+            ->add('margePourM', CheckboxType::class, [
                 'label' => "En %",
                 'required' => false
-            ))
+            ])
             ->add('margePR', IntegerType::class, ['required' => false])
-            ->add('margePourPR', CheckboxType::class, array(
+            ->add('margePourPR', CheckboxType::class, [
                 'label' => "En %",
                 'required' => false
-            ))
+            ])
             ->add('margeRB', IntegerType::class, ['required' => false])
-            ->add('margePourRB', CheckboxType::class, array(
+            ->add('margePourRB', CheckboxType::class, [
                 'label' => "En %",
                 'required' => false
-            ))
+            ])
             ->add('margeT', IntegerType::class, ['required' => false])
-            ->add('margePourT', CheckboxType::class, array(
+            ->add('margePourT', CheckboxType::class, [
                 'label' => "En %",
                 'required' => false
-            ))
+            ])
             ->add('margeVO', IntegerType::class, ['required' => false])
-            ->add('margePourVO', CheckboxType::class, array(
+            ->add('margePourVO', CheckboxType::class, [
                 'label' => "En %",
                 'required' => false
-            ))
+            ])
             ->add('margeDIV', IntegerType::class, ['required' => false])
-            ->add('margePourDIV', CheckboxType::class, array(
+            ->add('margePourDIV', CheckboxType::class, [
                 'label' => "En %",
                 'required' => false
-            ))
+            ])
             ->add('margeSHE', IntegerType::class, ['required' => false])
-            ->add('margePourSHE', CheckboxType::class, array(
+            ->add('margePourSHE', CheckboxType::class, [
                 'label' => "En %",
                 'required' => false
-            ))
+            ])
             ->add('margeMICE', IntegerType::class, ['required' => false])
-            ->add('margePourMICE', CheckboxType::class, array(
+            ->add('margePourMICE', CheckboxType::class, [
                 'label' => "En %",
                 'required' => false
-            ))
+            ])
             ->add('margeBVol', IntegerType::class, ['required' => false])
-            ->add('margePourBVol', CheckboxType::class, array(
+            ->add('margePourBVol', CheckboxType::class, [
                 'label' => "En %",
                 'required' => false
-            ))
+            ])
             ->add('margeBTrain', IntegerType::class, ['required' => false])
-            ->add('margePourBTrain', CheckboxType::class, array(
+            ->add('margePourBTrain', CheckboxType::class, [
                 'label' => "En %",
                 'required' => false
-            ))
+            ])
             ->add('margeBBus', IntegerType::class, ['required' => false])
-            ->add('margePourBBus', CheckboxType::class, array(
+            ->add('margePourBBus', CheckboxType::class, [
                 'label' => "En %",
                 'required' => false
-            ))
+            ])
             ->add('margeLV', IntegerType::class, ['required' => false])
-            ->add('margePourLV', CheckboxType::class, array(
+            ->add('margePourLV', CheckboxType::class, [
                 'label' => "En %",
                 'required' => false
-            ))
+            ])
             ->getForm();
 
         $form->handleRequest($request);

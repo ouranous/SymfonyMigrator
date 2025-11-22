@@ -9,7 +9,7 @@ class MacroWrapperExtension extends \Twig\Extension\AbstractExtension
     public function getFunctions()
     {
         return [
-            new \Twig\TwigFunction('macro', [$this, 'macro'], ['needs_environment' => true,]),
+            new \Twig\TwigFunction('macro', $this->macro(...), ['needs_environment' => true,]),
         ];
     }
 

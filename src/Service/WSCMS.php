@@ -10,7 +10,7 @@ class WSCMS
 {
     public function __construct(Generale $generale, AuthorizationCheckerInterface $authorizationChecker, Session $session, RequestStack $requestStack)
     {
-        $this->webService = [$generale, 'WebService'];
+        $this->webService = $generale->WebService(...);
         $this->authorizationChecker = $authorizationChecker;
         $this->session = $session;
         $this->requestStack = $requestStack;
@@ -86,7 +86,7 @@ class WSCMS
         $sliders = call_user_func($this->webService, 'CMS', 'Slider', [], $this->requestStack->getCurrentRequest()->getLocale());
 
         foreach (['desktop', 'mobile'] as $device) {
-            $sliders['Sliders'][$device] = array_filter($sliders['Sliders'][$device], 'self::filtreSlider');
+            $sliders['Sliders'][$device] = array_filter($sliders['Sliders'][$device], self::filtreSlider(...));
             if (count($sliders['Sliders'][$device]) == 1)
                 $sliders['Sliders'][$device][] = current($sliders['Sliders'][$device]);
         }

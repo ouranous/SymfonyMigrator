@@ -18,9 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
-/**
- * @Route("/aerien")
- */
+#[Route(path: '/aerien')]
 class IndexController extends AbstractController
 {
 
@@ -30,9 +28,7 @@ class IndexController extends AbstractController
         $this->WSAerien = $WSAerien;
     }
 
-    /**
-     * @Route("/airport-typeahead",name="airport_typeahead")
-     */
+    #[Route(path: '/airport-typeahead', name: 'airport_typeahead')]
     public function sourceTypeaheadAirport(WSAerien $WSAerien, Request $request)
     {
         $listAirports = $WSAerien->ListAirportsTypeahead([
@@ -42,9 +38,7 @@ class IndexController extends AbstractController
         return new JsonResponse($listAirports['Resultat']);
     }
 
-    /**
-     * @Route("/condition-vol", name="condition_vol")
-     */
+    #[Route(path: '/condition-vol', name: 'condition_vol')]
     public function conditionVol(Request $request, WSAerien $WSAerien)
     {
         $flightKeys = $request->get('flightKeys');
@@ -54,17 +48,15 @@ class IndexController extends AbstractController
         foreach (explode('ostravel', $flightKeys) as $key => $item)
             $res["flightKeys"][$key] = $item;
 
-        $res['token'] = json_decode($request->get('token'), true);
-        $res['flights'] = json_decode($request->get('flights'), true);
-        $res['price'] = json_decode($request->get('price'), true);
+        $res['token'] = json_decode((string) $request->get('token'), true);
+        $res['flights'] = json_decode((string) $request->get('flights'), true);
+        $res['price'] = json_decode((string) $request->get('price'), true);
         $res['provider'] = $request->get('provider');
 
         $result = $WSAerien->ConditionVol($res);
 
         if (isset($result['Resultat']['errors'])) {
-            $result = array_map(function ($index, $value) {
-                return $value['message'];
-            }, array_keys($result['Resultat']['errors']), $result['Resultat']['errors']);
+            $result = array_map(fn($index, $value) => $value['message'], array_keys($result['Resultat']['errors']), $result['Resultat']['errors']);
 
             return new JsonResponse([
                 'error' => implode("<br>", $result),
@@ -74,19 +66,17 @@ class IndexController extends AbstractController
             return new JsonResponse($result['Resultat']);
     }
 
-    /**
-     * @Route("/bookable_vol", name="is_bookable")
-     */
+    #[Route(path: '/bookable_vol', name: 'is_bookable')]
     public function confirmBookableVol( WSAerien $WSAerien)
     {
 
-        foreach (explode('ostravel', $_POST['flightKeys']) as $key => $item)
+        foreach (explode('ostravel', (string) $_POST['flightKeys']) as $key => $item)
             $res["flightKeys"][$key] = $item;
 
-        $price = json_decode($_POST['price'], true);
-        $flights = json_decode($_POST['flights'], true);
+        $price = json_decode((string) $_POST['price'], true);
+        $flights = json_decode((string) $_POST['flights'], true);
 
-        $res['token'] = json_decode($_POST['token'], true);
+        $res['token'] = json_decode((string) $_POST['token'], true);
         $res['provider'] = $_POST['provider'];
 
         $result = $WSAerien->VolBookable($res);
@@ -106,9 +96,7 @@ class IndexController extends AbstractController
 
                     if (isset($result_flight['errors'])) {
                         $errors = $result_flight['errors'];
-                        $result_flight = array_map(function ($index) use ($errors) {
-                            return $errors[$index]['message'];
-                        }, array_keys($errors), $errors);
+                        $result_flight = array_map(fn($index) => $errors[$index]['message'], array_keys($errors), $errors);
                         $response->setContent(json_encode([
                             'error' => implode("<br>", $result_flight),
                         ]));
@@ -133,9 +121,7 @@ class IndexController extends AbstractController
         else {
             if (isset($result['Resultat']['errors'])) {
                 $errors = $result['Resultat']['errors'];
-                $result = array_map(function ($index) use ($errors) {
-                    return  $errors[$index]['message'];
-                }, array_keys($errors), $errors);
+                $result = array_map(fn($index) => $errors[$index]['message'], array_keys($errors), $errors);
                 $response->setContent(json_encode([
                     'error' => implode("<br>", $result),
                 ]));
@@ -149,20 +135,18 @@ class IndexController extends AbstractController
 
     }
 
-    /**
-     * @Route("/tarifs_dispo", name="tarif_xml")
-     */
+    #[Route(path: '/tarifs_dispo', name: 'tarif_xml')]
     public function tarifsDispoVol( Request $request, WSAerien $WSAerien, WSCMS $WSCMS)
     {
 
-        $price = json_decode($_POST['price'], true);
+        $price = json_decode((string) $_POST['price'], true);
 
-        foreach (explode('ostravel', $_POST['flightKeys']) as $key => $item)
+        foreach (explode('ostravel', (string) $_POST['flightKeys']) as $key => $item)
             $flightKeys[$key] = $item;
 
-        $flights = json_decode($_POST['flights'], true);
+        $flights = json_decode((string) $_POST['flights'], true);
 
-        $token = json_decode($_POST['token'], true);
+        $token = json_decode((string) $_POST['token'], true);
 
         $proprietaire = $_POST['proprietaire'];
         //$flightsClass = json_decode($_POST['flightsClass'], true);
@@ -170,24 +154,20 @@ class IndexController extends AbstractController
         $date = null;
         $pays = include 'tc_pays.php';
 
-        $phoneCountrycode = array_map(function ($p) {
-            return [
-                'index' => $p['ITU-T_Telephone_Code'],
-                'value' => "{$p['Commo_Name']} ({$p['ITU-T_Telephone_Code']})"
-            ];
-        }, $pays);
+        $phoneCountrycode = array_map(fn($p) => [
+            'index' => $p['ITU-T_Telephone_Code'],
+            'value' => "{$p['Commo_Name']} ({$p['ITU-T_Telephone_Code']})"
+        ], $pays);
 
-        $nationality = array_map(function ($p) {
-            return [
-                'index' =>"{$p['ISO_3166_1_3_Letter_Code']}-{$p['ISO_3166_1_2_Letter_Code']}" ,
-                'value' => $p['Commo_Name']
-            ];
-        }, $pays);
+        $nationality = array_map(fn($p) => [
+            'index' =>"{$p['ISO_3166_1_3_Letter_Code']}-{$p['ISO_3166_1_2_Letter_Code']}" ,
+            'value' => $p['Commo_Name']
+        ], $pays);
 
         $agence = $WSCMS->Agence()['Agence'];
 
         foreach ($pays as $key => $p) {
-            if ($p['ISO_3166_1_2_Letter_Code'] == strtoupper($agence['nationalite'])) {
+            if ($p['ISO_3166_1_2_Letter_Code'] == strtoupper((string) $agence['nationalite'])) {
                 $nationalityDefaultName = $p['Commo_Name'];
                 $nationalityDefaultIndex = "{$p['ISO_3166_1_3_Letter_Code']}-{$p['ISO_3166_1_2_Letter_Code']}";
                 $nationalityDefaultCode2 = $p['ISO_3166_1_2_Letter_Code'];
@@ -207,12 +187,12 @@ class IndexController extends AbstractController
             ->add('flightKeys', HiddenType::class, ['data' => json_encode($flightKeys)])
             ->add('flights', HiddenType::class, ['data' => json_encode($flights)]);
 
-        $customer = $this->createFormBuilder()->create("customer", FormType::class, array('by_reference' => true, "label" => false))
-            ->add('sexe', ChoiceType::class, array(
-                'choices' => array(
+        $customer = $this->createFormBuilder()->create("customer", FormType::class, ['by_reference' => true, "label" => false])
+            ->add('sexe', ChoiceType::class, [
+                'choices' => [
                     'Femme' => '2',
                     'Homme' => '1'
-                )))
+                ]])
             ->add('nom', TextType::class, ['required' => true])
             ->add('prenom', TextType::class, ['required' => true])
             ->add('email', EmailType::class, ['required' => true])
@@ -244,7 +224,7 @@ class IndexController extends AbstractController
                 'required' => false,
                 'empty_data' => false
             ));*/
-        $travellers = $this->createFormBuilder()->create("travellers", FormType::class, array('by_reference' => true, "label" => false));
+        $travellers = $this->createFormBuilder()->create("travellers", FormType::class, ['by_reference' => true, "label" => false]);
 
         if ($proprietaire == 'Algebratec')
             $types_passager = ['adulte', 'child', 'senior', 'jeune', 'bebeavecsiege'];
@@ -263,7 +243,7 @@ class IndexController extends AbstractController
                             $bebe -= 1;
                             $add_infant = true;
                         }
-                    $travellers->add(self::formOccupations("$type-{$i}", $type, $nationality, $add_infant, $price["{$type}Price"], $nationalityDefaultIndex, $first_adult, $phoneCountrycode, $phoneCountrycodeDefault, isset($token['passengers']) ? $token['passengers'] : null));
+                    $travellers->add(self::formOccupations("$type-{$i}", $type, $nationality, $add_infant, $price["{$type}Price"], $nationalityDefaultIndex, $first_adult, $phoneCountrycode, $phoneCountrycodeDefault, $token['passengers'] ?? null));
                     if ($type == 'adulte') {
                         if (!$first_adult) {
                             $first_adult = true;
@@ -296,7 +276,7 @@ class IndexController extends AbstractController
             'montant' => $price['total_vente'], //price xml
         ]);
 
-        $configAffichage = array();
+        $configAffichage = [];
         if (!is_null($WSCMS->ConfigFrontOffice()))
             $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
 
@@ -304,8 +284,8 @@ class IndexController extends AbstractController
             $data = $form->getData();
 
             foreach ($data['travellers'] as &$traveller) {
-                $traveller['birthDate'] = date('Y-m-d',strtotime ($traveller['birthDate']));
-                $traveller['passportExpirationDate'] = date('Y-m-d',strtotime ($traveller['passportExpirationDate']));
+                $traveller['birthDate'] = date('Y-m-d',strtotime ((string) $traveller['birthDate']));
+                $traveller['passportExpirationDate'] = date('Y-m-d',strtotime ((string) $traveller['passportExpirationDate']));
             }
 
             $data['travellers'] = array_values( $data['travellers']);
@@ -313,16 +293,12 @@ class IndexController extends AbstractController
             $data['point_vente'] = $request->get('point_vente');
             $data['payment_type'] = $request->get('payment_type');
 
-            $flights_details = json_decode($data['flights'], true);
+            $flights_details = json_decode((string) $data['flights'], true);
             $classes = [];
             $data['flights'] = array_map(function ($index) use ($flights_details, &$classes) {
-                $airlines = array_map(function($index, $value) {
-                    return $value['airlines'];
-                }, array_keys($flights_details[$index]['segments']), $flights_details[$index]['segments']);
+                $airlines = array_map(fn($index, $value) => $value['airlines'], array_keys($flights_details[$index]['segments']), $flights_details[$index]['segments']);
 
-                $classes[] = array_map(function($index, $value) {
-                    return $value['reservationClass'];
-                }, array_keys($flights_details[$index]['segments']), $flights_details[$index]['segments']);
+                $classes[] = array_map(fn($index, $value) => $value['reservationClass'], array_keys($flights_details[$index]['segments']), $flights_details[$index]['segments']);
 
                 return [
                     'departure_date_time' => reset($flights_details[$index]['segments'])['departure']['date'] . ' ' . $flights_details[$index]['departure']['time'],
@@ -340,7 +316,7 @@ class IndexController extends AbstractController
             $data['flightsClass'] = $classes;
             $data['totalAvanceVol'] = $request->get('total_avance_vol');
             $data['price_marge_web_B2B'] = $price['marge_web_B2B'];
-            $data['token'] = json_decode($data['token'], true);
+            $data['token'] = json_decode((string) $data['token'], true);
 
             $uniqid = sha1(uniqid(mt_rand(), TRUE));
             if ($request->files->get('fichier') != null)
@@ -409,11 +385,11 @@ class IndexController extends AbstractController
             'configAffichage' => $configAffichage,
             'typeVol' => $_POST['typeVol'],
             'provider' => $_POST['provider'],
-            'departALG' => isset($_POST['departALG']) ? $_POST['departALG'] : null
+            'departALG' => $_POST['departALG'] ?? null
         ]);
     }
 
-    function formOccupations($index, $type, $nationality, $add_infant = false, $price, $nationalityDefault, $first_adult, $phoneCountrycode, $phoneCountrycodeDefault, $passagers)
+    function formOccupations($index, $type, $nationality, $add_infant = false, $price = null, $nationalityDefault = null, $first_adult = null, $phoneCountrycode = null, $phoneCountrycodeDefault = null, $passagers = null)
     {
         //$nationalityDefault = 'DZA-DZ';
 
@@ -433,37 +409,37 @@ class IndexController extends AbstractController
             'bebeavecsiege' => 'INS'
         ];
 
-        $form = $this->createFormBuilder()->create($index, FormType::class, array('label' => false, 'by_reference' => true))
+        $form = $this->createFormBuilder()->create($index, FormType::class, ['label' => false, 'by_reference' => true])
             ->add('type', HiddenType::class, ['data' => $code_type[$type]])
             ->add('specialService', HiddenType::class, ['data' => "BBML"])
-            ->add('sex', ChoiceType::class, array(
-                'choices' => array(
+            ->add('sex', ChoiceType::class, [
+                'choices' => [
                     'Femme' => 'F',
                     'Homme' => 'M'
-                )))
+                ]])
             ->add('firstname', TextType::class)
             ->add('lastname', TextType::class)
-            ->add('birthDate', TextType::class, array(
-                'attr' => array(
+            ->add('birthDate', TextType::class, [
+                'attr' => [
                     'data-mask' => '99-99-9999'
-                ),
+                ],
                 'required' => true,
-            ))
-            ->add('nationality', ChoiceType::class, array(
+            ])
+            ->add('nationality', ChoiceType::class, [
                 'choices' => array_flip(array_column($nationality, 'value', 'index')),
                 'data' => $nationalityDefault,
                 'attr' => [
                     'data-live-search' => 'true'
                 ]
-            ))
+            ])
             ->add('passportNumber', TextType::class, ['required' => isset($passagers['PassportNumber']) ? filter_var($passagers['PassportNumber']['Required'], FILTER_VALIDATE_BOOLEAN) : true])
-            ->add('passportExpirationDate', TextType::class, array(
-                'attr' => array(
+            ->add('passportExpirationDate', TextType::class, [
+                'attr' => [
                     'data-mask' => '99-99-9999'
-                ),
+                ],
                 'required' => isset($passagers['PassportExpiryDate']) ? filter_var($passagers['PassportExpiryDate']['Required'], FILTER_VALIDATE_BOOLEAN) : true,
 
-            ))
+            ])
             ->add('price_vente', HiddenType::class, ['data' => $price['total_vente'] / $price['number']])
             ->add('price_achat', HiddenType::class, ['data' => $price['total_achat'] / $price['number']]);
 
@@ -482,34 +458,34 @@ class IndexController extends AbstractController
         }
 
         if ($add_infant) {
-            $infant = $this->createFormBuilder()->create('infant', FormType::class, array('label' => false, 'by_reference' => true))
-                ->add('sex', ChoiceType::class, array(
-                    'choices' => array(
+            $infant = $this->createFormBuilder()->create('infant', FormType::class, ['label' => false, 'by_reference' => true])
+                ->add('sex', ChoiceType::class, [
+                    'choices' => [
                         'Femme' => 'F',
                         'Homme' => 'H'
-                    )))
+                    ]])
                 ->add('firstname', TextType::class, ['required' => true])
                 ->add('lastname', TextType::class, ['required' => true])
-                ->add('birthDate', TextType::class, array(
-                    'attr' => array(
+                ->add('birthDate', TextType::class, [
+                    'attr' => [
                         'data-mask' => '99-99-9999'
-                    ),
+                    ],
                     'required' => true
-                ))
-                ->add('nationality', ChoiceType::class, array(
+                ])
+                ->add('nationality', ChoiceType::class, [
                     'choices' => array_flip(array_column($nationality, 'value', 'index')),
                     'data' => $nationalityDefault,
                     'attr' => [
                         'data-live-search' => 'true'
                     ]
-                ))
+                ])
                 ->add('passportNumber', TextType::class, ['required' => true])
-                ->add('passportExpirationDate', TextType::class, array(
-                    'attr' => array(
+                ->add('passportExpirationDate', TextType::class, [
+                    'attr' => [
                         'data-mask' => '99-99-9999'
-                    ),
+                    ],
                     'required' => true
-                ))
+                ])
                 ->add('price_vente', HiddenType::class, ['data' => $price['total_vente'] / $price['number']])
                 ->add('price_achat', HiddenType::class, ['data' => $price['total_achat'] / $price['number']]);
             $form->add($infant);
@@ -518,9 +494,7 @@ class IndexController extends AbstractController
     }
 
 
-    /**
-     * @Route("/confirmation-reservation/{id}", name="confirmReservation")
-     */
+    #[Route(path: '/confirmation-reservation/{id}', name: 'confirmReservation')]
     public function success($id, WSAerien $WSAerien, Request $request)
     {
         $reservation = $WSAerien->DetailsReservation(['id' => $id]);
@@ -531,9 +505,7 @@ class IndexController extends AbstractController
     }
 
 
-    /**
-     * @Route("/vol-search", name="volSearch")
-     */
+    #[Route(path: '/vol-search', name: 'volSearch')]
     public function searchVol(Request $request, WSAerien $WSAerien)
     {
 
@@ -577,7 +549,7 @@ class IndexController extends AbstractController
                 $params['passagers'] = '&adult=' . $request->get('adulte') . '&child=' . $request->get('enfant') . '&infant=' . $request->get('bebe');
 
                 if ($request->get('allerRetour') == 1) {
-                    $date_debut = explode('/', $request->get('date_debut'));
+                    $date_debut = explode('/', (string) $request->get('date_debut'));
                     $date_debut[1] = $months[$date_debut[1]];
                     $date_debut = implode('-', $date_debut);
 
@@ -587,7 +559,7 @@ class IndexController extends AbstractController
                     $params['destinations'] = 'dep1=' . $request->get('codeDepartDe') . '&ret1=' . $request->get('codeArriveeA') . '&dtt1=' . $date_debut . '&cl1=' . $class;
 
                 } elseif ($request->get('allerRetour') == 2) {
-                    $debut_fin = explode(' - ', $request->get('date_debut_fin'));
+                    $debut_fin = explode(' - ', (string) $request->get('date_debut_fin'));
 
                     $date_debut = explode('/', $debut_fin[0]);
                     $date_debut[1] = $months[$date_debut[1]];
@@ -608,7 +580,7 @@ class IndexController extends AbstractController
                     $destinations = $destinations['destinations'];
 
                     $params['destinations'] = array_map(function ($index) use ($destinations, $class, $months) {
-                        $date = explode('/', $destinations[$index]['dateDepart']);
+                        $date = explode('/', (string) $destinations[$index]['dateDepart']);
                         $date[1] = $months[$date[1]];
                         $date = implode('-', $date);
 
@@ -659,19 +631,15 @@ class IndexController extends AbstractController
             $this->addFlash('danger', $exception->getMessage() . " - File: " . $exception->getFile() . " - Line: " . $exception->getLine());
         }
 
-        return $this->render($this->service->checkCustomTemplate('Aerien/filtre.html.twig'), array(
+        return $this->render($this->service->checkCustomTemplate('Aerien/filtre.html.twig'), [
             'classes' => $classes,
             'classe' => $request->get('classe'),
             'params' => null,
             'show' => false
-        ));
+        ]);
     }
 
-    /**
-     * @Route("/{departDe}/{arriveeA}/{allerRetour}/{date_debut}/{adulte}/{enfant}/{bebe}/{bebesiege}/{jeune}/{senior}/{classe}/{vol_direct}/{avec_baggages}/{remboursable}/{date_debut_fin}",
-     *     name="availibilityVol",
-     *     defaults={"departDe":"all", "arriveeA":"all", "allerRetour":2, "date_debut":"now", "adulte":"1", "enfant":"0", "bebe":"0", "bebesiege":"0", "jeune":"0", "senior":"0", "classe":1, "vol_direct":false, "avec_baggages":false, "remboursable":false, "date_debut_fin":"all"})
-     */
+    #[Route(path: '/{departDe}/{arriveeA}/{allerRetour}/{date_debut}/{adulte}/{enfant}/{bebe}/{bebesiege}/{jeune}/{senior}/{classe}/{vol_direct}/{avec_baggages}/{remboursable}/{date_debut_fin}', name: 'availibilityVol', defaults: ['departDe' => 'all', 'arriveeA' => 'all', 'allerRetour' => 2, 'date_debut' => 'now', 'adulte' => '1', 'enfant' => '0', 'bebe' => '0', 'bebesiege' => '0', 'jeune' => '0', 'senior' => '0', 'classe' => 1, 'vol_direct' => false, 'avec_baggages' => false, 'remboursable' => false, 'date_debut_fin' => 'all'])]
     public function filtreVol($departDe, $arriveeA, $allerRetour, $date_debut, $adulte, $enfant, $bebe, $bebesiege, $jeune, $senior, $classe, $vol_direct, $avec_baggages, $remboursable, $date_debut_fin,  Request $request, WSAerien $WSAerien, WSCMS $WSCMS): Response
     {
         $classes = $WSAerien->Classe();
@@ -679,8 +647,8 @@ class IndexController extends AbstractController
 
         $aeroports = $WSAerien->Aeroports()['Resultat'];
 
-        $search_recommended_departure = explode('###', $WSCMS->ConfigFrontOffice()['ConfigFrontOffice']['VOL']['SEARCH_DEPARTURE_RECOMMENDED']);
-        $search_recommended_arrival = explode('###', $WSCMS->ConfigFrontOffice()['ConfigFrontOffice']['VOL']['SEARCH_ARRIVAL_RECOMMENDED']);
+        $search_recommended_departure = explode('###', (string) $WSCMS->ConfigFrontOffice()['ConfigFrontOffice']['VOL']['SEARCH_DEPARTURE_RECOMMENDED']);
+        $search_recommended_arrival = explode('###', (string) $WSCMS->ConfigFrontOffice()['ConfigFrontOffice']['VOL']['SEARCH_ARRIVAL_RECOMMENDED']);
 
         $search_recommended_departure = (count($search_recommended_departure) > 1 ? $search_recommended_departure[1] : $search_recommended_departure[0]);
         $search_recommended_arrival = (count($search_recommended_arrival) > 1 ? $search_recommended_arrival[1] : $search_recommended_arrival[0]);
@@ -711,11 +679,11 @@ class IndexController extends AbstractController
 
         $bounds = [];
         if ($allerRetour == 1) {
-            if (strpos($departDe, '#') === false)
-                $departDe = preg_replace('/-/', '#', $departDe, 1);
+            if (!str_contains((string) $departDe, '#'))
+                $departDe = preg_replace('/-/', '#', (string) $departDe, 1);
 
-            if (strpos($arriveeA, '#') === false)
-                $arriveeA = preg_replace('/-/', '#', $arriveeA, 1);
+            if (!str_contains((string) $arriveeA, '#'))
+                $arriveeA = preg_replace('/-/', '#', (string) $arriveeA, 1);
 
            /* $departDe = trim(preg_replace('/-/', '#', $departDe, 1));
             $arriveeA = trim(preg_replace('/-/', '#', $arriveeA, 1));*/
@@ -723,7 +691,7 @@ class IndexController extends AbstractController
         }
 
         elseif ($allerRetour == 2) {
-            $d = explode(' - ', $date_debut_fin);
+            $d = explode(' - ', (string) $date_debut_fin);
 
             if (count($d) > 1) {
                 $date_debut = $d[0];
@@ -731,11 +699,11 @@ class IndexController extends AbstractController
             } else
                 $date_debut = $d[0];
 
-            if (strpos($departDe, '#') === false)
-                $departDe = preg_replace('/-/', '#', $departDe, 1);
+            if (!str_contains((string) $departDe, '#'))
+                $departDe = preg_replace('/-/', '#', (string) $departDe, 1);
 
-            if (strpos($arriveeA, '#') === false)
-                $arriveeA = preg_replace('/-/', '#', $arriveeA, 1);
+            if (!str_contains((string) $arriveeA, '#'))
+                $arriveeA = preg_replace('/-/', '#', (string) $arriveeA, 1);
 
            // $departDe = trim(preg_replace('/-/', '#', $departDe, 1));
            // $arriveeA = trim(preg_replace('/-/', '#', $arriveeA, 1));
@@ -744,20 +712,20 @@ class IndexController extends AbstractController
         else {
             $date_debut_fin = null;
             $date_debut = null;
-            $departDe = explode(',', $request->get('departDe'));
-            $arriveeA = explode(',', $request->get('arriveeA'));
+            $departDe = explode(',', (string) $request->get('departDe'));
+            $arriveeA = explode(',', (string) $request->get('arriveeA'));
 
            /* $departDe = explode(',', trim(preg_replace('/-/', '#', $request->get('departDe'))));
             $arriveeA = explode(',', trim(preg_replace('/-/', '#', $request->get('arriveeA'))));*/
-            $date = explode(',', $request->get('date_debut'));
+            $date = explode(',', (string) $request->get('date_debut'));
 
 
             for ($i = 0; $i < count($departDe); $i++) {
-                if (strpos($departDe[$i], '#') === false)
-                    $departDe[$i] = preg_replace('/-/', '#', $departDe[$i], 1);
+                if (!str_contains((string) $departDe[$i], '#'))
+                    $departDe[$i] = preg_replace('/-/', '#', (string) $departDe[$i], 1);
 
-                if (strpos($arriveeA[$i], '#') === false)
-                    $arriveeA[$i] = preg_replace('/-/', '#', $arriveeA[$i], 1);
+                if (!str_contains((string) $arriveeA[$i], '#'))
+                    $arriveeA[$i] = preg_replace('/-/', '#', (string) $arriveeA[$i], 1);
 
                 $destinations[$i] = [
                     'departDe' => $departDe[$i],
@@ -766,13 +734,11 @@ class IndexController extends AbstractController
                 ];
             }
 
-            $bounds = array_map(function($index) use ($destinations) {
-                return [
-                    'departureDate' => (new \DateTime(trim(str_replace('/', '-', $destinations[$index]['date']))))->format('Y-m-d'),
-                    'destination' => $destinations[$index]['arriveeA'],
-                    'origin' => $destinations[$index]['departDe']
-                ];
-            }, array_keys($destinations), $destinations);
+            $bounds = array_map(fn($index) => [
+                'departureDate' => (new \DateTime(trim(str_replace('/', '-', $destinations[$index]['date']))))->format('Y-m-d'),
+                'destination' => $destinations[$index]['arriveeA'],
+                'origin' => $destinations[$index]['departDe']
+            ], array_keys($destinations), $destinations);
 
             /*  $destinations = $_POST['multi']['destinations'];
 
@@ -807,7 +773,7 @@ class IndexController extends AbstractController
             'pax' => '1',
             'marge-ponctuel-b' => null,
             'pour-marge-ponctuel-b' => false,
-            'bounds' => $bounds ? $bounds : null
+            'bounds' => $bounds ?: null
         ];
 
         $availibility = $WSAerien->AvailibilityVol($params);
@@ -835,12 +801,12 @@ class IndexController extends AbstractController
             }
         }
 
-        return $this->render($this->service->checkCustomTemplate('Aerien/filtre.html.twig'), array(
+        return $this->render($this->service->checkCustomTemplate('Aerien/filtre.html.twig'), [
             'classes' => $classes,
             'classe' => $class,
             'availibility' => $availibility,
             'params' => $params,
             'show' => true // afficher des elts spécifique pour Rt avec xml
-        ));
+        ]);
     }
 }

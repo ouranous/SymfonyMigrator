@@ -16,9 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Validator\Constraints\Date;
 
-/**
- * @Route("/espace-affilie" ,name="espace_affilie_")
- */
+#[Route(path: '/espace-affilie', name: 'espace_affilie_')]
 class IndexController extends AbstractController
 {
     public function __construct(Generale $service, WSSejourHotel $sejourHotel, GeneraleExtension $extension)
@@ -28,9 +26,7 @@ class IndexController extends AbstractController
         $this->extension = $extension;
     }
 
-    /**
-     * @Route("/solde", name="solde")
-     */
+    #[Route(path: '/solde', name: 'solde')]
     public function solde(WSEspaceAffilie $affilie): Response
     {
         $solde = $affilie->Solde();
@@ -38,15 +34,13 @@ class IndexController extends AbstractController
         return new JsonResponse($solde);
     }
 
-    /**
-     * @Route("/reservations/sejour/{archive}", name="reservations" , defaults={"archive":0})
-     * @Route("/archive/reservations/sejour/{archive}", name="reservations_archive" , defaults={"archive":1})
-     */
+    #[Route(path: '/reservations/sejour/{archive}', name: 'reservations', defaults: ['archive' => 0])]
+    #[Route(path: '/archive/reservations/sejour/{archive}', name: 'reservations_archive', defaults: ['archive' => 1])]
     public function reservationsSH($archive, WSEspaceAffilie $affilie): Response
     {
-        $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
+        $endpoint = $archive ? json_decode((string) $_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
         if (isset($_GET['request']))
-            return new JsonResponse($affilie->Reservations(json_decode(base64_decode($_GET['request']), true), $endpoint));
+            return new JsonResponse($affilie->Reservations(json_decode(base64_decode((string) $_GET['request']), true), $endpoint));
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationSHT/reservations.html.twig'), [
             'hotels' => /*isset($WSCMS->Hotel()['Hotels']) ? $WSCMS->Hotel()['Hotels'] :*/ [],
@@ -54,15 +48,13 @@ class IndexController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/reservation/sejour/detail/{id}/{archive}", name="reservation_detail" , defaults={"archive":0})
-     * @Route("/archive/reservation/sejour/detail/{id}/{archive}", name="reservation_detail_archive" , defaults={"archive":1})
-     */
+    #[Route(path: '/reservation/sejour/detail/{id}/{archive}', name: 'reservation_detail', defaults: ['archive' => 0])]
+    #[Route(path: '/archive/reservation/sejour/detail/{id}/{archive}', name: 'reservation_detail_archive', defaults: ['archive' => 1])]
     public function detailsReservationsSH($id, $archive, WSSejourHotel $hotel, Trail $trail): Response
     {
         $trail->add('Liste Réservations', 'espace_affilie_reservations');
 
-        $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
+        $endpoint = $archive ? json_decode((string) $_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
 
         $detailReservation = $hotel->BookingDetails(["Booking" => $id], $endpoint);
 
@@ -72,27 +64,23 @@ class IndexController extends AbstractController
         }
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationSHT/details-reservation.html.twig'), [
-            'details' => isset($detailReservation['Booking']) ? $detailReservation['Booking'] : [],
+            'details' => $detailReservation['Booking'] ?? [],
             'archive' => $archive
         ]);
     }
 
-    /**
-     * @Route("/reservations/transfert", name="reservations_transfert")
-     */
+    #[Route(path: '/reservations/transfert', name: 'reservations_transfert')]
     public function reservationsT(WSEspaceAffilie $affilie): Response
     {
         if (isset($_GET['request']))
-            return new JsonResponse($affilie->ReservationsT(json_decode(base64_decode($_GET['request']), true)));
+            return new JsonResponse($affilie->ReservationsT(json_decode(base64_decode((string) $_GET['request']), true)));
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationT/reservations.html.twig'), [
             'hotels' => [],
         ]);
     }
 
-    /**
-     * @Route("/reservation/transfert/detail/{id}", name="detail_reservation_transfert")
-     */
+    #[Route(path: '/reservation/transfert/detail/{id}', name: 'detail_reservation_transfert')]
     public function detailsReservationsT($id, WSEspaceAffilie $affilie, Trail $trail , Request $request): Response
     {
 
@@ -112,13 +100,11 @@ class IndexController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/reservation/sejour/send-request-cancellation/{id}/{archive}", name="reservation_send_request_cancellation" , defaults={"archive":0})
-     * @Route("/archive/reservation/sejour/send-request-cancellation/{id}/{archive}", name="reservation_send_request_cancellation_archive" , defaults={"archive":1})
-     */
+    #[Route(path: '/reservation/sejour/send-request-cancellation/{id}/{archive}', name: 'reservation_send_request_cancellation', defaults: ['archive' => 0])]
+    #[Route(path: '/archive/reservation/sejour/send-request-cancellation/{id}/{archive}', name: 'reservation_send_request_cancellation_archive', defaults: ['archive' => 1])]
     public function sendRequestCancellation($id, $archive, WSSejourHotel $hotel): Response
     {
-        $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
+        $endpoint = $archive ? json_decode((string) $_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
         $res = $hotel->SendRequestCancellation([
             'id' => $id,
             'description' => $_POST['description']
@@ -128,9 +114,7 @@ class IndexController extends AbstractController
         #return $this->redirectToRoute('espace_affilie_reservation_detail', ['id' => $id]);
     }
 
-    /**
-     * @Route("/reservation/voyages/send-request-cancellation/{id}", name="reservation_send_request_cancellation_vo")
-     */
+    #[Route(path: '/reservation/voyages/send-request-cancellation/{id}', name: 'reservation_send_request_cancellation_vo')]
     public function sendRequestCancellationVO($id, WSVoyagesOrganise $voyage): Response
     {
 
@@ -144,20 +128,18 @@ class IndexController extends AbstractController
         #return $this->redirectToRoute('espace_affilie_reservation_detail', ['id' => $id]);
     }
 
-    /**
-     * @Route("/reservations/circuits/{type}/{themes}", name="reservations_circuitorganise", defaults={"type":"3,4","themes":null})
-     * @Route("/reservations/croisieres/{type}/{themes}", name="reservations_croisieres", defaults={"type":5,"themes":null})
-     * @Route("/reservations/voyages/{type}/{themes}", name="reservations_voyageorganise", defaults={"type":"1,2","themes":null})
-     * @Route("/reservations/omra/{type}/{themes}", name="reservations_omraorganise", defaults={"type":"6,7","themes":null})
-     * @Route("/reservations/package/{type}/{themes}", name="reservations_package", defaults={"type":"package","themes":null})
-     */
+    #[Route(path: '/reservations/circuits/{type}/{themes}', name: 'reservations_circuitorganise', defaults: ['type' => '3,4', 'themes' => null])]
+    #[Route(path: '/reservations/croisieres/{type}/{themes}', name: 'reservations_croisieres', defaults: ['type' => 5, 'themes' => null])]
+    #[Route(path: '/reservations/voyages/{type}/{themes}', name: 'reservations_voyageorganise', defaults: ['type' => '1,2', 'themes' => null])]
+    #[Route(path: '/reservations/omra/{type}/{themes}', name: 'reservations_omraorganise', defaults: ['type' => '6,7', 'themes' => null])]
+    #[Route(path: '/reservations/package/{type}/{themes}', name: 'reservations_package', defaults: ['type' => 'package', 'themes' => null])]
     public function reservationsVO($type, $themes, WSEspaceAffilie $affilie, Request $request): Response
     {
         if (isset($_GET['request']))
             if ($type == 'package')
-                return new JsonResponse($affilie->ReservationsPackage(json_decode(base64_decode($_GET['request']), true)));
+                return new JsonResponse($affilie->ReservationsPackage(json_decode(base64_decode((string) $_GET['request']), true)));
             else
-                return new JsonResponse($affilie->ReservationsVO(json_decode(base64_decode($_GET['request']), true)));
+                return new JsonResponse($affilie->ReservationsVO(json_decode(base64_decode((string) $_GET['request']), true)));
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationVO/reservations.html.twig'), [
             'type' => $type,
@@ -165,13 +147,11 @@ class IndexController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/reservation/circuits/detail/{id}", name="reservation_detail_circuitorganise")
-     * @Route("/reservation/croisieres/detail/{id}", name="reservation_detail_croisieres")
-     * @Route("/reservation/voyages/detail/{id}", name="reservation_detail_voyageorganise")
-     * @Route("/reservation/omra/detail/{id}", name="reservation_detail_omraorganise")
-     * @Route("/reservation/package/detail/{id}", name="reservation_detail_package")
-     */
+    #[Route(path: '/reservation/circuits/detail/{id}', name: 'reservation_detail_circuitorganise')]
+    #[Route(path: '/reservation/croisieres/detail/{id}', name: 'reservation_detail_croisieres')]
+    #[Route(path: '/reservation/voyages/detail/{id}', name: 'reservation_detail_voyageorganise')]
+    #[Route(path: '/reservation/omra/detail/{id}', name: 'reservation_detail_omraorganise')]
+    #[Route(path: '/reservation/package/detail/{id}', name: 'reservation_detail_package')]
     public function detailsReservationsVO($id, WSEspaceAffilie $affilie, Trail $trail, Request $request): Response
     {
         if ($request->get('_route') == 'espace_affilie_reservation_detail_package')
@@ -191,10 +171,8 @@ class IndexController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/load-demande-annulation/{id}/{code}/{archive}", name="load_demande_annulation" , defaults={"archive":0})
-     * @Route("/load-demande-annulation/{id}/{code}/{archive}", name="load_demande_annulation_archive" , defaults={"archive":1})
-     */
+    #[Route(path: '/load-demande-annulation/{id}/{code}/{archive}', name: 'load_demande_annulation', defaults: ['archive' => 0])]
+    #[Route(path: '/load-demande-annulation/{id}/{code}/{archive}', name: 'load_demande_annulation_archive', defaults: ['archive' => 1])]
     public function loadDemandeAnnulation($id,$code, $archive): Response
     {
 
@@ -207,14 +185,12 @@ class IndexController extends AbstractController
         return new Response($output);
     }
 
-    /**
-     * @Route("/annulation-reservation-sht/{id}/{archive}", name="annulation_reservation_sht" , defaults={"archive":0})
-     * @Route("/archive/annulation-reservation-sht/{id}/{archive}", name="annulation_reservation_sht_archive" , defaults={"archive":1})
-     */
+    #[Route(path: '/annulation-reservation-sht/{id}/{archive}', name: 'annulation_reservation_sht', defaults: ['archive' => 0])]
+    #[Route(path: '/archive/annulation-reservation-sht/{id}/{archive}', name: 'annulation_reservation_sht_archive', defaults: ['archive' => 1])]
     public function annulationRreservationSHT($id, $archive, Request $request): Response
     {
 
-        $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
+        $endpoint = $archive ? json_decode((string) $_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
         $bookingCancellation = $this->sejourHotel->BookingCancellation(['Booking' => $id, 'OnlyCancellationFees' => isset($_GET['only-cancellation-fees'])], $endpoint);
 
         $error = null;
@@ -239,14 +215,12 @@ class IndexController extends AbstractController
         #return $this->redirectToRoute('espace_affilie_reservation_detail', ['id' => $id]);
     }
 
-    /**
-     * @Route("/factures/{archive}", name="factures" , defaults={"archive":0})
-     * @Route("/archive/factures/{archive}", name="factures_archive" , defaults={"archive":1})
-     */
+    #[Route(path: '/factures/{archive}', name: 'factures', defaults: ['archive' => 0])]
+    #[Route(path: '/archive/factures/{archive}', name: 'factures_archive', defaults: ['archive' => 1])]
     public function facteurs($archive, WSEspaceAffilie $WSEspaceAffelie): Response
     {
         $client = $this->get('session')->get('client');
-        $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
+        $endpoint = $archive ? json_decode((string) $_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
 
         if (isset($client["amicale"]["configs"]["HIDE_LIST_FACTURE"]) && strtoupper($client["amicale"]["configs"]["HIDE_LIST_FACTURE"]) == "TRUE") {
             $this->addFlash('danger', 'accès refusé');
@@ -267,7 +241,7 @@ class IndexController extends AbstractController
         $factures = $WSEspaceAffelie->Factures($params, $endpoint)['Factures'];
         //dd($factures);
         if (isset($_GET['request']))
-            return new JsonResponse($WSEspaceAffelie->Factures(json_decode(base64_decode($_GET['request']), true), $endpoint));
+            return new JsonResponse($WSEspaceAffelie->Factures(json_decode(base64_decode((string) $_GET['request']), true), $endpoint));
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/factures.html.twig'), [
             'factures' => $factures,
@@ -275,13 +249,11 @@ class IndexController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/reglements/{archive}", name="reglements" , defaults={"archive":0})
-     * @Route("/archive/reglements/{archive}", name="reglements_archive" , defaults={"archive":1})
-     */
+    #[Route(path: '/reglements/{archive}', name: 'reglements', defaults: ['archive' => 0])]
+    #[Route(path: '/archive/reglements/{archive}', name: 'reglements_archive', defaults: ['archive' => 1])]
     public function reglements($archive, WSEspaceAffilie $WSEspaceAffilie): Response
     {
-        $endpoint = $archive ? json_decode($_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
+        $endpoint = $archive ? json_decode((string) $_SERVER['DOMAINE_ARCHIVE'], true)['url'] : null;
 
         $params = ['Paginator' => [
             'Page' => 1,
@@ -295,16 +267,14 @@ class IndexController extends AbstractController
         $reglements = $WSEspaceAffilie->Reglements($params, $endpoint)['Reglements'];
         //dd($reglements);
         if (isset($_GET['request']))
-            return new JsonResponse($WSEspaceAffilie->Reglements(json_decode(base64_decode($_GET['request']), true), $endpoint));
+            return new JsonResponse($WSEspaceAffilie->Reglements(json_decode(base64_decode((string) $_GET['request']), true), $endpoint));
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/reglements.html.twig'), [
             'reglements' => $reglements,
             'archive' => $archive
         ]);
     }
 
-    /**
-     * @Route("/balance", name="balance")
-     */
+    #[Route(path: '/balance', name: 'balance')]
     public function balanceClient(WSEspaceAffilie $WSEspaceAffilie, Request $request): Response
     {
 
@@ -325,9 +295,7 @@ class IndexController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/balance.html.twig'));
     }
 
-    /**
-     * @Route("/voyage", name="voyages")
-     */
+    #[Route(path: '/voyage', name: 'voyages')]
     public function voyages(WSEspaceAffilie $WSEspaceAffilie): Response
     {
         $params = ['Paginator' => [
@@ -338,27 +306,25 @@ class IndexController extends AbstractController
 
         //dd($WSEspaceAffilie->ReservationsVO($params));
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationVO/reservations.html.twig'), [
-            'voyages' => isset($WSEspaceAffilie->ReservationsVO($params)['Voyages']) ? $WSEspaceAffilie->ReservationsVO($params)['Voyages'] : [],
+            'voyages' => $WSEspaceAffilie->ReservationsVO($params)['Voyages'] ?? [],
         ]);
     }
 
 
 
-    /**
-     * @Route("/reservations/liste", name="reservations_liste")
-     */
+    #[Route(path: '/reservations/liste', name: 'reservations_liste')]
     public function reservationsListe(WSEspaceAffilie $affilie): Response
     {
 
         if (isset($_GET['request']))
-            return new JsonResponse($affilie->ReservationsListe(json_decode(base64_decode($_GET['request']), true)));
+            return new JsonResponse($affilie->ReservationsListe(json_decode(base64_decode((string) $_GET['request']), true)));
 
         $utlisateurs = $affilie->Utilisateurs([]);
 
 
         return $this->render($this->service->checkCustomTemplate('EspaceAffilie/ReservationAll/reservations.html.twig'), [
             'hotels' => [],
-            'utlisateurs' => isset($utlisateurs['clients']) ? $utlisateurs['clients'] : [],
+            'utlisateurs' => $utlisateurs['clients'] ?? [],
         ]);
     }
 

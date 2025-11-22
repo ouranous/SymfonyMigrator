@@ -17,9 +17,7 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Yaml\Yaml;
 
-/**
- * @Route("/front")
- */
+#[Route(path: '/front')]
 class FrontController extends AbstractController
 {
     public function __construct(Generale $service)
@@ -27,9 +25,7 @@ class FrontController extends AbstractController
         $this->service = $service;
     }
 
-    /**
-     * @Route("/maintenance-site", name="maintenance_site")
-     */
+    #[Route(path: '/maintenance-site', name: 'maintenance_site')]
     public function maintenanceSite(Request $request, Session $session)
     {
         if ($request->get('password') == 'adminoctasoft') {
@@ -55,7 +51,7 @@ class FrontController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
             if ($data['maintenance']) {
-                $array = ['ips' => explode(';', $data['ips']), 'dateFin' => $data['dateFin']];
+                $array = ['ips' => explode(';', (string) $data['ips']), 'dateFin' => $data['dateFin']];
                 file_put_contents('../var/site-en-maintenance.php', '<?php return ' . var_export($array, true) . ';');
             } elseif (file_exists('../var/site-en-maintenance.php')) unlink('../var/site-en-maintenance.php');
             $this->addFlash('success', "Opération terminé avec succès");
@@ -65,19 +61,15 @@ class FrontController extends AbstractController
         return $this->render('maintenance_site.html.twig', ['form' => $form->createView(), 'ip' => $request->getClientIp()]);
     }
 
-    /**
-     * @Route("/change-devise/{code}", name="change_devise")
-     */
+    #[Route(path: '/change-devise/{code}', name: 'change_devise')]
     public function changeDevise($code, WSCMS $WSCMS, Session $session): Response
     {
         $devises = array_column($WSCMS->Devise()['Devises'], null, 'code');
         $session->set('devise', $devises[$code]);
-        return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
+        return $this->redirect($_SERVER['HTTP_REFERER'] ?? '/');
     }
 
-    /**
-     * @Route("/config-traduction/{langues}", name="config_traduction")
-     */
+    #[Route(path: '/config-traduction/{langues}', name: 'config_traduction')]
     public function configTraduction($langues, Request $request)// php bin/console translation:update --domain=messages --format=yaml all --force
     {
         $traductions = json_decode($request->getContent(), true);
@@ -107,7 +99,7 @@ class FrontController extends AbstractController
         $allTranslations = [];
         $translation = [];
         foreach (explode(",", $langues) as $langue) {
-            $allTranslations[$langue] = array();
+            $allTranslations[$langue] = [];
             if (file_exists("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.$langue.yaml"))
                 $allTranslations[$langue] = Yaml::parse(file_get_contents("{$this->getParameter('kernel.project_dir')}/translations/messages+intl-icu.$langue.yaml"));
         }
@@ -120,9 +112,7 @@ class FrontController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/sitemap-robots")
-     */
+    #[Route(path: '/sitemap-robots')]
     public function seoSitemapRobots(Request $request)
     {
         $seo = json_decode($request->getContent(), true);
@@ -133,42 +123,32 @@ class FrontController extends AbstractController
         return new Response(1);
     }
 
-    /**
-     * @Route("/change-langue/{langue}", name="change_langue")
-     */
+    #[Route(path: '/change-langue/{langue}', name: 'change_langue')]
     public function changeLangue($langue, Session $session)
     {
         $session->set('langue-translat', $langue);
-        return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
+        return $this->redirect($_SERVER['HTTP_REFERER'] ?? '/');
     }
 
-    /**
-     * @Route ("/comming-soon", name="comming_soon")
-     */
+    #[Route(path: '/comming-soon', name: 'comming_soon')]
     public function coomingSoon()
     {
         return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
     }
 
-    /**
-     * @Route ("/villas-appartements", name="villas_appartement")
-     */
+    #[Route(path: '/villas-appartements', name: 'villas_appartement')]
     public function villasAppartement()
     {
         return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
     }
 
-    /**
-     * @Route ("/navette-aeroport", name="navette_aeroport")
-     */
+    #[Route(path: '/navette-aeroport', name: 'navette_aeroport')]
     public function navetteAeroport()
     {
         return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
     }
 
-    /**
-     * @Route ("/visa-assurances", name="visa_assurances")
-     */
+    #[Route(path: '/visa-assurances', name: 'visa_assurances')]
     public function visaAssurances()
     {
         return $this->render($this->service->checkCustomTemplate('comming-soon.html.twig'));
@@ -176,9 +156,7 @@ class FrontController extends AbstractController
 
     private $key_crypt = '$octa|soft@os#travel';
 
-    /**
-     * @Route("/script")
-     */
+    #[Route(path: '/script')]
     public function script(WSCMS $WSCMS): Response
     {
         $session = $this->get('session');
@@ -193,7 +171,7 @@ class FrontController extends AbstractController
 
         if (isset($_GET['countryCode'])) {
             $this->get('session')->set('DOMAINE_BACK', 'DOMAINE_BACK');
-            $countryCode = strtoupper($_GET['countryCode']);
+            $countryCode = strtoupper((string) $_GET['countryCode']);
             if (isset($_SERVER["DOMAINE_BACK_$countryCode"]))
                 $this->get('session')->set('DOMAINE_BACK', "DOMAINE_BACK_$countryCode");
         }
@@ -201,48 +179,40 @@ class FrontController extends AbstractController
         return new Response("<span style='color:green'>Opération terminée avec succès</span>");
     }
 
-    /**
-     * @Route("/check-cache-webservices",name="check_cache_webservices")
-     */
+    #[Route(path: '/check-cache-webservices', name: 'check_cache_webservices')]
     public function checkCacheWebservices(): Response
     {
         return new JsonResponse([
             'folder-existe' => is_dir('cache-webservices'),
-            'right-access' => substr(sprintf('%o', fileperms('cache-webservices')), -3) == '777',
+            'right-access' => str_ends_with(sprintf('%o', fileperms('cache-webservices')), '777'),
             'fileperms' => substr(sprintf('%o', fileperms('cache-webservices')), -3),
             'realpath' => realpath('cache-webservices')
         ]);
     }
 
-    /**
-     * @Route ("/create-file-condition-vente/{produit}")
-     */
+    #[Route(path: '/create-file-condition-vente/{produit}')]
     public function conditionVente($produit, WSCMS $WSCMS): Response
     {
         sleep(2);
-        file_put_contents("{$this->getParameter('kernel.project_dir')}/public/ConditionVente/condition_$produit.html", $WSCMS->ConditionVente(['produit' => $produit])['ConditionVente']["texte"]);
+        file_put_contents("{$this->getParameter('kernel.project_dir')}/public/ConditionVente/condition_$produit.html", $WSCMS->ConditionVente()['ConditionVente']["texte"]);
         return new Response("Operation successfully completed");
     }
 
-    /**
-     * @Route("/redirect-dev-route", name="redirect_dev_route")
-     */
+    #[Route(path: '/redirect-dev-route', name: 'redirect_dev_route')]
     public function redirectDevRouteAction()
     {
         $HTTP_HOST = $_SERVER['HTTP_HOST'];
         $HTTP_REFERER = $_SERVER['HTTP_REFERER'];
-        if (strpos($HTTP_REFERER, "index_dev.php/")) $HTTP_REFERER = str_replace('/index_dev.php', '', $HTTP_REFERER); else
+        if (strpos((string) $HTTP_REFERER, "index_dev.php/")) $HTTP_REFERER = str_replace('/index_dev.php', '', $HTTP_REFERER); else
             $HTTP_REFERER = str_replace($HTTP_HOST, $HTTP_HOST . '/index_dev.php', $HTTP_REFERER);
         return $this->redirect($HTTP_REFERER);
     }
 
-    /**
-     * @Route("/reset-cache-webservices/{name}", name="reset_cache_webservices", defaults={"name"="all"})
-     */
+    #[Route(path: '/reset-cache-webservices/{name}', name: 'reset_cache_webservices', defaults: ['name' => 'all'])]
     public function resetCacheWebServices($name,/*EntityManagerInterface $em,*/ Request $request): Response
     {
         if ($name == 'list') {
-            $dirs = array_filter(glob('cache-webservices/*'), 'is_dir');
+            $dirs = array_filter(glob('cache-webservices/*'), is_dir(...));
             $dirs = array_map(function ($d) {
                 $d = str_replace('cache-webservices/', '', $d);
                 return "Reset Cache <a target='_blank' href='/front/reset-cache-webservices/$d'>$d</a>";
@@ -251,9 +221,7 @@ class FrontController extends AbstractController
         }
         $endpoint = $request->headers->get('clienthost');
 
-        $sub_dir = array_filter($_SERVER, function ($v, $k) use ($endpoint) {
-            return strpos($k, 'DOMAINE_BACK') !== false && $v == $endpoint;
-        }, ARRAY_FILTER_USE_BOTH);
+        $sub_dir = array_filter($_SERVER, fn($v, $k) => str_contains((string) $k, 'DOMAINE_BACK') && $v == $endpoint, ARRAY_FILTER_USE_BOTH);
         if (!empty($sub_dir))
             $sub_dir = key($sub_dir);
         else

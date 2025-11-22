@@ -14,9 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 use Symfony\Component\Routing\Annotation\Route;
 
-/**
- * @Route("/packages")
- */
+#[Route(path: '/packages')]
 class IndexController extends AbstractController
 {
     public function __construct(Generale $service)
@@ -24,9 +22,7 @@ class IndexController extends AbstractController
         $this->service = $service;
     }
 
-    /**
-     * @Route("/list/{debut}/{fin}/{occupations}/{type}/{themes}/{destinations}/{pays}", options={"expose"=true}, name="front_package_liste", defaults={"type":1,"themes":"all","destinations":"all","pays":"all","occupations":"2","debut":"now","fin":null})
-     */
+    #[Route(path: '/list/{debut}/{fin}/{occupations}/{type}/{themes}/{destinations}/{pays}', options: ['expose' => true], name: 'front_package_liste', defaults: ['type' => 1, 'themes' => 'all', 'destinations' => 'all', 'pays' => 'all', 'occupations' => '2', 'debut' => 'now', 'fin' => null])]
     public function listPackages($debut, $fin, $occupations, $type, $themes, $destinations, $pays, Session $session, Request $request): Response
     {
         $session->set('last_route_params.front_package_liste', $request->get('_route_params'));
@@ -48,16 +44,14 @@ class IndexController extends AbstractController
 
     }
 
-    /**
-     * @Route("/json-packages/{type}", options={"expose"=true}, name="front_json_packages_liste")
-     */
+    #[Route(path: '/json-packages/{type}', options: ['expose' => true], name: 'front_json_packages_liste')]
     public function jsonPackage($type, WSVoyagesOrganise $voyagesOrganise)
     {
         $listeVoyages = $voyagesOrganise->ListePackage($_GET);
-        $voyages = array();
+        $voyages = [];
         foreach ($listeVoyages['Resultat'] as $voyage) {
             $_voyages = $voyage;
-            $_voyages['route'] = $this->get('router')->generate("front_package_details", array('slug' => $voyage['slug'], 'occupations' => $_GET['occupations']));
+            $_voyages['route'] = $this->get('router')->generate("front_package_details", ['slug' => $voyage['slug'], 'occupations' => $_GET['occupations']]);
             $voyages['Voyage'][] = $_voyages;
         }
         $voyages['filtre'] = $listeVoyages['filtre'];
@@ -65,9 +59,7 @@ class IndexController extends AbstractController
         return new JsonResponse($voyages);
     }
 
-    /**
-     * @Route("/tarifs-dispo/{slug}",  name="front_package_reservation", defaults={"slug":null})
-     */
+    #[Route(path: '/tarifs-dispo/{slug}', name: 'front_package_reservation', defaults: ['slug' => null])]
     public function reservationVoyages($slug, WSCMS $WSCMS, WSVoyagesOrganise $voyagesOrganise, Request $request, Trail $trail, Session $session): Response
     {
         $trail->add("Liste Voyages Organisés", "front_package_liste", $session->get('last_route_params.front_package_liste', []));
@@ -93,7 +85,7 @@ class IndexController extends AbstractController
 
         if (isset($preReservationPackage['Error'])) {
             $this->addFlash('danger', $preReservationPackage['Error']);
-            return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
+            return $this->redirect($_SERVER['HTTP_REFERER'] ?? '/');
         }
 
         $pointsventes = array_map(function ($item) {
@@ -127,9 +119,7 @@ class IndexController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/confirmation/{id}",  name="confirmation_package")
-     */
+    #[Route(path: '/confirmation/{id}', name: 'confirmation_package')]
     public function confirmation($id, WSEspaceAffilie $espaceAffilie, Trail $trail, Session $session): Response
     {
         $reservation = $espaceAffilie->DetailsReservationsPackage($id)['Book'];
@@ -142,9 +132,7 @@ class IndexController extends AbstractController
         );
     }
 
-    /**
-     * @Route("/{slug}/{occupations}", options={"expose"=true}, name="front_package_details", defaults={"occupations":"2"})
-     */
+    #[Route(path: '/{slug}/{occupations}', options: ['expose' => true], name: 'front_package_details', defaults: ['occupations' => '2'])]
     public function detailsPackage($slug, $occupations, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session): Response
     {
 
@@ -152,7 +140,7 @@ class IndexController extends AbstractController
 
         $trail->add("Liste Voyages Organisés", "front_package_liste", $session->get('last_route_params.front_package_liste', []));
 
-        $configAffichage = array();
+        $configAffichage = [];
         if (!is_null($WSCMS->ConfigFrontOffice()))
             $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         $facebook = $WSCMS->ReseauxSociaux()['ReseauxSociaux']['facebook'];

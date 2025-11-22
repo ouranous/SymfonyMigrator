@@ -10,7 +10,7 @@ class WSEspaceAffilie
 
     public function __construct(Generale $generale)
     {
-        $this->webService = [$generale, 'WebService'];
+        $this->webService = $generale->WebService(...);
     }
 
     public function Subscribe($params = [])

@@ -14,9 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
-/**
- * @Route("/locationVoiture")
- */
+#[Route(path: '/locationVoiture')]
 class IndexController extends AbstractController
 {
     public function __construct(Generale $service, WSLocationVoiture $WSLocationVoiture)
@@ -34,11 +32,11 @@ class IndexController extends AbstractController
         $dateDebutFin = $request->get('date_debut_fin');
         $dateDebut = null;
         $dateFin = null;
-        $modelesXml = array();
+        $modelesXml = [];
         $nbreJourLocation = null;
 
         if ($request->isMethod('POST')) {
-            $d = explode('-', $dateDebutFin);
+            $d = explode('-', (string) $dateDebutFin);
 
             $dateDebut = trim(str_replace('/', '-', $d[0]));
             $dateFin = trim(str_replace('/', '-', $d[1]));
@@ -59,7 +57,7 @@ class IndexController extends AbstractController
             ]);
         }
 
-        return $this->render($this->service->checkCustomTemplate('LocationVoiture/availibility.html.twig'), array(
+        return $this->render($this->service->checkCustomTemplate('LocationVoiture/availibility.html.twig'), [
                 'lieuArrivee' => $lieuArrivee,
                 'lieuDepart' => $lieuDepart,
                 'lieux' => $lieux,
@@ -69,7 +67,7 @@ class IndexController extends AbstractController
                 'nbreJourLocation' => $nbreJourLocation,
                 'dateDebutFin' => $dateDebutFin,
                 'source' => 'all'
-            )
+            ]
         );
     }
 
@@ -114,7 +112,7 @@ class IndexController extends AbstractController
                 'montant' => $checkRate['Resultat']['car']['totalAmount']
             ]);
 
-            $configAffichage = array();
+            $configAffichage = [];
             if (!is_null($WSCMS->ConfigFrontOffice()))
                 $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
 
@@ -129,7 +127,7 @@ class IndexController extends AbstractController
 
             $nbreJourLocation = (new \DateTime($request->get('date_dep')))->diff((new \DateTime($request->get('date_arr'))))->days;
 
-            $data = array();
+            $data = [];
             $data['saison_supp'] = null;
             $data['id_voiture'] = $checkRate['Resultat']['carId'];
             $data['id_client'] = $request->get('id_client');
@@ -138,7 +136,7 @@ class IndexController extends AbstractController
             $data['lieuDep'] = $request->get('lieu_dep');
             $data['lieuArr'] = $request->get('lieu_arr');
 
-            $dates = array((new \DateTime($request->get('date_dep')))->format('Y-m-d'));
+            $dates = [(new \DateTime($request->get('date_dep')))->format('Y-m-d')];
             for ($i = 1; $i < $nbreJourLocation; $i++) {
                 $dates[] = date('Y-m-d', strtotime(end($dates) . ' +1 day'));
             }
@@ -171,7 +169,7 @@ class IndexController extends AbstractController
                 ]
             ];
         }
-        return $this->render($this->service->checkCustomTemplate('LocationVoiture/tarifsDispo.html.twig'), array(
+        return $this->render($this->service->checkCustomTemplate('LocationVoiture/tarifsDispo.html.twig'), [
                 'source' => $request->get('source_xml'),
                 'checkRate' => $checkRate,
                 'lieu_depart' => $libelleLieuDep,
@@ -187,37 +185,37 @@ class IndexController extends AbstractController
                 'configAffichage' => $configAffichage,
                 'data' => base64_encode(serialize($data)),
                 'params' => $params
-            )
+            ]
         );
     }
 
     public function saveReservationLocation(Request $request, WSLocationVoiture $WSLocationVoiture, WSCMS $WSCMS, SluggerInterface $slugger): Response
     {
-        foreach (explode('os2023-04-12', $request->get('params')) as $key => $item)
+        foreach (explode('os2023-04-12', (string) $request->get('params')) as $key => $item)
             $param[$key] = $item;
 
-        $data = unserialize(base64_decode($request->get('data')));
+        $data = unserialize(base64_decode((string) $request->get('data')));
 
         if ($request->get('optionsId')) {
-            foreach (explode(',', $request->get('optionsId')) as $id => $key) {
-                $options[$key] = array(
-                    'Prix' => explode(',', $request->get('optionsPrice'))[$id],
-                    'PrixAchat' => explode(',', $request->get('optionsPrice'))[$id],
-                    'Libelle' => explode(',', $request->get('optionsName'))[$id],
+            foreach (explode(',', (string) $request->get('optionsId')) as $id => $key) {
+                $options[$key] = [
+                    'Prix' => explode(',', (string) $request->get('optionsPrice'))[$id],
+                    'PrixAchat' => explode(',', (string) $request->get('optionsPrice'))[$id],
+                    'Libelle' => explode(',', (string) $request->get('optionsName'))[$id],
                     'Supplement' => null
-                );
-                $supp_commun[$key] = array(
+                ];
+                $supp_commun[$key] = [
                     'supp' => null,
-                    'libelle' => explode(',', $request->get('optionsName'))[$id],
-                    'tarif' => explode(',', $request->get('optionsPrice'))[$id],
+                    'libelle' => explode(',', (string) $request->get('optionsName'))[$id],
+                    'tarif' => explode(',', (string) $request->get('optionsPrice'))[$id],
                     'tarif_achat' => null
-                );
+                ];
             }
 
             $data['voitureSel']['total']['tarif_voiture'] = $request->get('total');
             $data['voitureSel']['total']['supp_commun'] = $supp_commun;
 
-            $dates = array((new \DateTime($param[4]))->format('Y-m-d'));
+            $dates = [(new \DateTime($param[4]))->format('Y-m-d')];
             for ($i = 1; $i < $request->get('nbreJrsLocation'); $i++) {
                 $dates[] = date('Y-m-d', strtotime(end($dates) . ' +1 day'));
             }
@@ -226,10 +224,10 @@ class IndexController extends AbstractController
             }
         }
 
-        foreach (json_decode($request->get('tarifInclus')) as $tarif) {
+        foreach (json_decode((string) $request->get('tarifInclus')) as $tarif) {
             $tarifCode [] = $tarif->code;
         }
-        foreach (json_decode($request->get('annulation')) as $annulation) {
+        foreach (json_decode((string) $request->get('annulation')) as $annulation) {
             $annulationDescr [] = $annulation->description;
         }
 
@@ -252,7 +250,7 @@ class IndexController extends AbstractController
         $data['param']['conditionsLocation'] = $request->get('conditionsLocation');
         $data['param']['totalOptions'] = $request->get('totalOptions');
         $data['param']['totalOptionsAchat'] = $request->get('totalOptionsAchat');
-        $data['param']['logs'] = json_decode($request->get('logs'), true);
+        $data['param']['logs'] = json_decode((string) $request->get('logs'), true);
 
         $resultat = $WSLocationVoiture->saveCars($data);
 
@@ -284,12 +282,12 @@ class IndexController extends AbstractController
             $resultReservation = $WSLocationVoiture->ConfirmBook([
                 'id' => $id,
                 'confirm' => $request->get('confirm'),
-                'paramsModifs' => json_decode($request->get('amp;paramsModifs'), true),
+                'paramsModifs' => json_decode((string) $request->get('amp;paramsModifs'), true),
             ]);
 
             if (array_key_exists('id', $resultReservation['Resultat']) and $resultReservation['Resultat']['bookingProviderDetails']['detailsVoiture']['availibility'] == 1) {
                 $ConfigurationPayement = $WSCMS->ConfigurationPayement()['ConfigurationPayement'];
-                $route_confir = $this->generateUrl('confirmationReservation', ['id' => $id, 'slug' => $slug, 'Paiement' => isset($_GET['Paiement']) ? $_GET['Paiement'] : 'Agence'], 0);
+                $route_confir = $this->generateUrl('confirmationReservation', ['id' => $id, 'slug' => $slug, 'Paiement' => $_GET['Paiement'] ?? 'Agence'], 0);
                 $url_echec = $this->generateUrl('echec_sejour', [], 0);
                 return $this->redirect("{$this->service->domaineBack()}/payment-electronique/2/{$id}/LV?url_succes=$route_confir&url_echec=$url_echec&configPayement={$request->get('configPayement')}");
             }
@@ -310,11 +308,11 @@ class IndexController extends AbstractController
             'id' => $id
         ]);
 
-        return $this->render($this->service->checkCustomTemplate('LocationVoiture/success.html.twig'), array(
+        return $this->render($this->service->checkCustomTemplate('LocationVoiture/success.html.twig'), [
                 'success' => $reservation,
                 'response' => $response,
                 'paramsModifs' => json_encode($paramsModifs)
-            )
+            ]
         );
     }
 }

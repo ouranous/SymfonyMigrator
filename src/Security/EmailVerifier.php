@@ -14,19 +14,8 @@ use Twig\Environment;
 
 class EmailVerifier
 {
-    private $verifyEmailHelper;
-    private $mailer;
-    private $WSCMS;
-    private $twig;
-    private $entityManager;
-
-    public function __construct(VerifyEmailHelperInterface $helper, MailerInterface $mailer, EntityManagerInterface $manager,WSCMS $WSCMS, Environment $twig)
+    public function __construct(private readonly VerifyEmailHelperInterface $verifyEmailHelper, private readonly MailerInterface $mailer, private readonly EntityManagerInterface $entityManager, private readonly WSCMS $WSCMS, private readonly Environment $twig)
     {
-        $this->verifyEmailHelper = $helper;
-        $this->mailer = $mailer;
-        $this->WSCMS = $WSCMS;
-        $this->twig = $twig;
-        $this->entityManager = $manager;
     }
 
     public function sendEmailConfirmation(string $verifyEmailRouteName, UserInterface $user, TemplatedEmail $email): void

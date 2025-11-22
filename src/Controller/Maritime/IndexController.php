@@ -23,9 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
 
-/**
- * @Route("/maritime")
- */
+#[Route(path: '/maritime')]
 class IndexController extends AbstractController
 {
     public function __construct(Generale $service, WSMaritime $WSMaritime, Session $session, EntityManagerInterface $em)
@@ -36,12 +34,10 @@ class IndexController extends AbstractController
         $this->session = $session;
     }
 
-    /**
-     * @Route("/filtre", name="filtre")
-     */
+    #[Route(path: '/filtre', name: 'filtre')]
     public function filtreMaritime(Request $request) : Response
     {
-        $ages= array();
+        $ages= [];
         if ($request->get('adulte') > 0)
             for ($i = 1; $i <= $request->get('adulte'); $i++)
                 $ages['adulte'][] = $request->get("age_adulte_$i");
@@ -88,14 +84,12 @@ class IndexController extends AbstractController
     }
 
 
-    /**
-     * @Route("/liste-ajax", name="liste_ajax")
-     */
+    #[Route(path: '/liste-ajax', name: 'liste_ajax')]
     public function listeAjax(Request $request, WSMaritime $WSMaritime): Response
     {
         $error = null;
         $sailings = null;
-        $fraisServiceFour = array();
+        $fraisServiceFour = [];
 
         $params = [
             'route_aller' => $this->session->get('route_aller'),
@@ -134,7 +128,7 @@ class IndexController extends AbstractController
             $arrayResult['error'] = $resultat['Resultat']['arrayResult']['errorMessage'];
         }
         elseif (empty($resultat['Resultat']['arrayResult'])) {
-            $arrayResult = array();
+            $arrayResult = [];
         }
         else {
             $this->session->set('arrayResult', $resultat['Resultat']['arrayResult']);
@@ -172,18 +166,16 @@ class IndexController extends AbstractController
             return $this->redirectToRoute('liste');
         }
 
-        $html = $this->renderView('FrontCommun/Maritime/ajax_liste.html.twig', array(
+        $html = $this->renderView('FrontCommun/Maritime/ajax_liste.html.twig', [
             'arrayResult' => $arrayResult,
             'error' => $error,
             '_sailings' => $sailings,
             'fraisService' => $fraisServiceFour
-        ));
+        ]);
         return new Response($html);
     }
 
-    /**
-     * @Route("/liste", name="liste")
-     */
+    #[Route(path: '/liste', name: 'liste')]
     public function liste(Request $request, WSMaritime $WSMaritime): Response
     {
         $routes = $WSMaritime->Routes();
@@ -195,9 +187,7 @@ class IndexController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/cabine/{id}/{provider}", name="cabine_details")
-     */
+    #[Route(path: '/cabine/{id}/{provider}', name: 'cabine_details')]
     public function Cabine($id, $provider, Request $request, WSMaritime $WSMaritime)
     {
         $sessionID = $this->session->get('sessionID');
@@ -323,7 +313,7 @@ class IndexController extends AbstractController
                     $this->session->set('prixmeals2', $result_meal['Meals']['prixmeals2']);
                     $this->session->set('meals2', $result_meal['Meals']['meals2']);
                     $index_cabine = $request->get('index_aller') . ',' . $request->get('index_retour');
-                    return $this->redirect($this->generateUrl('meals_details', array('cabines' => $index_cabine, 'provider' => $provider)));
+                    return $this->redirect($this->generateUrl('meals_details', ['cabines' => $index_cabine, 'provider' => $provider]));
                 }
                 else {
                     $accommodationcode['1'] = $request->get('aller');
@@ -342,23 +332,21 @@ class IndexController extends AbstractController
                     $this->session->set('sailings', $sailings);
                     foreach ($sailings[0]['prices'] as $price)
                         if ($price['AccommodationCode'] == $request->get('aller'))
-                            $response['prixAller'] = array('GrossTotal' => $price['GrossTotal'], 'TicketTotal' => $price['TicketTotal']);
+                            $response['prixAller'] = ['GrossTotal' => $price['GrossTotal'], 'TicketTotal' => $price['TicketTotal']];
                     if ($request->get('retour'))
                         foreach ($sailings[1]['prices'] as $price)
                             if ($price['AccommodationCode'] == $request->get('retour'))
-                                $response['prixRetour'] = array('GrossTotal' => $price['GrossTotal'], 'TicketTotal' => $price['TicketTotal']);
+                                $response['prixRetour'] = ['GrossTotal' => $price['GrossTotal'], 'TicketTotal' => $price['TicketTotal']];
 
                     return new JsonResponse($response);
                 }
             }
         }
 
-        $prices = array();
+        $prices = [];
         foreach ($sailings as $k => $sailing) {
             $sort_prices = $sailing['prices'];
-            usort($sort_prices, function ($a, $b) {
-                return $a['TicketTotal'] > $b['TicketTotal'];
-            });
+            usort($sort_prices, fn($a, $b) => $a['TicketTotal'] > $b['TicketTotal']);
             $prices[$k] = $sort_prices[0]["Index"];
         }
 
@@ -368,19 +356,17 @@ class IndexController extends AbstractController
         ];
         $fraisService = $WSMaritime->getPriceFraisService($params_frais);
 
-        return $this->render('FrontCommun/Maritime/cabine.html.twig', array(
+        return $this->render('FrontCommun/Maritime/cabine.html.twig', [
             'prices' => $prices,
             'provider' => $provider,
             'mettreAJourPrix' => $provider_proprietaire == 'grimaldi',//,false
             'sailings' => $sailings,
             'fraisService' => $fraisService['Resultat'],
             'id' => $id,
-        ));
+        ]);
     }
 
-    /**
-     * @Route("/meals-details/{cabines}/{provider}", name="meals_details")
-     */
+    #[Route(path: '/meals-details/{cabines}/{provider}', name: 'meals_details')]
     public function Meals($cabines, $provider, Request $request, WSMaritime $WSMaritime)
     {
         $sailings = $this->session->get('sailings');
@@ -424,8 +410,8 @@ class IndexController extends AbstractController
         if ($request->isMethod('POST')) {
             $arrayMealsAller = $request->get('meals_aller');
             $arrayMealsRetour = $request->get('meals_retour');
-            $meals_aller_quantite = array();
-            $meals_retour_quantite = array();
+            $meals_aller_quantite = [];
+            $meals_retour_quantite = [];
 
             if ($arrayMealsAller and count($arrayMealsAller) > 0) {
                 foreach ($arrayMealsAller as $id) {
@@ -463,12 +449,12 @@ class IndexController extends AbstractController
             $array['coupon'] = $this->session->get('coupon');
             $array['session'] = $this->session->get('sessionID');
             $array['type'] = $this->session->get('type');
-            $mealsAller = array();
+            $mealsAller = [];
             if ($arrayMealsAller and count($arrayMealsAller) > 0) {
                 $codeMeals = array_column($this->session->get('meals1'), null, 'id');
                 foreach ($arrayMealsAller as $id) {
                     if ($id != "") {
-                        $ligne = array();
+                        $ligne = [];
                         $ligne['code'] = $codeMeals[$id]['code'];
                         $ligne['quantite'] = $meals_aller_quantite["meals_aller_quantite_$id"];
                         $mealsAller[] = $ligne;
@@ -476,12 +462,12 @@ class IndexController extends AbstractController
                 }
             }
 
-            $mealsRetour = array();
+            $mealsRetour = [];
             if ($arrayMealsRetour and count($arrayMealsRetour) > 0) {
                 $codeMeals = array_column($this->session->get('meals2'), null, 'id');
                 foreach ($arrayMealsRetour as $id) {
                     if ($id != "") {
-                        $ligne = array();
+                        $ligne = [];
                         $ligne['code'] = $codeMeals[$id]['code'];
                         $ligne['quantite'] = $meals_retour_quantite["meals_retour_quantite_$id"];
                         $mealsRetour[] = $ligne;
@@ -495,7 +481,7 @@ class IndexController extends AbstractController
             $this->session->set('meals_aller', $mealsAller);
             $this->session->set('meals_retour', $mealsRetour);
 
-            $accommodationcode = array();
+            $accommodationcode = [];
 
             if (isset($sailings[0]['prices'][$index_cabine[0]]['AccommodationCode']))
                 $accommodationcode['1'] = $sailings[0]['prices'][$index_cabine[0]]['AccommodationCode'];
@@ -513,7 +499,7 @@ class IndexController extends AbstractController
             $pricesAvecMeals = $WSMaritime->getPricesAvecMeals($params);
 
             $this->session->set('details', $pricesAvecMeals['Prices']) ;
-            return $this->redirect($this->generateUrl('maritime_details', array('provider' => $provider)));
+            return $this->redirect($this->generateUrl('maritime_details', ['provider' => $provider]));
         }
 
         $params_frais = [
@@ -531,7 +517,7 @@ class IndexController extends AbstractController
             $nbrPax2 = $array['adulte_differt'] + $array['enfant_differt'];
         //}
 
-        return $this->render('FrontCommun/Maritime/meals.html.twig', array(
+        return $this->render('FrontCommun/Maritime/meals.html.twig', [
             'nbrPax1' => $nbrPax1,
             'nbrPax2' => $nbrPax2,
             'prixmeals1' => $prixmeals1,
@@ -543,16 +529,14 @@ class IndexController extends AbstractController
             'meals1' => $meals1,
             'meals2' => $meals2,
             'fraisService' => $fraisService['Resultat'],
-        ));
+        ]);
     }
 
-    /**
-     * @Route("/maritime_details/{provider}", name="maritime_details")
-     */
+    #[Route(path: '/maritime_details/{provider}', name: 'maritime_details')]
     public function Details($provider, Request $request, WSMaritime $WSMaritime, WSCMS $WSCMS, EntityManagerInterface $em): Response
     {
-        $mandatoryPax = array();
-        $pays = array();
+        $mandatoryPax = [];
+        $pays = [];
         $_pays = $WSCMS->Pays()['Pays'];
         foreach ($_pays as $pay)
             $pays[$pay['name']] = $pay['code'];
@@ -566,7 +550,7 @@ class IndexController extends AbstractController
 
         $timbre = $details['timbre'];
 
-        $adulte_ageRange = array(); $enfant_ageRange = array(); $bebe_ageRange = array();
+        $adulte_ageRange = []; $enfant_ageRange = []; $bebe_ageRange = [];
         if (isset($sailings[0]['passagers'])) {
 
             foreach ($sailings[0]['passagers'] as $passager) {
@@ -603,63 +587,63 @@ class IndexController extends AbstractController
         }
 
         $form = $this->createFormBuilder()
-            ->add('nomPrenom', TextType::class, array('required' => false))
-            ->add('tel', TextType::class, array(
+            ->add('nomPrenom', TextType::class, ['required' => false])
+            ->add('tel', TextType::class, [
                 'required' => false
-            ))
+            ])
             ->add('gsm')
-            ->add('adresse', TextType::class, array('required' => false))
-            ->add('ville', TextType::class, array('required' => false))
+            ->add('adresse', TextType::class, ['required' => false])
+            ->add('ville', TextType::class, ['required' => false])
             ->add('email', EmailType::class)
             ->add("gsm2")
-            ->add("tel2", TextType::class, array('required' => false));
+            ->add("tel2", TextType::class, ['required' => false]);
 
-        $vehicules = array();
+        $vehicules = [];
         $ordre = 0;
         $lengths = $this->session->get('lengths');
 
         foreach ($sailings[0]['prices']['details'] as $k => $vehicule) {
             if ($vehicule['Type'] == 'VE' or $vehicule['Type'] == 'MO') {
                 $ordre++;
-                $ligne = array();
+                $ligne = [];
                 $ligne['libelle'] = $vehicule['CategoryDescription'];
                 $ligne['quantite'] = $vehicule['Quantity'];
                 $vehicules[] = $ligne;
-                $form->add("vehicule_PlateNumber" . $ordre, TextType::class, array('data' => '', 'attr' => array('maxlength' => 15)));
-                $form->add("vehicule_Description" . $ordre, TextType::class, array('data' => '', 'attr' => array('maxlength' => 20)));
-                $form->add("vehicule_nationality" . $ordre, ChoiceType::class, array(
+                $form->add("vehicule_PlateNumber" . $ordre, TextType::class, ['data' => '', 'attr' => ['maxlength' => 15]]);
+                $form->add("vehicule_Description" . $ordre, TextType::class, ['data' => '', 'attr' => ['maxlength' => 20]]);
+                $form->add("vehicule_nationality" . $ordre, ChoiceType::class, [
                     'required' => true,
                     'placeholder' => '« choisissez votre pays »',
                     'choices' => $pays,
                     'data' => ''
-                ));
-                $form->add("vehicule_index" . $ordre, HiddenType::class, array('data' => $vehicule['Index']));
-                $form->add("vehicule_code" . $ordre, HiddenType::class, array('data' => isset($vehicule['CategoryCode']) ? $vehicule['CategoryCode'] : ''));
-                $form->add("vehicule_length" . $ordre, HiddenType::class, array('data' => $lengths[$ordre - 1]));
+                ]);
+                $form->add("vehicule_index" . $ordre, HiddenType::class, ['data' => $vehicule['Index']]);
+                $form->add("vehicule_code" . $ordre, HiddenType::class, ['data' => $vehicule['CategoryCode'] ?? '']);
+                $form->add("vehicule_length" . $ordre, HiddenType::class, ['data' => $lengths[$ordre - 1]]);
             }
         }
-        $vehicules_differt = array();
+        $vehicules_differt = [];
         $ordre = 0;
         $lengths = $this->session->get('lengths_differt');
         if ($this->session->get('type') == 'retour-differt') {
             foreach ($sailings[1]['prices']['details'] as $k => $vehicule) {
                 if ($vehicule['Type'] == 'VE' or $vehicule['Type'] == 'MO') {
                     $ordre++;
-                    $ligne = array();
+                    $ligne = [];
                     $ligne['libelle'] = $vehicule['CategoryDescription'];
                     $ligne['quantite'] = $vehicule['Quantity'];
                     $vehicules_differt[] = $ligne;
-                    $form->add("vehicule_differt_PlateNumber" . $ordre, TextType::class, array('data' => '', 'attr' => array('maxlength' => 15)));
-                    $form->add("vehicule_differt_Description" . $ordre, TextType::class, array('data' => '', 'attr' => array('maxlength' => 20)));
-                    $form->add("vehicule_differt_nationality" . $ordre, ChoiceType::class, array(
+                    $form->add("vehicule_differt_PlateNumber" . $ordre, TextType::class, ['data' => '', 'attr' => ['maxlength' => 15]]);
+                    $form->add("vehicule_differt_Description" . $ordre, TextType::class, ['data' => '', 'attr' => ['maxlength' => 20]]);
+                    $form->add("vehicule_differt_nationality" . $ordre, ChoiceType::class, [
                         'required' => true,
                         'placeholder' => '« choisissez votre pays »',
                         'choices' => $pays,
                         'data' => ''
-                    ));
-                    $form->add("vehicule_differt_index" . $ordre, HiddenType::class, array('data' => $vehicule['Index']));
-                    $form->add("vehicule_differt_code" . $ordre, HiddenType::class, array('data' => isset($vehicule['CategoryCode']) ? $vehicule['CategoryCode'] : ''));
-                    $form->add("vehicule_differt_length" . $ordre, HiddenType::class, array('data' => $lengths[$ordre - 1]));
+                    ]);
+                    $form->add("vehicule_differt_index" . $ordre, HiddenType::class, ['data' => $vehicule['Index']]);
+                    $form->add("vehicule_differt_code" . $ordre, HiddenType::class, ['data' => $vehicule['CategoryCode'] ?? '']);
+                    $form->add("vehicule_differt_length" . $ordre, HiddenType::class, ['data' => $lengths[$ordre - 1]]);
                 }
             }
         }
@@ -685,77 +669,77 @@ class IndexController extends AbstractController
                 for ($i = 1; $i <= $this->session->get('adulte_differt'); $i++) {
                     if (isset($mandatory[$i]['Name']))
                         $mandatoryPax = $mandatory[$i];
-                    $form->add("passager_adulte_differt_nom" . $i, TextType::class, array('data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 20))));
-                    $form->add("passager_adulte_differt_prenom" . $i, TextType::class, array('data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 15))));
-                    $form->add("passager_adulte_differt_principale" . $i, RadioType::class, array('required' => false, 'label' => 'Principale', 'attr' => ['class' => 'adulte-principale']));
-                    $form->add("passager_adulte_differt_pmr" . $i, CheckboxType::class, array('required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite'));
-                    $form->add("passager_adulte_differt_sex" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_adulte_differt_nom" . $i, TextType::class, ['data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 20])]);
+                    $form->add("passager_adulte_differt_prenom" . $i, TextType::class, ['data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 15])]);
+                    $form->add("passager_adulte_differt_principale" . $i, RadioType::class, ['required' => false, 'label' => 'Principale', 'attr' => ['class' => 'adulte-principale']]);
+                    $form->add("passager_adulte_differt_pmr" . $i, CheckboxType::class, ['required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite']);
+                    $form->add("passager_adulte_differt_sex" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Masculin' => 'M',
                                 'Féminin' => 'F',
-                            ), 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_adulte_differt_documentType" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_adulte_differt_documentType" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'PP' => 'Passport',
                                 'IC' => 'Carte d\'identité',
-                            ), 'data' => '')
+                            ], 'data' => '']
                     );
-                    $form->add("passager_adulte_differt_documentNumber" . $i, TextType::class, array('data' => ''));
-                    $form->add("passager_adulte_differt_type" . $i, HiddenType::class, array('data' => 'A'));
-                    $form->add("passager_adulte_differt_nationality" . $i, ChoiceType::class, array(
+                    $form->add("passager_adulte_differt_documentNumber" . $i, TextType::class, ['data' => '']);
+                    $form->add("passager_adulte_differt_type" . $i, HiddenType::class, ['data' => 'A']);
+                    $form->add("passager_adulte_differt_nationality" . $i, ChoiceType::class, [
                         'required' => true,
                         'placeholder' => '« choisissez votre pays »',
                         'data' => $mandatory[$i]['Nationality'],
                         'choices' => $pays,
                         'attr' => $mandatory[$i]['readonly']
-                    ));
-                    $form->add("passager_adulte_differt_legIndicator" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    ]);
+                    $form->add("passager_adulte_differt_legIndicator" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Aller Retour' => '0',
-                            ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_adulte_differt_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
-                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']));
-                    $form->add("passager_adulte_differt_lieuNaissance" . $i, TextType::class, array('data' => ''));
+                    $form->add("passager_adulte_differt_dateNaissance" . $i, DateType::class, ['widget' => 'single_text',
+                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']]);
+                    $form->add("passager_adulte_differt_lieuNaissance" . $i, TextType::class, ['data' => '']);
                 }
                 $mandatory = self::getMandatoryPax("A", $this->session->get('adulte') - $adulte_differt);
                 for ($i = 1; $i <= $this->session->get('adulte') - $adulte_differt; $i++) {
                     if (isset($mandatory[$i]['Name']))
                         $mandatoryPax = $mandatory[$i];
-                    $form->add("passager_adulte_nom" . $i, TextType::class, array('data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 20))));
-                    $form->add("passager_adulte_prenom" . $i, TextType::class, array('data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 15))));
-                    $form->add("passager_adulte_principale" . $i, RadioType::class, array('required' => false, 'label' => 'Principale', 'attr' => ['disabled' => 'true']));
-                    $form->add("passager_adulte_pmr" . $i, CheckboxType::class, array('required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite'));
-                    $form->add("passager_adulte_sex" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_adulte_nom" . $i, TextType::class, ['data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 20])]);
+                    $form->add("passager_adulte_prenom" . $i, TextType::class, ['data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 15])]);
+                    $form->add("passager_adulte_principale" . $i, RadioType::class, ['required' => false, 'label' => 'Principale', 'attr' => ['disabled' => 'true']]);
+                    $form->add("passager_adulte_pmr" . $i, CheckboxType::class, ['required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite']);
+                    $form->add("passager_adulte_sex" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Masculin' => 'M',
                                 'Féminin' => 'F',
-                            ), 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_adulte_documentType" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_adulte_documentType" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Passport' => 'PP',
                                 'Carte d\'identité' => 'IC',
-                            ), 'data' => '')
+                            ], 'data' => '']
                     );
-                    $form->add("passager_adulte_documentNumber" . $i, TextType::class, array('data' => ''));
-                    $form->add("passager_adulte_type" . $i, HiddenType::class, array('data' => 'A'));
-                    $form->add("passager_adulte_nationality" . $i, ChoiceType::class, array(
+                    $form->add("passager_adulte_documentNumber" . $i, TextType::class, ['data' => '']);
+                    $form->add("passager_adulte_type" . $i, HiddenType::class, ['data' => 'A']);
+                    $form->add("passager_adulte_nationality" . $i, ChoiceType::class, [
                         'required' => true,
                         'placeholder' => '« choisissez votre pays »',
                         'data' => $mandatory[$i]['Nationality'],
                         'choices' => $pays,
                         'attr' => $mandatory[$i]['readonly']
-                    ));
-                    $form->add("passager_adulte_legIndicator" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    ]);
+                    $form->add("passager_adulte_legIndicator" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Aller' => '1',
-                            ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_adulte_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
-                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']));
-                    $form->add("passager_adulte_lieuNaissance" . $i, TextType::class, array('data' => ''));
+                    $form->add("passager_adulte_dateNaissance" . $i, DateType::class, ['widget' => 'single_text',
+                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']]);
+                    $form->add("passager_adulte_lieuNaissance" . $i, TextType::class, ['data' => '']);
                 }
             } elseif ($this->session->get('adulte') < $adulte_differt) {
                 $adulte_aller = $this->session->get('adulte');
@@ -764,77 +748,77 @@ class IndexController extends AbstractController
                 for ($i = 1; $i <= $this->session->get('adulte'); $i++) {
                     if (isset($mandatory[$i]['Name']))
                         $mandatoryPax = $mandatory[$i];
-                    $form->add("passager_adulte_nom" . $i, TextType::class, array('data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 20))));
-                    $form->add("passager_adulte_prenom" . $i, TextType::class, array('data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 15))));
-                    $form->add("passager_adulte_principale" . $i, RadioType::class, array('required' => false, 'label' => 'Principale', 'attr' => ['class' => 'adulte-principale']));
-                    $form->add("passager_adulte_pmr" . $i, CheckboxType::class, array('required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite'));
-                    $form->add("passager_adulte_sex" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_adulte_nom" . $i, TextType::class, ['data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 20])]);
+                    $form->add("passager_adulte_prenom" . $i, TextType::class, ['data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 15])]);
+                    $form->add("passager_adulte_principale" . $i, RadioType::class, ['required' => false, 'label' => 'Principale', 'attr' => ['class' => 'adulte-principale']]);
+                    $form->add("passager_adulte_pmr" . $i, CheckboxType::class, ['required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite']);
+                    $form->add("passager_adulte_sex" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Masculin' => 'M',
                                 'Féminin' => 'F',
-                            ), 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_adulte_documentType" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_adulte_documentType" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Passport' => 'PP',
                                 'Carte d\'identité' => 'IC',
-                            ), 'data' => '')
+                            ], 'data' => '']
                     );
-                    $form->add("passager_adulte_documentNumber" . $i, TextType::class, array('data' => ''));
-                    $form->add("passager_adulte_type" . $i, HiddenType::class, array('data' => 'A'));
-                    $form->add("passager_adulte_nationality" . $i, ChoiceType::class, array(
+                    $form->add("passager_adulte_documentNumber" . $i, TextType::class, ['data' => '']);
+                    $form->add("passager_adulte_type" . $i, HiddenType::class, ['data' => 'A']);
+                    $form->add("passager_adulte_nationality" . $i, ChoiceType::class, [
                         'required' => true,
                         'placeholder' => '« choisissez votre pays »',
                         'data' => $mandatory[$i]['Nationality'],
                         'choices' => $pays,
                         'attr' => $mandatory[$i]['readonly']
-                    ));
-                    $form->add("passager_adulte_legIndicator" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    ]);
+                    $form->add("passager_adulte_legIndicator" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Aller Retour' => '0',
-                            ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_adulte_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
-                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']));
-                    $form->add("passager_adulte_lieuNaissance" . $i, TextType::class, array('data' => ''));
+                    $form->add("passager_adulte_dateNaissance" . $i, DateType::class, ['widget' => 'single_text',
+                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']]);
+                    $form->add("passager_adulte_lieuNaissance" . $i, TextType::class, ['data' => '']);
                 }
                 $mandatory = self::getMandatoryPax("A", $this->session->get('adulte_differt') - $this->session->get('adulte'));
                 for ($i = 1; $i <= $this->session->get('adulte_differt') - $this->session->get('adulte'); $i++) {
                     if (isset($mandatory[$i]['Name']))
                         $mandatoryPax = $mandatory[$i];
-                    $form->add("passager_adulte_differt_nom" . $i, TextType::class, array('data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 20))));
-                    $form->add("passager_adulte_differt_prenom" . $i, TextType::class, array('data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 15))));
-                    $form->add("passager_adulte_differt_principale" . $i, RadioType::class, array('required' => false, 'label' => 'Principale', 'attr' => ['disabled' => 'true']));
-                    $form->add("passager_adulte_differt_pmr" . $i, CheckboxType::class, array('required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite'));
-                    $form->add("passager_adulte_differt_sex" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_adulte_differt_nom" . $i, TextType::class, ['data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 20])]);
+                    $form->add("passager_adulte_differt_prenom" . $i, TextType::class, ['data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 15])]);
+                    $form->add("passager_adulte_differt_principale" . $i, RadioType::class, ['required' => false, 'label' => 'Principale', 'attr' => ['disabled' => 'true']]);
+                    $form->add("passager_adulte_differt_pmr" . $i, CheckboxType::class, ['required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite']);
+                    $form->add("passager_adulte_differt_sex" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Masculin' => 'M',
                                 'Féminin' => 'F',
-                            ), 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_adulte_differt_documentType" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_adulte_differt_documentType" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Passport' => 'PP',
                                 'Carte d\'identité' => 'IC',
-                            ), 'data' => '')
+                            ], 'data' => '']
                     );
-                    $form->add("passager_adulte_differt_documentNumber" . $i, TextType::class, array('data' => ''));
-                    $form->add("passager_adulte_differt_type" . $i, HiddenType::class, array('data' => 'A'));
-                    $form->add("passager_adulte_differt_nationality" . $i, ChoiceType::class, array(
+                    $form->add("passager_adulte_differt_documentNumber" . $i, TextType::class, ['data' => '']);
+                    $form->add("passager_adulte_differt_type" . $i, HiddenType::class, ['data' => 'A']);
+                    $form->add("passager_adulte_differt_nationality" . $i, ChoiceType::class, [
                         'required' => true,
                         'placeholder' => '« choisissez votre pays »',
                         'data' => $mandatory[$i]['Nationality'],
                         'choices' => $pays,
                         'attr' => $mandatory[$i]['readonly']
-                    ));
-                    $form->add("passager_adulte_differt_legIndicator" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    ]);
+                    $form->add("passager_adulte_differt_legIndicator" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Retour' => '2',
-                            ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_adulte_differt_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
-                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']));
-                    $form->add("passager_adulte_differt_lieuNaissance" . $i, TextType::class, array('data' => ''));
+                    $form->add("passager_adulte_differt_dateNaissance" . $i, DateType::class, ['widget' => 'single_text',
+                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']]);
+                    $form->add("passager_adulte_differt_lieuNaissance" . $i, TextType::class, ['data' => '']);
                 }
             }
             if ($this->session->get('enfant') >= $enfant_differt) {
@@ -844,75 +828,75 @@ class IndexController extends AbstractController
                 for ($i = 1; $i <= $this->session->get('enfant') - $enfant_differt; $i++) {
                     if (isset($mandatory[$i]['Name']))
                         $mandatoryPax = $mandatory[$i];
-                    $form->add("passager_enfant_nom" . $i, TextType::class, array('data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 20))));
-                    $form->add("passager_enfant_prenom" . $i, TextType::class, array('data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 15))));
-                    $form->add("passager_enfant_pmr" . $i, CheckboxType::class, array('required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite'));
-                    $form->add("passager_enfant_type" . $i, HiddenType::class, array('data' => 'C'));
-                    $form->add("passager_enfant_sex" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_enfant_nom" . $i, TextType::class, ['data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 20])]);
+                    $form->add("passager_enfant_prenom" . $i, TextType::class, ['data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 15])]);
+                    $form->add("passager_enfant_pmr" . $i, CheckboxType::class, ['required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite']);
+                    $form->add("passager_enfant_type" . $i, HiddenType::class, ['data' => 'C']);
+                    $form->add("passager_enfant_sex" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'M' => 'M',
                                 'F' => 'F',
-                            ), 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_enfant_documentType" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_enfant_documentType" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Passport' => 'PP',
                                 'Carte d\'identité' => 'IC',
-                            ), 'data' => '')
+                            ], 'data' => '']
                     );
-                    $form->add("passager_enfant_documentNumber" . $i, TextType::class, array('data' => ''));
-                    $form->add("passager_enfant_nationality" . $i, ChoiceType::class, array(
+                    $form->add("passager_enfant_documentNumber" . $i, TextType::class, ['data' => '']);
+                    $form->add("passager_enfant_nationality" . $i, ChoiceType::class, [
                         'required' => true,
                         'placeholder' => '« choisissez votre pays »',
                         'data' => $mandatory[$i]['Nationality'],
                         'choices' => $pays,
                         'attr' => $mandatory[$i]['readonly']
-                    ));
-                    $form->add("passager_enfant_legIndicator" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    ]);
+                    $form->add("passager_enfant_legIndicator" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Aller' => '1',
-                            ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_enfant_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
-                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']));
-                    $form->add("passager_enfant_lieuNaissance" . $i, TextType::class, array('data' => ''));
+                    $form->add("passager_enfant_dateNaissance" . $i, DateType::class, ['widget' => 'single_text',
+                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']]);
+                    $form->add("passager_enfant_lieuNaissance" . $i, TextType::class, ['data' => '']);
                 }
                 $mandatory = self::getMandatoryPax("C", $this->session->get('enfant_differt'));
                 for ($i = 1; $i <= $this->session->get('enfant_differt'); $i++) {
                     if (isset($mandatory[$i]['Name']))
                         $mandatoryPax = $mandatory[$i];
-                    $form->add("passager_enfant_differt_nom" . $i, TextType::class, array('data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 20))));
-                    $form->add("passager_enfant_differt_prenom" . $i, TextType::class, array('data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 15))));
-                    $form->add("passager_enfant_differt_pmr" . $i, CheckboxType::class, array('required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite'));
-                    $form->add("passager_enfant_differt_type" . $i, HiddenType::class, array('data' => 'C'));
-                    $form->add("passager_enfant_differt_sex" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_enfant_differt_nom" . $i, TextType::class, ['data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 20])]);
+                    $form->add("passager_enfant_differt_prenom" . $i, TextType::class, ['data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 15])]);
+                    $form->add("passager_enfant_differt_pmr" . $i, CheckboxType::class, ['required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite']);
+                    $form->add("passager_enfant_differt_type" . $i, HiddenType::class, ['data' => 'C']);
+                    $form->add("passager_enfant_differt_sex" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'M' => 'M',
                                 'F' => 'F',
-                            ), 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_enfant_differt_documentType" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_enfant_differt_documentType" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Passport' => 'PP',
                                 'Carte d\'identité' => 'IC',
-                            ), 'data' => '')
+                            ], 'data' => '']
                     );
-                    $form->add("passager_enfant_differt_documentNumber" . $i, TextType::class, array('data' => ''));
-                    $form->add("passager_enfant_differt_nationality" . $i, ChoiceType::class, array(
+                    $form->add("passager_enfant_differt_documentNumber" . $i, TextType::class, ['data' => '']);
+                    $form->add("passager_enfant_differt_nationality" . $i, ChoiceType::class, [
                         'required' => true,
                         'placeholder' => '« choisissez votre pays »',
                         'data' => $mandatory[$i]['Nationality'],
                         'choices' => $pays,
                         'attr' => $mandatory[$i]['readonly']
-                    ));
-                    $form->add("passager_enfant_differt_legIndicator" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    ]);
+                    $form->add("passager_enfant_differt_legIndicator" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Aller Retour' => '0',
-                            ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_enfant_differt_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
-                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']));
-                    $form->add("passager_enfant_differt_lieuNaissance" . $i, TextType::class, array('data' => ''));
+                    $form->add("passager_enfant_differt_dateNaissance" . $i, DateType::class, ['widget' => 'single_text',
+                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']]);
+                    $form->add("passager_enfant_differt_lieuNaissance" . $i, TextType::class, ['data' => '']);
                 }
             } elseif ($this->session->get('enfant') < $enfant_differt) {
                 $enfant_aller = $this->session->get('enfant');
@@ -921,75 +905,75 @@ class IndexController extends AbstractController
                 for ($i = 1; $i <= $this->session->get('enfant'); $i++) {
                     if (isset($mandatory[$i]['Name']))
                         $mandatoryPax = $mandatory[$i];
-                    $form->add("passager_enfant_nom" . $i, TextType::class, array('data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 20))));
-                    $form->add("passager_enfant_prenom" . $i, TextType::class, array('data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 15))));
-                    $form->add("passager_enfant_pmr" . $i, CheckboxType::class, array('required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite'));
-                    $form->add("passager_enfant_type" . $i, HiddenType::class, array('data' => 'C'));
-                    $form->add("passager_enfant_sex" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_enfant_nom" . $i, TextType::class, ['data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 20])]);
+                    $form->add("passager_enfant_prenom" . $i, TextType::class, ['data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 15])]);
+                    $form->add("passager_enfant_pmr" . $i, CheckboxType::class, ['required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite']);
+                    $form->add("passager_enfant_type" . $i, HiddenType::class, ['data' => 'C']);
+                    $form->add("passager_enfant_sex" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'M' => 'M',
                                 'F' => 'F',
-                            ), 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_enfant_documentType" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_enfant_documentType" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Passport' => 'PP',
                                 'Carte d\'identité' => 'IC',
-                            ), 'data' => '')
+                            ], 'data' => '']
                     );
-                    $form->add("passager_enfant_documentNumber" . $i, TextType::class, array('data' => ''));
-                    $form->add("passager_enfant_nationality" . $i, ChoiceType::class, array(
+                    $form->add("passager_enfant_documentNumber" . $i, TextType::class, ['data' => '']);
+                    $form->add("passager_enfant_nationality" . $i, ChoiceType::class, [
                         'required' => true,
                         'placeholder' => '« choisissez votre pays »',
                         'data' => $mandatory[$i]['Nationality'],
                         'choices' => $pays,
                         'attr' => $mandatory[$i]['readonly']
-                    ));
-                    $form->add("passager_enfant_legIndicator" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    ]);
+                    $form->add("passager_enfant_legIndicator" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Aller Retour' => '0',
-                            ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_enfant_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
-                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']));
-                    $form->add("passager_enfant_lieuNaissance" . $i, TextType::class, array('data' => ''));
+                    $form->add("passager_enfant_dateNaissance" . $i, DateType::class, ['widget' => 'single_text',
+                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']]);
+                    $form->add("passager_enfant_lieuNaissance" . $i, TextType::class, ['data' => '']);
                 }
                 $mandatory = self::getMandatoryPax("C", $this->session->get('enfant_differt') - $this->session->get('enfant'));
                 for ($i = 1; $i <= $this->session->get('enfant_differt') - $this->session->get('enfant'); $i++) {
                     if (isset($mandatory[$i]['Name']))
                         $mandatoryPax = $mandatory[$i];
-                    $form->add("passager_enfant_differt_nom" . $i, TextType::class, array('data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 20))));
-                    $form->add("passager_enfant_differt_prenom" . $i, TextType::class, array('data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 15))));
-                    $form->add("passager_enfant_differt_pmr" . $i, CheckboxType::class, array('required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite'));
-                    $form->add("passager_enfant_differt_type" . $i, HiddenType::class, array('data' => 'C'));
-                    $form->add("passager_enfant_differt_sex" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_enfant_differt_nom" . $i, TextType::class, ['data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 20])]);
+                    $form->add("passager_enfant_differt_prenom" . $i, TextType::class, ['data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 15])]);
+                    $form->add("passager_enfant_differt_pmr" . $i, CheckboxType::class, ['required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite']);
+                    $form->add("passager_enfant_differt_type" . $i, HiddenType::class, ['data' => 'C']);
+                    $form->add("passager_enfant_differt_sex" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'M' => 'M',
                                 'F' => 'F',
-                            ), 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_enfant_differt_documentType" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_enfant_differt_documentType" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Passport' => 'PP',
                                 'Carte d\'identité' => 'IC',
-                            ), 'data' => '')
+                            ], 'data' => '']
                     );
-                    $form->add("passager_enfant_differt_documentNumber" . $i, TextType::class, array('data' => ''));
-                    $form->add("passager_enfant_differt_nationality" . $i, ChoiceType::class, array(
+                    $form->add("passager_enfant_differt_documentNumber" . $i, TextType::class, ['data' => '']);
+                    $form->add("passager_enfant_differt_nationality" . $i, ChoiceType::class, [
                         'required' => true,
                         'placeholder' => '« choisissez votre pays »',
                         'data' => $mandatory[$i]['Nationality'],
                         'choices' => $pays,
                         'attr' => $mandatory[$i]['readonly']
-                    ));
-                    $form->add("passager_enfant_differt_legIndicator" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    ]);
+                    $form->add("passager_enfant_differt_legIndicator" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Retour' => '2',
-                            ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_enfant_differt_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
-                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']));
-                    $form->add("passager_enfant_differt_lieuNaissance" . $i, TextType::class, array('data' => ''));
+                    $form->add("passager_enfant_differt_dateNaissance" . $i, DateType::class, ['widget' => 'single_text',
+                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']]);
+                    $form->add("passager_enfant_differt_lieuNaissance" . $i, TextType::class, ['data' => '']);
                 }
             }
 
@@ -1000,75 +984,75 @@ class IndexController extends AbstractController
                 for ($i = 1; $i <= $this->session->get('bebe') - $bebe_differt; $i++) {
                     if (isset($mandatory[$i]['Name']))
                         $mandatoryPax = $mandatory[$i];
-                    $form->add("passager_bebe_nom" . $i, TextType::class, array('data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 20))));
-                    $form->add("passager_bebe_prenom" . $i, TextType::class, array('data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 15))));
-                    $form->add("passager_bebe_pmr" . $i, CheckboxType::class, array('required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite'));
-                    $form->add("passager_bebe_type" . $i, HiddenType::class, array('data' => 'I'));
-                    $form->add("passager_bebe_sex" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_bebe_nom" . $i, TextType::class, ['data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 20])]);
+                    $form->add("passager_bebe_prenom" . $i, TextType::class, ['data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 15])]);
+                    $form->add("passager_bebe_pmr" . $i, CheckboxType::class, ['required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite']);
+                    $form->add("passager_bebe_type" . $i, HiddenType::class, ['data' => 'I']);
+                    $form->add("passager_bebe_sex" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'M' => 'M',
                                 'F' => 'F',
-                            ), 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_bebe_documentType" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_bebe_documentType" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Passport' => 'PP',
                                 'Carte d\'identité' => 'IC',
-                            ), 'data' => '')
+                            ], 'data' => '']
                     );
-                    $form->add("passager_bebe_documentNumber" . $i, TextType::class, array('data' => ''));
-                    $form->add("passager_bebe_nationality" . $i, ChoiceType::class, array(
+                    $form->add("passager_bebe_documentNumber" . $i, TextType::class, ['data' => '']);
+                    $form->add("passager_bebe_nationality" . $i, ChoiceType::class, [
                         'required' => true,
                         'placeholder' => '« choisissez votre pays »',
                         'data' => $mandatory[$i]['Nationality'],
                         'choices' => $pays,
                         'attr' => $mandatory[$i]['readonly']
-                    ));
-                    $form->add("passager_bebe_legIndicator" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    ]);
+                    $form->add("passager_bebe_legIndicator" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Aller' => '1',
-                            ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_bebe_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
-                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']));
-                    $form->add("passager_bebe_lieuNaissance" . $i, TextType::class, array('data' => ''));
+                    $form->add("passager_bebe_dateNaissance" . $i, DateType::class, ['widget' => 'single_text',
+                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']]);
+                    $form->add("passager_bebe_lieuNaissance" . $i, TextType::class, ['data' => '']);
                 }
                 $mandatory = self::getMandatoryPax("I", $this->session->get('bebe_differt'));
                 for ($i = 1; $i <= $this->session->get('bebe_differt'); $i++) {
                     if (isset($mandatory[$i]['Name']))
                         $mandatoryPax = $mandatory[$i];
-                    $form->add("passager_bebe_differt_nom" . $i, TextType::class, array('data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 20))));
-                    $form->add("passager_bebe_differt_prenom" . $i, TextType::class, array('data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 15))));
-                    $form->add("passager_bebe_differt_pmr" . $i, CheckboxType::class, array('required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite'));
-                    $form->add("passager_bebe_differt_type" . $i, HiddenType::class, array('data' => 'I'));
-                    $form->add("passager_bebe_differt_sex" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_bebe_differt_nom" . $i, TextType::class, ['data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 20])]);
+                    $form->add("passager_bebe_differt_prenom" . $i, TextType::class, ['data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 15])]);
+                    $form->add("passager_bebe_differt_pmr" . $i, CheckboxType::class, ['required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite']);
+                    $form->add("passager_bebe_differt_type" . $i, HiddenType::class, ['data' => 'I']);
+                    $form->add("passager_bebe_differt_sex" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'M' => 'M',
                                 'F' => 'F',
-                            ), 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_bebe_differt_documentType" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_bebe_differt_documentType" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Passport' => 'PP',
                                 'Carte d\'identité' => 'IC',
-                            ), 'data' => '')
+                            ], 'data' => '']
                     );
-                    $form->add("passager_bebe_differt_documentNumber" . $i, TextType::class, array('data' => ''));
-                    $form->add("passager_bebe_differt_nationality" . $i, ChoiceType::class, array(
+                    $form->add("passager_bebe_differt_documentNumber" . $i, TextType::class, ['data' => '']);
+                    $form->add("passager_bebe_differt_nationality" . $i, ChoiceType::class, [
                         'required' => true,
                         'placeholder' => '« choisissez votre pays »',
                         'data' => $mandatory[$i]['Nationality'],
                         'choices' => $pays,
                         'attr' => $mandatory[$i]['readonly']
-                    ));
-                    $form->add("passager_bebe_differt_legIndicator" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    ]);
+                    $form->add("passager_bebe_differt_legIndicator" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Aller Retour' => '0',
-                            ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_bebe_differt_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
-                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']));
-                    $form->add("passager_bebe_differt_lieuNaissance" . $i, TextType::class, array('data' => ''));
+                    $form->add("passager_bebe_differt_dateNaissance" . $i, DateType::class, ['widget' => 'single_text',
+                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']]);
+                    $form->add("passager_bebe_differt_lieuNaissance" . $i, TextType::class, ['data' => '']);
                 }
             } elseif ($this->session->get('bebe') < $bebe_differt) {
                 $bebe_aller = $this->session->get('bebe');
@@ -1077,75 +1061,75 @@ class IndexController extends AbstractController
                 for ($i = 1; $i <= $this->session->get('bebe'); $i++) {
                     if (isset($mandatory[$i]['Name']))
                         $mandatoryPax = $mandatory[$i];
-                    $form->add("passager_bebe_nom" . $i, TextType::class, array('data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 20))));
-                    $form->add("passager_bebe_prenom" . $i, TextType::class, array('data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 15))));
-                    $form->add("passager_bebe_pmr" . $i, CheckboxType::class, array('required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite'));
-                    $form->add("passager_bebe_type" . $i, HiddenType::class, array('data' => 'I'));
-                    $form->add("passager_bebe_sex" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_bebe_nom" . $i, TextType::class, ['data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 20])]);
+                    $form->add("passager_bebe_prenom" . $i, TextType::class, ['data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 15])]);
+                    $form->add("passager_bebe_pmr" . $i, CheckboxType::class, ['required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite']);
+                    $form->add("passager_bebe_type" . $i, HiddenType::class, ['data' => 'I']);
+                    $form->add("passager_bebe_sex" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'M' => 'M',
                                 'F' => 'F',
-                            ), 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_bebe_documentType" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_bebe_documentType" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Passport' => 'PP',
                                 'Carte d\'identité' => 'IC',
-                            ), 'data' => '')
+                            ], 'data' => '']
                     );
-                    $form->add("passager_bebe_documentNumber" . $i, TextType::class, array('data' => ''));
-                    $form->add("passager_bebe_nationality" . $i, ChoiceType::class, array(
+                    $form->add("passager_bebe_documentNumber" . $i, TextType::class, ['data' => '']);
+                    $form->add("passager_bebe_nationality" . $i, ChoiceType::class, [
                         'required' => true,
                         'placeholder' => '« choisissez votre pays »',
                         'data' => $mandatory[$i]['Nationality'],
                         'choices' => $pays,
                         'attr' => $mandatory[$i]['readonly']
-                    ));
-                    $form->add("passager_bebe_legIndicator" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    ]);
+                    $form->add("passager_bebe_legIndicator" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Aller Retour' => '0',
-                            ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_bebe_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
-                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']));
-                    $form->add("passager_bebe_lieuNaissance" . $i, TextType::class, array('data' => ''));
+                    $form->add("passager_bebe_dateNaissance" . $i, DateType::class, ['widget' => 'single_text',
+                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']]);
+                    $form->add("passager_bebe_lieuNaissance" . $i, TextType::class, ['data' => '']);
                 }
                 $mandatory = self::getMandatoryPax("I", $this->session->get('bebe_differt') - $this->session->get('bebe'));
                 for ($i = 1; $i <= $this->session->get('bebe_differt') - $this->session->get('bebe'); $i++) {
                     if (isset($mandatory[$i]['Name']))
                         $mandatoryPax = $mandatory[$i];
-                    $form->add("passager_bebe_differt_nom" . $i, TextType::class, array('data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 20))));
-                    $form->add("passager_bebe_differt_prenom" . $i, TextType::class, array('data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 15))));
-                    $form->add("passager_bebe_differt_pmr" . $i, CheckboxType::class, array('required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite'));
-                    $form->add("passager_bebe_differt_type" . $i, HiddenType::class, array('data' => 'I'));
-                    $form->add("passager_bebe_differt_sex" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_bebe_differt_nom" . $i, TextType::class, ['data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 20])]);
+                    $form->add("passager_bebe_differt_prenom" . $i, TextType::class, ['data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 15])]);
+                    $form->add("passager_bebe_differt_pmr" . $i, CheckboxType::class, ['required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite']);
+                    $form->add("passager_bebe_differt_type" . $i, HiddenType::class, ['data' => 'I']);
+                    $form->add("passager_bebe_differt_sex" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'M' => 'M',
                                 'F' => 'F',
-                            ), 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_bebe_differt_documentType" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    $form->add("passager_bebe_differt_documentType" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Passport' => 'PP',
                                 'Carte d\'identité' => 'IC',
-                            ), 'data' => '')
+                            ], 'data' => '']
                     );
-                    $form->add("passager_bebe_differt_documentNumber" . $i, TextType::class, array('data' => ''));
-                    $form->add("passager_bebe_differt_nationality" . $i, ChoiceType::class, array(
+                    $form->add("passager_bebe_differt_documentNumber" . $i, TextType::class, ['data' => '']);
+                    $form->add("passager_bebe_differt_nationality" . $i, ChoiceType::class, [
                         'required' => true,
                         'placeholder' => '« choisissez votre pays »',
                         'data' => $mandatory[$i]['Nationality'],
                         'choices' => $pays,
                         'attr' => $mandatory[$i]['readonly']
-                    ));
-                    $form->add("passager_bebe_differt_legIndicator" . $i, ChoiceType::class, array(
-                            'choices' => array(
+                    ]);
+                    $form->add("passager_bebe_differt_legIndicator" . $i, ChoiceType::class, [
+                            'choices' => [
                                 'Retour' => '2',
-                            ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
+                            ], 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly']]
                     );
-                    $form->add("passager_bebe_differt_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
-                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']));
-                    $form->add("passager_bebe_differt_lieuNaissance" . $i, TextType::class, array('data' => ''));
+                    $form->add("passager_bebe_differt_dateNaissance" . $i, DateType::class, ['widget' => 'single_text',
+                        'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth']]);
+                    $form->add("passager_bebe_differt_lieuNaissance" . $i, TextType::class, ['data' => '']);
                 }
             }
 
@@ -1155,51 +1139,51 @@ class IndexController extends AbstractController
             for ($i = 1; $i <= $this->session->get('adulte'); $i++) {
                 if (isset($mandatory[$i]['Name']))
                     $mandatoryPax = $mandatory[$i];
-                $form->add("passager_adulte_nom" . $i, TextType::class, array('data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 20))));
-                $form->add("passager_adulte_prenom" . $i, TextType::class, array('data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 15))));
-                $form->add("passager_adulte_principale" . $i, RadioType::class, array('required' => false, 'label' => 'Principale', 'attr' => ['class' => 'adulte-principale']));
-                $form->add("passager_adulte_pmr" . $i, CheckboxType::class, array('required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite'));
-                $form->add("passager_adulte_sex" . $i, ChoiceType::class, array(
-                        'choices' => array(
+                $form->add("passager_adulte_nom" . $i, TextType::class, ['data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 20])]);
+                $form->add("passager_adulte_prenom" . $i, TextType::class, ['data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 15])]);
+                $form->add("passager_adulte_principale" . $i, RadioType::class, ['required' => false, 'label' => 'Principale', 'attr' => ['class' => 'adulte-principale']]);
+                $form->add("passager_adulte_pmr" . $i, CheckboxType::class, ['required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite']);
+                $form->add("passager_adulte_sex" . $i, ChoiceType::class, [
+                        'choices' => [
                             'Masculin' => 'M',
                             'Féminin' => 'F',
-                        ), 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly'])
+                        ], 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly']]
                 );
-                $form->add("passager_adulte_documentType" . $i, ChoiceType::class, array(
-                        'choices' => ($this->session->get('providerProprietaire') == 'direct_ferries') ? array('Passport' => 'PP') : array(
+                $form->add("passager_adulte_documentType" . $i, ChoiceType::class, [
+                        'choices' => ($this->session->get('providerProprietaire') == 'direct_ferries') ? ['Passport' => 'PP'] : [
                             'Passport' => 'PP',
                             'Carte d\'identité' => 'IC',
-                        ), 'data' => '')
+                        ], 'data' => '']
                 );
-                $form->add("passager_adulte_documentNumber" . $i, TextType::class, array('data' => ''));
-                $form->add("passager_adulte_type" . $i, HiddenType::class, array('data' => 'A'));
-                $form->add("passager_adulte_nationality" . $i, ChoiceType::class, array(
+                $form->add("passager_adulte_documentNumber" . $i, TextType::class, ['data' => '']);
+                $form->add("passager_adulte_type" . $i, HiddenType::class, ['data' => 'A']);
+                $form->add("passager_adulte_nationality" . $i, ChoiceType::class, [
                     'required' => true,
                     'placeholder' => '« choisissez votre pays »',
                     'data' => $mandatory[$i]['Nationality'],
                     'choices' => $pays,
                     'attr' => $mandatory[$i]['readonly']
-                ));
-                $form->add("passager_adulte_legIndicator" . $i, ChoiceType::class, array(
-                        'choices' => array(
+                ]);
+                $form->add("passager_adulte_legIndicator" . $i, ChoiceType::class, [
+                        'choices' => [
                             'Aller Retour' => '0',
-                        ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
+                        ], 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly']]
                 );
-                $form->add("passager_adulte_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
+                $form->add("passager_adulte_dateNaissance" . $i, DateType::class, ['widget' => 'single_text',
                     'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth'],  'attr' => $this->session->get('providerProprietaire') == 'direct_ferries' ? [
                         'min' => (new \DateTime())->modify('-' . $adulte_ageRange[$i]['to'] . ' years')->format('Y-01-01'),
                         'max' => (new \DateTime())->modify('-' . $adulte_ageRange[$i]['from'] . ' years')->format('Y-12-31'),
-                    ] : []));
+                    ] : []]);
 
-                $form->add("passager_adulte_lieuNaissance" . $i, TextType::class, array('data' => ''));
+                $form->add("passager_adulte_lieuNaissance" . $i, TextType::class, ['data' => '']);
 
                 if ($this->session->get('providerProprietaire') == 'direct_ferries') {
                     if (in_array('PassportStartDate', reset($sailings)['requiredPassengerInformation']) or (isset($sailings[1]) and in_array('PassportStartDate', $sailings[1]['requiredPassengerInformation'])))
-                        $form->add("passager_adulte_documentDateCreation" . $i, DateType::class, array('widget' => 'single_text',
-                            'format' => 'yyyy-MM-dd'));
+                        $form->add("passager_adulte_documentDateCreation" . $i, DateType::class, ['widget' => 'single_text',
+                            'format' => 'yyyy-MM-dd']);
                     if (in_array('PassportExpiryDate', reset($sailings)['requiredPassengerInformation']) or (isset($sailings[1]) and in_array('PassportExpiryDate', $sailings[1]['requiredPassengerInformation'])))
-                        $form->add("passager_adulte_documentDateExpiration" . $i, DateType::class, array('widget' => 'single_text',
-                            'format' => 'yyyy-MM-dd'));
+                        $form->add("passager_adulte_documentDateExpiration" . $i, DateType::class, ['widget' => 'single_text',
+                            'format' => 'yyyy-MM-dd']);
                 }
 
             }
@@ -1207,100 +1191,100 @@ class IndexController extends AbstractController
             for ($i = 1; $i <= $this->session->get('enfant'); $i++) {
                 if (isset($mandatory[$i]['Name']))
                     $mandatoryPax = $mandatory[$i];
-                $form->add("passager_enfant_nom" . $i, TextType::class, array('data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 20))));
-                $form->add("passager_enfant_prenom" . $i, TextType::class, array('data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 15))));
-                $form->add("passager_enfant_pmr" . $i, CheckboxType::class, array('required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite'));
-                $form->add("passager_enfant_type" . $i, HiddenType::class, array('data' => 'C'));
-                $form->add("passager_enfant_sex" . $i, ChoiceType::class, array(
-                        'choices' => array(
+                $form->add("passager_enfant_nom" . $i, TextType::class, ['data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 20])]);
+                $form->add("passager_enfant_prenom" . $i, TextType::class, ['data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 15])]);
+                $form->add("passager_enfant_pmr" . $i, CheckboxType::class, ['required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite']);
+                $form->add("passager_enfant_type" . $i, HiddenType::class, ['data' => 'C']);
+                $form->add("passager_enfant_sex" . $i, ChoiceType::class, [
+                        'choices' => [
                             'M' => 'M',
                             'F' => 'F',
-                        ), 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly'])
+                        ], 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly']]
                 );
-                $form->add("passager_enfant_documentType" . $i, ChoiceType::class, array(
-                        'choices' => ($this->session->get('providerProprietaire') == 'direct_ferries') ? array('Passport' => 'PP') : array(
+                $form->add("passager_enfant_documentType" . $i, ChoiceType::class, [
+                        'choices' => ($this->session->get('providerProprietaire') == 'direct_ferries') ? ['Passport' => 'PP'] : [
                             'Passport' => 'PP',
                             'Carte d\'identité' => 'IC',
-                        ), 'data' => '')
+                        ], 'data' => '']
                 );
-                $form->add("passager_enfant_documentNumber" . $i, TextType::class, array('data' => ''));
-                $form->add("passager_enfant_nationality" . $i, ChoiceType::class, array(
+                $form->add("passager_enfant_documentNumber" . $i, TextType::class, ['data' => '']);
+                $form->add("passager_enfant_nationality" . $i, ChoiceType::class, [
                     'required' => true,
                     'placeholder' => '« choisissez votre pays »',
                     'data' => $mandatory[$i]['Nationality'],
                     'choices' => $pays,
                     'attr' => $mandatory[$i]['readonly']
-                ));
-                $form->add("passager_enfant_legIndicator" . $i, ChoiceType::class, array(
-                        'choices' => array(
+                ]);
+                $form->add("passager_enfant_legIndicator" . $i, ChoiceType::class, [
+                        'choices' => [
                             'Aller Retour' => '0',
-                        ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
+                        ], 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly']]
                 );
-                $form->add("passager_enfant_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
+                $form->add("passager_enfant_dateNaissance" . $i, DateType::class, ['widget' => 'single_text',
                     'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth'], 'attr' => $this->session->get('providerProprietaire') == 'direct_ferries' ? [
                         'min' => (new \DateTime())->modify('-' . $enfant_ageRange[$i]['to'] . ' years')->format('Y-01-01'),
                         'max' => (new \DateTime())->modify('-' . $enfant_ageRange[$i]['from'] . ' years')->format('Y-12-31'),
-                    ] : []));
-                $form->add("passager_enfant_lieuNaissance" . $i, TextType::class, array('data' => ''));
+                    ] : []]);
+                $form->add("passager_enfant_lieuNaissance" . $i, TextType::class, ['data' => '']);
 
                 if ($this->session->get('providerProprietaire') == 'direct_ferries') {
                     if (in_array('PassportStartDate', reset($sailings)['requiredPassengerInformation']) or (isset($sailings[1]) and in_array('PassportStartDate', $sailings[1]['requiredPassengerInformation'])))
-                        $form->add("passager_enfant_documentDateCreation" . $i, DateType::class, array('widget' => 'single_text',
-                            'format' => 'yyyy-MM-dd'));
+                        $form->add("passager_enfant_documentDateCreation" . $i, DateType::class, ['widget' => 'single_text',
+                            'format' => 'yyyy-MM-dd']);
                     if (in_array('PassportExpiryDate', reset($sailings)['requiredPassengerInformation']) or (isset($sailings[1]) and in_array('PassportExpiryDate', $sailings[1]['requiredPassengerInformation'])))
-                        $form->add("passager_enfant_documentDateExpiration" . $i, DateType::class, array('widget' => 'single_text',
-                            'format' => 'yyyy-MM-dd'));
+                        $form->add("passager_enfant_documentDateExpiration" . $i, DateType::class, ['widget' => 'single_text',
+                            'format' => 'yyyy-MM-dd']);
                 }
             }
             $mandatory = self::getMandatoryPax("I", $this->session->get('bebe'));
             for ($i = 1; $i <= $this->session->get('bebe'); $i++) {
                 if (isset($mandatory[$i]['Name']))
                     $mandatoryPax = $mandatory[$i];
-                $form->add("passager_bebe_nom" . $i, TextType::class, array('data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 20))));
-                $form->add("passager_bebe_prenom" . $i, TextType::class, array('data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], array('maxlength' => 15))));
-                $form->add("passager_bebe_pmr" . $i, CheckboxType::class, array('required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite'));
-                $form->add("passager_bebe_type" . $i, HiddenType::class, array('data' => 'I'));
-                $form->add("passager_bebe_sex" . $i, ChoiceType::class, array(
-                        'choices' => array(
+                $form->add("passager_bebe_nom" . $i, TextType::class, ['data' => $mandatory[$i]['Name'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 20])]);
+                $form->add("passager_bebe_prenom" . $i, TextType::class, ['data' => $mandatory[$i]['Surname'], 'attr' => array_merge($mandatory[$i]['readonly'], ['maxlength' => 15])]);
+                $form->add("passager_bebe_pmr" . $i, CheckboxType::class, ['required' => false, 'attr' => $mandatory[$i]['PMR'], 'attr' => $mandatory[$i]['readonly'], 'label' => 'Personne à Mobilité Réduite']);
+                $form->add("passager_bebe_type" . $i, HiddenType::class, ['data' => 'I']);
+                $form->add("passager_bebe_sex" . $i, ChoiceType::class, [
+                        'choices' => [
                             'M' => 'M',
                             'F' => 'F',
-                        ), 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly'])
+                        ], 'data' => $mandatory[$i]['Sex'], 'attr' => $mandatory[$i]['readonly']]
                 );
-                $form->add("passager_bebe_documentType" . $i, ChoiceType::class, array(
-                        'choices' => ($this->session->get('providerProprietaire') == 'direct_ferries') ? array('Passport' => 'PP') : array(
+                $form->add("passager_bebe_documentType" . $i, ChoiceType::class, [
+                        'choices' => ($this->session->get('providerProprietaire') == 'direct_ferries') ? ['Passport' => 'PP'] : [
                             'Passport' => 'PP',
                             'Carte d\'identité' => 'IC',
-                        ), 'data' => '')
+                        ], 'data' => '']
                 );
-                $form->add("passager_bebe_documentNumber" . $i, TextType::class, array('data' => ''));
-                $form->add("passager_bebe_nationality" . $i, ChoiceType::class, array(
+                $form->add("passager_bebe_documentNumber" . $i, TextType::class, ['data' => '']);
+                $form->add("passager_bebe_nationality" . $i, ChoiceType::class, [
                     'required' => true,
                     'placeholder' => '« choisissez votre pays »',
                     'data' => $mandatory[$i]['Nationality'],
                     'choices' => $pays,
                     'attr' => $mandatory[$i]['readonly']
-                ));
-                $form->add("passager_bebe_legIndicator" . $i, ChoiceType::class, array(
-                        'choices' => array(
+                ]);
+                $form->add("passager_bebe_legIndicator" . $i, ChoiceType::class, [
+                        'choices' => [
                             'Aller Retour' => '0',
-                        ), 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly'])
+                        ], 'data' => $mandatory[$i]['LegIndicator'], 'attr' => $mandatory[$i]['readonly']]
                 );
-                $form->add("passager_bebe_dateNaissance" . $i, DateType::class, array('widget' => 'single_text',
+                $form->add("passager_bebe_dateNaissance" . $i, DateType::class, ['widget' => 'single_text',
                     'format' => 'yyyy-MM-dd', 'data' => $mandatory[$i]['DateOfBirth'], 'attr' => $this->session->get('providerProprietaire') == 'direct_ferries' ? [
                         'min' => (new \DateTime())->modify('-' . $bebe_ageRange[$i]['to'] . ' years')->format('Y-01-01'),
                         'max' => (new \DateTime())->modify('-' . $bebe_ageRange[$i]['from'] . ' years')->format('Y-12-31'),
-                    ] : []));
-                $form->add("passager_bebe_lieuNaissance" . $i, TextType::class, array('data' => ''));
+                    ] : []]);
+                $form->add("passager_bebe_lieuNaissance" . $i, TextType::class, ['data' => '']);
 
                 if ($this->session->get('providerProprietaire') == 'direct_ferries') {
                     if (in_array('PassportStartDate', reset($sailings)['requiredPassengerInformation']) or (isset($sailings[1]) and in_array('PassportStartDate', $sailings[1]['requiredPassengerInformation']))) {
-                        $form->add("passager_bebe_documentDateCreation" . $i, DateType::class, array('widget' => 'single_text',
-                            'format' => 'yyyy-MM-dd'/*, 'required' => in_array($sailings['']) ? true : false*/));
+                        $form->add("passager_bebe_documentDateCreation" . $i, DateType::class, ['widget' => 'single_text',
+                            'format' => 'yyyy-MM-dd'/*, 'required' => in_array($sailings['']) ? true : false*/]);
                     }
 
                     if (in_array('PassportExpiryDate', reset($sailings)['requiredPassengerInformation']) or (isset($sailings[1]) and in_array('PassportExpiryDate', $sailings[1]['requiredPassengerInformation']))) {
-                        $form->add("passager_bebe_documentDateExpiration" . $i, DateType::class, array('widget' => 'single_text',
-                            'format' => 'yyyy-MM-dd'));
+                        $form->add("passager_bebe_documentDateExpiration" . $i, DateType::class, ['widget' => 'single_text',
+                            'format' => 'yyyy-MM-dd']);
                     }
                 }
             }
@@ -1470,7 +1454,7 @@ class IndexController extends AbstractController
         if (isset($mandatoryPax['Nationality']) and $mandatoryPax['Nationality'] != "")
             $mandatoryPax['Nationality'] = $pays[$mandatoryPax['Nationality']];
 
-        return $this->render('FrontCommun/Maritime/details.html.twig', array(
+        return $this->render('FrontCommun/Maritime/details.html.twig', [
             'provider' => $provider,
             'mandatoryPax' => $mandatoryPax,
             'fraisService' => $fraisService,
@@ -1502,13 +1486,11 @@ class IndexController extends AbstractController
             'typePayment' => $ModePayement['ModePayement']['TypePayment'],
             'pointsventes' => $pointsventes,
             'configAffichage' => $configAffichage,*/
-        ));
+        ]);
     }
 
 
-    /**
-     * @Route("/confirmation-reservation/{ref}", name="confirmReservationMaritime")
-     */
+    #[Route(path: '/confirmation-reservation/{ref}', name: 'confirmReservationMaritime')]
     public function confirmationReservation($ref, Request $request, WSMaritime $WSMaritime, WSCMS $WSCMS): Response
     {
         if ($request->get('confirm')) {
@@ -1535,15 +1517,13 @@ class IndexController extends AbstractController
             'ref' => $ref
         ]);
 
-        return $this->render($this->service->checkCustomTemplate('Maritime/success.html.twig'), array(
+        return $this->render($this->service->checkCustomTemplate('Maritime/success.html.twig'), [
                 'success' => $reservation['Resultat']
-            )
+            ]
         );
     }
 
-    /**
-     * @Route("/ajax_route", name="ajaxRoute")
-     */
+    #[Route(path: '/ajax_route', name: 'ajaxRoute')]
     public function ajaxRoute(Request $request, WSMaritime $WSMaritime): Response
     {
         $route = $WSMaritime->routeAjax($_POST)['Route'];
@@ -1551,9 +1531,7 @@ class IndexController extends AbstractController
     }
 
 
-    /**
-     * @Route ("/condition-vente/{operator}/{provider}",name="condition_vente_operator")
-     */
+    #[Route(path: '/condition-vente/{operator}/{provider}', name: 'condition_vente_operator')]
     public function conditionVenteOperator($operator, $provider, WSMaritime $WSMaritime): Response
     {
         $params = [
@@ -1572,7 +1550,7 @@ class IndexController extends AbstractController
     {
         $MandatoryPaxRequired = $this->session->get('sailings')[0]['prices']['MandatoryPaxRequired'];
         $mandatoryPax = $this->session->get('mandatoryPax');
-        $mandatory = array();
+        $mandatory = [];
         for ($i = 1; $i <= $cpt; $i++) {
             if ($MandatoryPaxRequired == "true" and $mandatoryPax and $mandatoryPax['Type'] == $type and $i == 1) {
                 $mandatory[$i] = ["Surname" => $mandatoryPax["Surname"],
@@ -1581,7 +1559,7 @@ class IndexController extends AbstractController
                     "TicketHolder" => $mandatoryPax["TicketHolder"],
                     "Sex" => $mandatoryPax["Sex"],
                     "PMR" => $mandatoryPax["PMR"] == "true" ? ['checked' => true] : [],
-                    "Nationality" => strtolower($mandatoryPax["Nationality"]),
+                    "Nationality" => strtolower((string) $mandatoryPax["Nationality"]),
                     "DateOfBirth" => \DateTime::createFromFormat('j/m/Y', $mandatoryPax['DateOfBirth']),
                     "LegIndicator" => $mandatoryPax["LegIndicator"],
                     "readonly" => ['readonly' => true]];

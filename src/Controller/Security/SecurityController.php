@@ -18,17 +18,13 @@ class SecurityController extends AbstractController
         $this->service = $service;
     }
 
-    /**
-     * @Route("/logout", name="app_logout", methods={"GET"})
-     */
+    #[Route(path: '/logout', name: 'app_logout', methods: ['GET'])]
     public function logout(): void
     {
         throw new \Exception('Don\'t forget to activate logout in security.yaml');
     }
 
-    /**
-     * @Route("/change-password", name="app_change_password")
-     */
+    #[Route(path: '/change-password', name: 'app_change_password')]
     public function changePassword(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, UserRepository $userRepository, WSAuth $auth, Request $request)
     {
         if ($request->isMethod('POST')) {
@@ -49,26 +45,20 @@ class SecurityController extends AbstractController
         return $this->render($this->service->checkCustomTemplate('login/change-password.html.twig'));
     }
 
-    /**
-     * @Route("/request-reset-password", name="app_request_reset_password")
-     */
+    #[Route(path: '/request-reset-password', name: 'app_request_reset_password')]
     public function requestResetPassword()
     {
         return $this->render($this->service->checkCustomTemplate('login/request-reset-password.html.twig'));
     }
 
-    /**
-     * @Route("/reset-password", name="app_reset_password")
-     */
+    #[Route(path: '/reset-password', name: 'app_reset_password')]
     public function resetPassword(WSAuth $auth)
     {
         $this->addFlash('info', $auth->resetPassword($_POST));
         return $this->redirectToRoute('app_login');
     }
 
-    /**
-     * @Route("/resetting/reset/{token}", name="app_confirm_reset_password")
-     */
+    #[Route(path: '/resetting/reset/{token}', name: 'app_confirm_reset_password')]
     public function confirmResetPassword($token, WSAuth $auth)
     {
         $confirmResetPassword = $auth->confirmResetPassword(array_merge($_POST, ['token' => $token]));

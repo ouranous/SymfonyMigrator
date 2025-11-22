@@ -22,7 +22,7 @@ class MobileDetect extends AbstractExtension {
     protected $isPalm = null;
     protected $isWindows = null;
     protected $isGeneric = null;
-    protected $devices = array(
+    protected $devices = [
         "android" => "android",
         "blackberry" => "blackberry",
         "iphone" => "(iphone|ipod)",
@@ -31,16 +31,16 @@ class MobileDetect extends AbstractExtension {
         "palm" => "(avantgo|blazer|elaine|hiptop|palm|plucker|xiino)",
         "windows" => "windows ce; (iemobile|ppc|smartphone)",
         "generic" => "(kindle|mobile|mmp|midp|o2|pda|pocket|psp|symbian|smartphone|treo|up.browser|up.link|vodafone|wap)"
-    );
+    ];
 
     public function __construct(EntityManagerInterface $em) {
         $this->em = $em;
-        $this->userAgent = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
-        $this->accept = isset($_SERVER['HTTP_ACCEPT']) ? $_SERVER['HTTP_ACCEPT'] : '';
+        $this->userAgent = $_SERVER['HTTP_USER_AGENT'] ?? '';
+        $this->accept = $_SERVER['HTTP_ACCEPT'] ?? '';
 
         if (isset($_SERVER['HTTP_X_WAP_PROFILE']) || isset($_SERVER['HTTP_PROFILE'])) {
             $this->isMobile = true;
-        } elseif (strpos($this->accept, 'text/vnd.wap.wml') > 0 || strpos($this->accept, 'application/vnd.wap.xhtml+xml') > 0) {
+        } elseif (strpos((string) $this->accept, 'text/vnd.wap.wml') > 0 || strpos((string) $this->accept, 'application/vnd.wap.xhtml+xml') > 0) {
             $this->isMobile = true;
         } else {
             foreach ($this->devices as $device => $regexp) {
@@ -52,7 +52,7 @@ class MobileDetect extends AbstractExtension {
     }
 
     public function __call($name, $arguments) {
-        $device = strtolower(substr($name, 2));
+        $device = strtolower(substr((string) $name, 2));
         if ($name == "is" . ucfirst($device)) {
             return $this->isDevice($device);
         } else {
@@ -62,8 +62,8 @@ class MobileDetect extends AbstractExtension {
 
     public function getFunctions() {
         return [
-            new TwigFunction('is_mobile', [$this, 'isMobile']),
-            new TwigFunction('is_device', [$this, 'isDevice']),
+            new TwigFunction('is_mobile', $this->isMobile(...)),
+            new TwigFunction('is_device', $this->isDevice(...)),
         ];
 
     }
@@ -74,8 +74,8 @@ class MobileDetect extends AbstractExtension {
 
 
     public function isDevice($device) {
-        $var = "is" . ucfirst($device);
-        $return = $this->$var === null ? (bool) preg_match("/" . $this->devices[$device] . "/i", $this->userAgent) : $this->$var;
+        $var = "is" . ucfirst((string) $device);
+        $return = $this->$var ?? (bool) preg_match("/" . $this->devices[$device] . "/i", (string) $this->userAgent);
         if ($device != 'generic' && $return == true) {
             $this->isGeneric = false;
         }

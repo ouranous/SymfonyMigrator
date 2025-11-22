@@ -13,16 +13,11 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface as Session;
  */
 class LoginListener
 {
-    private $session;
-    private $requestStack;
-
-    public function __construct(Session $session, RequestStack $requestStack)
+    public function __construct(private readonly Session $session, private readonly RequestStack $requestStack)
     {
-        $this->session = $session;
-        $this->requestStack = $requestStack;
     }
 
-    public function onSecurityInteractiveLogin(InteractiveLoginEvent $event)
+    public function onSecurityInteractiveLogin(InteractiveLoginEvent $event): void
     {
         $client = $this->session->get('client');
         if (isset($_SERVER['FLIGHTS_WORLDSOFT_SUB_DOMAINE']) and isset($client['amicale']['id']) and $client['amicale']['modules']['vol']) {
@@ -41,9 +36,9 @@ class LoginListener
             // dd($output,$info,$curl_error);
             $res = json_decode($output, true);
             if ($res['success'])
-                setcookie("WSSESSIONID", $res['sessionId'], 0, "/", ".{$_SERVER['HTTP_HOST']}", false, true);
+                setcookie("WSSESSIONID", (string) $res['sessionId'], ['expires' => 0, 'path' => "/", 'domain' => ".{$_SERVER['HTTP_HOST']}", 'secure' => false, 'httponly' => true]);
             else
-                setcookie("WSSESSIONID", $res['error'], 0, "/", ".{$_SERVER['HTTP_HOST']}", false, true);
+                setcookie("WSSESSIONID", (string) $res['error'], ['expires' => 0, 'path' => "/", 'domain' => ".{$_SERVER['HTTP_HOST']}", 'secure' => false, 'httponly' => true]);
         }
     }
 }

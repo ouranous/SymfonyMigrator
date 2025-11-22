@@ -45,7 +45,7 @@ class MacroWrapperContainer
 
     protected function loadMacro($file)
     {
-        $name = pathinfo($file);
+        $name = pathinfo((string) $file);
         $name=implode('.',array_merge($name['dirname']=='.'?[]:explode('/',$name['dirname']),[$name['filename']]));
             if (!isset($this->macros[$name])) {
             $_template_wrapper = file_exists(__DIR__ .'/../../../templates/'.self::_FOLDER . '/' . $file) ? $this->getTwig()->load(self::_FOLDER . '/' . $file) : null;
@@ -55,7 +55,7 @@ class MacroWrapperContainer
 
     protected function isTemplate($file)
     {
-        return in_array(pathinfo($file, PATHINFO_EXTENSION), ['html', 'twig',]);
+        return in_array(pathinfo((string) $file, PATHINFO_EXTENSION), ['html', 'twig',]);
     }
 
     protected function setTwig(\Twig\Environment $twig)

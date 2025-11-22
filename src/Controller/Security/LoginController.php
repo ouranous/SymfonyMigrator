@@ -18,9 +18,7 @@ class LoginController extends AbstractController
         $this->service = $service;
     }
 
-    /**
-     * @Route("/login", name="app_login")
-     */
+    #[Route(path: '/login', name: 'app_login')]
     public function index(AuthenticationUtils $authenticationUtils, EntityManagerInterface $em, WSCMS $WSCMS): Response
     {
         $error = $authenticationUtils->getLastAuthenticationError();

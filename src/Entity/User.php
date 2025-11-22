@@ -8,70 +8,47 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 #use Scheb\TwoFactorBundle\Model\Email\TwoFactorInterface;
-
-/**
- * @ORM\Entity(repositoryClass=UserRepository::class)
- * @UniqueEntity(fields={"username"}, message="unique.username")
- * @UniqueEntity(fields={"email"}, message="unique.email")
- */
+#[ORM\Entity(repositoryClass: UserRepository::class)]
+#[UniqueEntity(fields: ['username'], message: 'unique.username')]
+#[UniqueEntity(fields: ['email'], message: 'unique.email')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface//, TwoFactorInterface
 {
-    /**
-     * @ORM\Id
-     * @ORM\GeneratedValue
-     * @ORM\Column(type="integer")
-     */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'integer')]
     private $id;
 
-    /**
-     * @ORM\Column(type="integer", nullable=true)
-     */
+    #[ORM\Column(type: 'integer', nullable: true)]
     private $userId;
 
-    /**
-     * @ORM\Column(type="string", length=180, unique=true)
-     */
+    #[ORM\Column(type: 'string', length: 180, unique: true)]
     private $username;
 
-    /**
-     * @ORM\Column(type="string", length=180, unique=true)
-     */
+    #[ORM\Column(type: 'string', length: 180, unique: true)]
     private $email;
 
-    /**
-     * @ORM\Column(type="string", length=180 ,nullable=true)
-     */
+    #[ORM\Column(type: 'string', length: 180, nullable: true)]
     private $nomPrenom;
 
-    /**
-     * @ORM\Column(type="string", length=50 ,nullable=true)
-     */
+    #[ORM\Column(type: 'string', length: 50, nullable: true)]
     private $domaineBack;
 
-    /**
-     * @ORM\Column(type="string",length=255,nullable=true)
-     */
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private $usertel;
 
-    /**
-     * @ORM\Column(type="string", length=180 ,nullable=true)
-     */
+    #[ORM\Column(type: 'string', length: 180, nullable: true)]
     private $token;
 
-    /**
-     * @ORM\Column(type="json")
-     */
+    #[ORM\Column(type: 'json')]
     private $roles = [];
 
     /**
      * @var string The hashed password
-     * @ORM\Column(type="string")
      */
+    #[ORM\Column(type: 'string')]
     private $password;
 
-    /**
-     * @ORM\Column(type="boolean")
-     */
+    #[ORM\Column(type: 'boolean')]
     private $isVerified = false;
 
 //    /**

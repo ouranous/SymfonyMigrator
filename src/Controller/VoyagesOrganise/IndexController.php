@@ -54,10 +54,10 @@ class IndexController extends AbstractController
         if (isset($listeVoyages['Error']))
             return new JsonResponse(['Error' => $listeVoyages['Error']]);
 
-        $voyages = array();
+        $voyages = [];
         foreach ($listeVoyages['Resultat'] as $voyage) {
             $_voyages = $voyage;
-            $_voyages['route'] = $this->get('router')->generate($session->get('routeDetails'), array('slug' => $voyage['slug']));
+            $_voyages['route'] = $this->get('router')->generate($session->get('routeDetails'), ['slug' => $voyage['slug']]);
             $voyages['Voyage'][] = $_voyages;
         }
         $voyages['filtre'] = $listeVoyages['filtre'];
@@ -77,7 +77,7 @@ class IndexController extends AbstractController
         $session->set('nameType', $request->get('nameType'));
         $session->set('routeList', $request->get('routeList'));
 
-        $configAffichage = array();
+        $configAffichage = [];
         if (!is_null($WSCMS->ConfigFrontOffice()))
             $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         $facebook = $WSCMS->ReseauxSociaux()['ReseauxSociaux']['facebook'];
@@ -125,9 +125,7 @@ class IndexController extends AbstractController
         }
     }
 
-    /**
-     * @Route("/reservation/{slug}/{pack}/{periode}",  name="reservation")
-     */
+    #[Route(path: '/reservation/{slug}/{pack}/{periode}', name: 'reservation')]
     public function reservationVoyages($slug, $pack, $periode, WSVoyagesOrganise $voyagesOrganise, WSCMS $WSCMS, Trail $trail, Session $session, Request $request): Response
     {
         if ($request->isMethod('POST')) {
@@ -151,7 +149,7 @@ class IndexController extends AbstractController
             }
 
             foreach ($_POST['data'] as $key => &$value)
-                if (strpos($key, '_nom_') !== false && $value == "")
+                if (str_contains((string) $key, '_nom_') && $value == "")
                     $value = "*";
 
             $res = $voyagesOrganise->saveReservation($_POST);
@@ -172,8 +170,8 @@ class IndexController extends AbstractController
         $trail->add($session->get('nameType'), $session->get('routeList'));
         $trail->add($libelle, "front_voyagecarte_details", ['slug' => $slug]);
 
-        $_pack = array();
-        $_periode = array();
+        $_pack = [];
+        $_periode = [];
         $periodes = $detailsVoyages['PERIODES'];
 
         foreach ($periodes as $periode) {
@@ -206,7 +204,7 @@ class IndexController extends AbstractController
             'produit' => 'VO',
             'montant' => $detailsVoyages['prix']
         ]);
-        $configAffichage = array();
+        $configAffichage = [];
         if (!is_null($WSCMS->ConfigFrontOffice()))
             $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
         $facebook = $WSCMS->ReseauxSociaux()['ReseauxSociaux']['facebook'];

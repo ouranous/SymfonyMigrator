@@ -10,7 +10,7 @@ class WSSejourHotel
 
     public function __construct(Generale $generale, RequestStack $requestStack)
     {
-        $this->webService = [$generale, 'WebService'];
+        $this->webService = $generale->WebService(...);
         $this->requestStack = $requestStack;
     }
 
@@ -18,7 +18,7 @@ class WSSejourHotel
     function HotelSearch($params)
     {
         if (isset($_SERVER['AVAILABLE_HOTELS']) and !isset($params['SearchDetails']['BookingDetails']['Hotel']))
-            $params['SearchDetails']['BookingDetails']['Hotel'] = explode(',', $_SERVER['AVAILABLE_HOTELS']);
+            $params['SearchDetails']['BookingDetails']['Hotel'] = explode(',', (string) $_SERVER['AVAILABLE_HOTELS']);
         return call_user_func($this->webService, 'SHT', 'HotelSearch', $params);
     }
 

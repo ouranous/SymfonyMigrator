@@ -9,7 +9,7 @@ class WSTransfert
 {
     public function __construct(Generale $generale,  Session $session, RequestStack $requestStack)
     {
-        $this->webService = [$generale, 'WebService'];
+        $this->webService = $generale->WebService(...);
         $this->session = $session;
         $this->requestStack = $requestStack;
     }

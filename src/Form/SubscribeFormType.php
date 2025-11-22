@@ -18,7 +18,7 @@ class SubscribeFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('file', FileType::class, array('required' => false))
+            ->add('file', FileType::class, ['required' => false])
             ->add('nomprenom')
             ->add('nomagence')
             ->add('adresse', TextType::class, [
@@ -55,20 +55,20 @@ class SubscribeFormType extends AbstractType
                 ]
             ])
             ->add('confirmpass', PasswordType::class)
-            ->add('type', HiddenType::class, array(
+            ->add('type', HiddenType::class, [
                 'data' => 6
-            ))
-            ->add('langue', ChoiceType::class, array(
+            ])
+            ->add('langue', ChoiceType::class, [
                 'required' => true,
-                'choices' => array(
+                'choices' => [
                     'Français' => "Français",
                     'English' => "English",
                     'Espagnole' => "Espagnole",
-                )
-            ))
-            ->add('devise', ChoiceType::class, array(
+                ]
+            ])
+            ->add('devise', ChoiceType::class, [
                 'required' => true,
-                'choices' => array(
+                'choices' => [
                     'Dinars Tunisien' => "Dinars Tunisien",
                     'Baht thaïlandais' => "Baht thaïlandais",
                     'Dinars Algérien' => "Dinars Algérien",
@@ -76,11 +76,11 @@ class SubscribeFormType extends AbstractType
                     'EURO' => "EURO",
                     'GBP' => "GBP",
                     'PDS' => "PDS"
-                )
-            ))
-            ->add('message', TextareaType::class, array(
+                ]
+            ])
+            ->add('message', TextareaType::class, [
                 'required' => false
-            ))
+            ])
             ->add('pattente', TextType::class, [
                 'required' => false
             ]);

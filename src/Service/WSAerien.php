@@ -13,7 +13,7 @@ class WSAerien
 
     public function __construct(Generale $generale, RequestStack $requestStack)
     {
-        $this->webService = [$generale, 'WebService'];
+        $this->webService = $generale->WebService(...);
         $this->requestStack = $requestStack;
     }
 

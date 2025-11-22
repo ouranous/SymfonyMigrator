@@ -45,56 +45,56 @@ class GeneraleExtension extends AbstractExtension
 
     public function getFilters()
     {
-        return array(
+        return [
 
-            new TwigFilter('devise', array($this, 'devise')),
-            new TwigFilter('array_group_by', array($this, 'array_group_by')),
+            new TwigFilter('devise', $this->devise(...)),
+            new TwigFilter('array_group_by', $this->array_group_by(...)),
             new TwigFilter('array_chunk', 'array_chunk'),
             new TwigFilter('json_decode', 'json_decode'),
-            new TwigFilter('changeDeviseInString', array($this, 'changeDeviseInString'))
-        );
+            new TwigFilter('changeDeviseInString', $this->changeDeviseInString(...))
+        ];
     }
 
     public function getFunctions()
     {
         return [
-            new TwigFunction('listeAffilies', [$this, 'listeAffilies']),
-            new TwigFunction('referencementByRoute', [$this, 'referencementByRoute']),
-            new TwigFunction('rand_chaine', [$this, 'genererChaineAleatoire']),
-            new TwigFunction('getVillesHotels', [$this, 'getVillesHotels']),
-            new TwigFunction('getHotelsEquivalents', [$this, 'getHotelsEquivalents']),
-            new TwigFunction('getAllHotels', [$this, 'getAllHotels']),
-            new TwigFunction('getTopDestinations', [$this, 'getTopDestinations']),
-            new TwigFunction('getDestinations', [$this, 'getDestinations']),
-            new TwigFunction('getReferencement', [$this, 'getReferencement']),
-            new TwigFunction('roomsToArray', [$this, 'roomsToArray']),
+            new TwigFunction('listeAffilies', $this->listeAffilies(...)),
+            new TwigFunction('referencementByRoute', $this->referencementByRoute(...)),
+            new TwigFunction('rand_chaine', $this->genererChaineAleatoire(...)),
+            new TwigFunction('getVillesHotels', $this->getVillesHotels(...)),
+            new TwigFunction('getHotelsEquivalents', $this->getHotelsEquivalents(...)),
+            new TwigFunction('getAllHotels', $this->getAllHotels(...)),
+            new TwigFunction('getTopDestinations', $this->getTopDestinations(...)),
+            new TwigFunction('getDestinations', $this->getDestinations(...)),
+            new TwigFunction('getReferencement', $this->getReferencement(...)),
+            new TwigFunction('roomsToArray', $this->roomsToArray(...)),
             new TwigFunction('file_exists', 'file_exists'),
-            new TwigFunction('getAgence', [$this, 'getAgence']),
-            new TwigFunction('getPointVente', [$this, 'getPointVente']),
-            new TwigFunction('getPartenaire', [$this, 'getPartenaire']),
-            new TwigFunction('getlienUtils', [$this, 'getlienUtils']),
-            new TwigFunction('ArticlesElement', [$this, 'ArticlesElement']),
-            new TwigFunction('getReseauxSociaux', [$this, 'getReseauxSociaux']),
-            new TwigFunction('getDevise', [$this, 'getDevise']),
-            new TwigFunction('deviseSelected', [$this, 'getDeviseSelected']),
-            new TwigFunction('deviseAgence', [$this, 'getDeviseAgence']),
-            new TwigFunction('getCoursEchange', [$this, 'getCoursEchange']),
-            new TwigFunction('getConfigAffichage', [$this, 'getConfigAffichage']),
-            new TwigFunction('getLanguesTraduction', [$this, 'getLanguesTraduction']),
-            new TwigFunction('checkCustomTemplate', [$this, 'checkCustomTemplate']),
-            new TwigFunction('method_exists', [$this, 'method_exists']),
-            new TwigFunction('checkActionInIndexController', [$this, 'checkActionInIndexController']),
-            new TwigFunction('getVille', [$this, 'getVille']),
-            new TwigFunction('getAmicale', [$this, 'getAmicale']),
-            new TwigFunction('domaineBack', [$this, 'domaineBack']),
-            new TwigFunction('routeReservation', [$this, 'routeReservation']),
-            new TwigFunction('hasModule', [$this, 'hasModule']),
-            new TwigFunction('configAmicale', [$this, 'configAmicale']),
-            new TwigFunction('usortPrices', [$this, 'usortPrices']),
-            new TwigFunction('getPrix', [$this, 'getPrix']),
-            new TwigFunction('getRoute', [$this, 'getRoute']),
-            new TwigFunction('getPort', [$this, 'getPort']),
-            new TwigFunction('getPrixCabine', [$this, 'getPrixCabine']),
+            new TwigFunction('getAgence', $this->getAgence(...)),
+            new TwigFunction('getPointVente', $this->getPointVente(...)),
+            new TwigFunction('getPartenaire', $this->getPartenaire(...)),
+            new TwigFunction('getlienUtils', $this->getlienUtils(...)),
+            new TwigFunction('ArticlesElement', $this->ArticlesElement(...)),
+            new TwigFunction('getReseauxSociaux', $this->getReseauxSociaux(...)),
+            new TwigFunction('getDevise', $this->getDevise(...)),
+            new TwigFunction('deviseSelected', $this->getDeviseSelected(...)),
+            new TwigFunction('deviseAgence', $this->getDeviseAgence(...)),
+            new TwigFunction('getCoursEchange', $this->getCoursEchange(...)),
+            new TwigFunction('getConfigAffichage', $this->getConfigAffichage(...)),
+            new TwigFunction('getLanguesTraduction', $this->getLanguesTraduction(...)),
+            new TwigFunction('checkCustomTemplate', $this->checkCustomTemplate(...)),
+            new TwigFunction('method_exists', $this->method_exists(...)),
+            new TwigFunction('checkActionInIndexController', $this->checkActionInIndexController(...)),
+            new TwigFunction('getVille', $this->getVille(...)),
+            new TwigFunction('getAmicale', $this->getAmicale(...)),
+            new TwigFunction('domaineBack', $this->domaineBack(...)),
+            new TwigFunction('routeReservation', $this->routeReservation(...)),
+            new TwigFunction('hasModule', $this->hasModule(...)),
+            new TwigFunction('configAmicale', $this->configAmicale(...)),
+            new TwigFunction('usortPrices', $this->usortPrices(...)),
+            new TwigFunction('getPrix', $this->getPrix(...)),
+            new TwigFunction('getRoute', $this->getRoute(...)),
+            new TwigFunction('getPort', $this->getPort(...)),
+            new TwigFunction('getPrixCabine', $this->getPrixCabine(...)),
 
         ];
     }
@@ -115,7 +115,7 @@ class GeneraleExtension extends AbstractExtension
         if (file_exists('cache-webservices/configAmicale.php'))
             $configAmicale = include 'cache-webservices/configAmicale.php';
 
-        return isset($configAmicale[$amicale]) ? $configAmicale[$amicale] : [];
+        return $configAmicale[$amicale] ?? [];
     }
 
     public function checkActionInIndexController($action)
@@ -180,7 +180,7 @@ class GeneraleExtension extends AbstractExtension
 
         return [
             'operation' => $devise['tndToDevise'] ? '*' : '/',
-            'montant' => $devise['montant'] ? $devise['montant'] : 1,
+            'montant' => $devise['montant'] ?: 1,
             'symbole' => $devise['symbole'],
             'scale' => $devise['scale']
         ];
@@ -211,7 +211,7 @@ class GeneraleExtension extends AbstractExtension
     public function changeDeviseInString($str, $round = false)
     {
 
-        $tabStr = explode(" ", $str);
+        $tabStr = explode(" ", (string) $str);
         $tabFinal = [];
 
         foreach ($tabStr as $value) {
@@ -269,7 +269,7 @@ class GeneraleExtension extends AbstractExtension
         }
 
 
-        $_destination = explode('-', $destination);
+        $_destination = explode('-', (string) $destination);
         $array_filter = [];
         if (count($_destination) == 2) {
             $type = $_destination[0];
@@ -281,15 +281,13 @@ class GeneraleExtension extends AbstractExtension
                     'onlySearchCity' => $onlySearchCity
                 ])['ListCityHotel'];
 
-            $array_filter = array_filter($villes_hotels, function ($item) use ($type, $id) {
-                return $item['type'] == $type and $item['id'] == $id;
-            });
+            $array_filter = array_filter($villes_hotels, fn($item) => $item['type'] == $type and $item['id'] == $id);
         }
 
         if (!empty($array_filter))
             $selected_destination = current($array_filter);
         else {
-            $search_recommended = explode('###', $this->cms->ConfigFrontOffice()['ConfigFrontOffice']['HOTEL']['SEARCH_RECOMMENDED']);
+            $search_recommended = explode('###', (string) $this->cms->ConfigFrontOffice()['ConfigFrontOffice']['HOTEL']['SEARCH_RECOMMENDED']);
             if (count($search_recommended) > 1 && $destination == "all")
                 $search_recommended = $search_recommended[1];
             else
@@ -300,8 +298,8 @@ class GeneraleExtension extends AbstractExtension
 
         if ($format == 'jsuites') {
             $villes_hotels = array_merge(
-                array_map("self::format_jsuites", $this->cms->GroupeVillesHotels()['GroupeVillesHotels']),
-                array_map("self::format_jsuites", $villes_hotels)
+                array_map(self::format_jsuites(...), $this->cms->GroupeVillesHotels()['GroupeVillesHotels']),
+                array_map(self::format_jsuites(...), $villes_hotels)
             );
         }
 
@@ -316,7 +314,7 @@ class GeneraleExtension extends AbstractExtension
         $_item = [
             'pays' => $item['pays'],
             'ville' => $item['ville'],
-            'group' => isset($item['group']) ? $item['group'] : ['v' => 'Ville', 'h' => 'Hôtel'][$item['type']],
+            'group' => $item['group'] ?? ['v' => 'Ville', 'h' => 'Hôtel'][$item['type']],
             'value' => "{$item['type']}-{$item['id']}",
             'text' => "{$item['name']}, {$item['destination']}",
             'image' => ['v' => "/assets-commun/images/icons-jsuites/map.svg", 'h' => "/assets-commun/images/icons-jsuites/chambre.svg"][$item['type']],
@@ -374,11 +372,9 @@ class GeneraleExtension extends AbstractExtension
         if (!isset($referencements['ReferencementRoute']))
             return "";
 
-        $referencements = array_filter($referencements['ReferencementRoute'], function ($referencement) use ($route, $path) {
-            return is_null($referencement['path']) or
-                ($referencement['avecParams'] and strpos($path, $referencement['path']) === 0) or
-                (!$referencement['avecParams'] and $referencement['route'] == $route);
-        });
+        $referencements = array_filter($referencements['ReferencementRoute'], fn($referencement) => is_null($referencement['path']) or
+            ($referencement['avecParams'] and str_starts_with((string) $path, $referencement['path'])) or
+            (!$referencement['avecParams'] and $referencement['route'] == $route));
         $injection = "";
         foreach ($referencements as $referencement)
             if ($_injection = $referencement["injection"][$balise])
@@ -427,368 +423,368 @@ class GeneraleExtension extends AbstractExtension
 
     public function getLanguesTraduction()
     {
-        $langues = array(
+        $langues = [
             'af' =>
-                array(
+                [
                     'flag' => 'af',
                     'libelle' => 'Afrikanns',
-                ),
+                ],
             'sq' =>
-                array(
+                [
                     'flag' => 'sq',
                     'libelle' => 'Albanais',
-                ),
+                ],
             'ar' =>
-                array(
+                [
                     'flag' => 'tn',
                     'libelle' => 'Arabe',
-                ),
+                ],
             'hy' =>
-                array(
+                [
                     'flag' => 'hy',
                     'libelle' => 'Arménien',
-                ),
+                ],
             'eu' =>
-                array(
+                [
                     'flag' => 'eu',
                     'libelle' => 'Basque',
-                ),
+                ],
             'bn' =>
-                array(
+                [
                     'flag' => 'bn',
                     'libelle' => 'Bengali',
-                ),
+                ],
             'bg' =>
-                array(
+                [
                     'flag' => 'bg',
                     'libelle' => 'Bulgare',
-                ),
+                ],
             'ca' =>
-                array(
+                [
                     'flag' => 'ca',
                     'libelle' => 'Catalan',
-                ),
+                ],
             'km' =>
-                array(
+                [
                     'flag' => 'km',
                     'libelle' => 'Cambodgien',
-                ),
+                ],
             'zh' =>
-                array(
+                [
                     'flag' => 'zh',
                     'libelle' => 'Mandarin Chinois)',
-                ),
+                ],
             'hr' =>
-                array(
+                [
                     'flag' => 'hr',
                     'libelle' => 'Croation',
-                ),
+                ],
             'cs' =>
-                array(
+                [
                     'flag' => 'cs',
                     'libelle' => 'Tchèque',
-                ),
+                ],
             'da' =>
-                array(
+                [
                     'flag' => 'da',
                     'libelle' => 'Danois',
-                ),
+                ],
             'nl' =>
-                array(
+                [
                     'flag' => 'nl',
                     'libelle' => 'Néerlandais',
-                ),
+                ],
             'en' =>
-                array(
+                [
                     'flag' => 'us',
                     'libelle' => 'Anglais',
-                ),
+                ],
             'et' =>
-                array(
+                [
                     'flag' => 'et',
                     'libelle' => 'Estonien',
-                ),
+                ],
             'fj' =>
-                array(
+                [
                     'flag' => 'fj',
                     'libelle' => 'Fidji',
-                ),
+                ],
             'fi' =>
-                array(
+                [
                     'flag' => 'fi',
                     'libelle' => 'Finlandais',
-                ),
+                ],
             'fr' =>
-                array(
+                [
                     'flag' => 'fr',
                     'libelle' => 'Français',
-                ),
+                ],
             'ka' =>
-                array(
+                [
                     'flag' => 'ka',
                     'libelle' => 'Géorgien',
-                ),
+                ],
             'de' =>
-                array(
+                [
                     'flag' => 'de',
                     'libelle' => 'Allemand',
-                ),
+                ],
             'el' =>
-                array(
+                [
                     'flag' => 'el',
                     'libelle' => 'Grec',
-                ),
+                ],
             'gu' =>
-                array(
+                [
                     'flag' => 'gu',
                     'libelle' => 'Gujarati',
-                ),
+                ],
             'he' =>
-                array(
+                [
                     'flag' => 'he',
                     'libelle' => 'Hébreu',
-                ),
+                ],
             'hi' =>
-                array(
+                [
                     'flag' => 'hi',
                     'libelle' => 'Hindi',
-                ),
+                ],
             'hu' =>
-                array(
+                [
                     'flag' => 'hu',
                     'libelle' => 'Hongrois',
-                ),
+                ],
             'is' =>
-                array(
+                [
                     'flag' => 'is',
                     'libelle' => 'Islandais',
-                ),
+                ],
             'id' =>
-                array(
+                [
                     'flag' => 'id',
                     'libelle' => 'Indonésien',
-                ),
+                ],
             'ga' =>
-                array(
+                [
                     'flag' => 'ga',
                     'libelle' => 'Irlandais',
-                ),
+                ],
             'it' =>
-                array(
+                [
                     'flag' => 'it',
                     'libelle' => 'Italien',
-                ),
+                ],
             'ja' =>
-                array(
+                [
                     'flag' => 'ja',
                     'libelle' => 'Japonais',
-                ),
+                ],
             'jw' =>
-                array(
+                [
                     'flag' => 'jw',
                     'libelle' => 'Javanais',
-                ),
+                ],
             'ko' =>
-                array(
+                [
                     'flag' => 'ko',
                     'libelle' => 'Coréen',
-                ),
+                ],
             'la' =>
-                array(
+                [
                     'flag' => 'la',
                     'libelle' => 'Latin',
-                ),
+                ],
             'lv' =>
-                array(
+                [
                     'flag' => 'lv',
                     'libelle' => 'Letton',
-                ),
+                ],
             'lt' =>
-                array(
+                [
                     'flag' => 'lt',
                     'libelle' => 'Lituanien',
-                ),
+                ],
             'mk' =>
-                array(
+                [
                     'flag' => 'mk',
                     'libelle' => 'Macédonien',
-                ),
+                ],
             'ms' =>
-                array(
+                [
                     'flag' => 'ms',
                     'libelle' => 'Malais',
-                ),
+                ],
             'ml' =>
-                array(
+                [
                     'flag' => 'ml',
                     'libelle' => 'Malayalam',
-                ),
+                ],
             'mt' =>
-                array(
+                [
                     'flag' => 'mt',
                     'libelle' => 'Maltais',
-                ),
+                ],
             'mi' =>
-                array(
+                [
                     'flag' => 'mi',
                     'libelle' => 'Maori',
-                ),
+                ],
             'mr' =>
-                array(
+                [
                     'flag' => 'mr',
                     'libelle' => 'Marathi',
-                ),
+                ],
             'mn' =>
-                array(
+                [
                     'flag' => 'mn',
                     'libelle' => 'Mongol',
-                ),
+                ],
             'ne' =>
-                array(
+                [
                     'flag' => 'ne',
                     'libelle' => 'Népalais',
-                ),
+                ],
             'no' =>
-                array(
+                [
                     'flag' => 'no',
                     'libelle' => 'Norvégien',
-                ),
+                ],
             'fa' =>
-                array(
+                [
                     'flag' => 'fa',
                     'libelle' => 'Persan',
-                ),
+                ],
             'pl' =>
-                array(
+                [
                     'flag' => 'pl',
                     'libelle' => 'Polonais',
-                ),
+                ],
             'pt' =>
-                array(
+                [
                     'flag' => 'pt',
                     'libelle' => 'Portugais',
-                ),
+                ],
             'pa' =>
-                array(
+                [
                     'flag' => 'pa',
                     'libelle' => 'Punjabi',
-                ),
+                ],
             'qu' =>
-                array(
+                [
                     'flag' => 'qu',
                     'libelle' => 'Quechua',
-                ),
+                ],
             'ro' =>
-                array(
+                [
                     'flag' => 'ro',
                     'libelle' => 'Roumain',
-                ),
+                ],
             'ru' =>
-                array(
+                [
                     'flag' => 'ru',
                     'libelle' => 'Russe',
-                ),
+                ],
             'sm' =>
-                array(
+                [
                     'flag' => 'sm',
                     'libelle' => 'Samoan',
-                ),
+                ],
             'sr' =>
-                array(
+                [
                     'flag' => 'sr',
                     'libelle' => 'Serbe',
-                ),
+                ],
             'sk' =>
-                array(
+                [
                     'flag' => 'sk',
                     'libelle' => 'Slovaque',
-                ),
+                ],
             'sl' =>
-                array(
+                [
                     'flag' => 'sl',
                     'libelle' => 'Slovène',
-                ),
+                ],
             'es' =>
-                array(
+                [
                     'flag' => 'es',
                     'libelle' => 'Espanol',
-                ),
+                ],
             'sw' =>
-                array(
+                [
                     'flag' => 'sw',
                     'libelle' => 'Swahili',
-                ),
+                ],
             'sv' =>
-                array(
+                [
                     'flag' => 'sv',
                     'libelle' => 'Suédois',
-                ),
+                ],
             'ta' =>
-                array(
+                [
                     'flag' => 'ta',
                     'libelle' => 'Tamil',
-                ),
+                ],
             'tt' =>
-                array(
+                [
                     'flag' => 'tt',
                     'libelle' => 'Tatar',
-                ),
+                ],
             'te' =>
-                array(
+                [
                     'flag' => 'te',
                     'libelle' => 'Telugu',
-                ),
+                ],
             'th' =>
-                array(
+                [
                     'flag' => 'th',
                     'libelle' => 'Thaïlandais',
-                ),
+                ],
             'bo' =>
-                array(
+                [
                     'flag' => 'bo',
                     'libelle' => 'Tibétain',
-                ),
+                ],
             'to' =>
-                array(
+                [
                     'flag' => 'to',
                     'libelle' => 'Tonga',
-                ),
+                ],
             'tr' =>
-                array(
+                [
                     'flag' => 'tr',
                     'libelle' => 'Turc',
-                ),
+                ],
             'uk' =>
-                array(
+                [
                     'flag' => 'uk',
                     'libelle' => 'Ukrainien',
-                ),
+                ],
             'ur' =>
-                array(
+                [
                     'flag' => 'ur',
                     'libelle' => 'Ourdou',
-                ),
+                ],
             'uz' =>
-                array(
+                [
                     'flag' => 'uz',
                     'libelle' => 'Ouzbek',
-                ),
+                ],
             'vi' =>
-                array(
+                [
                     'flag' => 'vi',
                     'libelle' => 'Vietnamien',
-                ),
+                ],
             'cy' =>
-                array(
+                [
                     'flag' => 'cy',
                     'libelle' => 'Gallois',
-                ),
+                ],
             'xh' =>
-                array(
+                [
                     'flag' => 'xh',
                     'libelle' => 'Xhosa',
-                )
-        );
+                ]
+        ];
         if (file_exists("langues-traduction.php"))
             $langues = include "langues-traduction.php";
 
@@ -800,7 +796,7 @@ class GeneraleExtension extends AbstractExtension
         $caracteres = 'abcdefghijklmnopqrstuvwxyz';
         $chaineAleatoire = '';
         for ($i = 0; $i < $longueur; $i++)
-            $chaineAleatoire .= $caracteres[rand(0, strlen($caracteres) - 1)];
+            $chaineAleatoire .= $caracteres[random_int(0, strlen($caracteres) - 1)];
 
         return $chaineAleatoire;
     }
@@ -858,17 +854,15 @@ class GeneraleExtension extends AbstractExtension
     public function usortPrices($sailings)
     {
         $sort_prices = $sailings['prices'];
-        usort($sort_prices, function ($a, $b) {
-            return $a['TicketTotal'] > $b['TicketTotal'];
-        });
+        usort($sort_prices, fn($a, $b) => $a['TicketTotal'] > $b['TicketTotal']);
         return $sort_prices;
     }
 
     public function getPrix($sailings, $type = 'TicketTotal')
     {
         $prix = 0;
-        $array = array();
-        $sort_array = array();
+        $array = [];
+        $sort_array = [];
 
         foreach ($sailings as $k => $sailing) {
             foreach ($sailing["prices"] as $price) {
@@ -878,9 +872,7 @@ class GeneraleExtension extends AbstractExtension
         }
 
         foreach ($array as $value) {
-            usort($value, function ($a, $b) {
-                return $a['TicketTotal'] > $b['TicketTotal'];
-            });
+            usort($value, fn($a, $b) => $a['TicketTotal'] > $b['TicketTotal']);
             $sort_array[] = $value;
         }
 
@@ -915,7 +907,7 @@ class GeneraleExtension extends AbstractExtension
     {
         $prix = 0;
         $currency = null;
-        $array = array();
+        $array = [];
         $arrayCabine = explode(',', $cabines);
         foreach ($sailings as $k => $sailing) {
             $prix += $sailing["prices"][$arrayCabine[$k]]["TicketTotal"];

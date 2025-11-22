@@ -20,17 +20,12 @@ use SymfonyCasts\Bundle\VerifyEmail\Exception\VerifyEmailExceptionInterface;
 
 class RegistrationController extends AbstractController
 {
-    private $emailVerifier;
-
-    public function __construct(EmailVerifier $emailVerifier, Generale $service)
+    public function __construct(private readonly EmailVerifier $emailVerifier, Generale $service)
     {
-        $this->emailVerifier = $emailVerifier;
         $this->service = $service;
     }
 
-    /**
-     * @Route("/register", name="app_register")
-     */
+    #[Route(path: '/register', name: 'app_register')]
     public function register(Request $request, EntityManagerInterface $em, UserPasswordHasherInterface $userPasswordHasherInterface, WSAuth $auth, WSCMS $WSCMS, Generale $generale): Response
     {
         if ($_SERVER['DISABLE_REGISTRATION'] == 'true')
@@ -42,7 +37,7 @@ class RegistrationController extends AbstractController
         if ($request->isMethod('POST')) {
             if (isset($_POST['website']) && !empty($_POST['website'])) {
                 $this->addFlash('danger', "no web site");
-                return $this->redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '/');
+                return $this->redirect($_SERVER['HTTP_REFERER'] ?? '/');
             }
 
             $em->createQueryBuilder()
@@ -98,7 +93,7 @@ class RegistrationController extends AbstractController
             return $this->redirectToRoute('accueil');
         }
 
-        $configAffichage = array();
+        $configAffichage = [];
         if (!is_null($WSCMS->ConfigFrontOffice()))
             $configAffichage = $WSCMS->ConfigFrontOffice()['ConfigFrontOffice'];
 
@@ -121,9 +116,7 @@ class RegistrationController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/verify/email", name="app_verify_email")
-     */
+    #[Route(path: '/verify/email', name: 'app_verify_email')]
     public function verifyUserEmail(Request $request): Response
     {
         $entityManager = $this->getDoctrine()->getManager();

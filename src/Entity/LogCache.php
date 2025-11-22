@@ -5,32 +5,16 @@ namespace App\Entity;
 use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * @ORM\Entity(repositoryClass=UserRepository::class)
- */
+#[ORM\Entity(repositoryClass: UserRepository::class)]
 class LogCache
 {
-    /**
-     * @ORM\Id
-     * @ORM\GeneratedValue
-     * @ORM\Column(type="integer")
-     */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'integer')]
     private $id;
 
-    /**
-     * @ORM\Column(type="string",length=10)
-     */
-    private $nameService;
-
-    /**
-     * @ORM\Column(type="datetime")
-     */
+    #[ORM\Column(type: 'datetime')]
     private $date;
-
-    /**
-     * @ORM\Column(type="string")
-     */
-    private $action;
 
     /**
      * LogCache constructor.
@@ -38,11 +22,11 @@ class LogCache
      * @param $date
      * @param $action
      */
-    public function __construct($nameService, $action)
+    public function __construct(#[ORM\Column(type: 'string', length: 10)]
+    private $nameService, #[ORM\Column(type: 'string')]
+    private $action)
     {
-        $this->nameService = $nameService;
         $this->date = new \DateTime();
-        $this->action = $action;
     }
 
 

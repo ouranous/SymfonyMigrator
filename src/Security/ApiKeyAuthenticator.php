@@ -25,28 +25,11 @@ use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPasspor
 
 class ApiKeyAuthenticator extends AbstractAuthenticator
 {
-    private $passwordHasher;
-    private $auth;
-    private $em;
-    private $router;
-    private $session;
-    private $WSCMS;
-    private $espaceAffilie;
-    private $userRepository;
-
     /**
      * ApiKeyAuthenticator constructor.
      */
-    public function __construct(EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, WSEspaceAffilie $espaceAffilie, WSAuth $auth, WSCMS $WSCMS, UrlGeneratorInterface $router, Session $session, UserRepository $userRepository)
+    public function __construct(private readonly EntityManagerInterface $em, private readonly UserPasswordHasherInterface $passwordHasher, private readonly WSEspaceAffilie $espaceAffilie, private readonly WSAuth $auth, private readonly WSCMS $WSCMS, private readonly UrlGeneratorInterface $router, private readonly Session $session, private readonly UserRepository $userRepository)
     {
-        $this->passwordHasher = $passwordHasher;
-        $this->auth = $auth;
-        $this->em = $em;
-        $this->router = $router;
-        $this->session = $session;
-        $this->WSCMS = $WSCMS;
-        $this->espaceAffilie = $espaceAffilie;
-        $this->userRepository = $userRepository;
     }
 
     /**
@@ -69,9 +52,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
 
         $domaines_back = array_filter(
             $_SERVER,
-            function ($key) {
-                return strpos($key, 'DOMAINE_BACK') !== false;
-            },
+            fn($key) => str_contains((string) $key, 'DOMAINE_BACK'),
             ARRAY_FILTER_USE_KEY
         );
 
@@ -168,7 +149,7 @@ class ApiKeyAuthenticator extends AbstractAuthenticator
             try {
                 if ($flush)
                     $this->em->flush();
-            } catch (\Exception $exception) {
+            } catch (\Exception) {
                 $stmt = $conn->prepare("delete from user where username='$username' or email='{$checkCredential['email']}'");
                 $stmt->execute();
             }

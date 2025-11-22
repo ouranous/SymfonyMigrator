@@ -26,7 +26,7 @@ class ExceptionListener
         $this->container = $container;
     }
 
-    public function onKernelException(ExceptionEvent $event)
+    public function onKernelException(ExceptionEvent $event): void
     {
         $exception = $event->getThrowable();
         if ($exception instanceof NotFoundHttpException)

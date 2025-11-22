@@ -7,12 +7,10 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class WSAuth
 {
     private $webService;
-    private $router;
 
-    public function __construct( Generale $generale,UrlGeneratorInterface $router)
+    public function __construct( Generale $generale,private readonly UrlGeneratorInterface $router)
     {
-        $this->webService = [$generale, 'WebService'];
-        $this->router=$router;
+        $this->webService = $generale->WebService(...);
     }
 
     public
